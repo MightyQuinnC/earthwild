@@ -718,8 +718,6 @@ lv_obj_t *sheet(const char *name) {
   label(outer, name, 12, 10, 270);
   if (g.panel == Panel::Monster)
     label(outer, "0 - 100", 204, 10, 84, Mint);
-  auto *closeButton = button(outer, "X", 0, 0, 36, 32, Command::Close);
-  lv_obj_align(closeButton, LV_ALIGN_TOP_RIGHT, -10, 7);
   if (g.panel == Panel::Roster || g.panel == Panel::ColdStable) {
     const bool cold = g.panel == Panel::ColdStable;
     auto *tab = button(outer, "", 240, 7, 44, 32, Command::Open,
@@ -1280,7 +1278,7 @@ void draw_bag_delete(lv_obj_t *p) {
   button(p,"+",242,64,70,44,Command::BagQuantity,1);
   button(p,"All",96,64,128,44,Command::BagQuantity,0);
   button(p,"Confirm Delete",8,132,304,44,Command::BagDiscard);
-  button(p,"Cancel",8,184,304,44,Command::Back);
+  label(p,"B: Cancel",8,184,304,Mint);
 }
 void draw_book(lv_obj_t *p) {
   button(p, "Stable", 8, 0, 304, 44, Command::Open, static_cast<int>(Panel::Roster), 0,
@@ -1521,13 +1519,13 @@ void draw_wifi_screen(bool setup = false) {
   auto *body = box(g.root, 20, 104, 328, 272, Ink);
   draw_wifi(body);
   if (setup) {
-    button(g.root, "Back", 16, 390, 152, 42, Command::SetupBack);
-    auto *next = button(g.root, g.hooks.wifi_setup_available ? "Not now" : "Continue", 200, 390,
-                        152, 42, Command::SetupNext);
+    button(g.root, "B", 281, 395, 84, 44, Command::Back);
+    auto *next = button(g.root, g.hooks.wifi_setup_available ? "Not now" : "Continue", 5, 395,
+                        152, 44, Command::SetupNext);
     g.wifiNextLabel = lv_obj_get_child(next, 0);
     update_wifi_status();
   } else
-    button(g.root, "Back", 16, 390, 336, 42, Command::WifiBack);
+    button(g.root, "B", 281, 395, 84, 44, Command::Back);
 }
 unsigned month_days(unsigned year, unsigned month) {
   static const unsigned days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -1571,8 +1569,6 @@ void setup_value(const char *name, const char *value, int y, SetupField field, i
 void draw_setup() {
   if (g.setupStep == SetupStep::Wifi) {
     draw_wifi_screen(true);
-    if (g.setupReturning)
-      button(g.root, "Cancel", 280, 12, 72, 32, Command::SetupCancel);
     return;
   }
   box(g.root, 0, 0, W, H, Ink);
@@ -1582,8 +1578,6 @@ void draw_setup() {
                       : g.setupStep == SetupStep::Birthday ? "Your birthday"
                                                            : "Ready for the road";
   label(g.root, title, 16, 18, 260);
-  if (g.setupReturning)
-    button(g.root, "Cancel", 280, 12, 72, 32, Command::SetupCancel);
   const char *help = g.setupStep == SetupStep::Profile ? "Choose your look and a name."
                      : g.setupStep == SetupStep::Time
                          ? "Set the local clock.\nZone-only changes apply on save."
@@ -1677,7 +1671,7 @@ void draw_setup() {
                 "monster for care.\nProgress saves as you play.\nChange these choices in Settings.",
           24, 258, 320);
   }
-  button(g.root, "Back", 16, 390, 152, 42, Command::SetupBack);
+  button(g.root, "B", 281, 395, 84, 44, Command::Back);
   button(g.root, g.setupStep == SetupStep::Ready ? (g.setupReturning ? "Apply" : "Finish") : "Next",
          200, 390, 152, 42, Command::SetupNext);
 }
@@ -1924,11 +1918,10 @@ void draw_birthday() {
     lv_obj_scroll_to_y(viewport, g.birthdayOffset, LV_ANIM_OFF);
     bind(viewport, Command::BirthdayScroll, 0, 0, LV_EVENT_SCROLL);
   }
-  button(g.root, "Close", 16, 402, g.hooks.share_birthday_card ? 152 : 336, 40,
-         Command::BirthdayClose);
+  button(g.root, "B", 281, 402, 84, 40, Command::Back);
   g.birthdayShareButton = nullptr;
   if (g.hooks.share_birthday_card) {
-    g.birthdayShareButton = button(g.root, "Save PNG", 200, 402, 152, 40, Command::BirthdayShare);
+    g.birthdayShareButton = button(g.root, "Save PNG", 5, 402, 152, 40, Command::BirthdayShare);
     if (!g.birthdayRenderOk)
       lv_obj_add_state(g.birthdayShareButton, LV_STATE_DISABLED);
   }
@@ -3197,6 +3190,10 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if (g.setupActive) { command(Command::SetupBack, 0, 0); break; }
+    if (g.panel == Panel::Birthday) { command(Command::BirthdayClose, 0, 0); break; }
+    if (g.panel == Panel::Wifi) { command(Command::WifiBack, 0, 0); break; }
+    if (!g.s->settings.setupComplete && g.panel == Panel::Clock) break;
     if (g.restConfirm) { close(); break; }
     if (g.panel != Panel::None) {
       if (g.panel == Panel::Event) {
