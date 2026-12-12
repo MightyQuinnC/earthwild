@@ -24,3 +24,13 @@ The current State3 save payload has fixed-size inventory and no potion counters 
 - Speed changes travel only, Lure increases encounter frequency by 1.5x, Repel never selects a 1-star wild attacker, and all step effects expire at their exact limits.
 - Love Potion only accepts eligible opposite-sex pairs, respects relatedness and partners, caps affection at 100, and does not breed automatically.
 - Browser and ESP32 share identical rules; verify restart persistence, no fabricated steps, and no reward inflation.
+
+## Energy Potion (4 stars, very rare)
+
+Description: A XXXX shot of espresso. Enough energy to keep the entire team going!
+
+Use with confirmation to restore 25% of each party member's maximum HP and MP, capped at their maximums, and delay scheduled bedtime by two hours. Limit the bedtime extension to one dose per local night; persist that receipt and the extension across restarts. Do not alter the player's configured bedtime permanently. Do not override deliberate overnight rest. Reject an invalid or ineffective use without consuming the potion.
+
+## Item information
+
+Tapping any inventory row opens its information page before performing an action. Show item name, icon, rarity (where applicable), quantity, flavor description, actual gameplay effects, duration, target and applicable restrictions. Give/Use/Delete buttons are contextual. Materials and quest items remain inspectable even when they have no direct use. Reading information and backing out never consumes anything. All effect descriptions must match the shared game rules; do not display unimplemented potions as available.
