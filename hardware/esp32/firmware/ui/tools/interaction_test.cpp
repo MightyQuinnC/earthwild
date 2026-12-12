@@ -2074,6 +2074,23 @@ int main() {
       }
   const char *groups[] = {"terrain", "town", "care"};
   const int counts[] = {24, 16, 12};
+  {
+    auto s = fixture(); s.wallMinute = 14 * 60 + 7; s.inventory.gold = 321;
+    hw_ui_init(&s); tick();
+    auto *clock = find_label(lv_screen_active(), "2:07 PM");
+    auto *gold = find_label(lv_screen_active(), "Gold 321");
+    assert(clock && gold);
+    for (auto *overlay : {clock, gold}) {
+      assert(lv_obj_get_style_bg_opa(overlay, 0) == LV_OPA_TRANSP);
+      assert(lv_obj_get_style_border_width(overlay, 0) == 0);
+      assert(!lv_obj_has_flag(overlay, LV_OBJ_FLAG_CLICKABLE));
+      assert(lv_obj_get_parent(overlay) == lv_screen_active());
+    }
+    s.wallMinute++; s.inventory.gold = 400; hw_ui_refresh(); tick();
+    assert(find_label(lv_screen_active(), "2:08 PM"));
+    assert(find_label(lv_screen_active(), "Gold 400"));
+    std::puts("PASS: actual local time and live gold update as transparent borderless text overlays");
+  }
   for (int group = 0; group < 3; ++group)
     for (int i = 0; i < counts[group]; ++i) {
       auto *f = art::tile(groups[group], i);

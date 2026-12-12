@@ -2,12 +2,12 @@
   "schema": 1,
   "brand": "Earthwild",
   "implementation": "handheld-cpp-lvgl",
-  "project_version": "0.1.12",
+  "project_version": "0.1.13",
   "emscripten_version": "7.0.5",
   "emsdk_commit": "5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd",
   "emscripten_upstream_commit": "0c579737e35d4ae5609d3984dbda51ac113f7dff",
   "lvgl_version": "9.3.0",
-  "source_sha256": "885343616ec5b5d22aa68bc733e2a40d7bda601b5310639bbf0226d3304cdb6f",
+  "source_sha256": "eced374cdf64948a136f7d0400f45e3978fabba42e96a6d15f4bcfb7acccd7b8",
   "source_files": 435,
   "initial_memory_bytes": 33554432,
   "maximum_memory_bytes": 67108864,
@@ -21,27 +21,27 @@
   "artifacts": {
     "earthwild.js": {
       "bytes": 51947,
-      "sha256": "fa700c85902b950532dfb4567df594489ef875231471ae531b887114ca35549b"
+      "sha256": "cfce2c32f887ae625440094eb9ebf3c9cfd27f850ed43235c106b5b4d3425c58"
     },
     "earthwild.wasm": {
-      "bytes": 1776654,
-      "sha256": "6ecc58c07e3329e3343ab880b4a9ed148d2ac41832e234ca18308883fc5b7da5"
+      "bytes": 1777207,
+      "sha256": "36dc8e07abd2e15561c882c737c9e85a36f36946d35931988d90db0d8ab9e7f7"
     },
     "index.html": {
-      "bytes": 12435,
-      "sha256": "71ccae1c03c6eb59667a0f56751dda6adee21b99139bb03d3a7857619496c697"
+      "bytes": 12434,
+      "sha256": "f4c3c7f65fb5e428487b29da88fb3c09e9cc1b8d211ad6e43384beeab9bd0e02"
     },
     "handheld.html": {
-      "bytes": 12435,
-      "sha256": "71ccae1c03c6eb59667a0f56751dda6adee21b99139bb03d3a7857619496c697"
+      "bytes": 12434,
+      "sha256": "f4c3c7f65fb5e428487b29da88fb3c09e9cc1b8d211ad6e43384beeab9bd0e02"
     },
     "play.html": {
-      "bytes": 17280,
-      "sha256": "ed47140e34ef3993b3145847a44bd2f47f3d74f027b7123db6c64302db1d1961"
+      "bytes": 17279,
+      "sha256": "84e34d2e223976a018cfa7f145ab4b2da4015ef4076c2154afdf6fcb4d0f03c9"
     },
     "phone.webmanifest": {
-      "bytes": 494,
-      "sha256": "c7baf6818fdaf422cf98f4e814aa8af9b84ccd60d45fe108102f8a10709e4feb"
+      "bytes": 493,
+      "sha256": "6dc27caf22b136ceaa443de709771082fc0a82fef427ac65c4ea6a509a88b46e"
     },
     "assets/icon.svg": {
       "bytes": 1376,
@@ -56,8 +56,8 @@
       "sha256": "04e482840afdb6c3ef173bf3931044d7eda886cf51eaaf3c5319d0aa9dfb4c22"
     },
     "birthday-export.js": {
-      "bytes": 6599,
-      "sha256": "498dd8a3b983055a9ab45cdcba0526be3561bfbed7efc20dca23b3fd5e2e2d27"
+      "bytes": 6598,
+      "sha256": "1b1130c182b129cd8cd01deb9550f5e565a931d56f6b4469875d203c63e6ab71"
     }
   }
 }
