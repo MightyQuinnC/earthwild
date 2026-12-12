@@ -785,7 +785,15 @@ void tile(lv_obj_t *p, const char *category, int index, int x, int y, int size) 
   lv_image_set_scale(im, size * 256 / 48);
   lv_obj_set_pos(im, x + (size - 48) / 2, y + (size - 48) / 2);
 }
+// Central lookup for enterable overworld locations. Future cave, mountain,
+ // dungeon and ruin entrances should register here and in the A-entry dispatcher.
+const char *enterable_location_name(const State &state) {
+  if (atHome(state)) return "The Hearth";
+  const int town = currentTown(state);
+  return town >= 0 ? town_names[town] : nullptr;
+}
 void draw_world() {
+  const char *locationName = enterable_location_name(*g.s);
   int restored = 0;
   for (auto v : g.s->world.guardianDefeated)
     restored += v != 0;
@@ -804,9 +812,19 @@ void draw_world() {
            : restored    ? 8 + h % 8
                          : h % 8,
            sx, sy, 64);
+      const int town = x==4&&y==1 ? 0 : x==7&&y==4 ? 1 : x==2&&y==7 ? 2 : -1;
+      if (town >= 0 || (x==4 && y==4))
+        tile(g.scene, "town", town < 0 || g.s->world.guardianDefeated[town] ? 2 : 1, sx, sy, 64);
       if (!canEnterTile(*g.s, x, y))
         box(g.scene, sx + 27, sy + 28, 10, 10, 0x29393d, 3);
     }
+  if (locationName) {
+    auto *outline = box(g.scene, 152, 135, 64, 64, Ink);
+    lv_obj_set_style_bg_opa(outline, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(outline, 2, 0);
+    lv_obj_set_style_border_color(outline, lv_color_hex(Cream), 0);
+    lv_obj_remove_flag(outline, LV_OBJ_FLAG_CLICKABLE);
+  }
   for (int i = 0; i < g.s->partyCount; ++i) {
     auto idx = g.s->party[i];
     const auto &m = g.s->monsters[idx];
@@ -817,13 +835,20 @@ void draw_world() {
     lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
     bind(hit, Command::PetTap, idx);
     auto *im = picture(hit, m.species, m.stage, 0, 0, size, false, m.sleeping ? 3 : 0);
+    if (locationName) lv_obj_set_style_image_opa(im, 77, 0);
     track_pet(im, idx);
     if (i == 0)
       g.petImage = im;
   }
-  if (currentTown(*g.s) >= 0 || atHome(*g.s)) {
-    auto *hint = label(g.scene, "A: Enter town", 100, 231, 168, Mint);
+  if (locationName) {
+    auto *name = label(g.scene, locationName, 8, 108, W-16, Cream);
+    lv_obj_set_style_text_align(name, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_bg_color(name, lv_color_hex(Ink), 0);
+    lv_obj_set_style_bg_opa(name, LV_OPA_70, 0);
+    auto *hint = label(g.scene, "A: Enter", 108, 211, 152, Mint);
     lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_bg_color(hint, lv_color_hex(Ink), 0);
+    lv_obj_set_style_bg_opa(hint, LV_OPA_70, 0);
   }
 }
 // Palette-reduced sprites derived from the approved campsite artwork.
