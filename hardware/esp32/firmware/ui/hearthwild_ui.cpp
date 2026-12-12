@@ -48,7 +48,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete
+  Birthday, BagActions, BagGive, BagDelete, MapInfo
 };
 enum class Icon {
   Pet,
@@ -821,12 +821,6 @@ void draw_world() {
     if (i == 0)
       g.petImage = im;
   }
-  unsigned char local[3];
-  unsigned n = nearbySpecies(*g.s, local);
-  auto *tray = box(g.scene, 62, 278, 244, 48, 0x243c3e, 4);
-  lv_obj_set_style_bg_opa(tray, 220, 0);
-  for (unsigned i = 0; i < n; ++i)
-    picture(tray, local[i], 3, 20 + i * 72, 0, 44, !g.s->catalog[local[i]]);
   if (currentTown(*g.s) >= 0 || atHome(*g.s)) {
     auto *hint = label(g.scene, "A: Enter town", 100, 231, 168, Mint);
     lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
@@ -1298,7 +1292,7 @@ void draw_book(lv_obj_t *p) {
   }
 }
 void draw_map(lv_obj_t *p) {
-  auto *viewport = box(p, 0, 0, 328, 207, 0x263b40);
+  auto *viewport = box(p, 0, 0, 328, 168, 0x263b40);
   lv_obj_add_flag(viewport, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scrollbar_mode(viewport, LV_SCROLLBAR_MODE_OFF);
   lv_obj_set_scroll_dir(viewport, LV_DIR_ALL);
@@ -1333,16 +1327,40 @@ void draw_map(lv_obj_t *p) {
                  g.s->world.y * g.mapScale + g.mapScale / 2 - 15 * scale / 256);
   lv_obj_remove_flag(location, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_remove_flag(location, LV_OBJ_FLAG_SCROLLABLE);
-  button(p, "-", 8, 215, 68, 35, Command::MapScale, -8);
-  button(p, "+", 252, 215, 68, 35, Command::MapScale, 8);
-  char n[20];
-  std::snprintf(n, sizeof(n), "%s %u", LV_SYMBOL_GPS, g.s->inventory.feathers);
-  label(p, n, 120, 258, 100);
+  button(p, "-", 8, 174, 68, 35, Command::MapScale, -8);
+  button(p, "+", 252, 174, 68, 35, Command::MapScale, 8);
+  char n[32];
+  std::snprintf(n, sizeof(n), "Wings %u", g.s->inventory.feathers);
+  label(p, n, 8, 220, 130);
+  button(p, "Info", 154, 214, 166, 38, Command::Open, static_cast<int>(Panel::MapInfo));
   const char *headings[] = {"North", "East", "South", "West"};
   char heading[48];
   std::snprintf(heading, sizeof(heading), "Direction: %s", headings[g.s->world.direction % 4]);
-  button(p, heading, 82, 215, 164, 35, Command::Open, static_cast<int>(Panel::Directions));
+  button(p, heading, 82, 174, 164, 35, Command::Open, static_cast<int>(Panel::Directions));
 
+}
+void draw_map_info(lv_obj_t *p) {
+  char text[64];
+  std::snprintf(text, sizeof(text), "Current square: %u, %u",
+      static_cast<unsigned>(g.s->world.x)+1, static_cast<unsigned>(g.s->world.y)+1);
+  label(p, text, 8, 0, 310, Mint);
+  if (g.s->world.inTown || currentTown(*g.s)>=0 || atHome(*g.s)) {
+    label(p, "Town / home tile. See local trail species below.", 8, 23, 310);
+  } else {
+    label(p, "Wild monsters on this square", 8, 23, 310);
+  }
+  unsigned char local[3]{};
+  const unsigned n = nearbySpecies(*g.s, local);
+  for (unsigned i=0; i<n; ++i) {
+    const unsigned species=local[i];
+    const bool known=g.s->catalog[species];
+    const int y=65+i*58;
+    auto *entry=box(p, 4, y, 320, 54, 0x294443, 4);
+    picture(entry, species, 3, 4, 2, 48, !known);
+    label(entry, known?kSpecies[species].name:"Undiscovered", 64, 5, 250);
+    if (known) star_badges(entry, speciesStars(species), 64, 28);
+    else label(entry, "Unknown species", 64, 28, 245, Mint);
+  }
 }
 void draw_pair(lv_obj_t *p) {
   if (g.parentA >= g.s->monsterCount || g.parentB >= g.s->monsterCount)
@@ -2444,6 +2462,7 @@ void draw_panel() {
   case Panel::Book:
     title = "Monster List";
     break;
+  case Panel::MapInfo: title = "Local monsters"; break;
   case Panel::Map:
     title = "Map";
     break;
@@ -2560,6 +2579,7 @@ void draw_panel() {
   case Panel::Book:
     draw_book(p);
     break;
+  case Panel::MapInfo: draw_map_info(p); break;
   case Panel::Map:
     draw_map(p);
     break;
