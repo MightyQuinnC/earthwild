@@ -829,18 +829,109 @@ void draw_world() {
     lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
   }
 }
+// Palette-reduced sprites derived from the approved campsite artwork.
+template<unsigned Width, unsigned Height> struct CampSprite {
+  unsigned char pixels[Width * Height * 4]{};
+  lv_image_dsc_t descriptor{};
+  void init(const char *source, const unsigned *palette) {
+    if (descriptor.data) return;
+    for (unsigned i = 0; i < Width * Height; ++i) {
+      const unsigned index = source[i] <= '9' ? source[i] - '0' : source[i] - 'a' + 10;
+      const unsigned color = palette[index];
+      pixels[i*4] = color & 255;
+      pixels[i*4+1] = (color >> 8) & 255;
+      pixels[i*4+2] = (color >> 16) & 255;
+      pixels[i*4+3] = index ? 255 : 0;
+    }
+    descriptor.header.magic = LV_IMAGE_HEADER_MAGIC;
+    descriptor.header.cf = LV_COLOR_FORMAT_ARGB8888;
+    descriptor.header.w = Width;
+    descriptor.header.h = Height;
+    descriptor.header.stride = Width * 4;
+    descriptor.data = pixels;
+    descriptor.data_size = sizeof(pixels);
+  }
+};
+static const unsigned tentPalette[] = {0, 0xfcdc8a, 0xfcd27e, 0xf8c371, 0xe7a156, 0xde8b4b, 0xee6837, 0xb5703f, 0xd54d33, 0xc64232, 0xa0402f, 0x603b32, 0x4f2526, 0x381b1f, 0x340f15, 0x000000};
+static const char tentPixels[] =
+    "0000000000000000000e70005700000000000000"
+    "0000000000000000000b8a0b7b00000000000000"
+    "00000000000000000000b7daad00000000000000"
+    "00000000000000000000da55b000000000000000"
+    "00000000000000000000511c3000000000000000"
+    "0000000000000000000ea53b3d00000000000000"
+    "00000000000004e0e668ebbdb700000000000000"
+    "000000000000da66666857c55860000000000000"
+    "0000000000000e86669a6c9bdc8d000000000000"
+    "000000000000d8966a86666bc588000000000000"
+    "00000000000068a6a8a6b5b47bc8800000000000"
+    "00000000000b889a896653c96d468e0000000000"
+    "0000000000d88898866c51c61d55880000000000"
+    "0000000000888888966544b77b31c99000000000"
+    "000000000998888966e4224cd431599e00000000"
+    "00000000e88889996941513c33452ea900000000"
+    "000000008999998a9d7522edc14425aa90000000"
+    "0000000898888899951112cdd22455caa3000000"
+    "0000003298298933d5111dcddd115159a9300000"
+    "00000e88883883867a33edcddc55134a34e00000"
+    "000007e7dcaba96d512dcdcddcd17777dde00000"
+    "0000ed5ce557aa752eedcdedccdce24b7c300000"
+    "00002d32755b75551aed7777dcdce15a3e030000"
+    "0004c33d777b22a537d77bd7dddcc111330de000"
+    "e40ad3377a5d223a52bbbbbcddddd111a3d01000"
+    "aa50331a77a52a5151ebaabbabadd13213400745"
+    "edeb34254552225242eaaab9b9a9d15225320e7d"
+    "0bd7a5222254d772221996655999d1522aa7ed30"
+    "07eec77753eac4222216964444aa115277aecab0"
+    "00000eee77d14a2ba76dadde00000057de000ae0"
+    "000000000007eeee67e000000000000000000000"
+    "00000000000ae000000000000000000000000000";
+static CampSprite<40, 32> tentSprite;
+static const unsigned firePalette[] = {0, 0xfcf080, 0xf6ca91, 0xedaa4b, 0xc4a49d, 0xf08120, 0x937578, 0xeb4a15, 0x9b5747, 0xcb391a, 0x715b64, 0x584952, 0x47292b, 0x671015, 0x211620, 0x000000};
+static const char firePixels[] =
+    "000000000005000000000000"
+    "000000000000090000000000"
+    "000000000000070000000000"
+    "000000000000077000000000"
+    "000000050077559050000000"
+    "000000000975570000000000"
+    "000000000755770700000000"
+    "000000090751579790700000"
+    "000000070951157590700000"
+    "000000957755155570000000"
+    "000000075555131770000000"
+    "000000095111111790000000"
+    "0000e4c751127d15744e0000"
+    "0000a285751d55e9e82bee00"
+    "00e26ae83e75d85d788246e0"
+    "04443c8ce338e88837ca24ac"
+    "eabec9e835dc1e85837626ae"
+    "ea44427cc8ceded55d2446bb"
+    "ab464a45eed557222e6226ac"
+    "eeaaab444422c24444eaaaae"
+    "0e66ab6646ae444444aa6bbe"
+    "0e8ab6664abaaaa2aabb6be0"
+    "000e0baa6bcaaaaabbe00000"
+    "000000eeee0ebaeee0000000";
+static CampSprite<24, 24> fireSprite;
+void camp_art(const lv_image_dsc_t *source, int x, int y, int scale) {
+  auto *image = lv_image_create(g.scene);
+  lv_image_set_src(image, source);
+  lv_image_set_pivot(image, 0, 0);
+  lv_image_set_scale(image, scale);
+  lv_image_set_antialias(image, false);
+  lv_obj_set_pos(image, x, y);
+  lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
+}
 void draw_camp() {
   box(g.scene, 0, 0, W, SCENE_H, 0x1c3237);
   for (int y = 1; y < 9; ++y)
     for (int x = 0; x < 11; ++x)
       box(g.scene, x * 36 + (y % 2) * 12, y * 31, 3, 3, 0x4d6961);
-  auto *tent = box(g.scene, 32, 52, 116, 100, 0x48694e);
-  for (int r = 0; r < 9; ++r)
-    box(tent, 8 + r * 5, 8 + r * 9, 100 - r * 10, 9, 0x91a070);
-  box(tent, 48, 57, 24, 43, 0x24373a);
-  box(g.scene, 165, 225, 56, 8, 0x896549, 3);
-  box(g.scene, 174, 204, 36, 28, 0xe6a35a, 8);
-  box(g.scene, 184, 193, 16, 33, 0xffd67a, 8);
+  tentSprite.init(tentPixels, tentPalette);
+  fireSprite.init(firePixels, firePalette);
+  camp_art(&tentSprite.descriptor, 28, 45, 768);
+  camp_art(&fireSprite.descriptor, 148, 170, 768);
   for (unsigned i = 0; i < g.s->partyCount; ++i) {
     auto idx = g.s->party[i];
     const auto &m = g.s->monsters[idx];
@@ -854,7 +945,7 @@ void draw_camp() {
     if (i == 0)
       g.petImage = im;
     if (m.sleeping)
-      label(hit, "z z", 65, 0, 30);
+      label(hit, "Zzz", 60, 0, 36);
   }
 }
 bool town_blocked(int x, int y) {
