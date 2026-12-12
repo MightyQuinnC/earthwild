@@ -99,7 +99,7 @@ void swipe(int fromX, int fromY, int toX, int toY) {
   tick(5);
 }
 void open_home_stable() {
-  tap(230, 24);
+  tap(138, 24);
   tap(174, 267);
   tap(174, 125);
 }
@@ -318,7 +318,8 @@ int main() {
     checkBars();
     swipe(180, 350, 180, 80);
     checkBars();
-    tap(46, 414);
+    tap(138, 24);
+    tap(174, 267);
     assert(find_label(lv_screen_active(), "Monster List"));
     auto *sheet = lv_obj_get_child(lv_screen_active(), -1);
     auto *body = lv_obj_get_child(sheet, -1);
@@ -388,15 +389,15 @@ int main() {
     hw_ui_init(&s);
     tick();
     const auto before = s;
-    assert(has_dot(header_button(97)));
-    tap(138, 24);
+    assert(has_dot(header_button(189)));
+    tap(230, 24);
     assert(find_label(lv_screen_active(), "Quests"));
     assert(find_label(lv_screen_active(), "Rebuild the town"));
     assert(find_label(lv_screen_active(), "Wood 2 / 3   Stone 2 / 2\n4 / 5 supplies"));
     assert(!find_label(lv_screen_active(), "Copperbell") &&
            !find_label(lv_screen_active(), "Mossmarket"));
     tap(100, 220);
-    assert(!std::memcmp(&s, &before, sizeof(State)) && has_dot(header_button(97)));
+    assert(!std::memcmp(&s, &before, sizeof(State)) && has_dot(header_button(189)));
     s.inventory.wood = 3;
     hw_ui_refresh();
     tick();
@@ -415,6 +416,72 @@ int main() {
     assert(find_label(lv_screen_active(), "2 / 3 wild victories"));
     std::puts("PASS: the dedicated quest envelope shows only discovered story goals and real "
               "accepted progress, keeps task dots, and never accepts or claims remotely");
+  }
+  {
+    auto s = fixture();
+    s.world.townDiscovered[0] = s.world.guardianDefeated[0] = s.world.townRestored[0] = 1;
+    s.quests[0].completions = 3;
+    s.quests[0].accepted = 1;
+    hw_ui_init(&s);
+    tick();
+    tap(230, 24);
+    assert(find_label(lv_screen_active(), "Active *"));
+    const auto before = s;
+    swipe(270, 230, 80, 230);
+    assert(find_label(lv_screen_active(), "Completed *"));
+    assert(find_text(lv_screen_active(), "Completed 3 times"));
+    assert(find_label(lv_screen_active(), "Relight the Hearth - completed"));
+    assert(find_label(lv_screen_active(), "Rebuild the town - completed"));
+    assert(!std::memcmp(&s, &before, sizeof(State)));
+    swipe(80, 230, 270, 230);
+    assert(find_label(lv_screen_active(), "Active *"));
+    assert(!find_text(lv_screen_active(), "Completed 3 times"));
+    tap_label("Completed");
+    assert(find_label(lv_screen_active(), "Completed *"));
+    hw_ui_init(&s);
+    tick();
+    tap(230, 24);
+    tap_label("Completed");
+    assert(find_text(lv_screen_active(), "Completed 3 times"));
+    std::puts("PASS: left/right quest swipes and tabs switch active/completed lists; saved repeat counts and story completions survive UI reload without rewards");
+  }
+  {
+    auto s = fixture();
+    s.world.camp = 0;
+    assert(canPitchCamp(s));
+    assert(act(s, {ActionKind::SetCamp, 1}) && s.world.camp);
+    assert(act(s, {ActionKind::SetCamp, 0}) && !s.world.camp);
+    for (unsigned blocker = 0; blocker < 5; ++blocker) {
+      s = fixture(); s.world.camp = 0;
+      if (blocker == 0) { s.world.x = 4; s.world.y = 1; }
+      if (blocker == 1) s.world.inTown = 1;
+      if (blocker == 2) s.event = {EncounterType::Cache, 5, 0};
+      if (blocker == 3) s.battle.phase = BattlePhase::Manual;
+      if (blocker == 4) s.pendingRecruitId = s.monsters[0].id;
+      assert(!canPitchCamp(s));
+      const auto before = s;
+      assert(!act(s, {ActionKind::SetCamp, 1}));
+      assert(!std::memcmp(&s, &before, sizeof(State)));
+    }
+    s = fixture(); s.world.camp = 0;
+    s.world.x = 4; s.world.y = 1;
+    hw_ui_init(&s); tick();
+    auto *footer = child_at(lv_screen_active(), 0, 388, 368, 60);
+    auto *tent = child_at(footer, 97, 7, 84, 44);
+    assert(tent && lv_obj_has_state(tent, LV_STATE_DISABLED));
+    tap(138, 418); assert(!s.world.camp);
+    tap(46, 418); assert(s.world.inTown);
+    tap(322, 418); assert(!s.world.inTown);
+    s = fixture(); s.world.camp = 0;
+    s.event = {EncounterType::Cache, 5, 0};
+    hw_ui_init(&s); tick();
+    const auto before = s;
+    tap(322, 418);
+    assert(!std::memcmp(&s, &before, sizeof(State)));
+    tap(46, 418);
+    assert(s.event.type == EncounterType::Cache);
+    assert(!std::memcmp(&s, &before, sizeof(State)));
+    std::puts("PASS: camping rejects towns, encounters, combat and recruit interruptions; A enters locally, B exits locally and backs out of events without claiming them");
   }
   {
     for (unsigned place = 0; place < 3; ++place) {
@@ -440,17 +507,13 @@ int main() {
       assert(find_label(lv_screen_active(), "Settings"));
       assert(has_dot(button_labeled(LV_SYMBOL_DOWNLOAD)));
       tap(324, 80);
-      if (place == 0)
-        tap(46, 418);
-      else {
-        tap(230, 24);
-        tap(174, 267);
-      }
+      tap(138, 24);
+      tap(174, 267);
       assert(find_label(lv_screen_active(), "Monster List"));
       updateAvailable = false;
     }
     std::puts("PASS: Settings stays top-right with update attention in world, camp, and town; "
-              "the bestiary is reachable from the walking footer and each contextual satchel");
+              "the bestiary is reachable from the fixed satchel");
   }
   {
     for (unsigned corner = 0; corner < 2; ++corner) {
@@ -529,7 +592,7 @@ int main() {
     tick();
     const char *titles[] = {"Care", "Satchel", "Settings"};
     for (unsigned menu = 0; menu < 3; ++menu) {
-      tap(menu == 0 ? 46 : 230, 24);
+      tap(menu == 0 ? 46 : 138, 24);
       if (menu == 2)
         tap(259, 267);
       auto *title = find_label(lv_screen_active(), titles[menu]);
@@ -642,26 +705,26 @@ int main() {
     const auto original = s;
     hw_ui_init(&s, hooks);
     tick();
-    assert(has_dot(header_button(189)) && !has_dot(header_button(5)));
-    tap(230, 24);
+    assert(has_dot(header_button(97)) && !has_dot(header_button(5)));
+    tap(138, 24);
     assert(has_dot(button_labeled(LV_SYMBOL_LIST)));
-    assert(has_dot(header_button(189)) && journalReadWrites == 0);
+    assert(has_dot(header_button(97)) && journalReadWrites == 0);
     tap(90, 266);
     assert(find_label(lv_screen_active(), "Journal"));
-    assert(!has_dot(header_button(189)) && !has_dot(header_button(5)));
-    assert(has_dot(header_button(97))); // Unfinished quest work is not unread Journal text.
+    assert(!has_dot(header_button(97)) && !has_dot(header_button(5)));
+    assert(has_dot(header_button(189))); // Unfinished quest work is not unread Journal text.
     assert(journalReadReceipt && journalReadWrites == 1);
     assert(!std::memcmp(&s, &original, sizeof(State)));
     auto restored = s;
     hw_ui_init(&restored, hooks);
     tick();
-    assert(!has_dot(header_button(189)) && !has_dot(header_button(5)));
+    assert(!has_dot(header_button(97)) && !has_dot(header_button(5)));
     const auto minute = advanceTime(restored, restored.wallMinute + 1, restored.elapsedSecond + 60);
     assert(minute);
     hw_ui_result(minute);
     tick();
-    assert(!has_dot(header_button(189)));
-    tap(230, 24);
+    assert(!has_dot(header_button(97)));
+    tap(138, 24);
     assert(!has_dot(button_labeled(LV_SYMBOL_LIST)) && journalReadWrites == 1);
     restored.event.type = EncounterType::Cache;
     restored.event.id = restored.nextBattleId++;
@@ -669,16 +732,16 @@ int main() {
     assert(report && restored.reportCount == 1);
     hw_ui_result(report);
     tick();
-    assert(has_dot(header_button(189)) && has_dot(button_labeled(LV_SYMBOL_LIST)));
+    assert(has_dot(header_button(97)) && has_dot(button_labeled(LV_SYMBOL_LIST)));
     tap(90, 266);
-    assert(!has_dot(header_button(189)) && journalReadWrites == 2);
+    assert(!has_dot(header_button(97)) && journalReadWrites == 2);
     tap(324, 80);
-    tap(230, 24);
+    tap(138, 24);
     updateAvailable = true;
     restored.monsters[0].hunger = 70;
     hw_ui_refresh();
     tick();
-    assert(has_dot(header_button(189)) && has_dot(header_button(5)));
+    assert(has_dot(header_button(97)) && has_dot(header_button(5)));
     assert(!has_dot(button_labeled(LV_SYMBOL_LIST)));
     assert(has_dot(button_labeled(LV_SYMBOL_SETTINGS)));
     auto *bagBody = lv_obj_get_parent(button_labeled(LV_SYMBOL_LIST));
@@ -687,24 +750,24 @@ int main() {
     restored.monsters[0].hunger = 20;
     hw_ui_refresh();
     tick();
-    assert(!has_dot(header_button(189)));
+    assert(!has_dot(header_button(97)));
     restored.world.townRestored[0] = 1;
     hw_ui_refresh();
     tick();
-    assert(has_dot(header_button(189)) && has_dot(button_labeled(LV_SYMBOL_LIST)));
+    assert(has_dot(header_button(97)) && has_dot(button_labeled(LV_SYMBOL_LIST)));
     tap(90, 266);
-    assert(!has_dot(header_button(189)) && journalReadWrites == 3);
+    assert(!has_dot(header_button(97)) && journalReadWrites == 3);
     tap(324, 80);
-    tap(230, 24);
+    tap(138, 24);
     for (unsigned i = 1; i < 5; ++i)
       restored.reports[i] = restored.reports[0];
     restored.reportCount = 5;
     hw_ui_refresh();
     tick();
     tap(90, 266);
-    assert(!has_dot(header_button(189)) && journalReadWrites == 4);
+    assert(!has_dot(header_button(97)) && journalReadWrites == 4);
     tap(324, 80);
-    tap(230, 24);
+    tap(138, 24);
     const auto previous = restored.reports[0];
     restored.event.type = EncounterType::Cache;
     restored.event.id = restored.nextBattleId++;
@@ -714,9 +777,9 @@ int main() {
     assert(previous.battleId != restored.reports[0].battleId);
     hw_ui_result(repeated);
     tick();
-    assert(has_dot(header_button(189)) && has_dot(button_labeled(LV_SYMBOL_LIST)));
+    assert(has_dot(header_button(97)) && has_dot(button_labeled(LV_SYMBOL_LIST)));
     tap(90, 266);
-    assert(!has_dot(header_button(189)) && journalReadWrites == 5);
+    assert(!has_dot(header_button(97)) && journalReadWrites == 5);
     std::puts("PASS: reading the Journal clears its unread dots across reload, new reports and "
               "town progress restore them, identical reports with new IDs are unread, clock "
               "ticks do not mark notices unread, and care/update dots remain independent");
@@ -807,7 +870,7 @@ int main() {
     tap(74, 108);
     tick(65);
     assert(s.inventory.food == food && s.totalSteps == steps);
-    tap(138, 418);
+    tap(46, 418);
     tap(174, 120);
     assert(s.inventory.food == food + 1 && s.inventory.gold == 92 && s.totalSteps == steps);
     std::puts("PASS: tapping a shop walks there; Interact is required to enter; town movement "
@@ -979,88 +1042,53 @@ int main() {
     s.world.camp = 0;
     hw_ui_init(&s);
     tick();
-    tap(230, 24);
+    tap(138, 418);
     assert(s.world.camp == 1);
     tap(322, 418);
     assert(s.world.camp == 0);
-    tap(138, 418);
-    auto *sheet = lv_obj_get_child(lv_screen_active(), -1);
-    auto *body = lv_obj_get_child(sheet, -1);
-    assert(lv_obj_get_child_count(body) > 0);
-    std::puts("PASS: camp is a header icon, leaving camp resumes travel, and its former footer "
-              "slot opens the satchel");
+    tap(138, 24);
+    assert(find_label(lv_screen_active(), "Satchel"));
+    tap(174, 267);
+    assert(find_label(lv_screen_active(), "Monster List"));
+    tap(322, 418);
+    assert(find_label(lv_screen_active(), "Satchel"));
+    tap(322, 418);
+    assert(!find_label(lv_screen_active(), "Satchel"));
+    assert(!s.world.camp);
+    const auto unchanged = s;
+    tap(322, 418);
+    assert(!std::memcmp(&s, &unchanged, sizeof(State)));
+    tap(46, 24);
+    tap_label("Team & stable");
+    assert(find_label(lv_screen_active(), "Stable"));
+    tap(322, 418);
+    assert(find_label(lv_screen_active(), "Care"));
+    swipe(50, 222, 150, 222);
+    assert(find_label(lv_screen_active(), "Stats"));
+    std::puts("PASS: tent pitches camp, B packs it, bag stays in slot 2, and B walks back through nested panels without teleporting");
   }
   {
     auto s = fixture();
     s.world.camp = 0;
     hw_ui_init(&s);
     tick();
-    const auto steps = s.totalSteps;
-    const auto wx = s.world.x, wy = s.world.y;
+    const auto before = s;
     const int choices[4][2] = {{180, 135}, {272, 202}, {180, 270}, {88, 202}};
-    const unsigned short compassMask[16] = {0,      0x0180, 0x03c0, 0x07e0, 0x0180, 0x0180,
-                                            0x2184, 0x6186, 0xffff, 0x6186, 0x2184, 0x0180,
-                                            0x0180, 0x07e0, 0x03c0, 0x0180};
-    const int tips[4][2] = {{7, 2}, {14, 8}, {7, 14}, {1, 8}};
+    const char *headings[] = {"North", "East", "South", "West"};
     for (unsigned direction = 0; direction < 4; ++direction) {
-      tap(322, 418);
+      tap(230, 418);
+      char heading[48];
+      std::snprintf(heading, sizeof(heading), "Direction: %s", headings[s.world.direction]);
+      tap_label(heading);
       tap(choices[direction][0], choices[direction][1]);
-      assert(s.world.direction == direction && s.totalSteps == steps && s.world.x == wx &&
-             s.world.y == wy);
+      assert(s.world.direction == direction && s.totalSteps == before.totalSteps &&
+             s.world.x == before.world.x && s.world.y == before.world.y);
       auto *footer = child_at(lv_screen_active(), 0, 388, 368, 60);
       assert(footer && lv_obj_get_child_count(footer) == 4);
-      assert(child_at(footer, 5, 7, 84, 44));
-      assert(child_at(footer, 97, 7, 84, 44));
-      auto *mapButton = child_at(footer, 189, 7, 84, 44);
-      assert(mapButton);
-      auto *mapImage = lv_obj_get_child(mapButton, -1);
-      assert(lv_obj_check_type(mapImage, &lv_image_class));
-      auto *compass = child_at(footer, 281, 7, 84, 44);
-      assert(compass && lv_obj_has_flag(compass, LV_OBJ_FLAG_CLICKABLE));
-      unsigned images = 0;
-      for (unsigned i = 0; i < lv_obj_get_child_count(compass); ++i) {
-        auto *child = lv_obj_get_child(compass, i);
-        if (lv_obj_check_type(child, &lv_image_class)) {
-          assert(lv_image_get_rotation(child) == 0 && lv_image_get_scale(child) == 512);
-          assert(lv_obj_get_x(child) == lv_obj_get_x(mapImage) &&
-                 lv_obj_get_y(child) == lv_obj_get_y(mapImage));
-          const auto *art = static_cast<const lv_image_dsc_t *>(lv_image_get_src(child));
-          assert(art && art->header.w == 16 && art->header.h == 16 &&
-                 art->header.cf == LV_COLOR_FORMAT_ARGB8888 && art->header.stride == 64);
-          for (unsigned py = 0; py < 16; ++py)
-            for (unsigned px = 0; px < 16; ++px) {
-              const auto offset = (py * 16 + px) * 4;
-              const bool opaque = compassMask[py] & (1u << (15 - px));
-              assert(art->data[offset + 3] == (opaque ? 255 : 0));
-              if (opaque) {
-                const unsigned color = art->data[offset] | (art->data[offset + 1] << 8) |
-                                       (art->data[offset + 2] << 16);
-                assert(color == 0xffd36e || color == 0x6d806a);
-              }
-            }
-          unsigned highlighted = 0;
-          for (unsigned heading = 0; heading < 4; ++heading) {
-            const auto offset = (tips[heading][1] * 16 + tips[heading][0]) * 4;
-            const unsigned color =
-                art->data[offset] | (art->data[offset + 1] << 8) | (art->data[offset + 2] << 16);
-            const bool selected = heading == direction;
-            assert(color == (selected ? 0xffd36e : 0x6d806a));
-            highlighted += selected;
-          }
-          assert(highlighted == 1);
-          ++images;
-        }
-      }
-      assert(images == 1);
-      auto *scene = child_at(lv_screen_active(), 0, 52, 368, 336);
-      assert(scene && !child_at(scene, 286, 12, 64, 76));
+      assert(find_label(footer, "A") && find_label(footer, "B"));
+      assert(!find_label(child_at(lv_screen_active(), 0, 52, 368, 336), LV_SYMBOL_HOME));
     }
-    tap(322, 24);
-    assert(find_label(lv_screen_active(), "Settings"));
-    assert(s.totalSteps == steps && s.world.x == wx && s.world.y == wy);
-    std::puts("PASS: the bottom-right direction icon uses the original chunky 16-pixel menu "
-              "mask at 2x, highlights each saved heading, opens its choices, leaves terrain "
-              "clear, and keeps Settings at top-right without creating movement or steps");
+    std::puts("PASS: direction selection lives inside the map, preserves location/steps, and leaves B in the last fixed slot");
   }
   {
     auto s = fixture();
@@ -1069,15 +1097,15 @@ int main() {
     const auto food = s.inventory.food;
     hw_ui_init(&s);
     tick();
-    tap(230, 24);
+    tap(138, 24);
     assert(find_label(lv_screen_active(), "Satchel") && !find_label(lv_screen_active(), "Shop"));
     tap(324, 80);
-    tap(300, 100);
+    tap(46, 418);
     assert(s.world.camp && !s.world.inTown && atHome(s));
     tap(74, 108);
     tick(65);
     assert(s.inventory.food == food);
-    tap(138, 418);
+    tap(46, 418);
     assert(find_label(lv_screen_active(), "Shop"));
     assert(find_label(lv_screen_active(), "Food  8 G"));
     assert(!find_label(lv_screen_active(), "Ether  18 G") &&
@@ -1396,7 +1424,8 @@ int main() {
     auto s = fixture();
     hw_ui_init(&s);
     tick();
-    tap(46, 418);
+    tap(138, 24);
+    tap(174, 267);
     assert(!find_label(lv_screen_active(), "20"));
     s.knownRecipeHints |= 1u << 13;
     hw_ui_refresh();
@@ -1554,7 +1583,8 @@ int main() {
     family_fixture::reset(away);
     hw_ui_init(&away, family_fixture::hooks());
     tick();
-    tap(46, 418);
+    tap(138, 24);
+    tap(174, 267);
     tap(174, 125);
     tap(272, 80);
     assert(find_label(lv_screen_active(), "Hibernating") &&
@@ -1624,7 +1654,12 @@ int main() {
         tap(324, 80);
         assert(s.battle.phase == BattlePhase::None);
         if (town == 0 && stage == 0) {
-          tap(138, 418); // the existing deliberate Interact still starts its challenge
+          tap(46, 418); // Talk first, then deliberately choose the challenge.
+          auto *challenge = button_labeled("Challenge guardian");
+          assert(challenge);
+          lv_obj_scroll_to_view(challenge, LV_ANIM_OFF);
+          tick();
+          tap_label("Challenge guardian");
           assert(s.battle.phase == BattlePhase::Manual && s.battle.guardian);
         }
       }
@@ -1637,7 +1672,7 @@ int main() {
     hw_ui_init(&s);
     tick();
     assert(!find_label(lv_screen_active(), "EARTHWILD"));
-    tap(300, 100); // revisit the physical Hearth with a progressed save
+    tap(46, 418); // revisit the physical Hearth with a progressed save
     const auto progressed = s;
     tap(184, 218);
     tick(100);
@@ -1924,11 +1959,11 @@ int main() {
     }
     hw_ui_init(&s);
     tick();
-    assert(!has_dot(header_button(97)));
+    assert(!has_dot(header_button(189)));
     s.quests[0].accepted = 1;
     hw_ui_refresh();
     tick();
-    assert(has_dot(header_button(97)));
+    assert(has_dot(header_button(189)));
     std::puts(
         "PASS: zone-only date/time previews match the final displayed local clock without "
         "resetting UTC, manually edited local time survives zone changes, and date folds "

@@ -1,8 +1,8 @@
 # Earthwild
 
-Play the phone demo: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.11
+Play the phone demo: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.12
 
-ESP32 handheld preview: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/handheld.html?build=0.1.11
+ESP32 handheld preview: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/handheld.html?build=0.1.12
 
 The current game uses the shared C++17 core and LVGL touchscreen in
 [hardware/esp32/firmware](hardware/esp32/firmware/README.md). ESP32 firmware and the
@@ -33,6 +33,23 @@ month/day; no birth year is collected. Settings → Setup revisits these choices
 without restarting an existing game. Birthday parties show every currently owned
 monster, including the frozen stable, with the player in the center. Browser
 players can save the complete card as a PNG; larger collections extend the card.
+
+The exploration controls stay in eight fixed positions (left to right):
+
+| Row | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| Top | Slime: team, stats, care | Bag: all items/materials | Quests | Wrench: settings |
+| Bottom | A: local interaction | Tent: pitch/pack camp | World map | B: back/exit |
+
+Swipe quests left for completed and right for active; both lists also have tap tabs.
+Completed town milestones and repeat-request counts come from the existing save.
+Use the map's Direction button to choose your heading. The in-scene house button
+has been removed: A enters the town or Hearth only when standing at that location.
+B returns through nested panels; in town it walks to the exit, then exits on the
+next press, and at camp it packs up. It never teleports home. Camping is disabled
+in towns, on town tiles, and during encounters, battles, or pending recruitment.
+Food and play remain in monster care. Battle and first-start setup retain their
+specialized screens and explicit actions.
 
 The phone demo presents that same game in a single-screen touch layout. More
 contains simulated walking controls; Talk offers pet phrases without requiring
@@ -66,3 +83,4 @@ The current deployment source is also retained in the adjacent
 fingerprint are recorded in `output/hearthwild/earthwild-v21-deployment.json` in
 the parent workspace. Keep browser distribution files synchronized from the
 shared native sources before publishing updates.
+

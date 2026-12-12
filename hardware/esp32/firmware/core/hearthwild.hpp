@@ -212,6 +212,7 @@ int currentTown(const State&);
 // Names/prices are stable; unavailable items cannot be bought through act().
 ShopOffer shopOffer(const State&, ShopItem);
 bool canEnterTile(const State&, std::uint8_t x, std::uint8_t y);
+bool canPitchCamp(const State&);
 std::uint8_t tileHabitat(std::uint8_t x, std::uint8_t y);
 // At most three local wild species; caller may show silhouettes without cataloging.
 std::uint8_t nearbySpecies(const State&, std::uint8_t out[3]);
@@ -235,3 +236,4 @@ Result normalizeStatCaps(State&);
 bool validateStatePayload(const void*, std::size_t);
 Result importStatePayload(const void*, std::size_t, State& destination);
 } // namespace hearthwild
+

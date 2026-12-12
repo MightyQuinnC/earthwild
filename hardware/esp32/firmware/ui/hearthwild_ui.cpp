@@ -138,6 +138,10 @@ enum class Command {
   AckRecruit,
   PetMenu,
   HomeTown,
+  Navigate,
+  Interact,
+  Back,
+  QuestTab,
   FamilyOpen,
   FamilyFocus,
   FamilyRoot,
@@ -225,6 +229,10 @@ struct Context {
   int bodyScroll = 0, mapScrollX = 0, mapScrollY = 0;
   Panel panel = Panel::None;
   Panel renderedPanel = Panel::None;
+  struct Navigation { Panel panel; int scroll; unsigned char selected; bool team; };
+  std::array<Navigation, 16> history{};
+  unsigned historyCount = 0;
+  bool completedQuests = false;
   unsigned char selected = 0, parentA = 0, parentB = 0;
   SpellMask spellMask = 0;
   unsigned char passiveMask = 0, actor = 0;
@@ -241,7 +249,7 @@ struct Context {
   unsigned lastWalk = 0, lastAnimation = 0, jiggleUntil = 0, growthUntil = 0, growthStart = 0;
   unsigned char growthSpecies = 0, growthStage = 1;
   unsigned char growthMonster = 0;
-  unsigned lastEventId = 0;
+  unsigned lastEventId = 0, dismissedEventId = 0;
   unsigned terminalBattleId = 0, terminalSince = 0;
   std::uint32_t journalReadReceipt = 0;
   unsigned greetingUntil = 0;
@@ -279,13 +287,12 @@ const unsigned short glyphs[][16] = {
     // Earth globe: round coast and two distinct land masses.
     {0, 0x03c0, 0x0c30, 0x1e38, 0x3e74, 0x4e7a, 0x473a, 0x4332, 0x4192, 0x41a2, 0x4182, 0x211c,
      0x1218, 0x0c30, 0x03c0, 0},
-    {0, 0, 0x0180, 0x03c0, 0x0660, 0x0c30, 0x1818, 0x318c, 0x6186, 0x6186, 0x6186, 0x6186, 0x7ffe,
-     0, 0, 0},
+    // Pitched triangular tent with a central opening.
+    {0x0100, 0x0380, 0x0380, 0x03c0, 0x06c0, 0x06e0, 0x0d70, 0x0d30, 0x1ab8, 0x1a9c, 0x344c, 0x344e, 0x6426, 0x6827, 0xffff, 0xffff},
     {0, 0x0180, 0x03c0, 0x07e0, 0x0180, 0x0180, 0x2184, 0x6186, 0xffff, 0x6186, 0x2184, 0x0180,
      0x0180, 0x07e0, 0x03c0, 0x0180},
-    // Cog teeth around a square-cut central axle hole.
-    {0, 0x03c0, 0x03c0, 0x1998, 0x1ff8, 0x0e70, 0x7c3e, 0x7c3e, 0x7c3e, 0x7c3e, 0x0e70, 0x1ff8,
-     0x1998, 0x03c0, 0x03c0, 0},
+    // Open-ended wrench with a thick diagonal handle.
+    {0x0000, 0x39c0, 0x39c0, 0x39c0, 0x39c0, 0x3fc0, 0x1f80, 0x1fc0, 0x03e0, 0x01f0, 0x00f8, 0x007e, 0x003f, 0x001f, 0x001f, 0x000e},
     {0, 0, 0x3ffc, 0x6006, 0x4002, 0x4992, 0x4992, 0x4002, 0x6006, 0x3ffc, 0x0600, 0x0c00, 0x1800,
      0, 0, 0},
     {0, 0, 0x0180, 0x0180, 0x0180, 0x0198, 0x01bc, 0x1ffe, 0x3ffe, 0x3ffe, 0x1ffe, 0x0ffc, 0x07f8,
@@ -679,14 +686,22 @@ const Monster *selected() {
   return g.selected < g.s->monsterCount ? &g.s->monsters[g.selected] : nullptr;
 }
 void open(Panel p) {
-  if (g.panel != p)
+  if (g.panel != p) {
+    if (g.historyCount == g.history.size()) {
+      for (unsigned i = 1; i < g.historyCount; ++i) g.history[i - 1] = g.history[i];
+      --g.historyCount;
+    }
+    g.history[g.historyCount++] = {g.panel, g.body ? lv_obj_get_scroll_y(g.body) : 0,
+                                  g.selected, g.teamPetView};
     g.bodyScroll = 0;
+  }
   g.panel = p;
   if (p == Panel::Journal)
     read_journal();
   g.dirty = true;
 }
 void close() {
+  g.historyCount = 0;
   g.panel = Panel::None;
   g.noticeOpen = false;
   g.dirty = true;
@@ -719,38 +734,34 @@ lv_obj_t *sheet(const char *name) {
   return body;
 }
 void draw_bars() {
-  auto *top = box(g.root, 0, 0, W, TOP, 0x172c32);
-  icon_button(top, Icon::Pet, 5, 4, Command::PetMenu, 0, 0, needs_care());
-  icon_button(top, Icon::Quests, 97, 4, Command::Open, static_cast<int>(Panel::Quests), 0,
-              quest_log_attention());
-  if (!g.s->world.inTown && !g.s->world.camp)
-    icon_button(top, Icon::Tent, 189, 4, Command::Camp, 1);
-  else
-    icon_button(top, Icon::Bag, 189, 4, Command::Open, static_cast<int>(Panel::Bag), 0,
-                bag_attention());
-  icon_button(top, Icon::Gear, 281, 4, Command::Open, static_cast<int>(Panel::Settings), 0,
+  auto *top = box(g.root, 0, 0, W, TOP, Ink);
+  icon_button(top, Icon::Pet, 5, 4, Command::Navigate, 0, 0, needs_care());
+  icon_button(top, Icon::Bag, 97, 4, Command::Navigate, 1, 0, bag_attention());
+  icon_button(top, Icon::Quests, 189, 4, Command::Navigate, 2, 0, quest_log_attention());
+  icon_button(top, Icon::Gear, 281, 4, Command::Navigate, 3, 0,
               g.hooks.update_available && g.hooks.update_available());
-  auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, 0x172c32);
-  if (g.s->world.inTown || g.homeTown) {
-    icon_button(bottom, Icon::Talk, 5, 7, Command::TownTalk);
-    icon_button(bottom, Icon::Hand, 97, 7, Command::TownInteract);
-    icon_button(bottom, Icon::Map, 189, 7, Command::Open, static_cast<int>(Panel::Map));
-    icon_button(bottom, Icon::Exit, 281, 7, Command::TownExit);
-  } else if (g.s->world.camp) {
-    icon_button(bottom, Icon::Food, 5, 7, Command::CareAction, static_cast<int>(ActionKind::Feed));
-    icon_button(bottom, Icon::Play, 97, 7, Command::Open, static_cast<int>(Panel::Games));
-    icon_button(bottom, Icon::Moon, 189, 7, Command::CareAction,
-                static_cast<int>(g.s->monsters[g.selected].sleeping ? ActionKind::Wake
-                                                                    : ActionKind::Sleep));
-    icon_button(bottom, Icon::Exit, 281, 7, Command::Camp, 0);
-  } else {
-    icon_button(bottom, Icon::Book, 5, 7, Command::Open, static_cast<int>(Panel::Book), 0,
-                stable_needs_care());
-    icon_button(bottom, Icon::Bag, 97, 7, Command::Open, static_cast<int>(Panel::Bag), 0,
-                bag_attention());
-    icon_button(bottom, Icon::Map, 189, 7, Command::Open, static_cast<int>(Panel::Map));
-    direction_button(bottom);
+  auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, Ink);
+  auto *action = button(bottom, "A", 5, 7, 84, 44, Command::Interact);
+  auto *tent = icon_button(bottom, Icon::Tent, 97, 7, Command::Camp, !g.s->world.camp);
+  icon_button(bottom, Icon::Map, 189, 7, Command::Navigate, 4);
+  auto *back = button(bottom, "B", 281, 7, 84, 44, Command::Back);
+  const bool campAllowed = !g.homeTown && !g.s->world.inTown &&
+      !any_battle() && g.s->event.type == EncounterType::None &&
+      (g.s->world.camp || canPitchCamp(*g.s));
+  const bool actionAllowed = g.panel == Panel::Dialogue || g.panel == Panel::Event ||
+      (g.panel == Panel::None && (g.homeTown || g.s->world.inTown ||
+       currentTown(*g.s) >= 0 || atHome(*g.s) || g.s->world.camp ||
+       g.s->event.type != EncounterType::None));
+  for (auto *target : {campAllowed ? nullptr : tent, actionAllowed ? nullptr : action,
+                       g.panel != Panel::None || g.homeTown || g.s->world.inTown ||
+                       g.s->world.camp ? nullptr : back}) {
+    if (target) {
+      lv_obj_add_state(target, LV_STATE_DISABLED);
+      lv_obj_set_style_opa(target, LV_OPA_40, LV_STATE_DISABLED);
+    }
   }
+  if (g.s->world.camp && campAllowed)
+    lv_obj_set_style_border_color(tent, lv_color_hex(Cream), 0);
 }
 void tile(lv_obj_t *p, const char *category, int index, int x, int y, int size) {
   auto *d = art::tile(category, index);
@@ -803,10 +814,10 @@ void draw_world() {
   lv_obj_set_style_bg_opa(tray, 220, 0);
   for (unsigned i = 0; i < n; ++i)
     picture(tray, local[i], 3, 20 + i * 72, 0, 44, !g.s->catalog[local[i]]);
-  if (currentTown(*g.s) >= 0)
-    button(g.scene, LV_SYMBOL_HOME, 140, 223, 88, 44, Command::Enter);
-  else if (atHome(*g.s))
-    button(g.scene, LV_SYMBOL_HOME, 140, 223, 88, 44, Command::HomeTown);
+  if (currentTown(*g.s) >= 0 || atHome(*g.s)) {
+    auto *hint = label(g.scene, "A: Enter town", 100, 231, 168, Mint);
+    lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
+  }
 }
 void draw_camp() {
   box(g.scene, 0, 0, W, SCENE_H, 0x1c3237);
@@ -834,9 +845,6 @@ void draw_camp() {
       g.petImage = im;
     if (m.sleeping)
       label(hit, "z z", 65, 0, 30);
-  }
-  if (atHome(*g.s)) {
-    button(g.scene, LV_SYMBOL_HOME, 266, 25, 68, 54, Command::HomeTown);
   }
 }
 bool town_blocked(int x, int y) {
@@ -983,6 +991,8 @@ void draw_care(lv_obj_t *p) {
               static_cast<int>(m->sleeping ? ActionKind::Wake : ActionKind::Sleep));
   icon_button(p, Icon::Star, 105, 154, Command::CareAction, static_cast<int>(ActionKind::Train));
   icon_button(p, Icon::Heart, 205, 154, Command::Open, static_cast<int>(Panel::Monster));
+  button(p, "Team & stable", 5, 212, 284, 36, Command::Open, static_cast<int>(Panel::Roster));
+
 }
 void draw_roster(lv_obj_t *p, bool choose) {
   for (unsigned i = 0; i < g.s->monsterCount; ++i) {
@@ -1120,6 +1130,9 @@ void draw_bag(lv_obj_t *p) {
               stable_needs_care());
   button(p, LV_SYMBOL_SETTINGS, 222, 144, 84, 44, Command::Open, static_cast<int>(Panel::Settings),
          0, g.hooks.update_available && g.hooks.update_available());
+  std::snprintf(text, sizeof(text), "Wood  %u     Stone  %u\nDust  %u", v.wood, v.stone, v.dust);
+  label(p, text, 12, 204, 304);
+
 }
 void draw_book(lv_obj_t *p) {
   button(p, "Stable", 8, 0, 304, 44, Command::Open, static_cast<int>(Panel::Roster), 0,
@@ -1178,7 +1191,12 @@ void draw_map(lv_obj_t *p) {
   button(p, "+", 252, 215, 68, 35, Command::MapScale, 8);
   char n[20];
   std::snprintf(n, sizeof(n), "%s %u", LV_SYMBOL_GPS, g.s->inventory.feathers);
-  label(p, n, 120, 224, 100);
+  label(p, n, 120, 258, 100);
+  const char *headings[] = {"North", "East", "South", "West"};
+  char heading[48];
+  std::snprintf(heading, sizeof(heading), "Direction: %s", headings[g.s->world.direction % 4]);
+  button(p, heading, 82, 215, 164, 35, Command::Open, static_cast<int>(Panel::Directions));
+
 }
 void draw_pair(lv_obj_t *p) {
   if (g.parentA >= g.s->monsterCount || g.parentB >= g.s->monsterCount)
@@ -1798,7 +1816,35 @@ void draw_journal(lv_obj_t *p) {
   }
 }
 void draw_quests(lv_obj_t *p) {
-  int y = 0;
+  button(p, g.completedQuests ? "Active" : "Active *", 4, 0, 154, 40, Command::QuestTab, 0);
+  button(p, g.completedQuests ? "Completed *" : "Completed", 170, 0, 154, 40, Command::QuestTab, 1);
+  int y = 52;
+  if (g.completedQuests) {
+    char text[144];
+    for (unsigned town = 0; town < 3; ++town) {
+      const auto &q = g.s->quests[town];
+      if (!g.s->world.guardianDefeated[town] && !g.s->world.townRestored[town] && !q.completions)
+        continue;
+      label(p, town_names[town], 8, y, 308, Mint);
+      y += 28;
+      if (g.s->world.guardianDefeated[town]) {
+        label(p, "Relight the Hearth - completed", 10, y, 304);
+        y += 40;
+      }
+      if (g.s->world.townRestored[town]) {
+        label(p, "Rebuild the town - completed", 10, y, 304);
+        y += 40;
+      }
+      if (q.completions) {
+        std::snprintf(text, sizeof(text), "%s\nCompleted %u time%s", kQuests[town].name,
+                      q.completions, q.completions == 1 ? "" : "s");
+        label(p, text, 10, y, 304);
+        y += 68;
+      }
+    }
+    if (y == 52) label(p, "No completed quests yet.", 10, y, 304, Mint);
+    return;
+  }
   char text[144];
   for (unsigned town = 0; town < 3; ++town) {
     if (!g.s->world.townDiscovered[town])
@@ -1858,8 +1904,8 @@ void draw_quests(lv_obj_t *p) {
     }
     y += 8;
   }
-  if (!y)
-    label(p, "Seek Gondwanaland.\nFollow the trail and listen in towns.", 10, 10, 304);
+  if (y == 52)
+    label(p, "Seek Gondwanaland.\nFollow the trail and listen in towns.", 10, y, 304);
 }
 void draw_shop(lv_obj_t *p) {
   char text[48];
@@ -2130,6 +2176,9 @@ void draw_quest(lv_obj_t *p) {
     button(p, LV_SYMBOL_PLUS, 12, 183, 140, 48, Command::AcceptQuest, t, 0, true);
   if (q.accepted && questProgress(*g.s, t) >= def.target)
     button(p, LV_SYMBOL_OK, 176, 183, 140, 48, Command::ClaimQuest, t, 0, true);
+  if (g.s->world.guardianDefeated[t] && !g.s->world.townRestored[t])
+    button(p, "Rebuild town", 12, 243, 304, 44, Command::Restore);
+
 }
 void draw_event(lv_obj_t *p) {
   switch (g.s->event.type) {
@@ -2220,6 +2269,15 @@ void pet_gesture(lv_event_t *e) {
     g.selected = g.s->party[position];
     g.dirty = true;
   }
+}
+void quest_gesture(lv_event_t *e) {
+  if (g.panel != Panel::Quests) return;
+  auto *input = lv_event_get_indev(e);
+  if (!input) return;
+  const auto direction = lv_indev_get_gesture_dir(input);
+  if (direction != LV_DIR_LEFT && direction != LV_DIR_RIGHT) return;
+  lv_indev_wait_release(input);
+  command(Command::QuestTab, direction == LV_DIR_LEFT ? 1 : 0, 0);
 }
 void draw_panel() {
   if (g.panel == Panel::None)
@@ -2453,9 +2511,20 @@ void draw_panel() {
       if (g.s->party[i] == g.selected)
         button(p, LV_SYMBOL_MINUS, 86, 195, 156, 42, Command::PartyRemove, i);
     break;
-  case Panel::Dialogue:
-    label(p, g.noticeText, 8, 5, 310);
+  case Panel::Dialogue: {
+    auto *text = label(p, g.noticeText, 8, 5, 310);
+    const int town = currentTown(*g.s);
+    if (town >= 0 && g.s->world.inTown && !g.homeTown && near(3, 2) &&
+        !g.s->world.guardianDefeated[town]) {
+      lv_obj_update_layout(text);
+      button(p, "Challenge guardian", 8, 18 + lv_obj_get_height(text), 304, 44, Command::Challenge);
+    } else if (town == 2 && g.s->world.inTown && near(3, 2) && g.s->breederUnlocked) {
+      lv_obj_update_layout(text);
+      button(p, "Stable", 8, 18 + lv_obj_get_height(text), 304, 44, Command::Open,
+             static_cast<int>(Panel::Roster));
+    }
     break;
+  }
   case Panel::Event:
     draw_event(p);
     break;
@@ -2501,6 +2570,11 @@ void draw_panel() {
     lv_obj_set_scroll_dir(p, LV_DIR_NONE);
     box(p, 150, 259, 6, 6, g.panel == Panel::Care ? Cream : 0x526a67, 3);
     box(p, 164, 259, 6, 6, g.panel == Panel::Monster ? Cream : 0x526a67, 3);
+  }
+  if (g.panel == Panel::Quests) {
+    auto *outer = lv_obj_get_parent(p);
+    lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
   lv_obj_update_layout(p);
   lv_obj_scroll_to_y(p, g.bodyScroll, LV_ANIM_OFF);
@@ -2671,8 +2745,6 @@ void render() {
   g.petCount = 0;
   if (g.body && g.panel == g.renderedPanel)
     g.bodyScroll = lv_obj_get_scroll_y(g.body);
-  else
-    g.bodyScroll = 0;
   if (g.mapViewport) {
     g.mapScrollX = lv_obj_get_scroll_x(g.mapViewport);
     g.mapScrollY = lv_obj_get_scroll_y(g.mapViewport);
@@ -2720,7 +2792,7 @@ void render() {
     return;
   }
   if (g.s->event.type != EncounterType::None &&
-      (g.s->event.id != g.lastEventId || g.panel == Panel::None)) {
+      (g.s->event.id != g.lastEventId || (g.panel == Panel::None && g.s->event.id != g.dismissedEventId))) {
     g.lastEventId = g.s->event.id;
     g.panel = Panel::Event;
   }
@@ -2826,18 +2898,9 @@ void interact() {
   } else if (near(5, 2)) {
     dispatch({ActionKind::Rest, g.selected});
   } else if (near(3, 2)) {
-    if (!g.s->world.guardianDefeated[t])
-      dispatch({ActionKind::ChallengeGuardian});
-    else if (t == 2) {
-      dispatch({ActionKind::VisitBreeder});
-      open(Panel::Roster);
-    } else
-      talk();
+    talk();
   } else if (near(3, 4)) {
-    if (g.s->world.guardianDefeated[t])
-      dispatch({ActionKind::RestoreTown});
-    else
-      talk();
+    talk();
   } else if (near(1, 4)) {
     if (t == 2) {
       const bool first = !g.s->breederUnlocked;
@@ -2913,6 +2976,54 @@ void command(Command c, int a, int b) {
   if (g.growthUntil && lv_tick_get() < g.growthUntil)
     return;
   switch (c) {
+  case Command::Navigate:
+    close();
+    if (a == 0) command(Command::PetMenu, 0, 0);
+    else open(a == 1 ? Panel::Bag : a == 2 ? Panel::Quests : a == 3 ? Panel::Settings : Panel::Map);
+    break;
+  case Command::QuestTab:
+    if (g.completedQuests != (a != 0)) {
+      g.completedQuests = a != 0;
+      g.bodyScroll = 0;
+      if (g.body) lv_obj_scroll_to_y(g.body, 0, LV_ANIM_OFF);
+      g.dirty = true;
+    }
+    break;
+  case Command::Interact:
+    if (g.panel == Panel::Dialogue) command(Command::Back, 0, 0);
+    else if (g.panel == Panel::Event) {
+      if (g.s->event.type == EncounterType::Merchant) open(Panel::Shop);
+      else command(Command::InteractEvent, 0, 0);
+    } else if (g.panel == Panel::None) {
+      if (g.s->event.type != EncounterType::None) { g.dismissedEventId = 0; open(Panel::Event); }
+      else if (g.homeTown || g.s->world.inTown) interact();
+      else if (atHome(*g.s)) command(Command::HomeTown, 0, 0);
+      else if (currentTown(*g.s) >= 0) command(Command::Enter, 0, 0);
+      else if (g.s->world.camp) command(Command::PetMenu, 0, 0);
+    }
+    break;
+  case Command::Back:
+    if (g.panel != Panel::None) {
+      if (g.panel == Panel::Event) {
+        // Back leaves the event pending; A reopens it without spending or claiming.
+        g.dismissedEventId = g.s->event.id;
+        close();
+        break;
+      }
+      if (g.historyCount) {
+        const auto previous = g.history[--g.historyCount];
+        g.panel = previous.panel;
+        g.selected = previous.selected;
+        g.teamPetView = previous.team;
+        g.bodyScroll = previous.scroll;
+        g.body = nullptr; // Do not capture the departing panel's scroll during render.
+        g.dirty = true;
+      } else close();
+    } else if (g.homeTown || g.s->world.inTown) {
+      if (near(3, 6)) command(Command::TownExit, 0, 0);
+      else path_to({3, 6});
+    } else if (g.s->world.camp) command(Command::Camp, 0, 0);
+    break;
   case Command::FamilyOpen:
     if (selected()) {
       g.familyRoot = g.familyFocus = g.hooks.family_root ? g.hooks.family_root(g.selected) : 0;
@@ -2987,13 +3098,12 @@ void command(Command c, int a, int b) {
   case Command::Open:
     if (a == static_cast<int>(Panel::ColdStable) && g.panel != Panel::FamilyTree)
       g.coldAfter = 0;
-    if (a == static_cast<int>(Panel::Roster))
-      g.teamPetView = false;
     if (a == static_cast<int>(Panel::Clock)) {
       begin_setup(SetupStep::Time);
       break;
     }
     open(static_cast<Panel>(a));
+    if (a == static_cast<int>(Panel::Roster)) g.teamPetView = false;
     break;
   case Command::Close:
     if (g.panel == Panel::FamilyTree) {
@@ -3031,19 +3141,23 @@ void command(Command c, int a, int b) {
     close();
     break;
   case Command::Camp:
-    dispatch({ActionKind::SetCamp, static_cast<unsigned short>(a)});
-    close();
+    if (g.homeTown || g.s->world.inTown || g.s->event.type != EncounterType::None) break;
+    if (dispatch({ActionKind::SetCamp, static_cast<unsigned short>(a)})) close();
     break;
   case Command::Enter:
-    dispatch({ActionKind::EnterTown});
-    g.town = -1;
-    close();
+    if (dispatch({ActionKind::EnterTown})) { g.town = -1; close(); }
     break;
   case Command::TownTap:
     path_to({a, b});
     break;
   case Command::TownTalk:
     talk();
+    break;
+  case Command::Restore:
+    dispatch({ActionKind::RestoreTown});
+    break;
+  case Command::Challenge:
+    if (dispatch({ActionKind::ChallengeGuardian})) close();
     break;
   case Command::TownInteract:
     interact();
@@ -3768,8 +3882,7 @@ void hw_ui_result(const Result &r) {
 void hw_ui_notice(const char *title, const char *message) {
   std::snprintf(g.noticeTitle, sizeof(g.noticeTitle), "%s", title ? title : "");
   std::snprintf(g.noticeText, sizeof(g.noticeText), "%s", message ? message : "");
-  g.panel = Panel::Dialogue;
-  g.dirty = true;
+  open(Panel::Dialogue);
 }
 void hw_ui_voice_status(bool listening, const char *response) {
   g.listening = listening;
