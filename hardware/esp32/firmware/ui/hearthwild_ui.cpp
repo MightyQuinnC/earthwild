@@ -3606,6 +3606,11 @@ void hw_ui_init(State *state, UiHooks hooks) {
     g.profileLoaded = hooks.player_settings(g.playerProfile);
   g.root = lv_obj_create(nullptr);
   lv_obj_remove_style_all(g.root);
+  // Only content viewports scroll. Never let a drag at their edge move the
+  // screen itself and carry the persistent navigation out of reach.
+  lv_obj_remove_flag(g.root, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(g.root, LV_DIR_NONE);
+  lv_obj_set_scrollbar_mode(g.root, LV_SCROLLBAR_MODE_OFF);
   lv_obj_set_size(g.root, W, H);
   lv_obj_set_style_bg_color(g.root, lv_color_hex(Ink), 0);
   lv_obj_set_style_bg_opa(g.root, LV_OPA_COVER, 0);
@@ -3846,3 +3851,4 @@ void hw_ui_birthday_export_end() {
   lv_refr_now(nullptr);
 }
 } // namespace hearthwild
+

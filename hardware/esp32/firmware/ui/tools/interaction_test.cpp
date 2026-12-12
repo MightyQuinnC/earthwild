@@ -299,6 +299,43 @@ int main() {
   lv_indev_set_read_cb(pointer, read);
   {
     auto s = fixture();
+    s.world.camp = 0;
+    hw_ui_init(&s);
+    tick();
+    const auto checkBars = [] {
+      auto *root = lv_screen_active();
+      assert(lv_obj_get_scroll_x(root) == 0 && lv_obj_get_scroll_y(root) == 0);
+      auto *top = child_at(root, 0, 0, 368, 52);
+      auto *bottom = child_at(root, 0, 388, 368, 60);
+      assert(top && bottom);
+      lv_area_t a, b;
+      lv_obj_get_coords(top, &a);
+      lv_obj_get_coords(bottom, &b);
+      assert(a.y1 == 0 && a.y2 == 51 && b.y1 == 388 && b.y2 == 447);
+    };
+    // Overscroll at either edge must not carry navigation with the content.
+    swipe(180, 80, 180, 350);
+    checkBars();
+    swipe(180, 350, 180, 80);
+    checkBars();
+    tap(46, 414);
+    assert(find_label(lv_screen_active(), "Monster List"));
+    auto *sheet = lv_obj_get_child(lv_screen_active(), -1);
+    auto *body = lv_obj_get_child(sheet, -1);
+    swipe(180, 320, 180, 140);
+    assert(lv_obj_get_scroll_y(body) > 0);
+    checkBars();
+    for (unsigned i = 0; i < 6; ++i)
+      swipe(180, 140, 180, 320);
+    checkBars();
+    tap(322, 24);
+    assert(find_label(lv_screen_active(), "Settings"));
+    checkBars();
+    std::puts("PASS: navigation stays fixed during scene drags and panel overscroll; "
+              "list content still scrolls and header buttons remain usable");
+  }
+  {
+    auto s = fixture();
     companions(s, 4);
     s.world.camp = 1;
     s.monsters[0].hunger = 70;
@@ -2013,3 +2050,4 @@ int main() {
   std::printf("PASS: all %u compressed frames decode within the exact %u-byte cache budget\n",
               art::frame_count, art::total_bitmap_bytes);
 }
+
