@@ -1,0 +1,21 @@
+{
+  "version": "0.1.13",
+  "base_github_commit": "50b29a8c4481819239a650f82dc1c91ac0eb75a7",
+  "github_build_commit": "f2c3ebe",
+  "site_commit": "ef89215a200ba68f161b96cd7e37962aeff5de7b",
+  "deployment_id": "appgdep_6b1cc030b57481919271b39d7be9aa10",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.13",
+  "source_sha256": "eced374cdf64948a136f7d0400f45e3978fabba42e96a6d15f4bcfb7acccd7b8",
+  "verified": [
+    "host checks passed",
+    "LVGL touch checks passed including restricted camping and transparent live HUD assertions",
+    "live version0.1.13",
+    "live local clock7:32\u21927:33",
+    "live transparent gold60 overlay",
+    "town tent grey and tap ignored",
+    "test save reload successful",
+    "no browser errors"
+  ],
+  "verification_limit": "Optional screenshot batch stopped on breeding-art fixture SIGSEGV after all interaction checks passed. Live requested UI verified separately. No physical hardware tested."
+}
