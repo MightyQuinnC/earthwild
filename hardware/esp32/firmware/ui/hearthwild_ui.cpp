@@ -1133,8 +1133,11 @@ void draw_stat_profile(lv_obj_t *p) {
   const auto st = stats(*m);
   char text[144];
   picture(p, m->species, m->stage, 4, 0, 48, false, m->sleeping ? 3 : 0);
-  auto *name = label(p, m->nickname, 66, 1, 180);
+  auto *name = label(p, m->nickname, 66, 1, 166);
   lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
+  const int nameWidth = lv_text_get_width(m->nickname, std::strlen(m->nickname),
+      lv_obj_get_style_text_font(name, 0), lv_obj_get_style_text_letter_space(name, 0));
+  const int sexX = 66 + std::min(166, nameWidth) + 5;
   star_badges(p, speciesStars(m->species), 260, 1);
   const bool male=m->sex==static_cast<unsigned char>(Sex::Male);
   // Draw the sex symbol as pixels, independent of font glyph coverage.
@@ -1142,9 +1145,9 @@ void draw_stat_profile(lv_obj_t *p) {
   const char *femalePixels[]={"001110000","010001000","010001000","010001000","001110000","000100000","011111000","000100000","000100000"};
   const auto *symbol=male?malePixels:femalePixels;
   for(int yy=0;yy<9;++yy) for(int xx=0;xx<9;++xx)
-    if(symbol[yy][xx]=='1') box(p,66+xx*2,24+yy*2,2,2,male?0x8ccfff:0xf3a3c7);
+    if(symbol[yy][xx]=='1') box(p,sexX+xx*2,2+yy*2,2,2,male?0x8ccfff:0xf3a3c7);
   std::snprintf(text, sizeof(text), "%s  Lv %u  Grade %u", stage_name(m->stage), m->level, m->grade);
-  label(p, text, 88, 25, 228);
+  label(p, text, 66, 25, 250);
   std::snprintf(text, sizeof(text), "HP %u/%u", m->hp, st.hp);
   stat_bar(p, text, m->hp, 8, 44, st.hp);
   std::snprintf(text, sizeof(text), "MP %u/%u", m->mp, st.mp);
