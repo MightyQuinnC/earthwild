@@ -746,8 +746,18 @@ void draw_bars() {
   icon_button(bottom, Icon::Map, 189, 7, Command::Navigate, 4);
   auto *back = button(bottom, "B", 281, 7, 84, 44, Command::Back);
   const bool campAllowed = !g.homeTown && !g.s->world.inTown &&
-      !any_battle() && g.s->event.type == EncounterType::None &&
+      currentTown(*g.s) < 0 && !any_battle() &&
+      g.s->event.type == EncounterType::None && !g.s->pendingRecruitId &&
       (g.s->world.camp || canPitchCamp(*g.s));
+  if (!campAllowed) {
+    // Explicitly dim the icon as well as its container; image children have
+    // their own opacity styles and must not look like an enabled action.
+    lv_obj_remove_flag(tent, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_bg_color(tent, lv_color_hex(0x424747), LV_STATE_DISABLED);
+    lv_obj_set_style_border_color(tent, lv_color_hex(0x626767), LV_STATE_DISABLED);
+    auto *image = lv_obj_get_child(tent, 1);
+    if (image) lv_obj_set_style_image_opa(image, LV_OPA_40, 0);
+  }
   const bool actionAllowed = g.panel == Panel::Dialogue || g.panel == Panel::Event ||
       (g.panel == Panel::None && (g.homeTown || g.s->world.inTown ||
        currentTown(*g.s) >= 0 || atHome(*g.s) || g.s->world.camp ||
@@ -3141,7 +3151,9 @@ void command(Command c, int a, int b) {
     close();
     break;
   case Command::Camp:
-    if (g.homeTown || g.s->world.inTown || g.s->event.type != EncounterType::None) break;
+    if (g.homeTown || g.s->world.inTown || any_battle() ||
+        g.s->event.type != EncounterType::None || g.s->pendingRecruitId ||
+        (a && !canPitchCamp(*g.s))) break;
     if (dispatch({ActionKind::SetCamp, static_cast<unsigned short>(a)})) close();
     break;
   case Command::Enter:
