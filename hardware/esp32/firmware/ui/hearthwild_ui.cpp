@@ -195,6 +195,7 @@ struct Context {
   bool displayAwake = true;
   bool restConfirm = false, overnightRest = false;
   unsigned restFadeAt = 0;
+  unsigned guardianStoryId = 0, guardianStoryPage = 0;
   bool teamPetView = false, petPressMoved = false;
   bool petGestureLatched = false;
   lv_indev_t *petGestureInput = nullptr;
@@ -2776,6 +2777,75 @@ void draw_panel() {
     lv_obj_scroll_to(g.mapViewport, g.mapScrollX, g.mapScrollY, LV_ANIM_OFF);
   }
 }
+bool guardian_story_pending() {
+  const auto &b = g.s->battle;
+  return b.guardian && b.guardianIndex < 3 && b.phase == BattlePhase::Won &&
+         (g.guardianStoryId != b.id || g.guardianStoryPage < 6);
+}
+void draw_guardian_story() {
+  const auto &b = g.s->battle;
+  if (g.guardianStoryId != b.id) {
+    g.guardianStoryId = b.id;
+    g.guardianStoryPage = 0;
+  }
+  const unsigned t = b.guardianIndex, page = g.guardianStoryPage;
+  static const char *guardianLines[3][3] = {
+    {"Why do you defend them? When the darkness came, they shut their gates on us.",
+     "I kept watch because I feared being abandoned again.",
+     "Then let us light the lantern together. No one should be left outside."},
+    {"They erased our names from the workshop. Why should I trust another human?",
+     "We built those machines together. I only wanted them to remember.",
+     "Let the bell ring again, for every hand that helped build it."},
+    {"I guard this dock for families nobody else would shelter.",
+     "If I open the gates, how do I know they will be safe?",
+     "Then we will keep the beacon lit for everyone who needs a home."}
+  };
+  static const char *heroLines[3][2] = {
+    {"I cannot undo what happened. But we can choose not to repeat it.",
+     "Come with me. Let us show them what humans and monsters can do together."},
+    {"Those names belong in the plans. Your work matters.",
+     "We can rebuild the workshop together, and share the credit."},
+    {"No family should have to earn the right to be safe.",
+     "Let us ask the people to help. We can make room for everyone."}
+  };
+  const char *guardianNames[]={"Mallow","Ticktock","Ruckus"};
+  const char *restored[]={"Together, the lantern shines again.","Together, the workshop bell rings again.","Together, the dock beacon shines again."};
+  box(g.root, 0, 0, W, H, Ink);
+  // Keep the familiar header/footer geometry. Navigation is locked until the
+  // story is complete; only the normal A position advances the dialogue.
+  draw_bars();
+  auto *top=lv_obj_get_child(g.root,1);
+  auto *bottom=lv_obj_get_child(g.root,2);
+  if(top) lv_obj_add_state(top,LV_STATE_DISABLED);
+  if(bottom) {
+    for(int i=0;i<4;++i) {
+      auto *control=lv_obj_get_child(bottom,i);
+      if(!control) continue;
+      if(i==0) {
+        lv_obj_remove_state(control,LV_STATE_DISABLED);
+        lv_obj_set_style_opa(control,LV_OPA_COVER,0);
+      } else lv_obj_add_state(control,LV_STATE_DISABLED);
+    }
+  }
+  auto *scene=box(g.root,0,TOP,W,SCENE_H,page==5?0x475e45:0x26343e);
+  tile(scene,"town",page==5?2:1,144,14,80);
+  avatar_picture(scene,g.playerProfile.avatar,42,104,64);
+  picture(scene,b.enemySpecies,3,208,65,112,false,0);
+  if(g.s->partyCount) {
+    const auto &m=g.s->monsters[g.s->party[0]];
+    picture(scene,m.species,m.stage,112,128,48);
+  }
+  auto *dialogue=box(scene,8,182,W-16,130,Ink,5);
+  const bool boss=page==0||page==2||page==4;
+  const char *speaker=page==5?town_names[t]:boss?guardianNames[t]:g.playerProfile.playerName;
+  const char *line=page==5?restored[t]:boss?guardianLines[t][page/2]:heroLines[t][page/2];
+  label(dialogue,speaker,10,7,330,0xffd67a);
+  label(dialogue,line,10,34,330);
+  char progress[48];
+  if(page==5) std::snprintf(progress,sizeof(progress),"Victory reward: %u gold",30+25*t);
+  else std::snprintf(progress,sizeof(progress),"%u / 6",page+1);
+  label(scene,progress,10,314,340,Mint);
+}
 void draw_battle() {
   auto &b = g.s->battle;
   box(g.root, 0, 0, W, H, 0x102429);
@@ -2989,6 +3059,11 @@ void render() {
     g.lastEventId = g.s->event.id;
     g.panel = Panel::Event;
   }
+  if (guardian_story_pending()) {
+    g.growthUntil = g.growthStart = 0;
+    draw_guardian_story();
+    return;
+  }
   if (any_battle())
     draw_battle();
   else {
@@ -3183,6 +3258,14 @@ void restore_archived_pet(EntityId id) {
   open(Panel::Roster);
 }
 void command(Command c, int a, int b) {
+  if (guardian_story_pending()) {
+    if (c == Command::Interact) {
+      if (g.guardianStoryId != g.s->battle.id) {g.guardianStoryId=g.s->battle.id;g.guardianStoryPage=0;}
+      if (g.guardianStoryPage < 6) ++g.guardianStoryPage;
+      g.dirty=true;
+    }
+    return;
+  }
   if (g.overnightRest || (g.growthUntil && lv_tick_get() < g.growthUntil))
     return;
   if (g.restConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
@@ -4098,7 +4181,7 @@ void hw_ui_tick() {
     }
   }
   const auto phase = g.s->battle.phase;
-  if (!g.growthUntil && !g.s->pendingRecruitId && !finished_wild() && g.s->settings.setupComplete &&
+  if (!g.growthUntil && !g.s->pendingRecruitId && !finished_wild() && !guardian_story_pending() && g.s->settings.setupComplete &&
       !g.listening && !g.setupActive && g.panel != Panel::Birthday && g.panel != Panel::Clock &&
       g.panel != Panel::Wifi && g.panel != Panel::Dialogue && phase != BattlePhase::Waiting &&
       phase != BattlePhase::Manual) {
