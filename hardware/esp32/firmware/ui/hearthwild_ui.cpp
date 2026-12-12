@@ -1673,7 +1673,7 @@ void draw_setup() {
   }
   button(g.root, "B", 281, 395, 84, 44, Command::Back);
   button(g.root, g.setupStep == SetupStep::Ready ? (g.setupReturning ? "Apply" : "Finish") : "Next",
-         200, 390, 152, 42, Command::SetupNext);
+         5, 395, 152, 44, Command::SetupNext);
 }
 std::uint64_t birthday_fingerprint() {
   std::uint64_t hash = 1469598103934665603ull;
