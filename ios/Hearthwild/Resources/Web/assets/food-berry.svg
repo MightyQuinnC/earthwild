@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+<title id="title">A handful of sweet trail berries</title><ellipse cx="60" cy="105" rx="35" ry="6" fill="#153b35" opacity=".12"/><g stroke="#203b40" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M58 46Q42 27 45 17Q60 21 63 37Q69 18 83 20Q83 40 65 47" fill="#80b58a"/>
+<path d="M61 43L61 58" fill="none" stroke="#6f986f" stroke-width="4"/>
+<circle cx="43" cy="67" r="24" fill="#cc7f91"/><circle cx="77" cy="68" r="24" fill="#d28a9c"/><circle cx="60" cy="88" r="22" fill="#ba7189"/>
+<path d="M30 56L34 54M67 56L71 54M48 79L51 77" stroke="#ffd4bc" stroke-width="5"/>
+<g fill="#edb6a9" stroke="none"><circle cx="43" cy="72" r="2.5"/><circle cx="80" cy="74" r="2.5"/><circle cx="64" cy="89" r="2.5"/></g>
+</g></svg>

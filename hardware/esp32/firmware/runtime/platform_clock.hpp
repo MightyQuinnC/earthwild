@@ -1,0 +1,56 @@
+#pragma once
+#include "hearthwild.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace hw {
+struct CalendarTime {
+  std::uint16_t year=2026;
+  std::uint8_t month=1,day=1,hour=8,minute=0,second=0;
+};
+bool leapYear(unsigned year);
+unsigned monthDays(unsigned year,unsigned month);
+bool validCalendar(const CalendarTime&);
+bool calendarEpoch(const CalendarTime&,std::int64_t& seconds);
+bool epochCalendar(std::int64_t seconds,CalendarTime&);
+std::uint8_t timeZoneCount();
+const char* timeZoneName(std::uint8_t);
+std::uint8_t timeZoneForIana(const char*);
+int utcOffsetMinutes(std::uint8_t zone,bool automaticDst,std::int64_t utcSecond);
+bool localCalendar(std::int64_t utcSecond,std::uint8_t zone,bool automaticDst,CalendarTime&);
+// A skipped spring hour is invalid. An ambiguous autumn hour uses its later,
+// standard-time occurrence. Manual clock changes grant no elapsed care.
+bool localCalendarUtc(const CalendarTime&,std::uint8_t zone,bool automaticDst,
+                       std::int64_t& utcSecond);
+bool validMonthDay(unsigned month,unsigned day);
+bool normalizePlayerName(const char* input,char (&output)[20]);
+
+enum class ClockSource : std::uint8_t { Rtc=1,Browser=2,Session=3 };
+struct PlatformProfile {
+  std::uint8_t timeZone=0,automaticDst=1;
+  std::uint8_t birthdayMonth=0,birthdayDay=0,setupMonth=0,setupDay=0;
+  std::uint8_t avatar=0,configured=0,clockValid=0;
+  ClockSource source=ClockSource::Session;
+  char playerName[20]="Player";
+  std::uint8_t birthdayYears[13]{};
+  std::int64_t rawToUtcSecond=0;
+  std::int64_t checkpointRawSecond=0,checkpointUtcSecond=0;
+  std::int64_t processedUtcMinute=0;
+  std::uint64_t checkpointElapsedSecond=0,checkpointLocalMinute=0;
+  std::uint64_t clockNonce=0;
+};
+constexpr std::size_t kPlatformProfileBytes=192;
+bool validPlatformProfile(const PlatformProfile&);
+bool encodePlatformProfile(const PlatformProfile&,std::vector<std::uint8_t>&);
+bool decodePlatformProfile(const void*,std::size_t,PlatformProfile&);
+bool validatePlatformPayload(const void*,std::size_t);
+bool platformProfileMatchesState(const PlatformProfile&,const hearthwild::State&);
+bool birthdayDue(const PlatformProfile&,const CalendarTime& currentLocal);
+bool markBirthdayYear(PlatformProfile&,unsigned year);
+// Called on a private candidate. Real UTC-minute boundaries alone award care.
+// The caller checkpoints the updated processed-minute cursor with State.
+hearthwild::Result advancePlatformClock(hearthwild::State&,PlatformProfile&,
+  std::int64_t rawSecond,std::uint64_t actualElapsedSecond);
+bool stampPlatformCheckpoint(PlatformProfile&,const hearthwild::State&,std::int64_t rawSecond);
+}

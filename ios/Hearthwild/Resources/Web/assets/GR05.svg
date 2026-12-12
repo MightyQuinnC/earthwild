@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">Dewdrop — Adult stage</title>
+  <desc id="desc">A confident, soft mint jelly monster with a flowing slime crown, broad puddle feet, and a floating amber hearthlight inside its translucent body. Its bright eyes blink gently.</desc>
+  <defs>
+    <linearGradient id="dew-mint" x1=".1" y1=".1" x2=".85" y2="1"><stop stop-color="#def3c7"/><stop offset=".4" stop-color="#addda9"/><stop offset="1" stop-color="#66b39b"/></linearGradient>
+    <linearGradient id="dew-crown" x2=".6" y2="1"><stop stop-color="#d4edb2"/><stop offset="1" stop-color="#8dc69b"/></linearGradient>
+    <radialGradient id="dew-heart"><stop stop-color="#fff5c9"/><stop offset=".5" stop-color="#ffd383"/><stop offset="1" stop-color="#eea275"/></radialGradient>
+    <radialGradient id="dew-aura"><stop stop-color="#f9d78a" stop-opacity=".7"/><stop offset="1" stop-color="#f9d78a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <style>
+    .pet-eyes{transform-box:fill-box;transform-origin:center;animation:dew-blink 6.6s infinite}
+    .dew-core{transform-box:fill-box;transform-origin:center;animation:dew-glow 4s ease-in-out infinite}
+    @keyframes dew-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+    @keyframes dew-glow{0%,100%{transform:translateY(0);opacity:.88}50%{transform:translateY(-3px);opacity:1}}
+    @media(prefers-reduced-motion:reduce){.pet-eyes,.dew-core{animation:none}}
+  </style>
+  <ellipse cx="120" cy="215" rx="79" ry="11" fill="#102f35" opacity=".13"/>
+  <g stroke="#203b40" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M76 96c-9-18-12-34-7-49 11 14 24 21 38 19 4-15 10-25 22-33 1 18 7 29 18 36 14-3 26-10 33-22 4 18-1 36-13 51Z" fill="url(#dew-crown)"/>
+    <path d="M49 153c4-39 24-68 56-78 23-8 48-2 66 12 21 17 31 44 29 72 14 10 18 24 12 34-8 13-24 15-40 14-32 11-69 11-102 1-17 1-33-1-40-14-6-12 3-29 19-41Z" fill="url(#dew-mint)"/>
+    <path d="M43 190c9 8 18 9 31 9 34 12 66 12 98 0 13 0 25-2 33-7-7 12-19 16-33 15-32 11-69 11-102 1-15 1-24-5-27-18Z" fill="#5f9f8b" stroke="none" opacity=".43"/>
+    <path d="M64 129c5-15 13-27 27-34" fill="none" stroke="#f2f9d9" stroke-width="9" opacity=".85"/>
+    <ellipse cx="59" cy="146" rx="4" ry="6" fill="#f2f9d9" stroke="none" opacity=".7"/>
+    <path d="M161 99c12 9 19 20 22 33" fill="none" stroke="#bfe8b7" stroke-width="5" opacity=".65"/>
+    <g class="dew-core" data-feature="hearthlight" stroke="none">
+      <ellipse cx="124" cy="176" rx="47" ry="36" fill="url(#dew-aura)"/>
+      <path d="M107 177c-10-14-2-28 10-36-3 15 14 15 14 27 5-4 7-9 6-16 22 19 14 37-4 41-15 3-30-3-26-16Z" fill="url(#dew-heart)"/>
+      <path d="M117 180c-2-7 1-13 5-17 0 7 7 9 8 14 2 8-4 11-8 9-4 0-6-3-5-6Z" fill="#fff2bc" opacity=".9"/>
+    </g>
+    <g class="pet-eyes" data-feature="eyes">
+      <ellipse cx="87" cy="135" rx="7.5" ry="9" fill="#203b40" stroke="none"/>
+      <ellipse cx="157" cy="135" rx="7.5" ry="9" fill="#203b40" stroke="none"/>
+      <circle cx="84.5" cy="131.8" r="2.6" fill="#fff8e6" stroke="none"/>
+      <circle cx="154.5" cy="131.8" r="2.6" fill="#fff8e6" stroke="none"/>
+    </g>
+    <path d="m77 119 16-4m56 0 17 5" fill="none" stroke-width="3.2" opacity=".8"/>
+    <ellipse cx="68" cy="151" rx="11" ry="5.5" fill="#e9b6a0" stroke="none" opacity=".8"/>
+    <ellipse cx="177" cy="151" rx="11" ry="5.5" fill="#e9b6a0" stroke="none" opacity=".8"/>
+    <g class="pet-mouth" data-feature="mouth"><path d="M109 151q14 14 29-1" fill="none" stroke-width="3.4"/><path d="m137 149 3 6" fill="none" stroke-width="2.5"/></g>
+    <path d="M51 170q-19-2-25 11m171-14q17-2 22 9" fill="none" stroke="#94cda7" stroke-width="10"/>
+    <path d="M102 61q-7-8-6-17 10 1 13 11m32 5q6-12 17-14-2 12-12 20" fill="#b4dca2" stroke-width="3.2"/>
+  </g>
+  <g fill="#f7c778" opacity=".9"><path d="m198 75 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><circle cx="186" cy="107" r="3"/><circle cx="51" cy="87" r="3.5"/></g>
+</svg>

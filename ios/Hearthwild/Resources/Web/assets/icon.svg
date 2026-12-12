@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Hearthwild candle dragon">
+<rect width="512" height="512" fill="#173f3d"/>
+<circle cx="257" cy="247" r="178" fill="#214c45"/>
+<g transform="translate(26 26) scale(.9)" stroke="#203b40" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+<path d="M174 290L106 231L126 314L179 342M341 291L409 232L388 316L333 341" fill="#e8927b"/>
+<path d="M172 221Q156 189 184 173H324Q352 195 338 221L347 352Q344 406 258 406Q172 406 167 354Z" fill="#fff0c8"/>
+<ellipse cx="258" cy="186" rx="70" ry="22" fill="#d6b486"/>
+<path d="M254 181V148" fill="none"/>
+<path d="M254 150C192 139 205 103 230 88Q234 111 255 90Q274 73 261 45Q324 90 315 117Q307 150 278 153Z" fill="#ffbd78"/>
+<path d="M250 138Q232 124 250 110Q258 119 266 109Q285 131 270 143" fill="#ffe9a6" stroke="none"/>
+<ellipse cx="210" cy="286" rx="13" ry="18" fill="#203b40" stroke="none"/><ellipse cx="306" cy="286" rx="13" ry="18" fill="#203b40" stroke="none"/>
+<circle cx="206" cy="280" r="4" fill="#fff9e6" stroke="none"/><circle cx="302" cy="280" r="4" fill="#fff9e6" stroke="none"/>
+<path d="M235 326Q257 347 280 324" fill="none" stroke-width="9"/>
+<ellipse cx="183" cy="315" rx="17" ry="10" fill="#efa58e" stroke="none"/><ellipse cx="334" cy="315" rx="17" ry="10" fill="#efa58e" stroke="none"/>
+</g></svg>

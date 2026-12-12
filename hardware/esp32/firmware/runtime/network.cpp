@@ -1,0 +1,191 @@
+#include "network.hpp"
+#include <algorithm>
+#include <atomic>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <ctime>
+#include "cJSON.h"
+#include "esp_crt_bundle.h"
+#include "esp_event.h"
+#include "esp_http_client.h"
+#include "esp_netif.h"
+#include "esp_netif_sntp.h"
+#include "esp_ota_ops.h"
+#include "esp_timer.h"
+#include "esp_wifi.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "mbedtls/base64.h"
+#include "mbedtls/pk.h"
+#include "mbedtls/sha256.h"
+
+extern const unsigned char release_public_start[] asm("_binary_release_public_pem_start");
+namespace hw {
+namespace {
+constexpr char board[]="waveshare-esp32-s3-touch-amoled-1.8";
+portMUX_TYPE guard=portMUX_INITIALIZER_UNLOCKED;
+NetworkStatus status{};
+std::atomic<bool> worker{false};
+esp_timer_handle_t reconnectTimer=nullptr;
+const esp_partition_t* staged=nullptr;
+struct Release { char url[512],version[32],sha[65]; std::uint32_t size,build; } release{};
+void stage(UpdateStage s,const char* detail,unsigned percent=0) {
+  portENTER_CRITICAL(&guard); status.update=s;status.percent=percent;
+  std::snprintf(status.detail,sizeof(status.detail),"%s",detail); portEXIT_CRITICAL(&guard);
+}
+bool https(const char* url) { return url && std::strncmp(url,"https://",8)==0 && std::strlen(url)<512 && !std::strchr(url,'\n') && !std::strchr(url,'\r'); }
+bool get(esp_http_client_handle_t client,std::string& result) {
+  if(esp_http_client_open(client,0)!=ESP_OK) return false;
+  const auto size=esp_http_client_fetch_headers(client);
+  if(esp_http_client_get_status_code(client)!=200 || size>8192) return false;
+  std::array<char,512> buffer{}; int n=0;
+  while((n=esp_http_client_read(client,buffer.data(),buffer.size()))>0) {
+    if(result.size()+n>8192) return false;
+    result.append(buffer.data(),n);
+  }
+  return n==0 && esp_http_client_is_complete_data_received(client);
+}
+esp_http_client_handle_t clientFor(const char* url) {
+  esp_http_client_config_t cfg{};cfg.url=url;cfg.timeout_ms=15000;
+  cfg.crt_bundle_attach=esp_crt_bundle_attach;cfg.disable_auto_redirect=true;
+  cfg.buffer_size=2048; cfg.keep_alive_enable=false;
+  return esp_http_client_init(&cfg);
+}
+bool textField(cJSON* obj,const char* key,char* out,std::size_t cap) {
+  auto p=cJSON_GetObjectItemCaseSensitive(obj,key);
+  if(!cJSON_IsString(p)||!p->valuestring||std::strlen(p->valuestring)>=cap) return false;
+  std::strcpy(out,p->valuestring); return true;
+}
+bool numberField(cJSON* obj,const char* key,std::uint32_t& out) {
+  auto p=cJSON_GetObjectItemCaseSensitive(obj,key);
+  if(!cJSON_IsNumber(p)||!std::isfinite(p->valuedouble)||p->valuedouble<0||p->valuedouble>4294967295.0||std::floor(p->valuedouble)!=p->valuedouble) return false;
+  out=static_cast<std::uint32_t>(p->valuedouble);return true;
+}
+bool parseSigned(const std::string& envelope,Release& out) {
+  auto json=cJSON_ParseWithLength(envelope.c_str(),envelope.size()+1);if(!json) return false;
+  auto payload=cJSON_GetObjectItemCaseSensitive(json,"payload");
+  auto signature=cJSON_GetObjectItemCaseSensitive(json,"signature");
+  std::array<unsigned char,2048> decoded{};std::array<unsigned char,96> sig{};
+  std::size_t length=0,sigLength=0;
+  bool ok=cJSON_IsString(payload)&&cJSON_IsString(signature)&&payload->valuestring&&signature->valuestring;
+  if(ok) ok=mbedtls_base64_decode(decoded.data(),decoded.size()-1,&length,reinterpret_cast<const unsigned char*>(payload->valuestring),std::strlen(payload->valuestring))==0 &&
+    mbedtls_base64_decode(sig.data(),sig.size(),&sigLength,reinterpret_cast<const unsigned char*>(signature->valuestring),std::strlen(signature->valuestring))==0;
+  cJSON_Delete(json);if(!ok) return false;
+  std::array<unsigned char,32> hash{};
+  mbedtls_pk_context key;mbedtls_pk_init(&key);
+  ok=mbedtls_sha256(decoded.data(),length,hash.data(),0)==0 &&
+    mbedtls_pk_parse_public_key(&key,release_public_start,std::strlen(reinterpret_cast<const char*>(release_public_start))+1)==0 &&
+    mbedtls_pk_verify(&key,MBEDTLS_MD_SHA256,hash.data(),hash.size(),sig.data(),sigLength)==0;
+  mbedtls_pk_free(&key);if(!ok) return false;
+  json=cJSON_ParseWithLength(reinterpret_cast<const char*>(decoded.data()),length+1);
+  if(!json) return false;
+  char target[80]{};std::uint32_t format=0;
+  ok=numberField(json,"format",format)&&format==1&&textField(json,"board",target,sizeof(target))&&std::strcmp(target,board)==0&&
+    textField(json,"version",out.version,sizeof(out.version))&&out.version[0]&&
+    textField(json,"firmware_url",out.url,sizeof(out.url))&&https(out.url)&&
+    textField(json,"sha256",out.sha,sizeof(out.sha))&&std::strlen(out.sha)==64&&
+    numberField(json,"build",out.build)&&numberField(json,"size",out.size)&&out.size>0;
+  for(unsigned i=0;ok&&i<64;++i) ok=(out.sha[i]>='0'&&out.sha[i]<='9')||(out.sha[i]>='a'&&out.sha[i]<='f');
+  cJSON_Delete(json);return ok;
+}
+void checkTask(void*) {
+  stage(UpdateStage::Checking,"Checking for updates");
+  // TLS certificate dates use UTC from SNTP; local pet bedtime uses the board RTC.
+  if(std::time(nullptr)<1700000000) esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
+  auto client=clientFor(CONFIG_HW_UPDATE_URL);std::string body; Release next{};
+  bool ok=client&&get(client,body)&&parseSigned(body,next);
+  if(client) {esp_http_client_close(client);esp_http_client_cleanup(client);}
+  if(!ok) stage(UpdateStage::Failed,"Update check failed");
+  else if(next.build<=kReleaseBuild) stage(UpdateStage::Current,"Up to date");
+  else {
+    release=next;
+    portENTER_CRITICAL(&guard);std::snprintf(status.version,sizeof(status.version),"%s",next.version);portEXIT_CRITICAL(&guard);
+    stage(UpdateStage::Available,"Update available");
+  }
+  worker=false;vTaskDelete(nullptr);
+}
+void installTask(void*) {
+  stage(UpdateStage::Downloading,"Downloading update");staged=nullptr;
+  auto partition=esp_ota_get_next_update_partition(nullptr);
+  auto client=clientFor(release.url);esp_ota_handle_t ota=0;bool begun=false;
+  bool ok=partition&&release.size<=partition->size&&client&&esp_http_client_open(client,0)==ESP_OK;
+  if(ok) {auto length=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(length<0||length==release.size);}
+  if(ok) {ok=esp_ota_begin(partition,release.size,&ota)==ESP_OK;begun=ok;}
+  mbedtls_sha256_context hash;mbedtls_sha256_init(&hash);mbedtls_sha256_starts(&hash,0);
+  std::array<unsigned char,4096> buffer{};std::uint32_t received=0;
+  while(ok&&received<release.size) {
+    const int n=esp_http_client_read(client,reinterpret_cast<char*>(buffer.data()),std::min<std::size_t>(buffer.size(),release.size-received));
+    if(n<=0) {ok=false;break;}
+    ok=esp_ota_write(ota,buffer.data(),n)==ESP_OK&&mbedtls_sha256_update(&hash,buffer.data(),n)==0;
+    received+=n;stage(UpdateStage::Downloading,"Downloading update",received*100u/release.size);
+    taskYIELD();
+  }
+  if(ok) {unsigned char extra;ok=esp_http_client_read(client,reinterpret_cast<char*>(&extra),1)==0&&esp_http_client_is_complete_data_received(client);}
+  std::array<unsigned char,32> digest{};char hex[65]{};
+  ok=ok&&received==release.size&&mbedtls_sha256_finish(&hash,digest.data())==0;
+  for(unsigned i=0;i<digest.size();++i) std::snprintf(hex+i*2,3,"%02x",digest[i]);
+  ok=ok&&std::strcmp(hex,release.sha)==0;mbedtls_sha256_free(&hash);
+  if(begun) { if(ok) ok=esp_ota_end(ota)==ESP_OK;else esp_ota_abort(ota); }
+  if(client) {esp_http_client_close(client);esp_http_client_cleanup(client);}
+  if(ok) {staged=partition;stage(UpdateStage::Ready,"Saving before restart",100);}
+  else stage(UpdateStage::Failed,"Update download failed");
+  worker=false;vTaskDelete(nullptr);
+}
+void reconnect(void*) { if(!network_status().connected&&network_status().configured&&!worker) esp_wifi_connect(); }
+void event(void*,esp_event_base_t base,int32_t id,void*) {
+  if(base==IP_EVENT&&id==IP_EVENT_STA_GOT_IP) {
+    portENTER_CRITICAL(&guard);status.connected=true;portEXIT_CRITICAL(&guard);
+    network_check_update();
+  } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_DISCONNECTED) {
+    portENTER_CRITICAL(&guard);status.connected=false;portEXIT_CRITICAL(&guard);
+  }
+}
+}
+NetworkStatus network_status() {portENTER_CRITICAL(&guard);auto copy=status;portEXIT_CRITICAL(&guard);return copy;}
+bool network_init() {
+  stage(CONFIG_HW_UPDATE_URL[0]?UpdateStage::Idle:UpdateStage::Unconfigured,CONFIG_HW_UPDATE_URL[0]?"Offline":"Release hosting not configured");
+  if(esp_netif_init()!=ESP_OK) return false;
+  auto loop=esp_event_loop_create_default();if(loop!=ESP_OK&&loop!=ESP_ERR_INVALID_STATE) return false;
+  if(!esp_netif_create_default_wifi_sta()) return false;
+  wifi_init_config_t init=WIFI_INIT_CONFIG_DEFAULT();if(esp_wifi_init(&init)!=ESP_OK) return false;
+  if(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,event,nullptr)!=ESP_OK ||
+     esp_event_handler_register(IP_EVENT,IP_EVENT_STA_GOT_IP,event,nullptr)!=ESP_OK) return false;
+  esp_wifi_set_storage(WIFI_STORAGE_FLASH);
+  esp_sntp_config_t sntp=ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
+  esp_netif_sntp_init(&sntp);
+  if(esp_wifi_set_mode(WIFI_MODE_STA)!=ESP_OK||esp_wifi_start()!=ESP_OK) return false;
+  wifi_config_t cfg{};
+  if(esp_wifi_get_config(WIFI_IF_STA,&cfg)==ESP_OK&&cfg.sta.ssid[0]) {
+    portENTER_CRITICAL(&guard);status.configured=true;
+    std::snprintf(status.ssid,sizeof(status.ssid),"%.32s",reinterpret_cast<char*>(cfg.sta.ssid));portEXIT_CRITICAL(&guard);
+    esp_wifi_connect();
+  }
+  esp_timer_create_args_t timer{};timer.callback=reconnect;timer.name="wifi_retry";
+  if(esp_timer_create(&timer,&reconnectTimer)==ESP_OK) esp_timer_start_periodic(reconnectTimer,60000000);
+  return true;
+}
+bool network_connect(const char* ssid,const char* password) {
+  if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>63||worker) return false;
+  wifi_config_t cfg{};std::memcpy(cfg.sta.ssid,ssid,std::strlen(ssid));std::memcpy(cfg.sta.password,password,std::strlen(password));
+  cfg.sta.threshold.authmode=WIFI_AUTH_OPEN;
+  esp_wifi_disconnect();if(esp_wifi_set_config(WIFI_IF_STA,&cfg)!=ESP_OK) return false;
+  portENTER_CRITICAL(&guard);status.configured=true;std::snprintf(status.ssid,sizeof(status.ssid),"%s",ssid);portEXIT_CRITICAL(&guard);
+  return esp_wifi_connect()==ESP_OK;
+}
+bool network_check_update() {
+  if(!CONFIG_HW_UPDATE_URL[0]||!network_status().connected) return false;
+  bool expected=false;if(!worker.compare_exchange_strong(expected,true)) return false;
+  if(xTaskCreate(checkTask,"update_check",8192,nullptr,3,nullptr)!=pdPASS) {worker=false;return false;}return true;
+}
+bool network_install_update() {
+  if(network_status().update!=UpdateStage::Available||!network_status().connected) return false;
+  bool expected=false;if(!worker.compare_exchange_strong(expected,true)) return false;
+  if(xTaskCreate(installTask,"update_install",12288,nullptr,3,nullptr)!=pdPASS) {worker=false;return false;}return true;
+}
+bool network_activate_update() {
+  return network_status().update==UpdateStage::Ready&&staged&&esp_ota_set_boot_partition(staged)==ESP_OK;
+}
+}

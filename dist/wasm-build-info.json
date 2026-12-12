@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "brand": "Earthwild",
+  "implementation": "handheld-cpp-lvgl",
+  "project_version": "0.1.11",
+  "emscripten_version": "7.0.5",
+  "emsdk_commit": "5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd",
+  "emscripten_upstream_commit": "0c579737e35d4ae5609d3984dbda51ac113f7dff",
+  "lvgl_version": "9.3.0",
+  "source_sha256": "a3f308d5378bd267f9297974ce5b248da2fae736bd890af8574a904bdeb83e32",
+  "source_files": 435,
+  "initial_memory_bytes": 33554432,
+  "maximum_memory_bytes": 67108864,
+  "threads": false,
+  "filesystem": false,
+  "physical_hardware_validation": "not-performed",
+  "browser_entrypoints": {
+    "device": "handheld.html",
+    "phone": "play.html"
+  },
+  "artifacts": {
+    "earthwild.js": {
+      "bytes": 51947,
+      "sha256": "4949c53eb05c653408a6905a060501789f8b5caafd81bc3e41d7d3e1b6644e07"
+    },
+    "earthwild.wasm": {
+      "bytes": 1772568,
+      "sha256": "3478564f496ef7d2eb59e5ee7e115ca2dadb7edbaee8180342e9e7b1f5627f9a"
+    },
+    "index.html": {
+      "bytes": 12434,
+      "sha256": "6970e18c86b4ab852626f2653a3cd82c1c667301303f5ba7722ce13a4b372496"
+    },
+    "handheld.html": {
+      "bytes": 12434,
+      "sha256": "6970e18c86b4ab852626f2653a3cd82c1c667301303f5ba7722ce13a4b372496"
+    },
+    "play.html": {
+      "bytes": 17279,
+      "sha256": "4d27417da6643db66acce2d435caff32566aae29de01f128fb88f4ffcd08acc2"
+    },
+    "phone.webmanifest": {
+      "bytes": 493,
+      "sha256": "6dc27caf22b136ceaa443de709771082fc0a82fef427ac65c4ea6a509a88b46e"
+    },
+    "assets/icon.svg": {
+      "bytes": 1376,
+      "sha256": "94373029beb369e924a033c72a5a2ea3265c72121fdb357a959cc88f295c69e1"
+    },
+    "assets/icon-192.png": {
+      "bytes": 7722,
+      "sha256": "461c7ccb1c1fc21ba243878209c4a0f32e129d22266d66724d54c6c5f8a2af21"
+    },
+    "assets/icon-512.png": {
+      "bytes": 25326,
+      "sha256": "04e482840afdb6c3ef173bf3931044d7eda886cf51eaaf3c5319d0aa9dfb4c22"
+    },
+    "birthday-export.js": {
+      "bytes": 6598,
+      "sha256": "1b1130c182b129cd8cd01deb9550f5e565a931d56f6b4469875d203c63e6ab71"
+    }
+  }
+}

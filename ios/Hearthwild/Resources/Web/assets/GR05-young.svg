@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">Dewdrop — Young stage</title>
+  <desc id="desc">A bouncy mint slime with a small leafy sprout, jelly-puddle feet, a cheeky smile, and a brighter amber hearthlight glowing in its soft belly.</desc>
+  <defs>
+    <linearGradient id="dew-mint" x1=".1" y1=".1" x2=".85" y2="1"><stop stop-color="#d7f2c2"/><stop offset=".45" stop-color="#a6dba1"/><stop offset="1" stop-color="#6eb79e"/></linearGradient>
+    <linearGradient id="dew-leaf" x2=".8" y2="1"><stop stop-color="#d5eab0"/><stop offset="1" stop-color="#76ac7f"/></linearGradient>
+    <radialGradient id="dew-heart"><stop stop-color="#fff0b9"/><stop offset=".6" stop-color="#ffd180"/><stop offset="1" stop-color="#eda175"/></radialGradient>
+  </defs>
+  <style>
+    .pet-eyes{transform-box:fill-box;transform-origin:center;animation:dew-blink 6.6s infinite}
+    @keyframes dew-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+    @media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+  </style>
+  <ellipse cx="120" cy="215" rx="63" ry="10" fill="#102f35" opacity=".13"/>
+  <g stroke="#203b40" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 86c-4-12-1-22 7-30" fill="none" stroke="#74a980" stroke-width="5"/>
+    <path d="M124 65c-4-17 10-26 25-24-1 13-11 23-25 24Z" fill="url(#dew-leaf)" stroke-width="3.5"/>
+    <path d="M66 153c4-37 23-61 52-70 4-2 7-6 10-11 4 7 9 13 16 16 27 13 43 41 42 73 7 7 11 19 7 29-5 16-22 19-37 19-19 6-47 8-71 2-21 1-39-4-41-19-1-15 9-28 22-39Z" fill="url(#dew-mint)"/>
+    <path d="M58 193c11 7 19 8 31 7 22 8 47 8 69 0 11 0 23-2 29-8-5 12-15 17-31 17-21 6-49 8-71 2-15 1-24-4-27-18Z" fill="#65a78e" stroke="none" opacity=".4"/>
+    <path d="M76 136c4-15 13-27 26-34" fill="none" stroke="#eff9d5" stroke-width="8" opacity=".8"/>
+    <ellipse cx="72" cy="151" rx="4" ry="6" fill="#eff9d5" stroke="none" opacity=".72"/>
+    <ellipse cx="127" cy="175" rx="27" ry="22" fill="#d7e6a2" opacity=".6" stroke="none"/>
+    <path d="M118 178c-8-11-3-23 5-28 0 10 11 10 11 19 3-3 4-7 4-11 14 14 9 28-5 31-11 2-19-4-15-11Z" fill="url(#dew-heart)" stroke="none" opacity=".9"/>
+    <g class="pet-eyes" data-feature="eyes">
+      <ellipse cx="94" cy="142" rx="7" ry="9" fill="#203b40" stroke="none"/>
+      <ellipse cx="148" cy="141" rx="7" ry="9" fill="#203b40" stroke="none"/>
+      <circle cx="91.8" cy="138.8" r="2.3" fill="#fff8e6" stroke="none"/>
+      <circle cx="145.8" cy="137.8" r="2.3" fill="#fff8e6" stroke="none"/>
+    </g>
+    <path d="m85 127 13-3m42 0 14 4" fill="none" stroke-width="3" opacity=".8"/>
+    <ellipse cx="78" cy="158" rx="10" ry="5" fill="#e8b39e" stroke="none" opacity=".8"/>
+    <ellipse cx="165" cy="157" rx="10" ry="5" fill="#e8b39e" stroke="none" opacity=".8"/>
+    <g class="pet-mouth" data-feature="mouth"><path d="M111 159q12 12 24-2" fill="none" stroke-width="3"/><path d="m134 157 3 6" fill="none" stroke-width="2.5"/></g>
+    <path d="M63 178q-14-2-20 7m137-12q15-1 21 8" fill="none" stroke="#8cc9a5" stroke-width="8"/>
+  </g>
+  <circle cx="179" cy="94" r="4" fill="#f7c778" opacity=".8"/>
+  <circle cx="191" cy="110" r="2.5" fill="#f7c778" opacity=".7"/>
+</svg>

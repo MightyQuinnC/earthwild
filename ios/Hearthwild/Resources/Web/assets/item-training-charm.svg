@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+<title id="title">A little training charm</title><ellipse cx="60" cy="105" rx="35" ry="6" fill="#153b35" opacity=".12"/><g stroke="#203b40" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M38 29Q60 10 82 29L75 51H45Z" fill="#b39aca"/>
+<path d="M44 28L51 47M76 28L69 47" fill="none" stroke="#d9c2e5" stroke-width="4"/>
+<circle cx="60" cy="72" r="30" fill="#e4bd7e"/>
+<circle cx="60" cy="72" r="20" fill="#f4d89b" stroke-width="2.5"/>
+<path d="M60 57L65 67L77 70L67 78L68 89L59 83L49 88L51 76L43 69L54 67Z" fill="#a2bf92" stroke-width="2"/>
+</g></svg>

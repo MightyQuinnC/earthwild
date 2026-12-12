@@ -1,0 +1,28 @@
+{
+  "tool": "Built-in image_gen.imagegen",
+  "notes": "Original generated PNGs are copied unchanged. Rendering selects atlas frames; no image processing was used.",
+  "assets": [
+    {
+      "id": "slime-atlas",
+      "file": "slime-atlas.png",
+      "source": "/Users/charlesquinn/.codex/generated_images/01a2630a-293b-7421-9112-635b42054758/exec-fd2b6f19-1949-436a-971f-5370b0218e66.png",
+      "columns": 3,
+      "rows": 4,
+      "prompt": "Use case: stylized-concept. Asset type: production pixel-art sprite atlas for an original monster-pet RPG. Create ONE transparent sprite sheet, exactly 3 columns and 4 rows of evenly spaced equal square cells, portrait aspect ratio 3:4. No lines or labels. Each cell contains the SAME original mint-green jelly creature named Dewdrop, warm amber hearthlight inside, dark charcoal pixel outline, lively glossy black eyes and blushing cheeks. Columns represent growth: column 1 a tiny round baby slime with a soft teardrop tip, column 2 a bigger cheeky young slime with one tiny leafy sprout, column 3 an adult regal jelly with a small natural jelly crown and brighter inner glow. Rows represent poses: row1 happy open eyes idle; row2 identical pose eyes fully closed for blink; row3 delighted squashed jiggle; row4 sleepy resting with closed eyes. Full body front view, bottom baseline aligned identically within every cell. Every sprite occupies 70% of its cell with ample transparent margins. Crisp polished 16-bit handheld pixel art, carefully placed visible square pixels and rich 24-color shading, coherent pixel grid, 96x96 logical-pixel detail per creature. Nearest-neighbor pixel edges, no soft painted edges, no vector curves, no gradients, no 3D render, no lettering, no additional objects or shadows outside sprites. Transparency is genuine, not a checkerboard.",
+      "width": 1086,
+      "height": 1448,
+      "pngColorType": 6,
+      "sha256": "40ba77d861c2b1aaf4f6621d015373302d8b730b8a9703320a8a3cb49861cac7"
+    },
+    {
+      "id": "pet-room",
+      "file": "pet-room.png",
+      "source": "/Users/charlesquinn/.codex/generated_images/01a2630a-293b-7421-9112-635b42054758/exec-55de532e-f554-4b03-a746-ab25d7e5cb19.png",
+      "prompt": "Use case: illustration-story. Asset type: actual pixel-art background for a single-screen monster virtual-pet game. A cozy little monster nursery viewed straight on, portrait 3:4 composition. Empty quiet room with wooden plank floor occupying bottom half, soft mint wallpaper, one leafy window, a low little shelf, a tiny warm lantern, a little folded blanket in corner. Keep the center completely clear for a large interactive pet sprite and leave quiet space at top for a name HUD. It should feel lovingly crafted for a dedicated handheld virtual pet, charming, tactile, intimate. Detailed crisp 16-bit pixel art, rich limited palette of warm cream, amber, moss green, muted teal and charcoal. Visible consistently square pixels, patterned dithering and pixel outlines, clean nearest-neighbor edges; softly warm LIGHT expressed entirely through discrete pixel clusters, no photographic blur, no vector look, no antialiasing. No characters, monsters, eggs, interface, device shell, text, border, logos, or watermark.",
+      "width": 1086,
+      "height": 1448,
+      "pngColorType": 2,
+      "sha256": "17493acdf76fe3bb95684c72ed0e99db6f5dab1e1b44867c4b28540994ef9137"
+    }
+  ]
+}

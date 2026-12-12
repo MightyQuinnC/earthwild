@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Wickwyrm — Baby stage</title>
+<desc id="desc">A baby Wickwyrm, with round proportions, tiny new features, and large curious eyes. Its eyes blink gently.</desc>
+
+<defs>
+ <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+ <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+ <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+
+<ellipse cx="120" cy="215" rx="52" ry="10" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="91" cy="207" rx="18" ry="10" fill="#d6b585"/><ellipse cx="149" cy="207" rx="18" ry="10" fill="#d6b585"/>
+<path d="M75 151Q55 144 57 128L77 140M164 141L182 127Q187 148 166 157" fill="#e79c88"/>
+<path d="M158 182Q180 184 180 170Q191 190 171 198L153 199" fill="url(#cream)"/>
+<path d="M77 129Q76 104 120 104Q164 105 165 130L169 174Q170 205 121 208Q72 206 72 175Z" fill="url(#cream)"/>
+<ellipse cx="121" cy="114" rx="35" ry="10" fill="#daba8d" stroke-width="3"/>
+<path d="M87 120Q87 137 96 136Q105 134 102 120Q111 117 112 139Q121 150 126 133V119Q142 117 144 129Q152 135 155 122" fill="#fff5d8" stroke="#d0ad7e" stroke-width="2.5"/>
+<path d="M120 111V92" fill="none" stroke-width="4"/>
+<path d="M119 96Q101 90 107 75Q119 76 121 61Q141 81 133 91Q128 98 119 96Z" fill="url(#fire)" stroke-width="3"/>
+<path d="M121 92Q115 87 122 80Q130 87 126 92" fill="#fff0af" stroke="none"/>
+<g class="pet-eyes" data-feature="eyes"><ellipse cx="98.5" cy="151" rx="8" ry="11" fill="#203b40" stroke="none"/><circle cx="96.3" cy="147.7" r="2.4" fill="#fff8e6" stroke="none"/><ellipse cx="141.5" cy="151" rx="8" ry="11" fill="#203b40" stroke="none"/><circle cx="139.3" cy="147.7" r="2.4" fill="#fff8e6" stroke="none"/></g><g fill="#ecad9c" opacity=".9" stroke="none"><ellipse cx="82.0" cy="168" rx="9" ry="5"/><ellipse cx="158.0" cy="168" rx="9" ry="5"/></g><g class="pet-mouth" data-feature="mouth"><path d="M112 174Q120 181 128 174" fill="none" stroke-width="3"/></g></g>
+</svg>

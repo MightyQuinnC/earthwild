@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "generator": "Built-in image_gen tool",
+  "background": "Genuine transparent RGBA, original generated pixels preserved",
+  "layout": "Three species columns; Baby, Young, Adult rows. Use explicit crop rectangles; sprites do not fit nominal equal thirds.",
+  "cropPadding": 8,
+  "cropMethod": "Visible connected sprite bounds (alpha > 16/255), eight-pixel transparent padding, clipped only at the image edge; no image pixels edited.",
+  "stages": [
+    "Baby",
+    "Young",
+    "Adult"
+  ],
+  "atlases": [
+    {
+      "group": "grove",
+      "file": "assets/pixel/monsters-grove.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "columns": [
+        "GR01",
+        "GR02",
+        "GR03"
+      ],
+      "sourcePath": "/Users/charlesquinn/.codex/generated_images/01a26348-293b-7e83-9eaf-2bef04dd1ebe/exec-9765ba0f-5c72-4025-bc28-cbf189a04ccb.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: production game sprite atlas for Hearthwild, an original cozy handheld monster RPG.\nPrimary request: ONE square raster sprite sheet, ideally 1536 x 1536 pixels, precisely divided into THREE equal columns and THREE equal rows. Nine separate full-body character sprites. Each column is one species; top row Baby, middle row Young, bottom row Adult. Absolutely no text or labels in the image.\nStyle: crisp, detailed, lovingly hand-pixeled 16-bit RPG pixel art, visible square pixel clusters and clean stepped silhouettes; dark charcoal pixel outlines, expressive cute faces, readable at small size. A restrained approximately 24-color shared palette of warm cream, amber, moss, mint and teal, with modest species-specific accent colors. No smooth vector art, no antialiased painterly rendering, no 3D render.\nComposition: equal 3x3 cells, front or slight three-quarter view facing the player. Each complete sprite isolated in the center of its cell, aligned to the same baseline about 84% down the cell. Keep all ears, tails, horns, wings and accessories safely inside the cell, sprite about 65% of the cell, with generous transparent padding. Baby clearly small and round, Young intermediate, Adult more developed but still charming; consistent anatomy and identity down each column.\nBackground: genuine fully transparent alpha, including between every sprite; no floor, no scenery, no opaque backdrop, no checkerboard pattern, no drawn grid or dividers, no lettering, no watermark.\nColumns, left to right:\n1. Spriggle GR01: a round field mouse wearing an oversized seed-leaf hood. Baby has a little seed-leaf cap, Young a broad leaf hood, Adult a lush folded-leaf hood with a tiny curling stem; soft brown mouse cheeks, large friendly eyes, tiny paws.\n2. Mossmellow GR02: a sleepy moss-fleece sheep with tiny mushroom horns. Baby a small mint moss puff with mushroom buds, Young fluffy moss wool with small mushroom horns, Adult a round comfortable moss sheep with developed mushroom horns and warm cream face; gentle drowsy expression.\n3. Bellibloom GR03: a hopping flower creature whose bell-shaped belly gently chimes. Baby a round flower bud with a tiny bell belly, Young a leafy hopping blossom with bell-shaped body, Adult a fully bloomed original flower monster with a clearly readable warm golden bell belly and little leaf feet. No human characters.",
+      "frames": {
+        "GR01": [
+          {
+            "x": 116,
+            "y": 129,
+            "width": 213,
+            "height": 232
+          },
+          {
+            "x": 92,
+            "y": 457,
+            "width": 267,
+            "height": 289
+          },
+          {
+            "x": 24,
+            "y": 792,
+            "width": 347,
+            "height": 407
+          }
+        ],
+        "GR02": [
+          {
+            "x": 502,
+            "y": 157,
+            "width": 225,
+            "height": 207
+          },
+          {
+            "x": 462,
+            "y": 479,
+            "width": 304,
+            "height": 269
+          },
+          {
+            "x": 405,
+            "y": 830,
+            "width": 377,
+            "height": 366
+          }
+        ],
+        "GR03": [
+          {
+            "x": 910,
+            "y": 102,
+            "width": 205,
+            "height": 259
+          },
+          {
+            "x": 889,
+            "y": 417,
+            "width": 259,
+            "height": 329
+          },
+          {
+            "x": 823,
+            "y": 776,
+            "width": 407,
+            "height": 424
+          }
+        ]
+      },
+      "sha256": "6c103ef631ac2cc63376b7d573e05c8a0eda86af8fdebef37bbee744268fd44f",
+      "bytes": 1276118
+    },
+    {
+      "group": "ember",
+      "file": "assets/pixel/monsters-ember.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "columns": [
+        "GR04",
+        "EM01",
+        "EM02"
+      ],
+      "sourcePath": "/Users/charlesquinn/.codex/generated_images/01a26348-293b-7e83-9eaf-2bef04dd1ebe/exec-c88fd8f7-6c38-40d0-bd1f-3ad1064872b6.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: production game sprite atlas for Hearthwild, an original cozy handheld monster RPG.\nPrimary request: ONE square raster sprite sheet, ideally 1536 x 1536 pixels, precisely divided into THREE equal columns and THREE equal rows. Nine separate full-body character sprites. Each column is one species; top row Baby, middle row Young, bottom row Adult. Absolutely no text or labels in the image.\nStyle: crisp, detailed, lovingly hand-pixeled 16-bit RPG pixel art, visible square pixel clusters and clean stepped silhouettes; dark charcoal pixel outlines, expressive cute faces, readable at small size. A restrained approximately 24-color shared palette of warm cream, amber, moss, mint and teal, with modest species-specific accent colors. No smooth vector art, no antialiased painterly rendering, no 3D render.\nComposition: equal 3x3 cells, front or slight three-quarter view facing the player. Each complete sprite isolated in the center of its cell, aligned to the same baseline about 84% down the cell. Keep all ears, tails, horns, wings and accessories safely inside the cell, sprite about 65% of the cell, with generous transparent padding. Baby clearly small and round, Young intermediate, Adult more developed but still charming; consistent anatomy and identity down each column.\nBackground: genuine fully transparent alpha, including between every sprite; no floor, no scenery, no opaque backdrop, no checkerboard pattern, no drawn grid or dividers, no lettering, no watermark.\nColumns, left to right:\n1. Bramblebuck GR04: a wooden stag with thorn antlers and a fern mane. Baby a cute carved-wood fawn with little twig nubs, Young a small wood deer with branching antlers, Adult a graceful wooden stag with expressive thorn antlers and a full fern mane. Keep even the Adult safely within its cell.\n2. Wickwyrm EM01: a pocket-sized candle dragon whose flame shows its mood. Baby a tiny cream candle-dragon whelp with a small amber flame, Young a friendly candle dragon with little winglets and a candle-wax body, Adult a charming flame-tipped candle dragon with developed small wings and warm glowing wick; original creature design, no familiar franchise dragon.\n3. Coalcoat EM02: a scruffy charcoal cub with warm orange freckles and soot-black paws. Baby a tiny round charcoal kitten cub, Young a scruffy charcoal cub with bright freckles, Adult a confident fuzzy charcoal beast still cute and companionable; amber eyes and tiny ember-orange freckles rather than a flaming body.",
+      "frames": {
+        "GR04": [
+          {
+            "x": 103,
+            "y": 78,
+            "width": 243,
+            "height": 271
+          },
+          {
+            "x": 97,
+            "y": 370,
+            "width": 257,
+            "height": 329
+          },
+          {
+            "x": 31,
+            "y": 726,
+            "width": 357,
+            "height": 458
+          }
+        ],
+        "EM01": [
+          {
+            "x": 522,
+            "y": 86,
+            "width": 211,
+            "height": 267
+          },
+          {
+            "x": 490,
+            "y": 381,
+            "width": 263,
+            "height": 318
+          },
+          {
+            "x": 409,
+            "y": 731,
+            "width": 406,
+            "height": 450
+          }
+        ],
+        "EM02": [
+          {
+            "x": 897,
+            "y": 131,
+            "width": 252,
+            "height": 218
+          },
+          {
+            "x": 887,
+            "y": 417,
+            "width": 302,
+            "height": 282
+          },
+          {
+            "x": 844,
+            "y": 780,
+            "width": 392,
+            "height": 404
+          }
+        ]
+      },
+      "sha256": "322cbc5697449417b37b45c1cfe991e654c61119677a7ef044a94b2010a28fe1",
+      "bytes": 1389827
+    },
+    {
+      "group": "gear",
+      "file": "assets/pixel/monsters-gear.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "columns": [
+        "EM03",
+        "GE01",
+        "GE02"
+      ],
+      "sourcePath": "/Users/charlesquinn/.codex/generated_images/01a26348-293b-7e83-9eaf-2bef04dd1ebe/exec-6866becf-3a00-49de-bc6e-337d5c940e6c.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: production game sprite atlas for Hearthwild, an original cozy handheld monster RPG.\nPrimary request: ONE square raster sprite sheet, ideally 1536 x 1536 pixels, precisely divided into THREE equal columns and THREE equal rows. Nine separate full-body character sprites. Each column is one species; top row Baby, middle row Young, bottom row Adult. Absolutely no text or labels in the image.\nStyle: crisp, detailed, lovingly hand-pixeled 16-bit RPG pixel art, visible square pixel clusters and clean stepped silhouettes; dark charcoal pixel outlines, expressive cute faces, readable at small size. A restrained approximately 24-color shared palette of warm cream, amber, moss, mint and teal, with modest species-specific accent colors. No smooth vector art, no antialiased painterly rendering, no 3D render.\nComposition: equal 3x3 cells, front or slight three-quarter view facing the player. Each complete sprite isolated in the center of its cell, aligned to the same baseline about 84% down the cell. Keep all ears, tails, horns, wings and accessories safely inside the cell, sprite about 65% of the cell, with generous transparent padding. Baby clearly small and round, Young intermediate, Adult more developed but still charming; consistent anatomy and identity down each column.\nBackground: genuine fully transparent alpha, including between every sprite; no floor, no scenery, no opaque backdrop, no checkerboard pattern, no drawn grid or dividers, no lettering, no watermark.\nColumns, left to right:\n1. Kilnram EM03: a sturdy ceramic ram with a glowing furnace belly and glazed spiral horns. Baby a round little ceramic lamb with tiny horn buds and warm belly light, Young a compact ceramic ram with curling glazed horns, Adult a sturdy expressive ceramic ram with beautiful simple spiral horns and a warm glowing furnace belly.\n2. Abacrab GE01: a bespectacled brass crab that counts treasures on colorful abacus legs. Baby a tiny rounded brass crab with oversized round glasses and a few bead legs, Young a clever brass crab with colorful abacus-bead legs, Adult a friendly nerdy brass crab with crisp round spectacles and an orderly abacus-leg design. Beads only, no written numbers or letters.\n3. Bytebat GE02: a tiny mechanical bat with keycap fangs and mismatched glowing eyes. Baby a little folded brass-and-teal mechanical bat with tiny blank-keycap fangs, Young an expressive machine bat with angular pixel wings, Adult a compact mechanical bat with developed articulated wings, two small blank keycap fangs, and mismatched mint/amber glowing eyes. No text on keys.",
+      "frames": {
+        "EM03": [
+          {
+            "x": 118,
+            "y": 148,
+            "width": 225,
+            "height": 203
+          },
+          {
+            "x": 85,
+            "y": 431,
+            "width": 257,
+            "height": 268
+          },
+          {
+            "x": 45,
+            "y": 783,
+            "width": 316,
+            "height": 371
+          }
+        ],
+        "GE01": [
+          {
+            "x": 492,
+            "y": 161,
+            "width": 237,
+            "height": 191
+          },
+          {
+            "x": 442,
+            "y": 434,
+            "width": 322,
+            "height": 250
+          },
+          {
+            "x": 384,
+            "y": 778,
+            "width": 395,
+            "height": 376
+          }
+        ],
+        "GE02": [
+          {
+            "x": 907,
+            "y": 129,
+            "width": 217,
+            "height": 218
+          },
+          {
+            "x": 834,
+            "y": 437,
+            "width": 374,
+            "height": 248
+          },
+          {
+            "x": 772,
+            "y": 783,
+            "width": 482,
+            "height": 338
+          }
+        ]
+      },
+      "sha256": "ba866f71d968b5ab17b35003d33e71e1b216f3bb849d238afc3fe812603d6b5b",
+      "bytes": 1397954
+    },
+    {
+      "group": "odd",
+      "file": "assets/pixel/monsters-odd.png",
+      "width": 1254,
+      "height": 1254,
+      "colorType": 6,
+      "columns": [
+        "OD01",
+        "OD02",
+        "OD03"
+      ],
+      "sourcePath": "/Users/charlesquinn/.codex/generated_images/01a26348-293b-7e83-9eaf-2bef04dd1ebe/exec-b9f0ed21-55a5-4b34-9dcb-d3f29d5da9f6.png",
+      "prompt": "Use case: stylized-concept.\nAsset type: production game sprite atlas for Hearthwild, an original cozy handheld monster RPG.\nPrimary request: ONE square raster sprite sheet, ideally 1536 x 1536 pixels, precisely divided into THREE equal columns and THREE equal rows. Nine separate full-body character sprites. Each column is one species; top row Baby, middle row Young, bottom row Adult. Absolutely no text or labels in the image.\nStyle: crisp, detailed, lovingly hand-pixeled 16-bit RPG pixel art, visible square pixel clusters and clean stepped silhouettes; dark charcoal pixel outlines, expressive cute faces, readable at small size. A restrained approximately 24-color shared palette of warm cream, amber, moss, mint and teal, with modest species-specific accent colors. No smooth vector art, no antialiased painterly rendering, no 3D render.\nComposition: equal 3x3 cells, front or slight three-quarter view facing the player. Each complete sprite isolated in the center of its cell, aligned to the same baseline about 84% down the cell. Keep all ears, tails, horns, wings and accessories safely inside the cell, sprite about 65% of the cell, with generous transparent padding. Baby clearly small and round, Young intermediate, Adult more developed but still charming; consistent anatomy and identity down each column.\nBackground: genuine fully transparent alpha, including between every sprite; no floor, no scenery, no opaque backdrop, no checkerboard pattern, no drawn grid or dividers, no lettering, no watermark.\nColumns, left to right:\n1. Socktopus OD01: a grinning octopus made from eight mismatched socks with button eyes. Baby a small round sock octopus with eight little sock tips, Young eight clear mismatched soft sock arms, Adult a goofy confident sock octopus with eight distinct mismatched sock arms and charming button eyes. Restrained cream, moss, amber and muted pink fabric patterns; no writing.\n2. Turnipunk OD02: a rebellious turnip with a leafy mohawk and pebble-studded root boots. Baby a round little turnip with a short leaf tuft and tiny root feet, Young a cheeky turnip with leafy mohawk and root boots, Adult a cute attitude-filled turnip punk with developed leafy mohawk, pebble-studded root boots and a proud stance. No weapon.\n3. Jellyjester OD03: a wobbling purple jelly comedian in a fruit-peel jester hat. Baby a little lilac jelly blob with a tiny fruit-peel cap, Young a wobbly smiling purple jelly with a small three-point fruit-peel jester hat, Adult a round expressive purple jelly comedian with a clear fruit-peel jester hat and goofy delighted face. Muted plum/lilac accent colors consistent with the shared palette.",
+      "frames": {
+        "OD01": [
+          {
+            "x": 90,
+            "y": 158,
+            "width": 254,
+            "height": 209
+          },
+          {
+            "x": 55,
+            "y": 439,
+            "width": 327,
+            "height": 275
+          },
+          {
+            "x": 24,
+            "y": 791,
+            "width": 389,
+            "height": 366
+          }
+        ],
+        "OD02": [
+          {
+            "x": 530,
+            "y": 130,
+            "width": 178,
+            "height": 226
+          },
+          {
+            "x": 484,
+            "y": 407,
+            "width": 247,
+            "height": 304
+          },
+          {
+            "x": 428,
+            "y": 753,
+            "width": 351,
+            "height": 402
+          }
+        ],
+        "OD03": [
+          {
+            "x": 915,
+            "y": 151,
+            "width": 205,
+            "height": 208
+          },
+          {
+            "x": 883,
+            "y": 412,
+            "width": 283,
+            "height": 292
+          },
+          {
+            "x": 812,
+            "y": 753,
+            "width": 415,
+            "height": 397
+          }
+        ]
+      },
+      "sha256": "68272f8ec3111a9a9bed6b0869ccaa4b813114feefbdfa3b0aee6ca56acb43f2",
+      "bytes": 1336441
+    }
+  ]
+}

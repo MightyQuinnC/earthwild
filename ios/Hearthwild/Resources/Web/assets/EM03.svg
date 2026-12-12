@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Kilnram</title><desc id="desc">An original Hearthwild companion, illustrated with expressive eyes, warm colors, and a hand-drawn outline.</desc>
+<defs>
+  <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+  <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+  <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+<ellipse cx="122" cy="215" rx="68" ry="11" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M73 179L70 207H91L96 180M147 181L152 207H174L167 177" fill="#9e6f5b"/>
+<path d="M60 203H95V213H62M151 203H181V213H151" fill="#526765"/>
+<path d="M62 112Q76 87 124 94Q172 92 186 124L181 169Q172 193 124 195Q79 195 63 171Z" fill="#e5c69a"/>
+<path d="M75 131Q123 150 175 129L177 163Q126 181 74 165Z" fill="#cfaa7d" stroke-width="3"/>
+<path d="M92 151Q122 137 151 151L150 178Q124 191 95 176Z" fill="#6d5a4a"/>
+<path d="M101 173Q95 156 106 153Q112 162 118 156Q127 145 124 139Q143 155 143 169Q131 185 111 178" fill="url(#fire)" stroke-width="2.5"/>
+<path d="M104 172Q115 166 117 159Q131 167 130 177" fill="#ffe7a3" stroke="none"/>
+<path d="M89 114Q62 114 53 98C35 67 52 48 74 54Q95 60 86 83Q80 97 68 85Q65 78 73 73" fill="#8bb4ae"/>
+<path d="M154 114Q182 115 191 98C209 68 190 47 168 55Q147 62 157 83Q163 98 177 85Q179 78 170 73" fill="#8bb4ae"/>
+<path d="M85 93Q86 70 122 69Q156 70 159 94L151 130Q139 145 122 144Q105 144 94 130Z" fill="url(#cream)"/>
+<path d="M94 93L109 89M135 89L149 94" fill="none" stroke="#a28165" stroke-width="3"/>
+<g class="pet-eyes" data-feature="eyes" data-growth-animation="adult-blink"><ellipse cx="107" cy="109" rx="4.5" ry="7" fill="#203b40" stroke="none"/><ellipse cx="140" cy="109" rx="4.5" ry="7" fill="#203b40" stroke="none"/></g>
+<ellipse cx="123" cy="126" rx="9" ry="6" fill="#977b66" stroke="none"/><path d="M123 132V136" fill="none" stroke-width="2.5"/>
+<path d="M174 134L186 145M67 128L57 145M99 185L103 191" fill="none" stroke="#fff1ca" stroke-width="3"/>
+</g></svg>

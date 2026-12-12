@@ -1,0 +1,34 @@
+{
+  "mode": "built-in image_gen",
+  "createdAt": "2026-12-10",
+  "terrain": {
+    "path": "terrain-atlas.png",
+    "width": 2048,
+    "height": 768,
+    "columns": 8,
+    "rows": 3,
+    "alpha": false,
+    "sha256": "40c8b2b97097fdff26fdc0872898bf856706820c7b1245aaca3d7859d19a1c28"
+  },
+  "town": {
+    "path": "town-atlas.png",
+    "width": 1254,
+    "height": 1254,
+    "columns": 4,
+    "rows": 4,
+    "logicalColumns": 8,
+    "logicalRows": 2,
+    "alpha": true,
+    "sha256": "8da317195fdff2868e6c314303ef77d18db3a197b8857c213f2c29f9c4e3138b"
+  },
+  "prompts": {
+    "terrain": "Use case: stylized-concept.\nAsset type: production sprite atlas for Hearthwild, an original cozy top-down monster-raising handheld RPG.\nCreate one crisp detailed 16-bit pixel-art terrain atlas, exactly EIGHT equal columns by THREE equal rows, 24 square tiles. Prefer a 2048 by 768 canvas, aspect ratio 8:3. The entire canvas is the grid. Every cell reaches the exact mathematical cell edges, no gaps, no margins, no dividers, no labels. All art must stay within its own cell.\nIn EVERY row the eight columns, left to right, are: 1 dense top-down forest cluster; 2 warm ember rocks; 3 misty odd marsh; 4 abandoned brass clockwork ruins; 5 top-down dirt path crossing a grass tile; 6 compact village icon with tiny rooftops and central lantern; 7 a little landmark beacon; 8 FULL-CELL opaque billowing cloud fog that covers every part of the cell and hides everything underneath.\nTop row: dark, run-down, earthy brown, cracked stones, tired/dead plants, unlit village and beacon, charcoal fog.\nMiddle row: partly restored, warmer paths, soft green plants returning, a few warm lights.\nBottom row: fully restored, lush moss-green grass, small flowers, golden lights, welcoming village and beacon, pale warm fog.\nOriginal polished high-definition pixel art with visibly discrete square pixels, richly shaded but clean clusters, charcoal outlines, warm cream and amber highlights, moss and weathered wood. True top-down JRPG game tiles with consistent scale and lighting across all 24 frames.\nOpaque background, no transparency. No creatures, humans, monsters, words, text, logos, numbers, guides, labels, border, smooth vector shapes, anti-aliasing, blur, photography, or UI screenshot. Just the precisely aligned game atlas.",
+    "town": "Use case: stylized-concept.\nAsset type: production village object and character sprite atlas for Hearthwild, an original cozy top-down monster-raising handheld RPG.\nCreate a TRANSPARENT PNG containing exactly EIGHT equal columns by TWO equal rows, 16 centered sprites. Prefer a wide 2048 by 512 canvas, aspect ratio 4:1; if the tool requires a less wide canvas, preserve the exact 8-column, 2-row mathematical grid and uniform cell dimensions. Transparent background between all objects, no painted/checkerboard background. Every complete object fits its cell with the same small transparent gutter, never touching a neighboring cell. No dividers, frames, labels, or outside margins.\nTop row, left to right: 1 cozy wooden cottage; 2 closed boarded-up village shop; 3 open shop with striped cream/moss awning and welcoming stock; 4 round stone well; 5 unlit wooden village entrance gate; 6 same gate with a glowing amber lantern; 7 standing village lantern; 8 small flower patch.\nBottom row, left to right: 1 Monster Master hero facing front/south; 2 SAME hero back/north; 3 SAME hero left/west; 4 SAME hero right/east; 5 friendly lanternmaker; 6 friendly ferryman; 7 cheerful mechanic with goggles; 8 bookish archivist.\nThe hero is an original small adventurer with dark brown hair, a blue-green coat, amber scarf, brown boots, and a small satchel. Match the hero's identity and outfit in all four directions. NPCs are distinct welcoming townsfolk. Camera is top-down 3/4 JRPG game view; characters have visible heads and feet, each standing sprite centered, full body.\nStyle: highly polished detailed 16-bit pixel art for a premium virtual-pet handheld game. Visible discrete square pixels, deliberate color clusters, charcoal outlines, warm cream/amber highlights, moss greens, aged wood, consistent scale and lighting. Objects and characters must be clear at small game sizes.\nNo words, text, logos, numbers, typography, borders, grids, guides, scenery panels, anti-aliasing, blur, smooth vector illustration, or photography. Only these 16 distinct complete isolated pixel-art sprites on genuine transparency."
+  },
+  "layoutEdit": {"source":"/Users/charlesquinn/.codex/generated_images/01a26348-a137-7d91-a23f-79dc473decc7/exec-0b9d13e4-abc9-4e25-93f2-05e7ea8a0bf6.png","selected":"/Users/charlesquinn/.codex/generated_images/01a26348-a137-7d91-a23f-79dc473decc7/exec-a7c6fd5e-8744-49c6-ac21-488efd2111e7.png","prompt":"Edit the attached Hearthwild transparent pixel-art sprite atlas. Preserve the identities, designs, colors, outfit details, and crisp detailed 16-bit pixel art of these same sixteen objects and characters. Change only the atlas layout to a precise SQUARE 4-column by 4-row grid with equally sized SQUARE cells, preferably 2048 by 2048. Transparent PNG background; clean actual alpha around every sprite. Do not paint any background or checkerboard.\nArrange EXACTLY:\nRow 1, left to right: cozy cottage; closed boarded shop; open awning shop; stone well.\nRow 2: unlit village gate; lit gate with glowing lantern; standing lantern; flower patch.\nRow 3: same Monster Master hero facing front/south; same hero back/north; same hero left/west; same hero right/east.\nRow 4: lanternmaker; ferryman; mechanic with goggles; archivist.\nEach complete sprite must fit entirely within its own mathematical square cell, centered, with consistent small transparent gutter on all sides. No clipping into neighboring cells, no gaps between grid cells, no outside margin, no labels, letters, numbers, logos, cell borders, or guides. The canvas itself is exactly the four-by-four grid. Keep visible square pixels and clean charcoal outlines. Preserve the source art rather than redesigning it; the sole intended change is the atlas packing, with clean transparency."},
+  "processing": "Built-in image_gen performed the layout edit. Selected original PNG outputs copied without pixel processing; CSS crops frames.",
+  "originals": {
+    "terrain": "/Users/charlesquinn/.codex/generated_images/01a26348-a137-7d91-a23f-79dc473decc7/exec-4ddc000d-788a-493d-9218-bb9c87dd2f34.png",
+    "town": "/Users/charlesquinn/.codex/generated_images/01a26348-a137-7d91-a23f-79dc473decc7/exec-a7c6fd5e-8744-49c6-ac21-488efd2111e7.png"
+  }
+}

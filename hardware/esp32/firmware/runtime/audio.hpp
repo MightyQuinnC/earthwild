@@ -1,0 +1,14 @@
+#pragma once
+#include <cstddef>
+#include <cstdint>
+namespace hw {
+enum class Sound : std::uint8_t { Error, Happy, Grumpy, Discovery, Growth, Encounter };
+// One shared 16kHz/16bit/mono duplex codec; no continuously processed microphone.
+bool audio_init();
+void audio_enable(bool);
+void audio_play(Sound,unsigned species=0);
+void audio_stop();
+void audio_set_listening(bool);
+bool audio_busy();
+bool audio_read(std::int16_t* samples,std::size_t count);
+}

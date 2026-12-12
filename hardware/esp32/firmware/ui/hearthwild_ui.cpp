@@ -1,0 +1,3848 @@
+#include "hearthwild_ui.hpp"
+#include "generated/assets.h"
+#include "generated/player-assets.h"
+#include "lvgl.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+
+namespace hearthwild {
+namespace {
+constexpr int W = 368, H = 448, TOP = 52, BOTTOM = 388, SCENE_H = BOTTOM - TOP;
+constexpr unsigned Ink = 0x172c32, Cream = 0xf7e6b5, Mint = 0xafd5b0, Dark = 0x203638;
+enum class Panel {
+  None,
+  Care,
+  Roster,
+  Monster,
+  Bag,
+  Book,
+  Map,
+  Directions,
+  Settings,
+  Clock,
+  Wifi,
+  Updates,
+  PairChoose,
+  Pair,
+  Inheritance,
+  Shop,
+  Journal,
+  Dialogue,
+  Spells,
+  Items,
+  Travel,
+  Games,
+  Berry,
+  Memory,
+  Diagnostics,
+  Party,
+  Event,
+  Quest,
+  Arena,
+  Targets,
+  Abilities,
+  ReplaceSpell,
+  Quests,
+  FamilyTree,
+  ColdStable,
+  Birthday
+};
+enum class Icon {
+  Pet,
+  Roster,
+  Bag,
+  Book,
+  Map,
+  Tent,
+  Compass,
+  Gear,
+  Talk,
+  Hand,
+  Exit,
+  Food,
+  Play,
+  Moon,
+  Heart,
+  Wash,
+  Star,
+  Arrow,
+  Location,
+  Quests,
+  Family,
+  Count
+};
+enum class Command {
+  Open,
+  Close,
+  SelectMonster,
+  CareAction,
+  Direction,
+  Camp,
+  Enter,
+  TownTalk,
+  TownInteract,
+  TownExit,
+  TownTap,
+  Party,
+  Hibernate,
+  PairChoose,
+  Pair,
+  Breed,
+  SpellToggle,
+  PassiveToggle,
+  BreedConfirm,
+  MapTown,
+  MapCheckpoint,
+  Zoom,
+  MapScale,
+  ClockChange,
+  ClockSave,
+  WifiConnect,
+  UpdateCheck,
+  UpdateInstall,
+  Sound,
+  ShopBuy,
+  Challenge,
+  Restore,
+  VisitBreeder,
+  BattleAttack,
+  BattleSpell,
+  BattleItem,
+  BattleRun,
+  BattleChoose,
+  Recruit,
+  Decline,
+  PetTap,
+  Intro,
+  Journal,
+  Notice,
+  GameStart,
+  GameCatch,
+  GameCard,
+  TestSteps,
+  PartySlot,
+  PartyRemove,
+  Gift,
+  InteractEvent,
+  AcceptQuest,
+  ClaimQuest,
+  Arena,
+  BattleTarget,
+  Nearby,
+  LearnSpell,
+  ReplaceSpell,
+  WakeParty,
+  AckRecruit,
+  PetMenu,
+  HomeTown,
+  FamilyOpen,
+  FamilyFocus,
+  FamilyRoot,
+  FamilyFirst,
+  FamilyNext,
+  FamilyWake,
+  ColdFocus,
+  ColdFirst,
+  ColdNext,
+  ColdWake,
+  WifiBack,
+  SetupStart,
+  SetupBack,
+  SetupNext,
+  SetupCancel,
+  SetupAdjust,
+  SetupDst,
+  SetupSound,
+  SetupBirthdayDefault,
+  SetupAvatar,
+  BirthdayOpen,
+  BirthdayClose,
+  BirthdayShare,
+  BirthdayScroll
+};
+enum class SetupStep : unsigned char { Wifi, Profile, Time, Sleep, Birthday, Ready };
+enum class SetupField : unsigned char {
+  Year,
+  Month,
+  Day,
+  Clock,
+  Zone,
+  Bed,
+  Wake,
+  BirthdayMonth,
+  BirthdayDay
+};
+struct Binding {
+  Command command;
+  int a, b;
+};
+struct Position {
+  int x, y;
+};
+struct Context {
+  State *s = nullptr;
+  UiHooks hooks{};
+  State observed{};
+  bool observedValid = false, dirty = true;
+  bool displayAwake = true;
+  bool teamPetView = false, petPressMoved = false;
+  bool petGestureLatched = false;
+  lv_indev_t *petGestureInput = nullptr;
+  bool homeTown = false;
+  lv_point_t petPressOrigin{};
+  lv_obj_t *root = nullptr;
+  lv_obj_t *scene = nullptr;
+  lv_obj_t *petImage = nullptr;
+  lv_obj_t *petImages[3]{};
+  unsigned char petIndices[3]{}, petCount = 0;
+  unsigned lastPetFrame = 0;
+  lv_obj_t *wifiSsid = nullptr;
+  lv_obj_t *wifiPassword = nullptr, *wifiStatus = nullptr;
+  char wifiName[33]{}, wifiSecret[64]{};
+  bool wifiSubmitted = false, wifiEditingPassword = false;
+  unsigned wifiStatusAt = 0;
+  lv_obj_t *wifiNextLabel = nullptr;
+  bool setupActive = false, setupReturning = false, setupLoaded = false;
+  SetupStep setupStep = SetupStep::Wifi;
+  UiPlayerSettings setupDraft{};
+  char setupError[112]{};
+  lv_obj_t *playerNameInput = nullptr;
+  UiPlayerSettings playerProfile{};
+  bool profileLoaded = false;
+  std::uint64_t birthdayCount = 0, birthdayFingerprint = 0;
+  std::uint32_t birthdayRows = 4, birthdayHeight = 400, birthdayOffset = 0,
+                birthdayExportOffset = 0;
+  bool birthdayValid = false, birthdayExport = false, birthdayAuto = false,
+       birthdayRenderOk = false;
+  bool birthdayAcknowledged = false;
+  Panel birthdayReturn = Panel::Settings;
+  lv_obj_t *birthdayViewport = nullptr, *birthdayCanvas = nullptr, *birthdayShareButton = nullptr;
+  bool birthdayAckAttempted = false, birthdayDismissed = false;
+  lv_obj_t *body = nullptr, *mapViewport = nullptr;
+  int bodyScroll = 0, mapScrollX = 0, mapScrollY = 0;
+  Panel panel = Panel::None;
+  Panel renderedPanel = Panel::None;
+  unsigned char selected = 0, parentA = 0, parentB = 0;
+  SpellMask spellMask = 0;
+  unsigned char passiveMask = 0, actor = 0;
+  unsigned char pendingItem = 3;
+  unsigned char pendingSpell = 0;
+  bool introShown = false, listening = false, noticeOpen = false;
+  char noticeTitle[40]{}, noticeText[256]{};
+  int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 32;
+  int town = -1, travelTown = 0;
+  int travelCell = 40;
+  Position player{3, 6}, followers[3]{{3, 6}, {2, 6}, {1, 6}};
+  Position path[49]{};
+  int pathCount = 0, pathCursor = 0;
+  unsigned lastWalk = 0, lastAnimation = 0, jiggleUntil = 0, growthUntil = 0, growthStart = 0;
+  unsigned char growthSpecies = 0, growthStage = 1;
+  unsigned char growthMonster = 0;
+  unsigned lastEventId = 0;
+  unsigned terminalBattleId = 0, terminalSince = 0;
+  std::uint32_t journalReadReceipt = 0;
+  unsigned greetingUntil = 0;
+  unsigned reactionUntil = 0;
+  unsigned char reactionMonster = 0;
+  UiPetExpression reaction = UiPetExpression::Neutral;
+  EntityId familyRoot = 0, familyFocus = 0, familyAfter = 0, familyNext = 0;
+  EntityId coldAfter = 0, coldNext = 0;
+  std::array<EntityId, 8> familyIds{};
+  std::array<EntityId, 4> coldIds{};
+  unsigned familyIdCount = 0, coldCount = 0;
+  bool familyMore = false, coldMore = false;
+  Panel familyReturn = Panel::Monster;
+  unsigned char guestSpecies = 0, guestStage = 1;
+  int gameScore = 0, gameAttempts = 0, berryX = 0, berryY = 0;
+  unsigned gameFrame = 0, gameHideAt = 0;
+  int memoryFirst = -1, memorySecond = -1;
+  unsigned char memoryCards[8]{0, 1, 2, 3, 0, 1, 2, 3}, memoryMatched = 0;
+  std::array<Binding, 512> bindings{};
+  unsigned bindingCount = 0;
+} g;
+
+// Compact code-native pixel icons. Each row is a 16-bit mask. Art sprites use
+// approved raster masters; menu symbols remain crisp at an exact 2x scale.
+const unsigned short glyphs[][16] = {
+    {0, 0, 0x03c0, 0x0660, 0x0c30, 0x1818, 0x300c, 0x6246, 0x6246, 0x6006, 0x6006, 0x318c, 0x1c38,
+     0x0ff0, 0, 0},
+    {0, 0x0660, 0x0ff0, 0x0ff0, 0x0660, 0, 0x1998, 0x3ffc, 0x3ffc, 0x1998, 0x0660, 0x0ff0, 0x1ff8,
+     0x1ff8, 0, 0},
+    {0, 0x03c0, 0x0660, 0x0660, 0x1ff8, 0x300c, 0x300c, 0x324c, 0x324c, 0x33cc, 0x300c, 0x300c,
+     0x1ff8, 0, 0, 0},
+    // Bestiary: closed book, spine, page edge, and slime cover.
+    {0, 0x1ff8, 0x2804, 0x2804, 0x2844, 0x29e4, 0x2ad4, 0x2b34, 0x29e4, 0x2804, 0x2804, 0x3ffc,
+     0x2004, 0x3ffc, 0x1ff8, 0},
+    // Earth globe: round coast and two distinct land masses.
+    {0, 0x03c0, 0x0c30, 0x1e38, 0x3e74, 0x4e7a, 0x473a, 0x4332, 0x4192, 0x41a2, 0x4182, 0x211c,
+     0x1218, 0x0c30, 0x03c0, 0},
+    {0, 0, 0x0180, 0x03c0, 0x0660, 0x0c30, 0x1818, 0x318c, 0x6186, 0x6186, 0x6186, 0x6186, 0x7ffe,
+     0, 0, 0},
+    {0, 0x0180, 0x03c0, 0x07e0, 0x0180, 0x0180, 0x2184, 0x6186, 0xffff, 0x6186, 0x2184, 0x0180,
+     0x0180, 0x07e0, 0x03c0, 0x0180},
+    // Cog teeth around a square-cut central axle hole.
+    {0, 0x03c0, 0x03c0, 0x1998, 0x1ff8, 0x0e70, 0x7c3e, 0x7c3e, 0x7c3e, 0x7c3e, 0x0e70, 0x1ff8,
+     0x1998, 0x03c0, 0x03c0, 0},
+    {0, 0, 0x3ffc, 0x6006, 0x4002, 0x4992, 0x4992, 0x4002, 0x6006, 0x3ffc, 0x0600, 0x0c00, 0x1800,
+     0, 0, 0},
+    {0, 0, 0x0180, 0x0180, 0x0180, 0x0198, 0x01bc, 0x1ffe, 0x3ffe, 0x3ffe, 0x1ffe, 0x0ffc, 0x07f8,
+     0, 0, 0},
+    {0, 0, 0x3ff0, 0x2010, 0x2010, 0x2010, 0x2010, 0x219e, 0x20ff, 0x219e, 0x2010, 0x2010, 0x3ff0,
+     0, 0, 0},
+    {0, 0, 0x0300, 0x0780, 0x0f80, 0x1fc0, 0x3fe0, 0x7ff0, 0x7ff8, 0x3ffc, 0x1ffc, 0x0ff8, 0x07f0,
+     0, 0, 0},
+    {0, 0, 0x07e0, 0x1ff8, 0x3ffc, 0x7ffe, 0x7ffe, 0x7ffe, 0x7ffe, 0x7ffe, 0x3ffc, 0x1ff8, 0x07e0,
+     0, 0, 0},
+    {0, 0x0700, 0x0e00, 0x1c00, 0x3800, 0x3000, 0x7000, 0x7000, 0x7006, 0x700e, 0x381c, 0x3c3c,
+     0x1ff8, 0x0ff0, 0x03c0, 0},
+    {0, 0, 0x1c38, 0x3e7c, 0x7ffe, 0x7ffe, 0x7ffe, 0x3ffc, 0x1ff8, 0x0ff0, 0x07e0, 0x03c0, 0x0180,
+     0, 0, 0},
+    {0, 0x0300, 0x0780, 0x0fc0, 0x1fe0, 0x3ff0, 0x7ff8, 0x7ff8, 0x3ff0, 0x1fe0, 0x0fc0, 0x0780, 0,
+     0, 0, 0},
+    {0, 0x0180, 0x0180, 0x03c0, 0x03c0, 0xffff, 0x7ffe, 0x3ffc, 0x1ff8, 0x1ff8, 0x3c3c, 0x381c,
+     0x700e, 0x6006, 0, 0},
+    {0, 0, 0x0180, 0x03c0, 0x07e0, 0x0ff0, 0x1ff8, 0x3ffc, 0x0180, 0x0180, 0x0180, 0x0180, 0x0180,
+     0, 0, 0},
+    // Hollow location pin; its bottom point is pixel (7, 15).
+    {0x07c0, 0x1ff0, 0x3ff8, 0x7c7c, 0x783c, 0x783c, 0x7c7c, 0x3ff8, 0x3ff8, 0x1ff0, 0x0fe0, 0x0fe0,
+     0x07c0, 0x0380, 0x0380, 0x0100},
+    // Sealed envelope for ongoing town quests.
+    {0, 0, 0x7ffe, 0x6006, 0x500a, 0x4812, 0x4422, 0x4242, 0x4182, 0x4182, 0x4242, 0x4422, 0x4812,
+     0x7ffe, 0, 0},
+    // Two parent records join one growing family branch.
+    {0, 0x781e, 0x4812, 0x4812, 0x781e, 0x1008, 0x1008, 0x1ff8, 0x0180, 0x0180, 0x07e0, 0x0420,
+     0x0420, 0x0420, 0x07e0, 0}};
+struct IconAsset {
+  unsigned char data[16 * 16 * 4]{};
+  lv_image_dsc_t d{};
+};
+IconAsset icons[static_cast<int>(Icon::Count)];
+IconAsset directionIcons[4];
+lv_obj_t *avatar_picture(lv_obj_t *parent, unsigned avatar, int x, int y, int width) {
+  auto *image = lv_image_create(parent);
+  lv_image_set_src(image, art::player(avatar == 1 ? 1 : 0));
+  lv_image_set_pivot(image, 0, 0);
+  lv_image_set_scale(image, width * 256 / art::player_frame_width);
+  lv_image_set_antialias(image, false);
+  lv_obj_set_pos(image, x, y);
+  lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
+  return image;
+}
+
+void init_icons() {
+  for (unsigned n = 0; n < static_cast<unsigned>(Icon::Count); ++n) {
+    auto &a = icons[n];
+    for (int y = 0; y < 16; ++y)
+      for (int x = 0; x < 16; ++x) {
+        auto p = (y * 16 + x) * 4;
+        unsigned color = Cream;
+        if (n == static_cast<unsigned>(Icon::Location)) {
+          const auto filled = [&](int px, int py) {
+            return px >= 0 && px < 16 && py >= 0 && py < 16 && (glyphs[n][py] & (1u << (15 - px)));
+          };
+          const bool edge =
+              !filled(x - 1, y) || !filled(x + 1, y) || !filled(x, y - 1) || !filled(x, y + 1);
+          color = edge ? Ink : 0xef8278;
+        }
+        a.data[p] = color & 0xff;
+        a.data[p + 1] = (color >> 8) & 0xff;
+        a.data[p + 2] = color >> 16;
+        a.data[p + 3] = (glyphs[n][y] & (1u << (15 - x))) ? 255 : 0;
+      }
+    a.d.header.magic = LV_IMAGE_HEADER_MAGIC;
+    a.d.header.cf = LV_COLOR_FORMAT_ARGB8888;
+    a.d.header.w = 16;
+    a.d.header.h = 16;
+    a.d.header.stride = 64;
+    a.d.data = a.data;
+    a.d.data_size = sizeof(a.data);
+  }
+  // Keep the existing menu compass silhouette and its exact pixel grid. Only
+  // its palette changes with the saved heading; no rotated/resampled arrows.
+  for (unsigned direction = 0; direction < 4; ++direction) {
+    auto &a = directionIcons[direction];
+    const auto &base = icons[static_cast<int>(Icon::Compass)];
+    a.d = base.d;
+    a.d.data = a.data;
+    for (int y = 0; y < 16; ++y)
+      for (int x = 0; x < 16; ++x) {
+        const int dx = x * 2 - 15, dy = y * 2 - 16;
+        const unsigned arm = std::abs(dx) > std::abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+        const unsigned color = arm == direction ? 0xffd36e : 0x6d806a;
+        const auto p = (y * 16 + x) * 4;
+        a.data[p] = color & 0xff;
+        a.data[p + 1] = (color >> 8) & 0xff;
+        a.data[p + 2] = color >> 16;
+        a.data[p + 3] = base.data[p + 3];
+      }
+  }
+}
+void command(Command, int, int);
+void event(lv_event_t *e) {
+  if (lv_event_get_code(e) != LV_EVENT_CLICKED && lv_event_get_code(e) != LV_EVENT_PRESSED)
+    return;
+  const auto b = *static_cast<Binding *>(lv_event_get_user_data(e));
+  if (lv_event_get_code(e) == LV_EVENT_CLICKED && g.teamPetView && g.petPressMoved &&
+      (g.panel == Panel::Care || g.panel == Panel::Monster))
+    return;
+  command(b.command, b.a, b.b);
+}
+void pet_press_guard(lv_event_t *e) {
+  if (!g.teamPetView || (g.panel != Panel::Care && g.panel != Panel::Monster))
+    return;
+  if (g.petGestureLatched) {
+    g.petPressMoved = true;
+    return;
+  }
+  auto *input = lv_event_get_indev(e);
+  if (!input)
+    return;
+  lv_point_t point;
+  lv_indev_get_point(input, &point);
+  if (lv_event_get_code(e) == LV_EVENT_PRESSED) {
+    g.petPressOrigin = point;
+    g.petPressMoved = false;
+  } else if (std::abs(point.x - g.petPressOrigin.x) > 12 ||
+             std::abs(point.y - g.petPressOrigin.y) > 12)
+    g.petPressMoved = true;
+}
+void bind(lv_obj_t *obj, Command c, int a = 0, int b = 0,
+          lv_event_code_t eventCode = LV_EVENT_CLICKED) {
+  if (g.bindingCount >= g.bindings.size())
+    return;
+  auto *p = &g.bindings[g.bindingCount++];
+  *p = {c, a, b};
+  lv_obj_add_event_cb(obj, event, eventCode, p);
+}
+lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, unsigned color, int radius = 0) {
+  auto *o = lv_obj_create(parent);
+  lv_obj_remove_style_all(o);
+  lv_obj_set_pos(o, x, y);
+  lv_obj_set_size(o, w, h);
+  lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
+  lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(o, radius, 0);
+  lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);
+  return o;
+}
+lv_obj_t *label(lv_obj_t *parent, const char *text, int x, int y, int width,
+                unsigned color = Cream) {
+  auto *l = lv_label_create(parent);
+  lv_label_set_text(l, text);
+  lv_obj_set_pos(l, x, y);
+  lv_obj_set_width(l, width);
+  lv_obj_set_style_text_color(l, lv_color_hex(color), 0);
+  lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+  return l;
+}
+void dot(lv_obj_t *parent, int x, int y) { box(parent, x, y, 7, 7, 0xf07475, 4); }
+lv_obj_t *button(lv_obj_t *p, const char *text, int x, int y, int w, int h, Command c, int a = 0,
+                 int b = 0, bool attention = false) {
+  auto *o = box(p, x, y, w, h, 0x314d4c, 5);
+  lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_style_border_color(o, lv_color_hex(0x72927a), 0);
+  lv_obj_set_style_border_width(o, 1, 0);
+  lv_obj_set_style_bg_color(o, lv_color_hex(0x557760), LV_STATE_PRESSED);
+  auto *l = label(o, text, 4, 0, w - 8);
+  lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_center(l);
+  bind(o, c, a, b);
+  lv_obj_add_event_cb(o, pet_press_guard, LV_EVENT_PRESSED, nullptr);
+  lv_obj_add_event_cb(o, pet_press_guard, LV_EVENT_PRESSING, nullptr);
+  lv_obj_add_event_cb(o, pet_press_guard, LV_EVENT_RELEASED, nullptr);
+  if (attention)
+    dot(o, w - 12, 4);
+  return o;
+}
+lv_obj_t *icon_button(lv_obj_t *p, Icon icon, int x, int y, Command c, int a = 0, int b = 0,
+                      bool attention = false) {
+  auto *o = button(p, "", x, y, 84, 44, c, a, b, attention);
+  auto *im = lv_image_create(o);
+  lv_image_set_src(im, &icons[static_cast<int>(icon)].d);
+  lv_image_set_scale(im, 512);
+  lv_obj_center(im);
+  return o;
+}
+void star_badges(lv_obj_t *parent, unsigned count, int x, int y, int size = 12) {
+  for (unsigned i = 0; i < std::min(4u, count); ++i) {
+    auto *star = lv_image_create(parent);
+    lv_image_set_src(star, &icons[static_cast<int>(Icon::Star)].d);
+    lv_image_set_scale(star, size * 256 / 16);
+    lv_image_set_antialias(star, false);
+    lv_obj_set_pos(star, x + i * (size + 2) + (size - 16) / 2, y + (size - 16) / 2);
+    lv_obj_remove_flag(star, LV_OBJ_FLAG_CLICKABLE);
+  }
+}
+void spell_metadata(unsigned spell, char *out, std::size_t capacity) {
+  const auto &definition = spellDefinition(spell);
+  const char *effect = definition.effect == SpellEffect::Damage      ? "Damage"
+                       : definition.effect == SpellEffect::Heal      ? "Heal"
+                       : definition.effect == SpellEffect::PartyHeal ? "Heal all"
+                       : definition.effect == SpellEffect::Shield    ? "Shield"
+                                                                     : "Sleep";
+  std::snprintf(out, capacity, "%s %u  MP %u", effect,
+                definition.effect == SpellEffect::Sleep ? definition.duration : definition.power,
+                definition.mpCost);
+}
+lv_obj_t *spell_card(lv_obj_t *p, const char *name, const char *detail, unsigned spell, int x,
+                     int y, int width, Command c, bool attention = false, int selection = -1) {
+  auto *card = button(p, name, x, y, width, 68, c, selection < 0 ? spell : selection, 0, attention);
+  auto *title = lv_obj_get_child(card, 0);
+  lv_obj_align(title, LV_ALIGN_TOP_LEFT, 4, 4);
+  lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);
+  auto *metadata = label(card, detail, 4, 25, width - 8);
+  lv_obj_align(metadata, LV_ALIGN_TOP_LEFT, 4, 25);
+  lv_obj_set_style_text_align(metadata, LV_TEXT_ALIGN_CENTER, 0);
+  const auto stars = spellDefinition(spell).stars;
+  star_badges(card, stars, (width - (stars * 14 - 2)) / 2, 48);
+  return card;
+}
+void direction_button(lv_obj_t *parent) {
+  auto *target = icon_button(parent, Icon::Compass, 281, 7, Command::Open,
+                             static_cast<int>(Panel::Directions));
+  lv_image_set_src(lv_obj_get_child(target, -1), &directionIcons[g.s->world.direction % 4].d);
+}
+lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int y, int size,
+                  bool silhouette = false, int pose = 0) {
+  if (species >= kSpeciesCount)
+    species = 0;
+  auto *image = lv_image_create(parent);
+  lv_image_set_src(image, art::monster(kSpecies[species].id, stage, pose));
+  lv_image_set_scale(image, size * 256 / 96);
+  lv_obj_set_pos(image, x + (size - 96) / 2, y + (size - 96) / 2);
+  if (silhouette) {
+    lv_obj_set_style_image_recolor(image, lv_color_hex(0x536161), 0);
+    lv_obj_set_style_image_recolor_opa(image, LV_OPA_COVER, 0);
+  }
+  return image;
+}
+void cue(UiCue c, unsigned char species = 0) {
+  if (g.displayAwake && g.hooks.cue && g.s->settings.soundEnabled)
+    g.hooks.cue(c, species);
+}
+Result dispatch(Action a) {
+  auto r = g.hooks.dispatch ? g.hooks.dispatch(a) : act(*g.s, a);
+  hw_ui_result(r);
+  if (!r)
+    cue(UiCue::Error);
+  g.dirty = true;
+  return r;
+}
+bool any_battle() { return g.s->battle.phase != BattlePhase::None; }
+bool finished_wild() {
+  const auto &b = g.s->battle;
+  return !b.guardian && !b.arena &&
+         (b.phase == BattlePhase::Won || b.phase == BattlePhase::Lost ||
+          b.phase == BattlePhase::Fled);
+}
+int pending_recruit() {
+  if (!g.s->pendingRecruitId)
+    return -1;
+  for (unsigned i = 0; i < g.s->monsterCount; ++i)
+    if (g.s->monsters[i].id == g.s->pendingRecruitId)
+      return i;
+  return -1;
+}
+bool needs_care() {
+  for (unsigned i = 0; i < g.s->partyCount; ++i) {
+    const auto &m = g.s->monsters[g.s->party[i]];
+    if (!m.hibernating && (m.hunger >= 60 || m.playNeed >= 60 || m.cleanliness <= 25))
+      return true;
+  }
+  return false;
+}
+bool stable_needs_care() {
+  for (unsigned i = 0; i < g.s->monsterCount; ++i) {
+    const auto &m = g.s->monsters[i];
+    if (!m.hibernating && (m.hunger >= 60 || m.playNeed >= 60 || m.bond < 25 || m.pendingSpells))
+      return true;
+  }
+  return false;
+}
+void track_pet(lv_obj_t *image, unsigned index) {
+  if (g.petCount < 3) {
+    g.petImages[g.petCount] = image;
+    g.petIndices[g.petCount++] = index;
+  }
+}
+std::uint32_t journal_receipt() {
+  // Hash the Journal's bounded content, never the moving clock, needs, or save
+  // CRC. A town that still needs help is not an unread notice after it is read.
+  std::uint32_t hash = 2166136261u;
+  bool content = false;
+  const auto byte = [&](unsigned char value) { hash = (hash ^ value) * 16777619u; };
+  const auto number = [&](std::uint32_t value) {
+    for (unsigned i = 0; i < 4; ++i)
+      byte(static_cast<unsigned char>(value >> (i * 8)));
+  };
+  byte(1); // Receipt format version, independent of the game save ABI.
+  for (unsigned t = 0; t < 3; ++t) {
+    byte(g.s->world.townDiscovered[t]);
+    if (g.s->world.townDiscovered[t]) {
+      content = true;
+      byte(g.s->world.townRestored[t]);
+    }
+  }
+  const auto count = std::min<unsigned>(g.s->reportCount, 5);
+  byte(count);
+  for (unsigned i = 0; i < count; ++i) {
+    content = true;
+    const auto &report = g.s->reports[i];
+    for (unsigned c = 0; c < sizeof(report.text) && report.text[c]; ++c)
+      byte(static_cast<unsigned char>(report.text[c]));
+    byte(0);
+    number(report.battleId);
+    byte(report.outcome);
+  }
+  // The five-entry log can contain identical repeatable-quest messages. These
+  // persisted event stamps distinguish a new claim after the log is full.
+  if (count)
+    for (const auto &quest : g.s->quests) {
+      number(quest.completions);
+      number(quest.completions ? quest.lastClaimDay : 0);
+    }
+  return content ? (hash ? hash : 1) : 0;
+}
+bool journal_attention() {
+  const auto receipt = journal_receipt();
+  return receipt && receipt != g.journalReadReceipt;
+}
+bool bag_attention() {
+  return journal_attention() || stable_needs_care() ||
+         (g.hooks.update_available && g.hooks.update_available());
+}
+void read_journal() {
+  const auto receipt = journal_receipt();
+  if (receipt == g.journalReadReceipt)
+    return;
+  g.journalReadReceipt = receipt;
+  if (g.hooks.journal_mark_read)
+    g.hooks.journal_mark_read(receipt);
+}
+bool quest_attention(int town) {
+  if (town < 0 || town > 2 || !g.s->world.guardianDefeated[town])
+    return false;
+  const auto &q = g.s->quests[town];
+  return q.accepted || questRepeatAvailable(*g.s, town);
+}
+bool quest_log_attention() {
+  for (unsigned town = 0; town < 3; ++town) {
+    if (!g.s->world.townDiscovered[town])
+      continue;
+    const auto &q = g.s->quests[town];
+    if (!g.s->world.guardianDefeated[town] || !g.s->world.townRestored[town] || q.accepted ||
+        questRepeatAvailable(*g.s, town))
+      return true;
+  }
+  return false;
+}
+const char *town_names[] = {"Lanternford", "Copperbell", "Mossmarket"};
+// Existing town milestones change what neighbors have learned; no new quest
+// flags, inventions, travel routes, or save mutations are introduced by dialogue.
+const char *town_story(unsigned town) {
+  static const char *before[] = {
+      "Some say monsters always leave. Mallow remembers us shutting the gates first. It waits by "
+      "the broken lantern. A fair challenge in the square may get us listening to each other.",
+      "Ticktock guards our old workshop. Some claim humans built it alone, but the plans name "
+      "monster makers too. It fears its partners will be forgotten. A fair challenge may get us "
+      "talking.",
+      "Ruckus guards the dock for families afraid of being turned away. Travelers say the route "
+      "beyond leads to Gondwanaland. Its challenge asks whether your team protects one another."};
+  static const char *listening[] = {
+      "Mallow thought we had forgotten it. We mistook its watch for anger. The lantern shines "
+      "again, but our homes still need work. Bring supplies; human and monster neighbors will "
+      "rebuild together.",
+      "Ticktock has let us back into the workshop. The old plans name human and monster inventors "
+      "side by side. We still need supplies. We can begin by sharing the work, and the credit.",
+      "Ruckus has heard us out. The dock is open, but the broken beams need work. New arrivals and "
+      "old neighbors will repair them together. The skyship log may hold another lead to "
+      "Gondwanaland."};
+  static const char *together[] = {
+      "Mallow and our volunteers tend the lantern together. Its crest matches a traveler's sketch "
+      "of Gondwanaland. Copperbell's makers may recognize it. I'm glad you keep coming back.",
+      "I'm Neri. My psychic colleague and I are sketching Wildlink: instruments that could carry "
+      "an addressed thought. It's only an idea. These plans still need tools, patient partners, "
+      "and more listening.",
+      "The dock is ours to share now. A skyship log follows seekers of Gondwanaland beyond these "
+      "clouds. Its route is incomplete. The plans still need builders, and a willing dragon "
+      "who understands the wind."};
+  return !g.s->world.guardianDefeated[town] ? before[town]
+         : !g.s->world.townRestored[town]   ? listening[town]
+                                            : together[town];
+}
+const char *passive_names[] = {"Stoutheart", "Fleetfoot", "Kindle", "Kindheart"};
+const char *stage_name(unsigned char n) { return n == 1 ? "Baby" : n == 2 ? "Young" : "Adult"; }
+const Monster *selected() {
+  return g.selected < g.s->monsterCount ? &g.s->monsters[g.selected] : nullptr;
+}
+void open(Panel p) {
+  if (g.panel != p)
+    g.bodyScroll = 0;
+  g.panel = p;
+  if (p == Panel::Journal)
+    read_journal();
+  g.dirty = true;
+}
+void close() {
+  g.panel = Panel::None;
+  g.noticeOpen = false;
+  g.dirty = true;
+}
+lv_obj_t *sheet(const char *name) {
+  auto *outer = box(g.root, 8, TOP + 6, W - 16, SCENE_H - 12, Ink, 7);
+  lv_obj_set_style_border_width(outer, 2, 0);
+  lv_obj_set_style_border_color(outer, lv_color_hex(0x7a9a83), 0);
+  label(outer, name, 12, 10, 270);
+  if (g.panel == Panel::Monster)
+    label(outer, "0 - 100", 204, 10, 84, Mint);
+  auto *closeButton = button(outer, "X", 0, 0, 36, 32, Command::Close);
+  lv_obj_align(closeButton, LV_ALIGN_TOP_RIGHT, -10, 7);
+  if (g.panel == Panel::Roster || g.panel == Panel::ColdStable) {
+    const bool cold = g.panel == Panel::ColdStable;
+    auto *tab = button(outer, "", 240, 7, 44, 32, Command::Open,
+                       static_cast<int>(cold ? Panel::Roster : Panel::ColdStable));
+    auto *symbol = lv_image_create(tab);
+    lv_image_set_src(symbol, &icons[static_cast<int>(cold ? Icon::Roster : Icon::Moon)].d);
+    lv_obj_center(symbol);
+  }
+  lv_obj_update_layout(outer);
+  constexpr int gutter = 8, bodyTop = 43;
+  auto *body = box(outer, gutter, bodyTop, lv_obj_get_content_width(outer) - 2 * gutter,
+                   lv_obj_get_content_height(outer) - bodyTop - gutter, Ink);
+  lv_obj_add_flag(body, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(body, LV_DIR_VER);
+  lv_obj_set_scrollbar_mode(body, LV_SCROLLBAR_MODE_OFF);
+  g.body = body;
+  return body;
+}
+void draw_bars() {
+  auto *top = box(g.root, 0, 0, W, TOP, 0x172c32);
+  icon_button(top, Icon::Pet, 5, 4, Command::PetMenu, 0, 0, needs_care());
+  icon_button(top, Icon::Quests, 97, 4, Command::Open, static_cast<int>(Panel::Quests), 0,
+              quest_log_attention());
+  if (!g.s->world.inTown && !g.s->world.camp)
+    icon_button(top, Icon::Tent, 189, 4, Command::Camp, 1);
+  else
+    icon_button(top, Icon::Bag, 189, 4, Command::Open, static_cast<int>(Panel::Bag), 0,
+                bag_attention());
+  icon_button(top, Icon::Gear, 281, 4, Command::Open, static_cast<int>(Panel::Settings), 0,
+              g.hooks.update_available && g.hooks.update_available());
+  auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, 0x172c32);
+  if (g.s->world.inTown || g.homeTown) {
+    icon_button(bottom, Icon::Talk, 5, 7, Command::TownTalk);
+    icon_button(bottom, Icon::Hand, 97, 7, Command::TownInteract);
+    icon_button(bottom, Icon::Map, 189, 7, Command::Open, static_cast<int>(Panel::Map));
+    icon_button(bottom, Icon::Exit, 281, 7, Command::TownExit);
+  } else if (g.s->world.camp) {
+    icon_button(bottom, Icon::Food, 5, 7, Command::CareAction, static_cast<int>(ActionKind::Feed));
+    icon_button(bottom, Icon::Play, 97, 7, Command::Open, static_cast<int>(Panel::Games));
+    icon_button(bottom, Icon::Moon, 189, 7, Command::CareAction,
+                static_cast<int>(g.s->monsters[g.selected].sleeping ? ActionKind::Wake
+                                                                    : ActionKind::Sleep));
+    icon_button(bottom, Icon::Exit, 281, 7, Command::Camp, 0);
+  } else {
+    icon_button(bottom, Icon::Book, 5, 7, Command::Open, static_cast<int>(Panel::Book), 0,
+                stable_needs_care());
+    icon_button(bottom, Icon::Bag, 97, 7, Command::Open, static_cast<int>(Panel::Bag), 0,
+                bag_attention());
+    icon_button(bottom, Icon::Map, 189, 7, Command::Open, static_cast<int>(Panel::Map));
+    direction_button(bottom);
+  }
+}
+void tile(lv_obj_t *p, const char *category, int index, int x, int y, int size) {
+  auto *d = art::tile(category, index);
+  if (!d)
+    return;
+  auto *im = lv_image_create(p);
+  lv_image_set_src(im, d);
+  lv_image_set_scale(im, size * 256 / 48);
+  lv_obj_set_pos(im, x + (size - 48) / 2, y + (size - 48) / 2);
+}
+void draw_world() {
+  int restored = 0;
+  for (auto v : g.s->world.guardianDefeated)
+    restored += v != 0;
+  for (int dy = -2; dy <= 2; ++dy)
+    for (int dx = -2; dx <= 2; ++dx) {
+      int x = g.s->world.x + dx, y = g.s->world.y + dy, sx = 24 + (dx + 2) * 64,
+          sy = 7 + (dy + 2) * 64;
+      if (x < 0 || x >= 9 || y < 0 || y >= 9 || !g.s->world.revealed[y * 9 + x]) {
+        box(g.scene, sx, sy, 64, 64, 0x2c3d42);
+        box(g.scene, sx + 9, sy + 20, 46, 26, 0x3d5055, 12);
+        continue;
+      }
+      unsigned h = tileHabitat(x, y);
+      tile(g.scene, "terrain",
+           restored >= 3 ? 16 + h % 8
+           : restored    ? 8 + h % 8
+                         : h % 8,
+           sx, sy, 64);
+      if (!canEnterTile(*g.s, x, y))
+        box(g.scene, sx + 27, sy + 28, 10, 10, 0x29393d, 3);
+    }
+  for (int i = 0; i < g.s->partyCount; ++i) {
+    auto idx = g.s->party[i];
+    const auto &m = g.s->monsters[idx];
+    const int size = g.s->partyCount == 1 ? 52 : 32;
+    auto *hit = box(g.scene, g.s->partyCount == 1 ? 158 : 154 + (i % 2) * 30,
+                    g.s->partyCount == 1 ? 141 : 137 + (i / 2) * 30, size, size, 0x000000);
+    lv_obj_set_style_bg_opa(hit, LV_OPA_TRANSP, 0);
+    lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
+    bind(hit, Command::PetTap, idx);
+    auto *im = picture(hit, m.species, m.stage, 0, 0, size, false, m.sleeping ? 3 : 0);
+    track_pet(im, idx);
+    if (i == 0)
+      g.petImage = im;
+  }
+  unsigned char local[3];
+  unsigned n = nearbySpecies(*g.s, local);
+  auto *tray = box(g.scene, 62, 278, 244, 48, 0x243c3e, 4);
+  lv_obj_set_style_bg_opa(tray, 220, 0);
+  for (unsigned i = 0; i < n; ++i)
+    picture(tray, local[i], 3, 20 + i * 72, 0, 44, !g.s->catalog[local[i]]);
+  if (currentTown(*g.s) >= 0)
+    button(g.scene, LV_SYMBOL_HOME, 140, 223, 88, 44, Command::Enter);
+  else if (atHome(*g.s))
+    button(g.scene, LV_SYMBOL_HOME, 140, 223, 88, 44, Command::HomeTown);
+}
+void draw_camp() {
+  box(g.scene, 0, 0, W, SCENE_H, 0x1c3237);
+  for (int y = 1; y < 9; ++y)
+    for (int x = 0; x < 11; ++x)
+      box(g.scene, x * 36 + (y % 2) * 12, y * 31, 3, 3, 0x4d6961);
+  auto *tent = box(g.scene, 32, 52, 116, 100, 0x48694e);
+  for (int r = 0; r < 9; ++r)
+    box(tent, 8 + r * 5, 8 + r * 9, 100 - r * 10, 9, 0x91a070);
+  box(tent, 48, 57, 24, 43, 0x24373a);
+  box(g.scene, 165, 225, 56, 8, 0x896549, 3);
+  box(g.scene, 174, 204, 36, 28, 0xe6a35a, 8);
+  box(g.scene, 184, 193, 16, 33, 0xffd67a, 8);
+  for (unsigned i = 0; i < g.s->partyCount; ++i) {
+    auto idx = g.s->party[i];
+    const auto &m = g.s->monsters[idx];
+    int x = i == 0 ? 120 : i == 1 ? 34 : 232, y = i == 0 ? 94 : 190;
+    auto *hit = box(g.scene, x, y, 96, 96, 0x000000);
+    lv_obj_set_style_bg_opa(hit, LV_OPA_TRANSP, 0);
+    lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
+    bind(hit, Command::PetTap, idx);
+    auto *im = picture(hit, m.species, m.stage, 0, 0, 96, false, m.sleeping ? 3 : 0);
+    track_pet(im, idx);
+    if (i == 0)
+      g.petImage = im;
+    if (m.sleeping)
+      label(hit, "z z", 65, 0, 30);
+  }
+  if (atHome(*g.s)) {
+    button(g.scene, LV_SYMBOL_HOME, 266, 25, 68, 54, Command::HomeTown);
+  }
+}
+bool town_blocked(int x, int y) {
+  return x < 0 || x > 6 || y < 0 || y > 6 || ((x <= 1 || x >= 5) && (y <= 1 || y >= 5)) ||
+         (x == 3 && (y == 2 || y == 4));
+}
+void path_to(Position dest) {
+  g.pathCount = g.pathCursor = 0;
+  if (town_blocked(dest.x, dest.y)) {
+    cue(UiCue::Error);
+    return;
+  }
+  int prev[49];
+  std::fill(prev, prev + 49, -1);
+  int queue[49], head = 0, tail = 0, start = g.player.y * 7 + g.player.x,
+                 finish = dest.y * 7 + dest.x;
+  queue[tail++] = start;
+  prev[start] = start;
+  const Position ds[] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+  while (head < tail && prev[finish] < 0) {
+    int n = queue[head++];
+    for (auto d : ds) {
+      int x = n % 7 + d.x, y = n / 7 + d.y;
+      if (town_blocked(x, y))
+        continue;
+      int at = y * 7 + x;
+      if (prev[at] >= 0)
+        continue;
+      prev[at] = n;
+      queue[tail++] = at;
+    }
+  }
+  if (prev[finish] < 0) {
+    cue(UiCue::Error);
+    return;
+  }
+  Position reverse[49];
+  int count = 0;
+  for (int at = finish; at != start; at = prev[at])
+    reverse[count++] = {at % 7, at / 7};
+  for (int i = count - 1; i >= 0; --i)
+    g.path[g.pathCount++] = reverse[i];
+  g.lastWalk = lv_tick_get();
+}
+bool near(int x, int y) { return std::abs(g.player.x - x) + std::abs(g.player.y - y) <= 1; }
+void draw_town() {
+  int t = currentTown(*g.s);
+  if (t < 0)
+    t = 0;
+  const int sceneTown = g.homeTown ? -2 : t;
+  if (g.town != sceneTown) {
+    g.town = sceneTown;
+    g.player = {3, 6};
+    g.followers[0] = {3, 6};
+    g.followers[1] = {2, 6};
+    g.followers[2] = {1, 6};
+    g.pathCount = 0;
+  }
+  bool lit = g.homeTown || g.s->world.guardianDefeated[t];
+  for (int y = 0; y < 7; ++y)
+    for (int x = 0; x < 7; ++x) {
+      int sx = 30 + x * 44, sy = 12 + y * 44;
+      tile(g.scene, "terrain", lit ? 8 : 0, sx, sy, 44);
+      if (x == 3 || y == 3)
+        box(g.scene, sx + 1, sy + 1, 42, 42, lit ? 0x9c9b72 : 0x5b6660);
+    }
+  tile(g.scene, "town", lit ? 2 : 1, 30, 12, 88);
+  tile(g.scene, "town", lit ? 3 : 1, 250, 12, 88);
+  tile(g.scene, "town", lit ? 4 : 1, 30, 232, 88);
+  tile(g.scene, "town", lit ? 5 : 1, 250, 232, 88);
+  // Door destinations are walkable. Tapping buildings moves to their entrances.
+  button(g.scene, "", 30, 12, 88, 88, Command::TownTap, 1, 2);
+  button(g.scene, "", 250, 12, 88, 88, Command::TownTap, 5, 2);
+  button(g.scene, "", 30, 232, 88, 88, Command::TownTap, 1, 4);
+  button(g.scene, "", 250, 232, 88, 88, Command::TownTap, 5, 4);
+  // Restore the building images above hit targets; image widgets are not clickable.
+  tile(g.scene, "town", lit ? 2 : 1, 30, 12, 88);
+  tile(g.scene, "town", lit ? 3 : 1, 250, 12, 88);
+  tile(g.scene, "town", lit ? 4 : 1, 30, 232, 88);
+  tile(g.scene, "town", lit ? 5 : 1, 250, 232, 88);
+  for (int y = 0; y < 7; ++y)
+    for (int x = 0; x < 7; ++x)
+      if (!town_blocked(x, y)) {
+        auto *hit = box(g.scene, 30 + x * 44, 12 + y * 44, 44, 44, 0);
+        lv_obj_set_style_bg_opa(hit, LV_OPA_TRANSP, 0);
+        lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
+        bind(hit, Command::TownTap, x, y);
+      }
+  tile(g.scene, "town", 9, 30 + 3 * 44, 12 + 2 * 44, 44);
+  tile(g.scene, "town", 10, 30 + 3 * 44, 12 + 4 * 44, 44);
+  auto bubble = [&](int y, bool quest) {
+    auto *b = box(g.scene, 30 + 3 * 44 + 23, 12 + y * 44 - 8, 18, 14, quest ? 0xe991b0 : Cream, 4);
+    box(b, 3, 4, 2, 2, Ink);
+    box(b, 8, 4, 2, 2, Ink);
+  };
+  bubble(2, !g.homeTown && !g.s->world.guardianDefeated[t]);
+  bubble(4, !g.homeTown && (!g.s->world.townRestored[t] || quest_attention(t)));
+  // NPC tap moves adjacent; conversation remains a separate footer action.
+  auto *npc1 = box(g.scene, 30 + 3 * 44, 12 + 2 * 44, 44, 44, 0);
+  lv_obj_set_style_bg_opa(npc1, LV_OPA_TRANSP, 0);
+  lv_obj_add_flag(npc1, LV_OBJ_FLAG_CLICKABLE);
+  bind(npc1, Command::TownTap, 3, 1);
+  auto *npc2 = box(g.scene, 30 + 3 * 44, 12 + 4 * 44, 44, 44, 0);
+  lv_obj_set_style_bg_opa(npc2, LV_OPA_TRANSP, 0);
+  lv_obj_add_flag(npc2, LV_OBJ_FLAG_CLICKABLE);
+  bind(npc2, Command::TownTap, 3, 5);
+  for (int i = static_cast<int>(g.s->partyCount) - 1; i >= 0; --i) {
+    const auto &m = g.s->monsters[g.s->party[i]];
+    auto p = g.followers[i];
+    auto *hit = box(g.scene, 30 + p.x * 44, 12 + p.y * 44, 44, 44, 0);
+    lv_obj_set_style_bg_opa(hit, LV_OPA_TRANSP, 0);
+    track_pet(picture(hit, m.species, m.stage, 0, 0, 40), g.s->party[i]);
+    lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
+    bind(hit, Command::PetTap, g.s->party[i]);
+  }
+  avatar_picture(g.scene, g.playerProfile.avatar, 36 + g.player.x * 44, 14 + g.player.y * 44, 32);
+}
+void heart_meter(lv_obj_t *p, int value, int x, int y, int w) {
+  box(p, x, y, w, 8, 0x3b5152, 3);
+  box(p, x, y, std::max(2, w * value / 100), 8, 0xe991b0, 3);
+}
+void draw_care(lv_obj_t *p) {
+  if (!atHome(*g.s)) {
+    bool local = false;
+    for (unsigned i = 0; i < g.s->partyCount; ++i)
+      local |= g.s->party[i] == g.selected;
+    if (!local && g.s->partyCount)
+      g.selected = g.s->party[0];
+  }
+  const auto *m = selected();
+  if (!m)
+    return;
+  track_pet(picture(p, m->species, m->stage, 7, 0, 88, false, m->sleeping ? 3 : 0), g.selected);
+  label(p, m->nickname, 110, 7, 210);
+  label(p, stage_name(m->stage), 110, 31, 200);
+  heart_meter(p, m->bond, 110, 61, 195);
+  icon_button(p, Icon::Food, 5, 100, Command::CareAction, static_cast<int>(ActionKind::Feed), 0,
+              m->hunger >= 60);
+  icon_button(p, Icon::Play, 105, 100, Command::Open, static_cast<int>(Panel::Games), 0,
+              m->playNeed >= 60);
+  icon_button(p, Icon::Wash, 205, 100, Command::CareAction, static_cast<int>(ActionKind::Wash), 0,
+              m->cleanliness <= 25);
+  icon_button(p, Icon::Moon, 5, 154, Command::CareAction,
+              static_cast<int>(m->sleeping ? ActionKind::Wake : ActionKind::Sleep));
+  icon_button(p, Icon::Star, 105, 154, Command::CareAction, static_cast<int>(ActionKind::Train));
+  icon_button(p, Icon::Heart, 205, 154, Command::Open, static_cast<int>(Panel::Monster));
+}
+void draw_roster(lv_obj_t *p, bool choose) {
+  for (unsigned i = 0; i < g.s->monsterCount; ++i) {
+    const auto &m = g.s->monsters[i];
+    int y = i * 66;
+    auto *b = button(p, "", 0, y, 328, 60, choose ? Command::Pair : Command::SelectMonster, i);
+    picture(b, m.species, m.stage, 3, 2, 56, false, m.sleeping ? 3 : 0);
+    label(b, m.nickname, 69, 6, 245);
+    char text[64];
+    std::snprintf(text, sizeof(text), "%s  %s %s", stage_name(m.stage),
+                  m.sex == static_cast<unsigned char>(Sex::Male) ? "M" : "F",
+                  m.hibernating ? "z z" : "");
+    label(b, text, 69, 30, 245);
+    if ((m.hunger >= 60 || m.playNeed >= 60 || m.bond < 25) && !m.hibernating)
+      dot(b, 310, 7);
+  }
+}
+void stat_bar(lv_obj_t *p, const char *text, unsigned value, int x, int y, int maximum = -1) {
+  constexpr int width = 148;
+  auto *cell = box(p, x, y, width, 24, Ink);
+  lv_obj_set_style_bg_opa(cell, LV_OPA_TRANSP, 0);
+  label(cell, text, 0, 0, width);
+  auto *track = box(cell, 0, 16, width, 6, 0x3b5152, 3);
+  if (maximum >= 0)
+    box(track, 0, 0, width * std::min(100, maximum) / 100, 6, 0x708078, 3);
+  box(track, 0, 0, width * std::min(100u, value) / 100, 6, 0xe991b0, 3);
+}
+void draw_stat_profile(lv_obj_t *p) {
+  const auto *m = selected();
+  if (!m)
+    return;
+  const auto st = stats(*m);
+  char text[144];
+  picture(p, m->species, m->stage, 4, 0, 48, false, m->sleeping ? 3 : 0);
+  auto *name = label(p, m->nickname, 66, 1, 180);
+  lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
+  star_badges(p, speciesStars(m->species), 260, 1);
+  std::snprintf(text, sizeof(text), "%s %s  Lv %u  Grade %u", stage_name(m->stage),
+                m->sex == static_cast<unsigned char>(Sex::Male) ? "M" : "F", m->level, m->grade);
+  label(p, text, 66, 25, 250);
+  std::snprintf(text, sizeof(text), "HP %u/%u", m->hp, st.hp);
+  stat_bar(p, text, m->hp, 8, 44, st.hp);
+  std::snprintf(text, sizeof(text), "MP %u/%u", m->mp, st.mp);
+  stat_bar(p, text, m->mp, 176, 44, st.mp);
+  std::snprintf(text, sizeof(text), "ATK %u", st.attack);
+  stat_bar(p, text, st.attack, 8, 72);
+  std::snprintf(text, sizeof(text), "DEF %u", st.defense);
+  stat_bar(p, text, st.defense, 176, 72);
+  std::snprintf(text, sizeof(text), "MAG %u", st.magic);
+  stat_bar(p, text, st.magic, 8, 100);
+  std::snprintf(text, sizeof(text), "SPD %u", st.speed);
+  stat_bar(p, text, st.speed, 176, 100);
+  std::snprintf(text, sizeof(text), "Bond %u", m->bond);
+  stat_bar(p, text, m->bond, 8, 128);
+  std::snprintf(text, sizeof(text), "Growth %u", m->growth);
+  stat_bar(p, text, m->growth, 176, 128);
+}
+void draw_passives(lv_obj_t *p, int y) {
+  const auto *m = selected();
+  if (!m)
+    return;
+  char text[100];
+  std::snprintf(text, sizeof(text), "%s%s%s",
+                m->passiveCount ? passive_names[m->passives[0] % 4] : "",
+                m->passiveCount > 1 ? " / " : "",
+                m->passiveCount > 1 ? passive_names[m->passives[1] % 4] : "");
+  label(p, text, 8, y, 310);
+}
+void draw_team_stats(lv_obj_t *p) {
+  const auto *m = selected();
+  if (!m)
+    return;
+  draw_stat_profile(p);
+  char text[80];
+  std::snprintf(text, sizeof(text), "Hunger %u", m->hunger);
+  stat_bar(p, text, m->hunger, 8, 156);
+  std::snprintf(text, sizeof(text), "Play need %u", m->playNeed);
+  stat_bar(p, text, m->playNeed, 176, 156);
+  std::snprintf(text, sizeof(text), "Clean %u", m->cleanliness);
+  stat_bar(p, text, m->cleanliness, 8, 184);
+  std::snprintf(text, sizeof(text), "XP %u", m->xp);
+  label(p, text, 176, 184, 148);
+  draw_passives(p, 210);
+  auto *spells = button(p, "Spells", 8, 230, 148, 28, Command::Open,
+                        static_cast<int>(Panel::Abilities), 0, m->pendingSpells != 0);
+  lv_obj_set_ext_click_area(spells, 6);
+  auto *family = button(p, "Family Tree", 176, 230, 148, 28, Command::FamilyOpen);
+  lv_obj_set_ext_click_area(family, 6);
+}
+void draw_monster(lv_obj_t *p) {
+  if (g.teamPetView) {
+    draw_team_stats(p);
+    return;
+  }
+  const auto *m = selected();
+  if (!m)
+    return;
+  draw_stat_profile(p);
+  char text[128];
+  std::snprintf(text, sizeof(text), "Hunger %u   Play need %u   Clean %u", m->hunger, m->playNeed,
+                m->cleanliness);
+  label(p, text, 8, 157, 316);
+  icon_button(p, Icon::Heart, 7, 177, Command::PairChoose, g.selected);
+  if (atHome(*g.s)) {
+    icon_button(p, Icon::Roster, 111, 177, Command::Party, g.selected);
+    icon_button(p, Icon::Moon, 215, 177, Command::Hibernate, g.selected, !m->hibernating);
+  }
+  button(p, "Spells", 8, 230, 148, 36, Command::Open, static_cast<int>(Panel::Abilities), 0,
+         m->pendingSpells != 0);
+  button(p, "Family Tree", 176, 230, 148, 36, Command::FamilyOpen);
+  std::snprintf(text, sizeof(text), "XP %u", m->xp);
+  label(p, text, 8, 278, 310);
+  draw_passives(p, 302);
+}
+void draw_bag(lv_obj_t *p) {
+  char text[128];
+  const auto &v = g.s->inventory;
+  std::snprintf(text, sizeof(text), "%s %lu     %s %u", LV_SYMBOL_CHARGE,
+                static_cast<unsigned long>(v.gold), LV_SYMBOL_GPS, v.feathers);
+  label(p, text, 8, 3, 310);
+  const char *names[] = {"Food",     "Meat",  "Fine treats", "Star treats",
+                         "Medicine", "Ether", "Gifts"};
+  unsigned values[] = {v.food, v.treats[0], v.treats[1], v.treats[2], v.medicine, v.ether, v.gifts};
+  for (int i = 0; i < 7; ++i) {
+    std::snprintf(text, sizeof(text), "%s  %u", names[i], values[i]);
+    if (i == 4 || i == 5)
+      button(p, text, 8 + (i % 2) * 162, 34 + (i / 2) * 30, 154, 28, Command::CareAction,
+             static_cast<int>(i == 4 ? ActionKind::UseMedicine : ActionKind::UseEther));
+    else
+      label(p, text, 12 + (i % 2) * 162, 37 + (i / 2) * 30, 156);
+  }
+  button(p, LV_SYMBOL_LIST, 8, 144, 84, 44, Command::Open, static_cast<int>(Panel::Journal), 0,
+         journal_attention());
+  icon_button(p, Icon::Book, 115, 144, Command::Open, static_cast<int>(Panel::Book), 0,
+              stable_needs_care());
+  button(p, LV_SYMBOL_SETTINGS, 222, 144, 84, 44, Command::Open, static_cast<int>(Panel::Settings),
+         0, g.hooks.update_available && g.hooks.update_available());
+}
+void draw_book(lv_obj_t *p) {
+  button(p, "Stable", 8, 0, 304, 44, Command::Open, static_cast<int>(Panel::Roster), 0,
+         stable_needs_care());
+  unsigned visible = 0;
+  for (unsigned i = 0; i < kSpeciesCount; ++i) {
+    if (!speciesVisibleInCatalog(*g.s, i))
+      continue;
+    int x = (visible % 3) * 108, y = 54 + (visible / 3) * 128;
+    ++visible;
+    auto *cell = box(p, x, y, 103, 122, 0x2b4545, 4);
+    picture(cell, i, 3, 4, 0, 96, !g.s->catalog[i]);
+    char number[12];
+    std::snprintf(number, sizeof(number), "%02u", i + 1);
+    label(cell, number, 6, 101, 26);
+    star_badges(cell, speciesStars(i), 36, 101, 12);
+  }
+}
+void draw_map(lv_obj_t *p) {
+  auto *viewport = box(p, 0, 0, 328, 207, 0x263b40);
+  lv_obj_add_flag(viewport, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollbar_mode(viewport, LV_SCROLLBAR_MODE_OFF);
+  lv_obj_set_scroll_dir(viewport, LV_DIR_ALL);
+  g.mapViewport = viewport;
+  auto *canvas = box(viewport, 0, 0, 9 * g.mapScale, 9 * g.mapScale, 0x263b40);
+  const int towns[3][2] = {{4, 1}, {7, 4}, {2, 7}};
+  for (int y = 0; y < 9; ++y)
+    for (int x = 0; x < 9; ++x) {
+      if (!g.s->world.revealed[y * 9 + x])
+        continue;
+      unsigned habitat = tileHabitat(x, y);
+      unsigned colors[] = {0x617555, 0x95704c, 0x657a7b, 0x786788};
+      box(canvas, x * g.mapScale + 1, y * g.mapScale + 1, g.mapScale - 2, g.mapScale - 2,
+          colors[habitat % 4]);
+    }
+  for (int t = 0; t < 3; ++t)
+    if (g.s->world.townDiscovered[t])
+      button(canvas, LV_SYMBOL_HOME, towns[t][0] * g.mapScale, towns[t][1] * g.mapScale, g.mapScale,
+             g.mapScale, Command::MapTown, t);
+  const int checkpoints[] = {40, 19, 16, 67, 70, 46};
+  for (int cell : checkpoints)
+    if (g.s->world.visited[cell])
+      button(canvas, cell == 40 ? LV_SYMBOL_HOME : LV_SYMBOL_GPS, (cell % 9) * g.mapScale,
+             (cell / 9) * g.mapScale, g.mapScale, g.mapScale, Command::MapCheckpoint, cell);
+  auto *location = lv_image_create(canvas);
+  lv_image_set_src(location, &icons[static_cast<int>(Icon::Location)].d);
+  const int scale = std::min(512, g.mapScale * 8);
+  lv_image_set_pivot(location, 0, 0);
+  lv_image_set_scale(location, scale);
+  lv_image_set_antialias(location, false);
+  lv_obj_set_pos(location, g.s->world.x * g.mapScale + g.mapScale / 2 - 7 * scale / 256,
+                 g.s->world.y * g.mapScale + g.mapScale / 2 - 15 * scale / 256);
+  lv_obj_remove_flag(location, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_remove_flag(location, LV_OBJ_FLAG_SCROLLABLE);
+  button(p, "-", 8, 215, 68, 35, Command::MapScale, -8);
+  button(p, "+", 252, 215, 68, 35, Command::MapScale, 8);
+  char n[20];
+  std::snprintf(n, sizeof(n), "%s %u", LV_SYMBOL_GPS, g.s->inventory.feathers);
+  label(p, n, 120, 224, 100);
+}
+void draw_pair(lv_obj_t *p) {
+  if (g.parentA >= g.s->monsterCount || g.parentB >= g.s->monsterCount)
+    return;
+  const auto &a = g.s->monsters[g.parentA];
+  const auto &b = g.s->monsters[g.parentB];
+  auto *first = picture(p, a.species, a.stage, 12, 8, 100);
+  auto *second = picture(p, b.species, b.stage, 218, 8, 100);
+  auto *heart = lv_image_create(p);
+  lv_image_set_src(heart, &icons[static_cast<int>(Icon::Heart)].d);
+  lv_image_set_scale(heart, 512);
+  lv_obj_set_pos(heart, 156, 44);
+  heart_meter(p, affection(*g.s, a.id, b.id), 28, 125, 272);
+  label(p, a.nickname, 8, 105, 130);
+  label(p, b.nickname, 198, 105, 130);
+  bool kin = related(*g.s, a.id, b.id), paired = a.bred || b.bred;
+  const bool thisCouple = a.partnerId == b.id && b.partnerId == a.id;
+  label(p,
+        kin      ? LV_SYMBOL_WARNING
+        : paired ? (thisCouple ? LV_SYMBOL_OK : LV_SYMBOL_CLOSE)
+                 : LV_SYMBOL_SHUFFLE,
+        147, 153, 80);
+  if (kin || (paired && !thisCouple)) {
+    lv_image_set_rotation(first, -100);
+    lv_image_set_rotation(second, 100);
+  }
+  if (g.s->breederUnlocked && g.s->world.inTown && currentTown(*g.s) == 2 && !kin && !paired)
+    button(p, LV_SYMBOL_PLUS, 174, 196, 146, 43, Command::Breed);
+  if ((atHome(*g.s) || g.s->world.camp) && !kin && !paired)
+    button(p, "Gift", 8, 196, 146, 43, Command::Gift);
+}
+void draw_inheritance(lv_obj_t *p) {
+  if (g.parentA >= g.s->monsterCount || g.parentB >= g.s->monsterCount)
+    return;
+  const auto plan = breedingSpellOptions(*g.s, g.parentA, g.parentB);
+  bool passives[4]{};
+  for (auto index : {g.parentA, g.parentB}) {
+    auto &m = g.s->monsters[index];
+    for (unsigned i = 0; i < m.passiveCount; ++i)
+      if (m.passives[i] < 4)
+        passives[m.passives[i]] = true;
+  }
+  char caption[40];
+  std::snprintf(caption, sizeof(caption), "Inherited %u / %u", __builtin_popcount(g.spellMask),
+                kInheritedSpellLimit);
+  label(p, caption, 8, 0, 310);
+  int y = 0;
+  for (unsigned i = 0; i < kSpellCount; ++i)
+    if (plan.inheritedMask & (1u << i)) {
+      char n[40];
+      std::snprintf(n, sizeof(n), "%s %s", g.spellMask & (1u << i) ? LV_SYMBOL_OK : LV_SYMBOL_PLUS,
+                    spellDefinition(i).name);
+      char detail[64];
+      spell_metadata(i, detail, sizeof(detail));
+      spell_card(p, n, detail, i, 2 + (y % 2) * 164, 24 + (y / 2) * 74, 158, Command::SpellToggle);
+      ++y;
+    }
+  if (!y)
+    label(p, "No inherited spells available.", 8, 27, 310);
+  int row = 24 + std::max(1, (y + 1) / 2) * 74 + 4;
+  std::snprintf(caption, sizeof(caption), "Passive %u / 1", __builtin_popcount(g.passiveMask));
+  label(p, caption, 8, row, 310);
+  row += 24;
+  int passive = 0;
+  for (int i = 0; i < 4; ++i)
+    if (passives[i]) {
+      char n[40];
+      std::snprintf(n, sizeof(n), "%s %s",
+                    g.passiveMask & (1u << i) ? LV_SYMBOL_OK : LV_SYMBOL_PLUS, passive_names[i]);
+      button(p, n, 2 + (passive % 2) * 164, row + (passive / 2) * 39, 158, 35,
+             Command::PassiveToggle, i);
+      ++passive;
+    }
+  row += ((passive + 1) / 2) * 39;
+  button(p, g.spellMask ? "Keep selected" : "Keep no spells", 50, row + 4, 228, 36,
+         Command::BreedConfirm);
+}
+void draw_clock(lv_obj_t *p) {
+  int vals[] = {g.clock, g.bed, g.wake};
+  const char *captions[] = {"Clock", "Bedtime", "Wake"};
+  char text[32];
+  for (int i = 0; i < 3; ++i) {
+    label(p, captions[i], 6, i * 66 + 3, 120);
+    std::snprintf(text, sizeof(text), "%02d:%02d", vals[i] / 60, vals[i] % 60);
+    label(p, text, 124, i * 66 + 3, 90);
+    button(p, "-", 222, i * 66, 46, 36, Command::ClockChange, i, -15);
+    button(p, "+", 278, i * 66, 46, 36, Command::ClockChange, i, 15);
+  }
+  button(p, LV_SYMBOL_OK, 76, 205, 176, 42, Command::ClockSave);
+}
+void keyboard_event(lv_event_t *e) {
+  auto *keyboard = static_cast<lv_obj_t *>(lv_event_get_user_data(e));
+  if (lv_event_get_code(e) == LV_EVENT_FOCUSED) {
+    auto *target = static_cast<lv_obj_t *>(lv_event_get_target(e));
+    g.wifiEditingPassword = target == g.wifiPassword;
+    lv_keyboard_set_textarea(keyboard, target);
+  }
+}
+void capture_wifi_input() {
+  if (g.wifiSsid)
+    std::snprintf(g.wifiName, sizeof(g.wifiName), "%s", lv_textarea_get_text(g.wifiSsid));
+  if (g.wifiPassword)
+    std::snprintf(g.wifiSecret, sizeof(g.wifiSecret), "%s", lv_textarea_get_text(g.wifiPassword));
+}
+void forget_wifi_input() {
+  std::memset(g.wifiName, 0, sizeof(g.wifiName));
+  std::memset(g.wifiSecret, 0, sizeof(g.wifiSecret));
+  g.wifiSubmitted = g.wifiEditingPassword = false;
+}
+void update_wifi_status() {
+  if (!g.wifiStatus)
+    return;
+  char text[176];
+  if (!g.hooks.wifi_setup_available)
+    std::snprintf(text, sizeof(text), "Internet is managed by your phone.");
+  else {
+    const bool connected = g.hooks.wifi_connected && g.hooks.wifi_connected();
+    const char *detail = g.hooks.network_status ? g.hooks.network_status() : "";
+    std::snprintf(text, sizeof(text), "%s%s%s",
+                  connected         ? "Connected"
+                  : g.wifiSubmitted ? "Credentials submitted"
+                                    : "Wi-Fi optional",
+                  detail && *detail ? "\n" : "", detail ? detail : "");
+  }
+  if (std::strcmp(lv_label_get_text(g.wifiStatus), text))
+    lv_label_set_text(g.wifiStatus, text);
+  if (g.wifiNextLabel) {
+    const bool connected = g.hooks.wifi_connected && g.hooks.wifi_connected();
+    const char *next = !g.hooks.wifi_setup_available || connected ? "Continue" : "Not now";
+    if (std::strcmp(lv_label_get_text(g.wifiNextLabel), next))
+      lv_label_set_text(g.wifiNextLabel, next);
+  }
+}
+void draw_wifi(lv_obj_t *p) {
+  if (!g.hooks.wifi_setup_available) {
+    label(
+        p,
+        "Earthwild uses your phone's internet connection. Connect in your phone's Settings.\n\n"
+        "No router password is needed here. You can keep playing offline once the game is loaded.",
+        8, 18, 312);
+    return;
+  }
+  g.wifiSsid = lv_textarea_create(p);
+  lv_obj_set_pos(g.wifiSsid, 3, 0);
+  lv_obj_set_size(g.wifiSsid, 322, 38);
+  lv_textarea_set_one_line(g.wifiSsid, true);
+  lv_textarea_set_max_length(g.wifiSsid, 32);
+  lv_textarea_set_placeholder_text(g.wifiSsid, "Wi-Fi name");
+  lv_textarea_set_text(g.wifiSsid, g.wifiName);
+  g.wifiPassword = lv_textarea_create(p);
+  lv_obj_set_pos(g.wifiPassword, 3, 43);
+  lv_obj_set_size(g.wifiPassword, 236, 38);
+  lv_textarea_set_one_line(g.wifiPassword, true);
+  lv_textarea_set_password_mode(g.wifiPassword, true);
+  lv_textarea_set_max_length(g.wifiPassword, 63);
+  lv_textarea_set_placeholder_text(g.wifiPassword, "Password");
+  lv_textarea_set_text(g.wifiPassword, g.wifiSecret);
+  button(p, "Join", 246, 43, 77, 38, Command::WifiConnect);
+  auto *kb = lv_keyboard_create(p);
+  lv_obj_set_align(kb, LV_ALIGN_TOP_LEFT);
+  lv_obj_set_pos(kb, 0, 91);
+  lv_obj_set_size(kb, 328, 168);
+  lv_keyboard_set_textarea(kb, g.wifiEditingPassword ? g.wifiPassword : g.wifiSsid);
+  lv_obj_add_event_cb(g.wifiSsid, keyboard_event, LV_EVENT_FOCUSED, kb);
+  lv_obj_add_event_cb(g.wifiPassword, keyboard_event, LV_EVENT_FOCUSED, kb);
+}
+void draw_wifi_screen(bool setup = false) {
+  box(g.root, 0, 0, W, H, Ink);
+  label(g.root, setup ? "First steps: Wi-Fi" : "Wi-Fi", 16, 18, 250);
+  g.wifiStatus = label(g.root, "", 16, 52, 336, Mint);
+  lv_obj_set_height(g.wifiStatus, 44);
+  lv_label_set_long_mode(g.wifiStatus, LV_LABEL_LONG_DOT);
+  update_wifi_status();
+  auto *body = box(g.root, 20, 104, 328, 272, Ink);
+  draw_wifi(body);
+  if (setup) {
+    button(g.root, "Back", 16, 390, 152, 42, Command::SetupBack);
+    auto *next = button(g.root, g.hooks.wifi_setup_available ? "Not now" : "Continue", 200, 390,
+                        152, 42, Command::SetupNext);
+    g.wifiNextLabel = lv_obj_get_child(next, 0);
+    update_wifi_status();
+  } else
+    button(g.root, "Back", 16, 390, 336, 42, Command::WifiBack);
+}
+unsigned month_days(unsigned year, unsigned month) {
+  static const unsigned days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  if (!month || month > 12)
+    return 0;
+  return days[month - 1] + (month == 2 && (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)));
+}
+void begin_setup(SetupStep step = SetupStep::Wifi) {
+  g.setupDraft = UiPlayerSettings{};
+  g.setupDraft.bedMinute = g.s->settings.bedMinute;
+  g.setupDraft.wakeMinute = g.s->settings.wakeMinute;
+  g.setupDraft.soundEnabled = g.s->settings.soundEnabled;
+  g.setupLoaded = g.hooks.player_settings && g.hooks.player_settings(g.setupDraft);
+  g.setupActive = true;
+  g.setupReturning = g.s->settings.setupComplete;
+  g.setupStep = step;
+  g.setupError[0] = 0;
+  if (!g.setupLoaded)
+    std::snprintf(g.setupError, sizeof(g.setupError),
+                  "Date settings unavailable. Try again from Settings.");
+  forget_wifi_input();
+  g.wifiSsid = g.wifiPassword = nullptr;
+  g.panel = Panel::None;
+  g.dirty = true;
+}
+bool preview_setup_clock() {
+  if (g.setupDraft.applyDateTime)
+    return true;
+  if (g.hooks.preview_player_settings && g.hooks.preview_player_settings(g.setupDraft))
+    return true;
+  std::snprintf(g.setupError, sizeof(g.setupError),
+                "Clock preview unavailable. Set the local time to continue.");
+  return false;
+}
+void setup_value(const char *name, const char *value, int y, SetupField field, int increment = 1) {
+  label(g.root, name, 20, y + 8, 112);
+  label(g.root, value, 136, y + 8, 96);
+  button(g.root, "-", 240, y, 46, 36, Command::SetupAdjust, static_cast<int>(field), -increment);
+  button(g.root, "+", 298, y, 46, 36, Command::SetupAdjust, static_cast<int>(field), increment);
+}
+void draw_setup() {
+  if (g.setupStep == SetupStep::Wifi) {
+    draw_wifi_screen(true);
+    if (g.setupReturning)
+      button(g.root, "Cancel", 280, 12, 72, 32, Command::SetupCancel);
+    return;
+  }
+  box(g.root, 0, 0, W, H, Ink);
+  const char *title = g.setupStep == SetupStep::Profile    ? "Meet your Master"
+                      : g.setupStep == SetupStep::Time     ? "Date & time"
+                      : g.setupStep == SetupStep::Sleep    ? "Sleep schedule"
+                      : g.setupStep == SetupStep::Birthday ? "Your birthday"
+                                                           : "Ready for the road";
+  label(g.root, title, 16, 18, 260);
+  if (g.setupReturning)
+    button(g.root, "Cancel", 280, 12, 72, 32, Command::SetupCancel);
+  const char *help = g.setupStep == SetupStep::Profile ? "Choose your look and a name."
+                     : g.setupStep == SetupStep::Time
+                         ? "Set the local clock.\nZone-only changes apply on save."
+                     : g.setupStep == SetupStep::Sleep
+                         ? "Choose a routine that fits your day.\nBedtime and wake time stay local."
+                     : g.setupStep == SetupStep::Birthday
+                         ? "Month and day only.\nLeave blank to use the setup date."
+                         : "One little world, ready to grow.";
+  auto *description = label(g.root, *g.setupError ? g.setupError : help, 20, 50, 328,
+                            *g.setupError ? 0xf3b9a0 : Mint);
+  lv_obj_set_height(description, 38);
+  lv_label_set_long_mode(description, LV_LABEL_LONG_DOT);
+  auto &draft = g.setupDraft;
+  char text[48];
+  if (g.setupStep == SetupStep::Profile) {
+    avatar_picture(g.root, 0, 76, 88, 48);
+    avatar_picture(g.root, 1, 244, 88, 48);
+    auto *boy = button(g.root, "Boy", 40, 154, 120, 36, Command::SetupAvatar, 0);
+    auto *girl = button(g.root, "Girl", 208, 154, 120, 36, Command::SetupAvatar, 1);
+    lv_obj_set_style_border_color(draft.avatar == 1 ? girl : boy, lv_color_hex(Cream), 0);
+    lv_obj_set_style_border_width(draft.avatar == 1 ? girl : boy, 2, 0);
+    g.playerNameInput = lv_textarea_create(g.root);
+    lv_obj_set_pos(g.playerNameInput, 20, 202);
+    lv_obj_set_size(g.playerNameInput, 328, 38);
+    lv_textarea_set_one_line(g.playerNameInput, true);
+    lv_textarea_set_max_length(g.playerNameInput, 19);
+    lv_textarea_set_accepted_chars(
+        g.playerNameInput, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 '-.");
+    lv_textarea_set_placeholder_text(g.playerNameInput, "Your name");
+    lv_textarea_set_text(g.playerNameInput, draft.playerName);
+    auto *keyboard = lv_keyboard_create(g.root);
+    lv_obj_set_align(keyboard, LV_ALIGN_TOP_LEFT);
+    lv_obj_set_pos(keyboard, 20, 246);
+    lv_obj_set_size(keyboard, 328, 128);
+    lv_keyboard_set_textarea(keyboard, g.playerNameInput);
+  } else if (g.setupStep == SetupStep::Time) {
+    std::snprintf(text, sizeof(text), "%u", draft.year);
+    setup_value("Year", text, 88, SetupField::Year);
+    std::snprintf(text, sizeof(text), "%02u", draft.month);
+    setup_value("Month", text, 130, SetupField::Month);
+    std::snprintf(text, sizeof(text), "%02u", draft.day);
+    setup_value("Day", text, 172, SetupField::Day);
+    std::snprintf(text, sizeof(text), "%02u:%02u", draft.hour, draft.minute);
+    setup_value("Clock", text, 214, SetupField::Clock, 15);
+    label(g.root, "Time zone", 20, 260, 210, Mint);
+    const char *zone =
+        g.hooks.time_zone_name ? g.hooks.time_zone_name(draft.timeZone) : "Unavailable";
+    auto *zoneName = label(g.root, zone ? zone : "Unavailable", 20, 282, 210);
+    lv_obj_set_height(zoneName, 18);
+    lv_label_set_long_mode(zoneName, LV_LABEL_LONG_DOT);
+    button(g.root, "-", 240, 266, 46, 36, Command::SetupAdjust, static_cast<int>(SetupField::Zone),
+           -1);
+    button(g.root, "+", 298, 266, 46, 36, Command::SetupAdjust, static_cast<int>(SetupField::Zone),
+           1);
+    button(g.root, draft.automaticDst ? "Daylight saving: automatic" : "Daylight saving: off", 20,
+           320, 324, 44, Command::SetupDst);
+  } else if (g.setupStep == SetupStep::Sleep) {
+    std::snprintf(text, sizeof(text), "%02u:%02u", draft.bedMinute / 60, draft.bedMinute % 60);
+    setup_value("Bedtime", text, 112, SetupField::Bed, 15);
+    std::snprintf(text, sizeof(text), "%02u:%02u", draft.wakeMinute / 60, draft.wakeMinute % 60);
+    setup_value("Wake", text, 180, SetupField::Wake, 15);
+    label(g.root,
+          "Sleep restores health and magic.\nFull recovery takes six hours.\nThey wake after eight "
+          "hours at most.\n\nBreakfast and play are still up to you.",
+          24, 252, 320);
+  } else if (g.setupStep == SetupStep::Birthday) {
+    if (draft.birthdayMonth)
+      std::snprintf(text, sizeof(text), "%02u", draft.birthdayMonth);
+    else
+      std::snprintf(text, sizeof(text), "--");
+    setup_value("Month", text, 120, SetupField::BirthdayMonth);
+    if (draft.birthdayDay)
+      std::snprintf(text, sizeof(text), "%02u", draft.birthdayDay);
+    else
+      std::snprintf(text, sizeof(text), "--");
+    setup_value("Day", text, 188, SetupField::BirthdayDay);
+    button(g.root, "Use setup date", 72, 268, 224, 44, Command::SetupBirthdayDefault);
+    std::snprintf(text, sizeof(text), "Setup date: %02u / %02u",
+                  draft.setupMonth ? draft.setupMonth : draft.month,
+                  draft.setupDay ? draft.setupDay : draft.day);
+    label(g.root, text, 88, 332, 240, Mint);
+  } else {
+    picture(g.root, 0, 1, 136, 88, 96);
+    button(g.root, draft.soundEnabled ? "Sound: on" : "Sound: off", 72, 194, 224, 44,
+           Command::SetupSound);
+    label(g.root,
+          g.hooks.wifi_setup_available
+              ? "PWR: sleep; hold to power off.\nBOOT: hold to talk to your companion.\nTap your "
+                "monster for care.\nProgress saves as you play.\nChange these choices in Settings."
+              : "Sleep rests the game screen.\nTalk offers phrases or your microphone.\nTap your "
+                "monster for care.\nProgress saves as you play.\nChange these choices in Settings.",
+          24, 258, 320);
+  }
+  button(g.root, "Back", 16, 390, 152, 42, Command::SetupBack);
+  button(g.root, g.setupStep == SetupStep::Ready ? (g.setupReturning ? "Apply" : "Finish") : "Next",
+         200, 390, 152, 42, Command::SetupNext);
+}
+std::uint64_t birthday_fingerprint() {
+  std::uint64_t hash = 1469598103934665603ull;
+  const auto part = [&](const void *data, std::size_t size) {
+    const auto *bytes = static_cast<const unsigned char *>(data);
+    for (std::size_t i = 0; i < size; ++i) {
+      hash ^= bytes[i];
+      hash *= 1099511628211ull;
+    }
+  };
+  part(&g.s->gameUuid, sizeof(g.s->gameUuid));
+  part(&g.s->archiveHead, sizeof(g.s->archiveHead));
+  part(g.s->ownedSpecies, sizeof(g.s->ownedSpecies));
+  part(&g.s->monsterCount, 1);
+  for (unsigned i = 0; i < g.s->monsterCount; ++i) {
+    const auto &m = g.s->monsters[i];
+    part(&m.id, sizeof(m.id));
+    part(&m.species, 1);
+    part(&m.stage, 1);
+    part(m.nickname, sizeof(m.nickname));
+  }
+  return hash;
+}
+bool prepare_birthday() {
+  g.birthdayValid = false;
+  g.birthdayRows = 4;
+  g.birthdayHeight = 400;
+  g.birthdayCount = g.s->monsterCount;
+  std::uint64_t expected = 0;
+  for (const auto count : g.s->ownedSpecies) {
+    if (UINT64_MAX - expected < count)
+      return false;
+    expected += count;
+  }
+  if (expected < g.birthdayCount)
+    return false;
+  if (expected > g.birthdayCount) {
+    if (!g.hooks.stable_cold_page)
+      return false;
+    EntityId after = 0;
+    bool more = true;
+    while (more) {
+      FamilyNode page[4];
+      unsigned char count = 0;
+      if (g.hooks.stable_cold_page(after, page, 4, count, more) != ArchiveStatus::Ok || count > 4 ||
+          (more && !count))
+        return false;
+      for (unsigned i = 0; i < count; ++i) {
+        if (page[i].id <= after || !(page[i].flags & FamilyCold) ||
+            page[i].species >= kSpeciesCount || page[i].stage < 1 || page[i].stage > 3)
+          return false;
+        for (unsigned resident = 0; resident < g.s->monsterCount; ++resident)
+          if (g.s->monsters[resident].id == page[i].id)
+            return false;
+        after = page[i].id;
+        if (++g.birthdayCount > expected)
+          return false;
+      }
+    }
+  }
+  if (g.birthdayCount != expected || g.birthdayCount > (UINT32_MAX - 136ull) / 64 * 6 - 4)
+    return false;
+  g.birthdayRows =
+      static_cast<std::uint32_t>(std::max<std::uint64_t>(4, (g.birthdayCount + 9) / 6));
+  g.birthdayHeight = std::max<std::uint32_t>(400, g.birthdayRows * 64 + 136);
+  if (g.birthdayHeight > 0x1fffffff)
+    return false; // LVGL's finite coordinate range.
+  g.birthdayFingerprint = birthday_fingerprint();
+  g.birthdayValid = true;
+  return true;
+}
+void open_birthday(bool automatic) {
+  g.birthdayReturn = g.panel;
+  if (g.birthdayReturn == Panel::Birthday)
+    g.birthdayReturn = Panel::Settings;
+  g.birthdayAuto = automatic;
+  g.birthdayRenderOk = false;
+  g.birthdayAcknowledged = g.birthdayAckAttempted = false;
+  g.birthdayOffset = g.birthdayExportOffset = 0;
+  g.birthdayExport = false;
+  if (g.hooks.player_settings)
+    g.profileLoaded = g.hooks.player_settings(g.playerProfile);
+  prepare_birthday();
+  if (!g.profileLoaded)
+    g.birthdayValid = false;
+  open(Panel::Birthday);
+}
+struct BirthdayCursor {
+  EntityId after = 0;
+  std::uint64_t ordinal = 0;
+  FamilyNode page[4]{};
+  unsigned char count = 0;
+  bool more = true;
+  bool get(std::uint64_t index, FamilyNode &out) {
+    if (index < g.s->monsterCount) {
+      const auto &m = g.s->monsters[index];
+      out = {};
+      out.id = m.id;
+      out.species = m.species;
+      out.stage = m.stage;
+      out.sex = m.sex;
+      std::memcpy(out.nickname, m.nickname, sizeof(out.nickname));
+      return true;
+    }
+    index -= g.s->monsterCount;
+    while (!count || index >= ordinal + count) {
+      if (!more || !g.hooks.stable_cold_page)
+        return false;
+      ordinal += count;
+      const EntityId previous = after;
+      if (g.hooks.stable_cold_page(after, page, 4, count, more) != ArchiveStatus::Ok || count > 4 ||
+          (!count && more))
+        return false;
+      if (!count)
+        return false;
+      for (unsigned i = 0; i < count; ++i) {
+        if (page[i].id <= after || !(page[i].flags & FamilyCold))
+          return false;
+        after = page[i].id;
+      }
+      if (after <= previous)
+        return false;
+    }
+    if (index < ordinal)
+      return false;
+    out = page[index - ordinal];
+    return out.species < kSpeciesCount && out.stage >= 1 && out.stage <= 3;
+  }
+};
+void birthday_cell(std::uint64_t index, unsigned &column, unsigned &row) {
+  if (g.birthdayCount <= 6) {
+    static const unsigned positions[6][2] = {{2, 0}, {0, 1}, {5, 1}, {1, 3}, {4, 3}, {3, 0}};
+    column = positions[index][0];
+    row = positions[index][1];
+    return;
+  }
+  std::uint64_t cell = index;
+  const std::uint64_t center = (g.birthdayRows - 2) / 2;
+  if (cell >= center * 6 + 2)
+    cell += 2;
+  if (cell >= (center + 1) * 6 + 2)
+    cell += 2;
+  column = cell % 6;
+  row = cell / 6;
+}
+bool draw_birthday_content(lv_obj_t *canvas, std::uint32_t offset, bool exportTile) {
+  lv_obj_clean(canvas);
+  const int shift = exportTile ? static_cast<int>(offset) : 0;
+  auto *heading = label(canvas, "Happy Birthday!", 20, 20 - shift, 328);
+  lv_obj_set_style_text_align(heading, LV_TEXT_ALIGN_CENTER, 0);
+  if (!g.birthdayValid || g.birthdayFingerprint != birthday_fingerprint()) {
+    label(canvas,
+          "Your companions are safe.\nThe full party could not be loaded.\nPlease try again.", 28,
+          130 - shift, 312, Mint);
+    return false;
+  }
+  // Pixel party decorations stay in gutters outside every portrait/name slot.
+  box(canvas, 16, 48 - shift, 336, 2, 0x6b8b71);
+  const unsigned partyColors[] = {0xe991b0, 0xe6c477, 0x8bbcaf, 0xb2a0d2};
+  for (unsigned flag = 0; flag < 9; ++flag)
+    for (unsigned row = 0; row < 5; ++row)
+      box(canvas, 24 + flag * 36 + row, 50 + row - shift, 10 - row * 2, 1, partyColors[flag % 4]);
+  const unsigned firstRow = offset > 80 ? (offset - 80) / 64 : 0;
+  const unsigned lastRow = std::min<std::uint32_t>(g.birthdayRows, (offset + 400) / 64 + 1);
+  for (unsigned row = firstRow; row < lastRow; ++row) {
+    const int y = 88 + row * 64 - shift;
+    box(canvas, 6, y, 3, 3, partyColors[row % 4]);
+    box(canvas, 8, y + 5, 2, 3, partyColors[(row + 1) % 4]);
+    box(canvas, 357, y + 16, 3, 3, partyColors[(row + 2) % 4]);
+    box(canvas, 355, y + 21, 2, 3, partyColors[(row + 3) % 4]);
+  }
+  const int cake = static_cast<int>(g.birthdayHeight) - 74 - shift;
+  for (unsigned candle = 0; candle < 3; ++candle) {
+    box(canvas, 174 + candle * 8, cake, 2, 3, 0xe6c477);
+    box(canvas, 174 + candle * 8, cake + 4, 2, 8, 0x8bbcaf);
+  }
+  box(canvas, 170, cake + 12, 28, 4, Cream);
+  box(canvas, 170, cake + 16, 28, 14, 0xe991b0);
+  box(canvas, 174, cake + 16, 3, 4, Cream);
+  box(canvas, 187, cake + 16, 3, 4, Cream);
+  box(canvas, 166, cake + 30, 36, 3, Cream);
+  const unsigned centerRow = (g.birthdayRows - 2) / 2;
+  const int playerY = 72 + centerRow * 64;
+  avatar_picture(canvas, g.playerProfile.avatar, 160, playerY + 8 - shift, 48);
+  auto *name = label(canvas, g.playerProfile.playerName, 128, playerY + 78 - shift, 112);
+  lv_obj_set_style_text_align(name, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_height(name, 38);
+  lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
+  BirthdayCursor cursor;
+  const auto pet = [&](std::uint64_t index) {
+    unsigned col, row;
+    birthday_cell(index, col, row);
+    const int y = 72 + row * 64;
+    if (y + 48 < static_cast<int>(offset) || y >= static_cast<int>(offset) + 400)
+      return true;
+    FamilyNode node{};
+    if (!cursor.get(index, node))
+      return false;
+    const int x = g.birthdayCount <= 6 && index == 0 ? 160 : 20 + col * 56;
+    picture(canvas, node.species, node.stage, x, y - shift, 48);
+    return true;
+  };
+  if (g.birthdayCount <= 6) {
+    for (std::uint64_t i = 0; i < g.birthdayCount; ++i)
+      if (!pet(i))
+        return false;
+  } else {
+    const unsigned first = offset > 120 ? (offset - 120) / 64 : 0;
+    const unsigned last = std::min<std::uint32_t>(g.birthdayRows, (offset + 400) / 64 + 1);
+    for (unsigned row = first; row < last; ++row)
+      for (unsigned col = 0; col < 6; ++col) {
+        if ((row == centerRow || row == centerRow + 1) && (col == 2 || col == 3))
+          continue;
+        std::uint64_t cell = static_cast<std::uint64_t>(row) * 6 + col, index = cell;
+        if (cell > centerRow * 6 + 3)
+          index -= 2;
+        if (cell > (centerRow + 1) * 6 + 3)
+          index -= 2;
+        if (index < g.birthdayCount && !pet(index))
+          return false;
+      }
+  }
+  char text[64];
+  std::snprintf(text, sizeof(text), "%llu companions, one shared home.",
+                static_cast<unsigned long long>(g.birthdayCount));
+  auto *wish = label(canvas, text, 16, g.birthdayHeight - 30 - shift, 336, Mint);
+  lv_obj_set_style_text_align(wish, LV_TEXT_ALIGN_CENTER, 0);
+  return true;
+}
+void draw_birthday() {
+  box(g.root, 0, 0, W, H, Ink);
+  auto *viewport = box(g.root, 0, 0, 368, 400, 0x17352f);
+  g.birthdayViewport = viewport;
+  const unsigned offset = g.birthdayExport ? g.birthdayExportOffset : g.birthdayOffset;
+  auto *canvas = box(viewport, 0, 0, 368, g.birthdayExport ? 400 : g.birthdayHeight, 0x17352f);
+  g.birthdayCanvas = canvas;
+  g.birthdayRenderOk = draw_birthday_content(canvas, offset, g.birthdayExport);
+  if (!g.birthdayExport && g.birthdayHeight > 400) {
+    lv_obj_add_flag(viewport, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scroll_dir(viewport, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(viewport, LV_SCROLLBAR_MODE_AUTO);
+    lv_obj_scroll_to_y(viewport, g.birthdayOffset, LV_ANIM_OFF);
+    bind(viewport, Command::BirthdayScroll, 0, 0, LV_EVENT_SCROLL);
+  }
+  button(g.root, "Close", 16, 402, g.hooks.share_birthday_card ? 152 : 336, 40,
+         Command::BirthdayClose);
+  g.birthdayShareButton = nullptr;
+  if (g.hooks.share_birthday_card) {
+    g.birthdayShareButton = button(g.root, "Save PNG", 200, 402, 152, 40, Command::BirthdayShare);
+    if (!g.birthdayRenderOk)
+      lv_obj_add_state(g.birthdayShareButton, LV_STATE_DISABLED);
+  }
+}
+void draw_settings(lv_obj_t *p) {
+  button(p, LV_SYMBOL_WIFI, 3, 0, 150, 50, Command::Open, static_cast<int>(Panel::Wifi));
+  button(p, LV_SYMBOL_DOWNLOAD, 173, 0, 150, 50, Command::Open, static_cast<int>(Panel::Updates), 0,
+         g.hooks.update_available && g.hooks.update_available());
+  button(p, LV_SYMBOL_BELL, 3, 66, 150, 50, Command::Sound);
+  button(p, LV_SYMBOL_REFRESH, 173, 66, 150, 50, Command::Open, static_cast<int>(Panel::Clock));
+  const bool nearby = g.hooks.nearby_enabled && g.hooks.nearby_enabled();
+  button(p, nearby ? "Nearby  " LV_SYMBOL_OK : "Nearby  " LV_SYMBOL_CLOSE, 3, 132, 150, 50,
+         Command::Nearby);
+  button(p, LV_SYMBOL_EYE_OPEN, 173, 132, 150, 50, Command::Open,
+         static_cast<int>(Panel::Diagnostics));
+  button(p, "Setup", 3, 198, 150, 44, Command::SetupStart);
+  button(p, "Birthday", 173, 198, 150, 44, Command::BirthdayOpen);
+}
+void draw_journal(lv_obj_t *p) {
+  int y = 0;
+  char text[128];
+  for (int t = 0; t < 3; ++t) {
+    if (!g.s->world.townDiscovered[t])
+      continue;
+    std::snprintf(text, sizeof(text), "%s  %s", town_names[t],
+                  g.s->world.townRestored[t] ? LV_SYMBOL_OK : LV_SYMBOL_WARNING);
+    label(p, text, 8, y, 305);
+    y += 34;
+  }
+  for (unsigned i = 0; i < g.s->reportCount && i < 5; ++i) {
+    label(p, g.s->reports[i].text, 8, y, 305);
+    y += 64;
+  }
+}
+void draw_quests(lv_obj_t *p) {
+  int y = 0;
+  char text[144];
+  for (unsigned town = 0; town < 3; ++town) {
+    if (!g.s->world.townDiscovered[town])
+      continue;
+    label(p, town_names[town], 8, y, 308, Mint);
+    y += 28;
+    if (!g.s->world.guardianDefeated[town]) {
+      auto *card = box(p, 4, y, 320, 78, 0x2b4545, 4);
+      label(card, "Relight the Hearth", 10, 8, 286);
+      label(card, "Win a fair guardian challenge.", 10, 36, 296);
+      dot(card, 306, 10);
+      y += 88;
+    } else if (!g.s->world.townRestored[town]) {
+      const unsigned wood = 4 + 4 * town, stone = 3 + 3 * town, gold = 35 + 30 * town;
+      const auto &items = g.s->inventory;
+      const bool ready = items.wood >= wood && items.stone >= stone && items.gold >= gold;
+      auto *card = box(p, 4, y, 320, 122, 0x2b4545, 4);
+      label(card, "Rebuild the town", 10, 8, 286);
+      std::snprintf(text, sizeof(text), "Wood %u / %u   Stone %u / %u\nGold %lu / %u", items.wood,
+                    wood, items.stone, stone, static_cast<unsigned long>(items.gold), gold);
+      label(card, text, 10, 36, 296);
+      label(card, ready ? "Ready: return to the town." : "Gather supplies, then return.", 10, 90,
+            296);
+      dot(card, 306, 10);
+      y += 132;
+    }
+    const auto &q = g.s->quests[town];
+    if (q.accepted) {
+      const auto &definition = kQuests[town];
+      const auto progress = questProgress(*g.s, town);
+      auto *card = box(p, 4, y, 320, 156, 0x2b4545, 4);
+      label(card, definition.name, 10, 8, 286);
+      label(card, definition.description, 10, 34, 296);
+      if (town == 0)
+        std::snprintf(text, sizeof(text), "Wood %u / 3   Stone %u / 2\n%u / %u supplies",
+                      g.s->inventory.wood, g.s->inventory.stone, progress, definition.target);
+      else
+        std::snprintf(text, sizeof(text), "%u / %u %s", progress, definition.target,
+                      town == 1 ? "new steps" : "wild victories");
+      label(card, text, 10, 82, 296);
+      if (progress >= definition.target)
+        std::snprintf(text, sizeof(text), "Ready: return to %s.", town_names[town]);
+      else
+        std::snprintf(text, sizeof(text), "In progress");
+      label(card, text, 10, 122, 296);
+      dot(card, 306, 10);
+      y += 166;
+    } else if (g.s->world.guardianDefeated[town]) {
+      const bool available = questRepeatAvailable(*g.s, town);
+      auto *card = box(p, 4, y, 320, 78, 0x2b4545, 4);
+      label(card, available ? "A town request awaits" : "More requests tomorrow", 10, 8, 286);
+      label(card, available ? "Visit the town noticeboard." : "Your neighbors thank you.", 10, 36,
+            296);
+      if (available)
+        dot(card, 306, 10);
+      y += 88;
+    }
+    y += 8;
+  }
+  if (!y)
+    label(p, "Seek Gondwanaland.\nFollow the trail and listen in towns.", 10, 10, 304);
+}
+void draw_shop(lv_obj_t *p) {
+  char text[48];
+  int row = 0;
+  if (g.homeTown || g.s->world.inTown || g.s->event.type == EncounterType::Merchant)
+    for (unsigned item = 0; item < static_cast<unsigned>(ShopItem::Count); ++item) {
+      const auto offer = shopOffer(*g.s, static_cast<ShopItem>(item));
+      if (!offer.available)
+        continue;
+      std::snprintf(text, sizeof(text), "%s  %u G", offer.name, offer.price);
+      button(p, text, 4, row++ * 42, 320, 37, Command::ShopBuy, item);
+    }
+  if (!row)
+    label(p, "Visit a town shop.", 10, 10, 304);
+}
+void draw_family_tree(lv_obj_t *p) {
+  lv_obj_remove_flag(p, LV_OBJ_FLAG_SCROLLABLE);
+  g.familyIdCount = 0;
+  g.familyMore = false;
+  g.familyNext = 0;
+  FamilyNode focus;
+  if (!g.familyFocus || !g.hooks.family_node ||
+      g.hooks.family_node(g.familyFocus, focus) != ArchiveStatus::Ok || focus.id != g.familyFocus) {
+    label(p, "Family record unavailable.", 8, 12, 310);
+    return;
+  }
+  char text[64];
+  std::snprintf(text, sizeof(text), "Generation %llu",
+                static_cast<unsigned long long>(focus.generation));
+  label(p, text, 6, 2, 250, Mint);
+  auto *home = button(p, LV_SYMBOL_HOME, 280, 0, 44, 24, Command::FamilyRoot);
+  lv_obj_set_ext_click_area(home, 6);
+  if (focus.parentA || focus.parentB) {
+    if (focus.parentA)
+      box(p, 77, 88, 2, 12, 0x6d806a);
+    if (focus.parentB)
+      box(p, 249, 88, 2, 12, 0x6d806a);
+    const int left = focus.parentA ? 78 : 166, right = focus.parentB ? 250 : 166;
+    box(p, left, 98, right - left + 1, 2, 0x6d806a);
+    box(p, 165, 98, 2, 8, 0x6d806a);
+  } else {
+    auto *symbol = lv_image_create(p);
+    lv_image_set_src(symbol, &icons[static_cast<int>(Icon::Family)].d);
+    lv_image_set_scale(symbol, 512);
+    lv_obj_set_pos(symbol, 158, 44);
+    auto *founder = label(p, "Founder", 104, 78, 124, Mint);
+    lv_obj_set_style_text_align(founder, LV_TEXT_ALIGN_CENTER, 0);
+  }
+  const auto node = [&](EntityId id, int x, int y, int w, int h, bool selectedNode) {
+    if (!id)
+      return;
+    FamilyNode record;
+    const bool ok = selectedNode
+                        ? (record = focus, true)
+                        : g.hooks.family_node(id, record) == ArchiveStatus::Ok && record.id == id;
+    if (g.familyIdCount >= g.familyIds.size())
+      return;
+    const auto index = g.familyIdCount++;
+    g.familyIds[index] = id;
+    auto *card = button(p, "", x, y, w, h, Command::FamilyFocus, index);
+    lv_obj_set_style_bg_color(card, lv_color_hex(selectedNode ? 0x48694e : 0x2b4545), 0);
+    if (selectedNode)
+      lv_obj_remove_flag(card, LV_OBJ_FLAG_CLICKABLE);
+    if (!ok) {
+      auto *missing = label(card, "Record unavailable", 4, 8, w - 8, Mint);
+      lv_obj_set_style_text_align(missing, LV_TEXT_ALIGN_CENTER, 0);
+      return;
+    }
+    const int size = h >= 80 ? 56 : h >= 66 ? 42 : 34;
+    if (record.species < kSpeciesCount && record.stage >= 1 && record.stage <= 3)
+      picture(card, record.species, record.stage, (w - size) / 2, 2, size);
+    char name[24];
+    std::snprintf(name, sizeof(name), "%.*s", static_cast<int>(sizeof(record.nickname)),
+                  record.nickname);
+    auto *caption = label(card, name, 4, h - 19, w - 8);
+    lv_obj_set_height(caption, 16);
+    lv_label_set_long_mode(caption, LV_LABEL_LONG_DOT);
+    lv_obj_set_style_text_align(caption, LV_TEXT_ALIGN_CENTER, 0);
+    if (record.flags & (FamilyCold | FamilyHibernating))
+      label(card, "z", w - 14, 2, 10, Mint);
+  };
+  node(focus.parentA, 4, 24, 148, 66, false);
+  node(focus.parentB, 176, 24, 148, 66, false);
+  node(focus.id, 111, 104, 110, 82, true);
+  if (focus.partnerId) {
+    box(p, 221, 144, 31, 2, 0x6d806a);
+    auto *heart = lv_image_create(p);
+    lv_image_set_src(heart, &icons[static_cast<int>(Icon::Heart)].d);
+    lv_obj_set_pos(heart, 233, 136);
+    label(p, "Partner", 252, 90, 72, Mint);
+    node(focus.partnerId, 252, 108, 72, 70, false);
+  }
+  if ((focus.flags & FamilyCold) && atHome(*g.s) && g.hooks.restore_pet) {
+    auto *wake = button(p, "Wake", 252, 180, 72, 24, Command::FamilyWake);
+    lv_obj_set_ext_click_area(wake, 5);
+  }
+  auto *children = label(p, "Children", 104, 188, 124, Mint);
+  lv_obj_set_style_text_align(children, LV_TEXT_ALIGN_CENTER, 0);
+  FamilyNode rows[2];
+  unsigned char count = 0;
+  bool more = false;
+  const auto status = g.hooks.family_children
+                          ? g.hooks.family_children(focus.id, g.familyAfter, rows, 2, count, more)
+                          : ArchiveStatus::Unsupported;
+  if (status == ArchiveStatus::Ok && count <= 2) {
+    for (unsigned i = 0; i < count; ++i)
+      node(rows[i].id, 58 + i * 120, 206, 96, 58, false);
+    if (count)
+      g.familyNext = rows[count - 1].id;
+    g.familyMore = more && count;
+    if (!count)
+      label(p, "No children yet", 110, 220, 152, Mint);
+  } else
+    label(p, "Records unavailable", 84, 220, 220, Mint);
+  if (g.familyAfter)
+    button(p, LV_SYMBOL_PREV, 4, 213, 40, 44, Command::FamilyFirst);
+  if (g.familyMore)
+    button(p, LV_SYMBOL_NEXT, 288, 213, 40, 44, Command::FamilyNext);
+}
+void draw_cold_stable(lv_obj_t *p) {
+  lv_obj_remove_flag(p, LV_OBJ_FLAG_SCROLLABLE);
+  g.coldCount = 0;
+  g.coldNext = 0;
+  g.coldMore = false;
+  FamilyNode rows[4];
+  unsigned char count = 0;
+  bool more = false;
+  const auto status = g.hooks.stable_cold_page
+                          ? g.hooks.stable_cold_page(g.coldAfter, rows, 4, count, more)
+                          : ArchiveStatus::Unsupported;
+  if (status != ArchiveStatus::Ok || count > 4) {
+    label(p, "Stable records unavailable.", 8, 12, 310);
+    return;
+  }
+  for (unsigned i = 0; i < count; ++i) {
+    const auto &record = rows[i];
+    g.coldIds[g.coldCount++] = record.id;
+    auto *card = button(p, "", 0, i * 54, atHome(*g.s) ? 246 : 328, 50, Command::ColdFocus, i);
+    if (record.species < kSpeciesCount && record.stage >= 1 && record.stage <= 3)
+      picture(card, record.species, record.stage, 3, 3, 40);
+    char name[24], generation[48];
+    std::snprintf(name, sizeof(name), "%.*s", static_cast<int>(sizeof(record.nickname)),
+                  record.nickname);
+    auto *caption = label(card, name, 52, 5, atHome(*g.s) ? 184 : 260);
+    lv_obj_set_height(caption, 16);
+    lv_label_set_long_mode(caption, LV_LABEL_LONG_DOT);
+    std::snprintf(generation, sizeof(generation), "Gen %llu",
+                  static_cast<unsigned long long>(record.generation));
+    auto *depth = label(card, generation, 52, 28, atHome(*g.s) ? 184 : 260, Mint);
+    lv_obj_set_height(depth, 16);
+    lv_label_set_long_mode(depth, LV_LABEL_LONG_DOT);
+    if (atHome(*g.s) && g.hooks.restore_pet)
+      button(p, "Wake", 256, i * 54 + 3, 68, 44, Command::ColdWake, i);
+  }
+  if (count)
+    g.coldNext = rows[count - 1].id;
+  g.coldMore = more && count;
+  if (!count)
+    label(p, "No hibernating companions.", 8, 12, 310);
+  if (g.coldAfter)
+    button(p, LV_SYMBOL_PREV, 4, 225, 68, 40, Command::ColdFirst);
+  if (g.coldMore)
+    button(p, LV_SYMBOL_NEXT, 256, 225, 68, 40, Command::ColdNext);
+}
+void draw_spells(lv_obj_t *p) {
+  if (g.actor >= g.s->partyCount)
+    return;
+  auto &m = g.s->monsters[g.s->party[g.actor]];
+  unsigned row = 0;
+  for (unsigned i = 0; i < m.activeCount; ++i) {
+    unsigned sp = m.activeSpells[i];
+    if (sp < kSpellCount) {
+      char detail[40];
+      std::snprintf(detail, sizeof(detail), "MP %u", spellDefinition(sp).mpCost);
+      auto *card = spell_card(p, spellDefinition(sp).name, detail, sp, 4 + (row % 2) * 164,
+                              (row / 2) * 74, 156, Command::BattleSpell);
+      if (m.mp < spellDefinition(sp).mpCost) {
+        lv_obj_add_state(card, LV_STATE_DISABLED);
+        lv_obj_set_style_opa(card, 145, LV_STATE_DISABLED);
+      }
+      ++row;
+    }
+  }
+  if (!row)
+    label(p, "No spells yet. Attack is ready.", 8, 10, 310);
+}
+void draw_abilities(lv_obj_t *p) {
+  const auto *m = selected();
+  if (!m)
+    return;
+  const auto natural = naturalHistoryMask(*m);
+  unsigned char planned[kNaturalSpellLimit]{};
+  naturalSpellPlan(m->species, planned);
+  for (unsigned category = 0; category < 2; ++category) {
+    unsigned count = 0;
+    for (unsigned slot = 0; slot < m->activeCount; ++slot)
+      count += ((m->naturalSpells & (1u << m->activeSpells[slot])) != 0) == (category == 0);
+    char text[48];
+    std::snprintf(text, sizeof(text), "%s %u / 3", category == 0 ? "Natural" : "Inherited", count);
+    label(p, text, 6 + category * 164, 0, 156);
+    unsigned row = 0;
+    SpellMask shown = 0;
+    const auto card = [&](unsigned spell, unsigned unlock) {
+      bool equipped = false;
+      for (unsigned slot = 0; slot < m->activeCount; ++slot)
+        equipped |= m->activeSpells[slot] == spell;
+      const bool remembered = m->spellHistory & (1u << spell);
+      char name[64], detail[64];
+      std::snprintf(name, sizeof(name), "%s%s%s",
+                    equipped     ? LV_SYMBOL_OK
+                    : remembered ? LV_SYMBOL_PLUS
+                                 : "",
+                    equipped || remembered ? " " : "", spellDefinition(spell).name);
+      if (!remembered && !equipped)
+        std::snprintf(detail, sizeof(detail), "Lv %u", unlock);
+      else
+        spell_metadata(spell, detail, sizeof(detail));
+      auto *choice = spell_card(p, name, detail, spell, 6 + category * 164, 26 + row * 74, 156,
+                                Command::LearnSpell, m->pendingSpells & (1u << spell));
+      if (equipped)
+        lv_obj_remove_flag(choice, LV_OBJ_FLAG_CLICKABLE);
+      else if (!remembered) {
+        lv_obj_add_state(choice, LV_STATE_DISABLED);
+        lv_obj_set_style_opa(choice, 145, LV_STATE_DISABLED);
+      }
+      shown |= 1u << spell;
+      ++row;
+    };
+    if (category == 0)
+      for (unsigned i = 0; i < kNaturalSpellLimit; ++i)
+        card(planned[i], m->naturalLearnLevels[i]);
+    for (unsigned spell = 0; spell < kSpellCount; ++spell) {
+      if (shown & (1u << spell))
+        continue;
+      if (((natural & (1u << spell)) != 0) != (category == 0))
+        continue;
+      if (!(m->spellHistory & (1u << spell)))
+        continue;
+      card(spell, 0);
+    }
+    if (!row)
+      label(p, "None yet.", 6 + category * 164, 30, 156);
+  }
+}
+void draw_items(lv_obj_t *p) {
+  const char *names[] = {"Meat", "Fine treat", "Star treat", "Medicine", "Ether"};
+  unsigned values[] = {g.s->inventory.treats[0], g.s->inventory.treats[1], g.s->inventory.treats[2],
+                       g.s->inventory.medicine, g.s->inventory.ether};
+  char text[48];
+  for (int i = 0; i < 5; ++i) {
+    std::snprintf(text, sizeof(text), "%s  %u", names[i], values[i]);
+    button(p, text, 4, i * 46, 320, 40, Command::BattleItem, i);
+  }
+}
+void draw_quest(lv_obj_t *p) {
+  const int t = currentTown(*g.s);
+  if (t < 0)
+    return;
+  const auto &q = g.s->quests[t];
+  const auto &def = kQuests[t];
+  label(p, def.name, 8, 4, 310);
+  label(p, def.description, 8, 35, 310);
+  char n[80];
+  std::snprintf(n, sizeof(n), "%u / %u     %u G", questProgress(*g.s, t), def.target,
+                def.goldReward);
+  label(p, n, 8, 117, 310);
+  if (!q.accepted && questRepeatAvailable(*g.s, t))
+    button(p, LV_SYMBOL_PLUS, 12, 183, 140, 48, Command::AcceptQuest, t, 0, true);
+  if (q.accepted && questProgress(*g.s, t) >= def.target)
+    button(p, LV_SYMBOL_OK, 176, 183, 140, 48, Command::ClaimQuest, t, 0, true);
+}
+void draw_event(lv_obj_t *p) {
+  switch (g.s->event.type) {
+  case EncounterType::Merchant:
+    tile(p, "town", 9, 125, 8, 80);
+    label(p,
+          "Mira: Every map points to a different Gondwanaland. Perhaps the next town "
+          "knows more. Shall we compare supplies?",
+          12, 96, 300);
+    button(p, "Shop", 12, 170, 140, 60, Command::Open, static_cast<int>(Panel::Shop));
+    button(p, LV_SYMBOL_RIGHT, 176, 170, 140, 60, Command::InteractEvent);
+    break;
+  case EncounterType::Clue: {
+    const unsigned clue = g.s->event.detail % kRecipeCount;
+    char text[448];
+    std::snprintf(text, sizeof(text), "%s\n\n%s", kRecipes[clue].hint, kTrailLore[clue]);
+    label(p, text, 12, 8, 300);
+    button(p, LV_SYMBOL_OK, 88, 212, 152, 48, Command::InteractEvent);
+    break;
+  }
+  case EncounterType::Cache:
+    tile(p, "care", 10, 126, 24, 76);
+    button(p, LV_SYMBOL_DOWNLOAD, 88, 146, 152, 64, Command::InteractEvent);
+    break;
+  default:
+    break;
+  }
+}
+void draw_berry(lv_obj_t *p) {
+  for (int i = 0; i < 3; ++i) {
+    auto *im = lv_image_create(p);
+    lv_image_set_src(im, &icons[static_cast<int>(Icon::Heart)].d);
+    lv_obj_set_pos(im, 124 + i * 28, 2);
+    if (i >= g.gameScore)
+      lv_obj_set_style_opa(im, 70, 0);
+  }
+  auto *berry = box(p, g.berryX, g.berryY, 52, 52, 0);
+  lv_obj_set_style_bg_opa(berry, LV_OPA_TRANSP, 0);
+  tile(berry, "care", 3, 2, 2, 48);
+  lv_obj_add_flag(berry, LV_OBJ_FLAG_CLICKABLE);
+  bind(berry, Command::GameCatch, 0, 0, LV_EVENT_PRESSED);
+  box(p, 105, 222, 118, 13, 0x91a070, 5);
+  box(p, 119, 235, 90, 10, 0x627d5e, 4);
+}
+void draw_memory(lv_obj_t *p) {
+  const int item[] = {2, 3, 5, 6};
+  for (int i = 0; i < 8; ++i) {
+    int x = (i % 4) * 82, y = (i / 4) * 106 + 10;
+    auto *card = button(p, "", x, y, 76, 94, Command::GameCard, i);
+    if ((g.memoryMatched & (1u << i)) || i == g.memoryFirst || i == g.memorySecond)
+      tile(card, "care", item[g.memoryCards[i]], 14, 22, 48);
+    else {
+      auto *im = lv_image_create(card);
+      lv_image_set_src(im, &icons[static_cast<int>(Icon::Star)].d);
+      lv_image_set_scale(im, 512);
+      lv_obj_center(im);
+    }
+    if (g.memoryMatched & (1u << i))
+      lv_obj_set_style_bg_color(card, lv_color_hex(0x708c62), 0);
+  }
+}
+void pet_gesture(lv_event_t *e) {
+  if (!g.teamPetView || !g.s || (g.panel != Panel::Care && g.panel != Panel::Monster))
+    return;
+  auto *input = lv_event_get_indev(e);
+  if (!input)
+    return;
+  const auto direction = lv_indev_get_gesture_dir(input);
+  if (direction != LV_DIR_RIGHT && direction != LV_DIR_LEFT && direction != LV_DIR_TOP &&
+      direction != LV_DIR_BOTTOM)
+    return;
+  lv_indev_wait_release(input);
+  if (g.petGestureLatched)
+    return;
+  g.petGestureLatched = true;
+  g.petGestureInput = input;
+  g.petPressMoved = true;
+  if (direction == LV_DIR_RIGHT)
+    open(Panel::Monster);
+  else if (direction == LV_DIR_LEFT)
+    open(Panel::Care);
+  else if (g.s->partyCount) {
+    unsigned position = 0;
+    for (unsigned i = 0; i < g.s->partyCount; ++i)
+      if (g.s->party[i] == g.selected)
+        position = i;
+    position = (position + (direction == LV_DIR_TOP ? 1 : g.s->partyCount - 1)) % g.s->partyCount;
+    g.selected = g.s->party[position];
+    g.dirty = true;
+  }
+}
+void draw_panel() {
+  if (g.panel == Panel::None)
+    return;
+  g.petCount = 0;
+  const char *title = "";
+  switch (g.panel) {
+  case Panel::Care:
+    title = "Care";
+    break;
+  case Panel::Roster:
+    title = "Stable";
+    break;
+  case Panel::Monster:
+    title = g.teamPetView ? "Stats" : "Companion";
+    break;
+  case Panel::Bag:
+    title = "Satchel";
+    break;
+  case Panel::Book:
+    title = "Monster List";
+    break;
+  case Panel::Map:
+    title = "Map";
+    break;
+  case Panel::Directions:
+    title = "";
+    break;
+  case Panel::Settings:
+    title = "Settings";
+    break;
+  case Panel::Clock:
+    title = "Daily rhythm";
+    break;
+  case Panel::Wifi:
+    title = "Wi-Fi";
+    break;
+  case Panel::Updates:
+    title = "Updates";
+    break;
+  case Panel::PairChoose:
+    title = "Compatibility";
+    break;
+  case Panel::Pair:
+    title = "Compatibility";
+    break;
+  case Panel::Inheritance:
+    title = "Inheritance: 3 + 1";
+    break;
+  case Panel::Shop:
+    title = "Shop";
+    break;
+  case Panel::Journal:
+    title = "Journal";
+    break;
+  case Panel::Quests:
+    title = "Quests";
+    break;
+  case Panel::FamilyTree:
+    title = "Family Tree";
+    break;
+  case Panel::ColdStable:
+    title = "Hibernating";
+    break;
+  case Panel::Spells:
+    title = "Spells";
+    break;
+  case Panel::Items:
+    title = "Items";
+    break;
+  case Panel::Travel:
+    title = g.travelTown >= 0    ? town_names[g.travelTown]
+            : g.travelCell == 40 ? "Home"
+                                 : "Checkpoint";
+    break;
+  case Panel::Games:
+    title = "Play";
+    break;
+  case Panel::Berry:
+    title = "";
+    break;
+  case Panel::Memory:
+    title = "";
+    break;
+  case Panel::Diagnostics:
+    title = "Walking test";
+    break;
+  case Panel::Party:
+    title = "Trail companions";
+    break;
+  case Panel::Event:
+    title = g.s->event.type == EncounterType::Merchant ? "A wandering merchant"
+            : g.s->event.type == EncounterType::Clue   ? "An old breeder's note"
+                                                       : "A tucked-away cache";
+    break;
+  case Panel::Quest:
+    title = "Town request";
+    break;
+  case Panel::Arena:
+    title = "Arena";
+    break;
+  case Panel::Targets:
+    title = "Companion";
+    break;
+  case Panel::Abilities:
+    title = "Spells";
+    break;
+  case Panel::ReplaceSpell:
+    title = selected() && (naturalHistoryMask(*selected()) & (1u << g.pendingSpell))
+                ? "Replace a Natural spell"
+                : "Replace an Inherited spell";
+    break;
+  case Panel::Dialogue:
+    title = g.noticeTitle;
+    break;
+  default:
+    break;
+  }
+  auto *p = sheet(title);
+  switch (g.panel) {
+  case Panel::Care:
+    draw_care(p);
+    break;
+  case Panel::Roster:
+    draw_roster(p, false);
+    break;
+  case Panel::Monster:
+    draw_monster(p);
+    break;
+  case Panel::Bag:
+    draw_bag(p);
+    break;
+  case Panel::Book:
+    draw_book(p);
+    break;
+  case Panel::Map:
+    draw_map(p);
+    break;
+  case Panel::Directions:
+    button(p, LV_SYMBOL_UP, 122, 5, 84, 58, Command::Direction, 0);
+    button(p, LV_SYMBOL_RIGHT, 214, 72, 84, 58, Command::Direction, 1);
+    button(p, LV_SYMBOL_DOWN, 122, 140, 84, 58, Command::Direction, 2);
+    button(p, LV_SYMBOL_LEFT, 30, 72, 84, 58, Command::Direction, 3);
+    break;
+  case Panel::Settings:
+    draw_settings(p);
+    break;
+  case Panel::Clock:
+    draw_clock(p);
+    break;
+  case Panel::Wifi:
+    draw_wifi(p);
+    break;
+  case Panel::Updates:
+    if (g.hooks.update_status)
+      label(p, g.hooks.update_status(), 8, 6, 310);
+    button(p, LV_SYMBOL_REFRESH, 6, 160, 145, 48, Command::UpdateCheck);
+    if (g.hooks.update_available && g.hooks.update_available())
+      button(p, LV_SYMBOL_DOWNLOAD, 173, 160, 145, 48, Command::UpdateInstall);
+    break;
+  case Panel::PairChoose:
+    draw_roster(p, true);
+    break;
+  case Panel::Pair:
+    draw_pair(p);
+    break;
+  case Panel::Inheritance:
+    draw_inheritance(p);
+    break;
+  case Panel::Shop:
+    draw_shop(p);
+    break;
+  case Panel::Journal:
+    draw_journal(p);
+    break;
+  case Panel::Quests:
+    draw_quests(p);
+    break;
+  case Panel::FamilyTree:
+    draw_family_tree(p);
+    break;
+  case Panel::ColdStable:
+    draw_cold_stable(p);
+    break;
+  case Panel::Spells:
+    draw_spells(p);
+    break;
+  case Panel::Items:
+    draw_items(p);
+    break;
+  case Panel::Travel:
+    if (g.travelTown >= 0 && currentTown(*g.s) == g.travelTown && !g.s->world.inTown)
+      button(p, "Enter town", 60, 90, 208, 64, Command::Enter);
+    else if ((g.travelTown < 0 || g.s->world.guardianDefeated[g.travelTown]) &&
+             g.s->inventory.feathers)
+      button(p, "Zoom  " LV_SYMBOL_GPS " 1", 60, 90, 208, 64, Command::Zoom, g.travelCell);
+    else
+      label(p, LV_SYMBOL_GPS, 147, 90, 60);
+    break;
+  case Panel::Games:
+    button(p, LV_SYMBOL_CHARGE, 12, 52, 140, 130, Command::GameStart, 0);
+    tile(p, "care", 3, 58, 81, 48);
+    button(p, LV_SYMBOL_SHUFFLE, 176, 52, 140, 130, Command::GameStart, 1);
+    break;
+  case Panel::Berry:
+    draw_berry(p);
+    break;
+  case Panel::Memory:
+    draw_memory(p);
+    break;
+  case Panel::Diagnostics: {
+    char n[64];
+    std::snprintf(n, sizeof(n), "Test steps are simulated.\nTotal: %llu",
+                  static_cast<unsigned long long>(g.s->totalSteps));
+    label(p, n, 8, 6, 310);
+    button(p, "+300", 10, 104, 140, 55, Command::TestSteps, 300);
+    button(p, "+1,200", 178, 104, 140, 55, Command::TestSteps, 1200);
+    break;
+  }
+  case Panel::Party:
+    for (unsigned i = 0; i < 3; ++i) {
+      char n[40];
+      std::snprintf(n, sizeof(n), "%u", i + 1);
+      button(p, n, 7 + i * 108, 48, 98, 125, Command::PartySlot, i);
+      if (i < g.s->partyCount) {
+        auto &m = g.s->monsters[g.s->party[i]];
+        picture(p, m.species, m.stage, 7 + i * 108, 66, 96);
+      }
+    }
+    for (unsigned i = 0; i < g.s->partyCount; ++i)
+      if (g.s->party[i] == g.selected)
+        button(p, LV_SYMBOL_MINUS, 86, 195, 156, 42, Command::PartyRemove, i);
+    break;
+  case Panel::Dialogue:
+    label(p, g.noticeText, 8, 5, 310);
+    break;
+  case Panel::Event:
+    draw_event(p);
+    break;
+  case Panel::Quest:
+    draw_quest(p);
+    break;
+  case Panel::Arena:
+    button(p, "Battle", 50, 85, 228, 70, Command::Arena);
+    break;
+  case Panel::Targets:
+    for (unsigned i = 0; i < g.s->partyCount; ++i) {
+      const auto &m = g.s->monsters[g.s->party[i]];
+      char n[64];
+      std::snprintf(n, sizeof(n), "%s  HP %u  MP %u", m.nickname, m.hp, m.mp);
+      button(p, n, 8, i * 75, 312, 65, Command::BattleTarget, i);
+    }
+    break;
+  case Panel::Abilities:
+    draw_abilities(p);
+    break;
+  case Panel::ReplaceSpell:
+    if (const auto *m = selected()) {
+      const auto natural = naturalHistoryMask(*m);
+      const bool category = natural & (1u << g.pendingSpell);
+      unsigned row = 0;
+      for (unsigned i = 0; i < m->activeCount; ++i)
+        if (((m->naturalSpells & (1u << m->activeSpells[i])) != 0) == category) {
+          char detail[64];
+          spell_metadata(m->activeSpells[i], detail, sizeof(detail));
+          spell_card(p, spellDefinition(m->activeSpells[i]).name, detail, m->activeSpells[i], 6,
+                     row++ * 74, 316, Command::ReplaceSpell, false, i);
+        }
+    }
+    break;
+  default:
+    break;
+  }
+  if (g.teamPetView && (g.panel == Panel::Care || g.panel == Panel::Monster)) {
+    auto *outer = lv_obj_get_parent(p);
+    lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(outer, pet_gesture, LV_EVENT_GESTURE, nullptr);
+    lv_obj_remove_flag(p, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scroll_dir(p, LV_DIR_NONE);
+    box(p, 150, 259, 6, 6, g.panel == Panel::Care ? Cream : 0x526a67, 3);
+    box(p, 164, 259, 6, 6, g.panel == Panel::Monster ? Cream : 0x526a67, 3);
+  }
+  lv_obj_update_layout(p);
+  lv_obj_scroll_to_y(p, g.bodyScroll, LV_ANIM_OFF);
+  if (g.mapViewport) {
+    lv_obj_update_layout(g.mapViewport);
+    lv_obj_scroll_to(g.mapViewport, g.mapScrollX, g.mapScrollY, LV_ANIM_OFF);
+  }
+}
+void draw_battle() {
+  auto &b = g.s->battle;
+  box(g.root, 0, 0, W, H, 0x102429);
+  for (unsigned i = 0; i < g.s->partyCount; ++i) {
+    auto &m = g.s->monsters[g.s->party[i]];
+    char n[64];
+    std::snprintf(n, sizeof(n), "%s\nHP %u  MP %u", m.nickname, m.hp, m.mp);
+    auto *row = button(g.root, n, 6 + i * 120, 8, 116, 52, Command::BattleChoose, i);
+    if (i == g.actor)
+      lv_obj_set_style_border_color(row, lv_color_hex(Cream), 0);
+  }
+  picture(g.root, b.enemySpecies, 3, 112, 70, 144);
+  box(g.root, 76, 230, 216, 8, 0x3a4947, 3);
+  box(g.root, 76, 230, std::max<unsigned>(1, 216 * b.enemyHp / std::max<unsigned>(1, b.enemyMaxHp)),
+      8, 0xb88d65, 3);
+  auto *enemyName = label(g.root, kSpecies[b.enemySpecies].name, 76, 248, 216);
+  lv_obj_set_style_text_align(enemyName, LV_TEXT_ALIGN_CENTER, 0);
+  auto *commandBox = box(g.root, 8, 305, 352, 135, Ink, 4);
+  lv_obj_set_style_border_width(commandBox, 2, 0);
+  lv_obj_set_style_border_color(commandBox, lv_color_hex(Cream), 0);
+  bool allAsleep = true;
+  for (unsigned i = 0; i < g.s->partyCount; ++i)
+    allAsleep &= g.s->monsters[g.s->party[i]].sleeping;
+  if (allAsleep && (b.phase == BattlePhase::Waiting || b.phase == BattlePhase::Manual)) {
+    label(commandBox, "Your companions are sleeping.", 12, 10, 320);
+    button(commandBox, "Wake", 92, 54, 166, 54, Command::WakeParty);
+  } else if (finished_wild()) {
+    label(commandBox,
+          b.phase == BattlePhase::Won    ? "Victory!"
+          : b.phase == BattlePhase::Fled ? "You escaped."
+                                         : "Your party needs rest.",
+          12, 10, 320);
+    label(commandBox, "Returning to the trail...", 12, 60, 320);
+  } else if (b.phase == BattlePhase::Won) {
+    label(commandBox, "Victory", 12, 10, 320);
+    if (b.recruitEligible) {
+      button(commandBox, "Invite", 12, 54, 150, 54, Command::Recruit);
+      button(commandBox, LV_SYMBOL_CLOSE, 185, 54, 150, 54, Command::Decline);
+    } else
+      button(commandBox, LV_SYMBOL_OK, 92, 54, 166, 54, Command::Decline);
+  } else if (b.phase == BattlePhase::Lost || b.phase == BattlePhase::Fled) {
+    label(commandBox, b.phase == BattlePhase::Lost ? "Your party needs rest." : "You escaped.", 12,
+          10, 320);
+    button(commandBox, LV_SYMBOL_OK, 92, 54, 166, 54, Command::Decline);
+  } else if (b.phase == BattlePhase::Waiting) {
+    char n[80];
+    unsigned remain = b.autoAtSecond > g.s->elapsedSecond
+                          ? static_cast<unsigned>(b.autoAtSecond - g.s->elapsedSecond)
+                          : 0;
+    std::snprintf(n, sizeof(n), "Encounter   %us", remain);
+    label(commandBox, n, 12, 8, 325);
+    button(commandBox, "Commands", 12, 52, 320, 60, Command::BattleChoose, 0);
+  } else {
+    button(commandBox, "Attack", 8, 8, 164, 52, Command::BattleAttack);
+    button(commandBox, "Spells", 180, 8, 164, 52, Command::Open, static_cast<int>(Panel::Spells));
+    button(commandBox, "Items", 8, 72, 164, 52, Command::Open, static_cast<int>(Panel::Items));
+    button(commandBox, "Run", 180, 72, 164, 52, Command::BattleRun);
+  }
+}
+void draw_welcome(unsigned index) {
+  const auto &m = g.s->monsters[index];
+  g.selected = index;
+  box(g.root, 0, 0, W, H, Ink);
+  label(g.root, "A new friend", 104, 35, 220);
+  picture(g.root, m.species, m.stage, 100, 103, 168);
+  label(g.root, m.nickname, 80, 283, 250);
+  label(g.root, "Joined your stable", 95, 313, 240);
+  button(g.root, "Continue", 88, 359, 192, 56, Command::AckRecruit);
+}
+void draw_intro() {
+  box(g.root, 0, 0, W, H, Ink);
+  picture(g.root, 0, 1, 136, 64, 96);
+  label(g.root, "EARTHWILD", 70, 30, 250);
+  label(g.root,
+        "Everyone dreams of Gondwanaland, where humans and monsters once shared a home.\n\n"
+        "Now fear keeps them apart. Every map points somewhere different.\n\n"
+        "Your search begins with one baby slime.",
+        30, 178, 310);
+  button(g.root, LV_SYMBOL_RIGHT, 124, 344, 120, 56, Command::Intro);
+}
+void draw_growth() {
+  box(g.root, 0, 0, W, H, 0x152b32);
+  label(g.root, "", 0, 0, 1);
+  auto elapsed = lv_tick_get() - g.growthStart;
+  int stage = elapsed < 2600 ? std::max(1, static_cast<int>(g.growthStage) - 1) : g.growthStage;
+  auto *im = picture(g.root, g.growthSpecies, stage, 104, 118, 160);
+  int pulse = elapsed < 2600 ? static_cast<int>(std::sin(elapsed * 0.014) * 12) : 0;
+  lv_image_set_scale(im, (160 + pulse) * 256 / 96);
+  for (int i = 0; i < 12; ++i) {
+    double angle = i * 0.523598 + elapsed * 0.001;
+    int x = 184 + static_cast<int>(std::cos(angle) * 118),
+        y = 205 + static_cast<int>(std::sin(angle) * 118);
+    box(g.root, x, y, 5, 5, i % 2 ? Cream : Mint);
+  }
+  if (elapsed > 3000)
+    label(g.root, stage_name(g.growthStage), 146, 332, 160);
+}
+void draw_pet_reaction() {
+  if (g.reactionUntil <= lv_tick_get() || any_battle() ||
+      (g.panel != Panel::None && g.panel != Panel::Care))
+    return;
+  lv_obj_t *pet = nullptr;
+  for (unsigned i = 0; i < g.petCount; ++i)
+    if (g.petIndices[i] == g.reactionMonster)
+      pet = g.petImages[i];
+  if (!pet)
+    return;
+  lv_obj_update_layout(g.root);
+  lv_area_t area;
+  lv_obj_get_coords(pet, &area);
+  const int center = (area.x1 + area.x2) / 2;
+  const int top =
+      (area.y1 + area.y2) / 2 - lv_obj_get_height(pet) * lv_image_get_scale_y(pet) / 512;
+  lv_area_t bounds{4, TOP + 4, W - 5, BOTTOM - 5};
+  if (g.panel == Panel::Care && g.body) {
+    lv_obj_get_content_coords(lv_obj_get_parent(g.body), &bounds);
+    bounds.x1 += 60; // Leave the panel title and close control unobstructed.
+    bounds.x2 -= 54;
+    bounds.y1 += 4;
+    bounds.y2 -= 4;
+  }
+  const int x = std::max<int>(bounds.x1, std::min<int>(center - 20, bounds.x2 - 39));
+  const int y = std::max<int>(bounds.y1, std::min<int>(top - 40, bounds.y2 - 35));
+  auto *bubble = box(g.root, x, y, 40, 36, Ink);
+  lv_obj_set_style_bg_opa(bubble, LV_OPA_TRANSP, 0);
+  lv_obj_remove_flag(bubble, LV_OBJ_FLAG_CLICKABLE);
+  const auto pixel = [&](int px, int py, int width, int height, unsigned color) {
+    auto *p = box(bubble, px, py, width, height, color);
+    lv_obj_remove_flag(p, LV_OBJ_FLAG_CLICKABLE);
+  };
+  pixel(4, 0, 32, 30, Ink);
+  pixel(2, 2, 36, 26, Ink);
+  pixel(0, 4, 40, 22, Ink);
+  pixel(4, 2, 32, 26, Cream);
+  pixel(2, 4, 36, 22, Cream);
+  const int tail = std::max(6, std::min(center - x - 4, 28));
+  pixel(tail, 28, 8, 4, Ink);
+  pixel(tail + 2, 32, 4, 2, Ink);
+  pixel(tail + 2, 34, 2, 2, Ink);
+  pixel(tail + 2, 28, 4, 4, Cream);
+  pixel(10, 9, 4, 4, Ink);
+  pixel(26, 9, 4, 4, Ink);
+  const unsigned char mouths[3][3] = {{0x21, 0x12, 0x0c}, {0, 0x3f, 0}, {0x0c, 0x12, 0x21}};
+  const auto face = static_cast<unsigned>(g.reaction);
+  for (unsigned row = 0; row < 3; ++row)
+    for (unsigned column = 0; column < 6; ++column)
+      if (mouths[face][row] & (1u << (5 - column)))
+        pixel(14 + column * 2, 18 + row * 2, 2, 2, Ink);
+}
+void render() {
+  if (!g.s || !g.root)
+    return;
+  g.dirty = false;
+  if (!atHome(*g.s))
+    g.homeTown = false;
+  g.bindingCount = 0;
+  g.observed = *g.s;
+  g.observedValid = true;
+  g.petImage = nullptr;
+  g.petCount = 0;
+  if (g.body && g.panel == g.renderedPanel)
+    g.bodyScroll = lv_obj_get_scroll_y(g.body);
+  else
+    g.bodyScroll = 0;
+  if (g.mapViewport) {
+    g.mapScrollX = lv_obj_get_scroll_x(g.mapViewport);
+    g.mapScrollY = lv_obj_get_scroll_y(g.mapViewport);
+  }
+  capture_wifi_input();
+  if (g.playerNameInput)
+    std::snprintf(g.setupDraft.playerName, sizeof(g.setupDraft.playerName), "%s",
+                  lv_textarea_get_text(g.playerNameInput));
+  lv_obj_clean(g.root);
+  g.playerNameInput = nullptr;
+  g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
+  g.body = g.mapViewport = nullptr;
+  g.wifiSsid = g.wifiPassword = g.wifiStatus = g.wifiNextLabel = nullptr;
+  if (g.setupActive) {
+    draw_setup();
+    g.observed = *g.s;
+    g.observedValid = true;
+    return;
+  }
+  if (g.panel == Panel::Birthday) {
+    draw_birthday();
+    g.observed = *g.s;
+    g.observedValid = true;
+    return;
+  }
+  if (g.panel == Panel::Wifi) {
+    draw_wifi_screen();
+    g.observed = *g.s;
+    g.observedValid = true;
+    return;
+  }
+  if (const int recruit = pending_recruit(); recruit >= 0 && g.s->settings.setupComplete) {
+    g.growthUntil = g.growthStart = 0;
+    draw_welcome(recruit);
+    return;
+  }
+  if (g.growthUntil && lv_tick_get() < g.growthUntil) {
+    draw_growth();
+    return;
+  }
+  if (!g.s->settings.setupComplete && !g.introShown) {
+    draw_intro();
+    if (g.panel == Panel::Dialogue)
+      draw_panel();
+    return;
+  }
+  if (g.s->event.type != EncounterType::None &&
+      (g.s->event.id != g.lastEventId || g.panel == Panel::None)) {
+    g.lastEventId = g.s->event.id;
+    g.panel = Panel::Event;
+  }
+  if (any_battle())
+    draw_battle();
+  else {
+    draw_bars();
+    g.scene = box(g.root, 0, TOP, W, SCENE_H, Dark);
+    if (g.s->world.inTown || g.homeTown)
+      draw_town();
+    else if (g.s->world.camp)
+      draw_camp();
+    else
+      draw_world();
+  }
+  draw_panel();
+  g.renderedPanel = g.panel;
+  draw_pet_reaction();
+  if (g.greetingUntil > lv_tick_get() && g.panel == Panel::None && !any_battle()) {
+    auto *guest = box(g.root, 255, TOP + 15, 98, 108, 0x35514c, 7);
+    picture(guest, g.guestSpecies, g.guestStage, 1, 0, 96);
+    auto *heart = lv_image_create(guest);
+    lv_image_set_src(heart, &icons[static_cast<int>(Icon::Heart)].d);
+    lv_obj_set_pos(heart, 75, 86);
+  }
+  if (g.listening) {
+    auto *status = box(g.root, 54, TOP + 8, 260, 40, 0x5b725a, 5);
+    label(status, LV_SYMBOL_AUDIO, 112, 10, 80);
+  }
+  g.observed = *g.s;
+  g.observedValid = true;
+}
+void talk() {
+  if (g.homeTown) {
+    if (near(3, 2))
+      hw_ui_notice("The Hearth",
+                   "They say Gondwanaland welcomed humans and monsters together. Your slime "
+                   "chose to trust you. Follow the old roads, and remember to return. Meals and "
+                   "medicine are in the shop; change companions at the stable across the square.");
+    else if (near(3, 4))
+      hw_ui_notice("A familiar friend",
+                   "Ask your companion: Are you HUNGRY? Or: want to go on a WALK? "
+                   "Its little sounds will help you understand it.");
+    else
+      cue(UiCue::Error);
+    return;
+  }
+  int t = currentTown(*g.s);
+  if (t < 0) {
+    cue(UiCue::Error);
+    return;
+  }
+  if (near(3, 2)) {
+    if (!g.s->world.guardianDefeated[t]) {
+      hw_ui_notice(town_names[t], town_story(t));
+      // A second deliberate interaction at the guardian square starts the fight.
+    } else if (t == 2 && !g.s->breederUnlocked) {
+      auto r = dispatch({ActionKind::VisitBreeder});
+      if (r)
+        hw_ui_notice("The breeder", "Travel builds affection. Adults from unrelated families may "
+                                    "choose one lifelong partner. Their child carries the family "
+                                    "forward. Visit the stable heart to compare companions.");
+    } else if (t == 2 && (g.s->completedEncounters & 1u)) {
+      // Keep the breeder's existing rotating family clues between story visits.
+      hw_ui_notice("The breeder", kRecipes[(g.s->completedEncounters + t) % kRecipeCount].hint);
+    } else {
+      hw_ui_notice(t == 1 && g.s->world.townRestored[t] ? "Neri" : town_names[t], town_story(t));
+    }
+  } else if (near(3, 4)) {
+    if (!g.s->world.guardianDefeated[t])
+      hw_ui_notice(town_names[t], "Our neighbors have heard too many frightening stories about "
+                                  "each other. Meet the guardian by the square. A Monster Master "
+                                  "can protect a friend without making an enemy of everyone else.");
+    else
+      open(Panel::Quest);
+  } else
+    cue(UiCue::Error);
+  g.dirty = true;
+}
+void interact() {
+  if (g.homeTown) {
+    if (near(1, 2))
+      open(Panel::Shop);
+    else if (near(5, 2))
+      dispatch({ActionKind::Rest, g.selected});
+    else if (near(1, 4)) {
+      g.teamPetView = false;
+      open(Panel::Roster);
+    } else if (near(5, 4))
+      open(Panel::Book);
+    else
+      talk();
+    return;
+  }
+  int t = currentTown(*g.s);
+  if (t < 0)
+    return;
+  if (near(1, 2)) {
+    if (g.s->world.guardianDefeated[t])
+      open(Panel::Shop);
+    else
+      cue(UiCue::Error);
+  } else if (near(5, 2)) {
+    dispatch({ActionKind::Rest, g.selected});
+  } else if (near(3, 2)) {
+    if (!g.s->world.guardianDefeated[t])
+      dispatch({ActionKind::ChallengeGuardian});
+    else if (t == 2) {
+      dispatch({ActionKind::VisitBreeder});
+      open(Panel::Roster);
+    } else
+      talk();
+  } else if (near(3, 4)) {
+    if (g.s->world.guardianDefeated[t])
+      dispatch({ActionKind::RestoreTown});
+    else
+      talk();
+  } else if (near(1, 4)) {
+    if (t == 2) {
+      const bool first = !g.s->breederUnlocked;
+      auto r = dispatch({ActionKind::VisitBreeder});
+      if (r) {
+        if (first)
+          hw_ui_notice("The breeder",
+                       "Two companions grow close on the road. When they are Adults, bring an "
+                       "unrelated male and female here. Each couple has one lifelong nest. Their "
+                       "child inherits your chosen spells.");
+        else
+          open(Panel::Roster);
+      }
+    } else if (t == 0 && g.s->world.guardianDefeated[0])
+      open(Panel::Arena);
+    else
+      hw_ui_notice(t == 1 ? "Neri" : town_names[t],
+                   t == 1 ? town_story(t)
+                          : "Travelers search for Gondwanaland, a land where humans and monsters "
+                            "belonged together. Every old map disagrees. Start with the lantern; "
+                            "our neighbors might remember something the maps forgot.");
+  } else if (near(5, 4)) {
+    if (g.s->world.guardianDefeated[t])
+      open(Panel::Quest);
+    else
+      talk();
+  } else if (near(3, 6))
+    dispatch({ActionKind::LeaveTown});
+  else
+    cue(UiCue::Error);
+}
+void next_actor() {
+  for (unsigned p = 0; p < g.s->partyCount; ++p)
+    if (g.s->monsters[g.s->party[p]].hp && !(g.s->battle.commandMask & (1u << p))) {
+      g.actor = p;
+      return;
+    }
+  g.actor = 0;
+}
+bool model_changed() {
+  if (!g.observedValid)
+    return true;
+  const auto *a = reinterpret_cast<const unsigned char *>(g.s);
+  const auto *b = reinterpret_cast<const unsigned char *>(&g.observed);
+  constexpr auto start = offsetof(State, elapsedSecond), end = start + sizeof(State::elapsedSecond),
+                 size = offsetof(State, crc);
+  if (std::memcmp(a, b, start) || std::memcmp(a + end, b + end, size - end))
+    return true;
+  return g.s->battle.phase == BattlePhase::Waiting &&
+         g.s->elapsedSecond != g.observed.elapsedSecond;
+}
+void restore_archived_pet(EntityId id) {
+  if (!id || !atHome(*g.s) || !g.hooks.restore_pet) {
+    cue(UiCue::Error);
+    return;
+  }
+  const auto result = g.hooks.restore_pet(id);
+  hw_ui_result(result);
+  if (!result) {
+    cue(UiCue::Error);
+    return;
+  }
+  g.teamPetView = false;
+  for (unsigned i = 0; i < g.s->monsterCount; ++i)
+    if (g.s->monsters[i].id == id) {
+      g.selected = i;
+      open(Panel::Monster);
+      return;
+    }
+  open(Panel::Roster);
+}
+void command(Command c, int a, int b) {
+  if (g.growthUntil && lv_tick_get() < g.growthUntil)
+    return;
+  switch (c) {
+  case Command::FamilyOpen:
+    if (selected()) {
+      g.familyRoot = g.familyFocus = g.hooks.family_root ? g.hooks.family_root(g.selected) : 0;
+      g.familyAfter = 0;
+      g.familyReturn = Panel::Monster;
+      open(Panel::FamilyTree);
+    }
+    break;
+  case Command::FamilyFocus:
+    if (a >= 0 && static_cast<unsigned>(a) < g.familyIdCount) {
+      g.familyFocus = g.familyIds[a];
+      g.familyAfter = 0;
+      g.dirty = true;
+    }
+    break;
+  case Command::FamilyRoot:
+    g.familyFocus = g.familyRoot;
+    g.familyAfter = 0;
+    g.dirty = true;
+    break;
+  case Command::FamilyFirst:
+    g.familyAfter = 0;
+    g.dirty = true;
+    break;
+  case Command::FamilyNext:
+    if (g.familyMore && g.familyNext && g.familyNext != g.familyAfter) {
+      g.familyAfter = g.familyNext;
+      g.dirty = true;
+    }
+    break;
+  case Command::FamilyWake:
+    restore_archived_pet(g.familyFocus);
+    break;
+  case Command::ColdFocus:
+    if (a >= 0 && static_cast<unsigned>(a) < g.coldCount) {
+      g.familyRoot = g.familyFocus = g.coldIds[a];
+      g.familyAfter = 0;
+      g.familyReturn = Panel::ColdStable;
+      open(Panel::FamilyTree);
+    }
+    break;
+  case Command::ColdFirst:
+    g.coldAfter = 0;
+    g.dirty = true;
+    break;
+  case Command::ColdNext:
+    if (g.coldMore && g.coldNext && g.coldNext != g.coldAfter) {
+      g.coldAfter = g.coldNext;
+      g.dirty = true;
+    }
+    break;
+  case Command::ColdWake:
+    if (a >= 0 && static_cast<unsigned>(a) < g.coldCount)
+      restore_archived_pet(g.coldIds[a]);
+    break;
+  case Command::HomeTown:
+    if (atHome(*g.s) && dispatch({ActionKind::SetCamp, 1})) {
+      g.homeTown = true;
+      close();
+    }
+    break;
+  case Command::PetMenu: {
+    g.teamPetView = true;
+    bool active = false;
+    for (unsigned i = 0; i < g.s->partyCount; ++i)
+      active |= g.s->party[i] == g.selected;
+    if (!active && g.s->partyCount)
+      g.selected = g.s->party[0];
+    open(Panel::Care);
+    break;
+  }
+  case Command::Open:
+    if (a == static_cast<int>(Panel::ColdStable) && g.panel != Panel::FamilyTree)
+      g.coldAfter = 0;
+    if (a == static_cast<int>(Panel::Roster))
+      g.teamPetView = false;
+    if (a == static_cast<int>(Panel::Clock)) {
+      begin_setup(SetupStep::Time);
+      break;
+    }
+    open(static_cast<Panel>(a));
+    break;
+  case Command::Close:
+    if (g.panel == Panel::FamilyTree) {
+      open(g.familyReturn);
+      break;
+    }
+    if (g.panel == Panel::ColdStable) {
+      open(Panel::Roster);
+      break;
+    }
+    if (!g.s->settings.setupComplete && g.panel == Panel::Clock)
+      break;
+    if (g.panel == Panel::Event) {
+      dispatch({ActionKind::InteractEvent});
+    }
+    close();
+    break;
+  case Command::Intro:
+    g.introShown = true;
+    begin_setup();
+    break;
+  case Command::SelectMonster:
+    g.teamPetView = false;
+    g.selected = a;
+    open(Panel::Monster);
+    break;
+  case Command::CareAction:
+    if (a == static_cast<int>(ActionKind::Play))
+      open(Panel::Games);
+    else
+      dispatch({static_cast<ActionKind>(a), g.selected});
+    break;
+  case Command::Direction:
+    dispatch({ActionKind::SetDirection, static_cast<unsigned short>(a)});
+    close();
+    break;
+  case Command::Camp:
+    dispatch({ActionKind::SetCamp, static_cast<unsigned short>(a)});
+    close();
+    break;
+  case Command::Enter:
+    dispatch({ActionKind::EnterTown});
+    g.town = -1;
+    close();
+    break;
+  case Command::TownTap:
+    path_to({a, b});
+    break;
+  case Command::TownTalk:
+    talk();
+    break;
+  case Command::TownInteract:
+    interact();
+    break;
+  case Command::TownExit:
+    if (near(3, 6)) {
+      if (g.homeTown) {
+        g.homeTown = false;
+        close();
+      } else
+        dispatch({ActionKind::LeaveTown});
+      g.town = -1;
+    } else
+      cue(UiCue::Error);
+    break;
+  case Command::Party:
+    g.selected = a;
+    open(Panel::Party);
+    break;
+  case Command::PartySlot:
+    dispatch({ActionKind::SetParty, static_cast<unsigned short>(a),
+              static_cast<unsigned short>(g.selected)});
+    open(Panel::Monster);
+    break;
+  case Command::PartyRemove:
+    dispatch({ActionKind::SetParty, static_cast<unsigned short>(a), kNoIndex});
+    open(Panel::Monster);
+    break;
+  case Command::Hibernate:
+    if (b && g.hooks.archive_pet) {
+      const auto result = g.hooks.archive_pet(static_cast<unsigned char>(a));
+      hw_ui_result(result);
+      if (result) {
+        g.coldAfter = 0;
+        if (g.s->partyCount)
+          g.selected = g.s->party[0];
+        open(Panel::ColdStable);
+      } else
+        cue(UiCue::Error);
+    } else
+      dispatch({ActionKind::SetHibernation, static_cast<unsigned short>(a),
+                static_cast<unsigned short>(b)});
+    break;
+  case Command::PairChoose:
+    g.parentA = a;
+    open(Panel::PairChoose);
+    break;
+  case Command::Pair:
+    g.parentB = a;
+    open(Panel::Pair);
+    break;
+  case Command::Breed:
+    g.spellMask = g.passiveMask = 0;
+    open(Panel::Inheritance);
+    break;
+  case Command::Gift:
+    dispatch({ActionKind::CourtshipGift, g.parentA, g.parentB});
+    break;
+  case Command::SpellToggle: {
+    auto mask = g.spellMask ^ (1u << a);
+    if (__builtin_popcount(mask) <= kInheritedSpellLimit)
+      g.spellMask = mask;
+    else
+      cue(UiCue::Error);
+    g.dirty = true;
+    break;
+  }
+  case Command::PassiveToggle:
+    g.passiveMask = g.passiveMask & (1u << a) ? 0 : 1u << a;
+    g.dirty = true;
+    break;
+  case Command::BreedConfirm: {
+    Inheritance inherit{};
+    inherit.confirmed = true;
+    for (unsigned i = 0; i < kSpellCount; ++i)
+      if (g.spellMask & (1u << i))
+        inherit.spells[inherit.spellCount++] = i;
+    for (unsigned i = 0; i < 4; ++i)
+      if (g.passiveMask & (1u << i))
+        inherit.passives[inherit.passiveCount++] = i;
+    auto r = g.hooks.breed ? g.hooks.breed(g.parentA, g.parentB, inherit)
+                           : breed(*g.s, g.parentA, g.parentB, inherit);
+    hw_ui_result(r);
+    if (r)
+      close();
+    else
+      cue(UiCue::Error);
+    break;
+  }
+  case Command::MapTown:
+    g.travelTown = a;
+    {
+      const int cells[] = {13, 43, 65};
+      g.travelCell = cells[a];
+    }
+    open(Panel::Travel);
+    break;
+  case Command::MapCheckpoint:
+    g.travelTown = -1;
+    g.travelCell = a;
+    open(Panel::Travel);
+    break;
+  case Command::Zoom: {
+    dispatch({ActionKind::Zoom, static_cast<unsigned short>(a)});
+    close();
+    break;
+  }
+  case Command::MapScale:
+    g.mapScale = std::max(24, std::min(72, g.mapScale + a));
+    g.dirty = true;
+    break;
+  case Command::ClockChange: {
+    int *values[] = {&g.clock, &g.bed, &g.wake};
+    *values[a] = (*values[a] + b + 1440) % 1440;
+    g.dirty = true;
+    break;
+  }
+  case Command::ClockSave:
+    if (g.bed == g.wake) {
+      cue(UiCue::Error);
+      break;
+    }
+    if (dispatch({ActionKind::SetSleepSchedule, static_cast<unsigned short>(g.bed),
+                  static_cast<unsigned short>(g.wake)})) {
+      if (g.hooks.set_clock)
+        g.hooks.set_clock(g.clock / 60, g.clock % 60);
+      close();
+    }
+    break;
+  case Command::BirthdayOpen:
+    open_birthday(false);
+    break;
+  case Command::BirthdayClose:
+    if (g.birthdayAuto)
+      g.birthdayDismissed = true;
+    g.birthdayExport = false;
+    open(g.birthdayReturn);
+    break;
+  case Command::BirthdayShare:
+    if (g.birthdayRenderOk && g.hooks.share_birthday_card) {
+      const auto result = g.hooks.share_birthday_card();
+      if (!result)
+        cue(UiCue::Error);
+    }
+    break;
+  case Command::BirthdayScroll:
+    if (g.birthdayViewport && g.birthdayCanvas && !g.birthdayExport) {
+      g.birthdayOffset = std::min<std::uint32_t>(g.birthdayHeight - 400,
+                                                 static_cast<std::uint32_t>(std::max<std::int32_t>(
+                                                     0, lv_obj_get_scroll_y(g.birthdayViewport))));
+      g.birthdayRenderOk = draw_birthday_content(g.birthdayCanvas, g.birthdayOffset, false);
+      if (g.birthdayShareButton && !g.birthdayRenderOk)
+        lv_obj_add_state(g.birthdayShareButton, LV_STATE_DISABLED);
+    }
+    break;
+  case Command::SetupStart:
+    begin_setup();
+    break;
+  case Command::SetupCancel:
+    if (g.setupReturning) {
+      g.setupActive = false;
+      forget_wifi_input();
+      g.wifiSsid = g.wifiPassword = nullptr;
+      open(Panel::Settings);
+    }
+    break;
+  case Command::SetupBack:
+    g.setupError[0] = 0;
+    if (g.setupStep == SetupStep::Wifi) {
+      if (g.setupReturning) {
+        g.setupActive = false;
+        open(Panel::Settings);
+      } else {
+        g.setupActive = false;
+        g.introShown = false;
+        close();
+      }
+    } else {
+      g.setupStep = static_cast<SetupStep>(static_cast<unsigned>(g.setupStep) - 1);
+      g.dirty = true;
+    }
+    forget_wifi_input();
+    g.wifiSsid = g.wifiPassword = nullptr;
+    break;
+  case Command::SetupNext: {
+    auto &draft = g.setupDraft;
+    g.setupError[0] = 0;
+    if ((g.setupStep == SetupStep::Time || g.setupStep == SetupStep::Birthday ||
+         g.setupStep == SetupStep::Ready) &&
+        !preview_setup_clock()) {
+      g.setupStep = SetupStep::Time;
+      g.dirty = true;
+      cue(UiCue::Error);
+      break;
+    }
+    if (g.playerNameInput) {
+      std::snprintf(draft.playerName, sizeof(draft.playerName), "%s",
+                    lv_textarea_get_text(g.playerNameInput));
+      g.playerNameInput = nullptr;
+    }
+    const auto reject = [&](SetupStep step, const char *message) {
+      g.setupStep = step;
+      std::snprintf(g.setupError, sizeof(g.setupError), "%s", message);
+      g.dirty = true;
+      cue(UiCue::Error);
+    };
+    if (g.setupStep == SetupStep::Profile || g.setupStep == SetupStep::Ready) {
+      char *first = draft.playerName;
+      while (*first == ' ')
+        ++first;
+      std::size_t length = std::strlen(first);
+      while (length && first[length - 1] == ' ')
+        --length;
+      std::memmove(draft.playerName, first, length);
+      draft.playerName[length] = 0;
+      if (!length || draft.avatar > 1) {
+        reject(SetupStep::Profile, "Choose a name for your adventure.");
+        break;
+      }
+    }
+    if (g.setupStep == SetupStep::Time || g.setupStep == SetupStep::Ready) {
+      if (draft.year < 2000 || draft.year > 2099 || !draft.month || draft.month > 12 ||
+          !draft.day || draft.day > month_days(draft.year, draft.month) || draft.hour > 23 ||
+          draft.minute > 59) {
+        reject(SetupStep::Time, "Choose a valid local date and time.");
+        break;
+      }
+    }
+    if (g.setupStep == SetupStep::Sleep || g.setupStep == SetupStep::Ready) {
+      if (draft.bedMinute >= 1440 || draft.wakeMinute >= 1440 ||
+          draft.bedMinute == draft.wakeMinute) {
+        reject(SetupStep::Sleep, "Choose different bedtime and wake times.");
+        break;
+      }
+    }
+    if (g.setupStep == SetupStep::Birthday || g.setupStep == SetupStep::Ready) {
+      if ((draft.birthdayMonth || draft.birthdayDay) &&
+          (!draft.birthdayMonth || draft.birthdayMonth > 12 || !draft.birthdayDay ||
+           draft.birthdayDay > month_days(2000, draft.birthdayMonth))) {
+        reject(SetupStep::Birthday, "Choose a valid month and day, or use the setup date.");
+        break;
+      }
+    }
+    if (g.setupStep != SetupStep::Ready) {
+      g.setupStep = static_cast<SetupStep>(static_cast<unsigned>(g.setupStep) + 1);
+      forget_wifi_input();
+      g.wifiSsid = g.wifiPassword = nullptr;
+      g.dirty = true;
+      break;
+    }
+    if (!g.setupLoaded || !g.hooks.save_player_settings) {
+      reject(SetupStep::Ready, "Settings unavailable. Please try again.");
+      break;
+    }
+    const auto result = g.hooks.save_player_settings(draft, !g.setupReturning);
+    hw_ui_result(result);
+    if (!result || (!g.setupReturning && !g.s->settings.setupComplete)) {
+      reject(SetupStep::Ready,
+             *result.message ? result.message : "Could not save settings. Try again.");
+      break;
+    }
+    g.setupActive = false;
+    if (g.hooks.player_settings)
+      g.profileLoaded = g.hooks.player_settings(g.playerProfile);
+    forget_wifi_input();
+    if (g.setupReturning)
+      open(Panel::Settings);
+    else
+      close();
+    break;
+  }
+  case Command::SetupAdjust: {
+    auto &d = g.setupDraft;
+    g.setupError[0] = 0;
+    const auto wrap = [](int value, int low, int high, int delta) {
+      const int count = high - low + 1;
+      if (count <= 0)
+        return low;
+      return low + ((value - low + delta) % count + count) % count;
+    };
+    switch (static_cast<SetupField>(a)) {
+    case SetupField::Year:
+      d.year = wrap(d.year, 2000, 2099, b);
+      d.applyDateTime = true;
+      break;
+    case SetupField::Month:
+      d.month = wrap(d.month, 1, 12, b);
+      d.applyDateTime = true;
+      break;
+    case SetupField::Day:
+      d.day = wrap(d.day, 1, month_days(d.year, d.month), b);
+      d.applyDateTime = true;
+      break;
+    case SetupField::Clock: {
+      const int minute = wrap(d.hour * 60 + d.minute, 0, 1439, b);
+      d.hour = minute / 60;
+      d.minute = minute % 60;
+      d.applyDateTime = true;
+      break;
+    }
+    case SetupField::Zone: {
+      const unsigned count = g.hooks.time_zone_count ? g.hooks.time_zone_count() : 0;
+      if (count) {
+        d.timeZone = wrap(d.timeZone, 0, count - 1, b);
+        preview_setup_clock();
+      }
+      break;
+    }
+    case SetupField::Bed:
+      d.bedMinute = wrap(d.bedMinute, 0, 1439, b);
+      break;
+    case SetupField::Wake:
+      d.wakeMinute = wrap(d.wakeMinute, 0, 1439, b);
+      break;
+    case SetupField::BirthdayMonth:
+    case SetupField::BirthdayDay:
+      if (!d.birthdayMonth || !d.birthdayDay) {
+        d.birthdayMonth = d.month;
+        d.birthdayDay = d.day;
+      }
+      if (static_cast<SetupField>(a) == SetupField::BirthdayMonth)
+        d.birthdayMonth = wrap(d.birthdayMonth, 1, 12, b);
+      else
+        d.birthdayDay = wrap(d.birthdayDay, 1, month_days(2000, d.birthdayMonth), b);
+      d.birthdayDay = std::min<unsigned>(d.birthdayDay, month_days(2000, d.birthdayMonth));
+      break;
+    }
+    if (d.month && d.month <= 12)
+      d.day = std::min<unsigned>(d.day, month_days(d.year, d.month));
+    g.dirty = true;
+    break;
+  }
+  case Command::SetupAvatar:
+    g.setupDraft.avatar = a == 1 ? 1 : 0;
+    g.dirty = true;
+    break;
+  case Command::SetupDst:
+    g.setupDraft.automaticDst = !g.setupDraft.automaticDst;
+    g.setupError[0] = 0;
+    preview_setup_clock();
+    g.dirty = true;
+    break;
+  case Command::SetupSound:
+    g.setupDraft.soundEnabled = !g.setupDraft.soundEnabled;
+    g.dirty = true;
+    break;
+  case Command::SetupBirthdayDefault:
+    g.setupDraft.birthdayMonth = g.setupDraft.birthdayDay = 0;
+    g.dirty = true;
+    break;
+  case Command::WifiConnect:
+    if (g.hooks.wifi_setup_available && g.hooks.wifi_connect && g.wifiSsid && g.wifiPassword &&
+        *lv_textarea_get_text(g.wifiSsid)) {
+      capture_wifi_input();
+      g.hooks.wifi_connect(g.wifiName, g.wifiSecret);
+      g.wifiSubmitted = true;
+      update_wifi_status();
+    } else
+      cue(UiCue::Error);
+    break;
+  case Command::WifiBack:
+    forget_wifi_input();
+    // Do not copy cleared fields back during the next redraw.
+    g.wifiSsid = g.wifiPassword = nullptr;
+    open(Panel::Settings);
+    break;
+  case Command::UpdateCheck:
+    if (g.hooks.check_updates)
+      g.hooks.check_updates();
+    g.dirty = true;
+    break;
+  case Command::UpdateInstall:
+    if (g.hooks.install_update)
+      g.hooks.install_update();
+    g.dirty = true;
+    break;
+  case Command::Sound:
+    dispatch({ActionKind::SetSound, static_cast<unsigned short>(!g.s->settings.soundEnabled)});
+    break;
+  case Command::Nearby:
+    if (g.hooks.nearby_enable)
+      g.hooks.nearby_enable(!(g.hooks.nearby_enabled && g.hooks.nearby_enabled()));
+    g.dirty = true;
+    break;
+  case Command::ShopBuy:
+    dispatch({a == 0   ? ActionKind::BuyFood
+              : a == 4 ? ActionKind::BuyMedicine
+              : a == 5 ? ActionKind::BuyEther
+              : a == 6 ? ActionKind::BuyGift
+                       : ActionKind::BuyTreat,
+              static_cast<unsigned short>(a ? std::max(0, a - 1) : 0)});
+    break;
+  case Command::LearnSpell:
+    g.pendingSpell = a;
+    if (const auto *m = selected()) {
+      const auto natural = naturalHistoryMask(*m);
+      const bool category = natural & (1u << g.pendingSpell);
+      unsigned count = 0;
+      for (unsigned i = 0; i < m->activeCount; ++i)
+        count += ((m->naturalSpells & (1u << m->activeSpells[i])) != 0) == category;
+      if (count < (category ? kNaturalSpellLimit : kInheritedSpellLimit)) {
+        dispatch({ActionKind::LearnSpell, g.selected, g.pendingSpell, kNoIndex});
+        open(Panel::Abilities);
+      } else
+        open(Panel::ReplaceSpell);
+    }
+    break;
+  case Command::ReplaceSpell:
+    dispatch({ActionKind::LearnSpell, g.selected, g.pendingSpell, static_cast<unsigned short>(a)});
+    open(Panel::Abilities);
+    break;
+  case Command::InteractEvent:
+    dispatch({ActionKind::InteractEvent});
+    close();
+    break;
+  case Command::AcceptQuest:
+    dispatch({ActionKind::AcceptQuest, static_cast<unsigned short>(a)});
+    break;
+  case Command::ClaimQuest:
+    dispatch({ActionKind::ClaimQuest, static_cast<unsigned short>(a)});
+    break;
+  case Command::Arena:
+    dispatch({ActionKind::Arena});
+    close();
+    break;
+  case Command::BattleChoose:
+    if (g.s->battle.phase == BattlePhase::Waiting)
+      dispatch({ActionKind::ChooseCommands});
+    g.actor = std::min<unsigned>(a, g.s->partyCount - 1);
+    close();
+    break;
+  case Command::BattleAttack:
+    dispatch({ActionKind::Attack, g.actor});
+    next_actor();
+    break;
+  case Command::BattleSpell:
+    dispatch({ActionKind::CastSpell, g.actor, static_cast<unsigned short>(a)});
+    next_actor();
+    close();
+    break;
+  case Command::BattleItem:
+    if (a < 3) {
+      dispatch({ActionKind::BattleTreat, static_cast<unsigned short>(a), g.actor});
+      next_actor();
+      close();
+    } else {
+      g.pendingItem = a;
+      open(Panel::Targets);
+    }
+    break;
+  case Command::BattleTarget:
+    dispatch({g.pendingItem == 3 ? ActionKind::BattleMedicine : ActionKind::BattleEther, g.actor,
+              static_cast<unsigned short>(a)});
+    next_actor();
+    close();
+    break;
+  case Command::BattleRun:
+    dispatch({ActionKind::Run});
+    close();
+    break;
+  case Command::WakeParty:
+    for (unsigned i = 0; i < g.s->partyCount; ++i)
+      if (g.s->monsters[g.s->party[i]].sleeping)
+        dispatch({ActionKind::Wake, g.s->party[i]});
+    close();
+    break;
+  case Command::Recruit:
+    dispatch({ActionKind::Recruit});
+    close();
+    break;
+  case Command::AckRecruit:
+    dispatch({ActionKind::AckRecruit});
+    g.selected = g.s->partyCount ? g.s->party[0] : 0;
+    close();
+    break;
+  case Command::Decline:
+    dispatch({ActionKind::DeclineRecruit});
+    close();
+    break;
+  case Command::PetTap:
+    g.selected = a;
+    g.jiggleUntil = lv_tick_get() + 700;
+    dispatch({ActionKind::PetTap, static_cast<unsigned short>(a)});
+    cue(g.s->monsters[a].hunger >= 70 ? UiCue::Grumpy : UiCue::Happy, g.s->monsters[a].species);
+    break;
+  case Command::GameStart:
+    g.gameScore = g.gameAttempts = 0;
+    g.berryX = 34 + (lv_tick_get() % 220);
+    g.berryY = 29;
+    g.gameFrame = lv_tick_get();
+    g.memoryFirst = g.memorySecond = -1;
+    g.memoryMatched = 0;
+    g.gameHideAt = 0;
+    for (int i = 0; i < 8; ++i)
+      g.memoryCards[i] = i % 4;
+    for (int i = 7; i > 0; --i) {
+      int j = (lv_tick_get() / 7 + i * 13) % (i + 1);
+      std::swap(g.memoryCards[i], g.memoryCards[j]);
+    }
+    open(a ? Panel::Memory : Panel::Berry);
+    break;
+  case Command::GameCatch:
+    if (g.panel != Panel::Berry)
+      break;
+    ++g.gameScore;
+    ++g.gameAttempts;
+    if (g.gameScore >= 3) {
+      dispatch({ActionKind::Play, g.selected});
+      open(Panel::Care);
+      cue(UiCue::Happy, g.s->monsters[g.selected].species);
+    } else {
+      g.berryY = 29;
+      g.berryX = 34 + ((lv_tick_get() + g.gameAttempts * 41) % 220);
+      g.dirty = true;
+    }
+    break;
+  case Command::GameCard:
+    if (g.panel != Panel::Memory || g.gameHideAt || (g.memoryMatched & (1u << a)) ||
+        g.memoryFirst == a)
+      break;
+    if (g.memoryFirst < 0)
+      g.memoryFirst = a;
+    else {
+      g.memorySecond = a;
+      if (g.memoryCards[g.memoryFirst] == g.memoryCards[a]) {
+        g.memoryMatched |= (1u << g.memoryFirst) | (1u << a);
+        g.memoryFirst = g.memorySecond = -1;
+        ++g.gameScore;
+        if (g.gameScore >= 4) {
+          dispatch({ActionKind::Play, g.selected});
+          open(Panel::Care);
+          cue(UiCue::Happy, g.s->monsters[g.selected].species);
+        }
+      } else
+        g.gameHideAt = lv_tick_get() + 750;
+    }
+    g.dirty = true;
+    break;
+  case Command::TestSteps:
+    if (g.hooks.add_test_steps)
+      g.hooks.add_test_steps(a);
+    g.dirty = true;
+    break;
+  default:
+    break;
+  }
+}
+} // namespace
+
+void hw_ui_init(State *state, UiHooks hooks) {
+  auto *previous = g.root;
+  g = {};
+  g.s = state;
+  g.hooks = hooks;
+  if (hooks.journal_read_receipt)
+    g.journalReadReceipt = hooks.journal_read_receipt();
+  g.dirty = true;
+  init_icons();
+  if (hooks.player_settings)
+    g.profileLoaded = hooks.player_settings(g.playerProfile);
+  g.root = lv_obj_create(nullptr);
+  lv_obj_remove_style_all(g.root);
+  lv_obj_set_size(g.root, W, H);
+  lv_obj_set_style_bg_color(g.root, lv_color_hex(Ink), 0);
+  lv_obj_set_style_bg_opa(g.root, LV_OPA_COVER, 0);
+  lv_obj_set_style_text_color(g.root, lv_color_hex(Cream), 0);
+  lv_screen_load(g.root);
+  if (previous)
+    lv_obj_delete(previous);
+  if (state)
+    next_actor();
+  render();
+}
+void hw_ui_refresh() { g.dirty = true; }
+void hw_ui_tick() {
+  if (!g.s || !g.displayAwake)
+    return;
+  if (g.petGestureLatched && g.petGestureInput &&
+      lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
+    g.petGestureLatched = false;
+  auto now = lv_tick_get();
+  if (g.panel == Panel::Birthday && !g.birthdayExport &&
+      (any_battle() || g.s->pendingRecruitId || g.s->event.type != EncounterType::None)) {
+    g.birthdayDismissed = true;
+    close();
+  }
+  const bool birthdayDue = g.hooks.birthday_due && g.hooks.birthday_due();
+  if (!birthdayDue)
+    g.birthdayDismissed = false;
+  if (birthdayDue && !g.birthdayDismissed && !g.setupActive && g.s->settings.setupComplete &&
+      g.panel == Panel::None && !g.growthUntil && !g.listening && !g.s->pendingRecruitId &&
+      !any_battle() && g.s->event.type == EncounterType::None)
+    open_birthday(true);
+  if (g.panel == Panel::Birthday && g.birthdayAuto && g.birthdayRenderOk &&
+      !g.birthdayAckAttempted && g.hooks.acknowledge_birthday) {
+    g.birthdayAckAttempted = true;
+    g.birthdayAcknowledged = static_cast<bool>(g.hooks.acknowledge_birthday());
+  }
+  if (g.wifiStatus && now - g.wifiStatusAt >= 250) {
+    g.wifiStatusAt = now;
+    update_wifi_status();
+  }
+  if (finished_wild() && !g.s->pendingRecruitId) {
+    if (g.terminalBattleId != g.s->battle.id) {
+      g.terminalBattleId = g.s->battle.id;
+      g.terminalSince = now;
+    }
+    if (now - g.terminalSince >= 1600) {
+      const auto &b = g.s->battle;
+      const bool invite = b.phase == BattlePhase::Won && b.recruitEligible && !b.recruitmentTried &&
+                          g.s->monsterCount < kMaxMonsters && g.s->lineageCount < kMaxLineage;
+      const auto r = dispatch({invite ? ActionKind::Recruit : ActionKind::DeclineRecruit});
+      g.terminalBattleId = 0;
+      g.terminalSince = now;
+      g.panel = Panel::None;
+      if (r.events & Recruited) {
+        if (const int index = pending_recruit(); index >= 0)
+          cue(UiCue::Happy, g.s->monsters[index].species);
+      }
+    }
+  } else
+    g.terminalBattleId = 0;
+  if (g.greetingUntil && now >= g.greetingUntil) {
+    g.greetingUntil = 0;
+    g.dirty = true;
+  }
+  if (g.reactionUntil && now >= g.reactionUntil) {
+    g.reactionUntil = 0;
+    g.dirty = true;
+  }
+  if (g.panel == Panel::Berry && now - g.gameFrame >= 100) {
+    g.gameFrame = now;
+    g.berryY += 9;
+    if (g.berryY > 218) {
+      ++g.gameAttempts;
+      g.berryY = 29;
+      g.berryX = 34 + ((now + g.gameAttempts * 41) % 220);
+      if (g.gameAttempts >= 6) {
+        open(Panel::Games);
+        cue(UiCue::Grumpy, g.s->monsters[g.selected].species);
+      }
+    }
+    g.dirty = true;
+  }
+  if (g.panel == Panel::Memory && g.gameHideAt && now >= g.gameHideAt) {
+    g.gameHideAt = 0;
+    g.memoryFirst = g.memorySecond = -1;
+    g.dirty = true;
+  }
+  if (g.growthUntil) {
+    if (now >= g.growthUntil) {
+      g.growthUntil = 0;
+      dispatch({ActionKind::AcknowledgeGrowth, g.growthMonster, g.growthStage});
+      g.dirty = true;
+    } else if (now - g.lastAnimation >= 80) {
+      g.lastAnimation = now;
+      g.dirty = true;
+    }
+  }
+  const auto phase = g.s->battle.phase;
+  if (!g.growthUntil && !g.s->pendingRecruitId && !finished_wild() && g.s->settings.setupComplete &&
+      !g.listening && !g.setupActive && g.panel != Panel::Birthday && g.panel != Panel::Clock &&
+      g.panel != Panel::Wifi && g.panel != Panel::Dialogue && phase != BattlePhase::Waiting &&
+      phase != BattlePhase::Manual) {
+    for (unsigned i = 0; i < g.s->monsterCount; ++i) {
+      const auto &m = g.s->monsters[i];
+      if (!m.hibernating && !m.sleeping && m.stage > m.growthShownStage) {
+        g.growthMonster = i;
+        g.growthSpecies = m.species;
+        g.growthStage = m.growthShownStage + 1;
+        g.growthStart = now;
+        g.growthUntil = now + 6500;
+        g.panel = Panel::None;
+        g.dirty = true;
+        cue(UiCue::Growth, m.species);
+        break;
+      }
+    }
+  }
+  if (g.pathCursor < g.pathCount && now - g.lastWalk >= 150) {
+    g.lastWalk = now;
+    for (int i = 2; i > 0; --i)
+      g.followers[i] = g.followers[i - 1];
+    g.followers[0] = g.player;
+    g.player = g.path[g.pathCursor++];
+    g.dirty = true;
+  }
+  bool changed = model_changed();
+  if (changed && !g.setupActive && g.panel != Panel::Wifi && g.panel != Panel::Clock)
+    g.dirty = true;
+  // Keep the touched LVGL objects alive until the physical release. Deleting
+  // them mid-swipe resets the input device and can recognize one swipe twice.
+  if (g.dirty && !g.petGestureLatched)
+    render();
+  if (now - g.lastPetFrame >= 80) {
+    g.lastPetFrame = now;
+    for (unsigned i = 0; i < g.petCount; ++i) {
+      const auto &m = g.s->monsters[g.petIndices[i]];
+      const bool jiggle = g.jiggleUntil > now && g.petIndices[i] == g.selected;
+      int angle = jiggle ? static_cast<int>(std::sin(now * 0.05) * 80)
+                         : static_cast<int>(std::sin(now * (m.sleeping ? 0.001 : 0.002) + i) * 12);
+      lv_image_set_rotation(g.petImages[i], angle);
+      lv_obj_set_style_translate_y(
+          g.petImages[i], m.sleeping ? 0 : static_cast<int>(std::sin(now * 0.003 + i) * 2), 0);
+    }
+  }
+}
+void hw_ui_result(const Result &r) {
+  if (!g.s)
+    return;
+  g.dirty = g.dirty || model_changed();
+  if (r.events & Encounter)
+    g.panel = Panel::None;
+  if (r.events & Found)
+    cue(UiCue::Discovery);
+}
+void hw_ui_notice(const char *title, const char *message) {
+  std::snprintf(g.noticeTitle, sizeof(g.noticeTitle), "%s", title ? title : "");
+  std::snprintf(g.noticeText, sizeof(g.noticeText), "%s", message ? message : "");
+  g.panel = Panel::Dialogue;
+  g.dirty = true;
+}
+void hw_ui_voice_status(bool listening, const char *response) {
+  g.listening = listening;
+  if (listening)
+    g.reactionUntil = 0;
+  if (response && *response)
+    hw_ui_notice("", response);
+  g.dirty = true;
+}
+void hw_ui_pet_reaction(UiPetExpression expression) {
+  g.listening = false;
+  g.reaction = static_cast<unsigned>(expression) <= static_cast<unsigned>(UiPetExpression::Sad)
+                   ? expression
+                   : UiPetExpression::Neutral;
+  g.reactionMonster = hw_ui_selected_monster();
+  g.reactionUntil = lv_tick_get() + 2500;
+  g.dirty = true;
+}
+bool hw_ui_nearby_greeting(unsigned char species, unsigned char stage) {
+  if (!g.s || !g.displayAwake || !g.s->settings.setupComplete || g.panel != Panel::None ||
+      g.growthUntil || g.listening || g.s->pendingRecruitId || any_battle() ||
+      g.s->event.type != EncounterType::None || g.greetingUntil > lv_tick_get())
+    return false;
+  bool awake = false;
+  for (unsigned i = 0; i < g.s->partyCount; ++i)
+    awake |= !g.s->monsters[g.s->party[i]].sleeping;
+  if (!awake || species >= kSpeciesCount || stage < 1 || stage > 3)
+    return false;
+  g.guestSpecies = species;
+  g.guestStage = stage;
+  g.greetingUntil = lv_tick_get() + 4000;
+  g.dirty = true;
+  return true;
+}
+void hw_ui_set_display_awake(bool awake) {
+  g.displayAwake = awake;
+  if (!awake) {
+    g.growthUntil = 0;
+    g.growthStart = 0;
+    g.greetingUntil = 0;
+    g.reactionUntil = 0;
+  } else {
+    g.lastPetFrame = g.gameFrame = g.lastWalk = lv_tick_get();
+    g.dirty = true;
+  }
+}
+bool hw_ui_growth_active() { return g.displayAwake && g.growthUntil != 0; }
+unsigned char hw_ui_selected_monster() {
+  if (!g.s)
+    return 0;
+  return g.selected < g.s->monsterCount ? g.selected : g.s->partyCount ? g.s->party[0] : 0;
+}
+bool hw_ui_birthday_size(std::uint32_t &width, std::uint32_t &height) {
+  width = height = 0;
+  if (!g.s || g.panel != Panel::Birthday || !g.birthdayValid ||
+      g.birthdayFingerprint != birthday_fingerprint())
+    return false;
+  width = 368;
+  height = g.birthdayHeight;
+  return true;
+}
+bool hw_ui_birthday_render_tile(std::uint32_t offsetY) {
+  if (!g.s || g.panel != Panel::Birthday || !g.birthdayValid || offsetY >= g.birthdayHeight ||
+      g.birthdayFingerprint != birthday_fingerprint())
+    return false;
+  g.birthdayExport = true;
+  g.birthdayExportOffset = offsetY;
+  g.dirty = true;
+  render();
+  lv_refr_now(nullptr);
+  return g.birthdayRenderOk;
+}
+void hw_ui_birthday_export_end() {
+  if (!g.s || g.panel != Panel::Birthday)
+    return;
+  g.birthdayExport = false;
+  g.dirty = true;
+  render();
+  lv_refr_now(nullptr);
+}
+} // namespace hearthwild

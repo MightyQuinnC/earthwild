@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Mossmellow — Young stage</title>
+<desc id="desc">A young Mossmellow, with growing species features and a lively, cheeky expression. Its eyes blink gently.</desc>
+
+<defs>
+ <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+ <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+ <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+
+<ellipse cx="120" cy="215" rx="62" ry="10" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="86" cy="204" rx="18" ry="10" fill="#697d70"/><ellipse cx="153" cy="204" rx="18" ry="10" fill="#697d70"/>
+<path d="M57 139Q39 122 53 107Q44 86 67 84Q74 65 94 75Q117 61 132 76Q154 62 168 81Q191 82 188 104Q205 119 191 138Q203 158 183 170Q182 192 161 188Q144 207 126 194Q104 206 91 190Q67 194 60 175Q39 171 46 153Q33 141 57 139Z" fill="url(#leaf)"/>
+<path d="M77 79L72 61Q77 52 83 64L86 80M155 80L159 63Q166 54 171 62L165 81" fill="#d7ba8b"/>
+<path d="M62 64Q75 39 92 62Q79 71 62 64ZM151 63Q165 40 180 63Q164 71 151 63Z" fill="#e8ada0"/>
+<circle cx="77" cy="56" r="3" fill="#fff1cc" stroke="none"/><circle cx="166" cy="56" r="3" fill="#fff1cc" stroke="none"/>
+<path d="M70 134Q52 117 58 105L82 115M160 115L184 105Q190 120 173 136" fill="#729a7b"/>
+<path d="M79 120Q83 94 120 94Q158 94 163 120L154 169Q140 185 119 183Q95 183 84 166Z" fill="url(#cream)"/>
+<path d="M50 147Q60 135 69 146M172 165Q182 150 189 161" fill="none" stroke="#629d7d" stroke-width="3"/>
+<g class="pet-eyes" data-feature="eyes"><ellipse cx="98.0" cy="134" rx="6" ry="8" fill="#203b40" stroke="none"/><circle cx="95.8" cy="130.7" r="2.4" fill="#fff8e6" stroke="none"/><path d="M134.0 134Q142.0 127 150.0 134" fill="none" stroke-width="3.5"/></g><g fill="#ecad9c" opacity=".9" stroke="none"><ellipse cx="82.0" cy="153" rx="9" ry="5"/><ellipse cx="158.0" cy="153" rx="9" ry="5"/></g><g class="pet-mouth" data-feature="mouth"><path d="M109 159Q120 170 132 158" fill="none" stroke-width="3"/></g></g>
+</svg>

@@ -1,0 +1,246 @@
+#include "hw_board.h"
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstring>
+#include <ctime>
+#include "bsp/esp-bsp.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+#include "pcf85063a.h"
+#ifdef M_PI
+#undef M_PI // Pinned vendor QMI header declares the same macro unconditionally.
+#endif
+#include "qmi8658.h"
+
+namespace {
+constexpr char TAG[]="hw_board";
+// GPIO0 is the BOOT input in the published Waveshare schematic. All display,
+// touch, audio and shared-I2C pin definitions come from the pinned vendor BSP.
+constexpr gpio_num_t BOOT_PIN=GPIO_NUM_0;
+constexpr uint8_t PMU_ADDRESS=0x34, PMU_ID_REG=0x03, PMU_ID=0x4a;
+constexpr uint8_t PMU_KEY_ENABLE=0x41, PMU_KEY_STATUS=0x49;
+constexpr uint8_t PMU_SHORT=0x08, PMU_LONG=0x04;
+constexpr uint8_t RTC_ENCODING_REG=0x03, RTC_ENCODING_2000=0xa7;
+constexpr int I2C_TIMEOUT_MS=50;
+QueueHandle_t events=nullptr;
+SemaphoreHandle_t bus_mutex=nullptr;
+i2c_master_dev_handle_t pmu=nullptr;
+pcf85063a_dev_t rtc{};
+qmi8658_dev_t imu{};
+hw_board_status_t status{};
+std::atomic<bool> screen_awake{true};
+std::atomic<uint32_t> dropped{0};
+bool initialized=false;
+int64_t last_sample_us=0;
+uint32_t last_sensor_timestamp=0;
+bool sample_gap=true;
+
+class BusLock {
+public:
+    BusLock():locked(bus_mutex&&xSemaphoreTake(bus_mutex,pdMS_TO_TICKS(200))==pdTRUE){}
+    ~BusLock(){if(locked)xSemaphoreGive(bus_mutex);}
+    explicit operator bool()const{return locked;}
+private:bool locked;
+};
+
+esp_err_t attach(uint8_t address,i2c_master_dev_handle_t *device){
+    const auto bus=bsp_i2c_get_handle();
+    if(!bus||!device)return ESP_ERR_INVALID_STATE;
+    esp_err_t ret=i2c_master_probe(bus,address,I2C_TIMEOUT_MS);
+    if(ret!=ESP_OK)return ret;
+    i2c_device_config_t config{};
+    config.dev_addr_length=I2C_ADDR_BIT_LEN_7;
+    config.device_address=address;
+    config.scl_speed_hz=400000;
+    return i2c_master_bus_add_device(bus,&config,device);
+}
+esp_err_t read(i2c_master_dev_handle_t dev,uint8_t reg,uint8_t *bytes,size_t length){
+    if(!dev||!bytes||!length)return ESP_ERR_INVALID_ARG;
+    return i2c_master_transmit_receive(dev,&reg,1,bytes,length,I2C_TIMEOUT_MS);
+}
+esp_err_t write(i2c_master_dev_handle_t dev,uint8_t reg,uint8_t value){
+    if(!dev)return ESP_ERR_INVALID_STATE;
+    const uint8_t bytes[]={reg,value};
+    return i2c_master_transmit(dev,bytes,sizeof(bytes),I2C_TIMEOUT_MS);
+}
+esp_err_t update(i2c_master_dev_handle_t dev,uint8_t reg,uint8_t set,uint8_t clear=0){
+    uint8_t before=0;
+    esp_err_t ret=read(dev,reg,&before,1);
+    if(ret!=ESP_OK)return ret; // Never turn a failed read into a register write.
+    return write(dev,reg,static_cast<uint8_t>((before&~clear)|set));
+}
+void emit(hw_board_event_type_t type){
+    const hw_board_event_t event{type,esp_timer_get_time()};
+    if(xQueueSend(events,&event,0)==pdTRUE)return;
+    dropped.fetch_add(1);
+    // Overflow cancels a held interaction rather than losing its release forever.
+    xQueueReset(events);
+    const hw_board_event_t cancel{HW_BOARD_INPUT_CANCEL,event.monotonic_us};
+    xQueueSend(events,&cancel,0);
+    ESP_LOGW(TAG,"Input queue overflow; canceled pending interaction");
+}
+void poll_inputs(void*){
+    int stable=1,candidate=gpio_get_level(BOOT_PIN);
+    int64_t changed=esp_timer_get_time(),last_pmu=0;
+    for(;;){
+        const int level=gpio_get_level(BOOT_PIN);
+        const int64_t now=esp_timer_get_time();
+        if(level!=candidate){candidate=level;changed=now;}
+        if(candidate!=stable&&now-changed>=40000){stable=candidate;emit(stable?HW_BOARD_BOOT_RELEASE:HW_BOARD_BOOT_PRESS);}
+        if(status.pmu_available&&now-last_pmu>=80000){
+            last_pmu=now;uint8_t flags=0;
+            BusLock lock;
+            if(lock&&read(pmu,PMU_KEY_STATUS,&flags,1)==ESP_OK){
+                const uint8_t handled=flags&(PMU_SHORT|PMU_LONG);
+                if(handled&&write(pmu,PMU_KEY_STATUS,handled)==ESP_OK){
+                    // A long hold never also emits a short action from this read.
+                    emit((handled&PMU_LONG)?HW_BOARD_PWR_LONG:HW_BOARD_PWR_SHORT);
+                }
+            }
+        }
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+}
+esp_err_t init_pmu(){
+    esp_err_t ret=attach(PMU_ADDRESS,&pmu);if(ret!=ESP_OK)return ret;
+    uint8_t id=0;ret=read(pmu,PMU_ID_REG,&id,1);
+    if(ret!=ESP_OK)return ret;
+    if(id!=PMU_ID)return ESP_ERR_NOT_FOUND;
+    // Preserve charging limits, temperature monitoring, rails and long-off timing.
+    ret=update(pmu,PMU_KEY_ENABLE,PMU_SHORT|PMU_LONG);
+    if(ret!=ESP_OK)return ret;
+    uint8_t flags=0;ret=read(pmu,PMU_KEY_STATUS,&flags,1);
+    if(ret==ESP_OK&&flags&(PMU_SHORT|PMU_LONG))ret=write(pmu,PMU_KEY_STATUS,flags&(PMU_SHORT|PMU_LONG));
+    uint8_t poweroff=0,timing=0;
+    if(read(pmu,0x22,&poweroff,1)==ESP_OK&&read(pmu,0x27,&timing,1)==ESP_OK)ESP_LOGI(TAG,"Preserved PMU power config: 22=%02x 27=%02x",poweroff,timing);
+    return ret;
+}
+esp_err_t init_imu(){
+    const auto bus=bsp_i2c_get_handle();
+    uint8_t address=0;
+    for(const uint8_t candidate:{uint8_t(QMI8658_ADDRESS_HIGH),uint8_t(QMI8658_ADDRESS_LOW)})if(i2c_master_probe(bus,candidate,I2C_TIMEOUT_MS)==ESP_OK){address=candidate;break;}
+    if(!address)return ESP_ERR_NOT_FOUND;
+    esp_err_t ret=qmi8658_init(&imu,bus,address);if(ret!=ESP_OK)return ret;
+    ret=qmi8658_enable_sensors(&imu,0);if(ret!=ESP_OK)return ret;
+    ret=qmi8658_set_accel_range(&imu,QMI8658_ACCEL_RANGE_4G);if(ret!=ESP_OK)return ret;
+    ret=qmi8658_set_accel_odr(&imu,QMI8658_ACCEL_ODR_62_5HZ);if(ret!=ESP_OK)return ret;
+    qmi8658_set_accel_unit_mps2(&imu,true);
+    // Gyro remains off. This first version polls acceleration while MCU is awake.
+    return qmi8658_enable_sensors(&imu,QMI8658_ENABLE_ACCEL);
+}
+bool leap(int year){return year%4==0&&(year%100!=0||year%400==0);}
+int month_days(int year,int month){constexpr int lengths[]={31,28,31,30,31,30,31,31,30,31,30,31};return lengths[month-1]+(month==2&&leap(year));}
+bool bcd(uint8_t value,int maximum,int *out){const int n=(value>>4)*10+(value&15);if((value&15)>9||(value>>4)>9||n>maximum)return false;*out=n;return true;}
+uint8_t encode(int n){return static_cast<uint8_t>(((n/10)<<4)|(n%10));}
+int64_t epoch_seconds(int year,int month,int day,int hour,int minute,int second){
+    int64_t days=0;for(int y=1970;y<year;y++)days+=leap(y)?366:365;
+    for(int m=1;m<month;m++)days+=month_days(year,m);
+    return ((days+day-1)*24+hour)*3600+minute*60+second;
+}
+}
+
+extern "C" esp_err_t hw_board_init(void){
+    if(initialized)return ESP_ERR_INVALID_STATE;
+    events=xQueueCreate(24,sizeof(hw_board_event_t));bus_mutex=xSemaphoreCreateMutex();
+    if(!events||!bus_mutex)return ESP_ERR_NO_MEM;
+    if(!bsp_display_start())return ESP_FAIL;
+    const auto bus=bsp_i2c_get_handle();
+    status.revision=i2c_master_probe(bus,0x15,I2C_TIMEOUT_MS)==ESP_OK?2:i2c_master_probe(bus,0x38,I2C_TIMEOUT_MS)==ESP_OK?1:0;
+#if CONFIG_HEARTHWILD_BOARD_V1
+    if(status.revision!=1){ESP_LOGE(TAG,"Expected V1 FT3168 board; revision check failed");return ESP_ERR_INVALID_STATE;}
+#elif CONFIG_HEARTHWILD_BOARD_V2
+    if(status.revision!=2){ESP_LOGE(TAG,"Expected V2 CST820 board; revision check failed");return ESP_ERR_INVALID_STATE;}
+#endif
+    if(status.revision==0)return ESP_ERR_NOT_FOUND;
+    ESP_ERROR_CHECK_WITHOUT_ABORT(bsp_display_brightness_set(70));
+    esp_err_t ret=init_pmu();status.pmu_available=ret==ESP_OK;if(ret!=ESP_OK)ESP_LOGW(TAG,"PMU unavailable: %s",esp_err_to_name(ret));
+    // Do not call vendor RTC init: it rewrites oscillator configuration and uses
+    // a 1970 year offset. Preserve existing bytes; only our explicit set trusts them.
+    rtc.bus_handle=bus;ret=attach(PCF85063A_ADDRESS,&rtc.dev_handle);status.rtc_available=ret==ESP_OK;
+    if(ret!=ESP_OK)ESP_LOGW(TAG,"RTC unavailable: %s",esp_err_to_name(ret));
+    ret=init_imu();status.imu_available=ret==ESP_OK;if(ret!=ESP_OK)ESP_LOGW(TAG,"IMU unavailable; steps disabled: %s",esp_err_to_name(ret));
+    gpio_config_t input{};input.pin_bit_mask=1ULL<<BOOT_PIN;input.mode=GPIO_MODE_INPUT;input.pull_up_en=GPIO_PULLUP_ENABLE;
+    ret=gpio_config(&input);if(ret!=ESP_OK)return ret;
+    initialized=true;
+    if(xTaskCreate(poll_inputs,"hw_inputs",3072,nullptr,4,nullptr)!=pdPASS){initialized=false;return ESP_ERR_NO_MEM;}
+    ESP_LOGI(TAG,"Board ready: revision=%d PMU=%d RTC=%d IMU=%d",status.revision,status.pmu_available,status.rtc_available,status.imu_available);
+    return ESP_OK;
+}
+extern "C" bool hw_board_poll_event(hw_board_event_t *event,uint32_t timeout_ms){return initialized&&event&&xQueueReceive(events,event,pdMS_TO_TICKS(timeout_ms))==pdTRUE;}
+extern "C" bool hw_board_gui_lock(uint32_t timeout_ms){return initialized&&bsp_display_lock(timeout_ms);}
+extern "C" void hw_board_gui_unlock(void){bsp_display_unlock();}
+extern "C" esp_err_t hw_board_set_screen_awake(bool awake){
+    if(!initialized)return ESP_ERR_INVALID_STATE;
+    if(!bsp_display_lock(200))return ESP_ERR_TIMEOUT;
+    const esp_err_t ret=bsp_display_brightness_set(awake?70:0);
+    if(ret==ESP_OK){
+        if(auto input=bsp_display_get_input_dev())lv_indev_enable(input,awake);
+        screen_awake.store(awake);
+    }
+    bsp_display_unlock();
+    return ret;
+}
+extern "C" hw_board_status_t hw_board_status(void){auto result=status;result.display_awake=screen_awake.load();result.dropped_events=dropped.load();return result;}
+extern "C" i2c_master_bus_handle_t hw_board_i2c_handle(void){return bsp_i2c_get_handle();}
+extern "C" esp_err_t hw_board_read_accel(hw_accel_sample_t *sample){
+    if(!sample)return ESP_ERR_INVALID_ARG;
+    if(!status.imu_available)return ESP_ERR_NOT_SUPPORTED;
+    BusLock lock;if(!lock){sample_gap=true;return ESP_ERR_TIMEOUT;}
+    bool ready=false;esp_err_t ret=qmi8658_is_data_ready(&imu,&ready);
+    if(ret!=ESP_OK){sample_gap=true;return ret;}if(!ready)return ESP_ERR_NOT_FOUND;
+    qmi8658_data_t data{};ret=qmi8658_read_sensor_data(&imu,&data);
+    if(ret!=ESP_OK){sample_gap=true;return ret;}
+    if(!std::isfinite(data.accelX)||!std::isfinite(data.accelY)||!std::isfinite(data.accelZ)){sample_gap=true;return ESP_ERR_INVALID_RESPONSE;}
+    if(last_sample_us&&data.timestamp==last_sensor_timestamp)return ESP_ERR_NOT_FOUND;
+    const int64_t now=esp_timer_get_time();
+    *sample={data.accelX,data.accelY,data.accelZ,now,data.timestamp,sample_gap||(last_sample_us&&now-last_sample_us>100000)};
+    sample_gap=false;last_sample_us=now;last_sensor_timestamp=data.timestamp;return ESP_OK;
+}
+extern "C" esp_err_t hw_board_rtc_read(int64_t *unix_ms,bool *valid){
+    if(!unix_ms||!valid)return ESP_ERR_INVALID_ARG;
+    *valid=false;*unix_ms=0;
+    if(!status.rtc_available)return ESP_ERR_NOT_SUPPORTED;
+    BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
+    uint8_t control=0,marker=0,raw[7]{};esp_err_t ret=read(rtc.dev_handle,0x00,&control,1);if(ret!=ESP_OK)return ret;
+    ret=read(rtc.dev_handle,RTC_ENCODING_REG,&marker,1);if(ret!=ESP_OK)return ret;
+    ret=read(rtc.dev_handle,0x04,raw,sizeof(raw));if(ret!=ESP_OK)return ret;
+    if(marker!=RTC_ENCODING_2000||(control&0x22)||(raw[0]&0x80))return ESP_OK; // STOP, 12h, or oscillator-stop.
+    int sec=0,min=0,hour=0,day=0,month=0,year=0;
+    if(!bcd(raw[0]&0x7f,59,&sec)||!bcd(raw[1]&0x7f,59,&min)||!bcd(raw[2]&0x3f,23,&hour)||!bcd(raw[3]&0x3f,31,&day)||!bcd(raw[5]&0x1f,12,&month)||!bcd(raw[6],99,&year))return ESP_OK;
+    year+=2000;if(month<1||day<1||day>month_days(year,month)||(raw[4]&0x07)>6)return ESP_OK;
+    *unix_ms=epoch_seconds(year,month,day,hour,min,sec)*1000;*valid=true;return ESP_OK;
+}
+extern "C" esp_err_t hw_board_rtc_set(int64_t unix_ms){
+    if(unix_ms<946684800000LL||unix_ms>=4102444800000LL)return ESP_ERR_INVALID_ARG;
+    if(!status.rtc_available)return ESP_ERR_NOT_SUPPORTED;
+    const time_t seconds=static_cast<time_t>(unix_ms/1000);tm calendar{};if(!gmtime_r(&seconds,&calendar))return ESP_ERR_INVALID_ARG;
+    BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
+    esp_err_t ret=write(rtc.dev_handle,RTC_ENCODING_REG,0);if(ret!=ESP_OK)return ret;
+    ret=update(rtc.dev_handle,0x00,0,0x22);if(ret!=ESP_OK)return ret; // Explicit initialization selects running 24h.
+    const uint8_t bytes[]={0x04,encode(calendar.tm_sec),encode(calendar.tm_min),encode(calendar.tm_hour),encode(calendar.tm_mday),encode(calendar.tm_wday),encode(calendar.tm_mon+1),encode(calendar.tm_year-100)};
+    ret=i2c_master_transmit(rtc.dev_handle,bytes,sizeof(bytes),I2C_TIMEOUT_MS);if(ret!=ESP_OK)return ret;
+    uint8_t verify[7]{};ret=read(rtc.dev_handle,0x04,verify,sizeof(verify));if(ret!=ESP_OK)return ret;
+    if(std::memcmp(bytes+1,verify,7)!=0)return ESP_ERR_INVALID_RESPONSE;
+    return write(rtc.dev_handle,RTC_ENCODING_REG,RTC_ENCODING_2000);
+}
+extern "C" esp_err_t hw_board_battery(hw_board_battery_t *battery){
+    if(!battery)return ESP_ERR_INVALID_ARG;
+    *battery={false,false,false,false,-1,0,false};
+    if(!status.pmu_available)return ESP_ERR_NOT_SUPPORTED;
+    BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
+    uint8_t flags[2]{},percent=0,adc=0;esp_err_t ret=read(pmu,0x00,flags,sizeof(flags));if(ret!=ESP_OK)return ret;
+    battery->available=true;battery->present=flags[0]&0x08;battery->usb_present=(flags[0]&0x20)&&!(flags[1]&0x08);battery->charging=((flags[1]>>5)&7)==1;
+    if(battery->present&&read(pmu,0xa4,&percent,1)==ESP_OK&&percent<=100)battery->percent=percent;
+    if(battery->present&&read(pmu,0x30,&adc,1)==ESP_OK&&(adc&1)){uint8_t volts[2]{};if(read(pmu,0x34,volts,2)==ESP_OK){battery->millivolts=((volts[0]&0x1f)<<8)|volts[1];battery->voltage_valid=true;}}
+    return ESP_OK;
+}
+extern "C" esp_err_t hw_board_power_off(void){
+    if(!status.pmu_available)return ESP_ERR_NOT_SUPPORTED;
+    BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
+    return update(pmu,0x10,0x01);
+}

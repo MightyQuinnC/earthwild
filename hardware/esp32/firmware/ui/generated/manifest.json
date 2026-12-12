@@ -1,0 +1,2077 @@
+{
+  "schema": 2,
+  "converter": "LVGL9 RGB565 plane + A8 plane; pixel-RLE; nearest-neighbor bounded crops",
+  "total_bitmap_bytes": 2211840,
+  "total_encoded_bytes": 1107948,
+  "sources": {
+    "breeding-atlas-v1.png": "397e2faca6df0b718ed47e607829b748c70f2e2ba26b82ce9d07804a3af55431",
+    "care-atlas.png": "aa05bb4d59e4e0afc69d90dbdbe0fc429215ebf3a87f206a6d8e0af9d34282e2",
+    "monsters-ember.png": "322cbc5697449417b37b45c1cfe991e654c61119677a7ef044a94b2010a28fe1",
+    "monsters-gear.png": "ba866f71d968b5ab17b35003d33e71e1b216f3bb849d238afc3fe812603d6b5b",
+    "monsters-grove.png": "6c103ef631ac2cc63376b7d573e05c8a0eda86af8fdebef37bbee744268fd44f",
+    "monsters-odd.png": "68272f8ec3111a9a9bed6b0869ccaa4b813114feefbdfa3b0aee6ca56acb43f2",
+    "slime-atlas.png": "40ba77d861c2b1aaf4f6621d015373302d8b730b8a9703320a8a3cb49861cac7",
+    "terrain-atlas.png": "40c8b2b97097fdff26fdc0872898bf856706820c7b1245aaca3d7859d19a1c28",
+    "town-atlas.png": "8da317195fdff2868e6c314303ef77d18db3a197b8857c213f2c29f9c4e3138b",
+    "wishmane-atlas-v1.png": "118bc55ca9ef252d66904d9f74bfe12ea8f7f369883ad6ab21a195d1aa3823a0"
+  },
+  "frames": [
+    {
+      "name": "GR01_1_0",
+      "source": "monsters-grove.png",
+      "crop": [
+        116,
+        129,
+        213,
+        232
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "6b768c1ada61abc7665c68ae4682a2a44d19220133541a72e4b837ed4a2d3b07",
+      "encoded_bytes": 12745
+    },
+    {
+      "name": "GR01_2_0",
+      "source": "monsters-grove.png",
+      "crop": [
+        92,
+        457,
+        267,
+        289
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "acc9a95775069d4838c93aee7869047013e4a40492c1065bf3baa4dac6847ae2",
+      "encoded_bytes": 14938
+    },
+    {
+      "name": "GR01_3_0",
+      "source": "monsters-grove.png",
+      "crop": [
+        24,
+        792,
+        347,
+        407
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "89c6ba8e3c9b9838d5159b0bd560ca090dd89e0efb636841cc76c9b1602f68fd",
+      "encoded_bytes": 13543
+    },
+    {
+      "name": "GR02_1_0",
+      "source": "monsters-grove.png",
+      "crop": [
+        502,
+        157,
+        225,
+        207
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "7d48510be527504b7b911c771bfdab7a0bcb9cd6945a57a1a2a46eb84b3cb14c",
+      "encoded_bytes": 14132
+    },
+    {
+      "name": "GR02_2_0",
+      "source": "monsters-grove.png",
+      "crop": [
+        462,
+        479,
+        304,
+        269
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "99ade4e5d7ac0a38f3f6e547fdca89418c4046f93bec8eaff910ef51d386d8b9",
+      "encoded_bytes": 14471
+    },
+    {
+      "name": "GR02_3_0",
+      "source": "monsters-grove.png",
+      "crop": [
+        405,
+        830,
+        377,
+        366
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "61008aa2a50a7762435588fab285792f3c800d2cc3b3109b3eeb02f9e1ee681e",
+      "encoded_bytes": 16682
+    },
+    {
+      "name": "GR03_1_0",
+      "source": "monsters-grove.png",
+      "crop": [
+        910,
+        102,
+        205,
+        259
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "77451feac1d7f3298a962c1d11e20ec84ca1b41a4c040730c8b7fcaaeecb0bd0",
+      "encoded_bytes": 11227
+    },
+    {
+      "name": "GR03_2_0",
+      "source": "monsters-grove.png",
+      "crop": [
+        889,
+        417,
+        259,
+        329
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "4d7ccd4b8f7280e402d3cf9c7b48e4a773a9713e977512070b536364a96d6d93",
+      "encoded_bytes": 11814
+    },
+    {
+      "name": "GR03_3_0",
+      "source": "monsters-grove.png",
+      "crop": [
+        823,
+        776,
+        407,
+        424
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "a0cabbf9d10802cf8242352d573ae52568bd5c8afb1e10c8297c56e9c208f671",
+      "encoded_bytes": 15055
+    },
+    {
+      "name": "GR04_1_0",
+      "source": "monsters-ember.png",
+      "crop": [
+        103,
+        78,
+        243,
+        271
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "e0bf7fca16a34acb9b165cd62d3e14e2d7768af95e24ee0fd3d496becd41a2f0",
+      "encoded_bytes": 13172
+    },
+    {
+      "name": "GR04_2_0",
+      "source": "monsters-ember.png",
+      "crop": [
+        97,
+        370,
+        257,
+        329
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "480b6e0d8f26be92285590bafdd78d450b5c5d1d828c86ac090bc65222d03389",
+      "encoded_bytes": 12449
+    },
+    {
+      "name": "GR04_3_0",
+      "source": "monsters-ember.png",
+      "crop": [
+        31,
+        726,
+        357,
+        458
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "7ae99bf95311f5507c664646e6831afa7f6c79dfbee15522b53e8532d4f5f127",
+      "encoded_bytes": 12623
+    },
+    {
+      "name": "EM01_1_0",
+      "source": "monsters-ember.png",
+      "crop": [
+        522,
+        86,
+        211,
+        267
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "aa0ed570d98fbbf03bbd65b800935cd154989ee3f370b031dab5cf39d0205660",
+      "encoded_bytes": 11493
+    },
+    {
+      "name": "EM01_2_0",
+      "source": "monsters-ember.png",
+      "crop": [
+        490,
+        381,
+        263,
+        318
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "f8c904d099b41526b7a72c7ea5af272d2e85cdc2b4bfa4b8751d1daefcca9922",
+      "encoded_bytes": 12298
+    },
+    {
+      "name": "EM01_3_0",
+      "source": "monsters-ember.png",
+      "crop": [
+        409,
+        731,
+        406,
+        450
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "b9e45a7c4193599ed4d00561a790a9101d45cbea4c98de4f9028536db8a94318",
+      "encoded_bytes": 14001
+    },
+    {
+      "name": "EM02_1_0",
+      "source": "monsters-ember.png",
+      "crop": [
+        897,
+        131,
+        252,
+        218
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "ce37a4a57e738e25e61f7cae725e7f30e491eb0532607b27d4d24a29073f09a0",
+      "encoded_bytes": 13882
+    },
+    {
+      "name": "EM02_2_0",
+      "source": "monsters-ember.png",
+      "crop": [
+        887,
+        417,
+        302,
+        282
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "5067a6ec7d2cd8a5a77b1a5c6d0b34a42fccc3b995478027481013d3562c1c1f",
+      "encoded_bytes": 14365
+    },
+    {
+      "name": "EM02_3_0",
+      "source": "monsters-ember.png",
+      "crop": [
+        844,
+        780,
+        392,
+        404
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "4d8a0dc9c8aed929892ffe9c185e8f0c4046d8530fd07062604d2822518dd20b",
+      "encoded_bytes": 15617
+    },
+    {
+      "name": "EM03_1_0",
+      "source": "monsters-gear.png",
+      "crop": [
+        118,
+        148,
+        225,
+        203
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "1d0ef56734a901e0d60696624485aa50cd3e5c78302c9c9a7fde16f33d0c8dd4",
+      "encoded_bytes": 15350
+    },
+    {
+      "name": "EM03_2_0",
+      "source": "monsters-gear.png",
+      "crop": [
+        85,
+        431,
+        257,
+        268
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "ddef300903a72a8000ab654671aa5f207b189699447242faa179e92b7296b44e",
+      "encoded_bytes": 17752
+    },
+    {
+      "name": "EM03_3_0",
+      "source": "monsters-gear.png",
+      "crop": [
+        45,
+        783,
+        316,
+        371
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "aaf8fd3a146b0a3d04cb38a43ec95e0d6332308c62aadc2cc71a6b39e05d3fe8",
+      "encoded_bytes": 16644
+    },
+    {
+      "name": "GE01_1_0",
+      "source": "monsters-gear.png",
+      "crop": [
+        492,
+        161,
+        237,
+        191
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "9d4b938debd85db014f3f94a5dc48877a635c46058e3c49a3842c9b9f225a039",
+      "encoded_bytes": 13933
+    },
+    {
+      "name": "GE01_2_0",
+      "source": "monsters-gear.png",
+      "crop": [
+        442,
+        434,
+        322,
+        250
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "4dbffa42314d4b9928e5bd8bf9d30dee0d7928d91ac405bb1f9a82f6443ceded",
+      "encoded_bytes": 12851
+    },
+    {
+      "name": "GE01_3_0",
+      "source": "monsters-gear.png",
+      "crop": [
+        384,
+        778,
+        395,
+        376
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "6019e37d0b16a1035e4ef946ab04ed89632cbc3afd3659b54f97be913328450d",
+      "encoded_bytes": 15842
+    },
+    {
+      "name": "GE02_1_0",
+      "source": "monsters-gear.png",
+      "crop": [
+        907,
+        129,
+        217,
+        218
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "8eeb6ea8caa7dd12669c8f5c6cd446c47475b8c87f250f459f757adf7ef6ff72",
+      "encoded_bytes": 18516
+    },
+    {
+      "name": "GE02_2_0",
+      "source": "monsters-gear.png",
+      "crop": [
+        834,
+        437,
+        374,
+        248
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "c6cf5481c2ed64faa5059607a0b3f1ca6aa0b0b244b6daddade80399ee4231b1",
+      "encoded_bytes": 10261
+    },
+    {
+      "name": "GE02_3_0",
+      "source": "monsters-gear.png",
+      "crop": [
+        772,
+        783,
+        482,
+        338
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "b00caa09794ad256c1b259530b51d5c5320457d6f2a13fe7b27ac2fd12ccad60",
+      "encoded_bytes": 11198
+    },
+    {
+      "name": "OD01_1_0",
+      "source": "monsters-odd.png",
+      "crop": [
+        90,
+        158,
+        254,
+        209
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "66312f0d5f70b74121da5cf1c0a13e01d470cc180d820de09e68a2e0aae4f02d",
+      "encoded_bytes": 13029
+    },
+    {
+      "name": "OD01_2_0",
+      "source": "monsters-odd.png",
+      "crop": [
+        55,
+        439,
+        327,
+        275
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "1735fc92fee40d363781898e49049d8ef9c7c5ee6208343a6a6deab052f84124",
+      "encoded_bytes": 13625
+    },
+    {
+      "name": "OD01_3_0",
+      "source": "monsters-odd.png",
+      "crop": [
+        24,
+        791,
+        389,
+        366
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "1f5c458eaa42fc7a83ed903c9f345a556f3afa8d792327ae59297c18e05cb1f1",
+      "encoded_bytes": 16253
+    },
+    {
+      "name": "OD02_1_0",
+      "source": "monsters-odd.png",
+      "crop": [
+        530,
+        130,
+        178,
+        226
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "417e2ce72db3a7e21056302779e25b3fd92f4e01ec1ab3ae6686a0a17d18723a",
+      "encoded_bytes": 12582
+    },
+    {
+      "name": "OD02_2_0",
+      "source": "monsters-odd.png",
+      "crop": [
+        484,
+        407,
+        247,
+        304
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "29b6b0997f7a4bac29f7fc730fc7fa1f98ad36b06594fb004ea9a5df1420db13",
+      "encoded_bytes": 13570
+    },
+    {
+      "name": "OD02_3_0",
+      "source": "monsters-odd.png",
+      "crop": [
+        428,
+        753,
+        351,
+        402
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "4a006cbee683cdcc2dac154f65801a29928eeb34ef89edbe6903ce979a06c782",
+      "encoded_bytes": 14570
+    },
+    {
+      "name": "OD03_1_0",
+      "source": "monsters-odd.png",
+      "crop": [
+        915,
+        151,
+        205,
+        208
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "6c560bfff67bcbd879ad18677a5169b714b03e168d5839db27ef1bff1d0d5ea2",
+      "encoded_bytes": 14960
+    },
+    {
+      "name": "OD03_2_0",
+      "source": "monsters-odd.png",
+      "crop": [
+        883,
+        412,
+        283,
+        292
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "eec594cbb8585816c0b6674f6bf6bffc833c69a99e6bb40c0beb23d5efeae68e",
+      "encoded_bytes": 15154
+    },
+    {
+      "name": "OD03_3_0",
+      "source": "monsters-odd.png",
+      "crop": [
+        812,
+        753,
+        415,
+        397
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": false,
+      "sha256": "00fd31d0d7205c501cecbc24ab6deacbfe699ed22424814b339ced227eb8d6b7",
+      "encoded_bytes": 14960
+    },
+    {
+      "name": "GR05_1_0",
+      "source": "slime-atlas.png",
+      "crop": [
+        80,
+        160,
+        188,
+        192
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "f57cd307407882df0de7ec44ff16c87b284730aa795cdbca84dd85cc964f5a0a",
+      "encoded_bytes": 14878
+    },
+    {
+      "name": "GR05_1_1",
+      "source": "slime-atlas.png",
+      "crop": [
+        80,
+        512,
+        188,
+        191
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "3d9f98abc3bcdfd5f7a757f69c99abf1e3cae4eab91c2370d8daf216e97a0b74",
+      "encoded_bytes": 14845
+    },
+    {
+      "name": "GR05_1_2",
+      "source": "slime-atlas.png",
+      "crop": [
+        59,
+        866,
+        230,
+        166
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "51bb3bb01aa06361f1fc6568ffeac19d634f203d58712448479c8058a239ce33",
+      "encoded_bytes": 10559
+    },
+    {
+      "name": "GR05_1_3",
+      "source": "slime-atlas.png",
+      "crop": [
+        80,
+        1208,
+        190,
+        193
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "f78708b82331f70c8e140559755a0ef179411edb75f1fe449b778b900d8061c8",
+      "encoded_bytes": 14251
+    },
+    {
+      "name": "GR05_2_0",
+      "source": "slime-atlas.png",
+      "crop": [
+        372,
+        91,
+        265,
+        261
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "55497f65c476582cc1b342727b1d8001e670b2a85553188a758e1209d7038050",
+      "encoded_bytes": 15343
+    },
+    {
+      "name": "GR05_2_1",
+      "source": "slime-atlas.png",
+      "crop": [
+        372,
+        443,
+        264,
+        260
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "aeb599e4149c1b4cc29f696dd63fa7dfe429320026a6572670e88a0d27dccf17",
+      "encoded_bytes": 14995
+    },
+    {
+      "name": "GR05_2_2",
+      "source": "slime-atlas.png",
+      "crop": [
+        343,
+        810,
+        305,
+        223
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "6541ff985f91792e8c4f92045f588698f9223b315dbedf695e6abcce8aa6061b",
+      "encoded_bytes": 10862
+    },
+    {
+      "name": "GR05_2_3",
+      "source": "slime-atlas.png",
+      "crop": [
+        368,
+        1141,
+        273,
+        260
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "dda76518e1ea546ff9c02bfc28f7def2c7df9cac86ae0aaa8de0af8edf7c415b",
+      "encoded_bytes": 14245
+    },
+    {
+      "name": "GR05_3_0",
+      "source": "slime-atlas.png",
+      "crop": [
+        696,
+        26,
+        341,
+        325
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "88c9b37eb8bbd953493b10ce1c0deff441ae5d761261e860349818a87ab75ecc",
+      "encoded_bytes": 14427
+    },
+    {
+      "name": "GR05_3_1",
+      "source": "slime-atlas.png",
+      "crop": [
+        697,
+        379,
+        341,
+        321
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "d23e71c0175e470126926b0798c7eb41fc870f98616984f2596092d95b9aec6a",
+      "encoded_bytes": 14323
+    },
+    {
+      "name": "GR05_3_2",
+      "source": "slime-atlas.png",
+      "crop": [
+        687,
+        755,
+        362,
+        277
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "c9de8d6dfcf28dee4fdcd9baa0fe9f0ea3f71f1264f980746f74bdc8e19a5807",
+      "encoded_bytes": 11392
+    },
+    {
+      "name": "GR05_3_3",
+      "source": "slime-atlas.png",
+      "crop": [
+        696,
+        1082,
+        343,
+        319
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "fc0ee06baff9d5d940683a3ccdb2203bc4789061090a405325a38874884a753e",
+      "encoded_bytes": 13755
+    },
+    {
+      "name": "HY01_1_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        74,
+        110,
+        186,
+        157
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "da8d61fcdd6b7af1d90b849a5b38fe94172f394c81cf674d4a5a86cd1e9d508b",
+      "encoded_bytes": 11084
+    },
+    {
+      "name": "HY01_2_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        338,
+        48,
+        225,
+        219
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "7d0e0cbe63d2c4c11b6723c5eb6b52322a483dfaf6976512648b494e47c315f8",
+      "encoded_bytes": 13065
+    },
+    {
+      "name": "HY01_3_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        617,
+        0,
+        362,
+        265
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "a69cfe485805d9a60bab19ec7c08ffbb502f49e7bbdc3a1d52aed8e1f627d7ea",
+      "encoded_bytes": 10830
+    },
+    {
+      "name": "HY02_1_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        80,
+        338,
+        169,
+        137
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "705802affde442e2dc4da9ed0a9b631e5b8857cf3924e4de7d5901198d9ef93d",
+      "encoded_bytes": 11743
+    },
+    {
+      "name": "HY02_2_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        330,
+        298,
+        244,
+        184
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "97a80e398964aa6cf443229d6311f9dece1ddfe092e04ecb512e9f09e5d4c308",
+      "encoded_bytes": 10878
+    },
+    {
+      "name": "HY02_3_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        635,
+        263,
+        343,
+        227
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "1c893cd0e4473de38382b8c030968f8beaaba55c7a73f3f43e76f6d7e4b8f6e9",
+      "encoded_bytes": 9631
+    },
+    {
+      "name": "HY03_1_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        68,
+        560,
+        202,
+        152
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "828ea1975e30a57d9a834e96b11ab994e103a2f54212aab44b8ec35501487f39",
+      "encoded_bytes": 10413
+    },
+    {
+      "name": "HY03_2_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        330,
+        513,
+        245,
+        201
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "a3273834f0b80e6902fcb5f2e9fe2a64e9c3cd08998c1ea114d62c98220d7632",
+      "encoded_bytes": 12261
+    },
+    {
+      "name": "HY03_3_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        617,
+        473,
+        380,
+        237
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "05b36fed0cd0481db76cef7b7702b541f3dd9d48dfb88cf2342dfcc49dbb2f79",
+      "encoded_bytes": 10214
+    },
+    {
+      "name": "HY04_1_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        91,
+        792,
+        152,
+        173
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "c68c2b37651939295f27f222ffe944fbcf70fab5af4c86bcf0674a1179d6f0c3",
+      "encoded_bytes": 12532
+    },
+    {
+      "name": "HY04_2_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        356,
+        738,
+        185,
+        228
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "50795adc72fbda2ce121d47448cae0252694c49f7e02dfac53065285fca82bd5",
+      "encoded_bytes": 12339
+    },
+    {
+      "name": "HY04_3_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        620,
+        698,
+        320,
+        270
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "4a90f5c10099abc4acfc505c46b9c872beee11b919877f60c8fff3a05599b0d5",
+      "encoded_bytes": 11250
+    },
+    {
+      "name": "HY05_1_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        84,
+        1038,
+        165,
+        165
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "236672753583167b3514438fdce774e0eeefc8ef7d05f24e7004d4a5c37768a5",
+      "encoded_bytes": 12236
+    },
+    {
+      "name": "HY05_2_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        340,
+        987,
+        224,
+        217
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "93371d7026e22f9fc935131632be9d68e46953b3c2d9b08473ea8c86d249ac0b",
+      "encoded_bytes": 13618
+    },
+    {
+      "name": "HY05_3_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        608,
+        952,
+        368,
+        252
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "978842c7a11b33a2b1c50eccbc1d54810b9af9e49d9820d98239104b87bd6b9e",
+      "encoded_bytes": 8863
+    },
+    {
+      "name": "HY06_1_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        72,
+        1299,
+        175,
+        184
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "0f51e7face4b6909e3d3bd9dc8d5c1ad475e65d3fbdc5dff072bb1d2b5033d2a",
+      "encoded_bytes": 12685
+    },
+    {
+      "name": "HY06_2_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        306,
+        1255,
+        261,
+        234
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "e90accbd455f8de94b3dd56e0495ae442082baca6b9962cc4691dc14dad9a059",
+      "encoded_bytes": 12271
+    },
+    {
+      "name": "HY06_3_0",
+      "source": "breeding-atlas-v1.png",
+      "crop": [
+        584,
+        1199,
+        406,
+        303
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "16025745fbfc5689a3ec3cfbe16eca7c908f4796930fcafd06f6aae884f8b90d",
+      "encoded_bytes": 11840
+    },
+    {
+      "name": "HY07_1_0",
+      "source": "wishmane-atlas-v1.png",
+      "crop": [
+        244,
+        287,
+        276,
+        267
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "51a20c23f87b9231c7909b9afcbc8d8a79642bb8f16f6fc5a9932cae4ab52a30",
+      "encoded_bytes": 13251
+    },
+    {
+      "name": "HY07_2_0",
+      "source": "wishmane-atlas-v1.png",
+      "crop": [
+        910,
+        189,
+        366,
+        374
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "654e6bcb11a703408e8e18e06d95cf684c709f51600db5e69bcfd909bbb00fd8",
+      "encoded_bytes": 13512
+    },
+    {
+      "name": "HY07_3_0",
+      "source": "wishmane-atlas-v1.png",
+      "crop": [
+        1575,
+        117,
+        517,
+        459
+      ],
+      "width": 96,
+      "height": 96,
+      "format": "RGB565A8",
+      "bytes": 27648,
+      "component_crop": true,
+      "sha256": "7c022f436ed384746ee02c6010fb27360a0173d9c46c47504ba9d15f9d80a914",
+      "encoded_bytes": 12109
+    },
+    {
+      "name": "terrain_0",
+      "source": "terrain-atlas.png",
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "d99a18064fae342088971bf96ca8a0e590a038346d522d18e799ca75f01342ad",
+      "encoded_bytes": 4555
+    },
+    {
+      "name": "terrain_1",
+      "source": "terrain-atlas.png",
+      "crop": [
+        256,
+        0,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "29211e405f188840d4db8d40da02d35ae9432db8aed992ad082c2246eea6f78c",
+      "encoded_bytes": 4589
+    },
+    {
+      "name": "terrain_2",
+      "source": "terrain-atlas.png",
+      "crop": [
+        512,
+        0,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "d7b5b503f95f980eb5a017c9a6f4ee16d8856d9bffaf1930916fbb31ace7a3b6",
+      "encoded_bytes": 4545
+    },
+    {
+      "name": "terrain_3",
+      "source": "terrain-atlas.png",
+      "crop": [
+        768,
+        0,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "f92872e20fc653d04953a68ee2ad79089a61158883a43913d268d99ed5ea2f3d",
+      "encoded_bytes": 4613
+    },
+    {
+      "name": "terrain_4",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1024,
+        0,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "203a0151bdf99f9ec3eb68f1edc98b45b42eee0b9742b1b6a2d22e6ef35883e7",
+      "encoded_bytes": 4579
+    },
+    {
+      "name": "terrain_5",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1280,
+        0,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "927c5f08e35b36363454fad8b246254a705bbfa779d94ae3def6b0c19f34aa90",
+      "encoded_bytes": 4585
+    },
+    {
+      "name": "terrain_6",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1536,
+        0,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "74810b39b9292e92b65b24742a2d2d01ed83af2c3258b77bb00e0426f8b3df4a",
+      "encoded_bytes": 4580
+    },
+    {
+      "name": "terrain_7",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1792,
+        0,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "8277ab49c1404fa413f2d9c247765f214bb2ce673dbbdc4d2201a27a4be8253f",
+      "encoded_bytes": 3925
+    },
+    {
+      "name": "terrain_8",
+      "source": "terrain-atlas.png",
+      "crop": [
+        0,
+        256,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "08789998aae78caf6a0c7e7c1fb4e1f080ecd9088a2e8ddd3ef52be5cb7c0f5c",
+      "encoded_bytes": 4607
+    },
+    {
+      "name": "terrain_9",
+      "source": "terrain-atlas.png",
+      "crop": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "917e174a35bf00cb4fa9e98c3a26a5fd156c112489096f99738568e8af4a67bd",
+      "encoded_bytes": 4599
+    },
+    {
+      "name": "terrain_10",
+      "source": "terrain-atlas.png",
+      "crop": [
+        512,
+        256,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "cbefa4055977fdd5e566b50e494791daadc13d7f019cbdc30eabb31b97ac6692",
+      "encoded_bytes": 4601
+    },
+    {
+      "name": "terrain_11",
+      "source": "terrain-atlas.png",
+      "crop": [
+        768,
+        256,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "82e26a7c05023874a4d71e40a799122bdcca77447ae431ecb77194201720d215",
+      "encoded_bytes": 4614
+    },
+    {
+      "name": "terrain_12",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1024,
+        256,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "e770e5b3f7d1bf33d8a231cd8f788d84dd75f8ed55c4d6873d2cb2b6e5b4ae5b",
+      "encoded_bytes": 4594
+    },
+    {
+      "name": "terrain_13",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1280,
+        256,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "aa1283619c243573506e09d2299ad6b5b2441ac66bc413bbd89f9a61901f4fe6",
+      "encoded_bytes": 4614
+    },
+    {
+      "name": "terrain_14",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1536,
+        256,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "d01f87a5d94e9bcdaf1b2b4ae6476ad49ddb20a369256da73b7ab0cf6f224c4a",
+      "encoded_bytes": 4614
+    },
+    {
+      "name": "terrain_15",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1792,
+        256,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "c3d7c52fa81e1e5b379d3788ae0df30bca9ef029ff1b65fb7acaacdc9e4dc97f",
+      "encoded_bytes": 4092
+    },
+    {
+      "name": "terrain_16",
+      "source": "terrain-atlas.png",
+      "crop": [
+        0,
+        512,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "5904be1fc66d7697c829a9e9b99fb4fe1aed28743dbad016662fac92744c33be",
+      "encoded_bytes": 4614
+    },
+    {
+      "name": "terrain_17",
+      "source": "terrain-atlas.png",
+      "crop": [
+        256,
+        512,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "0c9d3b0520008cc556f5eacbc31af6c331fae293638b9a02b3824d5e59f974ef",
+      "encoded_bytes": 4618
+    },
+    {
+      "name": "terrain_18",
+      "source": "terrain-atlas.png",
+      "crop": [
+        512,
+        512,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "651258cefc7ba6cf955e8aedad4e381f141fc4a353c269693997a007934281d5",
+      "encoded_bytes": 4593
+    },
+    {
+      "name": "terrain_19",
+      "source": "terrain-atlas.png",
+      "crop": [
+        768,
+        512,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "9d3bceb49266412ae36d71fc51b7dc1eb815743d7034ed1dfb45bc04772dc58d",
+      "encoded_bytes": 4622
+    },
+    {
+      "name": "terrain_20",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1024,
+        512,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "1271bc531cf2cdd11986e57c40f05ef52fc77abeb10df791365e6cbdc0296464",
+      "encoded_bytes": 4613
+    },
+    {
+      "name": "terrain_21",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1280,
+        512,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "43fedd281ee6af531edd24c299110353807493baee9aa20c2d245f0de7a1fc92",
+      "encoded_bytes": 4623
+    },
+    {
+      "name": "terrain_22",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1536,
+        512,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "32565d178f181f08503c373a14435ddf7e6d3c9b1418c07903826e840d61b1ab",
+      "encoded_bytes": 4621
+    },
+    {
+      "name": "terrain_23",
+      "source": "terrain-atlas.png",
+      "crop": [
+        1792,
+        512,
+        256,
+        256
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565",
+      "bytes": 4608,
+      "component_crop": false,
+      "sha256": "f25d5702ee50c8f28b8cab110b865ae50c170401ded0d594b085c6c1f1e4f372",
+      "encoded_bytes": 4234
+    },
+    {
+      "name": "town_0",
+      "source": "town-atlas.png",
+      "crop": [
+        0,
+        0,
+        313,
+        313
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "da7f957a813cf57a55120605228396c1c8175788c42d947bb5321957cc9d124b",
+      "encoded_bytes": 4467
+    },
+    {
+      "name": "town_1",
+      "source": "town-atlas.png",
+      "crop": [
+        313,
+        0,
+        314,
+        313
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "7acab06793c6bd6bc0bcc828bf8c370e87131f2a0c2a19c6694a154ee908b3e4",
+      "encoded_bytes": 4187
+    },
+    {
+      "name": "town_2",
+      "source": "town-atlas.png",
+      "crop": [
+        627,
+        0,
+        313,
+        313
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "feaef2ce885cfe4ca99e50bb3356d3f67e7f9e2cc149f1e960f798ad7f1b995d",
+      "encoded_bytes": 4412
+    },
+    {
+      "name": "town_3",
+      "source": "town-atlas.png",
+      "crop": [
+        940,
+        0,
+        314,
+        313
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "67aa789e09fb738a1a8263a5279562f0f492e2e0176fdf0dad199154ec559750",
+      "encoded_bytes": 3526
+    },
+    {
+      "name": "town_4",
+      "source": "town-atlas.png",
+      "crop": [
+        0,
+        313,
+        313,
+        314
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "4b1db9170f5cf73c3a0bce65ee416b7bad2eb8cb19a006b67c37c9552ab81a99",
+      "encoded_bytes": 3920
+    },
+    {
+      "name": "town_5",
+      "source": "town-atlas.png",
+      "crop": [
+        313,
+        313,
+        314,
+        314
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "cffc877ddd7aca8a0c4d7807c606fac5d86bb1e10e9cfa936e55182049cb4140",
+      "encoded_bytes": 3985
+    },
+    {
+      "name": "town_6",
+      "source": "town-atlas.png",
+      "crop": [
+        627,
+        313,
+        313,
+        314
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "f19d9fa2c8c80e6fb789c76171e306a92ffff3881bb245ed682ec7596ded40f1",
+      "encoded_bytes": 2418
+    },
+    {
+      "name": "town_7",
+      "source": "town-atlas.png",
+      "crop": [
+        940,
+        313,
+        314,
+        314
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "f1e7659843fbd484f7227ede7b3995629c865ce57c5f42e9c176b3ba7136968c",
+      "encoded_bytes": 2971
+    },
+    {
+      "name": "town_8",
+      "source": "town-atlas.png",
+      "crop": [
+        0,
+        627,
+        313,
+        313
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "a68e1290864b370b4a17b7e7ae60bc829b0a6e13eb41a47fd06ef42332fa7769",
+      "encoded_bytes": 2443
+    },
+    {
+      "name": "town_9",
+      "source": "town-atlas.png",
+      "crop": [
+        313,
+        627,
+        314,
+        313
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "163da76e975c8f388eabffbcdd8f9002e62f656d4e55e4195ddbb1e47fc1fe30",
+      "encoded_bytes": 2416
+    },
+    {
+      "name": "town_10",
+      "source": "town-atlas.png",
+      "crop": [
+        627,
+        627,
+        313,
+        313
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "5556d54abf78ebd9b6069d836bc7c92ac3baca2f20476bf56bfe7fa8ef8ddc65",
+      "encoded_bytes": 2158
+    },
+    {
+      "name": "town_11",
+      "source": "town-atlas.png",
+      "crop": [
+        940,
+        627,
+        314,
+        313
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "5cab7d723054aba79e1f9e14fd99bbe8ae37662fb52a2b24b10606251124e8f4",
+      "encoded_bytes": 2233
+    },
+    {
+      "name": "town_12",
+      "source": "town-atlas.png",
+      "crop": [
+        0,
+        940,
+        313,
+        314
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "438c5c1252ea3db9edba2842e64abe43fc34599c867519e1ea6a713adbf18c7a",
+      "encoded_bytes": 2805
+    },
+    {
+      "name": "town_13",
+      "source": "town-atlas.png",
+      "crop": [
+        313,
+        940,
+        314,
+        314
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "c6706054b5d2b53e2685d06f8f415a9e647aa5946578189adbdcb1b7eb622739",
+      "encoded_bytes": 3358
+    },
+    {
+      "name": "town_14",
+      "source": "town-atlas.png",
+      "crop": [
+        627,
+        940,
+        313,
+        314
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "50c9c6aadc9892e4826754a3e58b5b22aebd583dd5efc7f5c05d2f95f19c494a",
+      "encoded_bytes": 3144
+    },
+    {
+      "name": "town_15",
+      "source": "town-atlas.png",
+      "crop": [
+        940,
+        940,
+        314,
+        314
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "2f737d412e5155e428eda27c675a6119419f18118d68bf5561795f4fef2b21a2",
+      "encoded_bytes": 2835
+    },
+    {
+      "name": "care_0",
+      "source": "care-atlas.png",
+      "crop": [
+        0,
+        0,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "c9e0ee7fffa86f658e7f2e715b515ba9daeb41652d31be132b8c8ec80e2f7bdb",
+      "encoded_bytes": 2718
+    },
+    {
+      "name": "care_1",
+      "source": "care-atlas.png",
+      "crop": [
+        362,
+        0,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "1290e2b90feb5c42d8a79bba0829be622c54e88b17aecab935c8a3d9249bd3d1",
+      "encoded_bytes": 2633
+    },
+    {
+      "name": "care_2",
+      "source": "care-atlas.png",
+      "crop": [
+        724,
+        0,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "6ad1b5badacd495ce23a62aff45f12e6a858bd910c30300f144702f30fab5540",
+      "encoded_bytes": 3302
+    },
+    {
+      "name": "care_3",
+      "source": "care-atlas.png",
+      "crop": [
+        1086,
+        0,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "412879a62a7e7b25763b765cd46081c20efc7e98afe481a7fd5e9034abcec2bf",
+      "encoded_bytes": 2535
+    },
+    {
+      "name": "care_4",
+      "source": "care-atlas.png",
+      "crop": [
+        0,
+        362,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "09ce9f08c22862b21bb14f8d832f4b4aa440a5ba7554bf4a16cd21d7dc20dd78",
+      "encoded_bytes": 3227
+    },
+    {
+      "name": "care_5",
+      "source": "care-atlas.png",
+      "crop": [
+        362,
+        362,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "e701e26900b1f5ac5622eb709d17c2b99e8270d93aa2f5c57932e3059269fdb1",
+      "encoded_bytes": 2733
+    },
+    {
+      "name": "care_6",
+      "source": "care-atlas.png",
+      "crop": [
+        724,
+        362,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "9550455d1fff6bd7f3171c55b6a4e37e01181886755d2262873cf4c5717dc1e0",
+      "encoded_bytes": 2494
+    },
+    {
+      "name": "care_7",
+      "source": "care-atlas.png",
+      "crop": [
+        1086,
+        362,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "15016b3365330b4cda38969a7b2be3b1ca11e44b72e0518db759bae0d4163d5b",
+      "encoded_bytes": 2523
+    },
+    {
+      "name": "care_8",
+      "source": "care-atlas.png",
+      "crop": [
+        0,
+        724,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "a620b647fd29e58cc1f71ef00510d3740dd7fa51679df6a519fee690531a7a69",
+      "encoded_bytes": 3005
+    },
+    {
+      "name": "care_9",
+      "source": "care-atlas.png",
+      "crop": [
+        362,
+        724,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "1a2c18a34b7d6138587f200883a55be33afffff6646ec721c8ac6ac2908e93ac",
+      "encoded_bytes": 2200
+    },
+    {
+      "name": "care_10",
+      "source": "care-atlas.png",
+      "crop": [
+        724,
+        724,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "c3b3c3e0281a7b926c2f74048db291a9fc70caac19cc3c4c3b6c6f3d5d7b470e",
+      "encoded_bytes": 2526
+    },
+    {
+      "name": "care_11",
+      "source": "care-atlas.png",
+      "crop": [
+        1086,
+        724,
+        362,
+        362
+      ],
+      "width": 48,
+      "height": 48,
+      "format": "RGB565A8",
+      "bytes": 6912,
+      "component_crop": false,
+      "sha256": "5a7ae688198bea79d8f857b4de5be18b5f2ec6ca41cf78867362cbe04d4f451b",
+      "encoded_bytes": 1873
+    }
+  ]
+}

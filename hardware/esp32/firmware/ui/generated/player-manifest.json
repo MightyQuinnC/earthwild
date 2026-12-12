@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "format": "LVGL9 RGB565A8",
+  "storage": "const flash; no decoded RAM cache",
+  "conversion": "alpha>=16 bounds; aspect fit; four-pixel padding; nearest neighbor; preserve A8",
+  "total_bitmap_bytes": 30720,
+  "frames": [
+    {
+      "avatar": 0,
+      "label": "boy",
+      "source": "dist/assets/pixel/player-boy-anime-v1.png",
+      "source_sha256": "37cef97a995344d329622a4867c82fcca2be1885b643d85fdf7d12f68bdee88c",
+      "crop": [
+        229,
+        26,
+        636,
+        1342
+      ],
+      "width": 64,
+      "height": 80,
+      "padding": 4,
+      "bytes": 15360,
+      "sha256": "a29dd6d0d35a030db33633bc2ad3dc592b9f30905c9f521f32a4076f8d8f1a9e"
+    },
+    {
+      "avatar": 1,
+      "label": "girl",
+      "source": "dist/assets/pixel/player-girl-anime-v1.png",
+      "source_sha256": "f3dab4a878feb38d4e334cd71884c56aeed44008c006a8ac3f833c653eb3cbeb",
+      "crop": [
+        203,
+        9,
+        657,
+        1375
+      ],
+      "width": 64,
+      "height": 80,
+      "padding": 4,
+      "bytes": 15360,
+      "sha256": "c8c4b20738a66cdacd7de776a3c62c58f096e96096afc139bf556a7045e21565"
+    }
+  ]
+}

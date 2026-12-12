@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {renderOnboarding} from '../dist/onboarding.mjs';
+const starters=[{speciesId:'GR05'}];
+let checks=0;
+function check(name,fn){fn();checks++;console.log('✓ '+name);}
+check('arrival introduces Mira and a fading Hearth',()=>{const h=renderOnboarding({step:0,starters});assert.match(h,/Mira/);assert.match(h,/Hearth lantern is barely glowing/);assert.match(h,/data-action="story-next"/);assert.doesNotMatch(h,/data-action="begin-journey"/);});
+check('the slime introduction explains earning the second companion',()=>{const h=renderOnboarding({step:1,starters});for(const text of ['baby slime','Baby to Young','bond to 65','three Trail encounters','two Adults'])assert.ok(h.includes(text));});
+check('the first promise connects monster care to peaceful town restoration',()=>{const arrival=renderOnboarding({step:0,starters}),lesson=renderOnboarding({step:1,starters});for(const text of ['humans and monsters','partners','Monster Masters','lights have faded'])assert.ok(arrival.includes(text));for(const text of ['begins by listening','unruly guardians','rebuild with your companions','skyship plans'])assert.ok(lesson.includes(text));assert.doesNotMatch(lesson,/data-action="(?:sail|fly)"/);});
+check('only one slime is offered and it is ready to adopt',()=>{const h=renderOnboarding({step:2,starters});assert.equal([...h.matchAll(/data-action="starter-choice"/g)].length,1);assert.match(h,/data-species-id="GR05" data-stage="1"/);assert.match(h,/Bring Dewdrop home/);assert.doesNotMatch(h,/data-action="begin-journey" disabled/);assert.doesNotMatch(h,/id="starter-name"[^>]* disabled/);assert.doesNotMatch(h,/Wickwyrm|Spriggle|Socktopus/);});
+check('untrusted starter ids never enter HTML or change the single slime',()=>{const h=renderOnboarding({step:2,starters:['GR05','GR05','EM01','__proto__','"><script>bad</script>'],selectedSpeciesId:'bad'});assert.equal([...h.matchAll(/data-action="starter-choice"/g)].length,1);assert.doesNotMatch(h,/<script|data-species="EM01"/);assert.match(h,/data-species="GR05"/);});
+check('nickname markup is escaped and bounded',()=>{const h=renderOnboarding({step:2,starters,nickname:'"><img src=x onerror="oops">&'});assert.match(h,/value="&quot;&gt;&lt;img src=x onerror=&quot;oops&quot;&gt;&amp;"/);assert.doesNotMatch(h,/<img src=x/);assert.match(h,/maxlength="24"/);});
+check('missing data and invalid steps have safe defaults',()=>{assert.match(renderOnboarding({step:NaN}),/A little light/);assert.match(renderOnboarding({step:99}),/A little slime/);assert.match(renderOnboarding({step:2}),/data-species-id="GR05" data-stage="1"/);});
+console.log('\n'+checks+' slime onboarding checks passed.');

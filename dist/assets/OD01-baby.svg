@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Socktopus — Baby stage</title>
+<desc id="desc">A baby Socktopus, with round proportions, tiny new features, and large curious eyes. Its eyes blink gently.</desc>
+
+<defs>
+ <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+ <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+ <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+
+<ellipse cx="120" cy="215" rx="52" ry="10" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M82.3 156.2Q62 152 62 161Q68 173 78 160" fill="none" stroke="#e1ab85" stroke-width="17"/><path d="M93.35 160.8Q79 175 79 184Q85 196 95 183" fill="none" stroke="#a9c9af" stroke-width="17"/><path d="M109.6 162.8Q104 185 104 194Q110 206 120 193" fill="none" stroke="#b6a4da" stroke-width="17"/><path d="M127.8 163.4Q132 188 132 197Q138 209 148 196" fill="none" stroke="#efb2a3" stroke-width="17"/><path d="M144.7 161.6Q158 179 158 188Q164 200 174 187" fill="none" stroke="#a4bdc7" stroke-width="17"/><path d="M156.4 157.0Q176 156 176 165Q182 177 192 164" fill="none" stroke="#c1d694" stroke-width="17"/><path d="M79.69999999999999 151.4Q58 128 58 137Q64 149 74 136" fill="none" stroke="#b6a4da" stroke-width="17"/><path d="M159.65 151.2Q181 127 181 136Q187 148 197 135" fill="none" stroke="#e4bc96" stroke-width="17"/>
+<path d="M65 128Q65 83 120 81Q174 83 176 128L176 153Q171 185 121 187Q68 184 64 153Z" fill="url(#lilac)"/>
+<path d="M69 103Q121 114 173 102L175 118Q120 129 66 117Z" fill="#f0c792" stroke-width="3"/>
+<path d="M94 88L98 100M116 86L121 100M141 89L146 101" fill="none" stroke="#ead9ef" stroke-width="3"/>
+<circle cx="97" cy="143" r="15" fill="#fff0ce" stroke-width="3"/><circle cx="97" cy="143" r="8" fill="#90a7b1" stroke-width="2"/>
+<circle cx="146" cy="142" r="14" fill="#c1dec1" stroke-width="3"/>
+<g class="pet-eyes" data-feature="eyes"><circle cx="93" cy="140" r="2" fill="#203b40" stroke="none"/><circle cx="101" cy="140" r="2" fill="#203b40" stroke="none"/><circle cx="93" cy="148" r="2" fill="#203b40" stroke="none"/><circle cx="101" cy="148" r="2" fill="#203b40" stroke="none"/><path d="M141 137L151 147M151 137L141 147" stroke-width="2.5"/></g>
+<g fill="#ecad9c" opacity=".9" stroke="none"><ellipse cx="82.0" cy="165" rx="9" ry="5"/><ellipse cx="158.0" cy="165" rx="9" ry="5"/></g><g class="pet-mouth" data-feature="mouth"><path d="M112 166Q120 173 128 166" fill="none" stroke-width="3"/></g></g>
+</svg>

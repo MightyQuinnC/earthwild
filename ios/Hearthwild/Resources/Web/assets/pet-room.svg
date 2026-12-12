@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" role="img" aria-labelledby="title desc">
+<title id="title">A warm room at the Hearth</title><desc id="desc">Sunlight falls through a leafy garden window onto a cozy room with a little bed, a food bowl, a toy ball, and a glowing hearth.</desc>
+<defs>
+ <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#345b4c"/><stop offset="1" stop-color="#234b41"/></linearGradient>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7ddaa"/><stop offset=".6" stop-color="#c9dfbc"/><stop offset="1" stop-color="#97bd9c"/></linearGradient>
+ <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9b815b"/><stop offset="1" stop-color="#6c654a"/></linearGradient>
+ <radialGradient id="sunlight"><stop stop-color="#ffe5a7" stop-opacity=".32"/><stop offset="1" stop-color="#ffe5a7" stop-opacity="0"/></radialGradient>
+ <radialGradient id="warm"><stop stop-color="#ffc773" stop-opacity=".35"/><stop offset="1" stop-color="#ffc773" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1000" height="600" fill="url(#wall)"/>
+<g stroke="#173a35" stroke-width="3" opacity=".3"><path d="M0 370H1000M0 378H1000M53 0V370M947 0V370"/></g>
+<path d="M0 380H1000V600H0Z" fill="url(#floor)"/>
+<g stroke="#554d3b" stroke-width="3" opacity=".38"><path d="M0 422H1000M0 484H1000M0 560H1000M91 380L20 600M280 380L231 600M473 380L461 600M673 380L711 600M868 380L946 600"/><path d="M108 444L184 448M754 527L850 531M352 580L412 581" stroke="#d0b17b" stroke-linecap="round"/></g>
+<ellipse cx="505" cy="482" rx="278" ry="86" fill="#b7bc8e" opacity=".7"/>
+<ellipse cx="505" cy="479" rx="257" ry="73" fill="none" stroke="#6f9179" stroke-width="8"/>
+<ellipse cx="505" cy="479" rx="235" ry="60" fill="none" stroke="#e0d39a" stroke-width="3" opacity=".7"/>
+<!-- Garden window. -->
+<g stroke="#173b34" stroke-width="8" stroke-linejoin="round">
+ <path d="M92 306V121Q92 58 158 58H330Q391 58 391 121V306Z" fill="#715f46"/>
+ <path d="M111 285V124Q111 78 160 78H328Q372 78 372 124V285Z" fill="url(#sky)" stroke-width="4"/>
+</g>
+<circle cx="187" cy="135" r="33" fill="#fff0ba"/>
+<path d="M110 244Q160 169 213 223Q273 151 332 211Q356 203 373 222V284H110Z" fill="#a2c69c"/>
+<path d="M110 265Q160 223 224 263Q279 217 373 256V285H110Z" fill="#6fa78c"/>
+<path d="M230 82V286M111 175H372" fill="none" stroke="#d9c296" stroke-width="10"/>
+<path d="M111 290H375L389 305H94Z" fill="#b49b6d" stroke="#203b37" stroke-width="5"/>
+<path d="M137 309L248 305L584 600H245Z" fill="#ffdfa2" opacity=".08"/>
+<g fill="#5b8e70"><path d="M80 80Q48 112 64 174L93 196L88 91ZM400 80Q432 111 417 174L391 199L395 92Z"/><path d="M65 175L91 198L81 289L54 291Z"/><path d="M415 175L389 199L401 289L429 289Z"/></g>
+<path d="M62 176L86 188M397 188L421 175" fill="none" stroke="#e3c18b" stroke-width="6"/>
+<!-- Quiet shelf and little treasures. -->
+<g stroke="#203e35" stroke-width="4" stroke-linejoin="round">
+ <path d="M463 135H639V149H463Z" fill="#a7895a"/><path d="M479 151V166M622 151V166" fill="none"/>
+ <path d="M481 134V95H495V134M496 134L500 88L513 91L510 134M517 134V103H533V134" fill="#c79f85"/>
+ <path d="M561 134L555 108H590L585 134Z" fill="#b0bd91"/>
+ <path d="M573 108Q547 102 547 84Q567 86 573 102Q574 77 593 76Q595 100 573 108Z" fill="#80b18a"/>
+ <path d="M610 133V111H626V133Z" fill="#dfbd7d"/><path d="M612 110Q608 94 618 91Q626 100 622 111" fill="#ffc978" stroke-width="2"/>
+</g>
+<!-- Rounded stone hearth. -->
+<g stroke="#203d36" stroke-width="6" stroke-linejoin="round">
+ <path d="M747 377V261Q747 203 805 203H883Q937 203 937 261V377Z" fill="#78907a"/>
+ <path d="M772 367V276Q772 231 815 231H873Q913 231 913 276V367Z" fill="#263f37" stroke-width="4"/>
+ <path d="M735 195H949V212H735Z" fill="#b09a72"/>
+ <path d="M766 193L778 106H907L918 193Z" fill="#637c68"/>
+ <path d="M772 140H914M787 105L784 139M846 142V189M898 106L903 139" fill="none" stroke="#8f9c7b" stroke-width="3"/>
+ <path d="M728 376H953L969 394H716Z" fill="#9c9879"/>
+ <path d="M793 348L876 329M807 329L887 352" fill="none" stroke="#a07c53" stroke-width="11"/>
+ <path d="M814 350Q792 316 815 301Q822 320 838 296Q851 280 846 262Q886 302 879 332Q871 355 843 359Z" fill="#eaa171" stroke-width="3"/>
+ <path d="M833 352Q821 333 837 321Q843 330 851 311Q866 337 850 354Z" fill="#ffe5a0" stroke="none"/>
+</g>
+<circle cx="844" cy="328" r="156" fill="url(#warm)"/>
+<!-- A small cushioned bed and a favorite blanket. -->
+<g stroke="#203d37" stroke-width="5" stroke-linejoin="round">
+ <path d="M97 469L91 422Q113 388 197 389Q280 389 300 424L293 471Q271 495 196 497Q121 494 97 469Z" fill="#8f7958"/>
+ <ellipse cx="196" cy="433" rx="99" ry="40" fill="#b6b08b"/>
+ <ellipse cx="194" cy="431" rx="79" ry="28" fill="#d8c79a" stroke-width="3"/>
+ <path d="M158 412Q197 398 240 416L247 460Q211 472 173 455Z" fill="#a0bda1" stroke-width="3"/>
+ <path d="M178 418L184 454M199 411L208 463M223 415L231 462" fill="none" stroke="#6f9b84" stroke-width="3"/>
+</g>
+<!-- Toy and food bowl. -->
+<g stroke="#203d37" stroke-width="4">
+ <circle cx="365" cy="493" r="28" fill="#d8a198"/><path d="M345 474Q368 496 383 473M345 512Q369 496 382 514" fill="none" stroke="#ffe0a8" stroke-width="8"/>
+ <ellipse cx="829" cy="477" rx="66" ry="16" fill="#183c34" opacity=".2" stroke="none"/>
+ <path d="M770 457L781 482Q831 503 879 481L889 456Z" fill="#98b6a0"/><ellipse cx="829" cy="456" rx="59" ry="16" fill="#dbcd9e"/>
+ <g fill="#b18c63" stroke="none"><circle cx="797" cy="455" r="7"/><circle cx="816" cy="459" r="7"/><circle cx="837" cy="451" r="7"/><circle cx="855" cy="456" r="7"/></g>
+</g>
+<g fill="#d2c392" opacity=".5"><circle cx="477" cy="231" r="2"/><circle cx="344" cy="346" r="2.5"/><circle cx="604" cy="303" r="2"/><circle cx="553" cy="195" r="2.5"/><circle cx="446" cy="390" r="2"/></g>
+<ellipse cx="274" cy="316" rx="260" ry="231" fill="url(#sunlight)"/>
+</svg>

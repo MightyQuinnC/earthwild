@@ -1,0 +1,349 @@
+/* Hearthwild's little handheld: local fonts, crisp pixels, and a fixed playfield. */
+:root {
+  --handheld-font: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --handheld-shell: #d9bd83;
+  --handheld-shell-light: #f6e5b8;
+  --handheld-shell-shadow: #aa8955;
+  --handheld-edge: #493e2d;
+  --handheld-ink: #293b2e;
+  --handheld-lcd: #a4bb91;
+  --handheld-paper: #f7edcd;
+  --handheld-room-art: url("./assets/pixel/pet-room.png");
+  --bg: #2d352b;
+  --deep: #20372c;
+  --surface: #2b4636;
+  --surface2: #3c5840;
+  --line: #71846a;
+  --cream: #f7edcd;
+  --muted: #c3d0ad;
+  --gold: #f0c26c;
+  --mint: #a2c99c;
+  --pink: #e4a29b;
+  --ink: #293b2e;
+  --paper: #f7edcd;
+  --paper-muted: #5c6a4d;
+  --serif: var(--handheld-font);
+  --sans: var(--handheld-font);
+}
+
+body {
+  background: #323a2e;
+  font-family: var(--handheld-font);
+  -webkit-font-smoothing: auto;
+}
+
+#app {
+  background-image: repeating-linear-gradient(0deg, #ffffff03 0 2px, transparent 2px 8px);
+}
+
+.pocket-shell,
+dialog,
+.onboarding {
+  font-family: var(--handheld-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell.pocket-shell {
+  max-width: 500px;
+  grid-template-rows: 64px minmax(0, 1fr) calc(80px + env(safe-area-inset-bottom));
+  background: var(--handheld-shell);
+  border-right: 3px solid var(--handheld-edge);
+  border-left: 3px solid var(--handheld-edge);
+  box-shadow: -4px 0 0 #f6e5b84d, 4px 0 0 #161d2473;
+}
+
+.pocket-header {
+  padding: 7px 12px;
+  border-bottom: 3px solid var(--handheld-edge);
+  color: var(--handheld-ink);
+  background: var(--handheld-shell);
+  box-shadow: inset 0 3px 0 var(--handheld-shell-light), inset 0 -2px 0 var(--handheld-shell-shadow);
+}
+
+.pocket-brand {
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  font: 800 .95rem/1.1 var(--handheld-font);
+  letter-spacing: -.045em;
+  text-shadow: 1px 1px 0 var(--handheld-shell-light);
+}
+
+.pocket-brand img { width: 27px; height: 31px; flex: 0 0 auto; image-rendering: pixelated; }
+.pocket-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pocket-header-actions { flex: 0 0 auto; gap: 7px; }
+.pocket-resource { color: #5b452b; font-size: .8rem; max-width: 100px; }
+.pocket-resource svg { width: 14px; height: 14px; }
+
+.pocket-screen {
+  margin: 8px 8px 0;
+  height: auto;
+  border: 3px solid var(--handheld-edge);
+  border-bottom-width: 4px;
+  background: var(--handheld-lcd);
+  box-shadow: 0 -2px 0 var(--handheld-shell-shadow), 2px 0 0 var(--handheld-shell-light), inset 0 0 0 2px #4d684e;
+}
+
+.pocket-nav {
+  position: relative;
+  gap: 5px;
+  padding: 9px 9px calc(17px + env(safe-area-inset-bottom));
+  background: var(--handheld-shell);
+  border-top: 0;
+  box-shadow: inset 0 2px 0 var(--handheld-shell-light);
+}
+
+/* Three little hardware marks sit below the five actual touch controls. */
+.pocket-nav::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 4px;
+  left: calc(50% - 5px);
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  background: #7f6b49;
+  box-shadow: -18px 0 0 #7f6b49, 18px 0 0 #7f6b49, 0 1px 0 var(--handheld-shell-light), -18px 1px 0 var(--handheld-shell-light), 18px 1px 0 var(--handheld-shell-light);
+  pointer-events: none;
+}
+
+.pocket-nav button {
+  gap: 3px;
+  min-height: 48px;
+  padding: 4px 1px;
+  border: 2px solid var(--handheld-edge);
+  border-radius: 2px;
+  color: var(--handheld-ink);
+  background: #e7d29e;
+  box-shadow: inset 2px 2px 0 #fff0c8, inset -2px -2px 0 #b99c67, 0 2px 0 #8c724c;
+  font-size: .68rem;
+  font-weight: 700;
+}
+
+.pocket-nav button svg { width: 20px; height: 20px; }
+.pocket-nav button.active { color: #f7edcd; background: #496844; box-shadow: inset 2px 2px 0 #2d4b32, inset -2px -2px 0 #7e9866, 0 2px 0 #8c724c; }
+.pocket-nav button.pocket-care { margin: 0; color: #4e3425; background: #e9ae68; box-shadow: inset 2px 2px 0 #ffe1a2, inset -2px -2px 0 #b98045, 0 2px 0 #8c724c; }
+
+.pocket-shell .button,
+.pocket-header .icon-button,
+.pocket-shell .world-hud-button,
+.pocket-shell .world-direction,
+.pocket-shell .world-location-action,
+.pocket-shell .town-direction,
+.pocket-shell .town-interact,
+dialog .button,
+dialog .icon-button,
+.onboarding .button {
+  border: 2px solid #182d23;
+  border-radius: 2px;
+  background: #d8e2bd;
+  color: #293b2e;
+  box-shadow: inset 2px 2px 0 #f6f2d1, inset -2px -2px 0 #a0b18a, 0 2px 0 #142b23;
+  font-family: var(--handheld-font);
+  font-weight: 700;
+}
+
+.pocket-shell .button.primary,
+dialog .button.primary,
+.onboarding .button.primary { color: #4b3424; background: #efc16e; box-shadow: inset 2px 2px 0 #ffe3a6, inset -2px -2px 0 #c8934f, 0 2px 0 #142b23; }
+.pocket-shell .button.danger, dialog .button.danger { color: #6b3029; background: #e8b6a0; }
+.pocket-shell .button:disabled, dialog .button:disabled { opacity: .5; }
+.pocket-shell button:active:not(:disabled), dialog .button:active:not(:disabled) { translate: 0 1px; }
+.pocket-header .icon-button { width: 44px; height: 44px; min-height: 44px; background: #ead5a0; border-color: #645035; box-shadow: inset 2px 2px 0 #fff0c8, inset -2px -2px 0 #b99c67, 0 2px 0 #8c724c; }
+
+.pocket-shell button:focus-visible,
+dialog button:focus-visible,
+dialog input:focus-visible,
+dialog select:focus-visible { outline: 3px solid #ffdf8b; outline-offset: 2px; }
+
+.pocket-home {
+  padding: 12px;
+  background-color: var(--handheld-lcd);
+  background-image: var(--handheld-room-art);
+  background-position: center;
+  background-size: cover;
+}
+
+.pocket-room-art { opacity: 1; image-rendering: pixelated; }
+.pocket-home::before { background: linear-gradient(#1f3b301a, transparent 38%, transparent 68%, #243b2940); }
+.pocket-home-heading { gap: 7px; }
+.pocket-name { max-width: 66%; padding: 6px 8px; border: 2px solid #344a36; color: var(--handheld-ink); background: #f5edcde8; box-shadow: 2px 2px 0 #3a513a55; }
+.pocket-name h1 { font: 800 1.2rem/1.1 var(--handheld-font); letter-spacing: -.055em; margin-bottom: 4px; max-width: 100%; }
+.pocket-name span { font-size: .67rem; color: #536548; }
+.pocket-mood { max-width: 112px; padding: 7px; border: 2px solid #354a35; border-radius: 2px; color: #35482e; background: #d4dfbce8; box-shadow: 2px 2px 0 #3a513a55; font-size: .67rem; line-height: 1.4; }
+
+.pocket-pet-space { gap: 7px; }
+.pocket-thought { padding: 8px 10px; border: 2px solid #344936; border-radius: 1px; color: #32432f; background: #faf0ce; box-shadow: 3px 3px 0 #29463445; font-size: .75rem; line-height: 1.4; }
+.pocket-thought::after { content: ""; position: absolute; bottom: -8px; left: 28px; width: 9px; height: 8px; border-left: 2px solid #344936; border-right: 2px solid #344936; border-bottom: 2px solid #344936; background: #faf0ce; clip-path: polygon(0 0,100% 0,100% 50%,66% 50%,66% 100%,0 100%); }
+.pocket-pet { width: min(72%, 288px); height: 256px; max-height: 66%; }
+.pocket-pet .hero-pet { filter: none; image-rendering: pixelated; transform-origin: 50% 85%; animation: handheld-pet-idle 3.6s steps(1, end) infinite; }
+.pocket-shadow { bottom: 7%; width: 42%; height: 6%; border-radius: 0; filter: none; opacity: .7; background: #314b3466; clip-path: polygon(16% 0,84% 0,84% 25%,100% 25%,100% 75%,84% 75%,84% 100%,16% 100%,16% 75%,0 75%,0 25%,16% 25%); }
+.pocket-tap-hint { padding: 3px 6px; border: 1px solid #3a503755; color: #364d34; background: #e5e7c6d9; font-size: .625rem; line-height: 1.4; text-shadow: none; }
+.pocket-home-bottom { padding: 8px 9px; border: 2px solid #233d2f; background: #294735ed; box-shadow: inset 2px 2px 0 #6e8a5b, 2px 2px 0 #18332555; }
+.pocket-team { gap: 7px; height: 39px; margin-bottom: 7px; }
+.pocket-team button { width: 36px; height: 36px; border: 2px solid #718666; border-radius: 1px; background: #20392b; box-shadow: inset 1px 1px 0 #112c23; }
+.pocket-team button[aria-pressed=true] { border-color: #f4d584; background: #53643d; }
+.pocket-team img, .pocket-team .pixel-sprite { width: 30px; height: 30px; image-rendering: pixelated; }
+.pocket-team .pocket-team-more { width: 44px; font-size: .65rem; }
+.pocket-growth { height: 6px; border: 1px solid #142c22; border-radius: 0; background: #163225; }
+.pocket-growth i { border-radius: 0; background: #edc775; box-shadow: inset 0 1px 0 #ffe9a2; }
+.pocket-growth-label { margin: 4px 0 8px; font-size: .625rem; color: #dedec0; }
+.pocket-needs { gap: 6px 11px; }
+.pocket-meter { grid-template-columns: 41px minmax(0, 1fr) 21px; font-size: .625rem; gap: 4px; color: #e6e4c9; }
+.pocket-meter>div { height: 6px; border-radius: 0; background: #152e22; border: 1px solid #122c22; }
+.pocket-meter i { border-radius: 0; background: #afd19b; }
+.pocket-meter.bond i { background: #e6ada0; }
+.pocket-meter.hunger i { background: #e3bc72; }
+.pocket-meter.clean i { background: #b0cfc7; }
+
+.pocket-idle { padding: 20px 17px; background: #91aa81; color: #263d2e; box-shadow: inset 0 0 0 3px #bccaa0; }
+.pocket-idle h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -.06em; }
+.pocket-idle p, .pocket-idle .eyebrow { color: #465f3f; }
+.pocket-idle p { font-size: .8rem; line-height: 1.55; }
+.pocket-idle-actions { max-width: 330px; gap: 10px; }
+.pocket-idle-actions .button { font-size: .75rem; }
+.pocket-egg, .pocket-arena-art img { image-rendering: pixelated; }
+.pocket-egg { color: #2a422f; }
+
+.pocket-map-bar, .pocket-shell .world-hud, .pocket-shell .town-hud, .pocket-shell .world-travel-hud { background: #2e4937; border-color: #758969; }
+.pocket-map-bar button { border-radius: 1px; font-size: .625rem; }
+.pocket-map-bar .walk-label { font-size: .625rem; }
+.pocket-shell .world-direction, .pocket-shell .town-direction, .pocket-shell .town-interact { min-height: 44px; min-width: 44px; font-size: .75rem; }
+.pocket-shell .world-direction.selected { background: #f0c26c; color: #4b3424; border-color: #243b2c; }
+.pocket-shell .world-location-action { min-height: 44px; font-size: .75rem; }
+.pocket-shell .world-hud h1, .pocket-shell .town-hud h1 { font-size: .95rem; font-weight: 800; letter-spacing: -.04em; }
+.pocket-shell .world-hud-place>p, .pocket-shell .town-hud p { font-size: .625rem; }
+.pocket-shell .world-start-stop .button { min-height: 44px; font-size: .75rem; }
+
+.pocket-battle { padding: 8px 10px; background: #7e9c76; color: #223c2d; box-shadow: inset 0 0 0 3px #abc197; }
+.pocket-battle-heading { padding-bottom: 3px; border-bottom: 2px solid #4f704c; font-size: .7rem; }
+.pocket-battle-heading .small-link { color: #273f2d; font-size: .7rem; }
+.pocket-enemy img, .pocket-enemy .pixel-sprite { image-rendering: pixelated; filter: none; }
+.pocket-enemy { font-size: .7rem; }
+.pocket-combat-bar { height: 6px; border: 1px solid #2c472f; border-radius: 0; background: #496548; }
+.pocket-combat-bar i { background: #f1d18c; box-shadow: inset 0 1px 0 #fff1b8; }
+.pocket-ally { padding: 5px; border: 2px solid #36543b; border-radius: 1px; color: #edf0d2; background: #36583e; box-shadow: inset 1px 1px 0 #769368; }
+.pocket-ally strong { font-size: .65rem; }
+.pocket-ally small { color: #d3dfbe; font-size: .6rem; }
+.pocket-ally .pixel-sprite { width: 37px; height: 42px; image-rendering: pixelated; }
+.pocket-plan { font-size: .7rem; grid-template-columns: 59px minmax(0, 1fr) minmax(0, .9fr); }
+.pocket-plan select { min-height: 36px; padding: 5px 17px 5px 6px; font-size: .7rem; border: 2px solid #345039; border-radius: 1px; background-color: #edf0cd; color: #293e2c; }
+.pocket-battle-result { border: 2px solid #28452f; border-radius: 1px; padding: 10px; background: #d9dfb6; box-shadow: inset 2px 2px 0 #f0edc5; }
+.pocket-battle-result h2 { font-size: 1.1rem; font-weight: 800; }
+.pocket-battle-result p { font-size: .7rem; line-height: 1.5; }
+.pocket-battle-controls>.button { font-size: .75rem; }
+
+.pocket-actions-grid { gap: 11px; }
+.pocket-actions-grid .button { font-size: .8rem; }
+.pocket-item-row, .pocket-team-card { border-bottom: 2px solid #6b815e; }
+.pocket-team-card h3 { font-size: 1rem; }
+.pocket-team-card>img, .pocket-team-card>.pixel-sprite { width: 62px; height: 62px; image-rendering: pixelated; }
+.pocket-save-warning { border: 2px solid #664e30; border-radius: 1px; color: #4c3827; background: #f3dca0; }
+
+dialog {
+  border: 3px solid var(--handheld-edge);
+  border-radius: 2px;
+  background: #294533;
+  box-shadow: 0 0 0 3px var(--handheld-shell), 7px 7px 0 #0e251d66;
+  color: var(--cream);
+}
+dialog::backdrop { background: #12271fbd; backdrop-filter: none; }
+.modal-head { padding: 14px 15px; border-bottom: 3px solid #37462f; color: #35422d; background: #dfc58f; box-shadow: inset 0 2px 0 #f7e8bb; }
+.modal-head h2 { font-size: 1.05rem; font-weight: 800; letter-spacing: -.04em; }
+.modal-head .icon-button { color: #31432d; background: #ead8a6; border-color: #6b5b3c; }
+.modal-body { padding: 17px 15px; font-size: .85rem; }
+.modal-body :is(.panel,.story-town-card,.food-choice,.pet-game-card,.stock-row,.care-item-symbol,.game-card-icon,.food-icon,.tag,.skill-choice) { border-radius: 2px; }
+.modal-body .panel { border-width: 2px; }
+.modal-body .panel h2 { font-size: 1.15rem; }
+.modal-body .button { font-size: .75rem; }
+.modal-body input, .modal-body select { min-height: 44px; border: 2px solid #7f946e; border-radius: 1px; font-size: 1rem; }
+.modal-body .pocket-care-meta { color: #d2dbb7; font-size: .8rem; }
+.modal-body :is(.subtle,.micro,.food-description,.pocket-item-row p,.pet-shop-item>p) { line-height: 1.6; }
+.toast { border: 2px solid #3b4d34; border-radius: 1px; color: #34452e; background: #f8e9ba; box-shadow: 3px 3px 0 #17362a66; font-family: var(--handheld-font); font-size: .75rem; bottom: calc(91px + env(safe-area-inset-bottom)); }
+
+.onboarding { background: #213d30; color: #f6edcd; }
+.onboarding h1 { font-weight: 800; font-size: clamp(1.65rem, 5vw, 2.25rem); letter-spacing: -.06em; }
+.onboarding-starter, .onboarding-nickname input, .onboarding-art, .onboarding-progress span { border-radius: 2px; }
+.onboarding-art img { image-rendering: pixelated; }
+
+@keyframes handheld-pet-idle { 0%,82%,100% { transform: translateY(0); } 86%,94% { transform: translateY(-2px); } 90%,98% { transform: translateY(0); } }
+@keyframes handheld-pet-jiggle { 0%,100% { transform: translate(0,0); } 18% { transform: translate(-4px,2px); } 36% { transform: translate(4px,-4px); } 54% { transform: translate(-3px,0); } 72% { transform: translate(2px,-2px); } }
+.react-pet .pocket-pet .hero-pet, .react-wash .pocket-pet .hero-pet, .react-play .pocket-pet .hero-pet, .react-game .pocket-pet .hero-pet { animation: handheld-pet-jiggle .5s steps(1, end) 1, handheld-pet-idle 3.6s .5s steps(1, end) infinite; }
+
+@media (min-width: 700px) {
+  .app-shell.pocket-shell { border-right-width: 6px; border-left-width: 6px; }
+}
+
+@media (max-height: 680px) {
+  .app-shell.pocket-shell { grid-template-rows: 54px minmax(0, 1fr) calc(70px + env(safe-area-inset-bottom)); }
+  .pocket-header { padding: 5px 10px; }
+  .pocket-header .icon-button { width: 38px; height: 38px; min-height: 38px; }
+  .pocket-screen { margin: 6px 6px 0; }
+  .pocket-nav { padding: 6px 7px calc(14px + env(safe-area-inset-bottom)); gap: 4px; }
+  .pocket-nav button { min-height: 46px; }
+  .pocket-nav::after { bottom: calc(5px + env(safe-area-inset-bottom)); height: 3px; }
+  .pocket-home { padding: 8px; }
+  .pocket-name { padding: 4px 6px; }
+  .pocket-name h1 { font-size: 1.05rem; margin-bottom: 3px; }
+  .pocket-name span { font-size: .6rem; }
+  .pocket-mood { font-size: .6rem; padding: 5px; max-width: 100px; }
+  .pocket-pet { height: 180px; max-height: 62%; width: min(68%, 216px); }
+  .pocket-pet-space { gap: 5px; }
+  .pocket-thought { padding: 5px 8px; font-size: .65rem; }
+  .pocket-tap-hint { font-size: .55rem; padding: 2px 4px; }
+  .pocket-home-bottom { padding: 6px 7px; }
+  .pocket-team { height: 32px; margin-bottom: 5px; }
+  .pocket-team button { width: 31px; height: 31px; }
+  .pocket-team img, .pocket-team .pixel-sprite { width: 25px; height: 25px; }
+  .pocket-growth-label { margin: 4px 0 6px; font-size: .57rem; }
+  .pocket-needs { gap: 5px 9px; }
+  .pocket-idle { padding: 13px 12px; gap: 7px; }
+  .pocket-idle h1 { font-size: 1.35rem; }
+  .pocket-idle p { font-size: .7rem; }
+  .pocket-battle { padding: 6px 8px; }
+  .pocket-plan { grid-template-columns: 52px minmax(0, 1fr) minmax(0, .85fr); font-size: .65rem; }
+  .pocket-plan select { min-height: 32px; font-size: .65rem; }
+  .pocket-ally .pixel-sprite { width: 29px; height: 32px; }
+  .pocket-ally strong { font-size: .6rem; }
+  .pocket-ally small { font-size: .55rem; }
+  .pocket-battle-controls>.button { min-height: 38px; font-size: .7rem; }
+  .toast { bottom: calc(81px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 350px) {
+  .pocket-brand { font-size: .8rem; gap: 4px; }
+  .pocket-brand img { width: 23px; height: 27px; }
+  .pocket-header-actions { gap: 5px; }
+  .pocket-resource { font-size: .7rem; }
+  .pocket-nav { padding-right: 5px; padding-left: 5px; }
+  .pocket-nav button { font-size: .6rem; }
+  .pocket-nav button svg { width: 18px; height: 18px; }
+  .pocket-name { max-width: 63%; }
+  .pocket-name h1 { font-size: .95rem; }
+  .pocket-mood { max-width: 88px; }
+  .pocket-meter { grid-template-columns: 37px minmax(0, 1fr) 18px; font-size: .57rem; gap: 3px; }
+  .pocket-home-bottom { padding-right: 6px; padding-left: 6px; }
+  .pocket-shell .world-hud h1, .pocket-shell .town-hud h1 { font-size: .85rem; }
+  .pocket-shell .world-location-action { padding-right: 7px; padding-left: 7px; font-size: .65rem; }
+  .pocket-shell .world-start-stop .button { font-size: .7rem; }
+  .modal-head { padding: 12px; }
+  .modal-head h2 { font-size: .95rem; }
+  .modal-body { padding: 14px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pocket-shell *, .pocket-shell *::before, .pocket-shell *::after,
+  dialog .pixel-sprite, dialog .pixel-sprite-frame,
+  .onboarding .pixel-sprite, .onboarding .pixel-sprite-frame {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pocket-pet .hero-pet { transform: none !important; }
+}
+
+/* Keep the pet inside its own row on short screens and at larger text sizes. */
+.pocket-pet-space{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;padding:8px 0;min-height:0}
+.pocket-pet{height:100%;max-height:100%;min-height:0;width:min(68%,250px)}
+.pocket-pet>.pixel-sprite{min-height:0;min-width:0;aspect-ratio:auto}
+.pocket-thought{margin:0}
+.pocket-tap-hint{position:relative;z-index:2}
+dialog .button.secondary{color:#2f462f;background:#dce5ba}

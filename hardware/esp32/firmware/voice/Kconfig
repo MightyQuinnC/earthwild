@@ -1,0 +1,10 @@
+menu "Earthwild voice"
+config HW_VOICE_ENGLISH
+    bool "Enable offline BOOT push-to-talk (English MultiNet7)"
+    default y
+    depends on IDF_TARGET_ESP32S3 && SPIRAM
+    help
+        Compiles the actual decoder and embeds its pinned model in the application.
+        Listening is explicitly hold-gated, with no always-on wake-word loop.
+        Microphone operation, recognition accuracy, and power require device tests.
+endmenu

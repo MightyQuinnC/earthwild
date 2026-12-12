@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Bramblebuck — Baby stage</title>
+<desc id="desc">A baby Bramblebuck, with round proportions, tiny new features, and large curious eyes. Its eyes blink gently.</desc>
+
+<defs>
+ <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+ <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+ <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+
+<ellipse cx="120" cy="215" rx="52" ry="10" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="91" cy="207" rx="18" ry="10" fill="#6a8068"/><ellipse cx="149" cy="207" rx="18" ry="10" fill="#6a8068"/>
+<path d="M83 172L82 204M151 174L153 204" fill="none" stroke="#ae916c" stroke-width="14"/>
+<ellipse cx="120" cy="173" rx="52" ry="31" fill="#bfa47c"/>
+<path d="M75 164L57 157L66 175" fill="#91bb8b"/>
+<path d="M88 129L63 116Q50 119 65 132L89 141M151 128L175 112Q187 117 173 132L153 141" fill="#b99d76"/>
+<path d="M90 103Q120 81 150 104L157 148Q147 172 120 174Q89 171 84 147Z" fill="url(#cream)"/>
+<path d="M100 104L98 93M142 104L146 93" fill="none" stroke="#8aab81" stroke-width="7"/>
+<path d="M91 172Q120 184 148 170L142 189L123 185L106 192Z" fill="#8fbd90" stroke-width="3"/>
+<g fill="#efe0b5" stroke="none"><circle cx="93" cy="174" r="4"/><circle cx="110" cy="180" r="4"/><circle cx="140" cy="178" r="4"/></g>
+<g class="pet-eyes" data-feature="eyes"><ellipse cx="99.0" cy="134" rx="8" ry="11" fill="#203b40" stroke="none"/><circle cx="96.8" cy="130.7" r="2.4" fill="#fff8e6" stroke="none"/><ellipse cx="141.0" cy="134" rx="8" ry="11" fill="#203b40" stroke="none"/><circle cx="138.8" cy="130.7" r="2.4" fill="#fff8e6" stroke="none"/></g><g fill="#ecad9c" opacity=".9" stroke="none"><ellipse cx="82.0" cy="150" rx="9" ry="5"/><ellipse cx="158.0" cy="150" rx="9" ry="5"/></g><g class="pet-mouth" data-feature="mouth"><path d="M112 157Q120 164 128 157" fill="none" stroke-width="3"/></g></g>
+</svg>

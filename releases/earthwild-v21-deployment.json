@@ -1,0 +1,12 @@
+{
+  "version": "0.1.11",
+  "commit_sha": "52c8d3f694005ad8e494296795beaecaf03d0f24",
+  "deployment_id": "appgdep_6b1ca8ea2a648191a6fab22756e9a223",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.11",
+  "host_checks": "passed",
+  "wasm_build": "passed",
+  "actual_browser_new_version_qa": "not-performed",
+  "physical_hardware_validation": "not-performed",
+  "final_native_release_packages": "not-rebuilt"
+}

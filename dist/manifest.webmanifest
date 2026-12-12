@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Earthwild",
+  "short_name": "Earthwild",
+  "description": "Take the little road home. Raise, breed, and battle your companions.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#102d2c",
+  "theme_color": "#102d2c",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

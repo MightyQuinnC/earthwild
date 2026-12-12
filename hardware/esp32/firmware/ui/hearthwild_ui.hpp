@@ -1,0 +1,87 @@
+#pragma once
+#include "family_archive.hpp"
+#include "hearthwild.hpp"
+
+// All calls, including callbacks, run on the LVGL thread with the board's LVGL
+// lock held. Hooks perform runtime I/O; this renderer never writes flash itself.
+namespace hearthwild {
+enum class UiCue : unsigned char { Error, Happy, Grumpy, Discovery, Growth };
+enum class UiPetExpression : unsigned char { Happy, Neutral, Sad };
+// UI drafts are committed by runtime beside State3, never serialized by LVGL.
+struct UiPlayerSettings {
+  std::uint16_t year = 2026;
+  std::uint8_t month = 1, day = 1, hour = 8, minute = 0, timeZone = 0;
+  bool automaticDst = true;
+  std::uint8_t birthdayMonth = 0, birthdayDay = 0;
+  std::uint16_t bedMinute = 22 * 60 + 30, wakeMinute = 6 * 60;
+  bool soundEnabled = true;
+  bool applyDateTime = false;
+  unsigned char avatar = 0; // 0 Boy, 1 Girl
+  char playerName[20] = "Player";
+  unsigned char setupMonth = 0, setupDay = 0; // Original setup date, read-only.
+};
+struct UiHooks {
+  Result (*dispatch)(Action) = nullptr;
+  Result (*breed)(unsigned char, unsigned char, const Inheritance &) = nullptr;
+  void (*set_clock)(unsigned short hour, unsigned short minute) = nullptr;
+  void (*wifi_connect)(const char *ssid, const char *password) = nullptr;
+  void (*check_updates)() = nullptr;
+  void (*install_update)() = nullptr;
+  bool (*update_available)() = nullptr;
+  const char *(*network_status)() = nullptr;
+  const char *(*update_status)() = nullptr;
+  void (*cue)(UiCue, unsigned char species) = nullptr;
+  void (*display_sleep)() = nullptr;
+  void (*add_test_steps)(unsigned steps) = nullptr;
+  bool (*nearby_enabled)() = nullptr;
+  void (*nearby_enable)(bool enabled) = nullptr;
+  // Read receipts live beside the game save; they never alter portable State.
+  std::uint32_t (*journal_read_receipt)() = nullptr;
+  void (*journal_mark_read)(std::uint32_t receipt) = nullptr;
+  // Providers bind every query to this game's committed UUID and archive head.
+  EntityId (*family_root)(unsigned char residentIndex) = nullptr;
+  ArchiveStatus (*family_node)(EntityId id, FamilyNode &out) = nullptr;
+  ArchiveStatus (*family_children)(EntityId parent, EntityId after, FamilyNode *rows,
+                                   unsigned char capacity, unsigned char &count,
+                                   bool &more) = nullptr;
+  ArchiveStatus (*stable_cold_page)(EntityId after, FamilyNode *rows, unsigned char capacity,
+                                    unsigned char &count, bool &more) = nullptr;
+  Result (*archive_pet)(unsigned char residentIndex) = nullptr;
+  Result (*restore_pet)(EntityId id) = nullptr;
+  // Native boards collect Wi-Fi credentials. Browsers use the phone's internet
+  // and must never show or submit a router-password form.
+  bool wifi_setup_available = false;
+  bool (*wifi_connected)() = nullptr;
+  unsigned char (*time_zone_count)() = nullptr;
+  const char *(*time_zone_name)(unsigned char index) = nullptr;
+  bool (*player_settings)(UiPlayerSettings &out) = nullptr;
+  Result (*save_player_settings)(const UiPlayerSettings &settings, bool finishSetup) = nullptr;
+  bool (*birthday_due)() = nullptr;
+  Result (*acknowledge_birthday)() = nullptr;
+  Result (*share_birthday_card)() = nullptr; // Null on devices without PNG export.
+  // Read-only UTC-to-local preview. Only date/time fields may be refreshed.
+  bool (*preview_player_settings)(UiPlayerSettings &draft) = nullptr;
+};
+void hw_ui_init(State *state, UiHooks hooks = {});
+// Call periodically under the LVGL lock. Uses lv_tick_get for cosmetic motion;
+// the runtime remains responsible for real wall time and game advanceTime.
+void hw_ui_tick();
+void hw_ui_refresh();
+void hw_ui_result(const Result &result);
+void hw_ui_notice(const char *title, const char *message);
+// Runtime voice adapter may show its status here. No microphone is opened by UI.
+void hw_ui_voice_status(bool listening, const char *response = nullptr);
+// Cosmetic face bubble; preserves the current screen and expires after 2.5s.
+void hw_ui_pet_reaction(UiPetExpression expression);
+// Returns false during interaction, sleep, growth, or an encounter so runtime
+// can defer a peer's cosmetic greeting. Does not mutate game state or grant loot.
+bool hw_ui_nearby_greeting(unsigned char species, unsigned char stage);
+void hw_ui_set_display_awake(bool awake);
+bool hw_ui_growth_active();
+unsigned char hw_ui_selected_monster();
+// Read-only birthday panorama export. Capture canvas x0..367/y0..399 per tile.
+// Runtime pauses game mutations during iteration; end restores the preview.
+bool hw_ui_birthday_size(std::uint32_t &width, std::uint32_t &height);
+bool hw_ui_birthday_render_tile(std::uint32_t offsetY);
+void hw_ui_birthday_export_end();
+} // namespace hearthwild

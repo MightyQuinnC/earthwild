@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+out="${HEARTHWILD_TEST_OUTPUT:-$(mktemp -d -t hearthwild-tests)}"
+mkdir -p "$out"
+cd "$root"
+python3 tests/browser_build_tests.py
+sh core/test.sh
+sh nearby/test.sh
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined runtime/save_journal.cpp runtime/step_detector.cpp tests/runtime_tests.cpp -o "$out/runtime-tests"
+"$out/runtime-tests"
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Itests/nvs-fakes runtime/nvs_store.cpp tests/nvs_store_tests.cpp -o "$out/nvs-store-tests"
+"$out/nvs-store-tests"
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Itests/archive-nvs-fakes runtime/archive_blobs.cpp runtime/nvs_archive.cpp tests/nvs_archive_tests.cpp -o "$out/nvs-archive-tests"
+"$out/nvs-archive-tests"
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined core/family_archive.cpp runtime/archive_blobs.cpp tests/family_archive_tests.cpp -o "$out/family-archive-tests"
+"$out/family-archive-tests"
+browser_node="${EARTHWILD_NODE:-$(command -v node || true)}"
+if [[ -z "$browser_node" && -x "$HOME/.cache/earthwild-wasm/emsdk/node/24.19.0_64bit/bin/node" ]]; then
+  browser_node="$HOME/.cache/earthwild-wasm/emsdk/node/24.19.0_64bit/bin/node"
+fi
+if [[ -n "$browser_node" ]]; then
+  "$browser_node" tests/browser_archive_tests.mjs
+  "$browser_node" tests/phone_shell_tests.mjs
+  "$browser_node" tests/birthday_export_tests.mjs
+else
+  printf 'Browser archive tests require Node; set EARTHWILD_NODE to run them.\n'
+fi
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp tests/game_journal_tests.cpp -o "$out/game-journal-tests"
+"$out/game-journal-tests"
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp tests/save_migration_tests.cpp -o "$out/save-migration-tests"
+"$out/save-migration-tests"
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/archive_transaction.cpp tests/archive_transaction_tests.cpp -o "$out/archive-transaction-tests"
+"$out/archive-transaction-tests"
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/paired_sidecar.cpp tests/paired_sidecar_tests.cpp -o "$out/paired-sidecar-tests"
+"$out/paired-sidecar-tests"
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/platform_clock.cpp tests/platform_clock_tests.cpp -o "$out/platform-clock-tests"
+"$out/platform-clock-tests"
+python3 tests/timezone_reference_tests.py "$out/platform-clock-tests"
+
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/paired_sidecar.cpp runtime/platform_clock.cpp runtime/platform_store.cpp tests/platform_store_tests.cpp -o "$out/platform-store-tests"
+"$out/platform-store-tests"
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Itests/birthday-capture-fakes -Icore -Iui tests/birthday_capture_tests.cpp -o "$out/birthday-capture-tests"
+"$out/birthday-capture-tests"
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime -Iui core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/platform_clock.cpp runtime/player_settings.cpp tests/player_settings_tests.cpp -o "$out/player-settings-tests"
+"$out/player-settings-tests"
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Itests/nvs-fakes -Icore runtime/nvs_platform.cpp tests/nvs_platform_tests.cpp -o "$out/nvs-platform-tests"
+"$out/nvs-platform-tests"

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Mossmellow</title><desc id="desc">An original Hearthwild companion, illustrated with expressive eyes, warm colors, and a hand-drawn outline.</desc>
+<defs>
+  <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+  <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+  <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+<ellipse cx="122" cy="215" rx="68" ry="11" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M76 188L73 207H91L93 190M147 188L148 207H166L163 187" fill="#697d70"/>
+<path d="M48 134Q30 112 51 99Q38 77 63 70Q69 48 94 59Q112 40 130 58Q154 41 167 65Q193 63 190 88Q214 100 196 123Q210 145 188 157Q189 182 164 183Q154 204 132 192Q110 207 93 190Q66 199 59 177Q36 176 43 155Q28 143 48 134Z" fill="url(#leaf)"/>
+<path d="M70 87Q49 67 54 47Q55 39 63 42L76 61M167 83Q184 62 177 44L165 42L158 63" fill="#d7ba8b"/>
+<path d="M43 45Q54 22 76 39L78 48Q56 55 43 45ZM156 39Q172 23 186 41L184 48Q167 52 156 44Z" fill="#e4aa9d"/>
+<circle cx="57" cy="38" r="3" fill="#fff1cc" stroke="none"/><circle cx="172" cy="36" r="3" fill="#fff1cc" stroke="none"/>
+<path d="M65 119Q51 95 66 90L85 102M159 103L178 90Q193 99 176 120" fill="#709b7e"/>
+<path d="M80 114Q87 90 121 92Q156 92 162 119L153 163Q139 181 119 180Q95 179 84 163Z" fill="url(#cream)"/>
+<g class="pet-eyes" data-feature="eyes" data-growth-animation="adult-blink"><path d="M92 130Q101 139 109 130M132 130Q141 139 149 130" fill="none" stroke-width="3.5"/></g>
+<ellipse cx="120" cy="150" rx="8" ry="6" fill="#8d7d6b" stroke="none"/><path d="M120 157V162M110 164Q120 171 130 164" fill="none" stroke-width="2.5"/>
+<ellipse cx="87" cy="148" rx="9" ry="5" fill="#e9ad9b" stroke="none"/><ellipse cx="154" cy="148" rx="9" ry="5" fill="#e9ad9b" stroke="none"/>
+<path d="M60 138Q67 126 73 138M165 170Q175 156 182 168M100 68Q110 57 117 68" fill="none" stroke="#629d7d" stroke-width="3"/>
+</g></svg>

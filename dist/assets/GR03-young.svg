@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Bellibloom — Young stage</title>
+<desc id="desc">A young Bellibloom, with growing species features and a lively, cheeky expression. Its eyes blink gently.</desc>
+
+<defs>
+ <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+ <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+ <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+
+<ellipse cx="120" cy="215" rx="62" ry="10" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="86" cy="204" rx="18" ry="10" fill="#73b18b"/><ellipse cx="153" cy="204" rx="18" ry="10" fill="#73b18b"/>
+<path d="M79 134Q49 124 48 104Q75 102 88 119M163 133Q191 123 192 102Q165 101 153 120" fill="url(#leaf)"/>
+<path d="M81 115Q86 88 120 89Q154 88 160 116L174 176Q182 193 164 198Q120 211 76 198Q58 194 66 177Z" fill="url(#cream)"/>
+<ellipse cx="121" cy="186" rx="53" ry="12" fill="#cbaa77" stroke-width="3"/>
+<path d="M90 90Q65 91 65 69Q70 49 92 59Q98 35 120 42Q132 44 133 61Q157 43 170 60Q181 80 153 92Q146 112 126 99Q106 116 91 99Z" fill="#eda4a1"/>
+<path d="M83 65L101 75M121 49L120 67M158 65L142 77" fill="none" stroke="#fbd4b5" stroke-width="3"/>
+<circle cx="120" cy="83" r="15" fill="#ffcf7e" stroke-width="3"/>
+<path d="M122 198V206" fill="none" stroke-width="3"/><circle cx="122" cy="212" r="6" fill="#ffce7e" stroke-width="2.5"/>
+<g class="pet-eyes" data-feature="eyes"><ellipse cx="98.5" cy="139" rx="6" ry="8" fill="#203b40" stroke="none"/><circle cx="96.3" cy="135.7" r="2.4" fill="#fff8e6" stroke="none"/><path d="M133.5 139Q141.5 132 149.5 139" fill="none" stroke-width="3.5"/></g><g fill="#ecad9c" opacity=".9" stroke="none"><ellipse cx="82.0" cy="153" rx="9" ry="5"/><ellipse cx="158.0" cy="153" rx="9" ry="5"/></g><g class="pet-mouth" data-feature="mouth"><path d="M109 160Q120 171 132 159" fill="none" stroke-width="3"/></g></g>
+</svg>

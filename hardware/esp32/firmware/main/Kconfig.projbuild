@@ -1,0 +1,8 @@
+menu "Hearthwild releases"
+config HW_UPDATE_URL
+    string "HTTPS signed update manifest URL"
+    default "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/manifest.json"
+    help
+        Set to the published manifest.json URL before distributing firmware.
+        Empty keeps the updater explicitly unconfigured; no example host is contacted.
+endmenu

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Bytebat</title><desc id="desc">An original Hearthwild companion, illustrated with expressive eyes, warm colors, and a hand-drawn outline.</desc>
+<defs>
+  <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+  <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+  <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+<ellipse cx="122" cy="215" rx="68" ry="11" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M90 114Q69 72 24 61L38 106L22 127Q45 123 54 141L65 130L81 154L99 141M151 115Q174 72 215 61L203 108L220 129Q197 122 187 141L176 132L162 154L143 141" fill="#718e99"/>
+<path d="M31 72L68 112L55 129M208 74L175 114L188 130" fill="none" stroke="#b4c7c6" stroke-width="3"/>
+<path d="M93 179L84 199L102 196L113 210L120 186M133 182L138 209L150 197L164 200L153 179" fill="#798b93"/>
+<path d="M84 103L80 52L108 74Q122 69 137 75L163 49L164 104L174 127Q175 166 147 184L121 194L97 184Q69 163 72 130Z" fill="#849aa0"/>
+<path d="M88 66L91 92L105 84M154 64L143 84L158 91" fill="#c1a9c5" stroke-width="2.5"/>
+<path d="M82 119L93 110L112 116L119 109L128 116L149 110L162 120L158 146L143 156L126 150L120 157L112 150L96 154L82 141Z" fill="#465f6a"/>
+<g class="pet-eyes" data-feature="eyes" data-growth-animation="adult-blink"><circle cx="99" cy="130" r="10" fill="#f7cb82" stroke-width="3"/><circle cx="143" cy="129" r="9" fill="#add6c0" stroke-width="3"/>
+<circle cx="97" cy="127" r="3" fill="#fff7df" stroke="none"/><circle cx="140" cy="127" r="2.5" fill="#e9fff2" stroke="none"/></g>
+<path d="M107 158L117 161L121 157L128 161L138 157L135 176L124 178L122 169L116 179L107 175Z" fill="#fff1cc" stroke-width="3"/>
+<path d="M113 165L115 171M129 165V171" fill="none" stroke="#9d9b8d" stroke-width="2"/>
+<path d="M108 91L114 96L109 102M132 96H140M137 92V100" fill="none" stroke="#d0d8cd" stroke-width="3"/>
+<path d="M68 147L60 152M179 147L187 151" fill="none" stroke="#d2b7cc" stroke-width="3"/>
+</g></svg>

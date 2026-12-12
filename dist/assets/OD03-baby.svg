@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Jellyjester — Baby stage</title>
+<desc id="desc">A baby Jellyjester, with round proportions, tiny new features, and large curious eyes. Its eyes blink gently.</desc>
+
+<defs>
+ <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+ <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+ <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+
+<ellipse cx="120" cy="215" rx="52" ry="10" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="91" cy="207" rx="18" ry="10" fill="#af99cc"/><ellipse cx="149" cy="207" rx="18" ry="10" fill="#af99cc"/>
+<path d="M82 157Q63 159 60 149M160 157Q178 155 180 146" fill="none" stroke="#c1adde" stroke-width="13"/>
+<path d="M70 146Q73 110 120 109Q165 109 170 146L179 180Q181 200 158 203Q119 214 79 201Q59 198 63 181Z" fill="url(#lilac)"/>
+<path d="M78 158Q74 177 83 185" fill="none" stroke="#eadcf4" stroke-width="7"/>
+<path d="M90 116Q89 83 116 78Q136 71 143 91Q131 95 129 113Z" fill="#e6b779"/>
+<circle cx="116" cy="78" r="8" fill="#eda8a2"/><path d="M87 113Q119 122 151 113L154 125Q119 136 85 125Z" fill="#9dc09f" stroke-width="3"/>
+<g class="pet-eyes" data-feature="eyes"><ellipse cx="98.0" cy="151" rx="8" ry="11" fill="#203b40" stroke="none"/><circle cx="95.8" cy="147.7" r="2.4" fill="#fff8e6" stroke="none"/><ellipse cx="142.0" cy="151" rx="8" ry="11" fill="#203b40" stroke="none"/><circle cx="139.8" cy="147.7" r="2.4" fill="#fff8e6" stroke="none"/></g><g fill="#ecad9c" opacity=".9" stroke="none"><ellipse cx="82.0" cy="167" rx="9" ry="5"/><ellipse cx="158.0" cy="167" rx="9" ry="5"/></g><g class="pet-mouth" data-feature="mouth"><path d="M112 172Q120 179 128 172" fill="none" stroke-width="3"/></g></g>
+</svg>

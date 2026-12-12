@@ -1,0 +1,679 @@
+#include "hw_board.h"
+#include "hearthwild.hpp"
+#include "hearthwild_ui.hpp"
+#include "save_journal.hpp"
+#include "nvs_store.hpp"
+#include "nvs_archive.hpp"
+#include "archive_transaction.hpp"
+#include "confirmed_checkpoint.hpp"
+#include "nvs_platform.hpp"
+#include "player_settings.hpp"
+#include "step_detector.hpp"
+#include "network.hpp"
+#include "audio.hpp"
+#include "hw_voice.h"
+#include "hw_nearby.h"
+#include "nearby_protocol.hpp"
+#include "away_trail.hpp"
+#include <algorithm>
+#include <atomic>
+#include <cstdio>
+#include <cstring>
+#include <ctime>
+#include <new>
+#include <mutex>
+#include <type_traits>
+#include "esp_attr.h"
+#include "esp_log.h"
+#include "esp_ota_ops.h"
+#include "esp_random.h"
+#include "esp_system.h"
+#include "esp_timer.h"
+#include "nvs_flash.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+namespace {
+using namespace hearthwild;
+static_assert(hearthwild_nearby::kSpeciesCount==hearthwild::kSpeciesCount,"Nearby catalog must match the game roster");
+constexpr char TAG[]="hearthwild";
+#ifdef CONFIG_HW_VOICE_ENGLISH
+constexpr bool voiceRequired=true;
+#else
+constexpr bool voiceRequired=false;
+#endif
+State game{},snapshot{};
+EXT_RAM_BSS_ATTR State candidate{};
+alignas(ArchiveBatch) EXT_RAM_BSS_ATTR unsigned char archiveScratchBytes[sizeof(ArchiveBatch)]{};
+ArchiveBatch& archiveScratch=*reinterpret_cast<ArchiveBatch*>(&archiveScratchBytes);
+std::mutex saveMutex;
+static_assert(std::is_trivially_destructible<State>::value,"Boot in-place state construction requires a trivial destructor");
+bool playerSettings(UiPlayerSettings&);
+Result savePlayerSettings(const UiPlayerSettings&,bool);
+hw::NvsStore storage;
+hw::SaveJournal journal(storage,kSaveVersion);
+hw::NvsStore legacyStorage;
+hw::SaveJournal legacyJournal(legacyStorage,1);
+hw::NvsStore previousStorage;
+hw::SaveJournal previousJournal(previousStorage,2);
+hw::NvsArchiveBlobStore archiveBlobs;
+FamilyArchive familyArchive(archiveBlobs);
+hw::NvsPlatformStore platformStorage;
+hw::PlayerPlatform playerPlatform(platformStorage);
+hw::PlatformProfile candidateProfile{},snapshotProfile{};
+bool platformInitialized=false,platformAvailable=false,rootStorageAvailable=false;
+std::int64_t rawFallbackSecond=0,rawFallbackStarted=0;
+std::int64_t candidateRawSecond=0,snapshotRawSecond=0,elapsedStarted=0;
+bool archiveAvailable=false;
+static_assert(kSaveVersion==3,"Review save-bank migration for a new format");
+hw::StepDetector detector;
+std::atomic<std::uint32_t> revision{0};
+std::atomic<std::uint32_t> savedRevision{0};
+std::atomic<bool> urgent{false},displayAwake{true};
+std::atomic<bool> savesEnabled{false};
+bool networkReady=false;
+std::uint64_t elapsedBase=0;
+std::uint32_t voiceSession=0;
+bool voiceHeld=false;
+unsigned char voiceMonster=kNoIndex;
+bool nearbyReady=false;
+nvs_handle_t preferences=0;
+nvs_handle_t journalPreferences=0;
+std::uint32_t journalReceipt=0;
+char wifiCaption[96]{},updateCaption[128]{};
+
+bool validatePayloadVersion(const void* p,std::size_t size,std::uint16_t expected,std::size_t expectedSize) {
+  if(!p||size!=expectedSize) return false;
+  std::uint16_t version=0;
+  std::memcpy(&version,static_cast<const std::uint8_t*>(p)+offsetof(State,version),sizeof(version));
+  return version==expected&&validateStatePayload(p,size);
+}
+bool validatePayload(const void* p,std::size_t size) {
+  if(!validatePayloadVersion(p,size,kSaveVersion,sizeof(State))) return false;
+  if(!archiveAvailable) return true; // Read-only view when the partition is absent.
+  std::memcpy(&candidate,p,sizeof(candidate));
+  return hw::verifyFamilyHead(candidate,familyArchive,archiveScratch)==ArchiveStatus::Ok;
+}
+bool validatePreviousPayload(const void* p,std::size_t size) {return validatePayloadVersion(p,size,2,10568);}
+bool validateLegacyPayload(const void* p,std::size_t size) {return validatePayloadVersion(p,size,1,9536);}
+void changed(bool important=false) {++revision;if(important)urgent=true;}
+bool awakeParty() {
+  for(unsigned i=0;i<game.partyCount;++i) if(!game.monsters[game.party[i]].sleeping&&!game.monsters[game.party[i]].hibernating) return true;
+  return false;
+}
+Result locked() {Result r{};r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Saved game needs recovery.");return r;}
+std::uint64_t actualElapsed() {
+  return elapsedBase+static_cast<std::uint64_t>(std::max<std::int64_t>(0,esp_timer_get_time()-elapsedStarted)/1000000);
+}
+std::int64_t rawClockSecond(hw::PlatformProfile& profile) {
+  std::int64_t ms=0;bool valid=false;
+  if(profile.source==hw::ClockSource::Rtc&&hw_board_rtc_read(&ms,&valid)==ESP_OK&&valid) {
+    rawFallbackSecond=ms/1000;rawFallbackStarted=esp_timer_get_time();return ms/1000;
+  }
+  if(profile.source==hw::ClockSource::Rtc) {profile.source=hw::ClockSource::Session;profile.clockValid=0;}
+  return rawFallbackSecond+std::max<std::int64_t>(0,esp_timer_get_time()-rawFallbackStarted)/1000000;
+}
+Result synchronizeClock(State& state,hw::PlatformProfile& profile,std::int64_t& raw) {
+  raw=rawClockSecond(profile);
+  if(!state.settings.setupComplete) {
+    const auto utc=raw+profile.rawToUtcSecond;
+    if(utc<0)return locked();
+    const auto local=utc+hw::utcOffsetMinutes(profile.timeZone,profile.automaticDst,utc)*60;
+    if(local<0)return locked();
+    const auto result=rebaseCalendar(state,local/60,actualElapsed());
+    if(result)profile.processedUtcMinute=utc/60;
+    return result;
+  }
+  return hw::advancePlatformClock(state,profile,raw,actualElapsed());
+}
+bool beginCandidate(Result& clock) {
+  candidate=game;candidateProfile=playerPlatform.profile();
+  clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
+  if(!clock) {savesEnabled=false;return false;}
+  return true;
+}
+Result familyFailure(ArchiveStatus status) {
+  Result r{};r.error=status==ArchiveStatus::Full?Error::Capacity:Error::ArchiveUnavailable;
+  std::snprintf(r.message,sizeof(r.message),status==ArchiveStatus::Full?
+    "Family storage is full. Your companions and history are safe.":
+    "Family storage is unavailable. No companions or supplies were changed.");
+  return r;
+}
+void applyEvents(const Result& r) {
+  if(r.events&Changed) changed();
+  if((r.events&Encounter)&&awakeParty()&&game.settings.soundEnabled) hw::audio_play(hw::Sound::Encounter);
+}
+bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false) {
+  if(!result||(result.events&Changed)==0) return static_cast<bool>(result);
+  std::lock_guard<std::mutex> guard(saveMutex);
+  if(!savesEnabled&&!(clockRecovery&&rootStorageAvailable&&platformAvailable&&playerPlatform.healthy())) {result=locked();return false;}
+  bool appended=false;
+  const auto staged=hw::stageFamilyDelta(game,candidate,familyArchive,archiveScratch,appended);
+  if(staged!=ArchiveStatus::Ok) {result=familyFailure(staged);return false;}
+  if(appended||durable) {
+    const bool prepared=playerPlatform.prepare(candidate,journal,candidateProfile,candidateRawSecond);
+    if(clockRecovery&&prepared)savesEnabled=true;
+    if(!prepared||!validateState(candidate)||!hw::saveConfirmedCheckpoint(journal,savesEnabled,&candidate,sizeof(candidate))||!playerPlatform.confirm(candidate,journal)) {
+      // A failed readback may follow a completed write. Stop this old live
+      // branch until boot selects the latest fully verified bundle.
+      savesEnabled=false;result=locked();
+      std::snprintf(result.message,sizeof(result.message),"Saving could not be confirmed. Restart to recover your preserved family.");
+      return false;
+    }
+  }
+  else playerPlatform.profile()=candidateProfile;
+  game=candidate;applyEvents(result);
+  if(appended||durable) {savedRevision=revision.load();urgent=false;}
+  return true;
+}
+Result dispatch(Action action) {
+  if(!savesEnabled) return locked();
+  const auto update=hw::network_status().update;
+  if(update==hw::UpdateStage::Downloading||update==hw::UpdateStage::Ready) return locked();
+  if(action.kind==ActionKind::SetSleepSchedule&&!game.settings.setupComplete)return locked();
+  Result clock{};if(!beginCandidate(clock))return locked();
+  auto r=act(candidate,action,&familyArchive);
+  if(r)r.events|=clock.events;
+  else {publishCandidate(clock);return r;}
+  publishCandidate(r);
+  if(r&&(r.events&Changed)&&action.kind!=ActionKind::PetTap&&savedRevision!=revision) urgent=true;
+  hw::audio_enable(game.settings.soundEnabled);
+  return r;
+}
+Result breedPair(unsigned char a,unsigned char b,const Inheritance& choices) {
+  if(!savesEnabled) return locked();
+  const auto update=hw::network_status().update;
+  if(update==hw::UpdateStage::Downloading||update==hw::UpdateStage::Ready) return locked();
+  Result clock{};if(!beginCandidate(clock))return locked();
+  auto r=breed(candidate,a,b,choices,&familyArchive);
+  if(r)r.events|=clock.events;else {publishCandidate(clock);return r;}
+  publishCandidate(r,true);return r;
+}
+void setScreen(bool awake) {
+  hw_voice_cancel();voiceHeld=false;
+  hw_ui_set_display_awake(awake);
+  if(!awake) hw::audio_stop();
+  if(hw_board_set_screen_awake(awake)==ESP_OK) displayAwake=awake;
+  if(!awake) urgent=true;
+}
+bool addAccepted(unsigned count) {
+  if(!count) return true;
+  if(!savesEnabled||!game.settings.setupComplete) return false;
+  if(hw_ui_growth_active()) game.interactUntilSecond=game.elapsedSecond+2;
+  if(!game.world.camp&&!game.world.inTown&&awakeParty()) {
+    constexpr int dx[]={0,1,0,-1},dy[]={-1,0,1,0};
+    const int x=game.world.x+dx[game.world.direction],y=game.world.y+dy[game.world.direction];
+    if(x<0||x>=9||y<0||y>=9||!canEnterTile(game,x,y)) hw::audio_play(hw::Sound::Error);
+  }
+  Result clock{};if(!beginCandidate(clock))return false;
+  auto r=addSteps(candidate,count,&familyArchive);if(r)r.events|=clock.events;
+  const bool accepted=publishCandidate(r);hw_ui_result(r);return accepted;
+}
+bool flushSave() {
+  if(!savesEnabled) return false;
+  std::uint32_t candidateRevision=0;
+  if(!hw_board_gui_lock(500)) return false;
+  const auto priorMinute=game.wallMinute;Result clock{};
+  if(!beginCandidate(clock)) {hw_board_gui_unlock();return false;}
+  game=candidate;playerPlatform.profile()=candidateProfile;
+  if(game.wallMinute!=priorMinute||(clock.events&~Changed)) {applyEvents(clock);hw_ui_result(clock);}
+  snapshot=game;snapshotProfile=playerPlatform.profile();snapshotRawSecond=candidateRawSecond;
+  candidateRevision=revision.load();hw_board_gui_unlock();
+  bool saved=false;
+  {
+    std::lock_guard<std::mutex> guard(saveMutex);
+    if(!savesEnabled||revision.load()!=candidateRevision) return false;
+    saved=playerPlatform.prepare(snapshot,journal,snapshotProfile,snapshotRawSecond)&&validateState(snapshot)&&hw::saveConfirmedCheckpoint(journal,savesEnabled,&snapshot,sizeof(snapshot))&&playerPlatform.confirm(snapshot,journal,false);
+    if(!saved) savesEnabled=false;
+    if(saved) savedRevision=candidateRevision;
+  }
+  if(!saved) {
+    ESP_LOGE(TAG,"Checkpoint could not be confirmed; preserving both roots for restart recovery");return false;
+  }
+  if(hw_board_gui_lock(100)) {
+    if(revision.load()==candidateRevision) urgent=false;
+    hw_board_gui_unlock();
+  }
+  return true;
+}
+bool initializePlatform() {
+  rootStorageAvailable=savesEnabled.load();
+  platformAvailable=platformStorage.open(!rootStorageAvailable);
+  if(!rootStorageAvailable||!platformAvailable) {savesEnabled=false;return false;}
+  hw::PlatformProfile legacy{};
+  legacy.checkpointRawSecond=game.savedWallSecond?game.savedWallSecond:game.wallMinute*60;
+  legacy.checkpointUtcSecond=legacy.checkpointRawSecond;
+  legacy.processedUtcMinute=game.wallMinute;
+  legacy.checkpointLocalMinute=game.wallMinute;
+  legacy.checkpointElapsedSecond=game.elapsedSecond;
+  std::int64_t rtcMs=0;bool rtcValid=false;
+  hw_board_rtc_read(&rtcMs,&rtcValid);
+  legacy.source=rtcValid?hw::ClockSource::Rtc:hw::ClockSource::Session;
+  legacy.clockValid=rtcValid;
+  const auto status=playerPlatform.load(game,journal,legacy);
+  auto& profile=playerPlatform.profile();
+  rawFallbackSecond=profile.checkpointRawSecond;rawFallbackStarted=esp_timer_get_time();
+  elapsedBase=game.elapsedSecond;elapsedStarted=esp_timer_get_time();
+  if(status==hw::PlatformLoad::Recovery) {platformInitialized=true;savesEnabled=false;return false;}
+  // The battery-backed RTC is a raw, unshifted counter. Zone/DST changes never
+  // enter this elapsed-time calculation. A failed/backward RTC resumes from a
+  // monotonic session without inventing an away interval.
+  if(profile.source==hw::ClockSource::Rtc&&rtcValid&&rtcMs/1000>=profile.checkpointRawSecond) {
+    rawFallbackSecond=rtcMs/1000;
+    if(game.settings.setupComplete)elapsedBase+=static_cast<std::uint64_t>(rtcMs/1000-profile.checkpointRawSecond);
+  } else {
+    profile.source=hw::ClockSource::Session;profile.clockValid=0;
+  }
+  platformInitialized=true;
+  Result clock{};
+  if(!beginCandidate(clock))return false;
+  clock.events|=Changed;
+  return publishCandidate(clock,true);
+}
+hw::PlatformProfile settingsClock(std::int64_t& raw) {
+  auto profile=playerPlatform.profile();raw=rawClockSecond(profile);
+  // Network time is a preview/explicit-commit source. It never silently jumps
+  // a running game clock or awards care before Finish.
+  const auto networkUtc=std::time(nullptr);
+  if(!profile.clockValid&&networkReady&&hw::network_status().connected&&networkUtc>=1700000000&&networkUtc<4102444800ll) {
+    profile.rawToUtcSecond=networkUtc-raw;profile.clockValid=1;
+  }
+  return profile;
+}
+bool playerSettings(UiPlayerSettings& out) {
+  if(!platformInitialized||!platformAvailable||!playerPlatform.healthy())return false;
+  std::int64_t raw=0;const auto profile=settingsClock(raw);
+  const bool filled=hw::fillPlayerSettings(game,profile,raw,out);
+  if(playerPlatform.recovering())out.applyDateTime=true;
+  return filled;
+}
+bool previewPlayerSettings(UiPlayerSettings& draft) {
+  if(!platformInitialized||!platformAvailable||!playerPlatform.healthy())return false;
+  std::int64_t raw=0;const auto profile=settingsClock(raw);
+  return hw::previewPlayerSettings(profile,raw,draft);
+}
+Result savePlayerSettings(const UiPlayerSettings& input,bool finishSetup) {
+  if(!rootStorageAvailable||!platformAvailable||!playerPlatform.healthy())return locked();
+  esp_ota_img_states_t trial{};
+  if(esp_ota_get_state_partition(esp_ota_get_running_partition(),&trial)==ESP_OK&&trial==ESP_OTA_IMG_PENDING_VERIFY) {
+    auto result=locked();std::snprintf(result.message,sizeof(result.message),"Startup check is running. Try Finish again in 30 seconds.");return result;
+  }
+  const auto update=hw::network_status().update;
+  if(update==hw::UpdateStage::Downloading||update==hw::UpdateStage::Ready)return locked();
+  Result clock{};
+  if(playerPlatform.recovering()) {
+    if(!input.applyDateTime) {auto r=locked();std::snprintf(r.message,sizeof(r.message),"Confirm the current local date and time to recover the clock.");return r;}
+    candidate=game;candidateProfile=playerPlatform.profile();candidateRawSecond=rawClockSecond(candidateProfile);
+  } else if(!beginCandidate(clock))return locked();
+  // A trusted network preview can initialize an unset clock without changing
+  // the RTC until after every input has been checked on the private candidate.
+  if(!candidateProfile.clockValid&&!input.applyDateTime)candidateProfile=settingsClock(candidateRawSecond);
+  auto result=hw::applyPlayerSettings(candidate,candidateProfile,input,finishSetup,candidateRawSecond,actualElapsed());
+  if(!result)return result;
+  result.events|=clock.events;
+  const auto targetUtc=candidateRawSecond+candidateProfile.rawToUtcSecond;
+  std::int64_t rtcMs=0;bool rtcValid=false;
+  hw_board_rtc_read(&rtcMs,&rtcValid);
+  if(!rtcValid||playerPlatform.recovering()) {
+    // Serialize the durable hardware intent with paired autosaves. Latch the
+    // live branch before touching RTC: an older captured flush must not commit
+    // or try to confirm against the new pending nonce.
+    std::lock_guard<std::mutex> guard(saveMutex);savesEnabled=false;
+    const auto nonce=(std::uint64_t(esp_random())<<32)|esp_random();
+    // An interrupted first RTC initialization can leave a valid raw RTC and an
+    // uncommitted pending marker. An explicit manual retry replaces that nonce
+    // before committing its newly paired root; it does not reuse stale care.
+    if(!playerPlatform.beginRtcInitialization(game.gameUuid,nonce?nonce:1)||(!rtcValid&&(hw_board_rtc_set(targetUtc*1000)!=ESP_OK||hw_board_rtc_read(&rtcMs,&rtcValid)!=ESP_OK||!rtcValid))) {
+      savesEnabled=false;auto r=locked();std::snprintf(r.message,sizeof(r.message),"The clock could not be confirmed. Your game is preserved; retry Setup.");return r;
+    }
+    candidateProfile.clockNonce=nonce?nonce:1;
+  }
+  candidateRawSecond=rtcMs/1000;candidateProfile.source=hw::ClockSource::Rtc;candidateProfile.clockValid=1;
+  candidateProfile.rawToUtcSecond=targetUtc-candidateRawSecond;
+  candidateProfile.processedUtcMinute=targetUtc/60;
+  rawFallbackSecond=candidateRawSecond;rawFallbackStarted=esp_timer_get_time();
+  if(!publishCandidate(result,true,true))return result;
+  hw::audio_enable(game.settings.soundEnabled);return result;
+}
+bool birthdayDue() {
+  if(!savesEnabled||!game.settings.setupComplete||!playerPlatform.profile().clockValid)return false;
+  auto profile=playerPlatform.profile();const auto raw=rawClockSecond(profile);hw::CalendarTime local{};
+  return profile.clockValid&&hw::localCalendar(raw+profile.rawToUtcSecond,profile.timeZone,profile.automaticDst,local)&&hw::birthdayDue(profile,local);
+}
+Result acknowledgeBirthday() {
+  if(!savesEnabled)return locked();
+  Result clock{};if(!beginCandidate(clock))return locked();
+  hw::CalendarTime local{};
+  if(!candidateProfile.clockValid||!hw::localCalendar(candidateRawSecond+candidateProfile.rawToUtcSecond,candidateProfile.timeZone,candidateProfile.automaticDst,local)||!hw::birthdayDue(candidateProfile,local)||!hw::markBirthdayYear(candidateProfile,local.year))return locked();
+  Result result{};result.events=Changed|clock.events;std::snprintf(result.message,sizeof(result.message),"Birthday card opened.");
+  publishCandidate(result,true);return result;
+}
+
+void setClock(unsigned short hour,unsigned short minute) {
+  UiPlayerSettings settings{};
+  if(!playerSettings(settings)||hour>23||minute>59)return;
+  settings.hour=hour;settings.minute=minute;settings.applyDateTime=true;
+  const auto result=savePlayerSettings(settings,false);
+  if(!result)hw_ui_notice("Clock",result.message);
+}
+void cue(UiCue value,unsigned char species) { hw::audio_play(static_cast<hw::Sound>(value),species); }
+void connectWifi(const char* ssid,const char* password) {
+  if(!networkReady||!hw::network_connect(ssid,password)) hw::audio_play(hw::Sound::Error);
+}
+const char* wifiStatus() {
+  const auto net=hw::network_status();
+  std::snprintf(wifiCaption,sizeof(wifiCaption),"%s%s%s",net.connected?"Wi-Fi: ":net.configured?"Connecting: ":"Wi-Fi not set",net.configured?net.ssid:"",networkReady?"":" (unavailable)");
+  return wifiCaption;
+}
+const char* updateStatus() {
+  auto net=hw::network_status();
+  if(net.update==hw::UpdateStage::Downloading) std::snprintf(updateCaption,sizeof(updateCaption),"%s %u%%",net.detail,net.percent);
+  else std::snprintf(updateCaption,sizeof(updateCaption),"%s%s%s",net.detail,net.version[0]?"\n":"",net.version);
+  return updateCaption;
+}
+void installUpdate() {
+  if(!savesEnabled||game.battle.phase!=BattlePhase::None||!hw::network_install_update()) hw::audio_play(hw::Sound::Error);
+}
+UiPetExpression voiceExpression(unsigned intent) {
+  if(!game.partyCount) return UiPetExpression::Neutral;
+  const auto& m=game.monsters[voiceMonster<game.monsterCount?voiceMonster:game.party[0]];
+  switch(intent) {
+    case 2:return m.hunger>=50?UiPetExpression::Sad:UiPetExpression::Happy;
+    case 3:return m.playNeed>=50?UiPetExpression::Neutral:UiPetExpression::Happy;
+    case 4:return m.cleanliness<50?UiPetExpression::Sad:UiPetExpression::Happy;
+    case 6:return m.bond>=60?UiPetExpression::Happy:UiPetExpression::Neutral;
+    default:break;
+  }
+  if(!m.hp||m.hunger>=70||m.playNeed>=80||m.cleanliness<=20||m.bond<25) return UiPetExpression::Sad;
+  if(m.hunger<50&&m.playNeed<50&&m.cleanliness>=50&&m.bond>=50) return UiPetExpression::Happy;
+  return UiPetExpression::Neutral;
+}
+void nearbyEnable(bool yes) {
+  if(!nearbyReady) {hw::audio_play(hw::Sound::Error);return;}
+  hw_nearby_set_enabled(yes);
+  if(preferences&&nvs_set_u8(preferences,"nearby",yes?1:0)==ESP_OK) nvs_commit(preferences);
+}
+std::uint32_t journalReadReceipt() { return journalReceipt; }
+bool saveJournalReceipt(std::uint32_t receipt) {
+  if(!savesEnabled||!journalPreferences) return false;
+  auto error=nvs_set_u32(journalPreferences,"read_hash",receipt);
+  if(error==ESP_OK) error=nvs_commit(journalPreferences);
+  if(error!=ESP_OK) {
+    ESP_LOGW(TAG,"Journal read marker was not saved: %s",esp_err_to_name(error));
+    return false;
+  }
+  journalReceipt=receipt;
+  return true;
+}
+void journalMarkRead(std::uint32_t receipt) {
+  // Content hashes are opaque, not ordered counters. Avoid another flash write
+  // when the same journal is opened repeatedly.
+  if(receipt!=journalReceipt) saveJournalReceipt(receipt);
+}
+EntityId familyRoot(unsigned char index) {return index<game.monsterCount?game.monsters[index].id:0;}
+ArchiveStatus familyNodeView(EntityId id,FamilyNode& out) {return familyNode(game,id,out,archiveAvailable?&familyArchive:nullptr);}
+ArchiveStatus familyChildren(EntityId parent,EntityId after,FamilyNode* rows,unsigned char capacity,unsigned char& count,bool& more) {
+  count=0;more=false;
+  if(!archiveAvailable) return ArchiveStatus::Unsupported;
+  const auto status=familyArchive.listChildren(game.gameUuid,game.archiveHead,parent,after,rows,capacity,count,more);
+  if(status!=ArchiveStatus::Ok) return status;
+  for(unsigned i=0;i<count;++i) {FamilyNode current{};if(familyNode(game,rows[i].id,current,&familyArchive)==ArchiveStatus::Ok)rows[i]=current;}
+  return ArchiveStatus::Ok;
+}
+ArchiveStatus coldPage(EntityId after,FamilyNode* rows,unsigned char capacity,unsigned char& count,bool& more) {
+  if(!archiveAvailable) {count=0;more=false;return ArchiveStatus::Unsupported;}
+  return hw::listColdFamily(game,familyArchive,after,rows,capacity,count,more);
+}
+bool familyMayMutate() {
+  const auto update=hw::network_status().update;
+  return savesEnabled&&update!=hw::UpdateStage::Downloading&&update!=hw::UpdateStage::Ready;
+}
+Result archivePet(unsigned char index) {
+  if(!familyMayMutate()) return locked();
+  Result clock{};if(!beginCandidate(clock))return locked();
+  auto result=act(candidate,{ActionKind::SetHibernation,index,1},&familyArchive);
+  if(result) result=coldArchive(candidate,index);
+  if(result)result.events|=clock.events;
+  publishCandidate(result,true);return result;
+}
+Result restorePet(EntityId id) {
+  if(!familyMayMutate()) return locked();
+  PetRecord pet{};const auto status=familyArchive.getPet(game.gameUuid,game.archiveHead,id,pet);
+  if(status!=ArchiveStatus::Ok) return familyFailure(status);
+  Result clock{};if(!beginCandidate(clock))return locked();
+  auto result=restoreCold(candidate,pet);
+  if(result) {
+    unsigned index=0;while(index<candidate.monsterCount&&candidate.monsters[index].id!=id)++index;
+    if(index==candidate.monsterCount) return familyFailure(ArchiveStatus::Corrupt);
+    const auto wake=act(candidate,{ActionKind::SetHibernation,static_cast<std::uint16_t>(index),0},&familyArchive);
+    if(!wake) return wake;
+  }
+  if(result)result.events|=clock.events;
+  publishCandidate(result,true);return result;
+}
+void initJournalReceipt(bool freshGame) {
+  journalReceipt=0;
+  if(!savesEnabled) return;
+  const auto opened=nvs_open_from_partition("game_save","journal_ui_v3",NVS_READWRITE,&journalPreferences);
+  if(opened!=ESP_OK) {
+    ESP_LOGW(TAG,"Journal read marker unavailable: %s",esp_err_to_name(opened));
+    return;
+  }
+  if(freshGame) { saveJournalReceipt(0);return; }
+  std::uint32_t receipt=0;
+  const auto loaded=nvs_get_u32(journalPreferences,"read_hash",&receipt);
+  if(loaded==ESP_OK) journalReceipt=receipt;
+  else if(loaded==ESP_ERR_NVS_NOT_FOUND) {
+    nvs_handle_t prior=0;
+    if(nvs_open_from_partition("game_save","journal_ui",NVS_READONLY,&prior)==ESP_OK) {
+      if(nvs_get_u32(prior,"read_hash",&receipt)==ESP_OK) saveJournalReceipt(receipt);
+      nvs_close(prior);
+    }
+  }
+  else if(loaded!=ESP_ERR_NVS_NOT_FOUND) ESP_LOGW(TAG,"Journal read marker could not be loaded: %s",esp_err_to_name(loaded));
+}
+bool loadedRecord(hw::LoadStatus value) {return value==hw::LoadStatus::Loaded||value==hw::LoadStatus::Recovered;}
+hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
+  using hw::LoadStatus;
+  freshGame=false;savesEnabled=false;
+  // A volatile recovery view only; this placeholder is never checkpointed.
+  ::new (static_cast<void*>(&game)) State(createGame(1,480));
+  archiveAvailable=archiveBlobs.open()==hw::BlobStatus::Ok;
+  if(!storage.open("hearthwild_v3",!archiveAvailable)) return LoadStatus::IoError;
+  std::uint32_t readySchema=0;
+  const auto marker=storage.readFormatReady(readySchema);
+  std::size_t bytes=0;
+  const auto current=journal.load(&snapshot,sizeof(snapshot),bytes,validatePayload);
+  if(loadedRecord(current)) {
+    const auto imported=importStatePayload(&snapshot,bytes,game);
+    if(!imported||!validateState(game)) return LoadStatus::Corrupt;
+    if(!archiveAvailable) return LoadStatus::IoError;
+    if(marker==hw::ReadStatus::Error||(marker==hw::ReadStatus::Ok&&readySchema!=kSaveVersion)) return LoadStatus::IoError;
+    if((imported.events&Changed)&&!journal.save(&game,sizeof(game))) return LoadStatus::IoError;
+    if(marker==hw::ReadStatus::Missing&&!storage.writeFormatReady(kSaveVersion)) return LoadStatus::IoError;
+    savesEnabled=true;return current;
+  }
+  // Once activated, a v3 bank never silently falls back to pre-upgrade progress.
+  if(marker!=hw::ReadStatus::Missing) return marker==hw::ReadStatus::Error?LoadStatus::IoError:LoadStatus::Corrupt;
+  if(current==LoadStatus::IoError) return current;
+  if(!previousStorage.open("hearthwild_v2",true)) return LoadStatus::IoError;
+  std::uint32_t previousSchema=0;
+  const auto previousMarker=previousStorage.readFormatReady(previousSchema);
+  const auto previous=previousJournal.load(&snapshot,sizeof(snapshot),bytes,validatePreviousPayload);
+  bool recovered=current==LoadStatus::Corrupt||previous==LoadStatus::Recovered;
+  if(loadedRecord(previous)) {
+    const auto imported=importStatePayload(&snapshot,bytes,game);
+    if(!imported||!validateState(game)) return LoadStatus::Corrupt;
+    if(previousMarker==hw::ReadStatus::Error||(previousMarker==hw::ReadStatus::Ok&&previousSchema!=2)) return LoadStatus::IoError;
+  } else {
+    // Preserve the old v2 activation policy too: corruption after activation is
+    // a recovery error, never permission to rewind even further to v1.
+    if(previousMarker!=hw::ReadStatus::Missing) return previousMarker==hw::ReadStatus::Error?LoadStatus::IoError:LoadStatus::Corrupt;
+    if(previous==LoadStatus::IoError) return previous;
+    if(!legacyStorage.open("hearthwild",true)) return LoadStatus::IoError;
+    const auto legacy=legacyJournal.load(&snapshot,sizeof(snapshot),bytes,validateLegacyPayload);
+    if(loadedRecord(legacy)) {
+      const auto imported=importStatePayload(&snapshot,bytes,game);
+      if(!imported||!validateState(game)) return LoadStatus::Corrupt;
+      recovered=recovered||legacy==LoadStatus::Recovered;
+    } else if(current==LoadStatus::Empty&&previous==LoadStatus::Empty&&legacy==LoadStatus::Empty) {
+      ::new (static_cast<void*>(&game)) State(createGame(esp_random()?:1,initialMinute));
+      game.settings.setupComplete=0;game.settings.bedMinute=22*60+30;sealState(game);freshGame=true;
+    } else return legacy==LoadStatus::Empty?LoadStatus::Corrupt:legacy;
+  }
+  if(!archiveAvailable) return LoadStatus::IoError;
+  candidate=game;
+  if(hw::stageInitialFamily(candidate,familyArchive,archiveScratch)!=ArchiveStatus::Ok||!validateState(candidate)) return LoadStatus::IoError;
+  // The archive is durable before the root, and the verified root before the
+  // activation marker. Clock/RNG anchors are preserved during migration.
+  if(!journal.save(&candidate,sizeof(candidate))||!storage.writeFormatReady(kSaveVersion)) return LoadStatus::IoError;
+  game=candidate;savesEnabled=true;
+  return recovered?LoadStatus::Recovered:freshGame?LoadStatus::Empty:LoadStatus::Loaded;
+}
+}
+
+extern "C" void app_main() {
+  const auto nvsStatus=nvs_flash_init();
+  ESP_ERROR_CHECK(hw_board_init());
+  ::new (static_cast<void*>(&archiveScratchBytes)) ArchiveBatch;
+  std::int64_t rtcMs=0;bool rtcValid=false;
+  hw_board_rtc_read(&rtcMs,&rtcValid);
+  bool freshGame=false;
+  const auto loaded=loadGame(rtcValid?rtcMs/60000:480,freshGame);
+  initJournalReceipt(freshGame);
+  initializePlatform();
+  hw::audio_init();hw::audio_enable(game.settings.soundEnabled);
+  const auto voiceInit=hw_voice_init();
+  if(nvsStatus==ESP_OK) networkReady=hw::network_init();
+  if(nvsStatus==ESP_OK) {
+    nearbyReady=hw_nearby_init();
+    unsigned char enabled=1;
+    if(nvs_open("earthwild_prefs",NVS_READWRITE,&preferences)==ESP_OK) nvs_get_u8(preferences,"nearby",&enabled);
+    const auto& lead=game.monsters[game.party[0]];
+    hw_nearby_set_pet(lead.species,lead.stage);hw_nearby_set_enabled(nearbyReady&&enabled);
+  }
+  if(hw_board_gui_lock(1000)) {
+    UiHooks hooks{};hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.set_clock=setClock;
+    hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
+    hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
+    hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;
+    hooks.display_sleep=[](){setScreen(false);};hooks.add_test_steps=[](unsigned count){addAccepted(count);};
+    hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;
+    hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;
+    hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
+    hooks.stable_cold_page=coldPage;hooks.archive_pet=archivePet;hooks.restore_pet=restorePet;
+    hooks.wifi_setup_available=true;hooks.wifi_connected=[](){return networkReady&&hw::network_status().connected;};
+    hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
+    hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
+    hooks.preview_player_settings=previewPlayerSettings;
+    hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;
+    hw_ui_init(&game,hooks);
+    if(!savesEnabled) hw_ui_notice("Save recovery","Your saved game could not be loaded safely. It has been preserved. Do not erase the device.");
+    else if(loaded==hw::LoadStatus::Recovered) hw_ui_notice("Recovered","Your previous complete autosave was recovered.");
+    hw_board_gui_unlock();
+  }
+  std::int64_t lastTick=0,lastSave=0,lastSaveAttempt=0;bool trialConfirmed=false;
+  std::uint32_t pendingSteps=0;
+  hw_nearby_greeting_t pendingGreeting{};bool hasGreeting=false;
+  std::int64_t greetingAt=0;
+  unsigned char advertisedSpecies=255,advertisedStage=255;
+  hw::UpdateStage previousUpdate=hw::UpdateStage::Unconfigured;
+  for(;;) {
+    const auto micros=esp_timer_get_time();
+    hw_accel_sample_t sample{};
+    if(hw_board_read_accel(&sample)==ESP_OK) {
+      if(sample.discontinuity) detector.reset();
+      const bool step=detector.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000);
+      if(step&&pendingSteps<1000000) ++pendingSteps;
+    }
+    if(pendingSteps&&hw_board_gui_lock(50)) {
+      if(addAccepted(pendingSteps)) pendingSteps=0;
+      hw_board_gui_unlock();
+    }
+    hw_board_event_t input{};
+    while(hw_board_poll_event(&input,0)) {
+      if(input.type==HW_BOARD_PWR_SHORT) {
+        if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
+      } else if(input.type==HW_BOARD_PWR_LONG) {
+        hw_voice_cancel();voiceHeld=false;
+        if(pendingSteps&&hw_board_gui_lock(200)) {if(addAccepted(pendingSteps))pendingSteps=0;hw_board_gui_unlock();}
+        if(!pendingSteps&&flushSave()&&savedRevision==revision) {hw::audio_enable(false);hw_board_power_off();}
+        else hw::audio_play(hw::Sound::Error);
+      } else if(input.type==HW_BOARD_BOOT_PRESS) {
+        if(hw_board_gui_lock(200)) {
+          voiceMonster=hw_ui_selected_monster();
+          bool nearbyMonster=atHome(game);
+          for(unsigned i=0;i<game.partyCount;++i) nearbyMonster=nearbyMonster||game.party[i]==voiceMonster;
+          const bool mayTalk=displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&voiceMonster<game.monsterCount&&!game.monsters[voiceMonster].sleeping&&!game.monsters[voiceMonster].hibernating;
+          hw_board_gui_unlock();
+          if(!mayTalk) continue;
+          ++voiceSession;voiceHeld=hw_voice_start(voiceSession);
+          if(hw_board_gui_lock(200)) {
+            const auto status=hw_voice_status();hw_ui_voice_status(voiceHeld,status.message);hw_board_gui_unlock();
+          }
+        }
+      } else if(input.type==HW_BOARD_BOOT_RELEASE) {if(voiceHeld) {hw_voice_finish();voiceHeld=false;}}
+      else {hw_voice_cancel();voiceHeld=false;}
+    }
+    hw_voice_result_t spoken{};
+    while(hw_voice_poll(&spoken)) {
+      if(spoken.session_id!=voiceSession||spoken.canceled) continue;
+      if(hw_board_gui_lock(100)) {
+        if(spoken.recognized) hw_ui_pet_reaction(voiceExpression(spoken.intent_id));
+        else hw_ui_voice_status(false,spoken.message);
+        if(spoken.recognized&&game.partyCount) {const auto& m=game.monsters[voiceMonster<game.monsterCount?voiceMonster:game.party[0]];hw::audio_play(m.hunger>=70?hw::Sound::Grumpy:hw::Sound::Happy,m.species);}
+        hw_board_gui_unlock();
+      }
+    }
+    if(micros-lastTick>=1000000) {
+      lastTick=micros;
+      if(savesEnabled&&hw_board_gui_lock(100)) {
+        if(game.settings.setupComplete) {
+          const auto previousMinute=game.wallMinute;Result clock{};
+          if(beginCandidate(clock)) {
+            game=candidate;playerPlatform.profile()=candidateProfile;
+            // Subminute deadlines remain responsive; only real care boundaries
+            // or non-cosmetic events schedule an autosave.
+            if(game.wallMinute!=previousMinute||(clock.events&~Changed))applyEvents(clock);
+            hw_ui_result(clock);
+            if(!displayAwake) {
+              candidate=game;candidateProfile=playerPlatform.profile();
+              auto away=hw::continue_away_trail(candidate,&familyArchive);publishCandidate(away);hw_ui_result(away);
+            }
+          }
+        }
+        const auto& lead=game.monsters[game.party[0]];
+        if(lead.species!=advertisedSpecies||lead.stage!=advertisedStage) {
+          hw_nearby_set_pet(lead.species,lead.stage);advertisedSpecies=lead.species;advertisedStage=lead.stage;
+        }
+        hw_board_gui_unlock();
+      }
+      const auto update=hw::network_status().update;
+      if(update!=previousUpdate&&hw_board_gui_lock(100)) {hw_ui_refresh();hw_board_gui_unlock();previousUpdate=update;}
+    }
+    if(hw_board_gui_lock(20)) {hw_ui_tick();hw_board_gui_unlock();}
+    if(nearbyReady&&displayAwake&&hw_nearby_enabled()) {
+      if(!hasGreeting&&hw_nearby_poll(&pendingGreeting)) {hasGreeting=true;greetingAt=micros;}
+      if(hasGreeting&&micros-greetingAt>60000000) hasGreeting=false;
+      if(hasGreeting&&hw_board_gui_lock(20)) {
+        if(hw_ui_nearby_greeting(pendingGreeting.species,pendingGreeting.stage)) {
+          hw::audio_play(hw::Sound::Happy,pendingGreeting.species);hasGreeting=false;
+        }
+        hw_board_gui_unlock();
+      }
+    } else hasGreeting=false;
+    if(revision!=savedRevision&&(urgent||micros-lastSave>=2000000)&&micros-lastSaveAttempt>=250000) {
+      lastSaveAttempt=micros;if(flushSave()) lastSave=micros;
+    }
+    if(hw::network_status().update==hw::UpdateStage::Ready&&!pendingSteps&&flushSave()&&savedRevision==revision&&hw::network_activate_update()) esp_restart();
+    if(!trialConfirmed&&micros>=30000000) {
+      esp_ota_img_states_t otaState{};
+      const bool pending=esp_ota_get_state_partition(esp_ota_get_running_partition(),&otaState)==ESP_OK&&otaState==ESP_OTA_IMG_PENDING_VERIFY;
+      if(!pending) trialConfirmed=true;
+      else if(!savesEnabled||!hw_board_status().imu_available||(voiceRequired&&voiceInit!=ESP_OK)) {
+        esp_ota_mark_app_invalid_rollback_and_reboot();
+      } else if(savedRevision==revision&&esp_ota_mark_app_valid_cancel_rollback()==ESP_OK) trialConfirmed=true;
+    }
+    vTaskDelay(pdMS_TO_TICKS(20));
+  }
+}

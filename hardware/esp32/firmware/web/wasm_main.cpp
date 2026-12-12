@@ -1,0 +1,483 @@
+#include "hearthwild.hpp"
+#include "hearthwild_ui.hpp"
+#include "save_journal.hpp"
+#include "away_trail.hpp"
+#include "archive_transaction.hpp"
+#include "confirmed_checkpoint.hpp"
+#include "browser_archive.hpp"
+#include "browser_platform.hpp"
+#include "player_settings.hpp"
+#include "birthday_capture.hpp"
+#include "lvgl.h"
+#include <emscripten.h>
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <cstdio>
+#include <cstring>
+#include <vector>
+
+EM_JS(int, browser_can_write, (), {return globalThis.EarthwildArchiveWriter&&globalThis.EarthwildArchiveWriter.allowed?1:0;});
+EM_JS(void, browser_storage_reason, (char* out,int capacity), {
+  var message=globalThis.EarthwildArchiveWriter&&globalThis.EarthwildArchiveWriter.reason;
+  stringToUTF8(message||'Your previous save is preserved. Safe saving is unavailable.',out,capacity);
+});
+EM_JS(double, raw_seconds, (), { return Math.floor(Date.now()/1000); });
+EM_JS(double, legacy_local_seconds, (), {
+  var offset=0;try{var raw=localStorage.getItem('earthwild-current-game-v3-clock-offset');if(raw===null)raw=localStorage.getItem('earthwild-current-game-v2-clock-offset');if(raw===null)raw=localStorage.getItem('earthwild-clock-offset');var value=Number(raw||0);if(Number.isFinite(value))offset=value;}catch(e){}
+  return Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/1000+offset*60);
+});
+EM_JS(void, browser_time_zone, (char* out,int capacity), {
+  var zone='Etc/UTC';try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||zone;}catch(e){}
+  stringToUTF8(zone,out,capacity);
+});
+EM_JS(int, request_birthday_export, (), {
+  if(typeof window.earthwildExportBirthday!=='function')return 0;
+  setTimeout(function(){window.earthwildExportBirthday();},0);return 1;
+});
+EM_JS(unsigned int, read_journal_receipt, (), {
+  try {
+    var raw=localStorage.getItem('earthwild-current-game-v3-journal-read');
+    if(raw===null)raw=localStorage.getItem('earthwild-current-game-v2-journal-read');
+    if(raw===null)raw=localStorage.getItem('earthwild-current-game-v1-journal-read');
+    var value=raw===null?0:Number(raw);
+    return Number.isInteger(value)&&value>=0&&value<=4294967295?value:0;
+  } catch(e) { return 0; }
+});
+EM_JS(void, write_journal_receipt, (unsigned int value), {
+  if(!globalThis.EarthwildArchiveWriter||!globalThis.EarthwildArchiveWriter.allowed)return;
+  try{localStorage.setItem('earthwild-current-game-v3-journal-read',String(value>>>0));}catch(e){}
+});
+EM_JS(int, read_bank_ready, (int format), {
+  try{var value=localStorage.getItem('earthwild-current-game-v'+format+'-ready');return value===null?0:value===String(format)?1:-1;}catch(e){return -1;}
+});
+EM_JS(int, commit_bank_ready, (), {
+  if(!globalThis.EarthwildArchiveWriter||!globalThis.EarthwildArchiveWriter.allowed)return 0;
+  try{
+    var key='earthwild-current-game-v3-ready',value=localStorage.getItem(key);
+    if(value!==null)return value==='3'?1:0;
+    for(var pair of [['earthwild-current-game-v3-clock-offset','earthwild-current-game-v2-clock-offset','earthwild-clock-offset'],['earthwild-current-game-v3-journal-read','earthwild-current-game-v2-journal-read','earthwild-current-game-v1-journal-read']]){
+      if(localStorage.getItem(pair[0])===null){var prior=localStorage.getItem(pair[1]);if(prior===null)prior=localStorage.getItem(pair[2]);if(prior!==null)localStorage.setItem(pair[0],prior);}
+    }
+    localStorage.setItem(key,'3');return localStorage.getItem(key)==='3'?1:0;
+  }catch(e){return 0;}
+});
+EM_JS(int, read_record, (int format,int slot,unsigned char* out,int capacity), {
+  try {
+    var value=localStorage.getItem('earthwild-current-game-v'+format+'-'+slot);
+    if(value===null) return -1;
+    var bytes=atob(value);if(bytes.length>capacity) return -2;
+    for(var i=0;i<bytes.length;i++) HEAPU8[out+i]=bytes.charCodeAt(i);
+    return bytes.length;
+  } catch(e) { return -2; }
+});
+EM_JS(int, write_record, (int slot,const unsigned char* data,int size), {
+  if(!globalThis.EarthwildArchiveWriter||!globalThis.EarthwildArchiveWriter.allowed)return 0;
+  try {
+    var value="";for(var i=0;i<size;i++)value+=String.fromCharCode(HEAPU8[data+i]);
+    localStorage.setItem('earthwild-current-game-v3-'+slot,btoa(value));return 1;
+  } catch(e) { return 0; }
+});
+EM_JS(void, paint, (const unsigned char* frame), {
+  var canvas=document.getElementById('game');if(!canvas)return;
+  var image=globalThis.EarthwildFrame||(globalThis.EarthwildFrame=new ImageData(368,448));
+  var out=image.data;
+  for(var i=0;i<368*448;i++){var p=i*4;out[p]=HEAPU8[frame+p+2];out[p+1]=HEAPU8[frame+p+1];out[p+2]=HEAPU8[frame+p];out[p+3]=255;}
+  canvas.getContext('2d',{alpha:false}).putImageData(image,0,0);
+});
+EM_JS(void, sound, (int cue,int species), {if(globalThis.earthwildSound)globalThis.earthwildSound(cue,species);});
+EM_JS(void, screen_state, (int awake), {if(globalThis.earthwildScreen)globalThis.earthwildScreen(!!awake);});
+
+namespace {
+using namespace hearthwild;
+static_assert(kSaveVersion==3,"Review browser save banks for a new format");
+State game{},candidate{},loadedPayload{};
+ArchiveBatch archiveScratch{};
+hw::BrowserArchiveBlobStore archiveBlobs;
+FamilyArchive familyArchive(archiveBlobs);
+hw::BrowserPlatformStore platformStorage;
+hw::PlayerPlatform playerPlatform(platformStorage);
+hw::PlatformProfile candidateProfile{};
+hw::BirthdayCapture birthdayCapture;
+bool archiveAvailable=false,rootAvailable=false,platformInitialized=false;
+bool storageOk=false,recoveryNoticePending=false;
+char recoveryMessage[256]="Your saved game is preserved. Safe saving is unavailable.";
+struct BrowserStore : hw::RecordStore {
+  explicit BrowserStore(unsigned value=3):format(value){}
+  unsigned format;
+  hw::ReadStatus read(unsigned n,std::vector<std::uint8_t>& out) override {
+    out.resize(hw::SaveJournal::kMaxPayload+32);
+    const int count=read_record(format,n,out.data(),out.size());
+    if(count<0){out.clear();return count==-1?hw::ReadStatus::Missing:hw::ReadStatus::Error;}
+    out.resize(count);return hw::ReadStatus::Ok;
+  }
+  bool write(unsigned n,const std::vector<std::uint8_t>& bytes) override {
+    return format==3&&write_record(n,bytes.data(),bytes.size())!=0;
+  }
+} storage,previousStorage(2),legacyStorage(1);
+hw::SaveJournal saves(storage,kSaveVersion),previousSaves(previousStorage,2),legacySaves(legacyStorage,1);
+std::vector<unsigned char> pixels(368*448*4),buffer(368*448*4);
+bool pressed=false,pressLatched=false,powerAwake=true,visible=true;
+int pointerX=0,pointerY=0;
+double started=0,lastFrame=0,lastSecond=0,rawSampleAt=0;
+std::int64_t rawSample=0,candidateRawSecond=0;
+std::uint64_t elapsedBase=0;
+bool clockCorrection=false;
+void failStorage(const char* message) {
+  storageOk=false;recoveryNoticePending=true;
+  std::snprintf(recoveryMessage,sizeof(recoveryMessage),"%s",message);
+}
+Result rejected(const char* message=nullptr) {
+  Result r{};r.error=Error::Busy;
+  std::snprintf(r.message,sizeof(r.message),"%s",message?message:"Saving is unavailable. Your saved game is preserved.");
+  return r;
+}
+Result familyFailure(ArchiveStatus status) {
+  return rejected(status==ArchiveStatus::Full?"Family storage is full. Your companions and history are safe.":
+                  "Family storage is unavailable. Your companions and supplies were not changed.");
+}
+bool mayMutate() {return storageOk&&browser_can_write()&&!birthdayCapture.active();}
+bool rawNow(std::int64_t& out) {
+  const double value=raw_seconds();
+  if(!std::isfinite(value)||value<0||value>8000000000.0)return false;
+  out=static_cast<std::int64_t>(value);return true;
+}
+std::uint64_t actualElapsed() {
+  const auto seconds=static_cast<std::uint64_t>(std::max(0.0,(emscripten_get_now()-started)/1000));
+  return seconds>1000000000000000ull-elapsedBase?1000000000000000ull:elapsedBase+seconds;
+}
+bool validVersion(const void* data,std::size_t size,unsigned expected) {
+  if(!data||size<6)return false;
+  std::uint16_t version=0;
+  std::memcpy(&version,static_cast<const unsigned char*>(data)+offsetof(State,version),sizeof(version));
+  return version==expected&&validateStatePayload(data,size);
+}
+bool validCurrent(const void* data,std::size_t size) {
+  if(size!=sizeof(State)||!validVersion(data,size,kSaveVersion))return false;
+  if(!archiveAvailable)return true; // A preserved read-only recovery view.
+  std::memcpy(&candidate,data,sizeof(candidate));
+  return hw::verifyFamilyHead(candidate,familyArchive,archiveScratch)==ArchiveStatus::Ok;
+}
+bool validPrevious(const void* p,std::size_t n){return n==10568&&validVersion(p,n,2);}
+bool validLegacy(const void* p,std::size_t n){return n==9536&&validVersion(p,n,1);}
+bool loadedRecord(hw::LoadStatus value){return value==hw::LoadStatus::Loaded||value==hw::LoadStatus::Recovered;}
+unsigned browserZone() {
+  char name[80]{};browser_time_zone(name,sizeof(name));
+  const auto zone=hw::timeZoneForIana(name);return zone<hw::timeZoneCount()?zone:0;
+}
+bool civilToUtc(std::int64_t civil,unsigned zone,std::int64_t& utc) {
+  hw::CalendarTime date{};
+  return hw::epochCalendar(civil,date)&&hw::validCalendar(date)&&
+         hw::localCalendarUtc(date,zone,true,utc);
+}
+hw::PlatformProfile legacySeed(const State& state,std::int64_t raw) {
+  hw::PlatformProfile p{};p.timeZone=browserZone();p.automaticDst=1;
+  p.source=hw::ClockSource::Browser;p.clockValid=1;
+  std::int64_t utc=raw;
+  civilToUtc(static_cast<std::int64_t>(state.wallMinute)*60,p.timeZone,utc);
+  p.rawToUtcSecond=utc-raw;p.processedUtcMinute=utc/60;
+  // This seed is never an activation. Legacy migration explicitly rebases it
+  // before staging; a Ready load ignores it in favor of the exact paired sidecar.
+  p.checkpointRawSecond=raw;p.checkpointUtcSecond=utc;
+  p.checkpointElapsedSecond=state.elapsedSecond;p.checkpointLocalMinute=state.wallMinute;
+  return p;
+}
+bool loadBase(bool& fresh,bool& currentRoot,bool& normalized) {
+  fresh=currentRoot=normalized=false;rootAvailable=false;
+  std::int64_t raw=0;if(!rawNow(raw))return false;
+  const auto zone=browserZone();
+  const auto civil=raw+hw::utcOffsetMinutes(zone,true,raw)*60;
+  game=createGame(1,std::max<std::int64_t>(0,civil/60));
+  archiveAvailable=archiveBlobs.open()==hw::BlobStatus::Ok;
+  const int activated=read_bank_ready(3);
+  std::size_t size=0;
+  const auto current=saves.load(&loadedPayload,sizeof(loadedPayload),size,validCurrent);
+  if(loadedRecord(current)) {
+    const auto imported=importStatePayload(&loadedPayload,size,game);
+    if(!imported||!validateState(game)||!archiveAvailable||activated<0)return false;
+    normalized=imported.events&Changed;currentRoot=true;rootAvailable=true;return true;
+  }
+  if(activated!=0||current==hw::LoadStatus::IoError)return false;
+  const int previousActivated=read_bank_ready(2);
+  const auto previous=previousSaves.load(&loadedPayload,sizeof(loadedPayload),size,validPrevious);
+  if(loadedRecord(previous)) {
+    if(!importStatePayload(&loadedPayload,size,game)||!validateState(game)||previousActivated<0)return false;
+  } else {
+    if(previousActivated!=0||previous==hw::LoadStatus::IoError)return false;
+    const auto old=legacySaves.load(&loadedPayload,sizeof(loadedPayload),size,validLegacy);
+    if(loadedRecord(old)) {
+      if(!importStatePayload(&loadedPayload,size,game)||!validateState(game))return false;
+    } else if(current==hw::LoadStatus::Empty&&previous==hw::LoadStatus::Empty&&old==hw::LoadStatus::Empty) {
+      game=createGame(static_cast<unsigned>(raw)|1,std::max<std::int64_t>(0,civil/60));
+      game.settings.setupComplete=0;game.settings.bedMinute=22*60+30;sealState(game);fresh=true;
+    } else return false;
+  }
+  if(!archiveAvailable||!browser_can_write())return false;
+  candidate=game;
+  if(hw::stageInitialFamily(candidate,familyArchive,archiveScratch)!=ArchiveStatus::Ok||!validateState(candidate))return false;
+  // The unchanged game/schema migration first creates a recoverable base root.
+  // No care, setup or profile edits are published until the paired checkpoint.
+  bool enabled=true;
+  if(!hw::saveConfirmedCheckpoint(saves,enabled,&candidate,sizeof(candidate)))return false;
+  game=candidate;rootAvailable=true;return true;
+}
+Result synchronizeClock(State& state,hw::PlatformProfile& profile,std::int64_t& raw) {
+  if(!rawNow(raw))return rejected("Clock unavailable. Your saved progress is preserved.");
+  const double now=emscripten_get_now();
+  const auto expected=rawSample+static_cast<std::int64_t>(std::max(0.0,(now-rawSampleAt)/1000));
+  const bool jump=rawSampleAt>0&&std::llabs(raw-expected)>3;
+  rawSample=raw;rawSampleAt=now;
+  const auto utc=raw+profile.rawToUtcSecond;
+  if(utc<0)return rejected("Clock needs review. Your progress is preserved.");
+  const auto civil=utc+hw::utcOffsetMinutes(profile.timeZone,profile.automaticDst,utc)*60;
+  if(civil<0)return rejected("Clock needs review. Your progress is preserved.");
+  clockCorrection=jump||utc/60<profile.processedUtcMinute;
+  if(!state.settings.setupComplete||clockCorrection) {
+    const auto r=rebaseCalendar(state,civil/60,actualElapsed());
+    if(r)profile.processedUtcMinute=utc/60;
+    return r;
+  }
+  return hw::advancePlatformClock(state,profile,raw,actualElapsed());
+}
+bool beginCandidate(Result& clock) {
+  if(!mayMutate())return false;
+  candidate=game;candidateProfile=playerPlatform.profile();
+  clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
+  if(!clock){failStorage(clock.message);return false;}
+  return true;
+}
+void effects(const Result& r){if((r.events&Encounter)&&game.settings.soundEnabled)sound(5,0);}
+bool publishCandidate(Result& r,bool durable=true) {
+  if(!r||(r.events&Changed)==0)return static_cast<bool>(r);
+  if(!mayMutate()){r=rejected();return false;}
+  bool appended=false;
+  const auto staged=hw::stageFamilyDelta(game,candidate,familyArchive,archiveScratch,appended);
+  if(staged!=ArchiveStatus::Ok){r=familyFailure(staged);return false;}
+  if(durable||appended) {
+    if(!playerPlatform.prepare(candidate,saves,candidateProfile,candidateRawSecond)||!validateState(candidate)||
+       !hw::saveConfirmedCheckpoint(saves,storageOk,&candidate,sizeof(candidate))||
+       !playerPlatform.confirm(candidate,saves)) {
+      failStorage("Saving could not be confirmed. Reload to recover your preserved family.");
+      r=rejected(recoveryMessage);return false;
+    }
+  } else playerPlatform.profile()=candidateProfile;
+  game=candidate;effects(r);return true;
+}
+void loadGame() {
+  storageOk=false;platformInitialized=false;
+  bool fresh=false,currentRoot=false,normalized=false;
+  if(!loadBase(fresh,currentRoot,normalized))return;
+  std::int64_t raw=0;if(!rawNow(raw))return;
+  const auto seed=legacySeed(game,raw);
+  // SHA identity authenticates the exact journal payload before normalization.
+  const auto status=playerPlatform.load(currentRoot?loadedPayload:game,saves,seed);
+  platformInitialized=true;
+  if(status==hw::PlatformLoad::Recovery){failStorage("Your player settings or clock need recovery. The latest game is preserved.");return;}
+  if(!browser_can_write())return;
+  elapsedBase=game.elapsedSecond;started=emscripten_get_now();rawSample=raw;rawSampleAt=started;
+  candidate=game;candidateProfile=playerPlatform.profile();candidateRawSecond=raw;
+  if(status==hw::PlatformLoad::Legacy) {
+    // One-time .10 migration intentionally grants no offline care: old clock
+    // values were civil time, not a reliable elapsed UTC anchor.
+    std::int64_t utc=raw;
+    const auto displayed=static_cast<std::int64_t>(legacy_local_seconds());
+    if(!fresh)civilToUtc(displayed,candidateProfile.timeZone,utc);
+    candidateProfile.rawToUtcSecond=utc-raw;candidateProfile.processedUtcMinute=utc/60;
+    candidateProfile.source=hw::ClockSource::Browser;candidateProfile.clockValid=1;
+    const auto civil=utc+hw::utcOffsetMinutes(candidateProfile.timeZone,candidateProfile.automaticDst,utc)*60;
+    if(!rebaseCalendar(candidate,civil/60,game.elapsedSecond))return;
+  } else {
+    const auto &profile=playerPlatform.profile();
+    if(raw>=profile.checkpointRawSecond) {
+      const auto away=static_cast<std::uint64_t>(raw-profile.checkpointRawSecond);
+      if(away>1000000000000000ull-elapsedBase)return;
+      elapsedBase+=away;
+    }
+    auto clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
+    if(!clock){failStorage(clock.message);return;}
+  }
+  // Every upgraded checkpoint is sidecar -> verified game root -> marker.
+  // Failed/uncertain writes freeze this branch rather than retrying stale RAM.
+  if(!playerPlatform.prepare(candidate,saves,candidateProfile,candidateRawSecond)||!validateState(candidate)) {
+    failStorage("Player settings could not be staged. Your previous game is preserved.");return;
+  }
+  storageOk=true;
+  if(!hw::saveConfirmedCheckpoint(saves,storageOk,&candidate,sizeof(candidate))||!playerPlatform.confirm(candidate,saves)) {
+    failStorage("The new clock checkpoint could not be confirmed. Reload to recover safely.");return;
+  }
+  game=candidate;
+  if(!commit_bank_ready()){failStorage("Game activation could not be confirmed. Reload to recover safely.");return;}
+  if(fresh)write_journal_receipt(0);
+  recoveryNoticePending=false;
+  (void)normalized;
+}
+bool clockNeedsSave(const hw::PlatformProfile& previous,const Result& clock) {
+  return clockCorrection||candidateProfile.processedUtcMinute!=previous.processedUtcMinute||(clock.events&~Changed);
+}
+Result dispatch(Action action) {
+  if(!mayMutate()||(action.kind==ActionKind::SetSleepSchedule&&!game.settings.setupComplete))return rejected();
+  const auto prior=playerPlatform.profile();Result clock{};
+  if(!beginCandidate(clock))return rejected();
+  auto r=act(candidate,action,&familyArchive);
+  if(!r){publishCandidate(clock,clockNeedsSave(prior,clock));return r;}
+  r.events|=clock.events;publishCandidate(r);return r;
+}
+Result breedPair(unsigned char a,unsigned char b,const Inheritance& inherited) {
+  Result clock{};if(!beginCandidate(clock))return rejected();
+  auto r=breed(candidate,a,b,inherited,&familyArchive);
+  if(!r){publishCandidate(clock);return r;}r.events|=clock.events;publishCandidate(r);return r;
+}
+void addStepsForTest(unsigned count) {
+  if(!mayMutate()||!game.settings.setupComplete)return;
+  Result clock{};if(!beginCandidate(clock))return;
+  auto r=addSteps(candidate,count,&familyArchive);r.events|=clock.events;
+  publishCandidate(r);hw_ui_result(r);
+}
+EntityId familyRoot(unsigned char index){return index<game.monsterCount?game.monsters[index].id:0;}
+ArchiveStatus familyNodeView(EntityId id,FamilyNode& out){return familyNode(game,id,out,archiveAvailable?&familyArchive:nullptr);}
+ArchiveStatus familyChildren(EntityId parent,EntityId after,FamilyNode* rows,unsigned char capacity,unsigned char& count,bool& more) {
+  count=0;more=false;if(!archiveAvailable)return ArchiveStatus::Unsupported;
+  const auto status=familyArchive.listChildren(game.gameUuid,game.archiveHead,parent,after,rows,capacity,count,more);
+  if(status!=ArchiveStatus::Ok)return status;
+  for(unsigned i=0;i<count;++i){FamilyNode current{};if(familyNode(game,rows[i].id,current,&familyArchive)==ArchiveStatus::Ok)rows[i]=current;}
+  return ArchiveStatus::Ok;
+}
+ArchiveStatus coldPage(EntityId after,FamilyNode* rows,unsigned char capacity,unsigned char& count,bool& more) {
+  if(!archiveAvailable){count=0;more=false;return ArchiveStatus::Unsupported;}
+  return hw::listColdFamily(game,familyArchive,after,rows,capacity,count,more);
+}
+Result archivePet(unsigned char index) {
+  Result clock{};if(!beginCandidate(clock))return rejected();
+  auto r=act(candidate,{ActionKind::SetHibernation,index,1},&familyArchive);
+  if(r)r=coldArchive(candidate,index);
+  if(r)r.events|=clock.events;publishCandidate(r);return r;
+}
+Result restorePet(EntityId id) {
+  Result clock{};if(!beginCandidate(clock))return rejected();
+  PetRecord pet{};const auto status=familyArchive.getPet(game.gameUuid,game.archiveHead,id,pet);
+  if(status!=ArchiveStatus::Ok)return familyFailure(status);
+  auto r=restoreCold(candidate,pet);
+  if(r){unsigned index=0;while(index<candidate.monsterCount&&candidate.monsters[index].id!=id)++index;
+    if(index==candidate.monsterCount)return familyFailure(ArchiveStatus::Corrupt);
+    const auto wake=act(candidate,{ActionKind::SetHibernation,static_cast<std::uint16_t>(index),0},&familyArchive);
+    if(!wake)return wake;r.events|=clock.events;}
+  publishCandidate(r);return r;
+}
+bool playerSettings(UiPlayerSettings& out) {
+  std::int64_t raw=0;
+  return platformInitialized&&playerPlatform.healthy()&&!playerPlatform.recovering()&&rawNow(raw)&&
+         hw::fillPlayerSettings(game,playerPlatform.profile(),raw,out);
+}
+bool previewPlayer(UiPlayerSettings& draft) {
+  std::int64_t raw=0;
+  return platformInitialized&&playerPlatform.healthy()&&rawNow(raw)&&
+         hw::previewPlayerSettings(playerPlatform.profile(),raw,draft);
+}
+Result savePlayerSettings(const UiPlayerSettings& draft,bool finish) {
+  Result clock{};if(!beginCandidate(clock))return rejected();
+  auto r=hw::applyPlayerSettings(candidate,candidateProfile,draft,finish,candidateRawSecond,actualElapsed());
+  if(!r){publishCandidate(clock);return r;}r.events|=clock.events;publishCandidate(r);return r;
+}
+bool birthdayDue() {
+  if(!storageOk||!platformInitialized||birthdayCapture.active()||!game.settings.setupComplete)return false;
+  std::int64_t raw=0;hw::CalendarTime local{};const auto &p=playerPlatform.profile();
+  return rawNow(raw)&&hw::localCalendar(raw+p.rawToUtcSecond,p.timeZone,p.automaticDst,local)&&hw::birthdayDue(p,local);
+}
+Result acknowledgeBirthday() {
+  Result clock{};if(!beginCandidate(clock))return rejected();
+  hw::CalendarTime local{};
+  if(!hw::localCalendar(candidateRawSecond+candidateProfile.rawToUtcSecond,candidateProfile.timeZone,candidateProfile.automaticDst,local)||
+     !hw::birthdayDue(candidateProfile,local)||!hw::markBirthdayYear(candidateProfile,local.year))return rejected("Birthday is already remembered.");
+  clock.events|=Changed;publishCandidate(clock);return clock;
+}
+Result shareBirthday() {
+  if(birthdayCapture.active()||!request_birthday_export())return rejected("Card sharing is unavailable. Your monsters are safe.");
+  return {};
+}
+void screen(bool awake){powerAwake=awake;hw_ui_set_display_awake(powerAwake&&visible);screen_state(powerAwake&&visible);if(!awake)sound(6,0);}
+void flush(lv_display_t* display,const lv_area_t* area,unsigned char* bytes) {
+  for(int y=area->y1;y<=area->y2;++y){const auto count=(area->x2-area->x1+1)*4;std::memcpy(pixels.data()+(y*368+area->x1)*4,bytes+(y-area->y1)*count,count);}
+  if(lv_display_flush_is_last(display))paint(pixels.data());lv_display_flush_ready(display);
+}
+void readTouch(lv_indev_t*,lv_indev_data_t* data) {
+  const bool active=powerAwake&&visible&&!birthdayCapture.active();
+  const bool latched=pressLatched&&active;
+  data->state=(pressed||latched)&&active?LV_INDEV_STATE_PRESSED:LV_INDEV_STATE_RELEASED;
+  data->point={static_cast<lv_coord_t>(pointerX),static_cast<lv_coord_t>(pointerY)};
+  data->continue_reading=latched&&!pressed;pressLatched=false;
+}
+void tick() {
+  const double now=emscripten_get_now();
+  lv_tick_inc(static_cast<unsigned>(std::min(100.0,std::max(0.0,now-lastFrame))));lastFrame=now;
+  if(birthdayCapture.active()){lv_timer_handler();return;}
+  if(storageOk&&!browser_can_write())failStorage("This tab no longer owns the save lock. Reload to resume safely.");
+  if(recoveryNoticePending){hw_ui_notice("Saved game",recoveryMessage);recoveryNoticePending=false;}
+  if(now-lastSecond>=1000&&storageOk) {
+    lastSecond=now;const auto prior=playerPlatform.profile();Result clock{};
+    if(beginCandidate(clock)){publishCandidate(clock,clockNeedsSave(prior,clock));hw_ui_result(clock);}
+    if(!powerAwake&&storageOk){Result time{};if(beginCandidate(time)){auto away=hw::continue_away_trail(candidate,&familyArchive);away.events|=time.events;publishCandidate(away);hw_ui_result(away);}}
+  }
+  hw_ui_tick();lv_timer_handler();
+}
+} // namespace
+extern "C" {
+EMSCRIPTEN_KEEPALIVE void earthwild_pointer(int x,int y,int down) {
+  if(birthdayCapture.active()||down<0){pressed=pressLatched=false;return;}
+  pointerX=std::max(0,std::min(367,x));pointerY=std::max(0,std::min(447,y));
+  if(down&&!pressed)pressLatched=true;pressed=down!=0;
+}
+EMSCRIPTEN_KEEPALIVE void earthwild_power(){if(!birthdayCapture.active())screen(!powerAwake);}
+EMSCRIPTEN_KEEPALIVE void earthwild_visible(int yes) {
+  if(!yes&&birthdayCapture.active())birthdayCapture.end();
+  visible=yes!=0;pressed=pressLatched=false;hw_ui_set_display_awake(powerAwake&&visible);if(!visible)sound(6,0);
+}
+EMSCRIPTEN_KEEPALIVE void earthwild_test_steps(int n){if(!birthdayCapture.active()&&(n==300||n==1200))addStepsForTest(n);}
+EMSCRIPTEN_KEEPALIVE void earthwild_talk(int intent) {
+  if(birthdayCapture.active())return;
+  hw_ui_voice_status(false);
+  const auto index=hw_ui_selected_monster();
+  if(!game.settings.setupComplete||game.battle.phase!=BattlePhase::None||index>=game.monsterCount||game.monsters[index].sleeping||game.monsters[index].hibernating||hw_ui_growth_active())return;
+  const auto &pet=game.monsters[index];auto expression=UiPetExpression::Neutral;
+  if(!pet.hp||pet.hunger>=70||pet.playNeed>=80||pet.cleanliness<=20||pet.bond<25)expression=UiPetExpression::Sad;
+  else if(pet.hunger<50&&pet.playNeed<50&&pet.cleanliness>=50&&pet.bond>=50)expression=UiPetExpression::Happy;
+  switch(intent){case 2:expression=pet.hunger>=50?UiPetExpression::Sad:UiPetExpression::Happy;break;
+    case 3:expression=pet.playNeed>=50?UiPetExpression::Neutral:UiPetExpression::Happy;break;
+    case 4:expression=pet.cleanliness<50?UiPetExpression::Sad:UiPetExpression::Happy;break;
+    case 6:expression=pet.bond>=60?UiPetExpression::Happy:UiPetExpression::Neutral;break;default:break;}
+  hw_ui_pet_reaction(expression);if(game.settings.soundEnabled)sound(pet.hunger>=70?2:1,pet.species);
+}
+EMSCRIPTEN_KEEPALIVE void earthwild_listening(int yes){if(!birthdayCapture.active())hw_ui_voice_status(yes!=0);}
+EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
+  if(!powerAwake||!visible)return 0;pressed=pressLatched=false;return birthdayCapture.begin();
+}
+EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
+EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
+EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.11\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+}
+}
+#ifndef EARTHWILD_BROWSER_ADAPTER_TEST
+int main() {
+  started=lastFrame=lastSecond=emscripten_get_now();loadGame();
+  started=lastFrame=lastSecond=emscripten_get_now();
+  lv_init();auto* display=lv_display_create(368,448);lv_display_set_color_format(display,LV_COLOR_FORMAT_ARGB8888);
+  lv_display_set_buffers(display,buffer.data(),nullptr,buffer.size(),LV_DISPLAY_RENDER_MODE_FULL);lv_display_set_flush_cb(display,flush);
+  auto* input=lv_indev_create();lv_indev_set_type(input,LV_INDEV_TYPE_POINTER);lv_indev_set_read_cb(input,readTouch);
+  UiHooks hooks{};hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.add_test_steps=addStepsForTest;
+  hooks.journal_read_receipt=read_journal_receipt;hooks.journal_mark_read=[](std::uint32_t receipt){if(mayMutate())write_journal_receipt(receipt);};
+  hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
+  hooks.stable_cold_page=coldPage;hooks.archive_pet=archivePet;hooks.restore_pet=restorePet;
+  hooks.wifi_setup_available=false;
+  hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
+  hooks.player_settings=playerSettings;hooks.preview_player_settings=previewPlayer;hooks.save_player_settings=savePlayerSettings;
+  hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;hooks.share_birthday_card=shareBirthday;
+  hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
+  hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.update_status=[](){return "Current handheld game · 0.1.11";};
+  hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
+  hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};
+  hw_ui_init(&game,hooks);
+  if(!storageOk){if(!browser_can_write())browser_storage_reason(recoveryMessage,sizeof(recoveryMessage));hw_ui_notice("Saved game",recoveryMessage);recoveryNoticePending=false;}
+  emscripten_set_main_loop(tick,0,1);return 0;
+}
+#endif

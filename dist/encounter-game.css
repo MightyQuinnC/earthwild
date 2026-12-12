@@ -1,0 +1,10 @@
+.pocket-battle-top{min-width:0;min-height:0;display:grid;gap:4px}
+.pocket-battle-top>.pocket-battle-heading{min-height:26px}
+.pocket-battle.has-map-encounter{grid-template-rows:auto minmax(66px,1fr) auto auto}
+.has-map-encounter .pocket-battle-plans{min-height:0;max-height:136px;overflow-y:auto;overscroll-behavior:contain}
+.pocket-battle-top [hidden]{display:none!important}
+body.device-preview-screen .pocket-battle.has-map-encounter{grid-template-rows:auto minmax(66px,1fr) 42px auto}
+body.device-preview-screen .pocket-battle-top{gap:2px}
+body.device-preview-screen .pocket-battle-top>.pocket-battle-heading{min-height:20px}
+body.device-preview-screen .pocket-header .pocket-brand{font-size:11px}
+body.device-preview-screen .pocket-header-actions{gap:2px}

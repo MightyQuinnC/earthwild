@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Abacrab — Baby stage</title>
+<desc id="desc">A baby Abacrab, with round proportions, tiny new features, and large curious eyes. Its eyes blink gently.</desc>
+
+<defs>
+ <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+ <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+ <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+
+<ellipse cx="120" cy="215" rx="52" ry="10" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M75 165L55 175L51 190M83 184L74 206M162 166L184 174L190 190M155 186L165 206" fill="none" stroke="#bd9973" stroke-width="9"/>
+<path d="M76 143L61 132L49 128Q37 121 39 109L50 113L54 103Q67 109 64 123L79 133M165 142L179 131L181 117Q185 104 195 105L194 116L205 112Q209 128 191 135L174 150" fill="#d9b88b" stroke-width="3.5"/>
+<path d="M66 149Q71 122 119 121Q168 122 176 150L172 176Q159 201 120 202Q79 201 66 177Z" fill="#d5b084"/>
+<path d="M91 131L89 112M150 132L153 112" fill="none" stroke="#bd9973" stroke-width="8"/>
+<circle cx="89" cy="109" r="18" fill="#fff1cc"/><circle cx="153" cy="109" r="18" fill="#fff1cc"/>
+<circle cx="89" cy="110" r="25" fill="none" stroke="#5d817c" stroke-width="4"/><circle cx="153" cy="110" r="25" fill="none" stroke="#5d817c" stroke-width="4"/><path d="M114 109Q121 105 128 109" fill="none" stroke="#5d817c" stroke-width="3"/>
+<path d="M94 165H149V187H94Z" fill="#f4dbae" stroke-width="2.5"/><path d="M100 176H143" fill="none" stroke="#7a948b" stroke-width="2.5"/>
+<circle cx="112" cy="176" r="6" fill="#da9b87" stroke-width="1.5"/><circle cx="129" cy="176" r="6" fill="#9bc3a7" stroke-width="1.5"/>
+<g class="pet-eyes" data-feature="eyes"><ellipse cx="89.0" cy="110" rx="8" ry="11" fill="#203b40" stroke="none"/><circle cx="86.8" cy="106.7" r="2.4" fill="#fff8e6" stroke="none"/><ellipse cx="153.0" cy="110" rx="8" ry="11" fill="#203b40" stroke="none"/><circle cx="150.8" cy="106.7" r="2.4" fill="#fff8e6" stroke="none"/></g><g class="pet-mouth" data-feature="mouth"><path d="M113 150Q121 157 129 150" fill="none" stroke-width="3"/></g></g>
+</svg>

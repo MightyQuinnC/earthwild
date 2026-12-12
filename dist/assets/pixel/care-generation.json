@@ -1,0 +1,33 @@
+{
+  "mode": "built-in image_gen",
+  "asset": "care-atlas.png",
+  "original": "/Users/charlesquinn/.codex/generated_images/01a26348-a137-7d91-a23f-79dc473decc7/exec-f57c2fa1-a06a-45b0-b5d9-c5833756c977.png",
+  "columns": 4,
+  "rows": 3,
+  "alpha": true,
+  "prompt": "Use case: stylized-concept.\nAsset type: production transparent care-item sprite atlas for Hearthwild, a cozy original monster-raising virtual-pet handheld game.\nCreate one PNG with genuine TRANSPARENT background and an exact FOUR-column by THREE-row grid, twelve equal SQUARE cells, overall aspect ratio 4:3, preferably 1536 by 1152. The full image is precisely the grid. Every item is centered in its cell, entirely within that cell, occupies about 60% of the cell width and height, and has generous clean transparent gutter around all sides. No overlapping sprites, clipping, outer margins, or painted/checkerboard background.\nExact ordering, left to right:\nRow 1: (1) closed ivory monster egg with moss/mint spots and a faint warm amber glow; (2) the SAME egg with the SAME spots, now cracked along its upper third, warm light inside but no visible creature; (3) a wooden bowl of hearty trail meal; (4) one plump red-and-gold sunberry with a small leaf.\nRow 2: (1) a small pot of hearty vegetable stew; (2) a small colorful mint/coral/amber toy ball; (3) a clean cloud-shaped soap bar with two small bubbles; (4) a golden star-shaped growth treat.\nRow 3: (1) a training-charm amulet on a short cord; (2) one cream-and-gold Zoom Feather with a mint tint; (3) one shiny gold coin without letters or numbers; (4) an Emberseed, a single softly glowing ember-orange seed.\nStyle: polished high-definition 16-bit pixel art with visible discrete square pixels, clean intentional color clusters, crisp charcoal outlines and small hard-edged highlights. Warm mint, cream, amber, moss, aged wood, and muted coral palette. Cute, readable virtual-pet inventory items, consistent top-down three-quarter JRPG icon view, consistent scale and lighting, premium sprite-sheet finish. Do not use smooth vector or painterly art.\nNo characters, faces, hatchlings, monsters, humans, scenery, words, labels, text, letters, numbers, logos, borders, grid lines, guides, UI frames, blur, anti-aliasing, or gradients. Only these twelve complete isolated item sprites with actual transparent alpha.",
+  "order": [
+    [
+      "eggClosed",
+      "eggCracked",
+      "meal",
+      "berry"
+    ],
+    [
+      "stew",
+      "toyBall",
+      "soap",
+      "growthTreat"
+    ],
+    [
+      "trainingCharm",
+      "ZoomFeather",
+      "gold",
+      "Emberseed"
+    ]
+  ],
+  "processing": "Original generated PNG copied unchanged; CSS frame cropping only.",
+  "width": 1448,
+  "height": 1086,
+  "sha256": "aa05bb4d59e4e0afc69d90dbdbe0fc429215ebf3a87f206a6d8e0af9d34282e2"
+}

@@ -1,0 +1,68 @@
+# Earthwild
+
+Play the phone demo: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.11
+
+ESP32 handheld preview: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/handheld.html?build=0.1.11
+
+The current game uses the shared C++17 core and LVGL touchscreen in
+[hardware/esp32/firmware](hardware/esp32/firmware/README.md). ESP32 firmware and the
+browser playtest compile the same rules, art, and interface. There are 20 species,
+14 breeding recipes, one Baby slime starter, three towns, walking encounters,
+care games, sleep schedules, and lifelong breeding families. Monsters reach
+level 100 and learn three natural spells at saved, randomized levels, with
+three more inherited slots. All 23 spells have fixed effects and MP costs.
+Species and spells carry one-to-four-star rarity ranks, including a secret
+unicorn and its exclusive spell.
+
+Every monster's Stats page opens a permanent Family Tree with parents, partner,
+children and the true generation count. The tree has no gameplay depth limit.
+Hibernating pets can move to the hometown's frozen roster to free resident care
+slots while preserving full monster data, family links and ownership. Saved
+history grows with available storage; full or failed writes never trim ancestors.
+
+The first region's intro, townspeople, guardian stories, trail notes and recurring
+requests follow the search for Gondwanaland. Human and monster neighbors rebuild
+trust through shared work; conflicting maps and unfinished inventions point
+beyond the current region. Existing saves keep their progress and hear the story
+through updated NPC conversations. The final mystery remains for later chapters.
+
+First-start setup introduces the story, native Wi-Fi, a cute anime-inspired Boy/Girl character and
+player name, date/time/region and automatic daylight saving, bedtime/wake time,
+player birthday, and sound. Leaving birthday blank uses the original setup
+month/day; no birth year is collected. Settings → Setup revisits these choices
+without restarting an existing game. Birthday parties show every currently owned
+monster, including the frozen stable, with the player in the center. Browser
+players can save the complete card as a PNG; larger collections extend the card.
+
+The phone demo presents that same game in a single-screen touch layout. More
+contains simulated walking controls; Talk offers pet phrases without requiring
+a microphone. Progress stays in that browser/profile, shared with the handheld
+preview on the same site; there is no cross-device cloud sync. The real handheld
+provides physical step sensing and nearby device greetings. Connected trading,
+friend battles/chat, invention gameplay, and later regions remain future work.
+
+- `hardware/esp32/firmware/core`: deterministic game rules and family/quest state.
+- `hardware/esp32/firmware/ui`: the current eight-icon game and native touch tests.
+- `hardware/esp32/firmware/web`: browser adapter and player page template.
+- `hardware/esp32/firmware/runtime`: autosave journal, detector, audio, Wi-Fi/OTA.
+- `hardware/esp32/firmware/board`, `voice`, `nearby`: native device integrations.
+- `dist/index.html`, `dist/handheld.html`, `dist/earthwild.{js,wasm}`: current playtest.
+
+Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
+Run native rule/storage checks with
+`bash hardware/esp32/firmware/tools/test_host.sh`; native UI and BLE checks are
+documented in their component READMEs. Build ESP32 firmware with the firmware
+bootstrap/build scripts. Hardware has been ordered; real board behavior remains
+to be validated. No device has been flashed by this development session.
+
+The current browser has a separate persistent save and labeled walking overrides.
+The previous JavaScript game, its tests, and the iPhone wrapper remain as legacy
+reference material; [the archived browser guide](README.browser-reference.md)
+describes that older implementation. Those files do not power the current player
+page. Existing legacy save keys are retained rather than silently converted.
+
+The current deployment source is also retained in the adjacent
+`earthwild-web-rename` Site checkout. Its published commit and matching source
+fingerprint are recorded in `output/hearthwild/earthwild-v21-deployment.json` in
+the parent workspace. Keep browser distribution files synchronized from the
+shared native sources before publishing updates.

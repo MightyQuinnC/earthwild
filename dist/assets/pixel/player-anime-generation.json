@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "game": "Earthwild",
+  "kind": "original anime-inspired chibi player sprites",
+  "generator": "OpenAI built-in image_gen.imagegen",
+  "mode": "generate",
+  "transparent_background": true,
+  "created_at": "2026-12-11",
+  "reference_reviewed": "output/hearthwild/native-ui-review/birthday-20.png; style reviewed visually, not passed as an edit target",
+  "masters_unchanged": true,
+  "variants": [
+    {
+      "avatar": 0,
+      "label": "Boy",
+      "file": "player-boy-anime-v1.png",
+      "prompt": "Use case: stylized-concept. Asset type: a production full-body transparent pixel-art player sprite for Earthwild, a cozy monster-care adventure. Create ONE original human anime-inspired CHIBI adventurer, with proportions about 2.5 heads tall, a very large expressive face, big shiny eyes, soft rosy cheeks, and a friendly tiny smile. Match detailed charming JRPG monster sprites: deliberate crisp pixel clusters, warm outline, rich but controlled colors, light dithering and readable small-scale shading; not a flat stick figure, not vector art, not a smooth painting. The character must read beautifully at a 48-pixel-wide by 60-pixel-tall display, and at 32 by 40. Design on a logical 64x80 pixel sprite grid, enlarged with crisp pixel edges for delivery. Composition: one centered standing full-body character, facing the viewer with a very slight 3/4 turn; both eyes visible, feet visible, arms resting near sides, pleasant relaxed pose. Plain ACTUALLY TRANSPARENT background, alpha=0 outside the sprite, no checkerboard, no gradient haze, no floor shadow, no scenery, no text, no UI, no border, no extra characters or duplicate views. Leave generous fully transparent padding on every side so no hair, boots or clothing are cropped. Fully clothed practical age-neutral fantasy travel clothing with long pants/leggings, small travel boots, a little satchel or backpack, a warm cream scarf, muted pine/teal and golden accents. Original design only; no existing franchise character, weapons, logos or text. Subject: the Boy avatar. Cute round anime face, warm brown tousled hair with a few soft tufts, large amber-brown eyes, a pine-green adventurer jacket over a cream shirt, dark blue trousers, little brown travel boots, and one small tan travel satchel. Make him appealing and expressive like a lovable tiny anime RPG protagonist, with a clear readable silhouette.",
+      "source": "/Users/charlesquinn/.codex/generated_images/01a2663c-522f-72d0-8c2e-345a7fbb6a82/exec-702cae61-5db8-4fa6-975f-96421d8ba676.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "37cef97a995344d329622a4867c82fcca2be1885b643d85fdf7d12f68bdee88c",
+      "alpha_preserved": true,
+      "native_conversion": {
+        "manifest": "hardware/esp32/firmware/ui/generated/player-manifest.json",
+        "width": 64,
+        "height": 80,
+        "sha256": "a29dd6d0d35a030db33633bc2ad3dc592b9f30905c9f521f32a4076f8d8f1a9e",
+        "crop": [
+          229,
+          26,
+          636,
+          1342
+        ],
+        "storage": "const flash RGB565A8; no decoded RAM"
+      }
+    },
+    {
+      "avatar": 1,
+      "label": "Girl",
+      "file": "player-girl-anime-v1.png",
+      "prompt": "Use case: stylized-concept. Asset type: a production full-body transparent pixel-art player sprite for Earthwild, a cozy monster-care adventure. Create ONE original human anime-inspired CHIBI adventurer, with proportions about 2.5 heads tall, a very large expressive face, big shiny eyes, soft rosy cheeks, and a friendly tiny smile. Match detailed charming JRPG monster sprites: deliberate crisp pixel clusters, warm outline, rich but controlled colors, light dithering and readable small-scale shading; not a flat stick figure, not vector art, not a smooth painting. The character must read beautifully at a 48-pixel-wide by 60-pixel-tall display, and at 32 by 40. Design on a logical 64x80 pixel sprite grid, enlarged with crisp pixel edges for delivery. Composition: one centered standing full-body character, facing the viewer with a very slight 3/4 turn; both eyes visible, feet visible, arms resting near sides, pleasant relaxed pose. Plain ACTUALLY TRANSPARENT background, alpha=0 outside the sprite, no checkerboard, no gradient haze, no floor shadow, no scenery, no text, no UI, no border, no extra characters or duplicate views. Leave generous fully transparent padding on every side so no hair, boots or clothing are cropped. Fully clothed practical age-neutral fantasy travel clothing with long pants/leggings, small travel boots, a little satchel or backpack, a warm cream scarf, muted pine/teal and golden accents. Original design only; no existing franchise character, weapons, logos or text. Subject: the Girl avatar. Cute round anime face, warm chestnut bob-length hair with two small side braids and tiny teal ties, large amber-brown eyes, a teal adventurer tunic/jacket with a soft dusty-rose accent over cream sleeves, dark leggings/long pants, little brown travel boots, and one small tan travel satchel. Make her appealing and expressive like a lovable tiny anime RPG protagonist, with a clear readable silhouette.",
+      "source": "/Users/charlesquinn/.codex/generated_images/01a2663c-522f-72d0-8c2e-345a7fbb6a82/exec-31d9341f-2b57-48c0-946e-51e7b82c776a.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "f3dab4a878feb38d4e334cd71884c56aeed44008c006a8ac3f833c653eb3cbeb",
+      "alpha_preserved": true,
+      "native_conversion": {
+        "manifest": "hardware/esp32/firmware/ui/generated/player-manifest.json",
+        "width": 64,
+        "height": 80,
+        "sha256": "c8c4b20738a66cdacd7de776a3c62c58f096e96096afc139bf556a7045e21565",
+        "crop": [
+          203,
+          9,
+          657,
+          1375
+        ],
+        "storage": "const flash RGB565A8; no decoded RAM"
+      }
+    }
+  ],
+  "created_at_utc": "2026-12-12 01:02:18 UTC"
+}

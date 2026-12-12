@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">A Hearthwild egg</title><desc id="desc">A cream-colored monster egg speckled with gold, nestled in a wreath of green leaves.</desc>
+<defs><linearGradient id="shell" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e1c393"/></linearGradient></defs>
+<ellipse cx="121" cy="213" rx="65" ry="11" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M67 193Q41 181 42 163Q67 163 85 185M160 185Q174 165 197 165Q195 189 175 197" fill="#8abb92"/>
+<path d="M59 178C57 132 85 41 120 37C158 39 185 130 183 173C180 202 154 213 122 213Q63 210 59 178Z" fill="url(#shell)"/>
+<path d="M80 159Q79 103 110 64" fill="none" stroke="#fff9e9" stroke-width="9"/>
+<path d="M120 65L128 77L117 88L111 78Z" fill="#d1a36f" stroke="none"/>
+<path d="M154 115L163 129L150 140L141 127Z" fill="#daa876" stroke="none"/>
+<path d="M96 141L104 152L94 164L85 153Z" fill="#d5ac78" stroke="none"/>
+<circle cx="134" cy="174" r="8" fill="#d3a875" stroke="none"/><circle cx="93" cy="103" r="5" fill="#e4c18e" stroke="none"/>
+<path d="M60 185Q76 195 91 185Q91 205 113 208Q137 197 144 183Q159 197 181 183Q184 211 151 217H87Q54 213 60 185Z" fill="#83b18b"/>
+<path d="M64 197L87 202M155 202L175 196M102 206L111 213" fill="none" stroke="#c1deb0" stroke-width="2.5"/>
+<path d="M179 63L182 73L192 77L181 81L177 91L174 80L164 76L174 72Z" fill="#efbf7a" stroke-width="2.5"/>
+</g></svg>

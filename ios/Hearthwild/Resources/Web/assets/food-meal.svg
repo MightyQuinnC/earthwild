@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+<title id="title">A warm trail meal in a little bowl</title><ellipse cx="60" cy="105" rx="35" ry="6" fill="#153b35" opacity=".12"/><g stroke="#203b40" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M17 67L28 94Q60 113 93 94L103 67Z" fill="#92b59c"/><ellipse cx="60" cy="66" rx="43" ry="18" fill="#d6c295"/>
+<path d="M27 62Q26 42 43 40Q44 23 62 28Q80 26 84 42Q100 44 93 64Q67 78 27 62Z" fill="#e5c38b" stroke-width="3"/>
+<path d="M42 42L40 54M62 33L61 46M81 43L77 55" stroke="#b79568" stroke-width="3"/>
+<path d="M42 87Q59 93 78 86" fill="none" stroke="#d7ddbb" stroke-width="3"/>
+</g></svg>

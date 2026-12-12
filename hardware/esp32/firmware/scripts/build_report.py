@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Record actual build bytes and dependency notices; never accesses serial ports."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sys
+
+build = Path(sys.argv[1]).resolve()
+root = Path(__file__).resolve().parents[1]
+config = (build / "sdkconfig").read_text()
+description = json.loads((build / "project_description.json").read_text())
+artifacts = {}
+names = ["hearthwild.bin", "hearthwild.elf", "hw_voice_model.bin",
+         "bootloader/bootloader.bin", "partition_table/partition-table.bin"]
+names += [path.name for path in build.glob("hearthwild-*-merged.bin")]
+for name in names:
+    path = build / name
+    if path.is_file():
+        data = path.read_bytes()
+        artifacts[name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+report = {
+    "schema": 1,
+    "target": "esp32s3",
+    "project_name": description.get("project_name"),
+    "project_version": description.get("project_version"),
+    "idf_version": "5.5.5",
+    "bsp_version": "2.0.3",
+    "board_expectation": "v1" if "CONFIG_HEARTHWILD_BOARD_V1=y" in config else "v2" if "CONFIG_HEARTHWILD_BOARD_V2=y" in config else "auto",
+    "offline_english_decoder": "CONFIG_HW_VOICE_ENGLISH=y" in config,
+    "nearby_cosmetic_presence": "CONFIG_HW_NEARBY_BLE=y" in config,
+    "model_delivery": "embedded-in-application" if "hw_voice_model.bin" in artifacts else "none",
+    "hardware_validation": "not-performed",
+    "artifacts": artifacts,
+}
+(build / "build-info.json").write_text(json.dumps(report, indent=2) + "\n")
+
+notices = build / "dependency-notices"
+if notices.is_dir():
+    shutil.rmtree(notices)
+notices.mkdir()
+paths = [Path(path) for path in description.get("build_component_paths", [])
+         if path and Path(path).is_absolute()]
+idf = Path(description.get("idf_path", ""))
+for source in paths:
+    if not source.is_dir():
+        continue
+    # Bundled libraries often keep their notices below the component root.
+    # Preserve those paths (including LVGL's British-spelled LICENCE) rather
+    # than flattening files with the same name into a single overwritten file.
+    for path in source.rglob("*"):
+        if not path.is_file() or not path.name.lower().startswith(
+                ("license", "licence", "copying", "notice")):
+            continue
+        destination = notices / source.name / path.relative_to(source)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)
+if idf.is_dir():
+    # SDK-wide license; the component loop above covers only built components.
+    for path in idf.iterdir():
+        if path.is_file() and path.name.lower().startswith(
+                ("license", "licence", "copying", "notice")):
+            destination = notices / idf.name / path.name
+            destination.parent.mkdir(exist_ok=True)
+            shutil.copy2(path, destination)
+(notices / "README.txt").write_text(
+    "License and notice files collected from the SDK and built components.\n"
+    "Nested optional modules and test notices may also be included.\n"
+    "Original relative paths are retained; this directory is not a license audit.\n")
+lock = root / "dependencies.lock"
+if lock.is_file():
+    shutil.copy2(lock, build / "dependencies.lock")
+print("Build byte counts, SHA-256 values, and dependency notices recorded.")

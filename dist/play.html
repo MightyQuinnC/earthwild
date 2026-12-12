@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142c2b">
+<meta name="description" content="Play Earthwild on your phone. Raise a slime, explore the trail, and build a family of monsters.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Earthwild · Play</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="manifest" href="/phone.webmanifest">
+<style>
+:root{color-scheme:dark;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#edf1d5;background:#142c2b}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{height:100vh;height:100dvh;overscroll-behavior:none;-webkit-text-size-adjust:100%}.shell{height:100%;width:100%;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;grid-template-rows:28px minmax(0,1fr) 44px 30px;gap:8px;max-width:680px;margin:auto}.brand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}.brand h1{font-size:16px;letter-spacing:.15em;margin:0}.build{font-size:10px;color:#aec4b2;white-space:nowrap}.stage{display:flex;justify-content:center;align-items:center;min-width:0;min-height:0;overflow:hidden}.screen{position:relative;width:min(100%,368px);aspect-ratio:368/448;flex:none;overflow:hidden;background:#172c32}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;outline:none}canvas:focus-visible{outline:2px solid #efd899;outline-offset:-2px}.loading,.asleep{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:20px;text-align:center;background:#172c32;font-size:12px}.loading strong{font-size:20px;letter-spacing:.13em}.loading progress{width:65%;accent-color:#b6d2a2}.asleep{background:#0c1d1b;color:#c2d1b5;pointer-events:none}.asleep[hidden],.loading[hidden]{display:none}.asleep small{font-size:11px;color:#9cb2a0}.toolbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:368px;justify-self:center}button{font:inherit;min-height:44px;border:1px solid #76917a;border-radius:5px;background:#2b4941;color:#f0efcf;cursor:pointer;touch-action:manipulation;padding:8px 12px}button:active,button.held{background:#52715a}button:disabled{opacity:.4;cursor:wait}button:focus-visible{outline:2px solid #efd899;outline-offset:2px}.notice{margin:0;align-self:start;justify-self:center;text-align:center;font-size:10px;line-height:1.4;color:#ddce9e;max-width:368px;width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.error{color:#f3b9a0}dialog{color:#edf1d5;background:#1b3531;border:1px solid #819b7c;border-radius:7px;padding:16px;width:min(calc(100% - 24px),352px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#071411cc}.sheetHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.sheetHeading h2{font-size:16px;margin:0}.sheetHeading button{min-width:64px}.phraseList{display:grid;gap:8px}.phraseList button{text-align:left}.sheetNote{font-size:11px;line-height:1.6;color:#b7ccb5;margin:12px 0}.sheetTitle{font-size:12px;letter-spacing:.04em;margin:16px 0 8px}.stepButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px}#microphone{width:100%;touch-action:none}#microphone[hidden]{display:none}.versionNote{font-size:10px;color:#91ad97;margin:12px 0 0}@media(orientation:landscape) and (max-height:520px){.shell{max-width:none;grid-template-columns:minmax(98px,1fr) minmax(0,368px) minmax(98px,1fr);grid-template-rows:minmax(0,1fr);gap:12px}.brand{grid-area:1/1;align-self:start;flex-direction:column;align-items:flex-start;padding-top:8px}.brand h1{font-size:13px}.build{font-size:9px}.stage{grid-area:1/2;height:100%}.toolbar{grid-area:1/3;align-self:center;grid-template-columns:1fr;max-width:150px}.notice{grid-area:1/1;align-self:end;text-align:left;padding:4px;font-size:10px;-webkit-line-clamp:6}dialog{max-width:440px}.phraseList{grid-template-columns:1fr 1fr}.sheetNote{margin:8px 0}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="brand"><h1>EARTHWILD</h1><span class="build">Phone · 0.1.11</span></header>
+<section class="stage" id="stage" aria-label="Earthwild game">
+<div class="screen" id="screen">
+<canvas id="game" width="368" height="448" tabindex="0" aria-label="Earthwild game touchscreen"></canvas>
+<div class="loading" id="loading"><strong>EARTHWILD</strong><span id="loading-text">Waking your little world…</span><progress aria-label="Loading Earthwild"></progress></div>
+<div class="asleep" id="asleep" hidden><span>Your screen is resting</span><small>Tap Wake to return.</small></div>
+</div>
+</section>
+<nav class="toolbar" aria-label="Phone controls"><button id="sleep" disabled>Sleep</button><button id="talk" disabled aria-haspopup="dialog" aria-controls="phrases">Talk</button><button id="more" disabled aria-haspopup="dialog" aria-controls="options">More</button></nav>
+<p class="notice" id="notice" role="status" aria-live="polite"></p>
+</main>
+<dialog id="phrases" aria-labelledby="talk-title">
+<div class="sheetHeading"><h2 id="talk-title">Talk to your companion</h2><button data-close="phrases">Close</button></div>
+<div class="phraseList"><button data-intent="1">Want to go on a WALK?</button><button data-intent="2">Are you HUNGRY?</button><button data-intent="3">Want to PLAY?</button><button data-intent="4">Time for a WASH?</button><button data-intent="5">Time to REST?</button><button data-intent="6">Good job!</button></div>
+<p class="sheetNote" id="mic-note">Choose a phrase, or hold the microphone button. Your browser may ask for microphone permission.</p>
+<button id="microphone" aria-pressed="false">Hold to speak</button>
+</dialog>
+<dialog id="options" aria-labelledby="options-title">
+<div class="sheetHeading"><h2 id="options-title">More</h2><button data-close="options">Close</button></div>
+<p class="sheetNote">Your progress autosaves in this browser.</p>
+<h3 class="sheetTitle">Walking override · test controls</h3>
+<div class="stepButtons"><button id="walk300" disabled>+300 steps</button><button id="walk1200" disabled>+1,200 steps</button></div>
+<p class="sheetNote">These steps are simulated. This browser does not count your steps while your phone is locked.</p>
+<p class="versionNote">Earthwild · 0.1.11</p>
+</dialog>
+<script src="/birthday-export.js?build=a3f308d5378bd267"></script>
+<script id="phone-shell">
+(function(){
+'use strict';
+var ready=false,awake=true,capturingBirthday=false,audio=null,voices=[],activePointer=null,recognition=null,held=false,spoken='',speechEnded=false,speechError=false,voiceSession=0;
+var canvas=document.getElementById('game'),stage=document.getElementById('stage'),screen=document.getElementById('screen'),note=document.getElementById('notice');
+var sleep=document.getElementById('sleep'),talk=document.getElementById('talk'),more=document.getElementById('more'),microphone=document.getElementById('microphone');
+var speechClass=window.SpeechRecognition||window.webkitSpeechRecognition;
+function say(message,error){note.textContent=message;note.classList.toggle('error',!!error);}
+function fit(){var box=stage.getBoundingClientRect(),scale=Math.min(1,box.width/368,box.height/448);if(scale>0){screen.style.width=(368*scale)+'px';screen.style.height=(448*scale)+'px';}}
+fit();window.addEventListener('resize',fit);if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);
+function controls(){sleep.textContent=awake?'Sleep':'Wake';sleep.setAttribute('aria-label',awake?'Sleep the game screen':'Wake the game screen');sleep.disabled=!ready||capturingBirthday;talk.disabled=!ready||!awake||capturingBirthday;more.disabled=!ready||capturingBirthday;document.getElementById('walk300').disabled=!ready||!awake||capturingBirthday;document.getElementById('walk1200').disabled=!ready||!awake||capturingBirthday;}
+function unlock(){try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){}}
+function stopAudio(){voices.forEach(function(v){try{v.stop();}catch(e){}});voices=[];}
+function cancelPointer(){if(activePointer!==null&&ready)Module._earthwild_pointer(0,0,-1);activePointer=null;}
+function closeSheet(id){var sheet=document.getElementById(id);if(sheet.open)sheet.close();}
+function openSheet(id){cancelPointer();cancelTalk();['phrases','options'].forEach(function(other){if(other!==id)closeSheet(other);});var sheet=document.getElementById(id);if(!sheet.open)sheet.showModal();}
+window.earthwildBirthdayCapture=function(active){capturingBirthday=!!active;if(active){cancelPointer();cancelTalk();closeSheet('phrases');closeSheet('options');}canvas.style.pointerEvents=active?'none':'';controls();};
+window.earthwildScreen=function(yes){awake=!!yes;document.getElementById('asleep').hidden=awake;controls();if(!awake){cancelPointer();cancelTalk();stopAudio();closeSheet('phrases');}};
+window.earthwildSound=function(cue,species){
+ if(cue===6){stopAudio();return;}if(!audio||audio.state!=='running'||document.hidden)return;
+ var pitch=420+(species*83)%620,notes=cue===0?[[175,.09]]:cue===1?[[pitch,.07],[pitch*1.25,.06],[pitch*1.5,.10]]:cue===2?[[pitch*.65,.11],[pitch*.47,.14]]:cue===3?[[659,.08],[880,.08],[1319,.18]]:cue===4?[[523,.54],[659,.54],[784,.54],[1047,.54],[988,.54],[880,.54],[784,.54],[1047,.54],[1319,1.4]]:[[523,.06],[659,.06],[784,.1]];
+ var start=audio.currentTime+.01;
+ notes.forEach(function(n){var o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.06,start+.01);g.gain.linearRampToValueAtTime(0,start+n[1]);o.connect(g);g.connect(audio.destination);o.start(start);o.stop(start+n[1]+.01);voices.push(o);o.onended=function(){o.disconnect();g.disconnect();var i=voices.indexOf(o);if(i>=0)voices.splice(i,1);};start+=n[1];});
+};
+window.Module={locateFile:function(path){return '/'+path+'?build=a3f308d5378bd267';},onRuntimeInitialized:function(){ready=true;document.getElementById('loading').hidden=true;controls();say('Ready to play. Progress autosaves.');fit();},onAbort:function(){ready=false;controls();cancelPointer();cancelTalk();stopAudio();document.getElementById('loading').hidden=false;document.getElementById('loading-text').textContent='Could not load. Refresh to try again.';say('The game could not start. Your saved progress is preserved.',true);}};
+function move(e,down){if(!ready||!awake||capturingBirthday)return;e.preventDefault();var b=canvas.getBoundingClientRect();if(b.width&&b.height)Module._earthwild_pointer(Math.round((e.clientX-b.left)*368/b.width),Math.round((e.clientY-b.top)*448/b.height),down?1:0);}
+canvas.addEventListener('pointerdown',function(e){if(!ready||!awake||capturingBirthday||activePointer!==null)return;unlock();activePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch(_){}move(e,true);});
+canvas.addEventListener('pointermove',function(e){if(activePointer===e.pointerId)move(e,true);});
+canvas.addEventListener('pointerup',function(e){if(activePointer!==e.pointerId)return;move(e,false);activePointer=null;try{canvas.releasePointerCapture(e.pointerId);}catch(_){} });
+canvas.addEventListener('pointercancel',function(e){if(activePointer===e.pointerId)cancelPointer();});canvas.addEventListener('lostpointercapture',function(e){if(activePointer===e.pointerId)cancelPointer();});window.addEventListener('pointerup',function(e){if(activePointer===e.pointerId)cancelPointer();});
+sleep.onclick=function(){if(!ready||capturingBirthday)return;unlock();cancelPointer();cancelTalk();closeSheet('phrases');Module._earthwild_power();say(awake?'Screen awake.':'Screen asleep. Tap Wake to return.');};
+talk.onclick=function(){if(ready&&awake&&!capturingBirthday)openSheet('phrases');};more.onclick=function(){if(ready&&!capturingBirthday)openSheet('options');};
+document.querySelectorAll('[data-close]').forEach(function(button){button.onclick=function(){closeSheet(button.dataset.close);};});
+['phrases','options'].forEach(function(id){var sheet=document.getElementById(id);sheet.addEventListener('close',function(){if(id==='phrases')cancelTalk();(id==='phrases'?talk:more).focus();});sheet.addEventListener('cancel',cancelTalk);});
+function addSteps(count){if(!ready||!awake||capturingBirthday)return;unlock();Module._earthwild_test_steps(count);closeSheet('options');say(count.toLocaleString()+' simulated steps sent to the game.');}
+document.getElementById('walk300').onclick=function(){addSteps(300);};document.getElementById('walk1200').onclick=function(){addSteps(1200);};
+function intent(text){text=text.toLowerCase();if(/\b(walk|walking)\b/.test(text))return 1;if(/\b(hungry|food|eat)\b/.test(text))return 2;if(/\b(play|playing)\b/.test(text))return 3;if(/\b(wash|bath|clean)\b/.test(text))return 4;if(/\b(rest|sleep|bed)\b/.test(text))return 5;if(/\b(good|praise|great)\b/.test(text))return 6;return 0;}
+function finishResult(){if(!held&&spoken&&ready&&awake){var phrase=spoken;spoken='';Module._earthwild_talk(intent(phrase));closeSheet('phrases');say('Your companion heard you.');}}
+function startTalk(){
+ if(!ready||!awake||capturingBirthday||held||!speechClass)return;unlock();held=true;spoken='';speechEnded=false;speechError=false;var session=++voiceSession;microphone.classList.add('held');microphone.setAttribute('aria-pressed','true');Module._earthwild_listening(1);
+ try{recognition=new speechClass();recognition.lang='en-US';recognition.interimResults=false;recognition.continuous=false;
+ recognition.onresult=function(e){if(session!==voiceSession)return;spoken=e.results[0][0].transcript;finishResult();};
+ recognition.onend=function(){if(session!==voiceSession)return;speechEnded=true;Module._earthwild_listening(0);if(speechError)return;if(!held){if(spoken)finishResult();else say('Choose a phrase, or hold to speak again.');}};
+ recognition.onerror=function(e){if(session!==voiceSession)return;speechEnded=true;speechError=true;Module._earthwild_listening(0);say(e.error==='not-allowed'?'Microphone access was not granted. Choose a phrase instead.':'Speech was not heard. You can choose a phrase instead.',true);};
+ recognition.start();say('Listening… Release to finish.');
+ }catch(e){cancelTalk();say('Microphone unavailable. Choose a phrase instead.',true);}
+}
+function finishTalk(){if(!held)return;held=false;microphone.classList.remove('held');microphone.setAttribute('aria-pressed','false');if(ready)Module._earthwild_listening(0);if(speechError)return;if(spoken)finishResult();else if(recognition&&!speechEnded){try{recognition.stop();}catch(e){say('Choose a phrase instead.',true);}}else say('Choose a phrase, or hold to speak again.');}
+function cancelTalk(){++voiceSession;held=false;spoken='';var old=recognition;recognition=null;if(old){try{old.abort();}catch(e){}}microphone.classList.remove('held');microphone.setAttribute('aria-pressed','false');if(ready)Module._earthwild_listening(0);}
+microphone.hidden=!speechClass;if(!speechClass)document.getElementById('mic-note').textContent='Choose a phrase to speak to your companion.';
+microphone.addEventListener('blur',function(){if(held)cancelTalk();});
+microphone.addEventListener('pointerdown',function(e){e.preventDefault();try{microphone.setPointerCapture(e.pointerId);}catch(_){}startTalk();});microphone.addEventListener('pointerup',finishTalk);microphone.addEventListener('pointercancel',cancelTalk);microphone.addEventListener('lostpointercapture',function(){if(held)cancelTalk();});
+microphone.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();startTalk();}});microphone.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();finishTalk();}});
+document.querySelectorAll('[data-intent]').forEach(function(button){button.onclick=function(){if(!ready||!awake||capturingBirthday)return;cancelTalk();Module._earthwild_talk(Number(button.dataset.intent));closeSheet('phrases');say('Your companion heard you.');};});
+document.addEventListener('visibilitychange',function(){cancelPointer();cancelTalk();if(ready)Module._earthwild_visible(document.hidden?0:1);if(document.hidden)stopAudio();});window.addEventListener('blur',function(){cancelPointer();cancelTalk();stopAudio();});window.addEventListener('pagehide',function(){cancelPointer();cancelTalk();stopAudio();});
+var script=document.createElement('script');script.src='/earthwild.js?build=a3f308d5378bd267';script.async=true;script.onerror=function(){ready=false;controls();document.getElementById('loading').hidden=false;document.getElementById('loading-text').textContent='Connection interrupted. Refresh to load the game.';say('Could not connect. Your saved progress is preserved.',true);};document.body.appendChild(script);
+})();
+</script>
+</body>
+</html>

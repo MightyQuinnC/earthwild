@@ -1,0 +1,316 @@
+/* Size adapter for the 368 × 448 Waveshare simulator iframe.
+   Load after handheld.css. Physical directions come from the simulator shell. */
+body.device-preview-screen {
+  width: 368px;
+  height: 448px;
+  max-width: 100vw;
+  max-height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  --device-header-height: 48px;
+  --device-footer-height: 52px;
+}
+
+body.device-preview-screen #app {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.device-preview-screen .app-shell.pocket-shell {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  grid-template-rows: var(--device-header-height) minmax(0, 1fr) var(--device-footer-height);
+}
+
+body.device-preview-screen .pocket-header {
+  padding: 1px 6px;
+  gap: 5px;
+  border-bottom-width: 2px;
+}
+
+body.device-preview-screen .pocket-brand { font-size: 12px; gap: 4px; }
+body.device-preview-screen .pocket-brand img { width: 22px; height: 26px; }
+body.device-preview-screen .pocket-header-actions { gap: 4px; }
+body.device-preview-screen .pocket-resource { font-size: 11px; gap: 3px; }
+body.device-preview-screen .pocket-header .icon-button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+body.device-preview-screen .pocket-header .icon-button svg { width: 18px; height: 18px; }
+
+body.device-preview-screen .pocket-screen {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--handheld-edge);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+body.device-preview-screen .pocket-nav {
+  gap: 4px;
+  padding: 4px 5px;
+}
+body.device-preview-screen .pocket-nav::after { display: none; }
+body.device-preview-screen .pocket-nav button {
+  min-height: 44px;
+  height: 44px;
+  gap: 2px;
+  padding: 2px 1px;
+  font-size: 10px;
+}
+body.device-preview-screen .pocket-nav button svg { width: 18px; height: 18px; }
+
+/* The pet remains in its own flexible row between its name and care meters. */
+body.device-preview-screen .pocket-home {
+  padding: 6px;
+  grid-template-rows: 42px minmax(0, 1fr) 110px;
+}
+body.device-preview-screen .pocket-home-heading { align-items: start; gap: 5px; }
+body.device-preview-screen .pocket-name { max-width: 68%; padding: 3px 5px; }
+body.device-preview-screen .pocket-name h1 { font-size: 15px; margin-bottom: 2px; }
+body.device-preview-screen .pocket-name span { font-size: 9px; }
+body.device-preview-screen .pocket-mood { padding: 4px 5px; font-size: 9px; max-width: 102px; }
+body.device-preview-screen .pocket-pet-space {
+  grid-template-rows: auto minmax(0, 1fr) 12px;
+  gap: 3px;
+  padding: 3px 0;
+}
+body.device-preview-screen .pocket-thought {
+  max-width: 100%;
+  padding: 3px 6px;
+  font-size: 10px;
+  line-height: 1.25;
+}
+body.device-preview-screen .pocket-thought::after { width: 6px; height: 5px; bottom: -5px; }
+body.device-preview-screen .pocket-pet { width: min(70%, 190px); height: 100%; max-height: 100%; }
+body.device-preview-screen .pocket-tap-hint { padding: 0 4px; font-size: 8px; line-height: 11px; }
+body.device-preview-screen .pocket-home-bottom { padding: 4px 6px; }
+body.device-preview-screen .pocket-team { height: 44px; gap: 5px; margin: 0 0 3px; }
+body.device-preview-screen .pocket-team button { width: 44px; height: 44px; padding: 2px; }
+body.device-preview-screen .pocket-team .pixel-sprite { width: 34px; height: 34px; }
+body.device-preview-screen .pocket-team .pocket-team-more { width: 44px; font-size: 9px; }
+body.device-preview-screen .pocket-growth { height: 4px; }
+body.device-preview-screen .pocket-growth-label { font-size: 9px; line-height: 12px; margin: 2px 0 3px; }
+body.device-preview-screen .pocket-needs { gap: 3px 8px; }
+body.device-preview-screen .pocket-meter {
+  grid-template-columns: 38px minmax(0, 1fr) 18px;
+  gap: 3px;
+  font-size: 9px;
+  line-height: 12px;
+}
+body.device-preview-screen .pocket-meter > div { height: 5px; }
+
+/* Map camera uses the complete playfield; compact HUDs sit above it. */
+body.device-preview-screen .pocket-map { display: block; }
+body.device-preview-screen .pocket-map-bar { display: none; }
+body.device-preview-screen .world-view { display: block; position: relative; }
+body.device-preview-screen .world-map-viewport { width: 100%; height: 100%; }
+body.device-preview-screen .world-compass { display: none; }
+body.device-preview-screen .world-hud {
+  position: absolute;
+  z-index: 8;
+  inset: 0 0 auto;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 5px;
+}
+body.device-preview-screen .world-hud h1 { font-size: 12px; }
+body.device-preview-screen .world-hud-place > p { font-size: 9px; }
+body.device-preview-screen .world-hud-button { min-width: 44px; width: 44px; height: 44px; }
+body.device-preview-screen .world-places-button { width: auto; padding: 0 6px; font-size: 12px; }
+body.device-preview-screen .world-map-zoom { top: 49px; right: 5px; gap: 2px; }
+body.device-preview-screen .world-map-zoom output { font-size: 9px; padding: 1px 4px; }
+body.device-preview-screen .world-travel-hud {
+  position: absolute;
+  z-index: 8;
+  inset: auto 0 0;
+  padding: 4px 5px 5px;
+}
+body.device-preview-screen .world-route-line { min-height: 14px; gap: 5px; }
+body.device-preview-screen .world-route-line strong { font-size: 10px; line-height: 14px; }
+body.device-preview-screen .world-route-line p { display: none; font-size: 9px; line-height: 12px; }
+body.device-preview-screen .world-route-line.blocked p { display: block; }
+body.device-preview-screen .world-step-count { font-size: 10px; }
+body.device-preview-screen .world-travel-progress { height: 3px; margin-top: 3px; }
+body.device-preview-screen .world-start-stop { gap: 5px; margin-top: 4px; }
+body.device-preview-screen .world-start-stop .button { min-height: 44px; height: 44px; padding: 5px; font-size: 11px; }
+body.device-preview-screen .world-location-action {
+  right: 5px;
+  bottom: 95px;
+  min-height: 44px;
+  padding: 5px 7px;
+  font-size: 11px;
+}
+body.device-preview-screen .world-location-action svg { width: 18px; height: 18px; }
+body.device-preview-screen .world-map-hint { display: none; }
+
+/* The village retains a square map and a single nearby-interaction control. */
+body.device-preview-screen .town-view { grid-template-rows: 44px minmax(0, 1fr) 50px; border: 0; }
+body.device-preview-screen .town-hud { padding: 0 5px; }
+body.device-preview-screen .town-hud h1 { font-size: 12px; }
+body.device-preview-screen .town-hud p { font-size: 9px; }
+body.device-preview-screen .town-hud > .button { min-height: 44px; height: 44px; padding: 5px 9px; font-size: 11px; }
+body.device-preview-screen .town-dpad { display: contents; }
+body.device-preview-screen .town-direction { display: none; }
+body.device-preview-screen .town-controls { gap: 8px; padding: 3px 5px; }
+body.device-preview-screen .town-interact { flex: 0 0 52px; width: 52px; min-height: 44px; height: 44px; font-size: 10px; }
+body.device-preview-screen .town-prompt h2 { font-size: 11px; line-height: 14px; margin: 1px 0 2px; }
+body.device-preview-screen .town-prompt-label { font-size: 8px; line-height: 10px; }
+body.device-preview-screen .town-prompt > p:last-of-type { font-size: 9px; line-height: 12px; }
+body.device-preview-screen .town-level { display: none; }
+body.device-preview-screen .town-person > i { font-size: 8px; line-height: 10px; min-width: 12px; }
+
+/* Three command rows keep their 44px selectors; only that list can scroll. */
+body.device-preview-screen .pocket-battle {
+  padding: 4px 5px;
+  gap: 4px;
+  grid-template-rows: 28px minmax(66px, 1fr) 42px auto;
+}
+body.device-preview-screen .pocket-battle-heading { font-size: 10px; padding-bottom: 1px; }
+body.device-preview-screen .pocket-battle-heading .small-link { min-height: 26px; font-size: 10px; }
+body.device-preview-screen .pocket-enemies { gap: 7px; }
+body.device-preview-screen .pocket-enemy { flex: 1; max-width: 32%; gap: 1px; font-size: 9px; line-height: 11px; }
+body.device-preview-screen .pocket-enemy > .pixel-sprite {
+  width: 100%;
+  height: 100%;
+  max-width: 110px;
+  max-height: calc(100% - 29px);
+  min-height: 0;
+}
+body.device-preview-screen .pocket-enemy strong { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+body.device-preview-screen .pocket-enemy .pocket-combat-bar { min-width: 0; height: 4px; }
+body.device-preview-screen .pocket-allies { gap: 4px; margin: 0; }
+body.device-preview-screen .pocket-ally { grid-template-columns: 26px minmax(0, 1fr); gap: 3px; padding: 3px; border-width: 1px; }
+body.device-preview-screen .pocket-ally > .pixel-sprite { width: 26px; height: 32px; }
+body.device-preview-screen .pocket-ally strong { font-size: 9px; line-height: 11px; }
+body.device-preview-screen .pocket-ally small { font-size: 8px; line-height: 10px; margin-top: 2px; }
+body.device-preview-screen .pocket-ally .pocket-combat-bar { margin-top: 2px; height: 3px; }
+body.device-preview-screen .pocket-battle > div:last-child { min-height: 0; max-height: 184px; display: flex; flex-direction: column; }
+body.device-preview-screen .pocket-battle-plans { min-height: 0; max-height: 136px; gap: 3px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+body.device-preview-screen .pocket-plan { grid-template-columns: 48px minmax(0, 1fr) minmax(0, .85fr); gap: 4px; font-size: 10px; }
+body.device-preview-screen .pocket-plan select { min-height: 44px; height: 44px; padding: 4px 15px 4px 4px; font-size: 10px; }
+body.device-preview-screen .pocket-battle-controls { flex: 0 0 48px; gap: 5px; padding-top: 4px; }
+body.device-preview-screen .pocket-battle-controls > .button { min-height: 44px; height: 44px; padding: 5px; font-size: 11px; }
+body.device-preview-screen .pocket-battle-controls > .button.secondary { flex-basis: 75px; }
+body.device-preview-screen .pocket-battle-result { padding: 5px; }
+body.device-preview-screen .pocket-battle-result h2 { font-size: 14px; margin-bottom: 4px; }
+body.device-preview-screen .pocket-battle-result p { font-size: 10px; line-height: 13px; }
+body.device-preview-screen .pocket-battle-result .button { min-height: 44px; padding: 5px; margin-top: 5px; font-size: 10px; }
+
+/* Nursery and Arena landing screens keep their primary actions in view. */
+body.device-preview-screen .pocket-idle { padding: 8px; gap: 5px; }
+body.device-preview-screen .pocket-idle h1 { font-size: 18px; line-height: 21px; margin: 3px 0 5px; }
+body.device-preview-screen .pocket-idle p { font-size: 10px; line-height: 14px; }
+body.device-preview-screen .pocket-idle-actions { gap: 5px; }
+body.device-preview-screen .pocket-idle-actions .button { min-height: 44px; font-size: 11px; }
+body.device-preview-screen .pocket-arena-art > .pixel-sprite { width: 120px; height: 120px; max-height: 100%; }
+body.device-preview-screen .pocket-nest { gap: 8px; }
+body.device-preview-screen .pocket-egg { gap: 4px; font-size: 10px; }
+body.device-preview-screen .pocket-egg > .pixel-item { width: 65px; height: 78px; }
+body.device-preview-screen .pixel-item.pocket-empty-egg { width: 90px; height: 105px; }
+body.device-preview-screen .pocket-egg .button { min-height: 44px; padding: 5px; font-size: 10px; }
+
+/* Native dialogs own their scroll area; the game underneath never scrolls. */
+body.device-preview-screen dialog {
+  width: calc(100vw - 8px);
+  max-width: 360px;
+  max-height: calc(100dvh - 12px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+}
+body.device-preview-screen .modal-inner { max-height: calc(100dvh - 18px); padding: 0; }
+body.device-preview-screen .modal-head { min-height: 54px; padding: 4px 6px; gap: 6px; }
+body.device-preview-screen .modal-head h2 { font-size: 14px; line-height: 18px; }
+body.device-preview-screen .modal-head .icon-button { width: 44px; height: 44px; min-height: 44px; flex: 0 0 44px; }
+body.device-preview-screen .modal-body { padding: 10px; min-height: 0; overflow-y: auto; font-size: 12px; }
+body.device-preview-screen .modal-body .button { min-height: 44px; font-size: 11px; }
+body.device-preview-screen .modal-body input,
+body.device-preview-screen .modal-body select { min-height: 44px; font-size: 13px; }
+body.device-preview-screen .pocket-care-meta { font-size: 11px; line-height: 16px; margin-bottom: 10px; }
+body.device-preview-screen .pocket-actions-grid { gap: 6px; }
+body.device-preview-screen .pocket-actions-grid .button { min-height: 48px; padding: 6px; font-size: 11px; gap: 5px; }
+body.device-preview-screen .pocket-overlay-actions { gap: 6px; margin-top: 8px; }
+body.device-preview-screen .modal-body .food-tray { gap: 6px; }
+body.device-preview-screen .modal-body .food-choice { min-height: 88px; padding: 5px; }
+body.device-preview-screen .modal-body .food-choice > .pixel-item { width: 44px; height: 44px; }
+body.device-preview-screen .modal-body .food-choice strong { font-size: 10px; }
+body.device-preview-screen .modal-body .food-description { font-size: 11px; line-height: 16px; }
+
+/* All three opening screens fit without making their story text a scroll area. */
+body.device-preview-screen .onboarding {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  overflow: hidden;
+}
+body.device-preview-screen .onboarding-brand { flex: 0 0 28px; gap: 6px; }
+body.device-preview-screen .onboarding-brand img { width: 26px; height: 26px; }
+body.device-preview-screen .onboarding-brand strong { font-size: 16px; }
+body.device-preview-screen .onboarding-brand span { font-size: 8px; margin-top: 2px; letter-spacing: .03em; }
+body.device-preview-screen .onboarding-progress { flex: 0 0 16px; margin: 0; gap: 6px; }
+body.device-preview-screen .onboarding-progress li { font-size: 8px; gap: 4px; }
+body.device-preview-screen .onboarding-art { display: none; }
+body.device-preview-screen .onboarding-story-layout { display: block; flex: 1; min-height: 0; }
+body.device-preview-screen .onboarding-story-copy { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 0; }
+body.device-preview-screen .onboarding h1 { font-size: 20px; line-height: 1.1; margin: 0 0 7px; }
+body.device-preview-screen .onboarding-story-copy > p,
+body.device-preview-screen .onboarding-story-copy > h1,
+body.device-preview-screen .onboarding-promise { flex-shrink: 0; }
+body.device-preview-screen .onboarding-kicker { font-size: 9px; line-height: 13px; letter-spacing: .03em; margin: 0 0 5px; }
+body.device-preview-screen .onboarding-story-copy > p:not(.onboarding-kicker) { font-size: 11px; line-height: 1.35; margin: 0 0 6px; }
+body.device-preview-screen .onboarding-promise { padding: 5px 0; margin: 2px 0 5px; }
+body.device-preview-screen .onboarding-promise > strong { font-size: 11px; line-height: 15px; }
+body.device-preview-screen .onboarding-promise ul { font-size: 10px; line-height: 1.35; margin: 3px 0; padding-left: 16px; }
+body.device-preview-screen .onboarding-promise > p { font-size: 10px; line-height: 1.3; }
+body.device-preview-screen .onboarding .onboarding-next { flex-shrink: 0; min-height: 44px; width: 100%; padding: 6px; margin-top: auto; font-size: 12px; }
+body.device-preview-screen .onboarding-footer { flex: 0 0 15px; margin: 0; padding: 3px 0 0; font-size: 8px; line-height: 11px; }
+body.device-preview-screen .onboarding-choice-header { margin: 0; text-align: left; flex-shrink: 0; }
+body.device-preview-screen .onboarding-choice-header > p:last-child { font-size: 10px; line-height: 1.35; }
+body.device-preview-screen .onboarding-starters.slime-starter { grid-template-columns: minmax(0, 1fr); margin: 0; min-height: 104px; }
+body.device-preview-screen .slime-starter .onboarding-starter {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 3px 7px;
+  height: 104px;
+  padding: 6px;
+  text-align: left;
+}
+body.device-preview-screen .onboarding-starter > .pixel-sprite { grid-column: 1; grid-row: 1 / 4; width: 88px; height: 88px; }
+body.device-preview-screen .onboarding-starter > strong { grid-column: 2; grid-row: 1; font-size: 16px; padding-right: 16px; }
+body.device-preview-screen .onboarding-starter-type { grid-column: 2; grid-row: 2; font-size: 9px; padding: 0; }
+body.device-preview-screen .onboarding-starter-description { grid-column: 2; grid-row: 3; font-size: 10px; line-height: 1.3; margin: 0; max-width: none; }
+body.device-preview-screen .onboarding-starter-tagline { display: none; }
+body.device-preview-screen .onboarding-starter-check { width: 16px; height: 16px; top: 4px; right: 4px; font-size: 10px; }
+body.device-preview-screen .onboarding-choice-footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 0; }
+body.device-preview-screen .onboarding-name-field label { font-size: 10px; line-height: 14px; }
+body.device-preview-screen .onboarding-name-field input { min-height: 44px; height: 44px; padding: 5px; margin-top: 3px; font-size: 12px; }
+body.device-preview-screen .onboarding-choice-action > .button { min-height: 44px; width: 100%; padding: 5px; font-size: 11px; }
+body.device-preview-screen .onboarding-choice-action > p { margin-top: 4px; font-size: 9px; line-height: 1.3; text-align: left; }
+
+body.device-preview-screen .toast { bottom: 58px; max-width: calc(100vw - 16px); max-height: 40px; padding: 5px 7px; font-size: 10px; line-height: 14px; }
+body.device-preview-screen .loading { min-height: 100%; }
+body.device-preview-screen .opening-save-warning { position: absolute; z-index: 10; inset: 0 0 auto; font-size: 10px; }
+
+/* Keep route feedback away from the travel and battle buttons. */
+body.device-preview-screen .toast{top:52px;bottom:auto;left:8px;right:8px;width:auto;max-width:none;transform:none}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Bramblebuck</title><desc id="desc">An original Hearthwild companion, illustrated with expressive eyes, warm colors, and a hand-drawn outline.</desc>
+<defs>
+  <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+  <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+  <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+<ellipse cx="122" cy="215" rx="68" ry="11" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M66 154L61 204L77 207L90 155M143 149L148 205L166 205L166 141" fill="#947657"/>
+<path d="M59 201L77 202V212H58ZM148 201H168L171 212H148Z" fill="#405f55"/>
+<path d="M59 140Q52 164 68 176Q105 188 154 163L176 123L155 94L128 117Q89 111 59 140Z" fill="#b1946c"/>
+<path d="M56 145Q44 130 36 130L44 150L58 156" fill="#82ad81"/>
+<path d="M120 118L138 101L143 120L159 106L160 129L177 124L165 148L149 150L145 165L132 153L119 156L125 137L113 130Z" fill="#81b28b"/>
+<path d="M145 94L150 57Q176 51 185 72L178 98L161 109Z" fill="url(#cream)"/>
+<path d="M152 66L130 49Q123 41 136 38L157 47M175 66L198 55Q209 53 206 64L184 79" fill="#ad8b64"/>
+<path d="M152 50L143 31L145 16M144 33L129 24M146 25L158 18M177 52L184 28L182 14M184 31L200 21M182 23L169 16" fill="none" stroke="#a1c58e" stroke-width="6"/>
+<path d="M130 24L122 25M201 21L208 20M157 18L162 11" fill="none" stroke="#6ca58c" stroke-width="4"/>
+<path d="M151 78Q160 72 166 79" fill="none" stroke-width="3"/>
+<g class="pet-eyes" data-feature="eyes" data-growth-animation="adult-blink"><ellipse cx="178" cy="84" rx="4" ry="5.5" fill="#203b40" stroke="none"/></g><circle cx="181" cy="99" r="3" fill="#203b40" stroke="none"/>
+<path d="M166 103Q171 106 177 102" fill="none" stroke-width="2.5"/>
+<path d="M83 141L103 137M79 153L95 149M110 162L124 153" fill="none" stroke="#d0b58c" stroke-width="4"/>
+<path d="M166 142L185 159L181 185L168 185" fill="none" stroke="#ad8d65" stroke-width="11"/>
+<path d="M171 181L185 181L184 191L170 192" fill="#405f55"/>
+</g></svg>

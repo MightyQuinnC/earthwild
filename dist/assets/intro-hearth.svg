@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 760" role="img" aria-labelledby="title description">
+  <title id="title">The quiet Hearth</title>
+  <desc id="description">A woodland gate opens toward an old cozy waystation. A small lantern glows beside the path, and a letter and key wait in the grass.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#203b49"/><stop offset="1" stop-color="#5b7966"/></linearGradient>
+    <linearGradient id="path" x2="0" y2="1"><stop stop-color="#9b9d72"/><stop offset="1" stop-color="#c6ad7d"/></linearGradient>
+    <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#7c7960"/><stop offset="1" stop-color="#4a5a49"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffd78b" stop-opacity=".52"/><stop offset="1" stop-color="#ffd78b" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moon"><stop stop-color="#f9df99"/><stop offset="1" stop-color="#d5c38c"/></radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h800v760H0z"/>
+  <circle fill="url(#glow)" cx="584" cy="136" r="122"/>
+  <circle fill="url(#moon)" cx="584" cy="136" r="43"/>
+  <circle fill="#b9ae82" opacity=".35" cx="597" cy="125" r="8"/>
+  <circle fill="#b9ae82" opacity=".25" cx="572" cy="148" r="11"/>
+  <g fill="#d5dcba" opacity=".75"><circle cx="167" cy="106" r="2"/><circle cx="275" cy="72" r="2.5"/><circle cx="462" cy="65" r="2"/><circle cx="695" cy="225" r="2"/><circle cx="370" cy="153" r="1.5"/></g>
+  <path fill="#385c58" d="M0 300 112 165l124 145 105-151 117 136 116-82 155 107 71-75v246H0Z"/>
+  <path fill="#42675b" d="M0 367c148-107 243-23 370-59 137-39 222-44 430 28v259H0Z"/>
+  <path fill="#31574b" d="M0 475c119-83 187-18 285-38 161-33 352-14 515 57v266H0Z"/>
+  <path fill="url(#path)" d="M476 397c-61 70 67 86 43 155-21 60-123 80-184 208H170c90-174 252-170 270-231 21-71-51-86 18-132Z"/>
+  <g stroke="#263f39" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#b3af85" stroke-width="8" d="M384 333h193v136H384Z"/>
+    <path fill="#667562" stroke-width="9" d="m354 341 128-109 126 109-22 16-104-87-105 88Z"/>
+    <path fill="#887f60" stroke-width="7" d="M469 381h43v88h-43Z"/>
+    <circle fill="#e0c887" stroke="none" cx="500" cy="426" r="4"/>
+    <path fill="#e9cb83" stroke-width="7" d="M402 373h41v45h-41Zm132 0h29v45h-29Z"/>
+    <path fill="none" stroke-width="4" d="M423 375v40m113-20h25"/>
+    <path fill="#6d7661" stroke-width="7" d="M535 229h25v65l-25-20Z"/>
+    <path fill="none" stroke="#92a18a" stroke-width="8" opacity=".45" d="M548 219c-29-23 20-39-1-68"/>
+  </g>
+  <path fill="#1d4139" d="M0 0h101l-9 128 42 131-24 212 31 289H0Z"/>
+  <path fill="#23483d" d="m74 0 30 146 82 61-15 19-72-39 20 139-23 156-5 278H47l15-284 24-149L58 149 27 0Z"/>
+  <path fill="#1c4038" d="M800 0H689l18 160-45 142 27 192-35 266h146Z"/>
+  <path fill="#284c3f" d="m745 0-21 166-74 80 22 16 48-42-17 143 31 155-3 242h46l-18-248-31-150 27-187L778 0Z"/>
+  <g stroke="#2a443a" stroke-width="8" stroke-linejoin="round">
+    <path fill="url(#wood)" d="M148 365h27v303h-27Zm459 0h28v303h-28Z"/>
+    <path fill="#8d8a69" d="m140 365 22-34 22 34Zm459 0 22-34 22 34Z"/>
+    <path fill="#68785b" d="m179 424 113-22 8 23-118 25Zm4 116 104-43 10 23-111 46Z"/>
+    <path fill="#6d7c5d" d="m601 422-105-24-7 24 111 28Zm-3 111-99-40-8 24 104 44Z"/>
+    <path fill="#74815f" d="m218 417 20-5 43 103-20 9Zm341-5-20-4-42 104 20 8Z"/>
+  </g>
+  <path fill="#294e3d" d="M0 673c136-38 196-15 277 26 113-34 222-43 327-10 71-25 140-30 196-11v82H0Z"/>
+  <g stroke="#28483b" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" stroke-width="8" d="M215 626V485c0-40 54-40 54-4"/>
+    <path fill="#eac078" stroke-width="7" d="M237 485h62v79h-62Z"/>
+    <path fill="#5b6550" stroke-width="7" d="m230 488 38-29 38 29Zm4 76h68v14h-68Z"/>
+    <path fill="none" stroke-width="5" d="M251 498v51m34-51v51"/>
+    <path fill="#f9df9b" stroke-width="3" d="M260 546c-14-15 8-22 8-35 10 8 12 20 9 27 9-2 9 12 0 16-8 3-14-1-17-8Z"/>
+  </g>
+  <circle fill="url(#glow)" cx="269" cy="530" r="123"/>
+  <g stroke="#334b3d" stroke-width="6" stroke-linejoin="round">
+    <path fill="#e9d9ad" d="m341 636 114-13 13 77-114 15Z"/>
+    <path fill="#f2e6c2" d="m341 636 67 35 47-48Z"/>
+    <path fill="#b27d6c" d="M402 656c13-6 23 9 13 18-13 8-25-7-13-18Z"/>
+    <path fill="none" stroke="#e0c284" stroke-width="8" d="m491 653 32 29m-7-30-15 14m28 10-13 15"/>
+    <circle fill="none" stroke="#e0c284" stroke-width="8" cx="483" cy="646" r="14"/>
+  </g>
+  <g fill="#a9bc7c">
+    <path d="M95 700c-8-37-1-62 15-82 7 30 5 57-15 82Z"/><path d="M101 701c4-28 26-42 46-42-9 23-25 39-46 42Z"/>
+    <path d="M669 686c-4-29 9-50 23-61 3 25-1 44-23 61Z"/><path d="M672 690c12-21 33-27 51-22-15 17-31 25-51 22Z"/>
+    <path d="M544 721c-3-20 5-38 17-47 4 22-3 37-17 47Z"/>
+  </g>
+  <g fill="#d4be89" opacity=".7"><ellipse cx="322" cy="570" rx="6" ry="9" transform="rotate(-24 322 570)"/><ellipse cx="343" cy="594" rx="6" ry="9" transform="rotate(-24 343 594)"/><ellipse cx="352" cy="554" rx="4" ry="5"/><ellipse cx="362" cy="578" rx="4" ry="5"/></g>
+  <g fill="#f4d68f"><circle cx="179" cy="546" r="3"/><circle cx="326" cy="448" r="2.5"/><circle cx="554" cy="569" r="3"/><circle cx="635" cy="382" r="2"/></g>
+</svg>

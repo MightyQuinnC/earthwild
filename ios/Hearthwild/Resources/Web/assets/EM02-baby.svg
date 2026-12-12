@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">Coalcoat — Baby stage</title>
+<desc id="desc">A baby Coalcoat, with round proportions, tiny new features, and large curious eyes. Its eyes blink gently.</desc>
+
+<defs>
+ <linearGradient id="cream" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff4d5"/><stop offset="1" stop-color="#e8c791"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6e6a7"/><stop offset="1" stop-color="#6eb38b"/></linearGradient>
+ <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe89e"/><stop offset=".55" stop-color="#ffb36f"/><stop offset="1" stop-color="#ee7b66"/></linearGradient>
+ <linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d3bbef"/><stop offset="1" stop-color="#9786c5"/></linearGradient>
+</defs>
+<style>
+.pet-eyes{transform-box:fill-box;transform-origin:center;animation:pet-blink 6.8s infinite}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.pet-eyes{animation:none}}
+</style>
+
+<ellipse cx="120" cy="215" rx="52" ry="10" fill="#102f35" opacity=".13"/>
+<g stroke="#203b40" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="91" cy="207" rx="18" ry="10" fill="#385455"/><ellipse cx="149" cy="207" rx="18" ry="10" fill="#385455"/>
+<path d="M80 177Q58 172 57 157Q46 169 58 187L82 190" fill="#4e6868"/>
+<ellipse cx="120" cy="176" rx="46" ry="33" fill="#6a8280"/>
+<circle cx="77" cy="98" r="24" fill="#6a8280"/><circle cx="77" cy="98" r="12" fill="#db9c86"/>
+<circle cx="165" cy="96" r="24" fill="#6a8280"/><circle cx="165" cy="96" r="12" fill="#db9c86"/>
+<path d="M60 131Q59 92 121 88Q180 91 181 130Q178 180 122 185Q65 180 60 131Z" fill="#6a8280"/>
+<path d="M95 177Q119 168 147 179L141 196Q121 204 99 195Z" fill="#edbf8d" stroke-width="3"/>
+<path d="M115 91L121 81L129 91" fill="#6a8280" stroke-width="3"/>
+<g fill="#e9a77e" stroke="none"><circle cx="78" cy="153" r="4"/><circle cx="85" cy="164" r="3"/><circle cx="161" cy="153" r="4"/></g>
+<g class="pet-eyes" data-feature="eyes"><ellipse cx="96.0" cy="135" rx="8" ry="11" fill="#ffcd87" stroke="none"/><circle cx="93.8" cy="131.7" r="2.4" fill="#fff8e6" stroke="none"/><ellipse cx="144.0" cy="135" rx="8" ry="11" fill="#ffcd87" stroke="none"/><circle cx="141.8" cy="131.7" r="2.4" fill="#fff8e6" stroke="none"/></g><g class="pet-mouth" data-feature="mouth"><path d="M112 166Q120 173 128 166" fill="none" stroke-width="3"/></g><ellipse cx="120" cy="154" rx="8" ry="6" fill="#203b40" stroke="none"/></g>
+</svg>

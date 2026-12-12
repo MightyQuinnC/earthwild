@@ -1,0 +1,107 @@
+{
+  "palette": {
+    "ink": "#203b40",
+    "forest": "#173f3d",
+    "gold": "#ffc673",
+    "leaf": "#a6dba1",
+    "coral": "#ef947c",
+    "lilac": "#b5a2e2"
+  },
+  "sprites": {
+    "EM01": "EM01.svg",
+    "EM02": "EM02.svg",
+    "EM03": "EM03.svg",
+    "GE01": "GE01.svg",
+    "GE02": "GE02.svg",
+    "GR01": "GR01.svg",
+    "GR02": "GR02.svg",
+    "GR03": "GR03.svg",
+    "GR04": "GR04.svg",
+    "OD01": "OD01.svg",
+    "OD02": "OD02.svg",
+    "OD03": "OD03.svg"
+  },
+  "scene": "trail-scene.svg",
+  "icon": "icon.svg",
+  "stages": {
+    "GR01": {
+      "baby": "GR01-baby.svg",
+      "young": "GR01-young.svg",
+      "adult": "GR01.svg"
+    },
+    "GR02": {
+      "baby": "GR02-baby.svg",
+      "young": "GR02-young.svg",
+      "adult": "GR02.svg"
+    },
+    "GR03": {
+      "baby": "GR03-baby.svg",
+      "young": "GR03-young.svg",
+      "adult": "GR03.svg"
+    },
+    "GR04": {
+      "baby": "GR04-baby.svg",
+      "young": "GR04-young.svg",
+      "adult": "GR04.svg"
+    },
+    "EM01": {
+      "baby": "EM01-baby.svg",
+      "young": "EM01-young.svg",
+      "adult": "EM01.svg"
+    },
+    "EM02": {
+      "baby": "EM02-baby.svg",
+      "young": "EM02-young.svg",
+      "adult": "EM02.svg"
+    },
+    "EM03": {
+      "baby": "EM03-baby.svg",
+      "young": "EM03-young.svg",
+      "adult": "EM03.svg"
+    },
+    "OD01": {
+      "baby": "OD01-baby.svg",
+      "young": "OD01-young.svg",
+      "adult": "OD01.svg"
+    },
+    "OD02": {
+      "baby": "OD02-baby.svg",
+      "young": "OD02-young.svg",
+      "adult": "OD02.svg"
+    },
+    "OD03": {
+      "baby": "OD03-baby.svg",
+      "young": "OD03-young.svg",
+      "adult": "OD03.svg"
+    },
+    "GE01": {
+      "baby": "GE01-baby.svg",
+      "young": "GE01-young.svg",
+      "adult": "GE01.svg"
+    },
+    "GE02": {
+      "baby": "GE02-baby.svg",
+      "young": "GE02-young.svg",
+      "adult": "GE02.svg"
+    }
+  },
+  "petRoom": "pet-room.svg",
+  "foods": {
+    "berry": "food-berry.svg",
+    "meal": "food-meal.svg",
+    "stew": "food-stew.svg"
+  },
+  "toys": {
+    "ball": "toy-ball.svg"
+  },
+  "growthItems": {
+    "treat": "item-growth-treat.svg",
+    "trainingCharm": "item-training-charm.svg"
+  },
+  "animation": {
+    "eyes": "pet-eyes",
+    "mouth": "pet-mouth",
+    "builtIn": "gentle blink",
+    "reducedMotion": true
+  }
+}

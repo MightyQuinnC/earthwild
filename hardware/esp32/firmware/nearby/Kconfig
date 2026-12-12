@@ -1,0 +1,10 @@
+menu "Hearthwild nearby pets"
+config HW_NEARBY_BLE
+    bool "Enable cosmetic nearby-pet BLE greetings"
+    depends on BT_NIMBLE_ENABLED && BT_NIMBLE_ROLE_BROADCASTER && BT_NIMBLE_ROLE_OBSERVER
+    default n
+    help
+        Advertises the current species/stage and passively observes nearby pets.
+        No GATT connections, player identity, ownership changes, or game rewards.
+        Requires image-size and physical power/coexistence acceptance before use.
+endmenu

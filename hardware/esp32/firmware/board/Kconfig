@@ -1,0 +1,12 @@
+menu "Earthwild board"
+choice HEARTHWILD_BOARD_REVISION
+    prompt "Expected Waveshare 1.8 board revision"
+    default HEARTHWILD_BOARD_AUTO
+config HEARTHWILD_BOARD_AUTO
+    bool "Auto-detect official V1/V2 touch address"
+config HEARTHWILD_BOARD_V1
+    bool "V1 SH8601 / FT3168"
+config HEARTHWILD_BOARD_V2
+    bool "V2 CO5300 / CST820"
+endchoice
+endmenu
