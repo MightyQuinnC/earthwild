@@ -2819,6 +2819,21 @@ void render() {
       draw_world();
   }
   draw_panel();
+  // Keep the exploration HUD above the scene without moving its touch targets.
+  if (!any_battle() && g.panel == Panel::None) {
+    auto *hud = box(g.root, 0, TOP, W, 20, Ink);
+    lv_obj_remove_flag(hud, LV_OBJ_FLAG_CLICKABLE);
+    char timeText[24], goldText[32];
+    const unsigned minute = g.s->wallMinute % 1440;
+    const unsigned hour = minute / 60;
+    std::snprintf(timeText, sizeof(timeText), "%u:%02u %s",
+                  hour % 12 ? hour % 12 : 12, minute % 60, hour < 12 ? "AM" : "PM");
+    std::snprintf(goldText, sizeof(goldText), "Gold %lu",
+                  static_cast<unsigned long>(g.s->inventory.gold));
+    label(hud, timeText, 8, 0, 160);
+    auto *gold = label(hud, goldText, 176, 0, W - 184, 0xffd67a);
+    lv_obj_set_style_text_align(gold, LV_TEXT_ALIGN_RIGHT, 0);
+  }
   g.renderedPanel = g.panel;
   draw_pet_reaction();
   if (g.greetingUntil > lv_tick_get() && g.panel == Panel::None && !any_battle()) {
