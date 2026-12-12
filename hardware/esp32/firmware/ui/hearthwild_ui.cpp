@@ -192,6 +192,8 @@ struct Context {
   State observed{};
   bool observedValid = false, dirty = true;
   bool displayAwake = true;
+  bool restConfirm = false, overnightRest = false;
+  unsigned restFadeAt = 0;
   bool teamPetView = false, petPressMoved = false;
   bool petGestureLatched = false;
   lv_indev_t *petGestureInput = nullptr;
@@ -704,6 +706,7 @@ void close() {
   g.historyCount = 0;
   g.panel = Panel::None;
   g.noticeOpen = false;
+  g.restConfirm = false;
   g.dirty = true;
 }
 lv_obj_t *sheet(const char *name) {
@@ -3091,8 +3094,9 @@ void restore_archived_pet(EntityId id) {
   open(Panel::Roster);
 }
 void command(Command c, int a, int b) {
-  if (g.growthUntil && lv_tick_get() < g.growthUntil)
+  if (g.overnightRest || (g.growthUntil && lv_tick_get() < g.growthUntil))
     return;
+  if (g.restConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
   switch (c) {
   case Command::Navigate:
     close();
@@ -3108,7 +3112,28 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Interact:
-    if (g.panel == Panel::Dialogue) command(Command::Back, 0, 0);
+    if (g.restConfirm && g.panel == Panel::Dialogue) {
+      close();
+      if (!canPitchCamp(*g.s)) break;
+      for (unsigned i = 0; i < g.s->partyCount; ++i) {
+        const auto &m = g.s->monsters[g.s->party[i]];
+        if (m.hibernating || (!m.sleeping && g.s->wallMinute < m.wakeLockedUntilMinute)) {
+          hw_ui_notice("Rest", "Your party cannot rest again until bedtime.");
+          return;
+        }
+      }
+      if (!dispatch({ActionKind::SetCamp, 1})) break;
+      for (unsigned i = 0; i < g.s->partyCount; ++i) {
+        const auto index = g.s->party[i];
+        if (!g.s->monsters[index].sleeping && !dispatch({ActionKind::Sleep, index})) {
+          hw_ui_notice("Rest", "A companion could not sleep.");
+          return;
+        }
+      }
+      g.overnightRest = true;
+      g.restFadeAt = lv_tick_get() + 2500;
+      g.dirty = true;
+    } else if (g.panel == Panel::Dialogue) command(Command::Back, 0, 0);
     else if (g.panel == Panel::Event) {
       if (g.s->event.type == EncounterType::Merchant) open(Panel::Shop);
       else command(Command::InteractEvent, 0, 0);
@@ -3121,6 +3146,7 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if (g.restConfirm) { close(); break; }
     if (g.panel != Panel::None) {
       if (g.panel == Panel::Event) {
         // Back leaves the event pending; A reopens it without spending or claiming.
@@ -3262,7 +3288,10 @@ void command(Command c, int a, int b) {
     if (g.homeTown || g.s->world.inTown || any_battle() ||
         g.s->event.type != EncounterType::None || g.s->pendingRecruitId ||
         (a && !canPitchCamp(*g.s))) break;
-    if (dispatch({ActionKind::SetCamp, static_cast<unsigned short>(a)})) close();
+    if (a) {
+      hw_ui_notice("Rest for the night", "Are you sure you want to rest for the night?\n\nA: Yes    B: No");
+      g.restConfirm = true;
+    } else if (dispatch({ActionKind::SetCamp, 0})) close();
     break;
   case Command::Enter:
     if (dispatch({ActionKind::EnterTown})) { g.town = -1; close(); }
@@ -3864,6 +3893,12 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
+  if (g.overnightRest && g.restFadeAt && now >= g.restFadeAt) {
+    g.restFadeAt = 0;
+    if (g.hooks.display_sleep) g.hooks.display_sleep();
+    else hw_ui_set_display_awake(false);
+    return;
+  }
   if (g.panel == Panel::Birthday && !g.birthdayExport &&
       (any_battle() || g.s->pendingRecruitId || g.s->event.type != EncounterType::None)) {
     g.birthdayDismissed = true;
@@ -4038,7 +4073,18 @@ bool hw_ui_nearby_greeting(unsigned char species, unsigned char stage) {
   return true;
 }
 void hw_ui_set_display_awake(bool awake) {
+  const bool wasAwake = g.displayAwake;
   g.displayAwake = awake;
+  if (awake && !wasAwake && g.overnightRest) {
+    g.overnightRest = false;
+    g.restFadeAt = 0;
+    for (unsigned i = 0; i < g.s->partyCount; ++i) {
+      const auto index = g.s->party[i];
+      if (g.s->monsters[index].sleeping) dispatch({ActionKind::Wake, index});
+    }
+    dispatch({ActionKind::SetCamp, 0});
+    close();
+  }
   if (!awake) {
     g.growthUntil = 0;
     g.growthStart = 0;
