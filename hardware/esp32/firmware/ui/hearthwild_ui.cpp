@@ -48,7 +48,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday
+  Birthday, BagActions, BagGive, BagDelete
 };
 enum class Icon {
   Pet,
@@ -79,6 +79,7 @@ enum class Command {
   Close,
   SelectMonster,
   CareAction,
+  BagSelect, BagAction, BagTarget, BagQuantity, BagDiscard,
   Direction,
   Camp,
   Enter,
@@ -239,6 +240,7 @@ struct Context {
   SpellMask spellMask = 0;
   unsigned char passiveMask = 0, actor = 0;
   unsigned char pendingItem = 3;
+  unsigned bagItem = 0, bagQuantity = 1;
   unsigned char pendingSpell = 0;
   bool introShown = false, listening = false, noticeOpen = false;
   char noticeTitle[40]{}, noticeText[256]{};
@@ -1134,9 +1136,15 @@ void draw_stat_profile(lv_obj_t *p) {
   auto *name = label(p, m->nickname, 66, 1, 180);
   lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
   star_badges(p, speciesStars(m->species), 260, 1);
-  std::snprintf(text, sizeof(text), "%s %s  Lv %u  Grade %u", stage_name(m->stage),
-                m->sex == static_cast<unsigned char>(Sex::Male) ? "M" : "F", m->level, m->grade);
-  label(p, text, 66, 25, 250);
+  const bool male=m->sex==static_cast<unsigned char>(Sex::Male);
+  // Draw the sex symbol as pixels, independent of font glyph coverage.
+  const char *malePixels[]={"000001111","000000011","000000101","011101000","100010000","100010000","100010000","011100000","000000000"};
+  const char *femalePixels[]={"001110000","010001000","010001000","010001000","001110000","000100000","011111000","000100000","000100000"};
+  const auto *symbol=male?malePixels:femalePixels;
+  for(int yy=0;yy<9;++yy) for(int xx=0;xx<9;++xx)
+    if(symbol[yy][xx]=='1') box(p,66+xx*2,24+yy*2,2,2,male?0x8ccfff:0xf3a3c7);
+  std::snprintf(text, sizeof(text), "%s  Lv %u  Grade %u", stage_name(m->stage), m->level, m->grade);
+  label(p, text, 88, 25, 228);
   std::snprintf(text, sizeof(text), "HP %u/%u", m->hp, st.hp);
   stat_bar(p, text, m->hp, 8, 44, st.hp);
   std::snprintf(text, sizeof(text), "MP %u/%u", m->mp, st.mp);
@@ -1211,32 +1219,65 @@ void draw_monster(lv_obj_t *p) {
   label(p, text, 8, 278, 310);
   draw_passives(p, 302);
 }
-void draw_bag(lv_obj_t *p) {
-  char text[128];
+const char *bagNames[] = {"Food","Meat","Fine treats","Star treats","Medicine","Ether","Zoom Feather","Courtship Gift","Wood","Stone","Dust"};
+const char *bagDetails[] = {"Reduces hunger.","Give to a wild monster during battle, or use as a growth treat.","Recruitment treat: offered during battle.","Recruitment treat: offered during battle.","Restores HP at home, camp or town.","Restores MP at home, camp or town.","Travel to a previously visited eligible destination.","Share with an eligible pair at home or camp.","Town rebuilding material.","Town rebuilding material.","Collected crafting material."};
+unsigned bag_count(unsigned i) {
   const auto &v = g.s->inventory;
-  std::snprintf(text, sizeof(text), "%s %lu     %s %u", LV_SYMBOL_CHARGE,
-                static_cast<unsigned long>(v.gold), LV_SYMBOL_GPS, v.feathers);
-  label(p, text, 8, 3, 310);
-  const char *names[] = {"Food",     "Meat",  "Fine treats", "Star treats",
-                         "Medicine", "Ether", "Gifts"};
-  unsigned values[] = {v.food, v.treats[0], v.treats[1], v.treats[2], v.medicine, v.ether, v.gifts};
-  for (int i = 0; i < 7; ++i) {
-    std::snprintf(text, sizeof(text), "%s  %u", names[i], values[i]);
-    if (i == 4 || i == 5)
-      button(p, text, 8 + (i % 2) * 162, 34 + (i / 2) * 30, 154, 28, Command::CareAction,
-             static_cast<int>(i == 4 ? ActionKind::UseMedicine : ActionKind::UseEther));
-    else
-      label(p, text, 12 + (i % 2) * 162, 37 + (i / 2) * 30, 156);
+  const unsigned counts[] = {v.food,v.treats[0],v.treats[1],v.treats[2],v.medicine,v.ether,v.feathers,v.gifts,v.wood,v.stone,v.dust};
+  return i < 11 ? counts[i] : 0;
+}
+void draw_bag(lv_obj_t *p) {
+  char text[80];
+  std::snprintf(text,sizeof(text),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));
+  label(p,text,8,3,310);
+  int y=30;
+  for(unsigned i=0;i<11;++i) {
+    if(!bag_count(i)) continue;
+    auto *entry=button(p,"",4,y,320,44,Command::BagSelect,i);
+    label(entry,bagNames[i],10,10,220);
+    std::snprintf(text,sizeof(text),"x%u",bag_count(i));
+    auto *count=label(entry,text,232,10,78);
+    lv_obj_set_style_text_align(count,LV_TEXT_ALIGN_RIGHT,0);
+    y+=50;
   }
-  button(p, LV_SYMBOL_LIST, 8, 144, 84, 44, Command::Open, static_cast<int>(Panel::Journal), 0,
-         journal_attention());
-  icon_button(p, Icon::Book, 115, 144, Command::Open, static_cast<int>(Panel::Book), 0,
-              stable_needs_care());
-  button(p, LV_SYMBOL_SETTINGS, 222, 144, 84, 44, Command::Open, static_cast<int>(Panel::Settings),
-         0, g.hooks.update_available && g.hooks.update_available());
-  std::snprintf(text, sizeof(text), "Wood  %u     Stone  %u\nDust  %u", v.wood, v.stone, v.dust);
-  label(p, text, 12, 204, 304);
-
+  if(y==30) label(p,"Your bag is empty.",8,y,310);
+  button(p,"Journal",4,y+30,152,44,Command::Open,static_cast<int>(Panel::Journal),0,journal_attention());
+  button(p,"Monster List",168,y+30,152,44,Command::Open,static_cast<int>(Panel::Book));
+}
+void draw_bag_action(lv_obj_t *p) {
+  char text[80];
+  std::snprintf(text,sizeof(text),"%s   x%u",bagNames[g.bagItem],bag_count(g.bagItem));
+  label(p,text,8,4,310);
+  label(p,bagDetails[g.bagItem],8,36,310);
+  if(g.bagItem==0||g.bagItem==1||g.bagItem==4||g.bagItem==5||g.bagItem==7)
+    button(p,"Give",8,112,304,44,Command::BagAction,0);
+  else if(g.bagItem==6)
+    button(p,"Use",8,112,304,44,Command::BagAction,0);
+  button(p,"Delete",8,166,304,44,Command::BagAction,1);
+}
+void draw_bag_give(lv_obj_t *p) {
+  label(p,"Give to which monster?",8,0,310);
+  int y=32;
+  for(unsigned i=0;i<g.s->monsterCount;++i) {
+    const auto &m=g.s->monsters[i];
+    bool eligible=atHome(*g.s);
+    for(unsigned j=0;j<g.s->partyCount;++j) eligible|=g.s->party[j]==i;
+    if(!eligible||m.hibernating) continue;
+    auto *entry=button(p,"",4,y,320,58,Command::BagTarget,i);
+    picture(entry,m.species,m.stage,4,2,52,false,m.sleeping?3:0);
+    label(entry,m.nickname,66,18,246);
+    y+=64;
+  }
+}
+void draw_bag_delete(lv_obj_t *p) {
+  char text[96];
+  std::snprintf(text,sizeof(text),"Delete %u of %u %s?",g.bagQuantity,bag_count(g.bagItem),bagNames[g.bagItem]);
+  label(p,text,8,8,310);
+  button(p,"-",8,64,70,44,Command::BagQuantity,-1);
+  button(p,"+",242,64,70,44,Command::BagQuantity,1);
+  button(p,"All",96,64,128,44,Command::BagQuantity,0);
+  button(p,"Confirm Delete",8,132,304,44,Command::BagDiscard);
+  button(p,"Cancel",8,184,304,44,Command::Back);
 }
 void draw_book(lv_obj_t *p) {
   button(p, "Stable", 8, 0, 304, 44, Command::Open, static_cast<int>(Panel::Roster), 0,
@@ -2398,8 +2439,11 @@ void draw_panel() {
   case Panel::Monster:
     title = g.teamPetView ? "Stats" : "Companion";
     break;
+  case Panel::BagActions: title = "Item actions"; break;
+  case Panel::BagGive: title = "Give item"; break;
+  case Panel::BagDelete: title = "Discard item"; break;
   case Panel::Bag:
-    title = "Satchel";
+    title = "Item Bag";
     break;
   case Panel::Book:
     title = "Monster List";
@@ -2511,6 +2555,9 @@ void draw_panel() {
   case Panel::Monster:
     draw_monster(p);
     break;
+  case Panel::BagActions: draw_bag_action(p); break;
+  case Panel::BagGive: draw_bag_give(p); break;
+  case Panel::BagDelete: draw_bag_delete(p); break;
   case Panel::Bag:
     draw_bag(p);
     break;
@@ -3273,6 +3320,32 @@ void command(Command c, int a, int b) {
     g.teamPetView = false;
     g.selected = a;
     open(Panel::Monster);
+    break;
+  case Command::BagSelect:
+    if(a>=0&&a<11&&bag_count(a)){g.bagItem=a;open(Panel::BagActions);}
+    break;
+  case Command::BagAction:
+    if(!bag_count(g.bagItem)) break;
+    if(a==1){g.bagQuantity=1;open(Panel::BagDelete);}
+    else if(g.bagItem==6) open(Panel::Map);
+    else if(g.bagItem==7) open(Panel::PairChoose);
+    else open(Panel::BagGive);
+    break;
+  case Command::BagTarget: {
+    const auto kind=g.bagItem==0?ActionKind::Feed:g.bagItem==1?ActionKind::GrowthTreat:g.bagItem==4?ActionKind::UseMedicine:ActionKind::UseEther;
+    const auto result=dispatch({kind,static_cast<unsigned short>(a)});
+    if(result) {close();open(Panel::Bag);}
+    else hw_ui_notice("Item",result.message);
+    break;
+  }
+  case Command::BagQuantity:
+    if(!a) g.bagQuantity=bag_count(g.bagItem);
+    else if(a>0&&g.bagQuantity<bag_count(g.bagItem)) ++g.bagQuantity;
+    else if(a<0&&g.bagQuantity>1) --g.bagQuantity;
+    g.dirty=true;
+    break;
+  case Command::BagDiscard:
+    if(dispatch({ActionKind::DiscardItem,static_cast<unsigned short>(g.bagItem),static_cast<unsigned short>(g.bagQuantity)})){close();open(Panel::Bag);}
     break;
   case Command::CareAction:
     if (a == static_cast<int>(ActionKind::Play))
