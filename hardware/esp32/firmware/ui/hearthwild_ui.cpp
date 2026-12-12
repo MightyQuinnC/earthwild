@@ -1222,7 +1222,7 @@ void draw_monster(lv_obj_t *p) {
   label(p, text, 8, 278, 310);
   draw_passives(p, 302);
 }
-const char *bagNames[] = {"Food","Meat","Fine treats","Star treats","Medicine","Ether","Zoom Feather","Courtship Gift","Wood","Stone","Dust"};
+const char *bagNames[] = {"Food","Meat","Fine treats","Star treats","Medicine","Ether","Wing","Courtship Gift","Wood","Stone","Dust"};
 const char *bagDetails[] = {"Reduces hunger.","Give to a wild monster during battle, or use as a growth treat.","Recruitment treat: offered during battle.","Recruitment treat: offered during battle.","Restores HP at home, camp or town.","Restores MP at home, camp or town.","Travel to a previously visited eligible destination.","Share with an eligible pair at home or camp.","Town rebuilding material.","Town rebuilding material.","Collected crafting material."};
 unsigned bag_count(unsigned i) {
   const auto &v = g.s->inventory;
@@ -2626,10 +2626,11 @@ void draw_panel() {
     if (g.travelTown >= 0 && currentTown(*g.s) == g.travelTown && !g.s->world.inTown)
       button(p, "Enter town", 60, 90, 208, 64, Command::Enter);
     else if ((g.travelTown < 0 || g.s->world.guardianDefeated[g.travelTown]) &&
-             g.s->inventory.feathers)
-      button(p, "Zoom  " LV_SYMBOL_GPS " 1", 60, 90, 208, 64, Command::Zoom, g.travelCell);
+             g.s->inventory.feathers && g.travelCell >= 0 && g.travelCell < 81 &&
+             g.s->world.visited[g.travelCell] && g.travelCell != g.s->world.y*9+g.s->world.x)
+      button(p, "Zoom (1 Wing)", 60, 90, 208, 64, Command::Zoom, g.travelCell);
     else
-      label(p, LV_SYMBOL_GPS, 147, 90, 60);
+      label(p, "Destination unavailable", 20, 90, 290);
     break;
   case Panel::Games:
     button(p, LV_SYMBOL_CHARGE, 12, 52, 140, 130, Command::GameStart, 0);
@@ -3486,8 +3487,9 @@ void command(Command c, int a, int b) {
     open(Panel::Travel);
     break;
   case Command::Zoom: {
-    dispatch({ActionKind::Zoom, static_cast<unsigned short>(a)});
-    close();
+    const auto result = dispatch({ActionKind::Zoom, static_cast<unsigned short>(a)});
+    if (result) close();
+    else hw_ui_notice("Wing", result.message);
     break;
   }
   case Command::MapScale:
