@@ -1,8 +1,8 @@
 # Earthwild
 
-Play the phone demo: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.16
+Play the phone demo: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.17
 
-ESP32 handheld preview: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/handheld.html?build=0.1.16
+ESP32 handheld preview: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/handheld.html?build=0.1.17
 
 The current game uses the shared C++17 core and LVGL touchscreen in
 [hardware/esp32/firmware](hardware/esp32/firmware/README.md). ESP32 firmware and the

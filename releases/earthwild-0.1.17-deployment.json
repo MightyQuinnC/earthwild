@@ -1,0 +1,17 @@
+{
+  "version": "0.1.17",
+  "github_code_commit": "0fc14b6",
+  "site_commit": "67f2aa5ef381dfa044d53f75f79085ce793e2150",
+  "deployment_id": "appgdep_6b1e4280f6d48191aac7ab3946d5d4dd",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.17",
+  "save_format": 3,
+  "checks": {
+    "party_only_item_targets_at_home": "passed",
+    "nonparty_and_stale_selection_do_not_mutate_state": "passed",
+    "breeding_and_goodbye_regressions": "passed",
+    "wasm_build": "passed"
+  },
+  "direct_live_browser_test": "unavailable in current chat",
+  "save_compatibility": "No save schema or storage keys changed."
+}
