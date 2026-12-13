@@ -1288,7 +1288,7 @@ void draw_bag_give(lv_obj_t *p) {
   int y=32;
   for(unsigned i=0;i<g.s->monsterCount;++i) {
     const auto &m=g.s->monsters[i];
-    bool eligible=atHome(*g.s);
+    bool eligible=false;
     for(unsigned j=0;j<g.s->partyCount;++j) eligible|=g.s->party[j]==i;
     if(!eligible||m.hibernating) continue;
     auto *entry=button(p,"",4,y,320,58,Command::BagTarget,i);
@@ -3498,6 +3498,9 @@ void command(Command c, int a, int b) {
     else open(Panel::BagGive);
     break;
   case Command::BagTarget: {
+    bool inParty=false;
+    for(unsigned j=0;j<g.s->partyCount;++j) inParty|=g.s->party[j]==a;
+    if(a<0||a>=g.s->monsterCount||!inParty||g.s->monsters[a].hibernating) {cue(UiCue::Error);break;}
     const auto kind=g.bagItem==0?ActionKind::Feed:g.bagItem==1?ActionKind::GrowthTreat:g.bagItem==4?ActionKind::UseMedicine:ActionKind::UseEther;
     const auto result=dispatch({kind,static_cast<unsigned short>(a)});
     if(result) {close();open(Panel::Bag);}

@@ -20,6 +20,13 @@ assert(calls==3);
  command(Command::Pair,0,0);render();assert(text(lv_screen_active(),"Select a mate"));assert(!text(lv_screen_active(),"Pet0")&&text(lv_screen_active(),"Pet1")&&!text(lv_screen_active(),"Pet3"));
  command(Command::Back,0,0);command(Command::Pair,1,0);render();assert(text(lv_screen_active(),"Pet0")&&!text(lv_screen_active(),"Pet2"));assert(!std::memcmp(&s,&pickerBefore,sizeof(s)));
 
+ s.world.x=3;s.world.y=10;s.world.inTown=1;s.partyCount=1;s.party[0]=1;
+ hw_ui_init(&s,h);g.panel=Panel::BagGive;g.bagItem=0;render();
+ assert(text(lv_screen_active(),"Pet1")&&!text(lv_screen_active(),"Pet0")&&!text(lv_screen_active(),"Pet2"));
+ const auto bagBefore=s;command(Command::BagTarget,0,0);assert(!std::memcmp(&s,&bagBefore,sizeof(s)));
+ s.party[0]=2;render();assert(text(lv_screen_active(),"Pet2")&&!text(lv_screen_active(),"Pet1"));
+ const auto staleBefore=s;command(Command::BagTarget,1,0);assert(!std::memcmp(&s,&staleBefore,sizeof(s)));
+ s.party[0]=0;
  s.monsterCount=3;s.monsters[2]=s.monsters[0];s.monsters[2].id=s.monsters[0].id+2;
  s.lineage[2]={s.monsters[2].id,s.monsters[0].id,s.monsters[1].id,2};s.pendingRecruitId=s.monsters[2].id;
  s.monsters[0].bred=s.monsters[1].bred=1;
