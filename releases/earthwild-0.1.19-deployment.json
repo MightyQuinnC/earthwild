@@ -1,0 +1,29 @@
+{
+  "version": "0.1.19",
+  "base_github_commit": "c89bc9c",
+  "github_code_commit": "5b83a9c",
+  "site_commit": "31ee89b69568ea06108a2b68059b3520d950c538",
+  "deployment_id": "appgdep_6b1eea6159988191811b23c8b16defa6",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.19",
+  "source_sha256": "04c0488d6a79e6f1d7b657337c4d4e63aeca1ec64fa8eb507dbc36cd1e5a5ed1",
+  "save_format": 3,
+  "state_bytes": 13848,
+  "checks": {
+    "full_host_regressions": "passed",
+    "core_after_final_auto_healing_change": "passed",
+    "frozen_original_0_1_18_load_and_inflight_battle": "passed",
+    "duel_ko_replacement_and_reboot": "passed",
+    "revival_safe_sleep_and_no_passive_revive": "passed",
+    "sequential_arena_enemy_team": "passed",
+    "healthy_active_monster_does_not_heal_wounded_bench": "passed",
+    "native_pointer_feature_selection_and_phone_size_layout": "passed",
+    "map_zoom_no_save_mutation": "passed",
+    "breeding_goodbye_party_items_ui": "passed",
+    "phone_shell_responsive_pointer_scaling_and_cancel": "passed",
+    "wasm_build": "passed"
+  },
+  "direct_live_browser_test": "unavailable in current chat",
+  "physical_hardware_validation": "not performed",
+  "save_compatibility": "Existing storage keys, State3 sizes and offsets, roster ownership, lineage archives, journal banks, progression and balances preserved. Tagged extensions use previously unused bytes."
+}
