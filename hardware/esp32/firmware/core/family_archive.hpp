@@ -8,7 +8,7 @@ using EntityId = std::uint64_t;
 struct GameUuid { std::uint64_t low=0, high=0; };
 struct ArchiveRef { std::uint64_t sequence=0; std::uint32_t checksum=0, reserved=0; };
 enum class ArchiveStatus : std::uint8_t { Ok, Missing, Full, Corrupt, IoError, Unsupported };
-enum FamilyFlags : std::uint8_t { FamilyCold=1, FamilyHibernating=2, FamilyBred=4 };
+enum FamilyFlags : std::uint8_t { FamilyCold=1, FamilyHibernating=2, FamilyBred=4, FamilyDeparted=8 };
 struct FamilyNode {
   EntityId id=0, parentA=0, parentB=0, partnerId=0;
   std::uint64_t generation=0;

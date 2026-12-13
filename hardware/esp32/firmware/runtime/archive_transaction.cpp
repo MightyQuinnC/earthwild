@@ -90,7 +90,7 @@ hearthwild::ArchiveStatus listColdFamily(const hearthwild::State& state,
       cursor=page[i].id;
       bool resident=false;
       for(unsigned j=0;j<state.monsterCount;++j) resident=resident||state.monsters[j].id==page[i].id;
-      if(resident||!(page[i].flags&FamilyCold)) continue;
+      if(resident||(page[i].flags&FamilyDeparted)||!(page[i].flags&FamilyCold)) continue;
       if(count==capacity) {more=true;return ArchiveStatus::Ok;}
       rows[count++]=page[i];
     }

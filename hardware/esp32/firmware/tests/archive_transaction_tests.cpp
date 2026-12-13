@@ -245,6 +245,50 @@ void testColdRestoreAndCorruption(const std::vector<std::uint8_t>& raw) {
   check(sameState(original,checkpoint),"archive corruption probes never modify live state");
   blobs.failReadSequence=0;check(hw::verifyFamilyHead(original,archive,scratch)==ArchiveStatus::Ok,"recovered backing bytes restore exact chain validation");
 }
+void testNewBirthGoodbye() {
+ Blobs blobs;FamilyArchive archive(blobs);original=createGame(19,720);
+ original.monsterCount=original.lineageCount=2;original.nextMonsterId=3;original.ownedSpecies[0]=2;
+ original.monsters[1]=original.monsters[0];original.monsters[1].id=original.monsters[1].lineageId=2;original.lineage[1]={2,0,0,1};
+ for(unsigned i=0;i<2;++i){auto&m=original.monsters[i];m.stage=m.growthShownStage=3;m.growth=100;m.sex=i;}
+ original.partyCount=2;original.party[0]=0;original.party[1]=1;
+ original.world.x=2;original.world.y=7;original.world.inTown=1;original.breederUnlocked=1;original.world.visited[65]=original.world.revealed[65]=1;
+ for(unsigned i=0;i<3;++i)original.world.townDiscovered[i]=1;
+ original.world.guardianDefeated[0]=original.world.guardianDefeated[1]=1;
+ original.affectionCount=1;original.affection[0]={1,2,100,0,0};sealState(original);
+ check(validateState(original),"new unrelated adult founders fixture valid");
+ check(hw::stageInitialFamily(original,archive,scratch)==ArchiveStatus::Ok,"new founders archive valid");
+ bool single=false,twins=false,failed=false;
+ for(unsigned seed=1;seed<=2000&&!(single&&twins&&failed);++seed){candidate=original;candidate.rng=seed;sealState(candidate);const auto r=breed(candidate,0,1,Inheritance{},&archive);check(bool(r),"eligible parents can attempt breeding");
+  if(!(r.events&Born)){check(!candidate.pendingRecruitId&&!candidate.monsters[0].bred&&candidate.monsterCount==2,"failed attempt keeps both parents and no goodbye");failed=true;continue;}
+  check(candidate.pendingRecruitId==r.monsterId&&candidate.monsters[0].id==1&&candidate.monsters[1].id==2,"successful birth persists goodbye while parents remain visible");
+  bool appended=false;check(hw::stageFamilyDelta(original,candidate,archive,scratch,appended)==ArchiveStatus::Ok,"birth commits valid baby ancestry before farewell");
+  checkpoint=candidate;check(bool(act(candidate,{ActionKind::AckRecruit},&archive)),"new birth goodbye acknowledged");
+  check(hw::stageFamilyDelta(checkpoint,candidate,archive,scratch,appended)==ArchiveStatus::Ok,"new departure ancestry commits");
+  check(candidate.monsterCount==r.quantity&&candidate.partyCount==r.quantity&&!candidate.pendingRecruitId&&validateFamilyState(candidate,archive)==ArchiveStatus::Ok,"single/twins survive with playable party and permanent valid parents");
+  if(r.quantity==2)twins=true;else single=true;
+ }
+ check(single&&twins&&failed,"single birth twins and failed breeding all exercised");
+}
+void testPermanentGoodbye(const std::vector<std::uint8_t>& raw) {
+ Blobs blobs;FamilyArchive archive(blobs);JournalStore disk;hw::SaveJournal journal(disk,kSaveVersion);
+ prepareColdBase(raw,blobs,archive,journal);
+ const auto first=original.monsters[0].id,second=original.monsters[1].id,baby=original.monsters[2].id;
+ const auto priorCount=original.monsterCount;original.pendingRecruitId=baby;sealState(original);
+ check(journal.save(&original,sizeof(original)),"pending goodbye is durable before departure");checkpoint=original;
+ candidate=original;check(bool(act(candidate,{ActionKind::AckRecruit},&archive)),"acknowledging goodbye removes exactly the parents");
+ check(candidate.monsterCount+2==priorCount&&indexOf(candidate,first)<0&&indexOf(candidate,second)<0&&indexOf(candidate,baby)>=0,"baby and unrelated monsters survive goodbye");
+ check(validateState(candidate),"departure retains State3 validity");bool appended=false;
+ check(hw::stageFamilyDelta(original,candidate,archive,scratch,appended)==ArchiveStatus::Ok&&appended,"departure history appends before publishing ownership");
+ check(sameState(original,checkpoint),"staging departure never removes live parents before durable root");
+ check(journal.save(&candidate,sizeof(candidate)),"departure commits exact root");original=candidate;
+ check(validateFamilyState(original,archive)==ArchiveStatus::Ok,"departed ancestry and owned counts validate");
+ FamilyNode parent{},child{};check(familyNode(original,first,parent,&archive)==ArchiveStatus::Ok&&(parent.flags&FamilyDeparted),"departed parent remains in unlimited ancestry");
+ check(familyNode(original,baby,child,&archive)==ArchiveStatus::Ok&&(child.parentA==first||child.parentB==first),"child retains parent links");
+ check(archive.getPet(original.gameUuid,original.archiveHead,first,coldPet)==ArchiveStatus::Ok,"departed parent's immutable record retained");
+ candidate=original;check(restoreCold(candidate,coldPet).error==Error::Locked&&sameState(candidate,original),"departed parents cannot return through cold storage");
+ FamilyNode rows[4]{};unsigned char count=0;bool more=false;check(hw::listColdFamily(original,archive,0,rows,4,count,more)==ArchiveStatus::Ok&&count==0,"departed parents absent from visitable stable");
+ hw::SaveJournal reboot(disk,kSaveVersion);loadJournal(reboot,archive);check(sameState(reloaded,original),"reboot preserves baby and completed departure without replay");
+}
 }
 int main(int argc,char** argv) {
   const auto directory=argc>1?std::filesystem::path(argv[1]):std::filesystem::path(__FILE__).parent_path()/"fixtures";
@@ -252,7 +296,7 @@ int main(int argc,char** argv) {
   const auto unchangedV1=rawV1,unchangedV2=rawV2;
   const auto manyV1=expanded(rawV1,oldV1),manyV2=expanded(rawV2,oldV2);
   testFreshAndExactHead();testLegacyMultiBatch(manyV1);testLegacyMultiBatch(manyV2);testPartialInitialFailure(manyV2);
-  testDeltaFailures(rawV2);testJournalFailures(rawV2);testColdRestoreAndCorruption(rawV2);
+  testDeltaFailures(rawV2);testJournalFailures(rawV2);testColdRestoreAndCorruption(rawV2);testPermanentGoodbye(rawV2);testNewBirthGoodbye();
   check(rawV1==unchangedV1&&rawV2==unchangedV2,"all transactions preserve in-memory frozen fixture bytes");
   check(fixture(directory/"state-v1-earthwild-0.1.6.bin")==unchangedV1&&fixture(directory/"state-v2-earthwild-0.1.7.bin")==unchangedV2,"frozen on-disk v1/v2 fixture bytes remain unchanged");
   std::printf("archive transactions: %u checks passed (migration, exact-head commits, orphan recovery, immutable retry, cold restoration)\n",checks);

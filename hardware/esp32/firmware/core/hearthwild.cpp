@@ -389,6 +389,7 @@ Result breed(State& s,std::uint8_t a,std::uint8_t b,const Inheritance& choices,c
   const auto st=stats(baby);baby.hp=st.hp;baby.mp=st.mp;r.monsterId=baby.id;
  }
  auto& ma=s.monsters[a];auto& mb=s.monsters[b];ma.bred=mb.bred=1;ma.partnerId=mb.id;mb.partnerId=ma.id;
+ if(s.archiveHead.sequence)s.pendingRecruitId=s.monsters[s.monsterCount-1].id;
  r.events=Changed|Born|(twins?static_cast<std::uint32_t>(Twins):0u);r.monsterId=s.monsters[s.monsterCount-1].id;r.quantity=count;std::snprintf(r.message,sizeof(r.message),twins?"Rare twins! Your partners welcomed two %s babies.":"Your partners welcomed a Baby %s.",kSpecies[child].name);finishResult(s,r);return r;
 }
 
@@ -521,6 +522,18 @@ Result advanceTime(State& s, std::uint64_t minute, std::uint64_t second) {
 Result act(State& s,Action a,const FamilyArchive* archive){
  if(a.kind==ActionKind::AckRecruit) {
    if(!s.pendingRecruitId) return result(Error::Invalid,"No new companion is waiting.");
+   const int child=findMonster(s,s.pendingRecruitId);
+   if(child>=0&&s.archiveHead.sequence){const auto lineage=s.lineage[child];const int pa=findMonster(s,lineage.parentA),pb=findMonster(s,lineage.parentB);
+    if(pa>=0&&pb>=0&&s.monsters[pa].bred&&s.monsters[pb].bred&&s.monsters[pa].partnerId==s.monsters[pb].id){
+      const EntityId ids[]={lineage.parentA,lineage.parentB};
+      for(auto id:ids){const int index=findMonster(s,id);--s.ownedSpecies[s.monsters[index].species];
+       for(unsigned i=0;i<s.partyCount;){if(s.party[i]==index){for(unsigned j=i+1;j<s.partyCount;++j)s.party[j-1]=s.party[j];s.party[--s.partyCount]=0;}else{if(s.party[i]>index)--s.party[i];++i;}}
+       for(unsigned i=index;i+1<s.monsterCount;++i){s.monsters[i]=s.monsters[i+1];s.lineage[i]=s.lineage[i+1];}s.monsters[--s.monsterCount]={};s.lineage[--s.lineageCount]={};
+       for(unsigned i=0;i<s.affectionCount;){if(s.affection[i].a==id||s.affection[i].b==id){for(unsigned j=i+1;j<s.affectionCount;++j)s.affection[j-1]=s.affection[j];s.affection[--s.affectionCount]={};}else++i;}
+      }
+      for(unsigned i=0;i<s.monsterCount&&s.partyCount<kPartySize;++i)if(s.lineage[i].parentA==lineage.parentA&&s.lineage[i].parentB==lineage.parentB&&!inParty(s,i))s.party[s.partyCount++]=i;
+    }
+   }
    s.pendingRecruitId=0;auto acknowledged=result(Error::None,"",Changed);finishResult(s,acknowledged);return acknowledged;
  }
 
@@ -637,7 +650,7 @@ ArchiveStatus archiveDeltaBatch(const State& before,const State& after,std::uint
  while(cursor<limit&&batch.count<kArchiveBatchRecords){const auto index=cursor++;ArchiveRecord r{};bool emit=false;
   if(index<birthEnd){const auto& m=after.monsters[index];if(findMonster(before,m.id)<0&&m.id>=before.nextMonsterId){r.kind=ArchiveRecordKind::Birth;r.birth=residentFamily(after,index);emit=true;}}
   else if(index<coupleEnd){const auto i=index-birthEnd;const auto& m=after.monsters[i];const int old=findMonster(before,m.id);if(m.partnerId&&m.id<m.partnerId&&old>=0&&!before.monsters[old].partnerId){r.kind=ArchiveRecordKind::Couple;r.couple=residentCouple(after,i);if(!r.couple.childCount)return ArchiveStatus::Corrupt;emit=true;}}
-  else if(index<coldEnd){const auto i=index-coupleEnd;const auto& m=before.monsters[i];if(findMonster(after,m.id)<0){r.kind=ArchiveRecordKind::ColdPet;r.pet.family=residentFamily(before,i);r.pet.family.flags|=FamilyCold|FamilyHibernating;r.pet.monsterBytes=sizeof(Monster);auto cold=m;cold.hibernating=1;std::memcpy(r.pet.monster,&cold,sizeof(cold));emit=true;}}
+  else if(index<coldEnd){const auto i=index-coupleEnd;const auto& m=before.monsters[i];if(findMonster(after,m.id)<0){r.kind=ArchiveRecordKind::ColdPet;r.pet.family=residentFamily(before,i);r.pet.family.flags|=FamilyCold|FamilyHibernating;const int newborn=findMonster(before,before.pendingRecruitId);if(newborn>=0&&!after.pendingRecruitId&&(before.lineage[newborn].parentA==m.id||before.lineage[newborn].parentB==m.id))r.pet.family.flags|=FamilyDeparted;r.pet.monsterBytes=sizeof(Monster);auto cold=m;cold.hibernating=1;std::memcpy(r.pet.monster,&cold,sizeof(cold));emit=true;}}
   else if(index<bondEnd){/* Warm bond values are journaled in State, not the permanent log. */}
   else {const auto& p=before.affection[index-bondEnd];if(!cachedBond(after,p.a,p.b)){r.kind=ArchiveRecordKind::Couple;r.couple=bondRecord(p);emit=true;}}
   if(emit)batch.records[batch.count++]=r;
@@ -660,6 +673,7 @@ Result restoreCold(State& s,const PetRecord& pet){
  if(!atHome(s))return result(Error::NeedHome,"Visit the home stable first.");
  if(busy(s)||s.event.type!=EncounterType::None)return result(Error::Busy,"Finish the encounter first.");
  if(s.monsterCount>=kMaxMonsters)return result(Error::Capacity,"Hibernate another resident to make room.");
+ if(pet.family.flags&FamilyDeparted)return result(Error::Locked,"This parent has said goodbye permanently.");
  if(pet.format!=kArchivePetFormat||pet.monsterBytes!=sizeof(Monster))return result(Error::Invalid,"Cold stable record needs recovery.");
  Monster m{};std::memcpy(&m,pet.monster,sizeof(m));const auto& n=pet.family;
  if(!m.id||m.id>=s.nextMonsterId||m.lineageId!=m.id||m.id!=n.id||m.species!=n.species||m.sex!=n.sex||m.stage!=n.stage||m.partnerId!=n.partnerId||!m.hibernating||!(n.flags&FamilyCold)||findMonster(s,m.id)>=0||!n.generation||n.parentA>=n.id||n.parentB>=n.id||((n.parentA==0)!=(n.parentB==0))||m.species>=kSpeciesCount||!s.ownedSpecies[m.species])return result(Error::Invalid,"Cold stable record needs recovery.");
@@ -699,7 +713,7 @@ template<class S> bool validateStateImpl(const S& s,bool legacyCaps){
  }
  }
  for(unsigned i=0;i<s.monsterCount;i++){const auto& m=s.monsters[i];if constexpr(!legacyLayout){if(m.id!=m.lineageId||s.lineage[i].id!=m.id)return false;}if(m.partnerId){const int p=findMonster(s,m.partnerId);if constexpr(legacyLayout){if(p<0||relatedImpl(s,m.id,m.partnerId))return false;}if(p>=0&&(p==static_cast<int>(i)||s.monsters[p].partnerId!=m.id||!s.monsters[p].bred||m.sex==s.monsters[p].sex))return false;}}
- for(unsigned species=0;species<sizeof(s.catalog);species++){unsigned warm=0;for(unsigned i=0;i<s.monsterCount;i++)warm+=s.monsters[i].species==species;if constexpr(legacyLayout){if(s.catalog[species]!=(warm?1:0))return false;}else{if(s.ownedSpecies[species]<warm||s.catalog[species]!=(s.ownedSpecies[species]?1:0))return false;}}
+ for(unsigned species=0;species<sizeof(s.catalog);species++){unsigned warm=0;for(unsigned i=0;i<s.monsterCount;i++)warm+=s.monsters[i].species==species;if constexpr(legacyLayout){if(s.catalog[species]!=(warm?1:0))return false;}else{if(s.ownedSpecies[species]<warm||s.catalog[species]>1||(s.ownedSpecies[species]&&!s.catalog[species]))return false;}}
  if constexpr(!legacyLayout){if(s.lineageCount!=s.monsterCount||(!s.gameUuid.low&&!s.gameUuid.high)||(!s.archiveHead.sequence&&(s.archiveHead.checksum||s.archiveHead.reserved))||s.archiveHead.reserved)return false;}
  for(unsigned i=0;i<s.lineageCount;i++){const auto& n=s.lineage[i];if(!n.parentA)continue;int a=-1,b=-1;for(unsigned j=0;j<s.monsterCount;j++){if(s.monsters[j].lineageId==n.parentA)a=j;if(s.monsters[j].lineageId==n.parentB)b=j;}if constexpr(legacyLayout){if(a<0||b<0)return false;}if(a>=0&&b>=0&&(s.monsters[a].sex==s.monsters[b].sex||s.monsters[a].partnerId!=s.monsters[b].id||s.monsters[b].partnerId!=s.monsters[a].id))return false;if constexpr(!legacyLayout){if(a>=0&&b>=0&&n.generation!=1+std::max(s.lineage[a].generation,s.lineage[b].generation))return false;}}
  if constexpr(!legacyLayout){for(unsigned i=0;i<s.lineageCount;++i)if(!s.lineage[i].parentA&&s.lineage[i].generation!=1)return false;}
@@ -743,10 +757,11 @@ ArchiveStatus validateFamilyState(const State& s,const FamilyArchive& archive){
  if(!s.archiveHead.sequence)return ArchiveStatus::Missing;
  auto& batch=*::new(static_cast<void*>(&familyValidationStorage)) ArchiveBatch;
  bool found[kMaxMonsters]{};EntityId partners[kMaxMonsters]{};
- std::uint64_t owned[kSpeciesCount]{};EntityId lastBirth=0;bool haveBirth=false;
+ std::uint64_t owned[kSpeciesCount]{},departed[kSpeciesCount]{};EntityId lastBirth=0;bool haveBirth=false;
  auto head=s.archiveHead;
  while(head.sequence){ArchiveRef previous{};const auto status=archive.readBatch(s.gameUuid,head,batch,previous);if(status!=ArchiveStatus::Ok)return status;
   for(unsigned n=batch.count;n>0;--n){const auto& record=batch.records[n-1];
+   if(record.kind==ArchiveRecordKind::ColdPet&&(record.pet.family.flags&FamilyDeparted))++departed[record.pet.family.species];
    if(record.kind==ArchiveRecordKind::Birth){const auto& birth=record.birth;
     if((haveBirth&&birth.id>=lastBirth)||birth.id>=s.nextMonsterId||owned[birth.species]==std::numeric_limits<std::uint64_t>::max())return ArchiveStatus::Corrupt;
     haveBirth=true;lastBirth=birth.id;++owned[birth.species];const int i=findMonster(s,birth.id);
@@ -760,7 +775,7 @@ ArchiveStatus validateFamilyState(const State& s,const FamilyArchive& archive){
   head=previous;
  }
  for(unsigned i=0;i<s.monsterCount;++i)if(!found[i]||partners[i]!=s.monsters[i].partnerId)return ArchiveStatus::Corrupt;
- for(unsigned species=0;species<kSpeciesCount;++species)if(owned[species]!=s.ownedSpecies[species])return ArchiveStatus::Corrupt;
+ for(unsigned species=0;species<kSpeciesCount;++species)if(departed[species]>owned[species]||owned[species]-departed[species]!=s.ownedSpecies[species])return ArchiveStatus::Corrupt;
  return ArchiveStatus::Ok;
 }
 

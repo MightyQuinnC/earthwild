@@ -183,3 +183,11 @@ Four passive types retain a two-passive cap and explicit replacement.
 Full alchemy/technology expansion, connected trading, friend battles/defection,
 and online chat are future work. The first native breeding event creates Baby
 monsters directly; richer egg incubation remains a future presentation feature.
+
+### Breeding departures (0.1.15)
+New successful breedings queue a saved goodbye scene. After the scene, Goodbye
+permanently removes the parents from ownership and the team; babies fill available
+team slots. Failed attempts keep both parents. Existing paired parents are not
+removed retroactively. Departed parents retain immutable family-tree records and
+cannot return through the stable. State3 layout and save keys remain unchanged.
+The departure archive and game/profile root commit before live ownership changes.

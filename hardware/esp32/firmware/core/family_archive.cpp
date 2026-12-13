@@ -60,7 +60,7 @@ std::uint32_t checksum(const std::uint8_t* p,std::size_t n){std::uint32_t crc=0x
 bool validUuid(GameUuid id){return id.low||id.high;}
 bool empty(ArchiveRef ref){return !ref.sequence&&!ref.checksum&&!ref.reserved;}
 bool validNode(const FamilyNode& n){
- if(!n.id||!n.generation||n.species>=kSpeciesCount||n.sex>1||n.stage<1||n.stage>3||n.flags>7||n.partnerId==n.id||!std::memchr(n.nickname,0,sizeof(n.nickname)))return false;
+ if(!n.id||!n.generation||n.species>=kSpeciesCount||n.sex>1||n.stage<1||n.stage>3||n.flags>15||n.partnerId==n.id||!std::memchr(n.nickname,0,sizeof(n.nickname)))return false;
  if((!n.parentA)!=(!n.parentB))return false;
  if(!n.parentA)return n.generation==1;
  return n.parentA<n.id&&n.parentB<n.id&&n.parentA!=n.parentB&&n.generation>1;

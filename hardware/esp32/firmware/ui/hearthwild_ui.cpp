@@ -243,6 +243,7 @@ struct Context {
   unsigned char pendingItem = 3;
   unsigned bagItem = 0, bagQuantity = 1;
   unsigned char pendingSpell = 0;
+  EntityId goodbyeId=0; unsigned goodbyeStart=0;
   bool introShown = false, listening = false, noticeOpen = false;
   char noticeTitle[40]{}, noticeText[256]{};
   int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 32;
@@ -2177,7 +2178,9 @@ void draw_family_tree(lv_obj_t *p) {
     lv_obj_set_height(caption, 16);
     lv_label_set_long_mode(caption, LV_LABEL_LONG_DOT);
     lv_obj_set_style_text_align(caption, LV_TEXT_ALIGN_CENTER, 0);
-    if (record.flags & (FamilyCold | FamilyHibernating))
+    if (record.flags & FamilyDeparted)
+      label(card, LV_SYMBOL_RIGHT, w - 14, 2, 10, Mint);
+    else if (record.flags & (FamilyCold | FamilyHibernating))
       label(card, "z", w - 14, 2, 10, Mint);
   };
   node(focus.parentA, 4, 24, 148, 66, false);
@@ -2191,7 +2194,8 @@ void draw_family_tree(lv_obj_t *p) {
     label(p, "Partner", 252, 90, 72, Mint);
     node(focus.partnerId, 252, 108, 72, 70, false);
   }
-  if ((focus.flags & FamilyCold) && atHome(*g.s) && g.hooks.restore_pet) {
+  if (focus.flags & FamilyDeparted)label(p,"Departed",252,180,72,Mint);
+  if ((focus.flags & FamilyCold) && !(focus.flags & FamilyDeparted) && atHome(*g.s) && g.hooks.restore_pet) {
     auto *wake = button(p, "Wake", 252, 180, 72, 24, Command::FamilyWake);
     lv_obj_set_ext_click_area(wake, 5);
   }
@@ -2915,6 +2919,21 @@ void draw_battle() {
 }
 void draw_welcome(unsigned index) {
   const auto &m = g.s->monsters[index];
+  const auto &lineage=g.s->lineage[index];int pa=-1,pb=-1;
+  for(unsigned i=0;i<g.s->monsterCount;++i){if(g.s->monsters[i].id==lineage.parentA)pa=i;if(g.s->monsters[i].id==lineage.parentB)pb=i;}
+  if(pa>=0&&pb>=0&&g.s->monsters[pa].bred&&g.s->monsters[pb].bred){
+    if(g.goodbyeId!=m.id){g.goodbyeId=m.id;g.goodbyeStart=lv_tick_get();}
+    const unsigned elapsed=lv_tick_get()-g.goodbyeStart,progress=std::min(6000u,elapsed);
+    box(g.root,0,0,W,H,Ink);label(g.root,"A new beginning",100,30,250);
+    auto* a=picture(g.root,g.s->monsters[pa].species,g.s->monsters[pa].stage,30-static_cast<int>(progress/70),110,110);
+    auto* b=picture(g.root,g.s->monsters[pb].species,g.s->monsters[pb].stage,228+progress/70,110,110);
+    lv_obj_set_style_opa(a,255-progress*200/6000,0);lv_obj_set_style_opa(b,255-progress*200/6000,0);
+    picture(g.root,m.species,m.stage,136,245,96);
+    label(g.root,"Goodbye, little one.\nOur story lives on in you.",55,65,290);
+    label(g.root,"Your parents leave for their own adventure.\nTheir family history stays with you.",30,342,310);
+    if(elapsed>=6500)button(g.root,"Goodbye",100,395,168,42,Command::AckRecruit);
+    return;
+  }
   g.selected = index;
   box(g.root, 0, 0, W, H, Ink);
   label(g.root, "A new friend", 104, 35, 220);
@@ -4098,6 +4117,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
 }
 void hw_ui_refresh() { g.dirty = true; }
 void hw_ui_tick() {
+  if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId)g.dirty=true;
   if (!g.s || !g.displayAwake)
     return;
   if (g.petGestureLatched && g.petGestureInput &&
