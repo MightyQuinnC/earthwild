@@ -104,7 +104,7 @@ def main():
     common = ["-O2", "-DLV_CONF_INCLUDE_SIMPLE", "-D_POSIX_C_SOURCE=200809L"]
     common += ["-I" + str(p) for p in [tools, firmware / "core", firmware / "ui", firmware / "runtime", args.lvgl]]
     sources = sorted((args.lvgl / "src").rglob("*.c"))
-    sources += [firmware / p for p in ["core/hearthwild.cpp", "core/family_archive.cpp", "ui/hearthwild_ui.cpp", "ui/generated/assets.cpp", "ui/generated/player-assets.cpp",
+    sources += [firmware / p for p in ["core/hearthwild.cpp", "core/family_archive.cpp", "ui/hearthwild_ui.cpp", "ui/generated/assets.cpp", "ui/generated/mood-assets.cpp", "ui/generated/player-assets.cpp",
                                       "runtime/save_journal.cpp", "runtime/archive_blobs.cpp", "runtime/archive_transaction.cpp", "runtime/away_trail.cpp",
                                       "runtime/platform_clock.cpp", "runtime/platform_store.cpp", "runtime/paired_sidecar.cpp", "runtime/player_settings.cpp",
                                       "web/browser_archive.cpp", "web/browser_platform.cpp"]]

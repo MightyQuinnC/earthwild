@@ -345,7 +345,7 @@ bool atHome(const State& s){return s.world.x==4&&s.world.y==4&&!s.world.inTown;}
 int currentTown(const State& s){for(int i=0;i<3;i++)if(s.world.x==townX[i]&&s.world.y==townY[i])return i;return -1;}
 bool canPitchCamp(const State& s) {
  const unsigned cell=s.world.y*9+s.world.x;
- return cell!=16&&cell!=67&&cell!=19&&cell!=46&&cell!=70&&!(s.world.x==8&&s.world.y>=4)&&!s.world.inTown && currentTown(s)<0 && s.battle.phase==BattlePhase::None &&
+ return cell!=70&&!(s.world.x==8&&s.world.y>=4)&&!s.world.inTown && currentTown(s)<0 && s.battle.phase==BattlePhase::None &&
         s.event.type==EncounterType::None && !s.pendingRecruitId &&
         canEnterTile(s,s.world.x,s.world.y);
 }

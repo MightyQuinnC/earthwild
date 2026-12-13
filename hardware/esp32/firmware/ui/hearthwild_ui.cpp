@@ -1,5 +1,6 @@
 #include "hearthwild_ui.hpp"
 #include "generated/assets.h"
+#include "generated/mood-assets.h"
 #include "generated/player-assets.h"
 #include "lvgl.h"
 #include <algorithm>
@@ -527,11 +528,11 @@ void direction_button(lv_obj_t *parent) {
   lv_image_set_src(lv_obj_get_child(target, -1), &directionIcons[g.s->world.direction % 4].d);
 }
 lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int y, int size,
-                  bool silhouette = false, int pose = 0) {
+                  bool silhouette = false, int pose = 0, bool moodFrame = false) {
   if (species >= kSpeciesCount)
     species = 0;
   auto *image = lv_image_create(parent);
-  lv_image_set_src(image, art::monster(kSpecies[species].id, stage, pose));
+  lv_image_set_src(image, moodFrame ? art::monster_mood(kSpecies[species].id, stage, static_cast<art::Mood>(pose)) : art::monster(kSpecies[species].id, stage, pose));
   lv_image_set_scale(image, size * 256 / 96);
   lv_obj_set_pos(image, x + (size - 96) / 2, y + (size - 96) / 2);
   if (silhouette) {
@@ -539,6 +540,23 @@ lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int
     lv_obj_set_style_image_recolor_opa(image, LV_OPA_COVER, 0);
   }
   return image;
+}
+// Expressions are real per-species artwork, never floating text or body distortion.
+art::Mood companion_mood(unsigned index) {
+  const auto& m=g.s->monsters[index];
+  if(m.sleeping||m.hibernating)return art::Mood::Sleeping;
+  if(!m.hp||m.hp*4<stats(m).hp||m.bond<15)return art::Mood::Sad;
+  if(m.hunger>=85||m.playNeed>=90||m.cleanliness<15)return art::Mood::Angry;
+  if(m.hunger>=75||m.playNeed>=80||m.bond<30)return art::Mood::Sad;
+  if(g.reactionMonster==index&&g.reactionUntil>lv_tick_get()){
+    return g.reaction==UiPetExpression::Happy?art::Mood::Happy:g.reaction==UiPetExpression::Sad?art::Mood::Sad:art::Mood::NotHappy;
+  }
+  if(m.hunger>=60||m.playNeed>=60||m.cleanliness<=25||m.bond<45)return art::Mood::NotHappy;
+  return art::Mood::Happy;
+}
+lv_obj_t* companion_picture(lv_obj_t* p,unsigned index,int x,int y,int size){
+ const auto& m=g.s->monsters[index];
+ return picture(p,m.species,m.stage,x,y,size,false,static_cast<int>(companion_mood(index)),true);
 }
 void cue(UiCue c, unsigned char species = 0) {
   if (g.displayAwake && g.hooks.cue && g.s->settings.soundEnabled)
@@ -1017,7 +1035,7 @@ void draw_town() {
     auto p = g.followers[i];
     auto *hit = box(g.scene, 30 + p.x * 44, 12 + p.y * 44, 44, 44, 0);
     lv_obj_set_style_bg_opa(hit, LV_OPA_TRANSP, 0);
-    track_pet(picture(hit, m.species, m.stage, 0, 0, 40), g.s->party[i]);
+    track_pet(companion_picture(hit, g.s->party[i], 0, 0, 40), g.s->party[i]);
     lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
     bind(hit, Command::PetTap, g.s->party[i]);
   }
@@ -1038,7 +1056,7 @@ void draw_care(lv_obj_t *p) {
   const auto *m = selected();
   if (!m)
     return;
-  track_pet(picture(p, m->species, m->stage, 7, 0, 88, false, m->sleeping ? 3 : 0), g.selected);
+  track_pet(companion_picture(p, g.selected, 7, 0, 88), g.selected);
   label(p, m->nickname, 110, 7, 210);
   label(p, stage_name(m->stage), 110, 31, 200);
   heart_meter(p, m->bond, 110, 61, 195);
@@ -1064,7 +1082,7 @@ void draw_roster(lv_obj_t *p, bool choose) {
          m.sex == g.s->monsters[g.parentA].sex)))) continue;
     int y = row++ * 66;
     auto *b = button(p, "", 0, y, 328, 60, choose ? Command::Pair : Command::SelectMonster, i);
-    picture(b, m.species, m.stage, 3, 2, 56, false, m.sleeping ? 3 : 0);
+    picture(b, m.species, m.stage, 3, 2, 56, false, static_cast<int>(companion_mood(i)), true);
     label(b, m.nickname, 69, 6, 245);
     char text[64];
     std::snprintf(text, sizeof(text), "%s  %s %s", stage_name(m.stage),
@@ -1092,7 +1110,7 @@ void draw_stat_profile(lv_obj_t *p) {
     return;
   const auto st = stats(*m);
   char text[144];
-  picture(p, m->species, m->stage, 4, 0, 48, false, m->sleeping ? 3 : 0);
+  companion_picture(p, g.selected, 4, 0, 48);
   auto *name = label(p, m->nickname, 66, 1, 166);
   lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
   const int nameWidth = lv_text_get_width(m->nickname, std::strlen(m->nickname),
@@ -1227,7 +1245,7 @@ void draw_bag_give(lv_obj_t *p) {
     for(unsigned j=0;j<g.s->partyCount;++j) eligible|=g.s->party[j]==i;
     if(!eligible||m.hibernating) continue;
     auto *entry=button(p,"",4,y,320,58,Command::BagTarget,i);
-    picture(entry,m.species,m.stage,4,2,52,false,m.sleeping?3:0);
+    picture(entry,m.species,m.stage,4,2,52,false,static_cast<int>(companion_mood(i)),true);
     label(entry,m.nickname,66,18,246);
     y+=64;
   }
@@ -1271,10 +1289,8 @@ void draw_map(lv_obj_t *p) {
     for (int x = 0; x < 9; ++x) {
       if (!g.s->world.revealed[y * 9 + x])
         continue;
-      unsigned habitat = tileHabitat(x, y);
-      (void)habitat;
-      const auto color=landscape_color(landscape_at(x,y));
-      gradient(canvas,x*g.mapScale,y*g.mapScale,g.mapScale,g.mapScale,color,(color>>1)&0x7f7f7f);
+      const unsigned colors[]={0x617555,0x95704c,0x657a7b,0x786788};
+      box(canvas,x*g.mapScale+1,y*g.mapScale+1,g.mapScale-2,g.mapScale-2,colors[tileHabitat(x,y)%4]);
     }
   for (int t = 0; t < 3; ++t)
     if (g.s->world.townDiscovered[t])
@@ -1283,12 +1299,7 @@ void draw_map(lv_obj_t *p) {
   const int checkpoints[] = {40, 19, 16, 67, 70, 46};
   for (int cell : checkpoints)
     if (g.s->world.visited[cell]) {
-      auto* point=button(canvas,cell==40?LV_SYMBOL_HOME:"",(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,Command::MapCheckpoint,cell);
-      const int u=std::max(1,g.mapScale/16),cx=g.mapScale/2;
-      if(cell==16){box(point,cx-6*u,4*u,12*u,9*u,Cream);box(point,cx-2*u,8*u,4*u,5*u,Ink);for(int t=0;t<3;++t)box(point,cx-6*u+t*5*u,2*u,3*u,4*u,Cream);}
-      else if(cell==19||cell==46){box(point,cx-6*u,4*u,12*u,9*u,Cream,5*u);box(point,cx-3*u,7*u,6*u,6*u,Ink,3*u);}
-      else if(cell==67){box(point,cx-6*u,3*u,12*u,11*u,Cream);box(point,cx-3*u,7*u,6*u,7*u,Ink);box(point,cx-u,5*u,2*u,2*u,0xe39295);}
-      else if(cell!=40){auto* pin=label(point,LV_SYMBOL_GPS,0,0,g.mapScale);lv_obj_center(pin);}
+      button(canvas,cell==40?LV_SYMBOL_HOME:LV_SYMBOL_GPS,(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,Command::MapCheckpoint,cell);
     }
   auto *location = lv_image_create(canvas);
   lv_image_set_src(location, &icons[static_cast<int>(Icon::Location)].d);
@@ -2834,7 +2845,7 @@ void draw_battle() {
     label(commandBox,"Choose your next companion",10,10,330);
     for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto& m=g.s->monsters[g.s->party[slot]];
       auto* row=button(commandBox,"",8,43+slot*94,334,88,Command::BattleChoose,slot);
-      picture(row,m.species,m.stage,3,6,74,false,m.sleeping?3:0);
+      picture(row,m.species,m.stage,3,6,74,false,static_cast<int>(companion_mood(g.s->party[slot])),true);
       char info[96];std::snprintf(info,sizeof(info),"%s\nLv %u  HP %u\n%s",m.nickname,m.level,m.hp,!m.hp?"KO":m.sleeping?"Asleep":"Ready");label(row,info,88,12,236);
       if(!m.hp||m.sleeping||m.hibernating){lv_obj_remove_flag(row,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(row,105,0);}
     }
@@ -2933,58 +2944,7 @@ void draw_growth() {
   if (elapsed > 3000)
     label(g.root, stage_name(g.growthStage), 146, 332, 160);
 }
-void draw_pet_reaction() {
-  if (g.reactionUntil <= lv_tick_get() || any_battle() ||
-      (g.panel != Panel::None && g.panel != Panel::Care))
-    return;
-  lv_obj_t *pet = nullptr;
-  for (unsigned i = 0; i < g.petCount; ++i)
-    if (g.petIndices[i] == g.reactionMonster)
-      pet = g.petImages[i];
-  if (!pet)
-    return;
-  lv_obj_update_layout(g.root);
-  lv_area_t area;
-  lv_obj_get_coords(pet, &area);
-  const int center = (area.x1 + area.x2) / 2;
-  const int top =
-      (area.y1 + area.y2) / 2 - lv_obj_get_height(pet) * lv_image_get_scale_y(pet) / 512;
-  lv_area_t bounds{4, TOP + 4, W - 5, BOTTOM - 5};
-  if (g.panel == Panel::Care && g.body) {
-    lv_obj_get_content_coords(lv_obj_get_parent(g.body), &bounds);
-    bounds.x1 += 60; // Leave the panel title and close control unobstructed.
-    bounds.x2 -= 54;
-    bounds.y1 += 4;
-    bounds.y2 -= 4;
-  }
-  const int x = std::max<int>(bounds.x1, std::min<int>(center - 20, bounds.x2 - 39));
-  const int y = std::max<int>(bounds.y1, std::min<int>(top - 40, bounds.y2 - 35));
-  auto *bubble = box(g.root, x, y, 40, 36, Ink);
-  lv_obj_set_style_bg_opa(bubble, LV_OPA_TRANSP, 0);
-  lv_obj_remove_flag(bubble, LV_OBJ_FLAG_CLICKABLE);
-  const auto pixel = [&](int px, int py, int width, int height, unsigned color) {
-    auto *p = box(bubble, px, py, width, height, color);
-    lv_obj_remove_flag(p, LV_OBJ_FLAG_CLICKABLE);
-  };
-  pixel(4, 0, 32, 30, Ink);
-  pixel(2, 2, 36, 26, Ink);
-  pixel(0, 4, 40, 22, Ink);
-  pixel(4, 2, 32, 26, Cream);
-  pixel(2, 4, 36, 22, Cream);
-  const int tail = std::max(6, std::min(center - x - 4, 28));
-  pixel(tail, 28, 8, 4, Ink);
-  pixel(tail + 2, 32, 4, 2, Ink);
-  pixel(tail + 2, 34, 2, 2, Ink);
-  pixel(tail + 2, 28, 4, 4, Cream);
-  pixel(10, 9, 4, 4, Ink);
-  pixel(26, 9, 4, 4, Ink);
-  const unsigned char mouths[3][3] = {{0x21, 0x12, 0x0c}, {0, 0x3f, 0}, {0x0c, 0x12, 0x21}};
-  const auto face = static_cast<unsigned>(g.reaction);
-  for (unsigned row = 0; row < 3; ++row)
-    for (unsigned column = 0; column < 6; ++column)
-      if (mouths[face][row] & (1u << (5 - column)))
-        pixel(14 + column * 2, 18 + row * 2, 2, 2, Ink);
-}
+
 void render() {
   if (!g.s || !g.root)
     return;
@@ -3008,6 +2968,7 @@ void render() {
                   lv_textarea_get_text(g.playerNameInput));
   g.battleFxLayer=nullptr;
   lv_obj_clean(g.root);
+  art::release_mood_cache();
   g.playerNameInput = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
@@ -3086,7 +3047,7 @@ void render() {
     lv_obj_set_style_text_align(gold, LV_TEXT_ALIGN_RIGHT, 0);
   }
   g.renderedPanel = g.panel;
-  draw_pet_reaction();
+
   if (g.greetingUntil > lv_tick_get() && g.panel == Panel::None && !any_battle()) {
     auto *guest = box(g.root, 255, TOP + 15, 98, 108, 0x35514c, 7);
     picture(guest, g.guestSpecies, g.guestStage, 1, 0, 96);

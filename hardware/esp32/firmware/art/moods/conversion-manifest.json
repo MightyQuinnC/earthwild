@@ -1,0 +1,6002 @@
+[
+  {
+    "species": "GR05",
+    "stage": 1,
+    "mood": "happy",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      76,
+      77,
+      186,
+      190
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "32ee4bed09f5b160e81c7f09a4c8887489c5f8280a878c5e9cef1033cc657a28",
+    "encoded_bytes": 14221
+  },
+  {
+    "species": "GR05",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      378,
+      77,
+      185,
+      190
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d288870969483d430dce8f5a88567b2b1947616a7d38e9ddac2bd5613524e54e",
+    "encoded_bytes": 14018
+  },
+  {
+    "species": "GR05",
+    "stage": 1,
+    "mood": "sad",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      677,
+      77,
+      186,
+      190
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d4502513f806cf28d6da4fd5508100dd6e72889291180824b290a450eac17198",
+    "encoded_bytes": 14304
+  },
+  {
+    "species": "GR05",
+    "stage": 1,
+    "mood": "angry",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      977,
+      77,
+      186,
+      190
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "44e0df7d09ac21460962447f2e22ae56c25cc6781d72b1cecaf2b9ff15bbd631",
+    "encoded_bytes": 14341
+  },
+  {
+    "species": "GR05",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      1278,
+      77,
+      185,
+      190
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "698323fcfa0061b08097df844d607823a3e4a2fba36be76ac8a53f161e4cdcc4",
+    "encoded_bytes": 13913
+  },
+  {
+    "species": "GR05",
+    "stage": 2,
+    "mood": "happy",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      43,
+      357,
+      253,
+      253
+    ],
+    "scale": 0.34782608695652173,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6b5b40d4d1d62e3696dd3d0bfc730eb2f11e2ebc984ef4ae08add18dbf0bcd75",
+    "encoded_bytes": 15054
+  },
+  {
+    "species": "GR05",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      343,
+      357,
+      253,
+      253
+    ],
+    "scale": 0.34782608695652173,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9a704ef9aa285c62f07989c6658dc502b9b31f318235d6e77452414a97f22733",
+    "encoded_bytes": 14855
+  },
+  {
+    "species": "GR05",
+    "stage": 2,
+    "mood": "sad",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      643,
+      357,
+      253,
+      253
+    ],
+    "scale": 0.34782608695652173,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "0d1008fa86b135e62c4f856435ed75229baea3f8b2d7632a7fcc1e5b6c99d73c",
+    "encoded_bytes": 15139
+  },
+  {
+    "species": "GR05",
+    "stage": 2,
+    "mood": "angry",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      943,
+      357,
+      253,
+      253
+    ],
+    "scale": 0.34782608695652173,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1bb9039f3b3d9e9caf07efddac54a04de2b1c40813c88613ce0a5489f55148ed",
+    "encoded_bytes": 14997
+  },
+  {
+    "species": "GR05",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      1243,
+      357,
+      253,
+      253
+    ],
+    "scale": 0.34782608695652173,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c460cce1a9ea625a93943b3cbc2605aa74133d3b1184d8f9acf9756ae77296af",
+    "encoded_bytes": 14740
+  },
+  {
+    "species": "GR05",
+    "stage": 3,
+    "mood": "happy",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      21,
+      678,
+      293,
+      282
+    ],
+    "scale": 0.3003412969283277,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f1701a9ad8f52068e31ad3ae512d933a1fd0afb8fd84036b8a8ea3951c179932",
+    "encoded_bytes": 14679
+  },
+  {
+    "species": "GR05",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      323,
+      678,
+      292,
+      282
+    ],
+    "scale": 0.3003412969283277,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "a68428be6d14410effe17569ef3fb3fa9575a44d61ce121cf56720db39276fc5",
+    "encoded_bytes": 14569
+  },
+  {
+    "species": "GR05",
+    "stage": 3,
+    "mood": "sad",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      623,
+      678,
+      292,
+      282
+    ],
+    "scale": 0.3003412969283277,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6c1ea476b76267669555a02f6ec53e272f5a39889b0d4c301b5993f00ce7ecb0",
+    "encoded_bytes": 14620
+  },
+  {
+    "species": "GR05",
+    "stage": 3,
+    "mood": "angry",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      923,
+      678,
+      292,
+      282
+    ],
+    "scale": 0.3003412969283277,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d588ccfd32689c4690a0f508b50d18db6da3c4b617864466620f369471bd2ab7",
+    "encoded_bytes": 14515
+  },
+  {
+    "species": "GR05",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "slime-moods-v1.png",
+    "crop": [
+      1224,
+      678,
+      292,
+      282
+    ],
+    "scale": 0.3003412969283277,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "5592f5a1afee47beae71fccf9bc2158140c1ceec275fe4c5d030d6de1b2c8fde",
+    "encoded_bytes": 14549
+  },
+  {
+    "species": "GR01",
+    "stage": 1,
+    "mood": "happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      64,
+      33,
+      115,
+      122
+    ],
+    "scale": 0.7213114754098361,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "11589e8f29e6a0d0fd8245acf013fb98e9df649575e36a55c98a3b459e9f6454",
+    "encoded_bytes": 13298
+  },
+  {
+    "species": "GR01",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      256,
+      33,
+      115,
+      122
+    ],
+    "scale": 0.7213114754098361,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2ce27965935f303e3efc0c34eb96b71fe72375ac7b96393261539e586bdf79fb",
+    "encoded_bytes": 13175
+  },
+  {
+    "species": "GR01",
+    "stage": 1,
+    "mood": "sad",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      448,
+      33,
+      115,
+      122
+    ],
+    "scale": 0.7213114754098361,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "5f648108975da6c9807b8ccbd9f69720bb40a33a457889e0923143a9e3235438",
+    "encoded_bytes": 13368
+  },
+  {
+    "species": "GR01",
+    "stage": 1,
+    "mood": "angry",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      640,
+      33,
+      115,
+      122
+    ],
+    "scale": 0.7213114754098361,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e5935d39c9f96de83d5c6b448fe528437bea60fff06d555c4064eeaf4f06f1c7",
+    "encoded_bytes": 13331
+  },
+  {
+    "species": "GR01",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      832,
+      33,
+      115,
+      122
+    ],
+    "scale": 0.7213114754098361,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "696df4051955c921a1bf1a081ec2c6cda214e92ec362f97031bd86812254ec30",
+    "encoded_bytes": 13186
+  },
+  {
+    "species": "GR01",
+    "stage": 2,
+    "mood": "happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      54,
+      183,
+      128,
+      131
+    ],
+    "scale": 0.6717557251908397,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c6662a28e92aeee3d537905f6cdfef62e7ba4f683af28ec831f131249773a7d4",
+    "encoded_bytes": 16070
+  },
+  {
+    "species": "GR01",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      245,
+      183,
+      129,
+      131
+    ],
+    "scale": 0.6717557251908397,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f40f1d34216011cb0a1d8c376380ba666dbb27a6cbe70c1ef3937bf48318a39b",
+    "encoded_bytes": 15971
+  },
+  {
+    "species": "GR01",
+    "stage": 2,
+    "mood": "sad",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      438,
+      183,
+      128,
+      131
+    ],
+    "scale": 0.6717557251908397,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b1852a3a785c01fcb670d8ada80eec1506e98073c3948621d19a1b4f5584c683",
+    "encoded_bytes": 16066
+  },
+  {
+    "species": "GR01",
+    "stage": 2,
+    "mood": "angry",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      629,
+      183,
+      129,
+      131
+    ],
+    "scale": 0.6717557251908397,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "32a79271f35dd6c60394829ecf32392252a48b31071ac9d1a42e28f583f1a99f",
+    "encoded_bytes": 16136
+  },
+  {
+    "species": "GR01",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      822,
+      183,
+      128,
+      131
+    ],
+    "scale": 0.6717557251908397,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "bf2b9ddb4d26e147581144773960d0f6a913a2818aa3f0120dcf9f543abf325d",
+    "encoded_bytes": 16037
+  },
+  {
+    "species": "GR01",
+    "stage": 3,
+    "mood": "happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      44,
+      326,
+      153,
+      185
+    ],
+    "scale": 0.4756756756756757,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b77b600b9cb7d29b9e86ba74e3fa928d75776579428e18a5aefbb08f92017a9c",
+    "encoded_bytes": 13562
+  },
+  {
+    "species": "GR01",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      236,
+      326,
+      153,
+      185
+    ],
+    "scale": 0.4756756756756757,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "80ef55c635d45406fae564693acf0351df1e69bf33166cadf0f37cd88c496b89",
+    "encoded_bytes": 13596
+  },
+  {
+    "species": "GR01",
+    "stage": 3,
+    "mood": "sad",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      428,
+      326,
+      153,
+      185
+    ],
+    "scale": 0.4756756756756757,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "74fcbd68a17fe196a8d165c16dd7cac5e7df94c9a8cad3385ccd5a724df8cf6b",
+    "encoded_bytes": 13625
+  },
+  {
+    "species": "GR01",
+    "stage": 3,
+    "mood": "angry",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      620,
+      326,
+      153,
+      185
+    ],
+    "scale": 0.4756756756756757,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "10749d0642f36d08ae77dae4d922641cf4e5685275899862dabcb276699aa394",
+    "encoded_bytes": 13528
+  },
+  {
+    "species": "GR01",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      812,
+      326,
+      153,
+      185
+    ],
+    "scale": 0.4756756756756757,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "051a17bd735858bc59742f36175e3833684071c539189296d5617088959b88c7",
+    "encoded_bytes": 13625
+  },
+  {
+    "species": "GR02",
+    "stage": 1,
+    "mood": "happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      66,
+      549,
+      116,
+      106
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ec87ff9a4f71b69137b18d7bd7173ea53b136cae81e13ff021a9cad3aebb647a",
+    "encoded_bytes": 15379
+  },
+  {
+    "species": "GR02",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      258,
+      549,
+      116,
+      106
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3fff8d477b045331651deb0bed53725bedbfd05dce03c3b96aea98e4892095ff",
+    "encoded_bytes": 15149
+  },
+  {
+    "species": "GR02",
+    "stage": 1,
+    "mood": "sad",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      450,
+      549,
+      116,
+      106
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1dc4ff6020d2584f4be219d99711b9ea76d064ca2ccf01ec1487704ec2d1a332",
+    "encoded_bytes": 15588
+  },
+  {
+    "species": "GR02",
+    "stage": 1,
+    "mood": "angry",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      642,
+      548,
+      116,
+      107
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "eaccdaa185fd3bac8e263ea58472f4a36764302037c1c2238e25f61b7d48de27",
+    "encoded_bytes": 15513
+  },
+  {
+    "species": "GR02",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      834,
+      549,
+      116,
+      106
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "dc0195c3006001cb747cf3960bdf6f0f25d4fa2012f8a756e92f1593e3813511",
+    "encoded_bytes": 15390
+  },
+  {
+    "species": "GR02",
+    "stage": 2,
+    "mood": "happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      49,
+      685,
+      148,
+      129
+    ],
+    "scale": 0.5945945945945946,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e2fe6f56054bced70246b54648d0401709098f8a1ec606d88210b70e804c67e1",
+    "encoded_bytes": 15099
+  },
+  {
+    "species": "GR02",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      241,
+      685,
+      147,
+      129
+    ],
+    "scale": 0.5945945945945946,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1d0a6c4c2d6469c49601e9680b2b79bdc4c7cc41f24f5bd0d714ede2e2bf3163",
+    "encoded_bytes": 14920
+  },
+  {
+    "species": "GR02",
+    "stage": 2,
+    "mood": "sad",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      433,
+      685,
+      147,
+      129
+    ],
+    "scale": 0.5945945945945946,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d77a17f5c9268071252c1584ac80526031ff261480f54e5647546ad1528aa9eb",
+    "encoded_bytes": 14899
+  },
+  {
+    "species": "GR02",
+    "stage": 2,
+    "mood": "angry",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      625,
+      685,
+      148,
+      129
+    ],
+    "scale": 0.5945945945945946,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "52bd12a546a8bf6730747ce9c5e84979a7228604f028695319fc21c0fad53b00",
+    "encoded_bytes": 14956
+  },
+  {
+    "species": "GR02",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      817,
+      685,
+      148,
+      129
+    ],
+    "scale": 0.5945945945945946,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3c8a8b634c8ce76ff9e8bae2424c1f9cf68f6e486482c2897b7a380d64fe36eb",
+    "encoded_bytes": 14887
+  },
+  {
+    "species": "GR02",
+    "stage": 3,
+    "mood": "happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      32,
+      831,
+      173,
+      157
+    ],
+    "scale": 0.5086705202312138,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "194700a6a80e885334fbd814dcf089d74ef97c1e5ed30c51247236bf5cad3b85",
+    "encoded_bytes": 16324
+  },
+  {
+    "species": "GR02",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      224,
+      831,
+      173,
+      157
+    ],
+    "scale": 0.5086705202312138,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "423b014da03b39365120fc2e63ad3962ec0f97cc8c84bafc1ca9128e78ac90db",
+    "encoded_bytes": 16226
+  },
+  {
+    "species": "GR02",
+    "stage": 3,
+    "mood": "sad",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      416,
+      831,
+      173,
+      157
+    ],
+    "scale": 0.5086705202312138,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b2e886a10ed99aea7b5fe9e9a318c182eea5a002c9b66999ab96673c9349344d",
+    "encoded_bytes": 16281
+  },
+  {
+    "species": "GR02",
+    "stage": 3,
+    "mood": "angry",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      609,
+      831,
+      172,
+      157
+    ],
+    "scale": 0.5086705202312138,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "fbc67b10f6918f7c2fa47c19421a3ecddc38d72bda86fa5ea0a7d46c3abe09f2",
+    "encoded_bytes": 16209
+  },
+  {
+    "species": "GR02",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      801,
+      831,
+      173,
+      157
+    ],
+    "scale": 0.5086705202312138,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "45c0fd93df803d823310660fa3b983b1bee1ef3605da6e666663d549b14cde5c",
+    "encoded_bytes": 16130
+  },
+  {
+    "species": "GR03",
+    "stage": 1,
+    "mood": "happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      65,
+      1016,
+      103,
+      132
+    ],
+    "scale": 0.6666666666666666,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "89491ee1eb24a5d9e1970f84df9fb8d01ac705a5350ccaf643ccfc2fdbc20498",
+    "encoded_bytes": 11248
+  },
+  {
+    "species": "GR03",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      257,
+      1016,
+      103,
+      132
+    ],
+    "scale": 0.6666666666666666,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e2786c8833f14691767c0e26835a97a3d0b648efbff5c4b5c70dbd7bbd1d2586",
+    "encoded_bytes": 11156
+  },
+  {
+    "species": "GR03",
+    "stage": 1,
+    "mood": "sad",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      449,
+      1016,
+      103,
+      132
+    ],
+    "scale": 0.6666666666666666,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "07a4b9b3e8c04d059db07bfa0b66fbb097aaf944f7689fd5ddddb697122f90d6",
+    "encoded_bytes": 11217
+  },
+  {
+    "species": "GR03",
+    "stage": 1,
+    "mood": "angry",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      641,
+      1016,
+      103,
+      132
+    ],
+    "scale": 0.6666666666666666,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "fefc28d6fb471c669f5e683d9e9a48942b410bcea1b1aeb62168d2bd4fae0cf0",
+    "encoded_bytes": 11338
+  },
+  {
+    "species": "GR03",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      834,
+      1016,
+      103,
+      132
+    ],
+    "scale": 0.6666666666666666,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "000fe003a7b62604adc0c0a31948cdd84c23e9a69b218a2df33014be8df75b87",
+    "encoded_bytes": 11066
+  },
+  {
+    "species": "GR03",
+    "stage": 2,
+    "mood": "happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      48,
+      1165,
+      127,
+      156
+    ],
+    "scale": 0.5641025641025641,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "a7e9fd0a950cce03e3a7e1eee7d363b8317681ad002b3978a184c3335faaea00",
+    "encoded_bytes": 12427
+  },
+  {
+    "species": "GR03",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      240,
+      1166,
+      128,
+      154
+    ],
+    "scale": 0.5641025641025641,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "a3885525eb5e56e870ef17ae0b8dceb85b83b10fe4efc642bd3d5364d179d413",
+    "encoded_bytes": 12470
+  },
+  {
+    "species": "GR03",
+    "stage": 2,
+    "mood": "sad",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      432,
+      1166,
+      128,
+      154
+    ],
+    "scale": 0.5641025641025641,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3d5bc458153c93e61709c1613825db672af22c2bbba307f5206be7e056f60d9e",
+    "encoded_bytes": 12429
+  },
+  {
+    "species": "GR03",
+    "stage": 2,
+    "mood": "angry",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      624,
+      1165,
+      128,
+      155
+    ],
+    "scale": 0.5641025641025641,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "a062b2136cf8f600123440ea3704f1ea924b1a04f0163647a82bb01e3442726e",
+    "encoded_bytes": 12381
+  },
+  {
+    "species": "GR03",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      817,
+      1166,
+      127,
+      154
+    ],
+    "scale": 0.5641025641025641,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f7f81d3e80bf181e785a51b5ec6e2036165cff52abb9fe086a8249d936bfe92f",
+    "encoded_bytes": 12371
+  },
+  {
+    "species": "GR03",
+    "stage": 3,
+    "mood": "happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      21,
+      1330,
+      191,
+      193
+    ],
+    "scale": 0.45595854922279794,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6723284beabd8459c61f5687178a325d516b4153651a70410fc00a53369e1b2b",
+    "encoded_bytes": 15657
+  },
+  {
+    "species": "GR03",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      214,
+      1330,
+      190,
+      193
+    ],
+    "scale": 0.45595854922279794,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "65c01b508332245a4c0c0357f3bf3fa6bea05fa7c24828e0cf8f6849cdce20fa",
+    "encoded_bytes": 15574
+  },
+  {
+    "species": "GR03",
+    "stage": 3,
+    "mood": "sad",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      406,
+      1330,
+      190,
+      193
+    ],
+    "scale": 0.45595854922279794,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c24cd20eb06fd04323c2ea51383d25565023ca2287ed0d1eacca2156dcfd3bd8",
+    "encoded_bytes": 15586
+  },
+  {
+    "species": "GR03",
+    "stage": 3,
+    "mood": "angry",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      599,
+      1330,
+      189,
+      192
+    ],
+    "scale": 0.45595854922279794,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "fb88d392215e1543c04ae91395f9d209a4e18c3cd92c6b6826c601113cc3bec6",
+    "encoded_bytes": 15586
+  },
+  {
+    "species": "GR03",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "grove-moods-v1.png",
+    "crop": [
+      791,
+      1330,
+      190,
+      193
+    ],
+    "scale": 0.45595854922279794,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f7c2a99e8633c56f10daf3cd65a6196d93b43e6afe236096879fa30bc188f57b",
+    "encoded_bytes": 15541
+  },
+  {
+    "species": "GR04",
+    "stage": 1,
+    "mood": "happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      63,
+      15,
+      125,
+      140
+    ],
+    "scale": 0.6285714285714286,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "7d966c03f3666ba4e88a2e7d61bbaf08f73523d3cac3c7634444310959826313",
+    "encoded_bytes": 13913
+  },
+  {
+    "species": "GR04",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      269,
+      15,
+      121,
+      140
+    ],
+    "scale": 0.6285714285714286,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "70823b12da50a69fbc7acc0f98cb10dcec5d83cc9895d0ae53bdd67bbbf83ff9",
+    "encoded_bytes": 13488
+  },
+  {
+    "species": "GR04",
+    "stage": 1,
+    "mood": "sad",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      461,
+      15,
+      122,
+      140
+    ],
+    "scale": 0.6285714285714286,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "43ffb81f623f4c69bf3d60bddb65a5ba77f91ee267ce48eef2be031fbbf2ad32",
+    "encoded_bytes": 13614
+  },
+  {
+    "species": "GR04",
+    "stage": 1,
+    "mood": "angry",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      652,
+      15,
+      123,
+      140
+    ],
+    "scale": 0.6285714285714286,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "db504e1d6dd649d65753e3ee9056f7d28c820ff7f8ed4d4f78ef02691813dd0d",
+    "encoded_bytes": 13611
+  },
+  {
+    "species": "GR04",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      848,
+      15,
+      122,
+      140
+    ],
+    "scale": 0.6285714285714286,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "bb06eacbe2b5505aa5577a39d2313ca59a715bd156487bfae37b4bf96b2524d6",
+    "encoded_bytes": 13513
+  },
+  {
+    "species": "GR04",
+    "stage": 2,
+    "mood": "happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      62,
+      163,
+      132,
+      166
+    ],
+    "scale": 0.5301204819277109,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3062320da1703be2cfe813e9fa5a123d8b1ad271ddc81d7fa3ff80d994ee44a4",
+    "encoded_bytes": 12586
+  },
+  {
+    "species": "GR04",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      262,
+      163,
+      134,
+      166
+    ],
+    "scale": 0.5301204819277109,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "bc8b5cabd1a6ed79134fba2af949bb6a88d64f464e9e18f6c00a1f8902758c03",
+    "encoded_bytes": 12599
+  },
+  {
+    "species": "GR04",
+    "stage": 2,
+    "mood": "sad",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      456,
+      164,
+      134,
+      165
+    ],
+    "scale": 0.5301204819277109,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "4588d7014045bdda57f8ca36aa7a558d7205234e63f8624e48cdb24f42b0f4dc",
+    "encoded_bytes": 12557
+  },
+  {
+    "species": "GR04",
+    "stage": 2,
+    "mood": "angry",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      648,
+      163,
+      135,
+      166
+    ],
+    "scale": 0.5301204819277109,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9c31da9af1fc30d0daf4bdb51553328cc613907f06cb698e08bf71b25517dabe",
+    "encoded_bytes": 12556
+  },
+  {
+    "species": "GR04",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      843,
+      163,
+      134,
+      166
+    ],
+    "scale": 0.5301204819277109,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "5be3c4c9d645fe636095009d7e8a08fa644cf988fd918ac564ab2913923c86b2",
+    "encoded_bytes": 12586
+  },
+  {
+    "species": "GR04",
+    "stage": 3,
+    "mood": "happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      40,
+      341,
+      169,
+      213
+    ],
+    "scale": 0.4131455399061033,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c6722cbaf3afd4aa88a04bb4bcf44daf3afc42eee88bf1d23e7e7928b75a338c",
+    "encoded_bytes": 12138
+  },
+  {
+    "species": "GR04",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      238,
+      341,
+      168,
+      213
+    ],
+    "scale": 0.4131455399061033,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2716e31fc3f47c131df4ba6573523c0e516069d0715d045e68820e684f4b706e",
+    "encoded_bytes": 12100
+  },
+  {
+    "species": "GR04",
+    "stage": 3,
+    "mood": "sad",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      432,
+      342,
+      168,
+      213
+    ],
+    "scale": 0.4131455399061033,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3b2442258e133c9d3cdf95455b0e6cb3988f6816d0946253e4f5ef1e409df4b9",
+    "encoded_bytes": 12098
+  },
+  {
+    "species": "GR04",
+    "stage": 3,
+    "mood": "angry",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      624,
+      342,
+      167,
+      212
+    ],
+    "scale": 0.4131455399061033,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "a9f08171ffb4f96cc2ff9fd68cdffae0ade8522fcbedb56dcbe0ea7ea7403a25",
+    "encoded_bytes": 12091
+  },
+  {
+    "species": "GR04",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      819,
+      342,
+      169,
+      212
+    ],
+    "scale": 0.4131455399061033,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "4f8fe2a5decd4f0078619f3a121c004c7a818d3ffaab367a0f03f50eed6eb5da",
+    "encoded_bytes": 12072
+  },
+  {
+    "species": "EM01",
+    "stage": 1,
+    "mood": "happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      69,
+      565,
+      116,
+      141
+    ],
+    "scale": 0.624113475177305,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "85483cee91023242d7aa9ea55272b0360652e16a223a5cb46caa2b40047fc6d5",
+    "encoded_bytes": 12119
+  },
+  {
+    "species": "EM01",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      266,
+      565,
+      116,
+      141
+    ],
+    "scale": 0.624113475177305,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3b4e853dcbd518a590026d0df1e089a7e7c58caa72074bbc38e07c17b6c438ba",
+    "encoded_bytes": 11832
+  },
+  {
+    "species": "EM01",
+    "stage": 1,
+    "mood": "sad",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      460,
+      565,
+      116,
+      141
+    ],
+    "scale": 0.624113475177305,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6caa27cdb396784c802f81acc7404ba146700a29003a323d75d000c2a7c3f909",
+    "encoded_bytes": 12014
+  },
+  {
+    "species": "EM01",
+    "stage": 1,
+    "mood": "angry",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      652,
+      565,
+      117,
+      141
+    ],
+    "scale": 0.624113475177305,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "4594e991771245caeedde7d27d41a8928260031275ba1bd25a9b9822ebc85a0e",
+    "encoded_bytes": 11943
+  },
+  {
+    "species": "EM01",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      848,
+      565,
+      118,
+      141
+    ],
+    "scale": 0.624113475177305,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "12894b4cd9feee6bb30a55acad9d5a9fe3553ba109e42664832b4751d1e55d60",
+    "encoded_bytes": 12045
+  },
+  {
+    "species": "EM01",
+    "stage": 2,
+    "mood": "happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      53,
+      712,
+      136,
+      154
+    ],
+    "scale": 0.5714285714285714,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "af505a995349e06e53f609b3f637d8b1cbcabccad5c34593e0277d33b1ae616b",
+    "encoded_bytes": 12975
+  },
+  {
+    "species": "EM01",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      252,
+      712,
+      138,
+      154
+    ],
+    "scale": 0.5714285714285714,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e92b587ec3dc16ec0d682a4f0e5a0a8bf537d681d4c8eb1cbc19d28fa944bb4f",
+    "encoded_bytes": 12911
+  },
+  {
+    "species": "EM01",
+    "stage": 2,
+    "mood": "sad",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      449,
+      712,
+      138,
+      154
+    ],
+    "scale": 0.5714285714285714,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "cc6b4709d7eedb3abcba2ba227218301a687f87389d0d655fdaa6206fbf00918",
+    "encoded_bytes": 13049
+  },
+  {
+    "species": "EM01",
+    "stage": 2,
+    "mood": "angry",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      645,
+      712,
+      136,
+      154
+    ],
+    "scale": 0.5714285714285714,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "26e3a435de09446831cfd42e262d431d27f7db032e99aa77e0c85d79bce87d8b",
+    "encoded_bytes": 12977
+  },
+  {
+    "species": "EM01",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      838,
+      712,
+      138,
+      154
+    ],
+    "scale": 0.5714285714285714,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e84eb3a8a5aa8b93b94dfb85e2c9c248308d2d8fad9c017384333059ae8a8ea3",
+    "encoded_bytes": 12859
+  },
+  {
+    "species": "EM01",
+    "stage": 3,
+    "mood": "happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      17,
+      873,
+      190,
+      200
+    ],
+    "scale": 0.44,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f12b9ee1f097ecfcf22c997963c802c44166c3e543a6093d9d5b8ea85deb1227",
+    "encoded_bytes": 13826
+  },
+  {
+    "species": "EM01",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      222,
+      873,
+      188,
+      200
+    ],
+    "scale": 0.44,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "dc63fcd69b9a654f807a3adad1f6d428b13749e19609bd98312917ab77c40150",
+    "encoded_bytes": 13652
+  },
+  {
+    "species": "EM01",
+    "stage": 3,
+    "mood": "sad",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      416,
+      873,
+      192,
+      200
+    ],
+    "scale": 0.44,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3a5e52b5fd5ebec8ae017db3481e19c71c51a7b103c6bb474cb829b21357ed57",
+    "encoded_bytes": 13869
+  },
+  {
+    "species": "EM01",
+    "stage": 3,
+    "mood": "angry",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      615,
+      873,
+      190,
+      200
+    ],
+    "scale": 0.44,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2e01c1b8b72756bbba9fc3255467a94afd804bdaec6789e57e87489e626fe8a5",
+    "encoded_bytes": 13818
+  },
+  {
+    "species": "EM01",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      812,
+      873,
+      191,
+      200
+    ],
+    "scale": 0.44,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "37aa5f0c1d1b08c708255909cb36c922261b1bc0cddf61dabd0cf867f70f3395",
+    "encoded_bytes": 13783
+  },
+  {
+    "species": "EM02",
+    "stage": 1,
+    "mood": "happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      65,
+      1100,
+      124,
+      105
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "db5c200188d34412fcd87dc228a27c1ede46b002bd0ec6eabe1092addb4378d9",
+    "encoded_bytes": 14669
+  },
+  {
+    "species": "EM02",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      271,
+      1100,
+      121,
+      105
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "7829fd5afbdcc271810f14335157b9be5c7dbffb58164ae7f7f010bc7e104694",
+    "encoded_bytes": 14278
+  },
+  {
+    "species": "EM02",
+    "stage": 1,
+    "mood": "sad",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      465,
+      1100,
+      123,
+      105
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ba8758dbf43326e0e1bb6d3a778e894eb4cfa0e89dda8b41e1a67cfe887faed7",
+    "encoded_bytes": 14528
+  },
+  {
+    "species": "EM02",
+    "stage": 1,
+    "mood": "angry",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      659,
+      1100,
+      124,
+      105
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "399753bb6ea9fd58ef7fedead53bda7dff2db83fbebf654b1915b5d66628bee0",
+    "encoded_bytes": 14646
+  },
+  {
+    "species": "EM02",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      855,
+      1100,
+      124,
+      104
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "55a966015ae080fe6afb1155ec2af23d62aaf8c7009788840580eb86c3d2f4a0",
+    "encoded_bytes": 14415
+  },
+  {
+    "species": "EM02",
+    "stage": 2,
+    "mood": "happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      55,
+      1224,
+      146,
+      127
+    ],
+    "scale": 0.5906040268456376,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "29d77a9009d4728f37c912363c227895450dbce187949df72a480c745e7b2acc",
+    "encoded_bytes": 13808
+  },
+  {
+    "species": "EM02",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      257,
+      1224,
+      147,
+      127
+    ],
+    "scale": 0.5906040268456376,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "8c1944075e6bd696deded7a0611a377cb64139831cd2658efd2df15bd7d2ac49",
+    "encoded_bytes": 13765
+  },
+  {
+    "species": "EM02",
+    "stage": 2,
+    "mood": "sad",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      452,
+      1224,
+      147,
+      127
+    ],
+    "scale": 0.5906040268456376,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "8b8a17f42907aa8f185820c323e8b742f35f850f27162cf8a5b48651fea91926",
+    "encoded_bytes": 13858
+  },
+  {
+    "species": "EM02",
+    "stage": 2,
+    "mood": "angry",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      650,
+      1224,
+      145,
+      127
+    ],
+    "scale": 0.5906040268456376,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "578ffedddf6b1b6465ef394f1593e10577a6d31c31f3fe8676d2ceeeb265e858",
+    "encoded_bytes": 13703
+  },
+  {
+    "species": "EM02",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      845,
+      1224,
+      149,
+      127
+    ],
+    "scale": 0.5906040268456376,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f9dca26df916f61636e557ed047c63da8358727ac543fb5bac5528cfee718143",
+    "encoded_bytes": 13781
+  },
+  {
+    "species": "EM02",
+    "stage": 3,
+    "mood": "happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      40,
+      1366,
+      170,
+      160
+    ],
+    "scale": 0.5146198830409356,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "fd58cc6bd6c88a626802396c46b0f3f057b9285fa9c76ee04dd22ede3597038a",
+    "encoded_bytes": 15117
+  },
+  {
+    "species": "EM02",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      241,
+      1366,
+      171,
+      160
+    ],
+    "scale": 0.5146198830409356,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "85c761e949a1810ce0ea114ead1094fb06855e4654f12650a7ed3d21eef6f3cc",
+    "encoded_bytes": 15276
+  },
+  {
+    "species": "EM02",
+    "stage": 3,
+    "mood": "sad",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      437,
+      1366,
+      170,
+      160
+    ],
+    "scale": 0.5146198830409356,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d5b3fa91d965f8f45ba9b5af8d5b0cdcfa6e3f3368bf5bf58439679b99cf2f48",
+    "encoded_bytes": 15220
+  },
+  {
+    "species": "EM02",
+    "stage": 3,
+    "mood": "angry",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      631,
+      1366,
+      167,
+      160
+    ],
+    "scale": 0.5146198830409356,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "76625ec28a5a162dee39eca0fd2eacc135b7b320237577f6c7eb4f42981267b7",
+    "encoded_bytes": 15128
+  },
+  {
+    "species": "EM02",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "ember-moods-v1.png",
+    "crop": [
+      830,
+      1366,
+      170,
+      160
+    ],
+    "scale": 0.5146198830409356,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1b1f0297006b9dce2a5f04bc4699178a17d4d07f419e6349200426627cc1d265",
+    "encoded_bytes": 15279
+  },
+  {
+    "species": "EM03",
+    "stage": 1,
+    "mood": "happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      51,
+      34,
+      139,
+      131
+    ],
+    "scale": 0.6330935251798561,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "887baf077ffbd6e3905461fbc9d37f94340ce223a8a946b098477be9ed110704",
+    "encoded_bytes": 15847
+  },
+  {
+    "species": "EM03",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      249,
+      34,
+      138,
+      131
+    ],
+    "scale": 0.6330935251798561,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "7833a92efa8f1f949058e110a74de17b8a5b6ee6ae3993bd1a8c8f8f887b666f",
+    "encoded_bytes": 15346
+  },
+  {
+    "species": "EM03",
+    "stage": 1,
+    "mood": "sad",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      445,
+      34,
+      139,
+      131
+    ],
+    "scale": 0.6330935251798561,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9d388e379ad96f20b7f272f90a17db22ae228577a7f0fb4aec6ae9658694ffe0",
+    "encoded_bytes": 15908
+  },
+  {
+    "species": "EM03",
+    "stage": 1,
+    "mood": "angry",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      643,
+      34,
+      139,
+      131
+    ],
+    "scale": 0.6330935251798561,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ab1803f48f1f390dbdf4ea3dc46567133b1d9a9d3386ac515b16928e9f6029e0",
+    "encoded_bytes": 15856
+  },
+  {
+    "species": "EM03",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      840,
+      34,
+      139,
+      131
+    ],
+    "scale": 0.6330935251798561,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "0c6d1f4e327aa7b36c85e5b71e062b6f2a35b4f7ddd44f780536a5e1386dba19",
+    "encoded_bytes": 15483
+  },
+  {
+    "species": "EM03",
+    "stage": 2,
+    "mood": "happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      40,
+      193,
+      141,
+      145
+    ],
+    "scale": 0.6068965517241379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ed25883e14b4ffe71a70b1d0ef5c238af1ac92311e29eae7d2b83c9620c27377",
+    "encoded_bytes": 17693
+  },
+  {
+    "species": "EM03",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      238,
+      194,
+      140,
+      144
+    ],
+    "scale": 0.6068965517241379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d084e7f81bd5a31ee2ac5ab8b12a3087d0b0b18121a6a3b8cdd824769fa0f141",
+    "encoded_bytes": 17123
+  },
+  {
+    "species": "EM03",
+    "stage": 2,
+    "mood": "sad",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      436,
+      194,
+      142,
+      144
+    ],
+    "scale": 0.6068965517241379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2eb226484029546a84d46c3b1bd86bc8e08ee4a8a21fb7d970d658d73a81c0a8",
+    "encoded_bytes": 17102
+  },
+  {
+    "species": "EM03",
+    "stage": 2,
+    "mood": "angry",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      635,
+      193,
+      142,
+      145
+    ],
+    "scale": 0.6068965517241379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1cfdde093e019be1766a4e45f5a50432001a13035596c060fb48b299677f8b22",
+    "encoded_bytes": 17519
+  },
+  {
+    "species": "EM03",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      833,
+      194,
+      142,
+      144
+    ],
+    "scale": 0.6068965517241379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "139622589e32f36b67ff9066215fcefcc267ef1552062f0dc1f3d4d03da5809a",
+    "encoded_bytes": 17212
+  },
+  {
+    "species": "EM03",
+    "stage": 3,
+    "mood": "happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      22,
+      360,
+      175,
+      201
+    ],
+    "scale": 0.43781094527363185,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "cb42e17381d4aefb69d9f1e7c66483210199955e41187163d5912db0a60d9301",
+    "encoded_bytes": 17018
+  },
+  {
+    "species": "EM03",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      222,
+      360,
+      173,
+      201
+    ],
+    "scale": 0.43781094527363185,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f8705850be27ad08faec293fe437a9cdc053282f70233a9f85410f2ffcd60dab",
+    "encoded_bytes": 16901
+  },
+  {
+    "species": "EM03",
+    "stage": 3,
+    "mood": "sad",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      421,
+      360,
+      175,
+      201
+    ],
+    "scale": 0.43781094527363185,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3336a94b32c415425e70a89403fcd8fe42f6d74faa3430b8d8c67fe309081a5e",
+    "encoded_bytes": 17025
+  },
+  {
+    "species": "EM03",
+    "stage": 3,
+    "mood": "angry",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      621,
+      360,
+      175,
+      201
+    ],
+    "scale": 0.43781094527363185,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "a1fa659913d68b0d633578131f5c79711fa502d167bb38d3eedb76db8234e73c",
+    "encoded_bytes": 17145
+  },
+  {
+    "species": "EM03",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      821,
+      360,
+      176,
+      201
+    ],
+    "scale": 0.43781094527363185,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ffe3f323693f464fc8c38edb619452dae9b406e3d83085b1ff6757b9c2284363",
+    "encoded_bytes": 17027
+  },
+  {
+    "species": "GE01",
+    "stage": 1,
+    "mood": "happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      54,
+      592,
+      124,
+      105
+    ],
+    "scale": 0.704,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9251296a9d6f2b4840917d52851d5d765c35b29a8936b3180046c732bc3601be",
+    "encoded_bytes": 14266
+  },
+  {
+    "species": "GE01",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      254,
+      593,
+      123,
+      105
+    ],
+    "scale": 0.704,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9028f4c6deddf3c2d697f018d2151693fc3260253c47b7f8d43d63da09d42173",
+    "encoded_bytes": 14020
+  },
+  {
+    "species": "GE01",
+    "stage": 1,
+    "mood": "sad",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      451,
+      592,
+      125,
+      106
+    ],
+    "scale": 0.704,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e872991a482729150ddd6b3b2e98bf0b131cc890caa98f930ba5e8baf5b34bbd",
+    "encoded_bytes": 14213
+  },
+  {
+    "species": "GE01",
+    "stage": 1,
+    "mood": "angry",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      649,
+      592,
+      124,
+      106
+    ],
+    "scale": 0.704,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "88b53f23f2abf1f6786f79619c19ff51801b90e327fd2813b657879c9d8cdb62",
+    "encoded_bytes": 14120
+  },
+  {
+    "species": "GE01",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      848,
+      592,
+      125,
+      106
+    ],
+    "scale": 0.704,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1c489f7ef51dabb873a99e683c78c264e9c717d280d87a2614ccde3f14f37783",
+    "encoded_bytes": 14106
+  },
+  {
+    "species": "GE01",
+    "stage": 2,
+    "mood": "happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      35,
+      722,
+      156,
+      123
+    ],
+    "scale": 0.5605095541401274,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c66e99f704691c4385ae7352bf8aeba00e42a7300971f25e7f64237eb0100600",
+    "encoded_bytes": 12701
+  },
+  {
+    "species": "GE01",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      234,
+      723,
+      157,
+      122
+    ],
+    "scale": 0.5605095541401274,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ffde47558a6cec14c6cfc7dd693684636a522c8d6dbd9ae9a78f5edb3abe2496",
+    "encoded_bytes": 12666
+  },
+  {
+    "species": "GE01",
+    "stage": 2,
+    "mood": "sad",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      433,
+      723,
+      157,
+      122
+    ],
+    "scale": 0.5605095541401274,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e0cc638a5eddc5390695d50a2867b4c2ea228daba3a2b57e5b7793adafee7246",
+    "encoded_bytes": 12606
+  },
+  {
+    "species": "GE01",
+    "stage": 2,
+    "mood": "angry",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      633,
+      723,
+      157,
+      122
+    ],
+    "scale": 0.5605095541401274,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e400b28bd2770d27706ccf13498575d211948209a09141f6fff3b60d5da0b064",
+    "encoded_bytes": 12667
+  },
+  {
+    "species": "GE01",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      832,
+      723,
+      157,
+      122
+    ],
+    "scale": 0.5605095541401274,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1ffdc10b7bc58e02906434845017f8f7cd209458d47cb4af3d2fc3422a504ce0",
+    "encoded_bytes": 12531
+  },
+  {
+    "species": "GE01",
+    "stage": 3,
+    "mood": "happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      16,
+      863,
+      190,
+      170
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2107a32938f0467ef0a701a6ff7a1e7819d24ebbceedafce83b4bc59c14af0e3",
+    "encoded_bytes": 14467
+  },
+  {
+    "species": "GE01",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      219,
+      864,
+      186,
+      169
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3b8ceedcad45c9dbe6be024b478bb4e2a70603f093f45830c76b382b29f4a462",
+    "encoded_bytes": 14182
+  },
+  {
+    "species": "GE01",
+    "stage": 3,
+    "mood": "sad",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      418,
+      863,
+      188,
+      170
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "5f22910408556740df602596c6cc492cd87327209995a9d5628586404b9fa178",
+    "encoded_bytes": 14209
+  },
+  {
+    "species": "GE01",
+    "stage": 3,
+    "mood": "angry",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      619,
+      864,
+      187,
+      169
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "03cbcc73dc9fe7403eb0c4c229748bc6f8711b27191f2839ca542bea55ad62f4",
+    "encoded_bytes": 14216
+  },
+  {
+    "species": "GE01",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      818,
+      863,
+      189,
+      170
+    ],
+    "scale": 0.4631578947368421,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "53411a8999a9aa2197344c7092bd8d4c9c78b526b7b76f344addf00162c60d4e",
+    "encoded_bytes": 14281
+  },
+  {
+    "species": "GE02",
+    "stage": 1,
+    "mood": "happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      51,
+      1065,
+      121,
+      112
+    ],
+    "scale": 0.7272727272727273,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "79abaff2c3d59cdd7e3a070e9986c7ceebdc6de8140c100901eb2f7738b11f40",
+    "encoded_bytes": 17527
+  },
+  {
+    "species": "GE02",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      253,
+      1065,
+      120,
+      112
+    ],
+    "scale": 0.7272727272727273,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "676cffdc94121cb86ec9a024652da308c12662b0b36913c47e30a81c85fb3bf4",
+    "encoded_bytes": 17316
+  },
+  {
+    "species": "GE02",
+    "stage": 1,
+    "mood": "sad",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      454,
+      1066,
+      119,
+      111
+    ],
+    "scale": 0.7272727272727273,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "7b23096fff0c51d864a9ee3881a5a52dff2d6f8330cd9c319fbaaacade78cb74",
+    "encoded_bytes": 17268
+  },
+  {
+    "species": "GE02",
+    "stage": 1,
+    "mood": "angry",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      654,
+      1065,
+      120,
+      112
+    ],
+    "scale": 0.7272727272727273,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "99d1ee4d3a2af7f7da834fe646694227e7e5479a64803d7eaad401c14e40202d",
+    "encoded_bytes": 17268
+  },
+  {
+    "species": "GE02",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      854,
+      1066,
+      121,
+      111
+    ],
+    "scale": 0.7272727272727273,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "76e070ae979357e47b45498d904cd11bbc0b5ab58b7af24929f02c0356ef6022",
+    "encoded_bytes": 17304
+  },
+  {
+    "species": "GE02",
+    "stage": 2,
+    "mood": "happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      25,
+      1207,
+      177,
+      124
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "89f77a39fb275f3c15520d3419b0b57e9eb2d1cd090e0e046ec51b0d52a9dcc2",
+    "encoded_bytes": 10735
+  },
+  {
+    "species": "GE02",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      225,
+      1208,
+      177,
+      123
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c5297faf417cb78941dc504b4c016fe3142cdbc5be76221232fc931f60b42403",
+    "encoded_bytes": 10602
+  },
+  {
+    "species": "GE02",
+    "stage": 2,
+    "mood": "sad",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      424,
+      1208,
+      178,
+      123
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "13f88c9fdeb55a3f790064da9265cd00d1eb22ba42eceaec9e1555141e4b9c66",
+    "encoded_bytes": 10622
+  },
+  {
+    "species": "GE02",
+    "stage": 2,
+    "mood": "angry",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      624,
+      1208,
+      177,
+      123
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9035aeb6e21bb22dec2ced733ada715359008f7e4e7b057969f33467e1780aa4",
+    "encoded_bytes": 10682
+  },
+  {
+    "species": "GE02",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      822,
+      1208,
+      177,
+      123
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "36cbb78ef3509b432326b247730f3938b69d5747f9552a845fe849e584ff291b",
+    "encoded_bytes": 10616
+  },
+  {
+    "species": "GE02",
+    "stage": 3,
+    "mood": "happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      11,
+      1361,
+      199,
+      148
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "daff6a5bc62066188b47e71ff47b4d1cecd2037705b7b8bf533b507f081b6c38",
+    "encoded_bytes": 11408
+  },
+  {
+    "species": "GE02",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      214,
+      1362,
+      198,
+      147
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "bcbd608274981c4e0e3cd4e95b41f3096e7711e59a2c36e0fd5a292341c87d20",
+    "encoded_bytes": 11294
+  },
+  {
+    "species": "GE02",
+    "stage": 3,
+    "mood": "sad",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      415,
+      1362,
+      198,
+      147
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "cf131ed0e63869f2a472e8258189fc1764185565ea6b8a544be732872761214e",
+    "encoded_bytes": 11168
+  },
+  {
+    "species": "GE02",
+    "stage": 3,
+    "mood": "angry",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      617,
+      1362,
+      197,
+      147
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "095a1a9ff925d7c9132a0a5a1cc683898819527df910ba7f23aa05bc791afdb2",
+    "encoded_bytes": 11174
+  },
+  {
+    "species": "GE02",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "gear-moods-v1.png",
+    "crop": [
+      818,
+      1362,
+      198,
+      147
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b23cda5447152e3a39b6821c55bf42a2293309d0d10498c32312fc9edd1697ca",
+    "encoded_bytes": 11280
+  },
+  {
+    "species": "OD01",
+    "stage": 1,
+    "mood": "happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      46,
+      40,
+      152,
+      124
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "beac65069f9d12c45d4c8664092d3c8d20e78271390c4b1df5455fbc6a5c9074",
+    "encoded_bytes": 13564
+  },
+  {
+    "species": "OD01",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      243,
+      40,
+      152,
+      124
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e3db391503677cfb525480ad3107424f65c0d20341af85e28968b52ce48e154c",
+    "encoded_bytes": 13496
+  },
+  {
+    "species": "OD01",
+    "stage": 1,
+    "mood": "sad",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      438,
+      41,
+      151,
+      123
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1a5b0d62568028b2e7fcc030146d10db2a471db4c1d0e844ff1cd6e7d09a4274",
+    "encoded_bytes": 13479
+  },
+  {
+    "species": "OD01",
+    "stage": 1,
+    "mood": "angry",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      629,
+      41,
+      153,
+      123
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "048afad37fba7f51b8dac68e6d895666e8dbac88f10da124ac0c60cebf5b7815",
+    "encoded_bytes": 13683
+  },
+  {
+    "species": "OD01",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      822,
+      40,
+      152,
+      124
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ca08f8c453d6b89ec955f6cf68062391bd177c3d7a2960864b703a99587a9699",
+    "encoded_bytes": 13491
+  },
+  {
+    "species": "OD01",
+    "stage": 2,
+    "mood": "happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      36,
+      191,
+      177,
+      142
+    ],
+    "scale": 0.4971751412429379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2073d12496dddcfa7440e29a94f83e9ca277d35e9e6722f883ef8856b7f58655",
+    "encoded_bytes": 13394
+  },
+  {
+    "species": "OD01",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      235,
+      191,
+      174,
+      142
+    ],
+    "scale": 0.4971751412429379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "79ee5d9f2ea721e362f1a908376b70a5f2b69b87213e975f9e17c0c8cdaf8f5b",
+    "encoded_bytes": 13185
+  },
+  {
+    "species": "OD01",
+    "stage": 2,
+    "mood": "sad",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      430,
+      191,
+      172,
+      142
+    ],
+    "scale": 0.4971751412429379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "bef598621c26ea810ad5c952878a3a3d40d2c2802b7c2d3477899baea23883e9",
+    "encoded_bytes": 13063
+  },
+  {
+    "species": "OD01",
+    "stage": 2,
+    "mood": "angry",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      623,
+      191,
+      174,
+      142
+    ],
+    "scale": 0.4971751412429379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "35dc0e1cbb6d6dc8a1c8020e089596cc5f6984607afb34dd6550f7b50ef876a4",
+    "encoded_bytes": 13252
+  },
+  {
+    "species": "OD01",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      817,
+      191,
+      171,
+      142
+    ],
+    "scale": 0.4971751412429379,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "eebd555286f9c1150c46e626160f9e9ca6c7abad676bceedcf9f152e7679f39c",
+    "encoded_bytes": 13033
+  },
+  {
+    "species": "OD01",
+    "stage": 3,
+    "mood": "happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      25,
+      350,
+      196,
+      171
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "5910d0ba5ab76c0470e0940f127fec48c3329e5c13b960c4c467586ec430b71a",
+    "encoded_bytes": 15113
+  },
+  {
+    "species": "OD01",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      227,
+      350,
+      191,
+      171
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c33e2ffeb53b076f2c97e4a38905d529ec3dc9b1825b07fb5009ca1344636124",
+    "encoded_bytes": 14654
+  },
+  {
+    "species": "OD01",
+    "stage": 3,
+    "mood": "sad",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      422,
+      350,
+      187,
+      171
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c60611a3f7341f5c324ec555a7a624b98ee56a529cc6afb9676bb91ac4cf4a52",
+    "encoded_bytes": 14306
+  },
+  {
+    "species": "OD01",
+    "stage": 3,
+    "mood": "angry",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      613,
+      350,
+      190,
+      171
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3683b7836f4f796294464db5dacd4beb07058f80be8de402ce5f2ff0f6fd275b",
+    "encoded_bytes": 14502
+  },
+  {
+    "species": "OD01",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      808,
+      350,
+      190,
+      171
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2cdcec14cea7af0c1349ad2bfd4d80453709eec013a858bacd24191a22d0140a",
+    "encoded_bytes": 14560
+  },
+  {
+    "species": "OD02",
+    "stage": 1,
+    "mood": "happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      67,
+      536,
+      106,
+      127
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2b1b3c57f04cfa1752a15c3d6778f57d9746667382f69255069b799b44dd7484",
+    "encoded_bytes": 12701
+  },
+  {
+    "species": "OD02",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      265,
+      536,
+      105,
+      127
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "a1648be9f7d45d8deba67be7016fd4c0cf9a5a202a3751e62d86e8ae1c010371",
+    "encoded_bytes": 12793
+  },
+  {
+    "species": "OD02",
+    "stage": 1,
+    "mood": "sad",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      461,
+      536,
+      105,
+      127
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e5269338a48077dd6dad3fc860b4912f16daed205f5461f4be997b68cec2dfb1",
+    "encoded_bytes": 12611
+  },
+  {
+    "species": "OD02",
+    "stage": 1,
+    "mood": "angry",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      655,
+      536,
+      106,
+      127
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9afcc980fdf3584c80b9490386fa0c6621716d73bd9ab05c29565d37fed4ed7d",
+    "encoded_bytes": 12965
+  },
+  {
+    "species": "OD02",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      849,
+      539,
+      106,
+      124
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "7c18f793327c3ed1ea738c96bdb4fe4c84378b48bd892b9805e81a0b93959346",
+    "encoded_bytes": 12652
+  },
+  {
+    "species": "OD02",
+    "stage": 2,
+    "mood": "happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      53,
+      676,
+      128,
+      153
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "15ef26fcd711a68efb7b81d811c2ed3dc5bfd32c8f320ba9ce321c8bf7088120",
+    "encoded_bytes": 14063
+  },
+  {
+    "species": "OD02",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      256,
+      676,
+      126,
+      153
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6a89ebf21480d840ec71777ba042093c9d7aa218a257d60e9e2b15f13d4ffc7b",
+    "encoded_bytes": 13883
+  },
+  {
+    "species": "OD02",
+    "stage": 2,
+    "mood": "sad",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      449,
+      676,
+      126,
+      153
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "075f51d0b9bbdb4511cdfec46e1cd2c99929ab17787d25510a66f84c3327b8ea",
+    "encoded_bytes": 13938
+  },
+  {
+    "species": "OD02",
+    "stage": 2,
+    "mood": "angry",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      645,
+      676,
+      125,
+      153
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "75ff063c2b78d4f29f7d2499d33e45a3a6bfac46a4754bc318bf68581b975e9a",
+    "encoded_bytes": 13982
+  },
+  {
+    "species": "OD02",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      839,
+      676,
+      127,
+      153
+    ],
+    "scale": 0.5751633986928104,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "bbc73d902dfb2a7672f09a45a7dd14ba22be49b1554af99d7c0e17643a433f19",
+    "encoded_bytes": 13921
+  },
+  {
+    "species": "OD02",
+    "stage": 3,
+    "mood": "happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      27,
+      838,
+      179,
+      196
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "cf57cadd28e01260afe9f427578c9c7199695330cd60e382e6ab8f13d633fb55",
+    "encoded_bytes": 14929
+  },
+  {
+    "species": "OD02",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      228,
+      838,
+      175,
+      196
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "87e2a91aee6a9b7c36b350b7e1ab33cb6c8b6bc5b5522a0da6eef78d6fff3c88",
+    "encoded_bytes": 14596
+  },
+  {
+    "species": "OD02",
+    "stage": 3,
+    "mood": "sad",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      424,
+      838,
+      176,
+      196
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "62fd325d0dd352509cea0e4f1fc3d0012659a7575f6c5c634ea1d3313f84de91",
+    "encoded_bytes": 14480
+  },
+  {
+    "species": "OD02",
+    "stage": 3,
+    "mood": "angry",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      616,
+      838,
+      178,
+      196
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "3fc563deb21e6fbe450daeebe3cfbb16138ff3583c508c057d8d51d4bf644788",
+    "encoded_bytes": 14749
+  },
+  {
+    "species": "OD02",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      813,
+      838,
+      175,
+      196
+    ],
+    "scale": 0.4489795918367347,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "feff7ed17222c2fa28e1db3c140df63d60e9d6dad752a5a1cf4d6dcd740f2d19",
+    "encoded_bytes": 14617
+  },
+  {
+    "species": "OD03",
+    "stage": 1,
+    "mood": "happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      58,
+      1051,
+      113,
+      108
+    ],
+    "scale": 0.7787610619469026,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f6ff355aa55bd9910c8ff65d1b8887ea4a9372f2fdbf042ba1dec85b94bc5877",
+    "encoded_bytes": 14567
+  },
+  {
+    "species": "OD03",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      257,
+      1051,
+      112,
+      108
+    ],
+    "scale": 0.7787610619469026,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "0eaea0f9feee12c33f69ebadf2448584a216038668a84e6443c857d33b5931af",
+    "encoded_bytes": 14009
+  },
+  {
+    "species": "OD03",
+    "stage": 1,
+    "mood": "sad",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      453,
+      1052,
+      113,
+      107
+    ],
+    "scale": 0.7787610619469026,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "8ae763540c518c7eddffe39b9fbcc6f497f8be486370f95b7547468e27d1b77d",
+    "encoded_bytes": 14272
+  },
+  {
+    "species": "OD03",
+    "stage": 1,
+    "mood": "angry",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      647,
+      1052,
+      113,
+      107
+    ],
+    "scale": 0.7787610619469026,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "8ad5c3a42f23e19d7e574de80029c4b445b7a32133b5a36c2092033d3c7ac4c0",
+    "encoded_bytes": 14391
+  },
+  {
+    "species": "OD03",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      844,
+      1052,
+      111,
+      107
+    ],
+    "scale": 0.7787610619469026,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "add3df18f21fdddd5622ab700df0de1cb7c4caff9d75d039fd6ba0aab19648e2",
+    "encoded_bytes": 13679
+  },
+  {
+    "species": "OD03",
+    "stage": 2,
+    "mood": "happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      40,
+      1175,
+      154,
+      152
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "39ae5fee2e082afd39023f6d70c57b126b5c3f035b11cc412d6b18350de3be60",
+    "encoded_bytes": 15082
+  },
+  {
+    "species": "OD03",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      239,
+      1175,
+      154,
+      152
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e8e70e7e3e2c8192ee423c10e0ca19b11c55d36092f4af074acc649c99a9aa33",
+    "encoded_bytes": 14948
+  },
+  {
+    "species": "OD03",
+    "stage": 2,
+    "mood": "sad",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      434,
+      1175,
+      155,
+      152
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "388373f0a713477ce09eb500c8a9460fbff9b80c4e9b19d7f1c5aadae5d8c967",
+    "encoded_bytes": 15065
+  },
+  {
+    "species": "OD03",
+    "stage": 2,
+    "mood": "angry",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      629,
+      1175,
+      154,
+      152
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6c10c432b552bb316fe05e179e80bc51c5aee03a227a4ab276383b5d03eb72f1",
+    "encoded_bytes": 15017
+  },
+  {
+    "species": "OD03",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      828,
+      1175,
+      153,
+      151
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "231f39ef9026f7ad0c31563616ce0ab051b38dbd80a74ef51332376616225972",
+    "encoded_bytes": 14850
+  },
+  {
+    "species": "OD03",
+    "stage": 3,
+    "mood": "happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      20,
+      1338,
+      189,
+      178
+    ],
+    "scale": 0.4656084656084656,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "fc1dd9b10fc677d1360cf1b25eb2eb9788af8fcf5ae3430a4818311956934bf5",
+    "encoded_bytes": 14596
+  },
+  {
+    "species": "OD03",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      221,
+      1339,
+      188,
+      177
+    ],
+    "scale": 0.4656084656084656,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "90a2e22ce44224dffd1136e3a658464e3c74f6f39de0937969201b19b1d95cdc",
+    "encoded_bytes": 14337
+  },
+  {
+    "species": "OD03",
+    "stage": 3,
+    "mood": "sad",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      418,
+      1339,
+      186,
+      177
+    ],
+    "scale": 0.4656084656084656,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "03d94ad5e3afb0ccbf2bb7921fedb160ed0f98239751ba7086c265deed172844",
+    "encoded_bytes": 14430
+  },
+  {
+    "species": "OD03",
+    "stage": 3,
+    "mood": "angry",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      615,
+      1339,
+      186,
+      178
+    ],
+    "scale": 0.4656084656084656,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "5ced9a080cff7f79b48a46e54b1b2c1ce1ea37f2bb0ff38ac554fe3392d2d066",
+    "encoded_bytes": 14410
+  },
+  {
+    "species": "OD03",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "odd-moods-v1.png",
+    "crop": [
+      812,
+      1338,
+      187,
+      178
+    ],
+    "scale": 0.4656084656084656,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "328cd2f714b00de59382414ca855a0a3ea1da9f2507c279633fa359b7921c004",
+    "encoded_bytes": 14312
+  },
+  {
+    "species": "HY01",
+    "stage": 1,
+    "mood": "happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      46,
+      62,
+      135,
+      121
+    ],
+    "scale": 0.6423357664233577,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "307a50765a33434fa2074a131c659314bffc5ab783e0e75d7a7450a4f7c49ead",
+    "encoded_bytes": 13265
+  },
+  {
+    "species": "HY01",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      226,
+      62,
+      133,
+      120
+    ],
+    "scale": 0.6423357664233577,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "63e1e587586e857b2fe7b199937d61a08e68f9bfd5b65bb98b2df6d7b828464b",
+    "encoded_bytes": 12900
+  },
+  {
+    "species": "HY01",
+    "stage": 1,
+    "mood": "sad",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      404,
+      62,
+      135,
+      121
+    ],
+    "scale": 0.6423357664233577,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "eb74c3e5d684a78f3cbb99372c212610fc24cd0b7f7006e39836e09870e3d26d",
+    "encoded_bytes": 13251
+  },
+  {
+    "species": "HY01",
+    "stage": 1,
+    "mood": "angry",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      583,
+      61,
+      134,
+      122
+    ],
+    "scale": 0.6423357664233577,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f99c00f88622e03fcc0a105162a1a1e8238e3cc71bf6530aaf7385d25dbe60c3",
+    "encoded_bytes": 13063
+  },
+  {
+    "species": "HY01",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      760,
+      61,
+      137,
+      122
+    ],
+    "scale": 0.6423357664233577,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "38981c7c4cc500d55515858ceedefef91c14f5b00753846704f75e3d70d9be16",
+    "encoded_bytes": 13199
+  },
+  {
+    "species": "HY01",
+    "stage": 2,
+    "mood": "happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      32,
+      234,
+      155,
+      153
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9992960efabe1ef28ae6caca46fa25b769247dafa91b13402f19ae60db736220",
+    "encoded_bytes": 14654
+  },
+  {
+    "species": "HY01",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      212,
+      234,
+      155,
+      153
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "445e098e41f95016953b6e6265ad2a231fda3aa75523a3a4eb7dce5a948ec546",
+    "encoded_bytes": 14556
+  },
+  {
+    "species": "HY01",
+    "stage": 2,
+    "mood": "sad",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      392,
+      234,
+      153,
+      153
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "89cf80150387146a584201b84992191369859331e43ea8494c212f369ac612d5",
+    "encoded_bytes": 14613
+  },
+  {
+    "species": "HY01",
+    "stage": 2,
+    "mood": "angry",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      570,
+      234,
+      155,
+      153
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "4b45a78af2ef4fe8ff6aea12a14836eb64e74eec2f439f9485013acd3d6ba80e",
+    "encoded_bytes": 14596
+  },
+  {
+    "species": "HY01",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      751,
+      234,
+      154,
+      152
+    ],
+    "scale": 0.567741935483871,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "797d89846f810c757635c4161f85f9ee5c8d4b6300e90d6c917b7acd8609fced",
+    "encoded_bytes": 14450
+  },
+  {
+    "species": "HY01",
+    "stage": 3,
+    "mood": "happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      19,
+      419,
+      178,
+      160
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9c392211feee7b5749ada62d0d7c8cd94034aac8a09ac27349922c38a447ef16",
+    "encoded_bytes": 15607
+  },
+  {
+    "species": "HY01",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      204,
+      418,
+      173,
+      161
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "7d755f717a089f4f6ca2677feac495a2b3f9aa18ef0af3a7e923ebd914711a09",
+    "encoded_bytes": 15402
+  },
+  {
+    "species": "HY01",
+    "stage": 3,
+    "mood": "sad",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      384,
+      419,
+      173,
+      160
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2331c0ffa32694b4289bf7a98a163c81722816f1180c322177fb85df10d9a9af",
+    "encoded_bytes": 15298
+  },
+  {
+    "species": "HY01",
+    "stage": 3,
+    "mood": "angry",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      563,
+      419,
+      174,
+      160
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "eecfde35388e7486dbd96b963929311b9ded748c18baf9b83881f51018c3a1ab",
+    "encoded_bytes": 15362
+  },
+  {
+    "species": "HY01",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      744,
+      418,
+      172,
+      161
+    ],
+    "scale": 0.4943820224719101,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "915d670e5c216e14909f13bb9ce6d5483439f2702a1595e3ac81e2d3c4ae872b",
+    "encoded_bytes": 15279
+  },
+  {
+    "species": "HY02",
+    "stage": 1,
+    "mood": "happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      45,
+      626,
+      125,
+      98
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b56bb427534c2cb28ef41a7652e000efaf114a4eb1ec8d9d26840d2e495b2488",
+    "encoded_bytes": 12005
+  },
+  {
+    "species": "HY02",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      226,
+      626,
+      124,
+      97
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b530e4dc7ffa1343a9e6b36f678771b65b0e25be7edb5d5b77b45db066e944f5",
+    "encoded_bytes": 12103
+  },
+  {
+    "species": "HY02",
+    "stage": 1,
+    "mood": "sad",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      406,
+      626,
+      124,
+      99
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e56ac70b58b48795f91ed4b1342da178e064510d657dac9d916c784aa85ef7de",
+    "encoded_bytes": 12098
+  },
+  {
+    "species": "HY02",
+    "stage": 1,
+    "mood": "angry",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      586,
+      626,
+      124,
+      99
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "41657163c460ad1b38695b13097af84074dfdd0bbd9985f547fa4609d481d24a",
+    "encoded_bytes": 12175
+  },
+  {
+    "species": "HY02",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      765,
+      627,
+      127,
+      98
+    ],
+    "scale": 0.6929133858267716,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "510f58071d9f32d8bf4863460f9e00908a86a05db9455002095a4e89e5677ec2",
+    "encoded_bytes": 12238
+  },
+  {
+    "species": "HY02",
+    "stage": 2,
+    "mood": "happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      27,
+      768,
+      143,
+      110
+    ],
+    "scale": 0.5986394557823129,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "0a3ca35a79794390e1467fd60be10736e459c42887d3e10ccbcd20480f2d6397",
+    "encoded_bytes": 12220
+  },
+  {
+    "species": "HY02",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      208,
+      767,
+      145,
+      111
+    ],
+    "scale": 0.5986394557823129,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "8fe536cd0a4eadae2756dd38c82b48c61915e2524a0e92820bf15d37d1fafe11",
+    "encoded_bytes": 12333
+  },
+  {
+    "species": "HY02",
+    "stage": 2,
+    "mood": "sad",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      388,
+      768,
+      145,
+      110
+    ],
+    "scale": 0.5986394557823129,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "aed3b25376c08c23e6ed2a66b4d070acad820b7d0572e1c261d9023bf0b61d82",
+    "encoded_bytes": 12274
+  },
+  {
+    "species": "HY02",
+    "stage": 2,
+    "mood": "angry",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      568,
+      768,
+      145,
+      110
+    ],
+    "scale": 0.5986394557823129,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b6a8a61cf5fb9b2107d4acebf1cfe66e7cedaa84de72abf0d5fd6ec0247b458b",
+    "encoded_bytes": 12362
+  },
+  {
+    "species": "HY02",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      749,
+      767,
+      147,
+      111
+    ],
+    "scale": 0.5986394557823129,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "18b833e5bb839b9aea4eb4dac983d7132727e0f148eaf7efc8897ae04e5e4130",
+    "encoded_bytes": 12421
+  },
+  {
+    "species": "HY02",
+    "stage": 3,
+    "mood": "happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      16,
+      923,
+      182,
+      137
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b4d4572346c337d5fa6598c167aa871985a56d8602abe409fd8f84af2c761bf4",
+    "encoded_bytes": 12801
+  },
+  {
+    "species": "HY02",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      202,
+      923,
+      178,
+      136
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "087caecde6ef4a5d2bef46eb22c80f149468b6bcc44ac94a224e4e66ca9c9c26",
+    "encoded_bytes": 12713
+  },
+  {
+    "species": "HY02",
+    "stage": 3,
+    "mood": "sad",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      384,
+      923,
+      175,
+      136
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "8d7f45fb3405cbff4fdb2c3cdc6d4d6c6fcced1e9639f7145ab4d34d26202517",
+    "encoded_bytes": 12546
+  },
+  {
+    "species": "HY02",
+    "stage": 3,
+    "mood": "angry",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      562,
+      923,
+      179,
+      136
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1e71ffacb99ae861b9d322c765a623962dc4eba4bb04020c5587d934f84f185c",
+    "encoded_bytes": 12730
+  },
+  {
+    "species": "HY02",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      743,
+      923,
+      178,
+      137
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f2f044e979636b0641a12366811034b9791e819ffb0e8f12509cba8ebbddae33",
+    "encoded_bytes": 12737
+  },
+  {
+    "species": "HY03",
+    "stage": 1,
+    "mood": "happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      35,
+      1115,
+      143,
+      104
+    ],
+    "scale": 0.6111111111111112,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "fa855344f191d289db26de4ec5b4548e360f27240da237a6fe9c23d32effe073",
+    "encoded_bytes": 10832
+  },
+  {
+    "species": "HY03",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      217,
+      1115,
+      144,
+      105
+    ],
+    "scale": 0.6111111111111112,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "981607c0ecce9aaf9d7d8472d1525b35d61f5dd9465388044621b6f15f6a509c",
+    "encoded_bytes": 10790
+  },
+  {
+    "species": "HY03",
+    "stage": 1,
+    "mood": "sad",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      398,
+      1116,
+      140,
+      104
+    ],
+    "scale": 0.6111111111111112,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "965f75363613d3eb3d702124043e6f5138e10c0be20c8f7fdf53d7df34e5d22d",
+    "encoded_bytes": 10634
+  },
+  {
+    "species": "HY03",
+    "stage": 1,
+    "mood": "angry",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      577,
+      1116,
+      144,
+      104
+    ],
+    "scale": 0.6111111111111112,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6f8e490f38c86784a0a2e96b364d9bf2e5fe6e07fc70f268d4c1fefbe67a9458",
+    "encoded_bytes": 10775
+  },
+  {
+    "species": "HY03",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      757,
+      1116,
+      144,
+      104
+    ],
+    "scale": 0.6111111111111112,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "fe4e418fe3931c993c3bd0a3615522cf674bb71bbee164f7c0b2b319f06aa81e",
+    "encoded_bytes": 10948
+  },
+  {
+    "species": "HY03",
+    "stage": 2,
+    "mood": "happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      24,
+      1265,
+      162,
+      131
+    ],
+    "scale": 0.5432098765432098,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d9905b0bee0333ba751ceb1c55d22715e1ca3a8564b902d8959fc0b449f68868",
+    "encoded_bytes": 13049
+  },
+  {
+    "species": "HY03",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      206,
+      1266,
+      161,
+      130
+    ],
+    "scale": 0.5432098765432098,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9c3a62a1c7245e32db59bd2e195d713f9c5d633be80dd40221e8547bd9365b93",
+    "encoded_bytes": 12965
+  },
+  {
+    "species": "HY03",
+    "stage": 2,
+    "mood": "sad",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      386,
+      1266,
+      160,
+      130
+    ],
+    "scale": 0.5432098765432098,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2c231790497e24f77c9935f4b42b7c349f3c5542c3d700341d3623d054e8b5bf",
+    "encoded_bytes": 12914
+  },
+  {
+    "species": "HY03",
+    "stage": 2,
+    "mood": "angry",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      566,
+      1266,
+      160,
+      130
+    ],
+    "scale": 0.5432098765432098,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ca677e4ac2d5474d83eb75fb88ad3eb6a87ccec33a3a9fb5e81935981b0e6909",
+    "encoded_bytes": 12950
+  },
+  {
+    "species": "HY03",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      746,
+      1266,
+      162,
+      131
+    ],
+    "scale": 0.5432098765432098,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "834e3e7c51bad4bd602e7fa409a7c31e488c7b10346ac54e76788065545a3ae3",
+    "encoded_bytes": 13077
+  },
+  {
+    "species": "HY03",
+    "stage": 3,
+    "mood": "happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      16,
+      1462,
+      182,
+      151
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e8c9c9b72ddf13df1e8f84b8a99d22d0982f237884f680709ce80d5dd4270e42",
+    "encoded_bytes": 15274
+  },
+  {
+    "species": "HY03",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      202,
+      1463,
+      178,
+      150
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "a5b07d057b4402eb4d1b3e7e5fd9d271e94744b730344521bae044d680bdf6cc",
+    "encoded_bytes": 15020
+  },
+  {
+    "species": "HY03",
+    "stage": 3,
+    "mood": "sad",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      384,
+      1464,
+      175,
+      149
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "aeaab1f65c9201290771ea76ddc5ee1fe758d7533234ea3f0326256372b8a9e5",
+    "encoded_bytes": 14735
+  },
+  {
+    "species": "HY03",
+    "stage": 3,
+    "mood": "angry",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      563,
+      1464,
+      177,
+      150
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "7d07a35a062225dd8d8c8dc110529b7125f7fc08715891ac9e5dfa86cc8a2682",
+    "encoded_bytes": 14769
+  },
+  {
+    "species": "HY03",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "hybrid-a-moods-v1.png",
+    "crop": [
+      745,
+      1465,
+      176,
+      151
+    ],
+    "scale": 0.4835164835164835,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1a900e042124d31c4e0cdd4c8fd1bafd9137d8f2b1caa45d49d6c4453a46da11",
+    "encoded_bytes": 14931
+  },
+  {
+    "species": "HY04",
+    "stage": 1,
+    "mood": "happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      31,
+      50,
+      120,
+      134
+    ],
+    "scale": 0.6567164179104478,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e0da975d7839d84b2c255639f903e5dd97aadde4519c4eaf139456c56d9d687b",
+    "encoded_bytes": 14589
+  },
+  {
+    "species": "HY04",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      217,
+      50,
+      121,
+      134
+    ],
+    "scale": 0.6567164179104478,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "2a2217ff956770d31f49dd3e00d689d66f6930f5a56682651153e39c060a8459",
+    "encoded_bytes": 14580
+  },
+  {
+    "species": "HY04",
+    "stage": 1,
+    "mood": "sad",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      403,
+      50,
+      119,
+      134
+    ],
+    "scale": 0.6567164179104478,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f0db9b2b94f6db908575a375c52b665a320feea8fa5a422d08e44ebc334d47c6",
+    "encoded_bytes": 14569
+  },
+  {
+    "species": "HY04",
+    "stage": 1,
+    "mood": "angry",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      589,
+      50,
+      119,
+      134
+    ],
+    "scale": 0.6567164179104478,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "4971fe6bfd514050d124c25d7a01bac6b841901a63bf3722eaae32de5f3c8657",
+    "encoded_bytes": 14593
+  },
+  {
+    "species": "HY04",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      775,
+      50,
+      121,
+      134
+    ],
+    "scale": 0.6567164179104478,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b41d65f09afa45d80a4416123b33a327849ccf04075e31d1fd358f854c573184",
+    "encoded_bytes": 14552
+  },
+  {
+    "species": "HY04",
+    "stage": 2,
+    "mood": "happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      33,
+      210,
+      135,
+      158
+    ],
+    "scale": 0.5534591194968553,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "06250298d5e2ba213dc112710806397ed483d85cb75fba8f8544652008146afd",
+    "encoded_bytes": 13572
+  },
+  {
+    "species": "HY04",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      218,
+      210,
+      135,
+      158
+    ],
+    "scale": 0.5534591194968553,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "5a145b7b7ea7917e96c7827efc44083ab8d4033a57973111cf5719906669a2d0",
+    "encoded_bytes": 13642
+  },
+  {
+    "species": "HY04",
+    "stage": 2,
+    "mood": "sad",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      403,
+      210,
+      136,
+      158
+    ],
+    "scale": 0.5534591194968553,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "4650a4786640ec07997fbc56c5c9f27c88063b82825e768be881d9bc5af6d37c",
+    "encoded_bytes": 13726
+  },
+  {
+    "species": "HY04",
+    "stage": 2,
+    "mood": "angry",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      590,
+      210,
+      134,
+      159
+    ],
+    "scale": 0.5534591194968553,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "14c168e0c89686e359f24e1dcdbd503a689a6ae45b1a738268c434ac0facbb33",
+    "encoded_bytes": 13642
+  },
+  {
+    "species": "HY04",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      775,
+      210,
+      134,
+      159
+    ],
+    "scale": 0.5534591194968553,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "0e3b72778c5e592376deaea4f7f7ca44c38c66058b920455b79f94138f065fbd",
+    "encoded_bytes": 13596
+  },
+  {
+    "species": "HY04",
+    "stage": 3,
+    "mood": "happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      8,
+      393,
+      168,
+      174
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "12e999089f7ff4c37e795355385c06f8580432f3d1afae83ed12cb45ddc49715",
+    "encoded_bytes": 16486
+  },
+  {
+    "species": "HY04",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      192,
+      394,
+      170,
+      172
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "0c821259f81bc0ec51a943ff240b518f52ec7fd587ff096da737df37b9d046ec",
+    "encoded_bytes": 16465
+  },
+  {
+    "species": "HY04",
+    "stage": 3,
+    "mood": "sad",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      377,
+      393,
+      170,
+      174
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c2014b8008641cf46658bfa04585bf9fa60986aaf5d88fbefd3712e8dd37880f",
+    "encoded_bytes": 16455
+  },
+  {
+    "species": "HY04",
+    "stage": 3,
+    "mood": "angry",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      564,
+      394,
+      169,
+      173
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "766084f051f603a37b7b1eeec776a83b0c2eb99d15ecf12cadb5c8a958f7a166",
+    "encoded_bytes": 16390
+  },
+  {
+    "species": "HY04",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      749,
+      394,
+      170,
+      172
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "697c1b990d1af1d770da12f0d8558ff15d325414268793e2c940f944a0cff52f",
+    "encoded_bytes": 16464
+  },
+  {
+    "species": "HY05",
+    "stage": 1,
+    "mood": "happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      37,
+      601,
+      115,
+      104
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "83c84b27115a54e12ba86e8cf53d8684981794558b505639df4a43da7f6190b3",
+    "encoded_bytes": 13755
+  },
+  {
+    "species": "HY05",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      224,
+      601,
+      115,
+      104
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "901200401aa20766252a13799ff4a3a8e64f634999a3d68c3f2d4c8f00281363",
+    "encoded_bytes": 13791
+  },
+  {
+    "species": "HY05",
+    "stage": 1,
+    "mood": "sad",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      409,
+      601,
+      115,
+      104
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ecd5c98cd61f5b4d02a295417d0136d84282e9b2914dd9464038f5982cbb87ce",
+    "encoded_bytes": 13528
+  },
+  {
+    "species": "HY05",
+    "stage": 1,
+    "mood": "angry",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      594,
+      601,
+      115,
+      104
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "61929f210040a3c982edadc447e9d41947359551132d21c0ff759081d532c0a9",
+    "encoded_bytes": 13376
+  },
+  {
+    "species": "HY05",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      780,
+      601,
+      116,
+      104
+    ],
+    "scale": 0.7586206896551724,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "4c0bb6441870c38fef883eee37384f563a5401ca0fd6db4fe09303389b37fb78",
+    "encoded_bytes": 13646
+  },
+  {
+    "species": "HY05",
+    "stage": 2,
+    "mood": "happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      30,
+      746,
+      127,
+      199
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "35db68ad22f21a0e8dba972ea4f7f53ce8517db3400a798c484f76874e109f74",
+    "encoded_bytes": 6740
+  },
+  {
+    "species": "HY05",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      213,
+      746,
+      129,
+      199
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "23c10e616615d7729b14af416fc0f5061e0f22447284a42377df41554ad26119",
+    "encoded_bytes": 6664
+  },
+  {
+    "species": "HY05",
+    "stage": 2,
+    "mood": "sad",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      400,
+      746,
+      127,
+      199
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "0f262248f157c65ff0186ee21739aff8681e9bfbc17a737787c46236dbd2e131",
+    "encoded_bytes": 6679
+  },
+  {
+    "species": "HY05",
+    "stage": 2,
+    "mood": "angry",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      586,
+      746,
+      127,
+      199
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "40fd044a44fc5bc5c5317da1ee20570c9cfdac11cd0d10a54d459e913391cc1a",
+    "encoded_bytes": 6692
+  },
+  {
+    "species": "HY05",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      772,
+      746,
+      127,
+      199
+    ],
+    "scale": 0.44221105527638194,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d1e7e918ec2cc051ef33c1f7c834b6c1d69f954c57c05c570b7157c415dfed39",
+    "encoded_bytes": 6699
+  },
+  {
+    "species": "HY05",
+    "stage": 3,
+    "mood": "happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      8,
+      928,
+      173,
+      134
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "31e44529828209d9c0dfd32cd6e5897d3a841c3538fc55e66c4dd031f0f5d2c8",
+    "encoded_bytes": 12102
+  },
+  {
+    "species": "HY05",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      193,
+      928,
+      174,
+      134
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "7942a1a874fae47bee77587eae24e0295a8f81afeb1e3b6444456ac88ac3b2ad",
+    "encoded_bytes": 12163
+  },
+  {
+    "species": "HY05",
+    "stage": 3,
+    "mood": "sad",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      380,
+      928,
+      173,
+      134
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d51fe2be55985b1ff3092be817b7d8d4517eede5e8fa18888791a4be56524cf0",
+    "encoded_bytes": 11984
+  },
+  {
+    "species": "HY05",
+    "stage": 3,
+    "mood": "angry",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      564,
+      928,
+      174,
+      134
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e7600ca4a9415792e82d2161e205b37990fc8022eedd823e04f32ff476a75174",
+    "encoded_bytes": 12056
+  },
+  {
+    "species": "HY05",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      750,
+      928,
+      173,
+      134
+    ],
+    "scale": 0.5057471264367817,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "226f07d4c9f49a8586c638196a907ee5e09485ccc6cdb0d036c6bfd65a2b12e4",
+    "encoded_bytes": 11941
+  },
+  {
+    "species": "HY06",
+    "stage": 1,
+    "mood": "happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      38,
+      1107,
+      115,
+      123
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "cab3f7c8404455f8f62a6a4dd31e3e22a3cc4ca4a9a3fa23d02754f8f367237d",
+    "encoded_bytes": 14106
+  },
+  {
+    "species": "HY06",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      224,
+      1107,
+      114,
+      123
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "aedeec55594e46c47ce25d7c936e4b8c2eab1ea02fd4adc143c8979f264d6865",
+    "encoded_bytes": 13955
+  },
+  {
+    "species": "HY06",
+    "stage": 1,
+    "mood": "sad",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      410,
+      1107,
+      113,
+      124
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "a019bdcb2b1d9b25a70fbc290000976b1703f777e46e6cd30c8fbf2ff89ac26a",
+    "encoded_bytes": 14076
+  },
+  {
+    "species": "HY06",
+    "stage": 1,
+    "mood": "angry",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      594,
+      1107,
+      116,
+      123
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "1b059cccb7d0b58fb5851997d47d2079e1ecc967316921957712fa96ba22aa5d",
+    "encoded_bytes": 14154
+  },
+  {
+    "species": "HY06",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      781,
+      1107,
+      112,
+      123
+    ],
+    "scale": 0.7096774193548387,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ba93af1d4c78f4032e48f02384b4e1d3dcd4f9ac1119a2fc0c385c4340b131a0",
+    "encoded_bytes": 13883
+  },
+  {
+    "species": "HY06",
+    "stage": 2,
+    "mood": "happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      9,
+      1256,
+      167,
+      246
+    ],
+    "scale": 0.35772357723577236,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "83a61072ba7211f8d3f75f7336afb693036f36db1182fdff10b9025690109c7f",
+    "encoded_bytes": 7026
+  },
+  {
+    "species": "HY06",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      195,
+      1257,
+      167,
+      245
+    ],
+    "scale": 0.35772357723577236,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ebedbd092a9417229d0d76e61b35ef15c27084325452326071611b36c004e8e9",
+    "encoded_bytes": 7141
+  },
+  {
+    "species": "HY06",
+    "stage": 2,
+    "mood": "sad",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      382,
+      1257,
+      166,
+      245
+    ],
+    "scale": 0.35772357723577236,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "34a5841063d76d4bbbe21649f29654aed1576a048b3a919aaf0706b08efa51bb",
+    "encoded_bytes": 7060
+  },
+  {
+    "species": "HY06",
+    "stage": 2,
+    "mood": "angry",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      566,
+      1257,
+      167,
+      150
+    ],
+    "scale": 0.35772357723577236,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "c1909821ee528178a7e3f56ec9e41b1e7ed46a412cb9078a548608b420419881",
+    "encoded_bytes": 6567
+  },
+  {
+    "species": "HY06",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      752,
+      1257,
+      166,
+      244
+    ],
+    "scale": 0.35772357723577236,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "bc80776a1366d4e6786a8588fa98f19228c3eb67433ce1fb6fe02a7bbe1db47c",
+    "encoded_bytes": 7056
+  },
+  {
+    "species": "HY06",
+    "stage": 3,
+    "mood": "happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      4,
+      1465,
+      181,
+      162
+    ],
+    "scale": 0.4782608695652174,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9f2afee6d90fb3977d5c11c611ce38a5631283a469765efdc0e6397ffbd965f1",
+    "encoded_bytes": 14752
+  },
+  {
+    "species": "HY06",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      190,
+      1465,
+      182,
+      163
+    ],
+    "scale": 0.4782608695652174,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "fcc64533e63b63c7fb80fe288bda236830b1a5c3ad84a2e17fc7fb7f8e24439c",
+    "encoded_bytes": 14818
+  },
+  {
+    "species": "HY06",
+    "stage": 3,
+    "mood": "sad",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      377,
+      1465,
+      181,
+      162
+    ],
+    "scale": 0.4782608695652174,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "5e4239745758938e9b581ae9b81c1e1aef178df9c6cb5c1c1381cdd49cdedb1e",
+    "encoded_bytes": 14718
+  },
+  {
+    "species": "HY06",
+    "stage": 3,
+    "mood": "angry",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      562,
+      1451,
+      181,
+      177
+    ],
+    "scale": 0.4782608695652174,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "94c85e6f98bd5ef60c74e2432a29f28b1018c5d669e1f276278e277e05a441ba",
+    "encoded_bytes": 15717
+  },
+  {
+    "species": "HY06",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "hybrid-b-moods-v1.png",
+    "crop": [
+      747,
+      1465,
+      184,
+      162
+    ],
+    "scale": 0.4782608695652174,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "ab6fa02b5aa67a0ddb2074621502f9e3e2fb8ef7a6b1dfa4dbf8762c6b88846d",
+    "encoded_bytes": 14951
+  },
+  {
+    "species": "HY07",
+    "stage": 1,
+    "mood": "happy",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      104,
+      56,
+      197,
+      190
+    ],
+    "scale": 0.4444444444444444,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6db84d33ccfafaf3728d75db958a8460dfde04adad8f03508d11f6fb92b4b9d1",
+    "encoded_bytes": 13872
+  },
+  {
+    "species": "HY07",
+    "stage": 1,
+    "mood": "not-happy",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      415,
+      56,
+      197,
+      191
+    ],
+    "scale": 0.4444444444444444,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "d60eb3b0dd163f9ca281a75d5626363389e7e98a23a73b0b29ef0bc01e3e7402",
+    "encoded_bytes": 13537
+  },
+  {
+    "species": "HY07",
+    "stage": 1,
+    "mood": "sad",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      724,
+      57,
+      198,
+      190
+    ],
+    "scale": 0.4444444444444444,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "fcd25653bfafb0cc4f313c854a018bf2db64fb81487f9e12cadca646fd8f581a",
+    "encoded_bytes": 13800
+  },
+  {
+    "species": "HY07",
+    "stage": 1,
+    "mood": "angry",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      1034,
+      56,
+      197,
+      191
+    ],
+    "scale": 0.4444444444444444,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "7962a014416bf238ec7596fc77010dbd24c66a83df83ab72c9d96fd316c30cb4",
+    "encoded_bytes": 13681
+  },
+  {
+    "species": "HY07",
+    "stage": 1,
+    "mood": "sleeping",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      1344,
+      56,
+      198,
+      191
+    ],
+    "scale": 0.4444444444444444,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "9f7af39bad9192f7eacccaae621bf922ea0c5a8723320365c2be98f0b820c99f",
+    "encoded_bytes": 13325
+  },
+  {
+    "species": "HY07",
+    "stage": 2,
+    "mood": "happy",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      99,
+      310,
+      211,
+      249
+    ],
+    "scale": 0.352,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "bef16b629b75ba4132958375a1ac005b0bddcf5ffba98c2dbd06d9b5dacaf8c6",
+    "encoded_bytes": 12648
+  },
+  {
+    "species": "HY07",
+    "stage": 2,
+    "mood": "not-happy",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      411,
+      310,
+      210,
+      249
+    ],
+    "scale": 0.352,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "b30dcad35339cdd6ce9429d0dcc44ddc9905731a49e37af9e14c6c79e8174afe",
+    "encoded_bytes": 12441
+  },
+  {
+    "species": "HY07",
+    "stage": 2,
+    "mood": "sad",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      720,
+      310,
+      211,
+      249
+    ],
+    "scale": 0.352,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "34a72f0729af762344b97640ad96e18f8f0cb4f70898de425f44474b6ed076cc",
+    "encoded_bytes": 12558
+  },
+  {
+    "species": "HY07",
+    "stage": 2,
+    "mood": "angry",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      1031,
+      310,
+      210,
+      250
+    ],
+    "scale": 0.352,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "852280027d0188f7890a65789d012c1f09c62623096445ec8996d2cf007d8691",
+    "encoded_bytes": 12526
+  },
+  {
+    "species": "HY07",
+    "stage": 2,
+    "mood": "sleeping",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      1341,
+      311,
+      212,
+      248
+    ],
+    "scale": 0.352,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6f8df3980e538c1a3de4ad9512102b1e85b265135a812a2994cf5586eca9e27c",
+    "encoded_bytes": 12303
+  },
+  {
+    "species": "HY07",
+    "stage": 3,
+    "mood": "happy",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      42,
+      602,
+      304,
+      315
+    ],
+    "scale": 0.27936507936507937,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f1ac801ff149e438f8463048630dce0f1d3aa9f38f0984b6c2a37a32fb2bf2df",
+    "encoded_bytes": 13675
+  },
+  {
+    "species": "HY07",
+    "stage": 3,
+    "mood": "not-happy",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      355,
+      602,
+      301,
+      315
+    ],
+    "scale": 0.27936507936507937,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "f400a6408991a45ba4655e4c83e1a214cc0341772f7767787735cf679cb345e7",
+    "encoded_bytes": 13520
+  },
+  {
+    "species": "HY07",
+    "stage": 3,
+    "mood": "sad",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      667,
+      602,
+      300,
+      315
+    ],
+    "scale": 0.27936507936507937,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "403674fdaabfa77a7b9584a1f3f334075ad4ad6fec9f9e2875b2a17823fa1b55",
+    "encoded_bytes": 13569
+  },
+  {
+    "species": "HY07",
+    "stage": 3,
+    "mood": "angry",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      977,
+      602,
+      301,
+      315
+    ],
+    "scale": 0.27936507936507937,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "6019643f21a352ae4e76aad07db1ae1f801ff5b2d90d7ab85aef628f46cd762f",
+    "encoded_bytes": 13540
+  },
+  {
+    "species": "HY07",
+    "stage": 3,
+    "mood": "sleeping",
+    "source": "wishmane-moods-v1.png",
+    "crop": [
+      1288,
+      602,
+      302,
+      315
+    ],
+    "scale": 0.27936507936507937,
+    "baseline": 92,
+    "canvas": [
+      96,
+      96
+    ],
+    "sha256": "e76aec6ef0f5591b784d11388790b7a0265cf868ab6bf6d12ea7c023d5c333aa",
+    "encoded_bytes": 13475
+  }
+]

@@ -19,13 +19,14 @@ struct Asset {
   unsigned char *decoded = nullptr;
   lv_image_dsc_t descriptor{};
 };
+constexpr unsigned runtime_bitmap_budget = total_bitmap_bytes + 64u*96*96*3;
 inline unsigned cached_bytes = 0;
 inline const lv_image_dsc_t *image(Asset &asset) {
   if (asset.decoded)
     return &asset.descriptor;
   const unsigned pixels = unsigned(asset.width) * asset.height;
   const unsigned bytes = pixels * (asset.alpha ? 3u : 2u);
-  if (!pixels || bytes > total_bitmap_bytes || cached_bytes > total_bitmap_bytes - bytes)
+  if (!pixels || bytes > runtime_bitmap_budget || cached_bytes > runtime_bitmap_budget - bytes)
     return nullptr;
 #ifdef ESP_PLATFORM
   auto *data =

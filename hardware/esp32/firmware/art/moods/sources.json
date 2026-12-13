@@ -1,0 +1,142 @@
+[
+  {
+    "file": "slime-moods-v1.png",
+    "species": [
+      "GR05"
+    ],
+    "rows": 3,
+    "columns": [
+      "happy",
+      "not-happy",
+      "sad",
+      "angry",
+      "sleeping"
+    ],
+    "generator": "OpenAI built-in imagegen",
+    "generation_id": "f57f6728-0876-4e0a-a686-8d61822fa283"
+  },
+  {
+    "file": "grove-moods-v1.png",
+    "species": [
+      "GR01",
+      "GR02",
+      "GR03"
+    ],
+    "rows": 9,
+    "columns": [
+      "happy",
+      "not-happy",
+      "sad",
+      "angry",
+      "sleeping"
+    ],
+    "generator": "OpenAI built-in imagegen",
+    "generation_id": "943c7689-147b-415d-b2ba-097488780562"
+  },
+  {
+    "file": "ember-moods-v1.png",
+    "species": [
+      "GR04",
+      "EM01",
+      "EM02"
+    ],
+    "rows": 9,
+    "columns": [
+      "happy",
+      "not-happy",
+      "sad",
+      "angry",
+      "sleeping"
+    ],
+    "generator": "OpenAI built-in imagegen",
+    "generation_id": "2c54cb31-3853-4909-89ec-9efddfc29d59"
+  },
+  {
+    "file": "gear-moods-v1.png",
+    "species": [
+      "EM03",
+      "GE01",
+      "GE02"
+    ],
+    "rows": 9,
+    "columns": [
+      "happy",
+      "not-happy",
+      "sad",
+      "angry",
+      "sleeping"
+    ],
+    "generator": "OpenAI built-in imagegen",
+    "generation_id": "5f8778f3-6d76-4eeb-9d9e-f47a5b772686"
+  },
+  {
+    "file": "odd-moods-v1.png",
+    "species": [
+      "OD01",
+      "OD02",
+      "OD03"
+    ],
+    "rows": 9,
+    "columns": [
+      "happy",
+      "not-happy",
+      "sad",
+      "angry",
+      "sleeping"
+    ],
+    "generator": "OpenAI built-in imagegen",
+    "generation_id": "c039c881-acc7-40ef-80c5-b8c4f3cf2f3a"
+  },
+  {
+    "file": "hybrid-a-moods-v1.png",
+    "species": [
+      "HY01",
+      "HY02",
+      "HY03"
+    ],
+    "rows": 9,
+    "columns": [
+      "happy",
+      "not-happy",
+      "sad",
+      "angry",
+      "sleeping"
+    ],
+    "generator": "OpenAI built-in imagegen",
+    "generation_id": "ca176438-965d-4caf-9ee9-f007b10d24fa"
+  },
+  {
+    "file": "hybrid-b-moods-v1.png",
+    "species": [
+      "HY04",
+      "HY05",
+      "HY06"
+    ],
+    "rows": 9,
+    "columns": [
+      "happy",
+      "not-happy",
+      "sad",
+      "angry",
+      "sleeping"
+    ],
+    "generator": "OpenAI built-in imagegen",
+    "generation_id": "b880fe4e-1bf9-46de-be61-1d6fba11752f"
+  },
+  {
+    "file": "wishmane-moods-v1.png",
+    "species": [
+      "HY07"
+    ],
+    "rows": 3,
+    "columns": [
+      "happy",
+      "not-happy",
+      "sad",
+      "angry",
+      "sleeping"
+    ],
+    "generator": "OpenAI built-in imagegen",
+    "generation_id": "a1740e65-ef6a-42b4-8064-6431ba1c4b59"
+  }
+]

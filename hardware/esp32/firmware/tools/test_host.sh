@@ -5,6 +5,7 @@ out="${HEARTHWILD_TEST_OUTPUT:-$(mktemp -d -t hearthwild-tests)}"
 mkdir -p "$out"
 cd "$root"
 python3 tests/browser_build_tests.py
+python3 tests/mood_manifest_tests.py
 sh core/test.sh
 sh nearby/test.sh
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined runtime/save_journal.cpp runtime/step_detector.cpp tests/runtime_tests.cpp -o "$out/runtime-tests"

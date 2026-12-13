@@ -37,7 +37,7 @@ def main():
     objects.mkdir(exist_ok=True)
     common = ['-O1', '-DLV_CONF_INCLUDE_SIMPLE', '-I'+str(tools), '-I'+str(fw/'core'), '-I'+str(a.lvgl), '-I'+str(fw/'ui')]
     sources = sorted((a.lvgl/'src').rglob('*.c'))
-    sources += [fw/'core'/'hearthwild.cpp', fw/'core'/'family_archive.cpp', fw/'ui'/'hearthwild_ui.cpp', fw/'ui'/'generated'/'assets.cpp', fw/'ui'/'generated'/'player-assets.cpp', tools/'preview.cpp']
+    sources += [fw/'core'/'hearthwild.cpp', fw/'core'/'family_archive.cpp', fw/'ui'/'hearthwild_ui.cpp', fw/'ui'/'generated'/'assets.cpp', fw/'ui'/'generated'/'mood-assets.cpp', fw/'ui'/'generated'/'player-assets.cpp', tools/'preview.cpp']
     def compile_one(src):
         obj = objects/(src.stem+'-'+hashlib.sha256(str(src).encode()).hexdigest()[:10]+'.o')
         dependency = max(src.stat().st_mtime, (tools/'lv_conf.h').stat().st_mtime)

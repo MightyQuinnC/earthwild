@@ -2,9 +2,6 @@
 enum class Landscape { Meadow, Forest, Mountain, Desert, Water, Town, Castle, Cave, Dungeon };
 Landscape landscape_at(unsigned x,unsigned y){
  if((x==4&&(y==1||y==4))||(x==7&&y==4)||(x==2&&y==7))return Landscape::Town;
- if(x==7&&y==1)return Landscape::Castle;
- if((x==1&&y==2)||(x==1&&y==5))return Landscape::Cave;
- if(x==4&&y==7)return Landscape::Dungeon;
  if((x==7&&y==7)||(x==8&&y>=4))return Landscape::Water;
  const unsigned h=tileHabitat(x,y);
  return h==1?(x==8?Landscape::Mountain:Landscape::Desert):h==2?Landscape::Mountain:h==0&&((x+y)%3)?Landscape::Forest:Landscape::Meadow;
@@ -67,15 +64,10 @@ void draw_companions(bool camp=false){
    const auto idx=g.s->party[slot];const auto& m=g.s->monsters[idx];
    const int size=rank?116:168,x=rank==1?8:rank==2?244:96,y=rank?118:137;
    auto* hit=box(g.scene,x,y,size,size,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(hit,LV_OBJ_FLAG_OVERFLOW_VISIBLE);bind(hit,Command::PetTap,idx);
-   auto* im=picture(hit,m.species,m.stage,0,0,size,false,m.sleeping?3:m.hunger>75?2:0);track_pet(im,idx);
+   auto* im=companion_picture(hit,idx,0,0,size);track_pet(im,idx);
    if(!m.hp){lv_obj_set_style_image_opa(im,110,0);label(hit,"KO",size/2-16,8,40,0xf1a3a7);}
-   else if(m.sleeping)label(hit,"Zzz",size/2,4,44);
-   else if(m.hp*3<stats(m).hp)label(hit,"!",size/2,4,20,0xf1a3a7);
-   else if(m.hunger>65)label(hit,":(",size/2,4,28,0xe9c38f);
-   else if((g.s->wallMinute/180+g.s->world.x*3+g.s->world.y)%9==0)label(hit,kSpecies[m.species].family==Family::Ember?":(":":)",size/2,4,28,0xc7e4eb);
-   else if(camp||m.bond>80)label(hit,":)",size/2,4,28,0xf1d493);
    if(!rank){g.petImage=im;char info[80];std::snprintf(info,sizeof(info),"%s  Lv %u  HP %u%s",m.nickname,m.level,m.hp,!m.hp?"  KO":"");auto* n=label(g.scene,info,32,SCENE_H-24,W-64);lv_obj_set_style_text_align(n,LV_TEXT_ALIGN_CENTER,0);}
-   if(rank){char hp[48];std::snprintf(hp,sizeof(hp),"HP %u%s",m.hp,!m.hp?"  KO":m.sleeping?"  Zzz":"");auto* h=label(g.scene,hp,rank==1?8:274,254,86);lv_obj_set_style_text_align(h,LV_TEXT_ALIGN_CENTER,0);}
+   if(rank){char hp[48];std::snprintf(hp,sizeof(hp),"HP %u%s",m.hp,!m.hp?"  KO":"");auto* h=label(g.scene,hp,rank==1?8:274,254,86);lv_obj_set_style_text_align(h,LV_TEXT_ALIGN_CENTER,0);}
    if(g.featureTransitionUntil>lv_tick_get()){
     const auto old=position(slot,g.previousFeaturedSlot);int oldX=old==1?8:old==2?244:96,oldY=old?118:137;
     animate_position(hit,oldX,x,true);animate_position(hit,oldY,y,false);
