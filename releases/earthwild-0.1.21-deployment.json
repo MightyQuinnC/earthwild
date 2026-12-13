@@ -1,0 +1,21 @@
+{
+  "version": "0.1.21",
+  "github_code_commit": "4422907",
+  "site_commit": "7a5ddc9e0c56b2c2823acab2f343be20b4240856",
+  "deployment_id": "appgdep_6b1f1db505988191a96f6d09117b484a",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.21",
+  "save_format": 3,
+  "checks": {
+    "native_notification_ui": "passed",
+    "read_receipt_survives_reload": "passed",
+    "care_actions_partial_and_complete_resolution": "passed",
+    "pending_spell_and_hibernation": "passed",
+    "quest_claim_and_update_completion": "passed",
+    "reading_does_not_change_game_state": "passed",
+    "phone_shell": "passed",
+    "wasm_build": "passed"
+  },
+  "direct_live_browser_test": "unavailable in current chat",
+  "save_compatibility": "No game state, save schema, storage key or existing read-receipt changes."
+}
