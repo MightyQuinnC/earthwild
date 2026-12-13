@@ -10,6 +10,15 @@ build = Path(sys.argv[1]).resolve()
 root = Path(__file__).resolve().parents[1]
 config = (build / "sdkconfig").read_text()
 description = json.loads((build / "project_description.json").read_text())
+watch = "CONFIG_HEARTHWILD_BOARD_WATCH_206=y" in config
+expected_bsp = "waveshare__esp32_s3_touch_amoled_2_06" if watch else "waveshare__esp32_s3_touch_amoled_1_8"
+actual_bsps = [name for name in description.get("build_components", []) if name.startswith("waveshare__esp32_s3_touch_amoled_")]
+if actual_bsps != [expected_bsp]:
+    raise SystemExit("Refusing mixed/wrong BSP firmware: expected " + expected_bsp + "; got " + str(actual_bsps))
+compiles = json.loads((build / "compile_commands.json").read_text())
+board_compile = next(row["command"] for row in compiles if row["file"].endswith("/board/hw_board.cpp"))
+if expected_bsp + "/include" not in board_compile:
+    raise SystemExit("Board adapter was compiled with the wrong BSP headers")
 artifacts = {}
 names = ["hearthwild.bin", "hearthwild.elf", "hw_voice_model.bin",
          "bootloader/bootloader.bin", "partition_table/partition-table.bin"]

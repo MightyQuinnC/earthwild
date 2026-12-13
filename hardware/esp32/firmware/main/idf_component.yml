@@ -2,9 +2,13 @@ dependencies:
   idf: ">=5.5.5,<5.6"
   waveshare/esp32_s3_touch_amoled_1_8:
     version: "2.0.3"
+    rules:
+      - if: '${EARTHWILD_WATCH_206} == "OFF"'
     public: true
   waveshare/esp32_s3_touch_amoled_2_06:
     version: "2.0.1"
+    rules:
+      - if: '${EARTHWILD_WATCH_206} == "ON"'
     public: true
   waveshare/qmi8658:
     version: "2.0.2"

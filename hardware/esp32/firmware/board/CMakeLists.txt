@@ -1,4 +1,4 @@
-if(CONFIG_HEARTHWILD_BOARD_WATCH_206)
+if("$ENV{EARTHWILD_WATCH_206}" STREQUAL "ON")
   set(earthwild_bsp waveshare__esp32_s3_touch_amoled_2_06)
 else()
   set(earthwild_bsp waveshare__esp32_s3_touch_amoled_1_8)
