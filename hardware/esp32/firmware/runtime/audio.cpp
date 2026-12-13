@@ -13,6 +13,11 @@
 namespace hw {
 namespace {
 esp_codec_dev_handle_t codec=nullptr;
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+esp_codec_dev_handle_t microphone=nullptr;
+const audio_codec_ctrl_if_t* microphoneControl=nullptr;
+const audio_codec_if_t* microphoneChip=nullptr;
+#endif
 QueueHandle_t queue=nullptr;
 SemaphoreHandle_t captureMutex=nullptr;
 i2s_chan_handle_t txChannel=nullptr,rxChannel=nullptr;
@@ -35,6 +40,11 @@ void releaseChannel(i2s_chan_handle_t& channel) {
 }
 bool initFailed() {
   listening=false;captureRequested=false;initialized=false;
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+  if(microphone){esp_codec_dev_delete(microphone);microphone=nullptr;}
+  if(microphoneChip){audio_codec_delete_codec_if(microphoneChip);microphoneChip=nullptr;}
+  if(microphoneControl){audio_codec_delete_ctrl_if(microphoneControl);microphoneControl=nullptr;}
+#endif
   if(codec) {esp_codec_dev_delete(codec);codec=nullptr;}
   if(chipIf) {audio_codec_delete_codec_if(chipIf);chipIf=nullptr;}
   if(dataIf) {audio_codec_delete_data_if(dataIf);dataIf=nullptr;}
@@ -111,16 +121,39 @@ bool audio_init() {
   gpioIf=audio_codec_new_gpio();
   if(!dataIf||!controlIf||!gpioIf) return initFailed();
   es8311_codec_cfg_t device{};device.ctrl_if=controlIf;device.gpio_if=gpioIf;
-  device.codec_mode=ESP_CODEC_DEV_WORK_MODE_BOTH;device.pa_pin=BSP_POWER_AMP_IO;
+ #if CONFIG_HEARTHWILD_BOARD_WATCH_206
+  device.codec_mode=ESP_CODEC_DEV_WORK_MODE_DAC;
+#else
+  device.codec_mode=ESP_CODEC_DEV_WORK_MODE_BOTH;
+#endif
+  device.pa_pin=BSP_POWER_AMP_IO;
   device.use_mclk=true;device.hw_gain.pa_voltage=5.0;device.hw_gain.codec_dac_voltage=3.3;
   chipIf=es8311_codec_new(&device);
   if(!chipIf) return initFailed();
-  esp_codec_dev_cfg_t dev{};dev.dev_type=ESP_CODEC_DEV_TYPE_IN_OUT;dev.codec_if=chipIf;dev.data_if=dataIf;
+  esp_codec_dev_cfg_t dev{};
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+  dev.dev_type=ESP_CODEC_DEV_TYPE_OUT;
+#else
+  dev.dev_type=ESP_CODEC_DEV_TYPE_IN_OUT;
+#endif
+  dev.codec_if=chipIf;dev.data_if=dataIf;
   codec=esp_codec_dev_new(&dev);
   if(!codec) return initFailed();
   esp_codec_dev_sample_info_t format{};format.bits_per_sample=16;format.channel=1;format.sample_rate=16000;format.mclk_multiple=256;
   if(esp_codec_dev_open(codec,&format)!=ESP_CODEC_DEV_OK) return initFailed();
-  if(esp_codec_dev_set_out_vol(codec,25)!=ESP_CODEC_DEV_OK || esp_codec_dev_set_in_gain(codec,24)!=ESP_CODEC_DEV_OK) return initFailed();
+  if(esp_codec_dev_set_out_vol(codec,25)!=ESP_CODEC_DEV_OK)return initFailed();
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+  // This watch records through its separate ES7210, not the ES8311 DAC.
+  // Select MIC1 only: standard mono I2S, no 3-channel TDM interpretation.
+  i2c.addr=ES7210_CODEC_DEFAULT_ADDR;microphoneControl=audio_codec_new_i2c_ctrl(&i2c);
+  if(!microphoneControl)return initFailed();
+  es7210_codec_cfg_t adc{};adc.ctrl_if=microphoneControl;adc.mic_selected=ES7210_SEL_MIC1;
+  microphoneChip=es7210_codec_new(&adc);if(!microphoneChip)return initFailed();
+  dev.dev_type=ESP_CODEC_DEV_TYPE_IN;dev.codec_if=microphoneChip;microphone=esp_codec_dev_new(&dev);
+  if(!microphone||esp_codec_dev_open(microphone,&format)!=ESP_CODEC_DEV_OK||esp_codec_dev_set_in_gain(microphone,24)!=ESP_CODEC_DEV_OK)return initFailed();
+#else
+  if(esp_codec_dev_set_in_gain(codec,24)!=ESP_CODEC_DEV_OK)return initFailed();
+#endif
   // ES8311's pinned codec driver has no input-mute callback. Stop the actual
   // ESP32-S3 RX DMA channel instead; TX remains available for pet sounds.
   if(i2s_channel_disable(rxChannel)!=ESP_OK) return initFailed();

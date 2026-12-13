@@ -25,7 +25,11 @@
 extern const unsigned char release_public_start[] asm("_binary_release_public_pem_start");
 namespace hw {
 namespace {
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+constexpr char board[]="waveshare-esp32-s3-touch-amoled-2.06";
+#else
 constexpr char board[]="waveshare-esp32-s3-touch-amoled-1.8";
+#endif
 portMUX_TYPE guard=portMUX_INITIALIZER_UNLOCKED;
 NetworkStatus status{};
 std::atomic<bool> worker{false};

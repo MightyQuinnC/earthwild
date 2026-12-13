@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.22)
-set(PROJECT_VER "0.1.23")
+set(PROJECT_VER "0.1.24")
 set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/board" "${CMAKE_CURRENT_SOURCE_DIR}/voice" "${CMAKE_CURRENT_SOURCE_DIR}/nearby")
+if(HEARTHWILD_WATCH_206)
+  set(EXCLUDE_COMPONENTS waveshare__esp32_s3_touch_amoled_1_8)
+else()
+  set(EXCLUDE_COMPONENTS waveshare__esp32_s3_touch_amoled_2_06)
+endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(hearthwild)
 

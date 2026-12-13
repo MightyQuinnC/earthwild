@@ -19,6 +19,7 @@ def command(*args):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--board', choices=['1.8','2.06'], default='1.8')
     parser.add_argument('--firmware', required=True, type=Path)
     parser.add_argument('--key', required=True, type=Path)
     parser.add_argument('--version', required=True)
@@ -37,7 +38,7 @@ def main():
     if not 1 <= args.build <= 0xffffffff or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?', args.version) or len(args.version) >= 32:
         parser.error('Invalid build/version.')
     firmware = args.firmware.read_bytes()
-    if len(firmware) < 256 or len(firmware) > 0x700000 or firmware[0] != 0xe9 or struct.unpack_from('<I', firmware, 32)[0] != 0xabcd5432:
+    if len(firmware) < 256 or len(firmware) > (0xd00000 if args.board == "2.06" else 0x700000) or firmware[0] != 0xe9 or struct.unpack_from('<I', firmware, 32)[0] != 0xabcd5432:
         parser.error('Use the application .bin, not an archive or merged USB image.')
     if struct.unpack_from('<H', firmware, 12)[0] != 9:
         parser.error('Application image is not for ESP32-S3.')
@@ -46,7 +47,7 @@ def main():
     if embedded_project != 'hearthwild' or embedded_version != args.version:
         parser.error('Version/project does not match the actual application image.')
     payload = json.dumps({
-        'format': 1, 'board': 'waveshare-esp32-s3-touch-amoled-1.8',
+        'format': 1, 'board': 'waveshare-esp32-s3-touch-amoled-' + args.board,
         'version': args.version, 'build': args.build,
         'firmware_url': args.firmware_url, 'size': len(firmware),
         'sha256': hashlib.sha256(firmware).hexdigest(),

@@ -24,6 +24,7 @@
 #include <mutex>
 #include <type_traits>
 #include "esp_attr.h"
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_random.h"
@@ -141,7 +142,11 @@ Result familyFailure(ArchiveStatus status) {
 }
 void applyEvents(const Result& r) {
   if(r.events&Changed) changed();
-  if((r.events&Encounter)&&awakeParty()&&game.settings.soundEnabled) hw::audio_play(hw::Sound::Encounter);
+  if((r.events&Encounter)&&awakeParty()) {
+    hw_board_vibrate(140);
+    if(game.settings.soundEnabled)hw::audio_play(hw::Sound::Encounter);
+  }
+  if(r.events&TrailBlocked)hw_board_vibrate(45);
 }
 bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false) {
   if(!result||(result.events&Changed)==0) return static_cast<bool>(result);
@@ -200,11 +205,6 @@ bool addAccepted(unsigned count) {
   if(!count) return true;
   if(!savesEnabled||!game.settings.setupComplete) return false;
   if(hw_ui_growth_active()) game.interactUntilSecond=game.elapsedSecond+2;
-  if(!game.world.camp&&!game.world.inTown&&awakeParty()) {
-    constexpr int dx[]={0,1,0,-1},dy[]={-1,0,1,0};
-    const int x=game.world.x+dx[game.world.direction],y=game.world.y+dy[game.world.direction];
-    if(x<0||x>=9||y<0||y>=9||!canEnterTile(game,x,y)) hw::audio_play(hw::Sound::Error);
-  }
   Result clock{};if(!beginCandidate(clock))return false;
   auto r=addSteps(candidate,count,&familyArchive);if(r)r.events|=clock.events;
   const bool accepted=publishCandidate(r);hw_ui_result(r);return accepted;
@@ -356,7 +356,11 @@ void setClock(unsigned short hour,unsigned short minute) {
   const auto result=savePlayerSettings(settings,false);
   if(!result)hw_ui_notice("Clock",result.message);
 }
-void cue(UiCue value,unsigned char species) { hw::audio_play(static_cast<hw::Sound>(value),species); }
+void cue(UiCue value,unsigned char species) {
+  if(value==UiCue::Discovery)hw_board_vibrate(70);
+  if(value==UiCue::Growth)hw_board_vibrate(180);
+  hw::audio_play(static_cast<hw::Sound>(value),species);
+}
 void connectWifi(const char* ssid,const char* password) {
   if(!networkReady||!hw::network_connect(ssid,password)) hw::audio_play(hw::Sound::Error);
 }
@@ -542,8 +546,9 @@ extern "C" void app_main() {
   const auto loaded=loadGame(rtcValid?rtcMs/60000:480,freshGame);
   initJournalReceipt(freshGame);
   initializePlatform();
-  hw::audio_init();hw::audio_enable(game.settings.soundEnabled);
+  const bool audioReady=hw::audio_init();hw::audio_enable(game.settings.soundEnabled);
   const auto voiceInit=hw_voice_init();
+  ESP_LOGI(TAG,"Earthwild %s: board=%d saves=%d archive=%d IMU=%d audio=%d voice=%s",esp_app_get_description()->version,hw_board_status().revision,static_cast<int>(savesEnabled.load()),static_cast<int>(archiveAvailable),hw_board_status().imu_available,audioReady,esp_err_to_name(voiceInit));
   if(nvsStatus==ESP_OK) networkReady=hw::network_init();
   if(nvsStatus==ESP_OK) {
     nearbyReady=hw_nearby_init();
@@ -556,7 +561,7 @@ extern "C" void app_main() {
     UiHooks hooks{};hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.set_clock=setClock;
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
-    hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;
+    hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;hooks.touch_feedback=[](){hw_board_vibrate(25);};
     hooks.display_sleep=[](){setScreen(false);};hooks.add_test_steps=[](unsigned count){addAccepted(count);};
     hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;
     hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;
@@ -569,6 +574,7 @@ extern "C" void app_main() {
     hooks.preview_player_settings=previewPlayerSettings;
     hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;
     hw_ui_init(&game,hooks);
+    hw_board_vibrate(90); // One bounded ready pulse on the watch.
     if(!savesEnabled) hw_ui_notice("Save recovery","Your saved game could not be loaded safely. It has been preserved. Do not erase the device.");
     else if(loaded==hw::LoadStatus::Recovered) hw_ui_notice("Recovered","Your previous complete autosave was recovered.");
     hw_board_gui_unlock();
@@ -594,6 +600,7 @@ extern "C" void app_main() {
     hw_board_event_t input{};
     while(hw_board_poll_event(&input,0)) {
       if(input.type==HW_BOARD_PWR_SHORT) {
+        hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
       } else if(input.type==HW_BOARD_PWR_LONG) {
         hw_voice_cancel();voiceHeld=false;
@@ -601,6 +608,7 @@ extern "C" void app_main() {
         if(!pendingSteps&&flushSave()&&savedRevision==revision) {hw::audio_enable(false);hw_board_power_off();}
         else hw::audio_play(hw::Sound::Error);
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
+        hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {
           voiceMonster=hw_ui_selected_monster();
           bool nearbyMonster=atHome(game);

@@ -1,0 +1,18 @@
+"""The watch's larger apps must never overlap either durable save partition."""
+from pathlib import Path
+import unittest
+class WatchLayout(unittest.TestCase):
+ def test_bounded_disjoint_slots_and_preserved_saves(self):
+  root=Path(__file__).resolve().parents[1];parts={}
+  for raw in (root/'partitions.watch206.csv').read_text().splitlines():
+   if not raw.strip() or raw.startswith('#'):continue
+   name,kind,sub,off,size,*_=raw.split(',');parts[name]=(int(off,0),int(size,0))
+  self.assertEqual(parts['game_save'],(0xe20000,0x40000));self.assertEqual(parts['family_archive'],(0xe60000,0x1a0000))
+  regions=sorted((off,off+size,name) for name,(off,size) in parts.items())
+  for i,(start,end,name) in enumerate(regions):
+   self.assertLessEqual(end,32*1024*1024)
+   if i:self.assertLessEqual(regions[i-1][1],start)
+  self.assertEqual(parts['ota_0'][1],0xd00000);self.assertEqual(parts['ota_1'][1],0xd00000)
+ def test_watch_allocator(self):
+  root=Path(__file__).resolve().parents[1];defaults=(root/'sdkconfig.watch206.defaults').read_text();self.assertIn('CONFIG_LV_USE_CLIB_MALLOC=y',defaults)
+if __name__=='__main__':unittest.main()

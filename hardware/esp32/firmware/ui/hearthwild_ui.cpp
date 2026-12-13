@@ -410,6 +410,7 @@ void event(lv_event_t *e) {
   if (lv_event_get_code(e) == LV_EVENT_CLICKED && g.teamPetView && g.petPressMoved &&
       (g.panel == Panel::Care || g.panel == Panel::Monster))
     return;
+  if(g.hooks.touch_feedback)g.hooks.touch_feedback();
   command(b.command, b.a, b.b);
 }
 void pet_press_guard(lv_event_t *e) {
@@ -4034,7 +4035,7 @@ void command(Command c, int a, int b) {
 } // namespace
 
 void hw_ui_init(State *state, UiHooks hooks) {
-  auto *previous = g.root;
+  auto *previous = g.root ? lv_obj_get_screen(g.root) : nullptr;
   g = {};
   g.s = state;
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
@@ -4045,7 +4046,14 @@ void hw_ui_init(State *state, UiHooks hooks) {
   init_icons();
   if (hooks.player_settings)
     g.profileLoaded = hooks.player_settings(g.playerProfile);
-  g.root = lv_obj_create(nullptr);
+  auto *surface=lv_obj_create(nullptr);
+  g.root=surface;
+  const int physicalW=lv_display_get_horizontal_resolution(nullptr),physicalH=lv_display_get_vertical_resolution(nullptr);
+  if(physicalW!=W||physicalH!=H){
+    lv_obj_remove_style_all(surface);lv_obj_remove_flag(surface,LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_bg_color(surface,lv_color_hex(Ink),0);lv_obj_set_style_bg_opa(surface,LV_OPA_COVER,0);
+    g.root=lv_obj_create(surface);
+  }
   lv_obj_remove_style_all(g.root);
   // Only content viewports scroll. Never let a drag at their edge move the
   // screen itself and carry the persistent navigation out of reach.
@@ -4056,7 +4064,13 @@ void hw_ui_init(State *state, UiHooks hooks) {
   lv_obj_set_style_bg_color(g.root, lv_color_hex(Ink), 0);
   lv_obj_set_style_bg_opa(g.root, LV_OPA_COVER, 0);
   lv_obj_set_style_text_color(g.root, lv_color_hex(Cream), 0);
-  lv_screen_load(g.root);
+  if(g.root!=surface){
+    const int scale=std::min(physicalW*256/W,physicalH*256/H);
+    lv_obj_set_style_transform_pivot_x(g.root,0,0);lv_obj_set_style_transform_pivot_y(g.root,0,0);
+    lv_obj_set_style_transform_scale(g.root,scale,0);
+    lv_obj_set_pos(g.root,(physicalW-W*scale/256)/2,(physicalH-H*scale/256)/2);
+  }
+  lv_screen_load(surface);
   if (previous)
     lv_obj_delete(previous);
   if (state)

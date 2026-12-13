@@ -36,6 +36,11 @@ hw_board_status_t status{};
 std::atomic<bool> screen_awake{true};
 std::atomic<uint32_t> dropped{0};
 bool initialized=false;
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+constexpr gpio_num_t MOTOR_PIN=GPIO_NUM_18;
+std::atomic<int64_t> motor_until{0};
+bool motor_ready=false;
+#endif
 int64_t last_sample_us=0;
 uint32_t last_sensor_timestamp=0;
 bool sample_gap=true;
@@ -103,6 +108,9 @@ void poll_inputs(void*){
                 }
             }
         }
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+        if(motor_ready)gpio_set_level(MOTOR_PIN,now<motor_until.load()?1:0);
+#endif
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
@@ -159,6 +167,17 @@ extern "C" esp_err_t hw_board_init(void){
     if(status.revision==0)return ESP_ERR_NOT_FOUND;
     ESP_ERROR_CHECK_WITHOUT_ABORT(bsp_display_brightness_set(70));
     esp_err_t ret=init_pmu();status.pmu_available=ret==ESP_OK;if(ret!=ESP_OK)ESP_LOGW(TAG,"PMU unavailable: %s",esp_err_to_name(ret));
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+    // Published 2.06 schematic: GPIO18 sinks the motor transistor, ALDO3 is
+    // its 3.0 V supply. Never run it continuously or touch charger settings.
+    gpio_config_t motor{};motor.pin_bit_mask=1ULL<<MOTOR_PIN;motor.mode=GPIO_MODE_OUTPUT;
+    if(gpio_config(&motor)==ESP_OK){gpio_set_level(MOTOR_PIN,0);
+      uint8_t voltage=0;
+      motor_ready=status.pmu_available&&read(pmu,0x94,&voltage,1)==ESP_OK&&
+        write(pmu,0x94,(voltage&0xe0)|25)==ESP_OK&&update(pmu,0x90,0x04)==ESP_OK;
+    }
+    status.revision=206;
+#endif
     // Do not call vendor RTC init: it rewrites oscillator configuration and uses
     // a 1970 year offset. Preserve existing bytes; only our explicit set trusts them.
     rtc.bus_handle=bus;ret=attach(PCF85063A_ADDRESS,&rtc.dev_handle);status.rtc_available=ret==ESP_OK;
@@ -240,7 +259,20 @@ extern "C" esp_err_t hw_board_battery(hw_board_battery_t *battery){
     return ESP_OK;
 }
 extern "C" esp_err_t hw_board_power_off(void){
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+    motor_until.store(0);gpio_set_level(MOTOR_PIN,0);
+#endif
     if(!status.pmu_available)return ESP_ERR_NOT_SUPPORTED;
     BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
     return update(pmu,0x10,0x01);
+}
+
+extern "C" esp_err_t hw_board_vibrate(unsigned duration_ms){
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+ if(!initialized||!motor_ready)return ESP_ERR_INVALID_STATE;
+ motor_until.store(duration_ms?esp_timer_get_time()+std::min(duration_ms,200u)*1000:0);
+ return ESP_OK;
+#else
+ (void)duration_ms;return ESP_ERR_NOT_SUPPORTED;
+#endif
 }

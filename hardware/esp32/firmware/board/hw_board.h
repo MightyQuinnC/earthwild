@@ -51,6 +51,8 @@ esp_err_t hw_board_rtc_set(int64_t unix_ms);
 esp_err_t hw_board_battery(hw_board_battery_t *battery);
 /* Application must first durably save and stop active audio/update work. */
 esp_err_t hw_board_power_off(void);
+/* Bounded nonblocking pulse; unsupported boards return NOT_SUPPORTED. */
+esp_err_t hw_board_vibrate(unsigned duration_ms);
 i2c_master_bus_handle_t hw_board_i2c_handle(void);
 
 #ifdef __cplusplus

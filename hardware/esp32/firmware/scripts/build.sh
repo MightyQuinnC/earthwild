@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 revision="${1:-auto}"
-case "$revision" in auto|v1|v2) ;; *) echo "Usage: $0 [auto|v1|v2]" >&2; exit 2 ;; esac
+case "$revision" in auto|v1|v2|watch206) ;; *) echo "Usage: $0 [auto|v1|v2|watch206]" >&2; exit 2 ;; esac
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cache="${HEARTHWILD_TOOLCHAIN_CACHE:-$HOME/.cache/hearthwild-esp32}"
 idf="$cache/esp-idf-v5.5.5"
@@ -19,9 +19,12 @@ source "$idf/export.sh"
 build="$root/build-$revision"
 mkdir -p "$build"
 defaults="$root/sdkconfig.defaults"
-if [[ "$revision" != auto ]]; then defaults="$defaults;$root/sdkconfig.$revision.defaults"; fi
+watch=OFF
+if [[ "$revision" == watch206 ]]; then
+ defaults="$defaults;$root/sdkconfig.watch206.defaults"; watch=ON
+elif [[ "$revision" != auto ]]; then defaults="$defaults;$root/sdkconfig.$revision.defaults"; fi
 cd "$root"
-idf.py -B "$build" -D "SDKCONFIG=$build/sdkconfig" -D "SDKCONFIG_DEFAULTS=$defaults" build
+idf.py -B "$build" -D "SDKCONFIG=$build/sdkconfig" -D "SDKCONFIG_DEFAULTS=$defaults" -D "HEARTHWILD_WATCH_206=$watch" build
 idf.py -B "$build" -D "SDKCONFIG=$build/sdkconfig" merge-bin -o "$build/hearthwild-$revision-merged.bin"
 python "$root/scripts/build_report.py" "$build"
 echo "Built $build/hearthwild-$revision-merged.bin. No device was flashed."

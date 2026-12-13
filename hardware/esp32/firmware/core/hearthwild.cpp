@@ -816,7 +816,8 @@ template<class S> bool validateStateImpl(const S& s,bool legacyCaps){
   std::uint8_t plan[kNaturalSpellLimit];plannedNaturalSpells(m.species,plan);
   for(unsigned n=0;n<kNaturalSpellLimit;++n){const auto& def=spells[plan[n]];const auto learn=m.naturalLearnLevels[n];
   const bool oldBand=plan[n]<6?(learn>=3&&learn<=15):plan[n]<12?(learn>=16&&learn<=45):false;
-  if((learn<def.minLearnLevel||learn>def.maxLearnLevel)&&!oldBand)return false;if(plan[n]>=6&&(m.naturalHistory&(1u<<plan[n]))&&m.level<m.naturalLearnLevels[n])return false;}
+  if((learn<def.minLearnLevel||learn>def.maxLearnLevel)&&!oldBand)return false;
+  if(plan[n]>=6&&(m.naturalHistory&(1u<<plan[n]))&&m.level<m.naturalLearnLevels[n])return false;}
   unsigned signatures=0;for(unsigned spell=0;spell<kSpellCount;++spell)if(spells[spell].signature){const SpellMask bit=1u<<spell;if((m.spellHistory&bit)&&(!(m.naturalHistory&bit)||!(naturalSpellMask(m.species)&bit)))return false;if(active&bit)++signatures;}if(signatures>1)return false;
  }
  }

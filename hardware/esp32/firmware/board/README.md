@@ -60,3 +60,37 @@ Compilation verifies API compatibility, not delivered-board operation. First
 hardware checks must include version label, screen/touch coordinates, PWR and
 BOOT, battery status, RTC power loss, real steps with the screen dark, save
 recovery, audio, and measured current. No hardware was flashed by this task.
+
+
+## 2.06-inch watch target (0.1.24)
+
+Use `bash scripts/build.sh watch206` for ESP32-S3-Touch-AMOLED-2.06.
+The connected watch was identified by its factory startup log, user confirmation,
+and esptool (ESP32-S3R8, 32 MiB flash, 8 MiB PSRAM). This target pins Waveshare
+BSP 2.0.1 and retains LVGL 9.3.0. The 410×502 screen uniformly fits the existing
+368×448 logical game canvas; LVGL transforms touch coordinates back to it.
+Use CLIB allocation so transformed rendering can allocate in available PSRAM.
+
+The vendor schematic routes MOTOR through GPIO18 and powers it from AXP2101
+ALDO3. This target configures that supply to 3.0 V, leaves charger settings
+unchanged, and initializes the transistor control low. Pulses are nonblocking,
+processed by the input task, limited to 200 ms, and forced off before power-off.
+Touch buttons and PWR/BOOT use 25 ms; encounters 140 ms; blocked travel 45 ms;
+discovery 70 ms; growth 180 ms; startup ready 90 ms. Button haptics are separate
+from sound. Blocked travel uses the shared 15-step event; the former native
+per-sensor-batch error beep was removed. The browser has no hardware haptic hook.
+
+Audio playback uses this watch's ES8311 DAC; hold-to-talk capture selects MIC1
+on its separate ES7210 ADC through standard mono I2S. It does not treat ES8311
+as the watch's microphone ADC. The speech model remains embedded in the app.
+
+The watch partition map has two 13 MiB application slots. Game-save and family
+archive partition offsets remain 0xe20000 and 0xe60000. Its updater accepts only
+signed manifests for `waveshare-esp32-s3-touch-amoled-2.06`, so 1.8 firmware is
+rejected. Publishing future native updates requires a matching watch manifest.
+The 1.8 target and its partition map remain separate.
+
+Reference: official Waveshare `ESP32-S3-Touch-AMOLED-2.06` repository at
+`3de8684cc3b27a8b6aa920157ecf399287528181`, its schematic, and the managed BSP
+2.0.1. First-install logs and validation are recorded separately in releases.
+A factory dump may contain private settings; it stays outside the repository.

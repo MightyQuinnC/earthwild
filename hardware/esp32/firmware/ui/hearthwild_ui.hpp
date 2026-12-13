@@ -31,6 +31,7 @@ struct UiHooks {
   const char *(*network_status)() = nullptr;
   const char *(*update_status)() = nullptr;
   void (*cue)(UiCue, unsigned char species) = nullptr;
+  void (*touch_feedback)() = nullptr;
   void (*display_sleep)() = nullptr;
   void (*add_test_steps)(unsigned steps) = nullptr;
   bool (*nearby_enabled)() = nullptr;
