@@ -1,0 +1,24 @@
+{
+  "version": "0.1.20",
+  "github_code_commit": "9f452be",
+  "site_commit": "386027e6fb555d2d0a78d7c89f49559f92631ef7",
+  "deployment_id": "appgdep_6b1f11b7a3c88191b155ab1f2e2f67fe",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.20",
+  "save_format": 3,
+  "state_bytes": 13848,
+  "checks": {
+    "full_host_regressions": "passed",
+    "enemy_only_native_render": "passed",
+    "real_attack_and_spell_feedback": "passed",
+    "effect_expiry_keeps_controls_alive": "passed",
+    "render_does_not_mutate_state": "passed",
+    "distinct_audio_patterns_and_stop_cue": "passed",
+    "muted_and_rejected_action_silence": "passed",
+    "adventure_selection_map_replacement_ui": "passed",
+    "wasm_build": "passed"
+  },
+  "direct_live_browser_audio": "unavailable in current chat",
+  "physical_audio_validation": "not performed",
+  "save_compatibility": "Only transient Result/UI feedback was added. Save structures, storage keys, damage, MP costs, progression and inventory behavior are unchanged."
+}
