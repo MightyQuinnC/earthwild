@@ -1,0 +1,22 @@
+{
+  "version": "0.1.15",
+  "base_github_commit": "3d71df9",
+  "github_code_commit": "d2c9d36",
+  "site_commit": "865a5f1ca7a204bf8d156272db31ed9152656b06",
+  "deployment_id": "appgdep_6b1e3cddfa608191875f06f4761c885b",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.15",
+  "save_format": 3,
+  "state_bytes": 13848,
+  "checks": {
+    "host_regressions": "passed",
+    "archive_transactions": 1363,
+    "unrelated_related_missing_archive_ui": "passed",
+    "goodbye_delay_and_no_render_mutation": "passed",
+    "single_twins_failed_breeding": "passed",
+    "departure_reboot_and_stable_refusal": "passed",
+    "wasm_build": "passed"
+  },
+  "direct_live_browser_test": "unavailable in current chat",
+  "rules": "Only new successful archived breedings queue goodbye. Parents remain until Goodbye is acknowledged and the departure is durably committed. No retroactive departures; immutable ancestry is kept."
+}
