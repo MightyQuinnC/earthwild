@@ -238,6 +238,7 @@ struct Context {
   unsigned historyCount = 0;
   bool completedQuests = false;
   unsigned char selected = 0, parentA = 0, parentB = 0;
+  bool choosingMate = false, goodbyeReady = false;
   SpellMask spellMask = 0;
   unsigned char passiveMask = 0, actor = 0;
   unsigned char pendingItem = 3;
@@ -1120,9 +1121,13 @@ void draw_care(lv_obj_t *p) {
 
 }
 void draw_roster(lv_obj_t *p, bool choose) {
+  unsigned row = 0;
   for (unsigned i = 0; i < g.s->monsterCount; ++i) {
     const auto &m = g.s->monsters[i];
-    int y = i * 66;
+    if (choose && (m.stage != 3 || (g.choosingMate &&
+        (g.parentA >= g.s->monsterCount || i == g.parentA ||
+         m.sex == g.s->monsters[g.parentA].sex)))) continue;
+    int y = row++ * 66;
     auto *b = button(p, "", 0, y, 328, 60, choose ? Command::Pair : Command::SelectMonster, i);
     picture(b, m.species, m.stage, 3, 2, 56, false, m.sleeping ? 3 : 0);
     label(b, m.nickname, 69, 6, 245);
@@ -1134,6 +1139,7 @@ void draw_roster(lv_obj_t *p, bool choose) {
     if ((m.hunger >= 60 || m.playNeed >= 60 || m.bond < 25) && !m.hibernating)
       dot(b, 310, 7);
   }
+  if (choose && !row) label(p, g.choosingMate ? "No adult mates available." : "No adult monsters yet.", 8, 12, 310);
 }
 void stat_bar(lv_obj_t *p, const char *text, unsigned value, int x, int y, int maximum = -1) {
   constexpr int width = 148;
@@ -2520,7 +2526,7 @@ void draw_panel() {
     title = "Updates";
     break;
   case Panel::PairChoose:
-    title = "Compatibility";
+    title = g.choosingMate ? "Select a mate" : "Select a monster to breed";
     break;
   case Panel::Pair:
     title = "Compatibility";
@@ -2922,7 +2928,7 @@ void draw_welcome(unsigned index) {
   const auto &lineage=g.s->lineage[index];int pa=-1,pb=-1;
   for(unsigned i=0;i<g.s->monsterCount;++i){if(g.s->monsters[i].id==lineage.parentA)pa=i;if(g.s->monsters[i].id==lineage.parentB)pb=i;}
   if(pa>=0&&pb>=0&&g.s->monsters[pa].bred&&g.s->monsters[pb].bred){
-    if(g.goodbyeId!=m.id){g.goodbyeId=m.id;g.goodbyeStart=lv_tick_get();}
+    if(g.goodbyeId!=m.id){g.goodbyeId=m.id;g.goodbyeStart=lv_tick_get();g.goodbyeReady=false;}
     const unsigned elapsed=lv_tick_get()-g.goodbyeStart,progress=std::min(6000u,elapsed);
     box(g.root,0,0,W,H,Ink);label(g.root,"A new beginning",100,30,250);
     auto* a=picture(g.root,g.s->monsters[pa].species,g.s->monsters[pa].stage,30-static_cast<int>(progress/70),110,110);
@@ -2931,7 +2937,8 @@ void draw_welcome(unsigned index) {
     picture(g.root,m.species,m.stage,136,245,96);
     label(g.root,"Goodbye, little one.\nOur story lives on in you.",55,65,290);
     label(g.root,"Your parents leave for their own adventure.\nTheir family history stays with you.",30,342,310);
-    if(elapsed>=6500)button(g.root,"Goodbye",100,395,168,42,Command::AckRecruit);
+    if(elapsed>=6500)g.goodbyeReady=true;
+    if(g.goodbyeReady)button(g.root,"Goodbye",100,395,168,42,Command::AckRecruit);
     return;
   }
   g.selected = index;
@@ -3224,7 +3231,7 @@ void interact() {
                        "unrelated male and female here. Each couple has one lifelong nest. Their "
                        "child inherits your chosen spells.");
         else
-          open(Panel::Roster);
+          command(Command::PairChoose, 0, 0);
       }
     } else if (t == 0 && g.s->world.guardianDefeated[0])
       open(Panel::Arena);
@@ -3345,6 +3352,9 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if (g.panel == Panel::PairChoose && g.choosingMate) {
+      g.choosingMate = false; g.bodyScroll = 0; g.body = nullptr; g.dirty = true; break;
+    }
     if (g.setupActive) { command(Command::SetupBack, 0, 0); break; }
     if (g.panel == Panel::Birthday) { command(Command::BirthdayClose, 0, 0); break; }
     if (g.panel == Panel::Wifi) { command(Command::WifiBack, 0, 0); break; }
@@ -3484,7 +3494,7 @@ void command(Command c, int a, int b) {
     if(!bag_count(g.bagItem)) break;
     if(a==1){g.bagQuantity=1;open(Panel::BagDelete);}
     else if(g.bagItem==6) open(Panel::Map);
-    else if(g.bagItem==7) open(Panel::PairChoose);
+    else if(g.bagItem==7) command(Command::PairChoose, 0, 0);
     else open(Panel::BagGive);
     break;
   case Command::BagTarget: {
@@ -3580,12 +3590,23 @@ void command(Command c, int a, int b) {
                 static_cast<unsigned short>(b)});
     break;
   case Command::PairChoose:
+    g.choosingMate = false;
     g.parentA = a;
     open(Panel::PairChoose);
     break;
   case Command::Pair:
-    g.parentB = a;
-    open(Panel::Pair);
+    if (a < 0 || a >= g.s->monsterCount || g.s->monsters[a].stage != 3) { cue(UiCue::Error); break; }
+    if (!g.choosingMate) {
+      g.parentA = a;
+      g.choosingMate = true;
+      g.bodyScroll = 0;
+      g.body = nullptr;
+      g.dirty = true;
+    } else if (g.parentA < g.s->monsterCount && a != g.parentA &&
+               g.s->monsters[a].sex != g.s->monsters[g.parentA].sex) {
+      g.parentB = a;
+      open(Panel::Pair);
+    } else cue(UiCue::Error);
     break;
   case Command::Breed:
     g.spellMask = g.passiveMask = 0;
@@ -4117,7 +4138,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
 }
 void hw_ui_refresh() { g.dirty = true; }
 void hw_ui_tick() {
-  if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId)g.dirty=true;
+  if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady)g.dirty=true;
   if (!g.s || !g.displayAwake)
     return;
   if (g.petGestureLatched && g.petGestureInput &&
