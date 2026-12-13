@@ -1,0 +1,26 @@
+{
+  "version": "0.1.22",
+  "github_code_commit": "99fb92f591f3561786f4260d09a17600ed4b8d8e",
+  "site_commit": "88de776be39f40cd54fbfbaf5e654804213c75e1",
+  "deployment_id": "appgdep_6b1f2179b18881918d2ac980bb55cdc8",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.22",
+  "save_format": 3,
+  "checks": {
+    "full_host_suite": "passed",
+    "mood_frames": "300 frames passed",
+    "mood_manifest_shared_transform": "passed",
+    "original_atlas_crops": "passed",
+    "native_adventure_ui": "passed",
+    "native_enemy_only_battle_effects": "passed",
+    "native_notification_resolution": "passed",
+    "native_archived_breeding_compatibility": "passed",
+    "wasm_build": "passed",
+    "packaged_artifact_hashes": "passed",
+    "github_push": "verified remote main"
+  },
+  "direct_live_browser_test": "Unavailable in current chat",
+  "direct_live_http_check": "Blocked by host HTTP 403 / Cloudflare 1010; no live artifact verification claimed",
+  "physical_hardware_validation": "not performed",
+  "save_compatibility": "No save schema, storage key, monster IDs, lineage or inventory changes. Existing coordinates, revealed tiles and visited waypoints retained."
+}
