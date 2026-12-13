@@ -172,6 +172,9 @@ struct Action { ActionKind kind; std::uint16_t a=0, b=0, c=0; };
 struct Result {
   Error error; std::uint32_t events; EntityId monsterId;
   std::uint8_t quantity; char message[112];
+  // Transient presentation feedback, never serialized into State or archives.
+  std::uint8_t battleFeedback=0, battleSpell=kNoIndex, hitSpecies=kNoIndex;
+  std::uint16_t damageDealt=0, damageTaken=0;
   explicit operator bool() const { return error == Error::None; }
 };
 

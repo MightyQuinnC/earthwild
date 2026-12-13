@@ -75,6 +75,13 @@ void task(void*) {
       case Sound::Grumpy:note(voice*.65f,110);note(voice*.47f,140);break;
       case Sound::Discovery:note(659,80);note(880,80);note(1319,180);break;
       case Sound::Encounter:note(523,60);note(659,60);note(784,100);break;
+      case Sound::Stop: break; // UI cue 6 is reserved for the browser stop command.
+      case Sound::Hit: note(190,35,3000);note(95,70,2500);break;
+      case Sound::Hurt: note(150,60,2500);note(70,90,2300);break;
+      case Sound::Fire: for(unsigned i=0;i<7;++i)note(130+i*93,35,2400-i*180);break;
+      case Sound::Magic: note(440,55);note(660,55);note(990,75);note(1320,100);break;
+      case Sound::Ice: note(1760,45,1600);note(1320,55,1600);note(2093,90,1500);break;
+      case Sound::Heal: note(523,70);note(659,70);note(1047,130);break;
       case Sound::Growth: {
         const float melody[]={523,659,784,1047,988,880,784,1047,1319};
         for(unsigned i=0;i<9;++i) note(melody[i],i==8?1400:540,1700);

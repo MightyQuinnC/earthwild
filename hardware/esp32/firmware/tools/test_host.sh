@@ -22,6 +22,7 @@ fi
 if [[ -n "$browser_node" ]]; then
   "$browser_node" tests/browser_archive_tests.mjs
   "$browser_node" tests/phone_shell_tests.mjs
+  "$browser_node" tests/battle_sound_tests.mjs
   "$browser_node" tests/birthday_export_tests.mjs
 else
   printf 'Browser archive tests require Node; set EARTHWILD_NODE to run them.\n'

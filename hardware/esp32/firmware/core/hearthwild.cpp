@@ -258,7 +258,7 @@ void enemyTurn(State& s,Result& r){
  const auto st=stats(m);const unsigned attack=encounterStats(b.enemySpecies,b.enemyLevel).attack;
  const unsigned damage=std::max(2,static_cast<int>(attack*3/4)-static_cast<int>(st.defense/3));
  const unsigned absorbed=std::min<unsigned>(damage,b.shields[target]);b.shields[target]-=absorbed;
- const unsigned actual=damage-absorbed;m.hp=actual>=m.hp?0:m.hp-actual;
+ const unsigned actual=damage-absorbed;if(actual){r.battleFeedback|=2;r.damageTaken=std::min<unsigned>(actual,m.hp);}m.hp=actual>=m.hp?0:m.hp-actual;
  m.persistentShield=m.hp?b.shields[target]:0;m.persistentShieldTurns=m.hp?b.shieldRounds[target]:0;m.conditionTag=0xa5;
  if(allDown(s))endBattle(s,false,r);
  else if(!m.hp){b.reserved[1]=0xd2;b.phase=BattlePhase::Manual;b.commandMask=0;}
@@ -272,7 +272,7 @@ void playerTurn(State& s,unsigned slot,Result& r){
  if(command==1&&arg<kSpellCount){
   const auto& def=spells[arg];
   if(m.mp>=def.mpCost){
-   m.mp-=def.mpCost;
+   m.mp-=def.mpCost;r.battleFeedback|=4;r.battleSpell=arg;
    if(def.effect==SpellEffect::Heal){
     unsigned target=slot;
     auto& other=s.monsters[s.party[target]];other.hp=std::min<unsigned>(stats(other).hp,other.hp+def.power);return;
@@ -286,6 +286,7 @@ void playerTurn(State& s,unsigned slot,Result& r){
  else if(command==3){auto& target=s.monsters[s.party[arg]];if(target.hp)target.hp=std::min<unsigned>(stats(target).hp,target.hp+medicineHealing(target));return;}
  else if(command==5){auto& target=s.monsters[s.party[arg]];if(!target.hp){target.hp=std::max<unsigned>(1,stats(target).hp/3);target.persistentShield=0;target.persistentShieldTurns=0;}return;}
  else if(command==4){auto& target=s.monsters[s.party[arg]];if(target.hp)target.mp=std::min<unsigned>(stats(target).mp,target.mp+14);return;}
+ r.battleFeedback|=1;r.damageDealt=std::min<unsigned>(damage,b.enemyHp);r.hitSpecies=b.enemySpecies;
  b.enemyHp=damage>=b.enemyHp?0:b.enemyHp-damage;
  if(!b.enemyHp){
   if((b.reserved[1]==0xd1||b.reserved[1]==0xd2)&&b.benchCount){

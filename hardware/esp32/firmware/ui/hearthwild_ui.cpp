@@ -209,6 +209,10 @@ struct Context {
   unsigned petScales[3]{};
   unsigned featureTransitionUntil=0,previousFeaturedSlot=0,sceneFadeUntil=0,walkingUntil=0;
   int previousWorldTile=-1;
+  unsigned battleFxUntil=0;
+  unsigned char battleFx=0,battleFxSpell=kNoIndex,battleFxSpecies=kNoIndex;
+  unsigned battleDamage=0;
+  lv_obj_t *enemySprite=nullptr,*battleFxLayer=nullptr;
   unsigned lastPetFrame = 0;
   lv_obj_t *wifiSsid = nullptr;
   lv_obj_t *wifiPassword = nullptr, *wifiStatus = nullptr;
@@ -2808,13 +2812,15 @@ void draw_guardian_story() {
   else std::snprintf(progress,sizeof(progress),"%u / 6",page+1);
   label(scene,progress,10,314,340,Mint);
 }
+#include "battle_effects.inc"
 void draw_battle() {
   auto &b = g.s->battle;
   g.actor=activeBattleSlot(*g.s);
-  scenery(g.root,305);
+  auto* stage=box(g.root,0,0,W,305,Ink);
+  scenery(stage,305);
   const auto& own=g.s->monsters[g.s->party[g.actor]];
-  picture(g.root,own.species,own.stage,4,130,166,false,own.hp?0:3);
-  picture(g.root,b.enemySpecies,3,193,96,164);
+  g.enemySprite=picture(stage,b.enemySpecies,3,82,98,204);
+  draw_battle_effects(stage);
   const auto combat_status=[&](int x,const char* name,unsigned level,unsigned hp,unsigned maxHp,unsigned mp,const char* state){
     auto* card=box(g.root,x,8,172,82,Ink,5);lv_obj_set_style_bg_opa(card,LV_OPA_80,0);
     char line[80];std::snprintf(line,sizeof(line),"Lv %u  HP %u/%u",level,hp,maxHp);label(card,line,6,5,164);
@@ -3006,6 +3012,7 @@ void render() {
   if (g.playerNameInput)
     std::snprintf(g.setupDraft.playerName, sizeof(g.setupDraft.playerName), "%s",
                   lv_textarea_get_text(g.playerNameInput));
+  g.battleFxLayer=nullptr;
   lv_obj_clean(g.root);
   g.playerNameInput = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
@@ -4107,6 +4114,7 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
+  if(g.battleFxUntil&&now>=g.battleFxUntil){g.battleFxUntil=0;g.battleFx=0;if(g.battleFxLayer){lv_obj_delete(g.battleFxLayer);g.battleFxLayer=nullptr;}}
   if (g.overnightRest && g.restFadeAt && now >= g.restFadeAt) {
     g.restFadeAt = 0;
     if (g.hooks.display_sleep) g.hooks.display_sleep();
@@ -4244,6 +4252,14 @@ void hw_ui_tick() {
 void hw_ui_result(const Result &r) {
   if (!g.s)
     return;
+  if(r.battleFeedback&&any_battle()){
+    g.battleFx=r.battleFeedback;g.battleFxSpell=r.battleSpell;g.battleFxSpecies=r.hitSpecies;
+    g.battleDamage=r.damageDealt;g.battleFxUntil=lv_tick_get()+720;
+    const auto kind=spell_effect(r.battleSpell);
+    if(r.battleFeedback&4)cue(kind==BattleArt::Fire?UiCue::Fire:kind==BattleArt::Ice?UiCue::Ice:kind==BattleArt::Heal?UiCue::Heal:kind==BattleArt::Strike?UiCue::Hit:UiCue::Magic);
+    else if(r.battleFeedback&1)cue(UiCue::Hit);
+    if(r.battleFeedback&2)cue(UiCue::Hurt);
+  }
   g.dirty = g.dirty || model_changed();
   if (r.events & Encounter)
     g.panel = Panel::None;
