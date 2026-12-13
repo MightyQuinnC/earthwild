@@ -47,6 +47,7 @@ def main():
                              (tools/'family_fixture.hpp').stat().st_mtime,
                              (tools/'player_fixture.hpp').stat().st_mtime,
                              (fw/'ui'/'hearthwild_ui.hpp').stat().st_mtime,
+                             (fw/'ui'/'adventure_scene.inc').stat().st_mtime,
                              (fw/'ui'/'asset_codec.hpp').stat().st_mtime,
                              (fw/'ui'/'generated'/'assets.h').stat().st_mtime,
                              (fw/'ui'/'generated'/'player-assets.h').stat().st_mtime)

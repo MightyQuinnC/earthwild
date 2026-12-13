@@ -119,7 +119,7 @@ def main():
         sources.append(main_source)
     headers = []
     for directory in [args.lvgl, firmware / "core", firmware / "ui", firmware / "runtime", firmware / "web"]:
-        headers.extend(p for p in directory.rglob("*") if p.suffix in (".h", ".hpp") and p.is_file())
+        headers.extend(p for p in directory.rglob("*") if p.suffix in (".h", ".hpp", ".inc") and p.is_file())
     def source_fingerprint():
         result = hashlib.sha256()
         web_inputs = [p for p in web_templates + web_assets if p.is_file()]

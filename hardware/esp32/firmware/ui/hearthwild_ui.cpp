@@ -206,6 +206,9 @@ struct Context {
   lv_obj_t *petImage = nullptr;
   lv_obj_t *petImages[3]{};
   unsigned char petIndices[3]{}, petCount = 0;
+  unsigned petScales[3]{};
+  unsigned featureTransitionUntil=0,previousFeaturedSlot=0,sceneFadeUntil=0,walkingUntil=0;
+  int previousWorldTile=-1;
   unsigned lastPetFrame = 0;
   lv_obj_t *wifiSsid = nullptr;
   lv_obj_t *wifiPassword = nullptr, *wifiStatus = nullptr;
@@ -578,6 +581,7 @@ bool stable_needs_care() {
 }
 void track_pet(lv_obj_t *image, unsigned index) {
   if (g.petCount < 3) {
+    g.petScales[g.petCount]=lv_image_get_scale_x(image);
     g.petImages[g.petCount] = image;
     g.petIndices[g.petCount++] = index;
   }
@@ -795,64 +799,16 @@ const char *enterable_location_name(const State &state) {
   const int town = currentTown(state);
   return town >= 0 ? town_names[town] : nullptr;
 }
+#include "adventure_scene.inc"
 void draw_world() {
-  const char *locationName = enterable_location_name(*g.s);
-  int restored = 0;
-  for (auto v : g.s->world.guardianDefeated)
-    restored += v != 0;
-  for (int dy = -2; dy <= 2; ++dy)
-    for (int dx = -2; dx <= 2; ++dx) {
-      int x = g.s->world.x + dx, y = g.s->world.y + dy, sx = 24 + (dx + 2) * 64,
-          sy = 7 + (dy + 2) * 64;
-      if (x < 0 || x >= 9 || y < 0 || y >= 9 || !g.s->world.revealed[y * 9 + x]) {
-        box(g.scene, sx, sy, 64, 64, 0x2c3d42);
-        box(g.scene, sx + 9, sy + 20, 46, 26, 0x3d5055, 12);
-        continue;
-      }
-      unsigned h = tileHabitat(x, y);
-      tile(g.scene, "terrain",
-           restored >= 3 ? 16 + h % 8
-           : restored    ? 8 + h % 8
-                         : h % 8,
-           sx, sy, 64);
-      const int town = x==4&&y==1 ? 0 : x==7&&y==4 ? 1 : x==2&&y==7 ? 2 : -1;
-      if (town >= 0 || (x==4 && y==4))
-        tile(g.scene, "town", town < 0 || g.s->world.guardianDefeated[town] ? 2 : 1, sx, sy, 64);
-      if (!canEnterTile(*g.s, x, y))
-        box(g.scene, sx + 27, sy + 28, 10, 10, 0x29393d, 3);
-    }
-  if (locationName) {
-    auto *outline = box(g.scene, 152, 135, 64, 64, Ink);
-    lv_obj_set_style_bg_opa(outline, LV_OPA_TRANSP, 0);
-    lv_obj_set_style_border_width(outline, 2, 0);
-    lv_obj_set_style_border_color(outline, lv_color_hex(Cream), 0);
-    lv_obj_remove_flag(outline, LV_OBJ_FLAG_CLICKABLE);
-  }
-  for (int i = 0; i < g.s->partyCount; ++i) {
-    auto idx = g.s->party[i];
-    const auto &m = g.s->monsters[idx];
-    const int size = g.s->partyCount == 1 ? 52 : 32;
-    auto *hit = box(g.scene, g.s->partyCount == 1 ? 158 : 154 + (i % 2) * 30,
-                    g.s->partyCount == 1 ? 141 : 137 + (i / 2) * 30, size, size, 0x000000);
-    lv_obj_set_style_bg_opa(hit, LV_OPA_TRANSP, 0);
-    lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
-    bind(hit, Command::PetTap, idx);
-    auto *im = picture(hit, m.species, m.stage, 0, 0, size, false, m.sleeping ? 3 : 0);
-    if (locationName) lv_obj_set_style_image_opa(im, 77, 0);
-    track_pet(im, idx);
-    if (i == 0)
-      g.petImage = im;
-  }
-  if (locationName) {
-    auto *name = label(g.scene, locationName, 8, 108, W-16, Cream);
-    lv_obj_set_style_text_align(name, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_bg_color(name, lv_color_hex(Ink), 0);
-    lv_obj_set_style_bg_opa(name, LV_OPA_70, 0);
-    auto *hint = label(g.scene, "A: Enter", 108, 211, 152, Mint);
-    lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_bg_color(hint, lv_color_hex(Ink), 0);
-    lv_obj_set_style_bg_opa(hint, LV_OPA_70, 0);
-  }
+ scenery(g.scene,SCENE_H);
+ draw_companions();
+ const auto* location=enterable_location_name(*g.s);
+ if(location){auto* name=label(g.scene,location,12,49,W-24,Cream);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);auto* enter=label(g.scene,"A: Enter",12,73,W-24,Mint);lv_obj_set_style_text_align(enter,LV_TEXT_ALIGN_CENTER,0);}
+ const char* directions[]={"N","E","S","W"};
+ char heading[32];std::snprintf(heading,sizeof(heading),"%s  %u,%u",directions[g.s->world.direction%4],g.s->world.x,g.s->world.y);label(g.scene,heading,W-84,SCENE_H-47,80,Mint);
+ const int cell=g.s->world.y*9+g.s->world.x;
+ if(g.previousWorldTile!=cell){if(g.previousWorldTile>=0)g.walkingUntil=lv_tick_get()+1600;g.previousWorldTile=cell;lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,g.scene);lv_anim_set_values(&a,130,255);lv_anim_set_duration(&a,550);lv_anim_set_exec_cb(&a,[](void* p,int32_t v){lv_obj_set_style_opa(static_cast<lv_obj_t*>(p),v,0);});lv_anim_start(&a);}
 }
 // Palette-reduced sprites derived from the approved campsite artwork.
 template<unsigned Width, unsigned Height> struct CampSprite {
@@ -949,29 +905,10 @@ void camp_art(const lv_image_dsc_t *source, int x, int y, int scale) {
   lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
 }
 void draw_camp() {
-  box(g.scene, 0, 0, W, SCENE_H, 0x1c3237);
-  for (int y = 1; y < 9; ++y)
-    for (int x = 0; x < 11; ++x)
-      box(g.scene, x * 36 + (y % 2) * 12, y * 31, 3, 3, 0x4d6961);
-  tentSprite.init(tentPixels, tentPalette);
-  fireSprite.init(firePixels, firePalette);
-  camp_art(&tentSprite.descriptor, 28, 45, 768);
-  camp_art(&fireSprite.descriptor, 148, 170, 768);
-  for (unsigned i = 0; i < g.s->partyCount; ++i) {
-    auto idx = g.s->party[i];
-    const auto &m = g.s->monsters[idx];
-    int x = i == 0 ? 120 : i == 1 ? 34 : 232, y = i == 0 ? 94 : 190;
-    auto *hit = box(g.scene, x, y, 96, 96, 0x000000);
-    lv_obj_set_style_bg_opa(hit, LV_OPA_TRANSP, 0);
-    lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
-    bind(hit, Command::PetTap, idx);
-    auto *im = picture(hit, m.species, m.stage, 0, 0, 96, false, m.sleeping ? 3 : 0);
-    track_pet(im, idx);
-    if (i == 0)
-      g.petImage = im;
-    if (m.sleeping)
-      label(hit, "Zzz", 60, 0, 36);
-  }
+ scenery(g.scene,SCENE_H);
+ tentSprite.init(tentPixels,tentPalette);fireSprite.init(firePixels,firePalette);
+ camp_art(&tentSprite.descriptor,24,54,650);camp_art(&fireSprite.descriptor,162,142,510);
+ draw_companions(true);
 }
 bool town_blocked(int x, int y) {
   return x < 0 || x > 6 || y < 0 || y > 6 || ((x <= 1 || x >= 5) && (y <= 1 || y >= 5)) ||
@@ -1247,19 +1184,19 @@ void draw_monster(lv_obj_t *p) {
   label(p, text, 8, 278, 310);
   draw_passives(p, 302);
 }
-const char *bagNames[] = {"Food","Meat","Fine treats","Star treats","Medicine","Ether","Wing","Courtship Gift","Wood","Stone","Dust"};
-const char *bagDetails[] = {"Reduces hunger.","Give to a wild monster during battle, or use as a growth treat.","Recruitment treat: offered during battle.","Recruitment treat: offered during battle.","Restores HP at home, camp or town.","Restores MP at home, camp or town.","Travel to a previously visited eligible destination.","Share with an eligible pair at home or camp.","Town rebuilding material.","Town rebuilding material.","Collected crafting material."};
+const char *bagNames[] = {"Food","Meat","Fine treats","Star treats","Medicine","Ether","Wing","Courtship Gift","Wood","Stone","Dust","Revival seed"};
+const char *bagDetails[] = {"Reduces hunger.","Give to a wild monster during battle, or use as a growth treat.","Recruitment treat: offered during battle.","Recruitment treat: offered during battle.","Restores HP at home, camp or town.","Restores MP at home, camp or town.","Travel to a previously visited eligible destination.","Share with an eligible pair at home or camp.","Town rebuilding material.","Town rebuilding material.","Collected crafting material.","Revives a knocked-out party monster with one-third HP."};
 unsigned bag_count(unsigned i) {
   const auto &v = g.s->inventory;
-  const unsigned counts[] = {v.food,v.treats[0],v.treats[1],v.treats[2],v.medicine,v.ether,v.feathers,v.gifts,v.wood,v.stone,v.dust};
-  return i < 11 ? counts[i] : 0;
+  const unsigned counts[] = {v.food,v.treats[0],v.treats[1],v.treats[2],v.medicine,v.ether,v.feathers,v.gifts,v.wood,v.stone,v.dust,revivalCount(*g.s)};
+  return i < 12 ? counts[i] : 0;
 }
 void draw_bag(lv_obj_t *p) {
   char text[80];
   std::snprintf(text,sizeof(text),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));
   label(p,text,8,3,310);
   int y=30;
-  for(unsigned i=0;i<11;++i) {
+  for(unsigned i=0;i<12;++i) {
     if(!bag_count(i)) continue;
     auto *entry=button(p,"",4,y,320,44,Command::BagSelect,i);
     label(entry,bagNames[i],10,10,220);
@@ -1277,7 +1214,7 @@ void draw_bag_action(lv_obj_t *p) {
   std::snprintf(text,sizeof(text),"%s   x%u",bagNames[g.bagItem],bag_count(g.bagItem));
   label(p,text,8,4,310);
   label(p,bagDetails[g.bagItem],8,36,310);
-  if(g.bagItem==0||g.bagItem==1||g.bagItem==4||g.bagItem==5||g.bagItem==7)
+  if(g.bagItem==0||g.bagItem==1||g.bagItem==4||g.bagItem==5||g.bagItem==7||g.bagItem==11)
     button(p,"Give",8,112,304,44,Command::BagAction,0);
   else if(g.bagItem==6)
     button(p,"Use",8,112,304,44,Command::BagAction,0);
@@ -1337,9 +1274,9 @@ void draw_map(lv_obj_t *p) {
       if (!g.s->world.revealed[y * 9 + x])
         continue;
       unsigned habitat = tileHabitat(x, y);
-      unsigned colors[] = {0x617555, 0x95704c, 0x657a7b, 0x786788};
-      box(canvas, x * g.mapScale + 1, y * g.mapScale + 1, g.mapScale - 2, g.mapScale - 2,
-          colors[habitat % 4]);
+      (void)habitat;
+      const auto color=landscape_color(landscape_at(x,y));
+      gradient(canvas,x*g.mapScale,y*g.mapScale,g.mapScale,g.mapScale,color,(color>>1)&0x7f7f7f);
     }
   for (int t = 0; t < 3; ++t)
     if (g.s->world.townDiscovered[t])
@@ -1347,9 +1284,14 @@ void draw_map(lv_obj_t *p) {
              g.mapScale, Command::MapTown, t);
   const int checkpoints[] = {40, 19, 16, 67, 70, 46};
   for (int cell : checkpoints)
-    if (g.s->world.visited[cell])
-      button(canvas, cell == 40 ? LV_SYMBOL_HOME : LV_SYMBOL_GPS, (cell % 9) * g.mapScale,
-             (cell / 9) * g.mapScale, g.mapScale, g.mapScale, Command::MapCheckpoint, cell);
+    if (g.s->world.visited[cell]) {
+      auto* point=button(canvas,cell==40?LV_SYMBOL_HOME:"",(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,Command::MapCheckpoint,cell);
+      const int u=std::max(1,g.mapScale/16),cx=g.mapScale/2;
+      if(cell==16){box(point,cx-6*u,4*u,12*u,9*u,Cream);box(point,cx-2*u,8*u,4*u,5*u,Ink);for(int t=0;t<3;++t)box(point,cx-6*u+t*5*u,2*u,3*u,4*u,Cream);}
+      else if(cell==19||cell==46){box(point,cx-6*u,4*u,12*u,9*u,Cream,5*u);box(point,cx-3*u,7*u,6*u,6*u,Ink,3*u);}
+      else if(cell==67){box(point,cx-6*u,3*u,12*u,11*u,Cream);box(point,cx-3*u,7*u,6*u,7*u,Ink);box(point,cx-u,5*u,2*u,2*u,0xe39295);}
+      else if(cell!=40){auto* pin=label(point,LV_SYMBOL_GPS,0,0,g.mapScale);lv_obj_center(pin);}
+    }
   auto *location = lv_image_create(canvas);
   lv_image_set_src(location, &icons[static_cast<int>(Icon::Location)].d);
   const int scale = std::min(512, g.mapScale * 8);
@@ -2354,11 +2296,11 @@ void draw_abilities(lv_obj_t *p) {
   }
 }
 void draw_items(lv_obj_t *p) {
-  const char *names[] = {"Meat", "Fine treat", "Star treat", "Medicine", "Ether"};
+  const char *names[] = {"Meat", "Fine treat", "Star treat", "Medicine", "Ether", "Revival seed"};
   unsigned values[] = {g.s->inventory.treats[0], g.s->inventory.treats[1], g.s->inventory.treats[2],
-                       g.s->inventory.medicine, g.s->inventory.ether};
+                       g.s->inventory.medicine, g.s->inventory.ether, revivalCount(*g.s)};
   char text[48];
-  for (int i = 0; i < 5; ++i) {
+  for (int i = 0; i < 6; ++i) {
     std::snprintf(text, sizeof(text), "%s  %u", names[i], values[i]);
     button(p, text, 4, i * 46, 320, 40, Command::BattleItem, i);
   }
@@ -2751,7 +2693,9 @@ void draw_panel() {
       const auto &m = g.s->monsters[g.s->party[i]];
       char n[64];
       std::snprintf(n, sizeof(n), "%s  HP %u  MP %u", m.nickname, m.hp, m.mp);
-      button(p, n, 8, i * 75, 312, 65, Command::BattleTarget, i);
+      auto* target=button(p,n,8,i*75,312,65,Command::BattleTarget,i);
+      const bool valid=g.pendingItem==5?!m.hp:m.hp>0;
+      if(!valid){lv_obj_remove_flag(target,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(target,105,0);}
     }
     break;
   case Panel::Abilities:
@@ -2866,24 +2810,36 @@ void draw_guardian_story() {
 }
 void draw_battle() {
   auto &b = g.s->battle;
-  box(g.root, 0, 0, W, H, 0x102429);
-  for (unsigned i = 0; i < g.s->partyCount; ++i) {
-    auto &m = g.s->monsters[g.s->party[i]];
-    char n[64];
-    std::snprintf(n, sizeof(n), "%s\nHP %u  MP %u", m.nickname, m.hp, m.mp);
-    auto *row = button(g.root, n, 6 + i * 120, 8, 116, 52, Command::BattleChoose, i);
-    if (i == g.actor)
-      lv_obj_set_style_border_color(row, lv_color_hex(Cream), 0);
-  }
-  picture(g.root, b.enemySpecies, 3, 112, 70, 144);
-  box(g.root, 76, 230, 216, 8, 0x3a4947, 3);
-  box(g.root, 76, 230, std::max<unsigned>(1, 216 * b.enemyHp / std::max<unsigned>(1, b.enemyMaxHp)),
-      8, 0xb88d65, 3);
-  auto *enemyName = label(g.root, kSpecies[b.enemySpecies].name, 76, 248, 216);
-  lv_obj_set_style_text_align(enemyName, LV_TEXT_ALIGN_CENTER, 0);
+  g.actor=activeBattleSlot(*g.s);
+  scenery(g.root,305);
+  const auto& own=g.s->monsters[g.s->party[g.actor]];
+  picture(g.root,own.species,own.stage,4,130,166,false,own.hp?0:3);
+  picture(g.root,b.enemySpecies,3,193,96,164);
+  const auto combat_status=[&](int x,const char* name,unsigned level,unsigned hp,unsigned maxHp,unsigned mp,const char* state){
+    auto* card=box(g.root,x,8,172,82,Ink,5);lv_obj_set_style_bg_opa(card,LV_OPA_80,0);
+    char line[80];std::snprintf(line,sizeof(line),"Lv %u  HP %u/%u",level,hp,maxHp);label(card,line,6,5,164);
+    box(card,6,27,158,5,0x3b5152,2);box(card,6,27,std::max(1u,158*hp/std::max(1u,maxHp)),5,hp?0xb6d28e:0xe29199,2);
+    auto* n=label(card,name,6,36,164);lv_label_set_long_mode(n,LV_LABEL_LONG_DOT);
+    std::snprintf(line,sizeof(line),"MP %u%s%s",mp,state[0]?"  ":"",state);label(card,line,6,58,164,Mint);
+  };
+  combat_status(8,own.nickname,own.level,own.hp,stats(own).hp,own.mp,!own.hp?"KO":b.shields[g.actor]?"Shield":own.sleeping?"Asleep":"Ready");
+  combat_status(188,kSpecies[b.enemySpecies].name,b.enemyLevel,b.enemyHp,b.enemyMaxHp,b.enemyMp,b.enemyDrowsy?"Drowsy":b.enemyControlImmune?"Resist":"Ready");
   auto *commandBox = box(g.root, 8, 305, 352, 135, Ink, 4);
   lv_obj_set_style_border_width(commandBox, 2, 0);
   lv_obj_set_style_border_color(commandBox, lv_color_hex(Cream), 0);
+  if(needsReplacement(*g.s)){
+    bool awake=false;for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto& m=g.s->monsters[g.s->party[slot]];awake|=m.hp&&!m.sleeping;}
+    if(!awake){label(commandBox,"Your companions are sleeping.",12,10,320);button(commandBox,"Wake",92,54,166,54,Command::WakeParty);return;}
+    lv_obj_set_pos(commandBox,8,96);lv_obj_set_size(commandBox,352,344);
+    label(commandBox,"Choose your next companion",10,10,330);
+    for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto& m=g.s->monsters[g.s->party[slot]];
+      auto* row=button(commandBox,"",8,43+slot*94,334,88,Command::BattleChoose,slot);
+      picture(row,m.species,m.stage,3,6,74,false,m.sleeping?3:0);
+      char info[96];std::snprintf(info,sizeof(info),"%s\nLv %u  HP %u\n%s",m.nickname,m.level,m.hp,!m.hp?"KO":m.sleeping?"Asleep":"Ready");label(row,info,88,12,236);
+      if(!m.hp||m.sleeping||m.hibernating){lv_obj_remove_flag(row,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(row,105,0);}
+    }
+    return;
+  }
   bool allAsleep = true;
   for (unsigned i = 0; i < g.s->partyCount; ++i)
     allAsleep &= g.s->monsters[g.s->party[i]].sleeping;
@@ -2915,7 +2871,7 @@ void draw_battle() {
                           : 0;
     std::snprintf(n, sizeof(n), "Encounter   %us", remain);
     label(commandBox, n, 12, 8, 325);
-    button(commandBox, "Commands", 12, 52, 320, 60, Command::BattleChoose, 0);
+    button(commandBox, "Commands", 12, 52, 320, 60, Command::BattleChoose, activeBattleSlot(*g.s));
   } else {
     button(commandBox, "Attack", 8, 8, 164, 52, Command::BattleAttack);
     button(commandBox, "Spells", 180, 8, 164, 52, Command::Open, static_cast<int>(Panel::Spells));
@@ -3251,14 +3207,7 @@ void interact() {
   else
     cue(UiCue::Error);
 }
-void next_actor() {
-  for (unsigned p = 0; p < g.s->partyCount; ++p)
-    if (g.s->monsters[g.s->party[p]].hp && !(g.s->battle.commandMask & (1u << p))) {
-      g.actor = p;
-      return;
-    }
-  g.actor = 0;
-}
+void next_actor() { g.actor=activeBattleSlot(*g.s); }
 bool model_changed() {
   if (!g.observedValid)
     return true;
@@ -3306,7 +3255,7 @@ void command(Command c, int a, int b) {
   switch (c) {
   case Command::Navigate:
     close();
-    if (a == 0) command(Command::PetMenu, 0, 0);
+    if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];command(Command::PetMenu, 0, 0);}
     else open(a == 1 ? Panel::Bag : a == 2 ? Panel::Quests : a == 3 ? Panel::Settings : Panel::Map);
     break;
   case Command::QuestTab:
@@ -3501,7 +3450,7 @@ void command(Command c, int a, int b) {
     bool inParty=false;
     for(unsigned j=0;j<g.s->partyCount;++j) inParty|=g.s->party[j]==a;
     if(a<0||a>=g.s->monsterCount||!inParty||g.s->monsters[a].hibernating) {cue(UiCue::Error);break;}
-    const auto kind=g.bagItem==0?ActionKind::Feed:g.bagItem==1?ActionKind::GrowthTreat:g.bagItem==4?ActionKind::UseMedicine:ActionKind::UseEther;
+    const auto kind=g.bagItem==11?ActionKind::UseRevival:g.bagItem==0?ActionKind::Feed:g.bagItem==1?ActionKind::GrowthTreat:g.bagItem==4?ActionKind::UseMedicine:ActionKind::UseEther;
     const auto result=dispatch({kind,static_cast<unsigned short>(a)});
     if(result) {close();open(Panel::Bag);}
     else hw_ui_notice("Item",result.message);
@@ -3949,6 +3898,7 @@ void command(Command c, int a, int b) {
     dispatch({a == 0   ? ActionKind::BuyFood
               : a == 4 ? ActionKind::BuyMedicine
               : a == 5 ? ActionKind::BuyEther
+              : a == 7 ? ActionKind::BuyRevival
               : a == 6 ? ActionKind::BuyGift
                        : ActionKind::BuyTreat,
               static_cast<unsigned short>(a ? std::max(0, a - 1) : 0)});
@@ -3987,9 +3937,10 @@ void command(Command c, int a, int b) {
     close();
     break;
   case Command::BattleChoose:
-    if (g.s->battle.phase == BattlePhase::Waiting)
+    if (g.s->battle.phase == BattlePhase::Waiting&&!needsReplacement(*g.s))
       dispatch({ActionKind::ChooseCommands});
-    g.actor = std::min<unsigned>(a, g.s->partyCount - 1);
+    if(needsReplacement(*g.s))dispatch({ActionKind::SelectReplacement,static_cast<unsigned short>(a)});
+    g.actor = activeBattleSlot(*g.s);
     close();
     break;
   case Command::BattleAttack:
@@ -4012,7 +3963,7 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::BattleTarget:
-    dispatch({g.pendingItem == 3 ? ActionKind::BattleMedicine : ActionKind::BattleEther, g.actor,
+    dispatch({g.pendingItem == 5 ? ActionKind::BattleRevival : g.pendingItem == 3 ? ActionKind::BattleMedicine : ActionKind::BattleEther, g.actor,
               static_cast<unsigned short>(a)});
     next_actor();
     close();
@@ -4041,10 +3992,17 @@ void command(Command c, int a, int b) {
     close();
     break;
   case Command::PetTap:
+    if(!any_battle()&&(!g.s->world.inTown&&!g.homeTown)){
+      for(unsigned slot=0;slot<g.s->partyCount;++slot)if(g.s->party[slot]==a&&slot!=featuredPartySlot(*g.s)){
+        g.previousFeaturedSlot=featuredPartySlot(*g.s);g.featureTransitionUntil=lv_tick_get()+430;
+        dispatch({ActionKind::SelectFeatured,static_cast<unsigned short>(slot)});
+      }
+    }
     g.selected = a;
     g.jiggleUntil = lv_tick_get() + 700;
     dispatch({ActionKind::PetTap, static_cast<unsigned short>(a)});
     cue(g.s->monsters[a].hunger >= 70 ? UiCue::Grumpy : UiCue::Happy, g.s->monsters[a].species);
+    hw_ui_pet_reaction(g.s->monsters[a].hunger>=70?UiPetExpression::Sad:UiPetExpression::Happy);
     break;
   case Command::GameStart:
     g.gameScore = g.gameAttempts = 0;
@@ -4114,6 +4072,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   auto *previous = g.root;
   g = {};
   g.s = state;
+  if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
   g.hooks = hooks;
   if (hooks.journal_read_receipt)
     g.journalReadReceipt = hooks.journal_read_receipt();
@@ -4274,9 +4233,11 @@ void hw_ui_tick() {
       const bool jiggle = g.jiggleUntil > now && g.petIndices[i] == g.selected;
       int angle = jiggle ? static_cast<int>(std::sin(now * 0.05) * 80)
                          : static_cast<int>(std::sin(now * (m.sleeping ? 0.001 : 0.002) + i) * 12);
-      lv_image_set_rotation(g.petImages[i], angle);
+      lv_image_set_rotation(g.petImages[i], m.hp?angle:0);
+      const auto breathe=!m.hp?0.0:m.sleeping?0.008:0.014;
+      lv_image_set_scale(g.petImages[i],g.petScales[i]*(1.0+std::sin(now*0.002+i)*breathe));
       lv_obj_set_style_translate_y(
-          g.petImages[i], m.sleeping ? 0 : static_cast<int>(std::sin(now * 0.003 + i) * 2), 0);
+          g.petImages[i], m.sleeping||!m.hp ? 0 : static_cast<int>(std::sin(now * (now<g.walkingUntil?0.018:0.003) + i) * (now<g.walkingUntil?5:2)), 0);
     }
   }
 }
@@ -4286,8 +4247,8 @@ void hw_ui_result(const Result &r) {
   g.dirty = g.dirty || model_changed();
   if (r.events & Encounter)
     g.panel = Panel::None;
-  if (r.events & Found)
-    cue(UiCue::Discovery);
+  if (r.events & Found) {cue(UiCue::Discovery);hw_ui_pet_reaction(UiPetExpression::Happy);}
+  if (r.events & Victory) {g.selected=g.s->party[featuredPartySlot(*g.s)];cue(UiCue::Happy,g.s->monsters[g.selected].species);hw_ui_pet_reaction(UiPetExpression::Happy);}
 }
 void hw_ui_notice(const char *title, const char *message) {
   std::snprintf(g.noticeTitle, sizeof(g.noticeTitle), "%s", title ? title : "");

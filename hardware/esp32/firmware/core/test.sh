@@ -29,3 +29,6 @@ trap 'rm -f "$task_test_bin" "$task_catalog_bin" "$task_lineage_bin" "$task_cale
 
 "${CXX:-c++}" -std=c++17 -Wall -Wextra -Wpedantic -Werror -I "$task_core_dir" "$task_core_dir/hearthwild.cpp" "$task_core_dir/family_archive.cpp" "$task_core_dir/host-tests/balance_test.cpp" -o "$task_test_bin"
 "$task_test_bin"
+
+"${CXX:-c++}" -std=c++17 -Wall -Wextra -Wpedantic -Werror -I "$task_core_dir" "$task_core_dir/hearthwild.cpp" "$task_core_dir/family_archive.cpp" "$task_core_dir/host-tests/duel_test.cpp" -o "$task_test_bin"
+"$task_test_bin"

@@ -30,7 +30,7 @@ struct SpellDefinition {
 };
 const SpellDefinition& spellDefinition(std::uint8_t spell);
 enum class Passive : std::uint8_t { Stout, Fleet, Kindle, Kindheart };
-enum class ShopItem : std::uint8_t { Food, Meat, FineTreat, StarTreat, Medicine, Ether, Gift, Count };
+enum class ShopItem : std::uint8_t { Food, Meat, FineTreat, StarTreat, Medicine, Ether, Gift, Revival, Count };
 struct ShopOffer { const char* name; std::uint16_t price; bool available; };
 enum class ActionKind : std::uint8_t {
   Feed, Play, Wash, Rest, Train, GrowthTreat, SetDirection, SetParty,
@@ -39,7 +39,7 @@ enum class ActionKind : std::uint8_t {
   BattleEther, Run, Recruit, DeclineRecruit, BuyFood, BuyTreat, BuyMedicine,
   RestoreTown, SetSleepSchedule, SetSound, SetCamp, PetTap, Zoom, ChooseCommands,
   CourtshipGift, BuyGift, Sleep, Wake, InteractEvent, Arena, AcceptQuest, ClaimQuest,
-  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem
+  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival
 };
 enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   NeedTown, Locked, Capacity, NotAdult, Related, AlreadyPaired, NeedAffection,
@@ -76,6 +76,8 @@ struct Monster {
   SpellMask spellHistory, pendingSpells, naturalSpells, naturalHistory;
   std::uint8_t growthShownStage, naturalLearnLevels[kNaturalSpellLimit];
   std::uint32_t masterAwayAwakeMinutes;
+  std::uint16_t persistentShield;
+  std::uint8_t persistentShieldTurns, conditionTag; // Former trailing padding; tagged.
 };
 // Warm resident cache only; the archive keeps every ancestor permanently.
 struct Lineage { EntityId id, parentA, parentB; std::uint64_t generation; };
@@ -85,6 +87,7 @@ struct Affection {
 };
 struct Inventory {
   std::uint16_t food, treats[3], medicine, ether, wood, stone, dust, feathers, gifts;
+  std::uint16_t revivals; // Former inventory padding; gated by companionRulesTag.
   std::uint32_t gold;
 };
 struct World {
@@ -106,6 +109,7 @@ struct Battle {
   std::uint16_t treatBonus, shields[3];
   std::uint8_t shieldRounds[3], enemyControlImmune;
   std::uint8_t commandMask, commands[3], commandArgs[3];
+  std::uint8_t benchSpecies[2], benchLevels[2], benchCount; // Former Battle padding.
 };
 struct Report { char text[80]; std::uint32_t battleId; std::uint8_t outcome; };
 enum class EncounterType : std::uint8_t { None, Merchant, Cache, Clue };
@@ -140,6 +144,8 @@ struct State {
   EntityId nextMonsterId;
   std::uint8_t monsterCount, party[kPartySize], partyCount;
   std::uint8_t catalog[kSpeciesCount], breederUnlocked, sleepy;
+  std::uint8_t featuredSlot;
+  std::uint32_t companionRulesTag; // Former State3 padding; offsets stay unchanged.
   Battle battle;
   WorldEvent event;
   TownQuest quests[3];
@@ -153,7 +159,14 @@ struct State {
   std::uint32_t crc;
 };
 static_assert(std::is_trivially_copyable<State>::value, "Save state must be POD");
+static_assert(sizeof(State)==13848 && sizeof(Monster)==128 && sizeof(Battle)==64 && sizeof(Inventory)==28, "State3 ABI must remain unchanged");
+static_assert(offsetof(State,battle)==13032 && offsetof(State,crc)==13840 && offsetof(Inventory,gold)==24, "Preserve historical save offsets");
 static_assert(sizeof(State) < 16384, "Bound native save size");
+constexpr std::uint32_t kCompanionRulesTag = 0x45574431;
+unsigned featuredPartySlot(const State&);
+unsigned activeBattleSlot(const State&);
+bool needsReplacement(const State&);
+unsigned revivalCount(const State&);
 struct Stats { std::uint16_t hp, mp, attack, defense, magic, speed; };
 struct Action { ActionKind kind; std::uint16_t a=0, b=0, c=0; };
 struct Result {

@@ -29,3 +29,5 @@ The independent producer and released sources are retained in
 `output/hearthwild/lineage-v2-fixture-producer` in the parent workspace.
 Do not regenerate this fixture with the current engine. `core/legacy_v2.hpp`
 freezes the released byte layout separately from the evolving current format.
+
+`state-v3-earthwild-0.1.18.bin` was produced with the original 0.1.18 core at c89bc9c. It has three owned companions, 345 gold, 12,345 steps and a partially submitted team battle, and tests byte-exact loading plus safe adoption of the one-on-one rules. No real player save was used.
