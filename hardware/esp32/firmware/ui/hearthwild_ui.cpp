@@ -1402,7 +1402,15 @@ void draw_pair(lv_obj_t *p) {
   heart_meter(p, affection(*g.s, a.id, b.id), 28, 125, 272);
   label(p, a.nickname, 8, 105, 130);
   label(p, b.nickname, 198, 105, 130);
-  bool kin = related(*g.s, a.id, b.id), paired = a.bred || b.bred;
+  bool kin = false;
+  const auto status = g.s->archiveHead.sequence
+      ? (g.hooks.family_related ? g.hooks.family_related(a.id, b.id, kin) : ArchiveStatus::Unsupported)
+      : (kin = related(*g.s, a.id, b.id), ArchiveStatus::Ok);
+  if (status != ArchiveStatus::Ok) {
+    label(p, "Family records unavailable. Try again.", 12, 153, 304);
+    return;
+  }
+  const bool paired = a.bred || b.bred;
   const bool thisCouple = a.partnerId == b.id && b.partnerId == a.id;
   label(p,
         kin      ? LV_SYMBOL_WARNING

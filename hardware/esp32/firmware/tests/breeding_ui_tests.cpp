@@ -1,0 +1,15 @@
+// Regression for archived family checks in the actual compatibility renderer.
+#include "../ui/hearthwild_ui.cpp"
+#include <cassert>
+#include <cstring>
+#include <vector>
+using namespace hearthwild;
+namespace { bool kin=false;ArchiveStatus outcome=ArchiveStatus::Ok;unsigned calls=0;
+ArchiveStatus relation(EntityId a,EntityId b,bool& value){assert(a==(EntityId{1}<<44));assert(b==a+1);++calls;value=kin;return outcome;}
+bool text(lv_obj_t* o,const char* wanted){if(lv_obj_check_type(o,&lv_label_class)&&!std::strcmp(lv_label_get_text(o),wanted))return true;for(unsigned i=0;i<lv_obj_get_child_count(o);++i)if(text(lv_obj_get_child(o,i),wanted))return true;return false;}
+}
+int main(){lv_init();auto*d=lv_display_create(368,448);std::vector<unsigned char> pixels(368*448*4);lv_display_set_color_format(d,LV_COLOR_FORMAT_ARGB8888);lv_display_set_buffers(d,pixels.data(),nullptr,pixels.size(),LV_DISPLAY_RENDER_MODE_FULL);
+auto s=createGame(17,720);s.monsterCount=2;s.monsters[1]=s.monsters[0];s.monsters[0].id=EntityId{1}<<44;s.monsters[1].id=s.monsters[0].id+1;s.archiveHead.sequence=1;s.world.x=2;s.world.y=7;s.world.inTown=1;s.breederUnlocked=1;
+UiHooks h{};h.family_related=relation;
+for(unsigned mode=0;mode<4;++mode){kin=mode==1;outcome=mode==2?ArchiveStatus::IoError:ArchiveStatus::Ok;h.family_related=mode==3?nullptr:relation;hw_ui_init(&s,h);g.parentA=0;g.parentB=1;g.panel=Panel::Pair;const auto before=s;render();assert(!std::memcmp(&s,&before,sizeof(s)));assert(text(lv_screen_active(),LV_SYMBOL_PLUS)==(mode==0));assert(text(lv_screen_active(),"Family records unavailable. Try again.")==(mode>=2));}
+assert(calls==3);std::puts("PASS archived compatibility: unrelated enabled, relatives blocked, missing/error unavailable, 64-bit IDs and State untouched");}

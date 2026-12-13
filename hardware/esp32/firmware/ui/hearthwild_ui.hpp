@@ -59,6 +59,7 @@ struct UiHooks {
   bool (*birthday_due)() = nullptr;
   Result (*acknowledge_birthday)() = nullptr;
   Result (*share_birthday_card)() = nullptr; // Null on devices without PNG export.
+  ArchiveStatus (*family_related)(EntityId, EntityId, bool &) = nullptr;
   // Read-only UTC-to-local preview. Only date/time fields may be refreshed.
   bool (*preview_player_settings)(UiPlayerSettings &draft) = nullptr;
 };

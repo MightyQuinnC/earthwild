@@ -561,6 +561,7 @@ extern "C" void app_main() {
     hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;
     hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;
     hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
+    hooks.family_related=[](EntityId a,EntityId b,bool& kin){return archiveAvailable?familyArchive.related(game.gameUuid,game.archiveHead,a,b,kin):ArchiveStatus::IoError;};
     hooks.stable_cold_page=coldPage;hooks.archive_pet=archivePet;hooks.restore_pet=restorePet;
     hooks.wifi_setup_available=true;hooks.wifi_connected=[](){return networkReady&&hw::network_status().connected;};
     hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
