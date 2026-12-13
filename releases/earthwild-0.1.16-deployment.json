@@ -1,0 +1,21 @@
+{
+  "version": "0.1.16",
+  "base_github_commit": "392ba76",
+  "github_code_commit": "c697f71",
+  "site_commit": "9fb75ae28037071735ed266cf0b7d044974851c5",
+  "deployment_id": "appgdep_6b1e400b80b081918343b92dbe23f9df",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.16",
+  "save_format": 3,
+  "state_bytes": 13848,
+  "checks": {
+    "host_regressions": "passed",
+    "adult_and_opposite_sex_picker": "passed",
+    "picker_does_not_mutate_state": "passed",
+    "archived_compatibility_checks": "passed",
+    "goodbye_button_survives_ticks_and_click_exits": "passed",
+    "wasm_build": "passed"
+  },
+  "direct_live_browser_test": "unavailable in current chat",
+  "save_compatibility": "No save schema or storage keys changed. Existing pending goodbye resumes with fixed button."
+}
