@@ -567,22 +567,17 @@ int pending_recruit() {
       return i;
   return -1;
 }
-bool needs_care() {
-  for (unsigned i = 0; i < g.s->partyCount; ++i) {
-    const auto &m = g.s->monsters[g.s->party[i]];
-    if (!m.hibernating && (m.hunger >= 60 || m.playNeed >= 60 || m.cleanliness <= 25))
-      return true;
-  }
-  return false;
+enum CareNotice : unsigned { Hungry=1, WantsPlay=2, NeedsWash=4, NeedsBond=8, PendingSpell=16 };
+unsigned care_notices(const Monster& m){
+ if(m.hibernating)return 0;
+ return (m.hunger>=60?Hungry:0u)|(m.playNeed>=60?WantsPlay:0u)|
+        (m.cleanliness<=25?NeedsWash:0u)|(m.bond<25?NeedsBond:0u)|(m.pendingSpells?PendingSpell:0u);
 }
 bool stable_needs_care() {
-  for (unsigned i = 0; i < g.s->monsterCount; ++i) {
-    const auto &m = g.s->monsters[i];
-    if (!m.hibernating && (m.hunger >= 60 || m.playNeed >= 60 || m.bond < 25 || m.pendingSpells))
-      return true;
-  }
-  return false;
+ for(unsigned i=0;i<g.s->monsterCount;++i)if(care_notices(g.s->monsters[i]))return true;
+ return false;
 }
+bool needs_care() {return stable_needs_care();}
 void track_pet(lv_obj_t *image, unsigned index) {
   if (g.petCount < 3) {
     g.petScales[g.petCount]=lv_image_get_scale_x(image);
@@ -633,8 +628,7 @@ bool journal_attention() {
   return receipt && receipt != g.journalReadReceipt;
 }
 bool bag_attention() {
-  return journal_attention() || stable_needs_care() ||
-         (g.hooks.update_available && g.hooks.update_available());
+  return journal_attention();
 }
 void read_journal() {
   const auto receipt = journal_receipt();
@@ -1049,16 +1043,16 @@ void draw_care(lv_obj_t *p) {
   label(p, stage_name(m->stage), 110, 31, 200);
   heart_meter(p, m->bond, 110, 61, 195);
   icon_button(p, Icon::Food, 5, 100, Command::CareAction, static_cast<int>(ActionKind::Feed), 0,
-              m->hunger >= 60);
+              care_notices(*m)&Hungry);
   icon_button(p, Icon::Play, 105, 100, Command::Open, static_cast<int>(Panel::Games), 0,
-              m->playNeed >= 60);
+              care_notices(*m)&(WantsPlay|NeedsBond));
   icon_button(p, Icon::Wash, 205, 100, Command::CareAction, static_cast<int>(ActionKind::Wash), 0,
-              m->cleanliness <= 25);
+              care_notices(*m)&NeedsWash);
   icon_button(p, Icon::Moon, 5, 154, Command::CareAction,
               static_cast<int>(m->sleeping ? ActionKind::Wake : ActionKind::Sleep));
   icon_button(p, Icon::Star, 105, 154, Command::CareAction, static_cast<int>(ActionKind::Train));
-  icon_button(p, Icon::Heart, 205, 154, Command::Open, static_cast<int>(Panel::Monster));
-  button(p, "Team & stable", 5, 212, 284, 36, Command::Open, static_cast<int>(Panel::Roster));
+  icon_button(p, Icon::Heart, 205, 154, Command::Open, static_cast<int>(Panel::Monster), 0, care_notices(*m)&PendingSpell);
+  button(p, "Team & stable", 5, 212, 284, 36, Command::Open, static_cast<int>(Panel::Roster), 0, stable_needs_care());
 
 }
 void draw_roster(lv_obj_t *p, bool choose) {
@@ -1077,7 +1071,7 @@ void draw_roster(lv_obj_t *p, bool choose) {
                   m.sex == static_cast<unsigned char>(Sex::Male) ? "M" : "F",
                   m.hibernating ? "z z" : "");
     label(b, text, 69, 30, 245);
-    if ((m.hunger >= 60 || m.playNeed >= 60 || m.bond < 25) && !m.hibernating)
+    if (care_notices(m))
       dot(b, 310, 7);
   }
   if (choose && !row) label(p, g.choosingMate ? "No adult mates available." : "No adult monsters yet.", 8, 12, 310);
@@ -2593,7 +2587,7 @@ void draw_panel() {
       label(p, g.hooks.update_status(), 8, 6, 310);
     button(p, LV_SYMBOL_REFRESH, 6, 160, 145, 48, Command::UpdateCheck);
     if (g.hooks.update_available && g.hooks.update_available())
-      button(p, LV_SYMBOL_DOWNLOAD, 173, 160, 145, 48, Command::UpdateInstall);
+      button(p, LV_SYMBOL_DOWNLOAD, 173, 160, 145, 48, Command::UpdateInstall, 0, 0, true);
     break;
   case Panel::PairChoose:
     draw_roster(p, true);
