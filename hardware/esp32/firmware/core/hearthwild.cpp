@@ -299,7 +299,7 @@ unsigned autoSpell(const State& s,unsigned slot){
  unsigned missing=0,totalMissing=0;bool critical=false;
  for(unsigned i=0;i<s.partyCount;++i){const auto& other=s.monsters[s.party[i]];if(!other.hp)continue;const unsigned gap=stats(other).hp-other.hp;missing=std::max(missing,gap);totalMissing+=gap;critical|=other.hp*2<stats(other).hp;}
  unsigned healing=kNoIndex,benefit=0,cost=1;
- for(unsigned i=0;i<m.activeCount;++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp<def.mpCost)continue;if(critical&&(def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal)){const unsigned value=def.effect==SpellEffect::Heal?std::min<unsigned>(missing,def.power):std::min<unsigned>(totalMissing,def.power*s.partyCount);if(value*cost>benefit*def.mpCost){healing=spell;benefit=value;cost=def.mpCost;}}}
+ for(unsigned i=0;i<m.activeCount;++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp<def.mpCost)continue;if(critical&&(def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal)&&(def.effect!=SpellEffect::Heal||m.hp*2<stats(m).hp)){const unsigned value=def.effect==SpellEffect::Heal?std::min<unsigned>(stats(m).hp-m.hp,def.power):std::min<unsigned>(totalMissing,def.power*s.partyCount);if(value*cost>benefit*def.mpCost){healing=spell;benefit=value;cost=def.mpCost;}}}
  if(healing!=kNoIndex)return healing;
  const unsigned defense=encounterStats(s.battle.enemySpecies,s.battle.enemyLevel).defense;
  const unsigned attack=std::max(2,static_cast<int>(stats(m).attack)-static_cast<int>(defense/3));
