@@ -1,0 +1,22 @@
+{
+  "version": "0.1.18",
+  "github_code_commit": "eb24fc5",
+  "site_commit": "e255f9530c993d415225a131fed5cefd4f1ac007",
+  "deployment_id": "appgdep_6b1ee35a41288191bee8420b6530ae3e",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.18",
+  "save_format": 3,
+  "state_bytes": 13848,
+  "checks": {
+    "full_host_suite": "passed",
+    "core_checks": 3516,
+    "save_migrations_and_archive_transactions": "passed",
+    "stage_boundaries_and_saved_schedules_64_seeds": "passed",
+    "complete_first_chapter_with_slower_growth": "passed",
+    "zero_gold_sleep_recovery": "passed",
+    "breeding_goodbye_party_items_ui": "passed",
+    "wasm_build": "passed"
+  },
+  "direct_live_browser_test": "unavailable in current chat",
+  "compatibility": "No save schema or storage key changes. Existing evolved forms, learned spells, ownership and balances retained. Unlearned old schedule slots are deterministically adjusted during subsequent experience actions."
+}
