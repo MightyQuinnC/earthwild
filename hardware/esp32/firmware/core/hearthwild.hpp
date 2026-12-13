@@ -46,7 +46,7 @@ enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   SameSex, Sleeping, NoParty, NoTarget, NotEnoughGold, NeedSpellChoice, NotEnoughMP, ArchiveUnavailable };
 enum Event : std::uint32_t { Changed=1, Grew=2, Encounter=4, Victory=8,
   Defeat=16, Recruited=32, Born=64, Twins=128, TownLit=256,
-  SleepingChanged=512, Found=1024, ChapterComplete=2048 };
+  SleepingChanged=512, Found=1024, ChapterComplete=2048, TrailBlocked=4096 };
 
 struct Species {
   const char* id; const char* name; const char* description;

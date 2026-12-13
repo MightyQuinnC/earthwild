@@ -1,0 +1,11 @@
+# Earthwild 0.1.23 — town departures and blocked-trail feedback
+
+Leaving town now clears both the interior and camp flags and starts a fresh travel segment in the selected direction. Entering town clears stale camping as well. The hometown gate uses the same saved departure action through both A/Interact and B/Back, rather than merely hiding the town while leaving camping active. No monsters or inventory are changed by departure.
+
+An attempted blocked route, including the world boundary, now emits the existing short negative sound after each 15 accepted steps. Small sensor batches accumulate; large imported/test batches produce one cue rather than a burst of historical beeps. Changing direction discards blocked-route step credit. Successful travel still costs 300 steps per tile. Walking supplies retain their previous rules. A stationary blocked route does not open new random encounters, so an encounter cannot mask the warning. Camp, town interiors, encounters, sleeping/KO parties and the brief interaction pause do not produce terrain warnings. The warning works with the handheld screen asleep and respects Sound Off.
+
+The existing step remainder stores the warning cadence; no state fields, ABI, save version, keys, monster IDs or archive data change. Existing camped saves remain camped until the player explicitly departs; existing stuck hometown saves can enter the hometown and leave via its gate. Existing town saves clear stale camp state when leaving.
+
+Validation: dedicated core tests cover all three towns, stale camp flags, blocked terrain and boundaries, 14+1 step thresholds, 1-step batches, reload, direction change, partial movement followed by a blocked tile, silent pauses, and state validation. Native 368×448 LVGL tests cover hometown A/B gate departure, unchanged monster/item bytes, movement, 45 individual sensor steps, warning audio, screen-off behavior and mute. Existing native adventure/feature/map/battle-replacement tests pass. Full host checks cover save migration, journals, archives, gameplay, phone layout shell and audio. Wasm rebuilt as 0.1.23.
+
+Direct browser automation remains unavailable in this chat. Native UI tests and deployment success are verified; no physical board or Safari test is claimed.

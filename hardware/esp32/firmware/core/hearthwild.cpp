@@ -458,8 +458,32 @@ Result breed(State& s,std::uint8_t a,std::uint8_t b,const Inheritance& choices,c
 }
 
 Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive){if(s.archiveHead.sequence){for(unsigned i=0;i<s.partyCount;++i)for(unsigned j=i+1;j<s.partyCount;++j){CoupleRecord bond{};const auto status=lookupBond(s,s.monsters[s.party[i]].id,s.monsters[s.party[j]].id,archive,bond);if(status!=ArchiveStatus::Ok&&status!=ArchiveStatus::Missing)return result(Error::ArchiveUnavailable,"Friendship records are unavailable. Steps were not consumed.");}}if(!n||n>2000000||s.totalSteps>1000000000000ull-n)return result(Error::Invalid,"Invalid new step credit.");Result r=result(Error::None,"Your walking brought supplies.",Changed);const auto before=s.totalSteps;s.totalSteps+=n;const auto earned=s.totalSteps/300-before/300;s.encounterTickets=std::min<std::uint64_t>(60,s.encounterTickets+earned);s.inventory.wood=std::min<std::uint64_t>(60000,s.inventory.wood+earned);s.inventory.stone=std::min<std::uint64_t>(60000,s.inventory.stone+s.totalSteps/600-before/600);s.inventory.feathers=std::min<std::uint64_t>(60000,s.inventory.feathers+s.totalSteps/1200-before/1200);s.inventory.dust=std::min<std::uint64_t>(60000,s.inventory.dust+s.totalSteps/900-before/900);
- if(!s.pendingRecruitId&&!s.world.inTown&&!s.world.camp&&s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None&&partyAwake(s)&&!allDown(s)&&s.elapsedSecond>=s.interactUntilSecond){const unsigned total=s.world.stepRemainder+n;unsigned count=total/300;s.world.stepRemainder=total%300;const int dx[4]={0,1,0,-1},dy[4]={-1,0,1,0};while(count--){const int x=s.world.x+dx[s.world.direction],y=s.world.y+dy[s.world.direction];if(x<0||x>8||y<0||y>8||!canEnterTile(s,x,y)){s.world.stepRemainder=0;break;}s.world.x=x;s.world.y=y;reveal(s);const int town=currentTown(s);if(town>=0)s.world.townDiscovered[town]=1;for(unsigned i=0;i<s.partyCount;i++)for(unsigned j=i+1;j<s.partyCount;j++){const auto& a=s.monsters[s.party[i]];const auto& b=s.monsters[s.party[j]];if(a.hibernating||b.hibernating)continue;auto* p=pair(s,a.id,b.id,true,archive);if(p){p->value=std::min<unsigned>(100,p->value+5);p->separatedAwakeMinutes=0;}}}}
- if(earned&&!s.pendingRecruitId&&!atHome(s)&&!s.world.inTown&&!s.world.camp&&s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None&&partyAwake(s)&&!allDown(s)&&s.elapsedSecond>=s.interactUntilSecond){r=startEncounter(s);r.events|=Changed;}
+ bool moved=false,blocked=false;std::uint32_t travelEvents=0;
+ const bool travelling=!s.pendingRecruitId&&!s.world.inTown&&!s.world.camp&&s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None&&partyAwake(s)&&!allDown(s)&&s.elapsedSecond>=s.interactUntilSecond;
+ if(travelling){
+  unsigned remaining=n;const int dx[4]={0,1,0,-1},dy[4]={-1,0,1,0};
+  while(remaining){
+   const int x=s.world.x+dx[s.world.direction],y=s.world.y+dy[s.world.direction];
+   if(x<0||x>8||y<0||y>8||!canEnterTile(s,x,y)){
+    blocked=true;const unsigned attempted=s.world.stepRemainder+remaining;
+    if(attempted>=15)travelEvents|=TrailBlocked;
+    s.world.stepRemainder=attempted%15;break;
+   }
+   const unsigned needed=300-s.world.stepRemainder;
+   if(remaining<needed){s.world.stepRemainder+=remaining;break;}
+   remaining-=needed;s.world.stepRemainder=0;s.world.x=x;s.world.y=y;moved=true;reveal(s);
+   const int town=currentTown(s);if(town>=0)s.world.townDiscovered[town]=1;
+   for(unsigned i=0;i<s.partyCount;i++)for(unsigned j=i+1;j<s.partyCount;j++){
+    const auto& a=s.monsters[s.party[i]];const auto& b=s.monsters[s.party[j]];
+    if(a.hibernating||b.hibernating)continue;
+    auto* p=pair(s,a.id,b.id,true,archive);if(p){p->value=std::min<unsigned>(100,p->value+5);p->separatedAwakeMinutes=0;}
+   }
+  }
+ }
+ if(earned&&travelling&&(!blocked||moved)&&!atHome(s)){
+  r=startEncounter(s);r.events|=Changed;
+ }
+ r.events|=travelEvents;
  finishResult(s,r);return r;}
 
 namespace {
@@ -626,7 +650,7 @@ Result act(State& s,Action a,const FamilyArchive* archive){
  --s.inventory.revivals;m.hp=std::max<unsigned>(1,stats(m).hp/3);m.persistentShield=0;m.persistentShieldTurns=0;m.conditionTag=0xa5;break;
  }
  case ActionKind::UseMedicine:case ActionKind::UseEther:{if(a.a>=s.monsterCount)return fail(Error::Invalid,"Choose a companion.");if(!atHome(s)&&!s.world.camp&&!s.world.inTown)return fail(Error::NeedHome,"Use recovery items at home, camp, or an inn.");auto& m=s.monsters[a.a];if(m.hibernating)return fail(Error::Sleeping,"Wake this companion from hibernation first.");const auto st=stats(m);if(a.kind==ActionKind::UseMedicine){if(!s.inventory.medicine)return fail(Error::NeedItem,"Buy medicine at a shop.");if(!m.hp)return fail(Error::NoTarget,"Use a revival seed or a full rest for a knocked-out monster.");if(m.hp>=st.hp)return fail(Error::Invalid,"This companion is already healthy.");--s.inventory.medicine;m.hp=std::min<unsigned>(st.hp,m.hp+medicineHealing(m));}else{if(!s.inventory.ether)return fail(Error::NeedItem,"No ether remains.");if(m.mp>=st.mp)return fail(Error::Invalid,"This companion already has full magic.");--s.inventory.ether;m.mp=std::min<unsigned>(st.mp,m.mp+14);}break;}
- case ActionKind::SetDirection:if(a.a>3)return fail(Error::Invalid,"Choose a compass direction.");s.world.direction=a.a;break;
+ case ActionKind::SetDirection:if(a.a>3)return fail(Error::Invalid,"Choose a compass direction.");if(s.world.direction!=a.a)s.world.stepRemainder=0;s.world.direction=a.a;break;
  case ActionKind::DiscardItem:{
   if(s.event.type!=EncounterType::None||s.pendingRecruitId)return fail(Error::Busy,"Finish the encounter first.");
   auto& v=s.inventory;
@@ -637,8 +661,8 @@ Result act(State& s,Action a,const FamilyArchive* archive){
  case ActionKind::SetCamp:if(a.a&&!canPitchCamp(s))return fail(Error::Locked,"Find open ground outside town and finish the current encounter before camping.");s.world.camp=a.a?1:0;break;
  case ActionKind::SetParty:{const auto featured=s.monsters[s.party[featuredPartySlot(s)]].id;if(!atHome(s))return fail(Error::NeedHome,"Change your trail team only at home.");if(a.a>=3||(a.b!=kNoIndex&&a.b>=s.monsterCount))return fail(Error::Invalid,"Choose a stable slot.");if(a.b==kNoIndex){if(a.a>=s.partyCount||s.partyCount==1)return fail(Error::NoParty,"Keep one trail companion.");for(unsigned i=a.a;i+1<s.partyCount;i++)s.party[i]=s.party[i+1];--s.partyCount;}else{if(s.monsters[a.b].hibernating)return fail(Error::Sleeping,"Wake this companion first.");if(inParty(s,a.b)&&s.party[a.a]!=a.b)return fail(Error::Invalid,"That companion is already in the team.");if(a.a>s.partyCount)return fail(Error::Invalid,"Fill the next empty team slot.");s.party[a.a]=a.b;if(a.a==s.partyCount)++s.partyCount;}enableCompanionRules(s);s.featuredSlot=0;for(unsigned i=0;i<s.partyCount;++i)if(s.monsters[s.party[i]].id==featured)s.featuredSlot=i;if((s.battle.reserved[1]==0xd1||s.battle.reserved[1]==0xd2)&&s.battle.reserved[0]>=s.partyCount)s.battle.reserved[0]=0;break;}
  case ActionKind::SetHibernation:if(!atHome(s))return fail(Error::NeedHome,"Hibernation changes happen at home.");if(a.a>=s.monsterCount)return fail(Error::Invalid,"Choose a companion.");if(a.b&&inParty(s,a.a))return fail(Error::NoParty,"Remove this companion from the trail team first.");s.monsters[a.a].hibernating=a.b?1:0;break;
- case ActionKind::EnterTown:if(currentTown(s)==2&&(!s.world.guardianDefeated[0]||!s.world.guardianDefeated[1]))return fail(Error::Locked,"Relight Lanternford and Copperbell first.");if(currentTown(s)<0)return fail(Error::NeedTown,"Walk to a town first.");s.world.inTown=1;s.world.townDiscovered[currentTown(s)]=1;break;
- case ActionKind::LeaveTown:s.world.inTown=0;break;
+ case ActionKind::EnterTown:if(currentTown(s)==2&&(!s.world.guardianDefeated[0]||!s.world.guardianDefeated[1]))return fail(Error::Locked,"Relight Lanternford and Copperbell first.");if(currentTown(s)<0)return fail(Error::NeedTown,"Walk to a town first.");s.world.inTown=1;s.world.camp=0;s.world.stepRemainder=0;s.world.townDiscovered[currentTown(s)]=1;break;
+ case ActionKind::LeaveTown:s.world.inTown=0;s.world.camp=0;s.world.stepRemainder=0;break;
  case ActionKind::VisitBreeder:if(!s.world.guardianDefeated[0]||!s.world.guardianDefeated[1])return fail(Error::Locked,"Relight the first two towns first.");if(currentTown(s)!=2||!s.world.inTown)return fail(Error::NeedTown,"Meet the Mossmarket breeder.");s.breederUnlocked=1;break;
  case ActionKind::ChallengeGuardian:{const int t=currentTown(s);if(t<0||!s.world.inTown)return fail(Error::NeedTown,"Meet a town's guardian.");if(s.world.guardianDefeated[t])return fail(Error::Locked,"This guardian is already a friend.");r=startEncounter(s,t);break;}
  case ActionKind::Breed:if(a.a>=s.monsterCount||a.b>=s.monsterCount)return fail(Error::Invalid,"Choose two parents.");return breed(s,static_cast<std::uint8_t>(a.a),static_cast<std::uint8_t>(a.b),Inheritance{},archive);

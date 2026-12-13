@@ -3111,6 +3111,10 @@ void talk() {
 }
 void interact() {
   if (g.homeTown) {
+    if (near(3, 6)) {
+      command(Command::TownExit, 0, 0);
+      return;
+    }
     if (near(1, 2))
       open(Panel::Shop);
     else if (near(5, 2))
@@ -3466,12 +3470,11 @@ void command(Command c, int a, int b) {
     break;
   case Command::TownExit:
     if (near(3, 6)) {
-      if (g.homeTown) {
+      if (dispatch({ActionKind::LeaveTown})) {
         g.homeTown = false;
+        g.town = -1;
         close();
-      } else
-        dispatch({ActionKind::LeaveTown});
-      g.town = -1;
+      }
     } else
       cue(UiCue::Error);
     break;
@@ -4215,6 +4218,10 @@ void hw_ui_result(const Result &r) {
     else if(r.battleFeedback&1)cue(UiCue::Hit);
     if(r.battleFeedback&2)cue(UiCue::Hurt);
   }
+  // Terrain feedback also works with the handheld display asleep. Coalesce
+  // batched step credits into one short cue, rather than a burst of old beeps.
+  if ((r.events & TrailBlocked) && g.hooks.cue && g.s->settings.soundEnabled)
+    g.hooks.cue(UiCue::Error, 0);
   g.dirty = g.dirty || model_changed();
   if (r.events & Encounter)
     g.panel = Panel::None;
