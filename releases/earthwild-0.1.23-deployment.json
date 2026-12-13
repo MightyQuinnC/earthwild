@@ -1,0 +1,21 @@
+{
+  "version": "0.1.23",
+  "github_code_commit": "7bc7dbf",
+  "site_commit": "da7188773ecf480c911366062e0b84bd424ff241",
+  "deployment_id": "appgdep_6b1f22757fe88191bce5ba3c0933180a",
+  "status": "succeeded",
+  "url": "https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.23",
+  "save_format": 3,
+  "checks": {
+    "full_host_suite": "passed",
+    "town_departure_core": "passed for all three towns and stale camping flags",
+    "hometown_A_B_native_UI": "passed; monster and inventory bytes unchanged",
+    "blocked_steps": "passed 15-step cadence, small/big batches, reload, boundaries and terrain",
+    "warning_audio": "passed screen-off and sound-disabled cases",
+    "native_adventure_UI": "passed",
+    "wasm_build": "passed",
+    "packaged_artifact_hashes": "passed"
+  },
+  "direct_live_browser_test": "Unavailable in this chat; no Safari or physical hardware test claimed",
+  "save_compatibility": "Existing State3 layout, storage keys, IDs, lineage and inventory preserved. Departure clears the stale camp flag."
+}
