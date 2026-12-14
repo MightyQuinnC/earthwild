@@ -1,0 +1,24 @@
+{
+  "version": "0.1.42",
+  "source_commit": "d0c0a39",
+  "delivery": "Signed public HTTPS OTA; owner-approved USB bootstrap used to repair updater only",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "site_commit": "58e892054c9611ba81d3ce82d1e5452207b3795f",
+  "deployment_id": "appgdep_6b1f70534df0819194971d5a52ca1e3d",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 42,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.42.bin",
+    "format": 1,
+    "sha256": "345d7b25d65a8a61ab8ce0e19e998491e891084a5e530cd7e2ee6b91121d06b0",
+    "size": 10961776,
+    "version": "0.1.42"
+  },
+  "live_verification": "Anonymous direct HTTP200 manifest and firmware; ECDSA signature, board/build/version, image length and SHA256 passed",
+  "bootstrap": "0.1.38-ota3 app-only at0x20000; hash verified; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; setupComplete=1; UI ready; internal16915 largest8704 PSRAM5162604; HTTPS certificate validated and signed release41 verified on watch",
+  "corrections": "First bootstrap hit BLE init DMA memory assertion; second booted but hardware AES scratch allocation failed; third uses bounded WiFi DMA, PSRAM read-only check task/TLS and software AES/SHA. Internal downloader stack8KiB with PSRAM4KiB stream buffer. No erase/reset/new game or save backup.",
+  "tests": "Watch206 build passed; installer compiler stack frame336 bytes; deliberate shake/gait/debounce/gap/non-monotonic/invalid-input tests passed. Existing home and save formats unchanged.",
+  "device_ota_installation": "Awaiting owner selection of0.1.42 in Updates; no successful OTA boot claimed yet",
+  "screen_feature_testing": "Implemented3-minute idle screen sleep, shake/event wake and ongoing step sampling; physical wear/timeout sensitivity awaits post-OTA test",
+  "github_visibility": "MightyQuinnC/earthwild verified private via GitHub connector; public OTA site contains compiled firmware/release data only"
+}
