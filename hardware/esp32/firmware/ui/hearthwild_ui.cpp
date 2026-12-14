@@ -555,7 +555,7 @@ bool corner_contains(int corner,int width,int height,int x,int y){
   if(x<0||y<0||x>=width||y>=height)return false;
   if(corner&1){x=width-1-x;}
   if(corner&2){y=height-1-y;}
-  const int radius=std::min(52,std::min(width-1,height-1));
+  const int radius=std::min(36,std::min(width-1,height-1));
   const int dx=radius-x,dy=radius-y;
   return x>=radius||y>=radius||dx*dx+dy*dy<=radius*radius;
 }
@@ -567,17 +567,25 @@ void corner_button_event(lv_event_t* e){
   if(lv_event_get_code(e)!=LV_EVENT_DRAW_MAIN)return;
   // Pixel-aligned quarter circle; only the outside corner is curved.
   static const int curve[9][2]={{0,52},{1,42},{4,32},{9,23},{15,15},{23,9},{32,4},{42,1},{52,0}};
-  lv_point_precise_t points[12]={{lv_value_precise_t(w-1),0},{lv_value_precise_t(w-1),lv_value_precise_t(h-1)},{0,lv_value_precise_t(h-1)},{0,52}};
-  for(unsigned i=1;i<9;++i)points[3+i]={lv_value_precise_t(curve[i][0]),lv_value_precise_t(curve[i][1])};
+  const int radius=std::min(36,std::min(w-1,h-1));
+  lv_point_precise_t points[12]={{lv_value_precise_t(w-1),0},{lv_value_precise_t(w-1),lv_value_precise_t(h-1)},{0,lv_value_precise_t(h-1)},{0,lv_value_precise_t(radius)}};
+  for(unsigned i=1;i<9;++i)points[3+i]={lv_value_precise_t(curve[i][0]*radius/52),lv_value_precise_t(curve[i][1]*radius/52)};
   for(auto& point:points){if(corner&1)point.x=w-1-point.x;if(corner&2)point.y=h-1-point.y;point.x+=area.x1;point.y+=area.y1;}
   auto* layer=lv_event_get_layer(e);
+  lv_draw_rect_dsc_t fill;lv_draw_rect_dsc_init(&fill);fill.bg_color=lv_obj_get_style_bg_color(obj,0);fill.bg_opa=LV_OPA_COVER;
+  // Opaque pixel rows avoid diagonal triangle seams on transformed displays.
+  for(int row=0;row<h;++row){const int cy=(corner&2)?h-1-row:row;
+    const int inset=cy<radius?radius-static_cast<int>(std::sqrt(radius*radius-(radius-cy)*(radius-cy))):0;
+    lv_area_t span{area.x1+((corner&1)?0:inset),area.y1+row,area.x2-((corner&1)?inset:0),area.y1+row};
+    lv_draw_rect(layer,&fill,&span);
+  }
   lv_draw_line_dsc_t border;lv_draw_line_dsc_init(&border);border.color=lv_obj_get_style_border_color(obj,0);border.width=1;
   for(unsigned i=0;i<12;++i){border.p1=points[i];border.p2=points[(i+1)%12];lv_draw_line(layer,&border);}
 }
 void curve_corner_button(lv_obj_t* target,int corner){
   // The root already clips the fill to the glass's outer curve. Keep native
   // solid/pressed fills and draw just the matching outside border here.
-  lv_obj_set_style_bg_opa(target,LV_OPA_COVER,0);lv_obj_set_style_border_width(target,0,0);lv_obj_set_style_radius(target,0,0);
+  lv_obj_set_style_bg_opa(target,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(target,0,0);lv_obj_set_style_radius(target,0,0);
   lv_obj_add_flag(target,LV_OBJ_FLAG_ADV_HITTEST);
   lv_obj_add_event_cb(target,corner_button_event,LV_EVENT_DRAW_MAIN,reinterpret_cast<void*>(std::uintptr_t(corner+1)));
   lv_obj_add_event_cb(target,corner_button_event,LV_EVENT_HIT_TEST,reinterpret_cast<void*>(std::uintptr_t(corner+1)));
@@ -877,12 +885,12 @@ void draw_bars() {
               g.hooks.update_available && g.hooks.update_available());
   for(unsigned i=0;i<lv_obj_get_child_count(top);++i){
     auto* target=lv_obj_get_child(top,i);
-    if(g.edgeLayout){lv_obj_set_pos(target,i*93,0);lv_obj_set_size(target,89,64);if(i==0||i==3)curve_corner_button(target,(i==3?1:0));}
+    if(g.edgeLayout){lv_obj_set_pos(target,12+i*88,8);lv_obj_set_size(target,80,52);if(i==0||i==3)curve_corner_button(target,(i==3?1:0));}
     else lv_obj_set_height(target,56);
     for(unsigned j=0;j<lv_obj_get_child_count(target);++j) {
       auto* child=lv_obj_get_child(target,j);
       if(lv_obj_get_width(child)>10)lv_obj_center(child);
-      else if(g.edgeLayout&&i==3&&lv_obj_get_width(child)==7)lv_obj_set_pos(child,54,10);
+      else if(g.edgeLayout&&lv_obj_get_width(child)==7)lv_obj_set_pos(child,i==3?10:66,12);
     }
   }
   if(party_sleeping())for(unsigned i=0;i<3;++i)lv_obj_add_state(lv_obj_get_child(top,i),LV_STATE_DISABLED);
@@ -894,7 +902,7 @@ void draw_bars() {
   if(party_sleeping())lv_obj_add_state(lv_obj_get_child(bottom,2),LV_STATE_DISABLED);
   for(unsigned i=0;i<lv_obj_get_child_count(bottom);++i){
     auto* target=lv_obj_get_child(bottom,i);
-    if(g.edgeLayout){lv_obj_set_pos(target,i*93,0);lv_obj_set_size(target,89,64);if(i==0||i==3)curve_corner_button(target,2+(i==3?1:0));}
+    if(g.edgeLayout){lv_obj_set_pos(target,12+i*88,4);lv_obj_set_size(target,80,52);if(i==0||i==3)curve_corner_button(target,2+(i==3?1:0));}
     else {lv_obj_set_y(target,4);lv_obj_set_height(target,56);}
     for(unsigned j=0;j<lv_obj_get_child_count(target);++j){auto* child=lv_obj_get_child(target,j);if(lv_obj_get_width(child)>10)lv_obj_center(child);}
   }
@@ -3565,7 +3573,7 @@ void render() {
   draw_panel();
   if(any_battle()&&(g.panel==Panel::Items||g.panel==Panel::Spells||g.panel==Panel::Targets)){
     auto* back=icon_button(g.root,Icon::BackB,281,BOTTOM+4,Command::Back);
-    if(g.edgeLayout){lv_obj_set_pos(back,279,BOTTOM);lv_obj_set_size(back,89,64);curve_corner_button(back,3);for(unsigned i=0;i<lv_obj_get_child_count(back);++i){auto* child=lv_obj_get_child(back,i);if(lv_obj_get_width(child)>10)lv_obj_center(child);}}
+    if(g.edgeLayout){lv_obj_set_pos(back,276,BOTTOM+4);lv_obj_set_size(back,80,52);curve_corner_button(back,3);for(unsigned i=0;i<lv_obj_get_child_count(back);++i){auto* child=lv_obj_get_child(back,i);if(lv_obj_get_width(child)>10)lv_obj_center(child);}}
   }
   // Keep the exploration HUD above the scene without moving its touch targets.
   if (!any_battle() && g.panel == Panel::None) {
