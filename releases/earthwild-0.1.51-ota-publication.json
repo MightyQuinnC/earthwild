@@ -1,0 +1,23 @@
+{
+  "version": "0.1.51",
+  "source_commit": "d26c54edb6f827c33c22cca0f9c2d36e1e3a43c8",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "site_commit": "4f0e5151a0f3c446f12777f5881a5fb99d8b7f8b",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_a5975bd77c688191b1ceb7daae755dd8",
+  "deployment_id": "appgdep_6b204c7e6314819197bec201d64c5fb6",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 51,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.51.bin",
+    "format": 1,
+    "sha256": "fd053ab79771a43fa2bbb90690952124176062c212ba5ac8b3df246efac0090c",
+    "size": 11991904,
+    "version": "0.1.51"
+  },
+  "live_verification": "Anonymous fixed manifest, ECDSA signature, board/version/build, complete binary size/SHA256, release page and retained prior0.1.49/50 URLs verified",
+  "checks": "Complete host regression and final legacy-padding/random-countdown test;96-seed300-900 range/reload/pause/no-backlog; actual radio helper/CPU lease tests; native LVGL voice/corner/battery-Wi-Fi/battle/scenery; watch206 and browser WASM builds",
+  "preservation": "State3 remains13848bytes; encounter countdown occupies former padding13186; reports/crc offsets unchanged. No monsters, save, Wi-Fi/password, profile/archive or partition reset. Unknown legacy padding accepted and initialized safely. No USB flash or backup.",
+  "hardware_installation": "Pending owner OTA installation",
+  "battery_validation": "Further power cuts implemented; no measured battery/current/runtime claim. CPU floor40MHz, deferred Bluetooth init, asleep Wi-FiMAX modem mode, reduced asleep key polling. Steps/shake samples and charger/gauge settings unchanged."
+}
