@@ -1,0 +1,16 @@
+{
+  "version": "0.1.33",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "source_commit": "ff99f3d",
+  "application": {
+    "bytes": 10683296,
+    "sha256": "3621c5dbae4b58aa6980f223fc9203fb4c4f296cea308db7aa053a4526f9a3c9"
+  },
+  "installation": "Application-only USB write at 0x20000; esptool exited0; flash hash verified; restarted and startup captured",
+  "runtime": "saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; setupComplete=1; UI ready; no startup panic or stack overflow observed",
+  "preservation": "Existing saved game, family archive, lifetime steps, daily baseline, player settings and Wi-Fi retained. No State/profile format changes, erase, reset or new backup.",
+  "changes": "World map fills logical368x320 play area between header/footer; no modal sheet or underlying companion scene; Nearby button opens local monster page and B returns; pan/zoom/direction/steps retained.",
+  "tests": "Native all-revealed map refresh/zoom; exact full-area viewport/body bounds; Nearby/Back; retained counters; item/Settings paging; party cycling; Wi-Fi pages/password handoff; exact saved State byte preservation; firmware build and application/package hashes match.",
+  "physical_confirmation": "Firmware startup confirmed. Owner can now review full-area map layout; on-device tap/zoom replay not claimed.",
+  "browser_demo": "Hosted demo unchanged."
+}
