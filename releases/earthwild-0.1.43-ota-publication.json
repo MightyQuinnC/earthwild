@@ -26,5 +26,16 @@
   "startup": "Loaded existing app0 bank; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; setupComplete=1; UI ready; internal16911 largest8704 PSRAM5162748; HTTPS certificate validated and signed release43 verified; no startup panic observed",
   "addressing": "App and installed bootloader built with32-bit quad-flash cache mappings; data/partition layout unchanged",
   "tests": "Both compiled flags/bootloader fit validated; negative release guards and aligned partial/full streaming/failure-stop tests passed; shake/gait/debounce/gap/non-monotonic/invalid samples passed",
-  "device_ota_installation": "Pending owner selecting Download for0.1.43; do not claim bank1 boot or successful OTA yet"
+  "device_ota_installation": {
+    "status": "succeeded",
+    "transfer": "10962000 bytes; Download100%; software SHA256 verified; esp_ota_end validated image; staged at0x1000000",
+    "timing": "~312seconds from download start to full payload; hash log reports288seconds after initial preparation",
+    "activation": "Existing save-flush activation gate completed; bootloader loaded app from0x1000000 (ota_1)",
+    "startup": "Earthwild0.1.43; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; setupComplete=1; UI ready; internal16911 largest8704 PSRAM5162728",
+    "owner_confirmation": "My monsters and progress are there",
+    "rollback_limit": "Successful bank1 boot and configured-save load observed. Trial-confirmation state was not independently read from flash."
+  },
+  "screen_testing": "Three-minute inactivity sleep observed on identical-feature bootstrap at182443ms; later wake logged at318664ms. Gesture synthetic tests passed; owner confirmed saved game, not specifically shake sensitivity.",
+  "performance_limitations": "Upfront slot erase emitted nonfatal IDLE0 watchdog warnings and one recoverable TLS read warning. Transfer continued through10\u2013100%, verified and booted successfully. An optional per-sector erase/radio-awake/scheduler tuning patch was prepared locally but not installed or published; temporary bridge5 changes were removed and source restored to the verified43 implementation. Local patch: output/hearthwild/optional-ota-streaming-tuning.patch.",
+  "preservation_result": "Owner confirmed current monsters/progress after the OTA restart; existing configured profile and archive validated. No save backup, game reset or full erase. Bootloader/app-only USB repair left partition table/NVS/save/archive/OTA selection untouched; normal successful OTA activation then updated OTA selection via ESP-IDF."
 }
