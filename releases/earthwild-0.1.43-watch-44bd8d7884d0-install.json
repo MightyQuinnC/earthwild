@@ -1,0 +1,23 @@
+{
+  "version": "0.1.43",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "device_mac": "44:bd:8d:78:84:d0",
+  "previous_watch_mac": "44:bd:8d:78:85:94",
+  "installation": "Fresh new-watch USB install; identified distinct device before erase. New device flash erased, then bootloader0x0, partition table0x8000, initial OTA selection0xf000 and published app0x20000 written; esptool exit0, all file hashes verified.",
+  "application": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 43,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.43.bin",
+    "format": 1,
+    "sha256": "a780ac3e89af81113c899efed662cfe58116bb28d05bf33a393c817afc6e1e0d",
+    "size": 10962000,
+    "version": "0.1.43"
+  },
+  "bootloader_sha256": "751b8abd647ee6f9499b842fed8f424866377201cb328e60f6d2696bc6dc7510",
+  "cache_32bit_quad_flash": true,
+  "startup": "Board206; PMU/RTC/IMU present; Earthwild0.1.43; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; Bluetooth initialized; setupComplete=0; UI ready. Internal17271 largest9216 PSRAM5163432. No startup panic observed.",
+  "owner_confirmation": "Setup and touch work",
+  "save_policy": "Fresh independent game on the new watch. No original-watch save/settings/monsters copied or modified. No player-data backup made.",
+  "bluetooth_scope": "Nearby cosmetic greetings only; owner explicitly told Bluetooth battles and trading are not implemented.",
+  "ota": "Corrected32MiB mapping in app and bootloader; same published43 as original watch. Later normal updates use signed HTTPS OTA. No separate OTA test required to install the current version on this fresh device."
+}
