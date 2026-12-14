@@ -7,6 +7,8 @@ cd "$root"
 python3 tests/browser_build_tests.py
 python3 tests/mood_manifest_tests.py
 python3 tests/watch_partition_tests.py
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/autosave_policy_tests.cpp -o "$out/autosave-policy-tests"
+"$out/autosave-policy-tests"
 sh core/test.sh
 sh nearby/test.sh
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined runtime/save_journal.cpp runtime/step_detector.cpp tests/runtime_tests.cpp -o "$out/runtime-tests"

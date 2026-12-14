@@ -6,6 +6,7 @@
 #include "nvs_archive.hpp"
 #include "archive_transaction.hpp"
 #include "confirmed_checkpoint.hpp"
+#include "autosave_policy.hpp"
 #include "nvs_platform.hpp"
 #include "player_settings.hpp"
 #include "step_detector.hpp"
@@ -72,6 +73,7 @@ hw::StepDetector detector;
 std::atomic<std::uint32_t> revision{0};
 std::atomic<std::uint32_t> savedRevision{0};
 std::atomic<bool> urgent{false},displayAwake{true};
+bool powerOffRequested=false;
 std::atomic<bool> savesEnabled{false};
 bool networkReady=false;
 std::uint64_t elapsedBase=0;
@@ -153,6 +155,7 @@ bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false
   if(!result||(result.events&Changed)==0) return static_cast<bool>(result);
   std::lock_guard<std::mutex> guard(saveMutex);
   if(!savesEnabled&&!(clockRecovery&&rootStorageAvailable&&platformAvailable&&playerPlatform.healthy())) {result=locked();return false;}
+  durable=durable||hw::checkpointBoundary(game,candidate,result);
   bool appended=false;
   const auto staged=hw::stageFamilyDelta(game,candidate,familyArchive,archiveScratch,appended);
   if(staged!=ArchiveStatus::Ok) {result=familyFailure(staged);return false;}
@@ -181,7 +184,7 @@ Result dispatch(Action action) {
   auto r=act(candidate,action,&familyArchive);
   if(r)r.events|=clock.events;
   else {publishCandidate(clock);return r;}
-  publishCandidate(r);
+  publishCandidate(r,hw::checkpointAction(action.kind));
   if(r&&(r.events&Changed)&&action.kind!=ActionKind::PetTap&&savedRevision!=revision) urgent=true;
   hw::audio_enable(game.settings.soundEnabled);
   return r;
@@ -200,7 +203,7 @@ void setScreen(bool awake) {
   hw_ui_set_display_awake(awake);
   if(!awake) hw::audio_stop();
   if(hw_board_set_screen_awake(awake)==ESP_OK) displayAwake=awake;
-  if(!awake) urgent=true;
+  // Screen sleep does not trigger a special save; gameplay owns checkpoints.
 }
 bool addAccepted(unsigned count) {
   if(!count) return true;
@@ -598,7 +601,7 @@ extern "C" void app_main() {
   for(;;) {
     const auto micros=esp_timer_get_time();
     hw_accel_sample_t sample{};
-    if(hw_board_read_accel(&sample)==ESP_OK) {
+    if(!powerOffRequested&&hw_board_read_accel(&sample)==ESP_OK) {
       if(sample.discontinuity) detector.reset();
       const bool step=detector.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000);
       if(step&&pendingSteps<1000000) ++pendingSteps;
@@ -609,14 +612,14 @@ extern "C" void app_main() {
     }
     hw_board_event_t input{};
     while(hw_board_poll_event(&input,0)) {
+      if(powerOffRequested)continue;
       if(input.type==HW_BOARD_PWR_SHORT) {
         hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
       } else if(input.type==HW_BOARD_PWR_LONG) {
         hw_voice_cancel();voiceHeld=false;
         if(pendingSteps&&hw_board_gui_lock(200)) {if(addAccepted(pendingSteps))pendingSteps=0;hw_board_gui_unlock();}
-        if(!pendingSteps&&flushSave()&&savedRevision==revision) {hw::audio_enable(false);hw_board_power_off();}
-        else hw::audio_play(hw::Sound::Error);
+        powerOffRequested=true; // Existing autosave loop drains outstanding progress; no power-off save.
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
         hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {
@@ -647,13 +650,12 @@ extern "C" void app_main() {
     if(micros-lastTick>=1000000) {
       lastTick=micros;
       if(savesEnabled&&hw_board_gui_lock(100)) {
-        if(game.settings.setupComplete) {
+        if(!powerOffRequested&&game.settings.setupComplete) {
           const auto previousMinute=game.wallMinute;Result clock{};
           if(beginCandidate(clock)) {
-            game=candidate;playerPlatform.profile()=candidateProfile;
-            // Subminute deadlines remain responsive; only real care boundaries
-            // or non-cosmetic events schedule an autosave.
-            if(game.wallMinute!=previousMinute||(clock.events&~Changed))applyEvents(clock);
+            // Preserve subminute timing without writing flash every second.
+            if(candidate.wallMinute!=previousMinute||(clock.events&~Changed))publishCandidate(clock);
+            else {game=candidate;playerPlatform.profile()=candidateProfile;}
             hw_ui_result(clock);
             if(!displayAwake) {
               candidate=game;candidateProfile=playerPlatform.profile();
@@ -683,6 +685,12 @@ extern "C" void app_main() {
     } else hasGreeting=false;
     if(revision!=savedRevision&&(urgent||micros-lastSave>=2000000)&&micros-lastSaveAttempt>=250000) {
       lastSaveAttempt=micros;if(flushSave()) lastSave=micros;
+    }
+    if(powerOffRequested&&hw_board_gui_lock(100)) {
+      if(hw::powerOffReady(true,pendingSteps!=0,savesEnabled,revision.load(),savedRevision.load())) {
+        hw::audio_enable(false);hw_board_power_off();
+      } else if(!savesEnabled) {powerOffRequested=false;hw::audio_play(hw::Sound::Error);}
+      hw_board_gui_unlock();
     }
     if(hw::network_status().update==hw::UpdateStage::Ready&&!pendingSteps&&flushSave()&&savedRevision==revision&&hw::network_activate_update()) esp_restart();
     if(!trialConfirmed&&micros>=30000000) {

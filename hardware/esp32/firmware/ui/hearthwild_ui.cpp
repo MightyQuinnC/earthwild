@@ -165,14 +165,15 @@ enum class Command {
   SetupDst,
   SetupSound,
   SetupBirthdayDefault,
-  SetupAvatar,
+  SetupAvatar, SetupEdit,
   BirthdayOpen,
   BirthdayClose,
   BirthdayShare,
   BirthdayScroll
 };
-enum class SetupStep : unsigned char { Wifi, Profile, Time, Sleep, Birthday, Ready };
+enum class SetupStep : unsigned char { Wifi, Profile, Name, Date, Time, Zone, Dst, Sleep, Wake, Birthday, Sound, Ready };
 enum class SetupField : unsigned char {
+  Hour, Minute, Period, BedHour, BedMinute, BedPeriod, WakeHour, WakeMinute, WakePeriod,
   Year,
   Month,
   Day,
@@ -226,6 +227,7 @@ struct Context {
   lv_obj_t *wifiNextLabel = nullptr;
   bool setupActive = false, setupReturning = false, setupLoaded = false;
   SetupStep setupStep = SetupStep::Wifi;
+  bool setupSingle=false;
   UiPlayerSettings setupDraft{};
   char setupError[112]{};
   lv_obj_t *playerNameInput = nullptr;
@@ -1502,6 +1504,57 @@ void update_wifi_status() {
       lv_label_set_text(g.wifiNextLabel, next);
   }
 }
+void configure_large_keyboard(lv_obj_t* kb) {
+  lv_obj_set_style_pad_all(kb,2,0);
+  lv_obj_set_style_pad_row(kb,4,0);lv_obj_set_style_pad_column(kb,4,0);
+#if LV_FONT_MONTSERRAT_18
+  lv_obj_set_style_text_font(kb,&lv_font_montserrat_18,LV_PART_ITEMS);
+#endif
+  // Seven letters across instead of twelve tiny keys on a watch.
+  static const char* lower[]={"a","b","c","d","e","f","g","\n","h","i","j","k","l","m","n","\n","o","p","q","r","s","t","u","\n","v","w","x","y","z",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
+  static const char* upper[]={"A","B","C","D","E","F","G","\n","H","I","J","K","L","M","N","\n","O","P","Q","R","S","T","U","\n","V","W","X","Y","Z",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
+  static const char* symbols[]={"0","1","2","3","4","5","6","\n","7","8","9","!","@","#","$","\n","%","^","&","*","(",")","-","\n","_","+","=","/",".",",","?","\n",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
+  static const char* moreSymbols[]={"[","]","{","}",":",";","\"","\n","'","\\","<",">","|","~","`","\n",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
+  static lv_buttonmatrix_ctrl_t letterControls[64], symbolControls[64], extraControls[64];
+  for(auto& c:letterControls)c=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  letterControls[27]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  letterControls[28]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  letterControls[29]=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  letterControls[30]=static_cast<lv_buttonmatrix_ctrl_t>(2);
+  for(auto& c:symbolControls)c=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  symbolControls[29]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  symbolControls[30]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  symbolControls[31]=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  symbolControls[32]=static_cast<lv_buttonmatrix_ctrl_t>(2);
+  for(auto& c:extraControls)c=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  extraControls[15]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  extraControls[16]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  extraControls[17]=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  extraControls[18]=static_cast<lv_buttonmatrix_ctrl_t>(2);
+  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_TEXT_LOWER,lower,letterControls);
+  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_TEXT_UPPER,upper,letterControls);
+  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_SPECIAL,symbols,symbolControls);
+  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_USER_1,moreSymbols,extraControls);
+  lv_obj_remove_event_cb(kb,lv_keyboard_def_event_cb);
+  lv_obj_add_event_cb(kb,[](lv_event_t* e){
+    auto* keyboard=static_cast<lv_obj_t*>(lv_event_get_target(e));
+    const auto selected=lv_buttonmatrix_get_selected_button(keyboard);
+    if(selected==LV_BUTTONMATRIX_BUTTON_NONE)return;
+    const char* key=lv_buttonmatrix_get_button_text(keyboard,selected);
+    const auto mode=lv_keyboard_get_mode(keyboard);
+    if(!std::strcmp(key,"Caps")){
+      lv_keyboard_set_mode(keyboard,mode==LV_KEYBOARD_MODE_TEXT_UPPER?LV_KEYBOARD_MODE_TEXT_LOWER:LV_KEYBOARD_MODE_TEXT_UPPER);return;
+    }
+    if(!std::strcmp(key,"Symbols")){
+      lv_keyboard_set_mode(keyboard,mode==LV_KEYBOARD_MODE_SPECIAL?LV_KEYBOARD_MODE_USER_1:LV_KEYBOARD_MODE_SPECIAL);return;
+    }
+    if(!std::strcmp(key,LV_SYMBOL_OK)&&g.wifiTyping){
+      capture_wifi_input();g.wifiTyping=false;g.dirty=true;return;
+    }
+    if(!std::strcmp(key,LV_SYMBOL_OK)&&g.setupActive&&g.setupStep==SetupStep::Name){command(Command::SetupNext,0,0);return;}
+    lv_keyboard_def_event_cb(e);
+  },LV_EVENT_VALUE_CHANGED,nullptr);
+}
 void draw_wifi(lv_obj_t *p) {
   if (!g.hooks.wifi_setup_available) {
     label(
@@ -1551,54 +1604,7 @@ void draw_wifi(lv_obj_t *p) {
   lv_obj_set_align(kb, LV_ALIGN_TOP_LEFT);
   lv_obj_set_pos(kb, 0, g.wifiTyping?64:g.wifiChosen?60:118);
   lv_obj_set_size(kb, g.wifiTyping?360:328, g.wifiTyping?376:g.wifiChosen?252:194);
-  lv_obj_set_style_pad_all(kb,2,0);
-  lv_obj_set_style_pad_row(kb,4,0);lv_obj_set_style_pad_column(kb,4,0);
-#if LV_FONT_MONTSERRAT_18
-  lv_obj_set_style_text_font(kb,&lv_font_montserrat_18,LV_PART_ITEMS);
-#endif
-  // Seven letters across instead of twelve tiny keys on a watch.
-  static const char* lower[]={"a","b","c","d","e","f","g","\n","h","i","j","k","l","m","n","\n","o","p","q","r","s","t","u","\n","v","w","x","y","z",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
-  static const char* upper[]={"A","B","C","D","E","F","G","\n","H","I","J","K","L","M","N","\n","O","P","Q","R","S","T","U","\n","V","W","X","Y","Z",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
-  static const char* symbols[]={"0","1","2","3","4","5","6","\n","7","8","9","!","@","#","$","\n","%","^","&","*","(",")","-","\n","_","+","=","/",".",",","?","\n",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
-  static const char* moreSymbols[]={"[","]","{","}",":",";","\"","\n","'","\\","<",">","|","~","`","\n",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
-  static lv_buttonmatrix_ctrl_t letterControls[64], symbolControls[64], extraControls[64];
-  for(auto& c:letterControls)c=static_cast<lv_buttonmatrix_ctrl_t>(1);
-  letterControls[27]=static_cast<lv_buttonmatrix_ctrl_t>(3);
-  letterControls[28]=static_cast<lv_buttonmatrix_ctrl_t>(3);
-  letterControls[29]=static_cast<lv_buttonmatrix_ctrl_t>(1);
-  letterControls[30]=static_cast<lv_buttonmatrix_ctrl_t>(2);
-  for(auto& c:symbolControls)c=static_cast<lv_buttonmatrix_ctrl_t>(1);
-  symbolControls[29]=static_cast<lv_buttonmatrix_ctrl_t>(3);
-  symbolControls[30]=static_cast<lv_buttonmatrix_ctrl_t>(3);
-  symbolControls[31]=static_cast<lv_buttonmatrix_ctrl_t>(1);
-  symbolControls[32]=static_cast<lv_buttonmatrix_ctrl_t>(2);
-  for(auto& c:extraControls)c=static_cast<lv_buttonmatrix_ctrl_t>(1);
-  extraControls[15]=static_cast<lv_buttonmatrix_ctrl_t>(3);
-  extraControls[16]=static_cast<lv_buttonmatrix_ctrl_t>(3);
-  extraControls[17]=static_cast<lv_buttonmatrix_ctrl_t>(1);
-  extraControls[18]=static_cast<lv_buttonmatrix_ctrl_t>(2);
-  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_TEXT_LOWER,lower,letterControls);
-  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_TEXT_UPPER,upper,letterControls);
-  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_SPECIAL,symbols,symbolControls);
-  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_USER_1,moreSymbols,extraControls);
-  lv_obj_remove_event_cb(kb,lv_keyboard_def_event_cb);
-  lv_obj_add_event_cb(kb,[](lv_event_t* e){
-    auto* keyboard=static_cast<lv_obj_t*>(lv_event_get_target(e));
-    const auto selected=lv_buttonmatrix_get_selected_button(keyboard);
-    if(selected==LV_BUTTONMATRIX_BUTTON_NONE)return;
-    const char* key=lv_buttonmatrix_get_button_text(keyboard,selected);
-    const auto mode=lv_keyboard_get_mode(keyboard);
-    if(!std::strcmp(key,"Caps")){
-      lv_keyboard_set_mode(keyboard,mode==LV_KEYBOARD_MODE_TEXT_UPPER?LV_KEYBOARD_MODE_TEXT_LOWER:LV_KEYBOARD_MODE_TEXT_UPPER);return;
-    }
-    if(!std::strcmp(key,"Symbols")){
-      lv_keyboard_set_mode(keyboard,mode==LV_KEYBOARD_MODE_SPECIAL?LV_KEYBOARD_MODE_USER_1:LV_KEYBOARD_MODE_SPECIAL);return;
-    }
-    if(!std::strcmp(key,LV_SYMBOL_OK)&&g.wifiTyping){
-      capture_wifi_input();g.wifiTyping=false;g.dirty=true;return;
-    }
-    lv_keyboard_def_event_cb(e);
-  },LV_EVENT_VALUE_CHANGED,nullptr);
+  configure_large_keyboard(kb);
   lv_keyboard_set_textarea(kb, g.wifiEditingPassword ? g.wifiPassword : g.wifiSsid);
   if(g.wifiSsid)lv_obj_add_event_cb(g.wifiSsid, keyboard_event, LV_EVENT_FOCUSED, kb);
   lv_obj_add_event_cb(g.wifiPassword, keyboard_event, LV_EVENT_FOCUSED, kb);
@@ -1638,6 +1644,7 @@ void begin_setup(SetupStep step = SetupStep::Wifi) {
   g.setupDraft.soundEnabled = g.s->settings.soundEnabled;
   g.setupLoaded = g.hooks.player_settings && g.hooks.player_settings(g.setupDraft);
   g.setupActive = true;
+  g.setupSingle=false;
   g.setupReturning = g.s->settings.setupComplete;
   g.setupStep = step;
   g.setupError[0] = 0;
@@ -1658,120 +1665,77 @@ bool preview_setup_clock() {
                 "Clock preview unavailable. Set the local time to continue.");
   return false;
 }
-void setup_value(const char *name, const char *value, int y, SetupField field, int increment = 1) {
-  label(g.root, name, 20, y + 8, 112);
-  label(g.root, value, 136, y + 8, 96);
-  button(g.root, "-", 240, y, 46, 36, Command::SetupAdjust, static_cast<int>(field), -increment);
-  button(g.root, "+", 298, y, 46, 36, Command::SetupAdjust, static_cast<int>(field), increment);
+void setup_value(const char *name,const char *value,int y,SetupField field,int increment=1) {
+  label(g.root,name,12,y,320,Mint);
+  auto* minus=button(g.root,"-",8,y+24,76,56,Command::SetupAdjust,static_cast<int>(field),-increment);
+  (void)minus;
+  auto* number=label(g.root,value,90,y+37,184);
+  lv_obj_set_style_text_align(number,LV_TEXT_ALIGN_CENTER,0);
+#if LV_FONT_MONTSERRAT_24
+  lv_obj_set_style_text_font(number,&lv_font_montserrat_24,0);
+#endif
+  button(g.root,"+",282,y+24,76,56,Command::SetupAdjust,static_cast<int>(field),increment);
+}
+void setup_time(unsigned minute,SetupField hour,SetupField minutes,SetupField period) {
+  char text[24];const unsigned h=minute/60;
+  std::snprintf(text,sizeof(text),"%u",h%12?h%12:12);setup_value("Hour",text,92,hour);
+  std::snprintf(text,sizeof(text),"%02u",minute%60);setup_value("Minute",text,184,minutes);
+  setup_value("AM / PM",h>=12?"PM":"AM",276,period);
 }
 void draw_setup() {
-  if (g.setupStep == SetupStep::Wifi) {
-    draw_wifi_screen(true);
-    return;
+  if(g.setupStep==SetupStep::Wifi){draw_wifi_screen(true);return;}
+  box(g.root,0,0,W,H,Ink);auto& draft=g.setupDraft;char text[80];
+  if(g.setupStep==SetupStep::Name){
+    button(g.root,"Back",4,4,64,56,Command::Back);
+    g.playerNameInput=lv_textarea_create(g.root);lv_obj_set_pos(g.playerNameInput,76,4);
+    lv_textarea_set_one_line(g.playerNameInput,true);lv_obj_set_size(g.playerNameInput,204,56);
+    lv_textarea_set_max_length(g.playerNameInput,19);
+    lv_textarea_set_placeholder_text(g.playerNameInput,*g.setupError?"Enter your name":"Your name");
+    lv_textarea_set_text(g.playerNameInput,draft.playerName);
+    if(*g.setupError)lv_obj_set_style_border_color(g.playerNameInput,lv_color_hex(0xf07475),0);
+    button(g.root,g.setupSingle?"Save":"Next",288,4,76,56,Command::SetupNext);
+    auto* kb=lv_keyboard_create(g.root);lv_obj_set_align(kb,LV_ALIGN_TOP_LEFT);lv_obj_set_pos(kb,4,68);lv_obj_set_size(kb,360,376);
+    configure_large_keyboard(kb);lv_keyboard_set_textarea(kb,g.playerNameInput);return;
   }
-  box(g.root, 0, 0, W, H, Ink);
-  const char *title = g.setupStep == SetupStep::Profile    ? "Meet your Master"
-                      : g.setupStep == SetupStep::Time     ? "Date & time"
-                      : g.setupStep == SetupStep::Sleep    ? "Sleep schedule"
-                      : g.setupStep == SetupStep::Birthday ? "Your birthday"
-                                                           : "Ready for the road";
-  label(g.root, title, 16, 18, 260);
-  const char *help = g.setupStep == SetupStep::Profile ? "Choose your look and a name."
-                     : g.setupStep == SetupStep::Time
-                         ? "Set the local clock.\nZone-only changes apply on save."
-                     : g.setupStep == SetupStep::Sleep
-                         ? "Choose a routine that fits your day.\nBedtime and wake time stay local."
-                     : g.setupStep == SetupStep::Birthday
-                         ? "Month and day only.\nLeave blank to use the setup date."
-                         : "One little world, ready to grow.";
-  auto *description = label(g.root, *g.setupError ? g.setupError : help, 20, 50, 328,
-                            *g.setupError ? 0xf3b9a0 : Mint);
-  lv_obj_set_height(description, 38);
-  lv_label_set_long_mode(description, LV_LABEL_LONG_DOT);
-  auto &draft = g.setupDraft;
-  char text[48];
-  if (g.setupStep == SetupStep::Profile) {
-    avatar_picture(g.root, 0, 76, 88, 48);
-    avatar_picture(g.root, 1, 244, 88, 48);
-    auto *boy = button(g.root, "Boy", 40, 154, 120, 36, Command::SetupAvatar, 0);
-    auto *girl = button(g.root, "Girl", 208, 154, 120, 36, Command::SetupAvatar, 1);
-    lv_obj_set_style_border_color(draft.avatar == 1 ? girl : boy, lv_color_hex(Cream), 0);
-    lv_obj_set_style_border_width(draft.avatar == 1 ? girl : boy, 2, 0);
-    g.playerNameInput = lv_textarea_create(g.root);
-    lv_obj_set_pos(g.playerNameInput, 20, 202);
-    lv_obj_set_size(g.playerNameInput, 328, 38);
-    lv_textarea_set_one_line(g.playerNameInput, true);
-    lv_textarea_set_max_length(g.playerNameInput, 19);
-    lv_textarea_set_accepted_chars(
-        g.playerNameInput, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 '-.");
-    lv_textarea_set_placeholder_text(g.playerNameInput, "Your name");
-    lv_textarea_set_text(g.playerNameInput, draft.playerName);
-    auto *keyboard = lv_keyboard_create(g.root);
-    lv_obj_set_align(keyboard, LV_ALIGN_TOP_LEFT);
-    lv_obj_set_pos(keyboard, 20, 246);
-    lv_obj_set_size(keyboard, 328, 128);
-    lv_keyboard_set_textarea(keyboard, g.playerNameInput);
-  } else if (g.setupStep == SetupStep::Time) {
-    std::snprintf(text, sizeof(text), "%u", draft.year);
-    setup_value("Year", text, 88, SetupField::Year);
-    std::snprintf(text, sizeof(text), "%02u", draft.month);
-    setup_value("Month", text, 130, SetupField::Month);
-    std::snprintf(text, sizeof(text), "%02u", draft.day);
-    setup_value("Day", text, 172, SetupField::Day);
-    std::snprintf(text, sizeof(text), "%02u:%02u", draft.hour, draft.minute);
-    setup_value("Clock", text, 214, SetupField::Clock, 15);
-    label(g.root, "Time zone", 20, 260, 210, Mint);
-    const char *zone =
-        g.hooks.time_zone_name ? g.hooks.time_zone_name(draft.timeZone) : "Unavailable";
-    auto *zoneName = label(g.root, zone ? zone : "Unavailable", 20, 282, 210);
-    lv_obj_set_height(zoneName, 18);
-    lv_label_set_long_mode(zoneName, LV_LABEL_LONG_DOT);
-    button(g.root, "-", 240, 266, 46, 36, Command::SetupAdjust, static_cast<int>(SetupField::Zone),
-           -1);
-    button(g.root, "+", 298, 266, 46, 36, Command::SetupAdjust, static_cast<int>(SetupField::Zone),
-           1);
-    button(g.root, draft.automaticDst ? "Daylight saving: automatic" : "Daylight saving: off", 20,
-           320, 324, 44, Command::SetupDst);
-  } else if (g.setupStep == SetupStep::Sleep) {
-    std::snprintf(text, sizeof(text), "%02u:%02u", draft.bedMinute / 60, draft.bedMinute % 60);
-    setup_value("Bedtime", text, 112, SetupField::Bed, 15);
-    std::snprintf(text, sizeof(text), "%02u:%02u", draft.wakeMinute / 60, draft.wakeMinute % 60);
-    setup_value("Wake", text, 180, SetupField::Wake, 15);
-    label(g.root,
-          "Sleep restores health and magic.\nFull recovery takes six hours.\nThey wake after eight "
-          "hours at most.\n\nBreakfast and play are still up to you.",
-          24, 252, 320);
-  } else if (g.setupStep == SetupStep::Birthday) {
-    if (draft.birthdayMonth)
-      std::snprintf(text, sizeof(text), "%02u", draft.birthdayMonth);
-    else
-      std::snprintf(text, sizeof(text), "--");
-    setup_value("Month", text, 120, SetupField::BirthdayMonth);
-    if (draft.birthdayDay)
-      std::snprintf(text, sizeof(text), "%02u", draft.birthdayDay);
-    else
-      std::snprintf(text, sizeof(text), "--");
-    setup_value("Day", text, 188, SetupField::BirthdayDay);
-    button(g.root, "Use setup date", 72, 268, 224, 44, Command::SetupBirthdayDefault);
-    std::snprintf(text, sizeof(text), "Setup date: %02u / %02u",
-                  draft.setupMonth ? draft.setupMonth : draft.month,
-                  draft.setupDay ? draft.setupDay : draft.day);
-    label(g.root, text, 88, 332, 240, Mint);
-  } else {
-    picture(g.root, 0, 1, 136, 88, 96);
-    button(g.root, draft.soundEnabled ? "Sound: on" : "Sound: off", 72, 194, 224, 44,
-           Command::SetupSound);
-    label(g.root,
-          g.hooks.wifi_setup_available
-              ? "PWR: sleep; hold to power off.\nBOOT: hold to talk to your companion.\nTap your "
-                "monster for care.\nProgress saves as you play.\nChange these choices in Settings."
-              : "Sleep rests the game screen.\nTalk offers phrases or your microphone.\nTap your "
-                "monster for care.\nProgress saves as you play.\nChange these choices in Settings.",
-          24, 258, 320);
+  const char* titles[]={"Wi-Fi","Choose your character","Your name","Today's date","Local time","Time zone","Daylight saving","Bedtime","Wake-up time","Your birthday","Sound","Ready for adventure"};
+  label(g.root,titles[static_cast<unsigned>(g.setupStep)],12,16,344);
+  label(g.root,*g.setupError?g.setupError:"",12,50,344,0xf3b9a0);
+  switch(g.setupStep){
+  case SetupStep::Profile:{
+    for(unsigned i=0;i<2;++i){
+      auto* card=button(g.root,"",8+i*180,92,172,272,Command::SetupAvatar,i);
+      avatar_picture(card,i,6,8,160);label(card,i?"Girl":"Boy",12,232,148);
+      if(draft.avatar==i){lv_obj_set_style_border_color(card,lv_color_hex(Cream),0);lv_obj_set_style_border_width(card,3,0);}
+    }break;
   }
-  button(g.root, "B", 281, 395, 84, 44, Command::Back);
-  button(g.root, g.setupStep == SetupStep::Ready ? (g.setupReturning ? "Apply" : "Finish") : "Next",
-         5, 395, 152, 44, Command::SetupNext);
+  case SetupStep::Date:
+    std::snprintf(text,sizeof(text),"%u",draft.year);setup_value("Year",text,92,SetupField::Year);
+    std::snprintf(text,sizeof(text),"%02u",draft.month);setup_value("Month",text,184,SetupField::Month);
+    std::snprintf(text,sizeof(text),"%02u",draft.day);setup_value("Day",text,276,SetupField::Day);break;
+  case SetupStep::Time:setup_time(draft.hour*60+draft.minute,SetupField::Hour,SetupField::Minute,SetupField::Period);break;
+  case SetupStep::Zone:{
+    const char* zone=g.hooks.time_zone_name?g.hooks.time_zone_name(draft.timeZone):"Unavailable";
+    label(g.root,zone?zone:"Unavailable",16,130,336);
+    button(g.root,"Previous",8,230,172,72,Command::SetupAdjust,static_cast<int>(SetupField::Zone),-1);
+    button(g.root,"Next zone",188,230,172,72,Command::SetupAdjust,static_cast<int>(SetupField::Zone),1);break;
+  }
+  case SetupStep::Dst:
+    button(g.root,draft.automaticDst?"Automatic  " LV_SYMBOL_OK:"Automatic",8,126,352,84,Command::SetupDst);
+    label(g.root,"Adjust the clock automatically when daylight saving changes.",16,244,336);break;
+  case SetupStep::Sleep:setup_time(draft.bedMinute,SetupField::BedHour,SetupField::BedMinute,SetupField::BedPeriod);break;
+  case SetupStep::Wake:setup_time(draft.wakeMinute,SetupField::WakeHour,SetupField::WakeMinute,SetupField::WakePeriod);break;
+  case SetupStep::Birthday:
+    std::snprintf(text,sizeof(text),draft.birthdayMonth?"%02u":"--",draft.birthdayMonth);setup_value("Month",text,104,SetupField::BirthdayMonth);
+    std::snprintf(text,sizeof(text),draft.birthdayDay?"%02u":"--",draft.birthdayDay);setup_value("Day",text,208,SetupField::BirthdayDay);
+    button(g.root,"Use setup date",8,314,352,58,Command::SetupBirthdayDefault);break;
+  case SetupStep::Sound:
+    button(g.root,draft.soundEnabled?"Sound on  " LV_SYMBOL_OK:"Sound off",8,140,352,84,Command::SetupSound);break;
+  default:
+    picture(g.root,0,1,108,92,152);
+    label(g.root,"Your adventure saves as you play.\nPWR: sleep. Hold PWR: power off.\nHold BOOT to talk.",16,274,336);break;
+  }
+  button(g.root,"Back",8,384,104,56,Command::Back);
+  button(g.root,g.setupSingle?"Save":g.setupStep==SetupStep::Ready?"Finish":"Next",180,384,180,56,Command::SetupNext);
 }
 std::uint64_t birthday_fingerprint() {
   std::uint64_t hash = 1469598103934665603ull;
@@ -2024,19 +1988,17 @@ void draw_birthday() {
       lv_obj_add_state(g.birthdayShareButton, LV_STATE_DISABLED);
   }
 }
-void draw_settings(lv_obj_t *p) {
-  button(p, LV_SYMBOL_WIFI, 3, 0, 150, 50, Command::Open, static_cast<int>(Panel::Wifi));
-  button(p, LV_SYMBOL_DOWNLOAD, 173, 0, 150, 50, Command::Open, static_cast<int>(Panel::Updates), 0,
-         g.hooks.update_available && g.hooks.update_available());
-  button(p, LV_SYMBOL_BELL, 3, 66, 150, 50, Command::Sound);
-  button(p, LV_SYMBOL_REFRESH, 173, 66, 150, 50, Command::Open, static_cast<int>(Panel::Clock));
-  const bool nearby = g.hooks.nearby_enabled && g.hooks.nearby_enabled();
-  button(p, nearby ? "Nearby  " LV_SYMBOL_OK : "Nearby  " LV_SYMBOL_CLOSE, 3, 132, 150, 50,
-         Command::Nearby);
-  button(p, LV_SYMBOL_EYE_OPEN, 173, 132, 150, 50, Command::Open,
-         static_cast<int>(Panel::Diagnostics));
-  button(p, "Setup", 3, 198, 150, 44, Command::SetupStart);
-  button(p, "Birthday", 173, 198, 150, 44, Command::BirthdayOpen);
+void draw_settings(lv_obj_t* p) {
+  int y=0;
+  button(p,"Wi-Fi",3,y,320,60,Command::Open,static_cast<int>(Panel::Wifi));y+=68;
+  const SetupStep steps[]={SetupStep::Profile,SetupStep::Name,SetupStep::Date,SetupStep::Time,SetupStep::Zone,SetupStep::Dst,SetupStep::Sleep,SetupStep::Wake,SetupStep::Birthday,SetupStep::Sound};
+  const char* names[]={"Character","Player name","Today's date","Time / AM / PM","Time zone","Daylight saving","Bedtime","Wake-up time","Birthday date","Sound"};
+  for(unsigned i=0;i<10;++i){button(p,names[i],3,y,320,60,Command::SetupEdit,static_cast<int>(steps[i]));y+=68;}
+  button(p,"Updates",3,y,320,60,Command::Open,static_cast<int>(Panel::Updates),0,g.hooks.update_available&&g.hooks.update_available());y+=68;
+  button(p,"Nearby players",3,y,320,60,Command::Nearby);y+=68;
+  button(p,"Device information",3,y,320,60,Command::Open,static_cast<int>(Panel::Diagnostics));y+=68;
+  button(p,"Birthday card",3,y,320,60,Command::BirthdayOpen);y+=68;
+  button(p,"Full setup",3,y,320,60,Command::SetupStart);
 }
 void draw_journal(lv_obj_t *p) {
   int y = 0;
@@ -3461,7 +3423,7 @@ void command(Command c, int a, int b) {
     if (a == static_cast<int>(Panel::ColdStable) && g.panel != Panel::FamilyTree)
       g.coldAfter = 0;
     if (a == static_cast<int>(Panel::Clock)) {
-      begin_setup(SetupStep::Time);
+      begin_setup(SetupStep::Date);
       break;
     }
     open(static_cast<Panel>(a));
@@ -3731,8 +3693,11 @@ void command(Command c, int a, int b) {
       open(Panel::Settings);
     }
     break;
+  case Command::SetupEdit:
+    begin_setup(static_cast<SetupStep>(a));g.setupSingle=true;break;
   case Command::SetupBack:
     g.setupError[0] = 0;
+    if(g.setupSingle){g.setupActive=false;open(Panel::Settings);break;}
     if (g.setupStep == SetupStep::Wifi) {
       if (g.setupReturning) {
         g.setupActive = false;
@@ -3752,7 +3717,7 @@ void command(Command c, int a, int b) {
   case Command::SetupNext: {
     auto &draft = g.setupDraft;
     g.setupError[0] = 0;
-    if ((g.setupStep == SetupStep::Time || g.setupStep == SetupStep::Birthday ||
+    if ((g.setupStep == SetupStep::Date || g.setupStep == SetupStep::Time || g.setupStep == SetupStep::Birthday ||
          g.setupStep == SetupStep::Ready) &&
         !preview_setup_clock()) {
       g.setupStep = SetupStep::Time;
@@ -3771,7 +3736,7 @@ void command(Command c, int a, int b) {
       g.dirty = true;
       cue(UiCue::Error);
     };
-    if (g.setupStep == SetupStep::Profile || g.setupStep == SetupStep::Ready) {
+    if (g.setupStep == SetupStep::Name || g.setupStep == SetupStep::Ready) {
       char *first = draft.playerName;
       while (*first == ' ')
         ++first;
@@ -3781,11 +3746,11 @@ void command(Command c, int a, int b) {
       std::memmove(draft.playerName, first, length);
       draft.playerName[length] = 0;
       if (!length || draft.avatar > 1) {
-        reject(SetupStep::Profile, "Choose a name for your adventure.");
+        reject(SetupStep::Name, "Choose a name for your adventure.");
         break;
       }
     }
-    if (g.setupStep == SetupStep::Time || g.setupStep == SetupStep::Ready) {
+    if (g.setupStep == SetupStep::Date || g.setupStep == SetupStep::Time || g.setupStep == SetupStep::Ready) {
       if (draft.year < 2000 || draft.year > 2099 || !draft.month || draft.month > 12 ||
           !draft.day || draft.day > month_days(draft.year, draft.month) || draft.hour > 23 ||
           draft.minute > 59) {
@@ -3793,10 +3758,10 @@ void command(Command c, int a, int b) {
         break;
       }
     }
-    if (g.setupStep == SetupStep::Sleep || g.setupStep == SetupStep::Ready) {
+    if ((g.setupStep == SetupStep::Sleep && g.setupSingle) || g.setupStep == SetupStep::Wake || g.setupStep == SetupStep::Ready) {
       if (draft.bedMinute >= 1440 || draft.wakeMinute >= 1440 ||
           draft.bedMinute == draft.wakeMinute) {
-        reject(SetupStep::Sleep, "Choose different bedtime and wake times.");
+        reject(g.setupStep==SetupStep::Wake?SetupStep::Wake:SetupStep::Sleep, "Choose different bedtime and wake times.");
         break;
       }
     }
@@ -3808,7 +3773,7 @@ void command(Command c, int a, int b) {
         break;
       }
     }
-    if (g.setupStep != SetupStep::Ready) {
+    if (g.setupStep != SetupStep::Ready && !g.setupSingle) {
       g.setupStep = static_cast<SetupStep>(static_cast<unsigned>(g.setupStep) + 1);
       forget_wifi_input();
       g.wifiSsid = g.wifiPassword = nullptr;
@@ -3846,6 +3811,21 @@ void command(Command c, int a, int b) {
       return low + ((value - low + delta) % count + count) % count;
     };
     switch (static_cast<SetupField>(a)) {
+    case SetupField::Hour:case SetupField::Minute:case SetupField::Period:
+    case SetupField::BedHour:case SetupField::BedMinute:case SetupField::BedPeriod:
+    case SetupField::WakeHour:case SetupField::WakeMinute:case SetupField::WakePeriod:{
+      const auto field=static_cast<SetupField>(a);
+      const bool bed=field==SetupField::BedHour||field==SetupField::BedMinute||field==SetupField::BedPeriod;
+      const bool wake=field==SetupField::WakeHour||field==SetupField::WakeMinute||field==SetupField::WakePeriod;
+      unsigned total=bed?d.bedMinute:wake?d.wakeMinute:d.hour*60+d.minute;
+      int h=total/60,m=total%60;
+      if(field==SetupField::Period||field==SetupField::BedPeriod||field==SetupField::WakePeriod)h=(h+12)%24;
+      else if(field==SetupField::Minute||field==SetupField::BedMinute||field==SetupField::WakeMinute)m=wrap(m,0,59,b);
+      else h=(h/12)*12+wrap(h%12,0,11,b);
+      total=h*60+m;
+      if(bed)d.bedMinute=total;else if(wake)d.wakeMinute=total;else{d.hour=h;d.minute=m;d.applyDateTime=true;}
+      break;
+    }
     case SetupField::Year:
       d.year = wrap(d.year, 2000, 2099, b);
       d.applyDateTime = true;
@@ -3899,6 +3879,7 @@ void command(Command c, int a, int b) {
   }
   case Command::SetupAvatar:
     g.setupDraft.avatar = a == 1 ? 1 : 0;
+    if(g.setupActive&&!g.setupSingle)g.setupStep=SetupStep::Name;
     g.dirty = true;
     break;
   case Command::SetupDst:

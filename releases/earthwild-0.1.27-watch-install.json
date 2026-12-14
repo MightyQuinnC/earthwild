@@ -1,0 +1,15 @@
+{
+  "version": "0.1.27",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "application": {
+    "bytes": 10660976,
+    "sha256": "509d7eb49888ca0acf4ec59738674e9fa2f6de9e23c68de81a1ca1c26e314f04"
+  },
+  "ui_init_stack_bytes": 96,
+  "installation": "Application-only at 0x20000; device checksum matched; restarted",
+  "runtime": "Earthwild UI ready: setupComplete=0; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; no startup panic observed",
+  "save_partitions": "Preserved; no reset, formatting or backup for this update",
+  "tests": "Full host suite, autosave policy, complete setup, watch touch/layout, town travel, notifications, Wi-Fi UI; renders inspected",
+  "physical_confirmation": "Owner can test new setup and power controls; no separate physical power-off or router-association result claimed",
+  "browser_demo": "Unchanged"
+}
