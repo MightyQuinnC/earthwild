@@ -3552,6 +3552,10 @@ void render() {
       draw_world();
   }
   draw_panel();
+  if(any_battle()&&(g.panel==Panel::Items||g.panel==Panel::Spells||g.panel==Panel::Targets)){
+    auto* back=icon_button(g.root,Icon::BackB,281,BOTTOM+4,Command::Back);
+    if(g.edgeLayout){lv_obj_set_pos(back,279,BOTTOM);lv_obj_set_size(back,89,64);curve_corner_button(back,3);for(unsigned i=0;i<lv_obj_get_child_count(back);++i){auto* child=lv_obj_get_child(back,i);if(lv_obj_get_width(child)>10)lv_obj_center(child);}}
+  }
   // Keep the exploration HUD above the scene without moving its touch targets.
   if (!any_battle() && g.panel == Panel::None) {
     char timeText[24], goldText[32];

@@ -1,0 +1,5 @@
+# EarthWild 0.1.46 — B returns from battle menus
+
+Includes 0.1.44 and 0.1.45. Battle Items, Spells and companion-target selection now show the normal large B icon in the bottom-right corner, including the curved watch layout. The exploration bars remain hidden in battle. B from a target picker returns to Items; B again returns to battle commands. B from Spells returns to commands. No item, MP, turn, RNG or monster condition is consumed by navigating back.
+
+Native LVGL regression opens these actual battle menus and sends click events to their visible B buttons, checking the previous screen and byte-for-byte unchanged game state. The existing hit/spell/effect tests and watch firmware build also pass. No State/profile/archive/partition changes; all existing save compatibility from 0.1.44 remains. Signed OTA publication is separate from physical installation, which needs owner confirmation. Versioned 0.1.44/45 binaries stay available unchanged for in-progress/cached downloads; users can update directly from 0.1.43 to 0.1.46.
