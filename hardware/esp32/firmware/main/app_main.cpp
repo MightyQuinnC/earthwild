@@ -80,6 +80,7 @@ bool networkReady=false;
 std::uint64_t elapsedBase=0;
 std::uint32_t voiceSession=0;
 bool voiceHeld=false;
+hw_voice_result_t pendingVoiceReply{};bool hasPendingVoiceReply=false;
 std::int64_t voiceFinishDeadline=0;
 unsigned char voiceMonster=kNoIndex;
 bool nearbyReady=false;
@@ -201,7 +202,7 @@ Result breedPair(unsigned char a,unsigned char b,const Inheritance& choices) {
   publishCandidate(r,true);return r;
 }
 void setScreen(bool awake) {
-  hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;
+  hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;
   hw_ui_voice_status(false,nullptr);
   hw_ui_set_display_awake(awake);
   if(!awake) hw::audio_stop();
@@ -623,7 +624,7 @@ extern "C" void app_main() {
           const bool mayTalk=displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&voiceMonster<game.monsterCount&&!game.monsters[voiceMonster].sleeping&&!game.monsters[voiceMonster].hibernating;
           hw_board_gui_unlock();
           if(!mayTalk){ESP_LOGW(TAG,"Voice rejected: screen=%d setup=%u saved=%d",static_cast<int>(displayAwake.load()),game.settings.setupComplete,static_cast<int>(savesEnabled.load()));continue;}
-          ++voiceSession;voiceFinishDeadline=0;voiceHeld=hw_voice_start(voiceSession);
+          ++voiceSession;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceHeld=hw_voice_start(voiceSession);
           ESP_LOGI(TAG,"Voice start: session=%u accepted=%d",static_cast<unsigned>(voiceSession),static_cast<int>(voiceHeld));
           if(hw_board_gui_lock(200)) {
             const auto status=hw_voice_status();hw_ui_voice_status(voiceHeld,status.message);hw_board_gui_unlock();
@@ -637,22 +638,27 @@ extern "C" void app_main() {
           hw_voice_finish();
         }
       }
-      else {hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;if(hw_board_gui_lock(100)){hw_ui_voice_status(false,nullptr);hw_board_gui_unlock();}}
+      else {hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;if(hw_board_gui_lock(100)){hw_ui_voice_status(false,nullptr);hw_board_gui_unlock();}}
     }
-    hw_voice_result_t spoken{};
-    while(hw_voice_poll(&spoken)) {
-      if(spoken.session_id!=voiceSession||spoken.canceled) continue;
-      voiceFinishDeadline=0;
-      ESP_LOGI(TAG,"Voice reply: session=%u recognized=%d intent=%u confidence=%.2f",static_cast<unsigned>(spoken.session_id),static_cast<int>(spoken.recognized),spoken.intent_id,static_cast<double>(spoken.confidence));
-      if(hw_board_gui_lock(100)) {
+    hw_voice_result_t received{};
+    while(hw_voice_poll(&received)) {
+      if(received.session_id!=voiceSession||received.canceled)continue;
+      voiceFinishDeadline=0;pendingVoiceReply=received;hasPendingVoiceReply=true;
+      ESP_LOGI(TAG,"Voice reply: session=%u recognized=%d intent=%u confidence=%.2f",static_cast<unsigned>(received.session_id),static_cast<int>(received.recognized),received.intent_id,static_cast<double>(received.confidence));
+    }
+    // LVGL can be busy decoding a sprite or flushing a frame. Keep the reply
+    // until the lock is available instead of consuming and silently dropping it.
+    if(hasPendingVoiceReply&&hw_board_gui_lock(100)) {
+      const auto& spoken=pendingVoiceReply;
+      if(spoken.session_id==voiceSession){
         if(spoken.recognized&&voiceMonster<game.monsterCount){
           const auto& m=game.monsters[voiceMonster];const auto reply=petConversation.ask(m,spoken.intent_id,actualElapsed());
           ESP_LOGI(TAG,"Pet reply: species=%u mood=%u",m.species,static_cast<unsigned>(reply.mood));
           hw_ui_pet_reaction(static_cast<UiPetExpression>(reply.mood),voiceMonster);
           hw::audio_banter(m.species,m.stage,reply.mood,reply.variation);
         }else hw_ui_voice_status(false,spoken.message);
-        hw_board_gui_unlock();
       }
+      hasPendingVoiceReply=false;hw_board_gui_unlock();
     }
     if(voiceFinishDeadline&&micros>=voiceFinishDeadline){
       voiceFinishDeadline=0;hw_voice_cancel();

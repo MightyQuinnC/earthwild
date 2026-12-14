@@ -75,7 +75,7 @@ enum class Icon {
   Location,
   Quests,
   Family,
-  ActionA, BackB,
+  ActionA, BackB, Town,
   Count
 };
 enum class Command {
@@ -260,7 +260,9 @@ struct Context {
   unsigned char pendingSpell = 0;
   EntityId goodbyeId=0; unsigned goodbyeStart=0;
   bool introShown = false, listening = false, noticeOpen = false, voiceNotice = false;
-  char noticeTitle[40]{}, noticeText[256]{};
+  char noticeTitle[40]{}, noticeText[1024]{}, dialoguePageText[1024]{};
+  unsigned noticeStart=0,noticeNext=0,storyStart=0,storyNext=0;
+  bool noticeMore=false,storyMore=false;
   int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 32;
   int town = -1, travelTown = 0;
   int travelCell = 40;
@@ -345,7 +347,9 @@ const unsigned short glyphs[][16] = {
     {0, 0x781e, 0x4812, 0x4812, 0x781e, 0x1008, 0x1008, 0x1ff8, 0x0180, 0x0180, 0x07e0, 0x0420,
      0x0420, 0x0420, 0x07e0, 0},
     {0x0,0x7e0,0x7e0,0x1e78,0x1e78,0x1e78,0x1e78,0x1ff8,0x1ff8,0x1e78,0x1e78,0x1e78,0x1e78,0x1e78,0x1e78,0x0},
-    {0x0,0x1fe0,0x1fe0,0x1e78,0x1e78,0x1e78,0x1e78,0x1fe0,0x1fe0,0x1e78,0x1e78,0x1e78,0x1e78,0x1fe0,0x1fe0,0x0}};
+    {0x0,0x1fe0,0x1fe0,0x1e78,0x1e78,0x1e78,0x1e78,0x1fe0,0x1fe0,0x1e78,0x1e78,0x1e78,0x1e78,0x1fe0,0x1fe0,0x0},
+    {0,0,0x0600,0x0f00,0x0f00,0x1f8c,0x3fde,0x3fde,0x3ffe,0x36da,0x36da,0x3ffe,0x36da,0x36da,0x3ffe,0}};
+
 struct IconAsset {
   unsigned char data[16 * 16 * 4]{};
   lv_image_dsc_t d{};
@@ -805,6 +809,7 @@ void draw_bars() {
     if (image) lv_obj_set_style_image_opa(image, LV_OPA_40, 0);
   }
   const bool actionAllowed = g.panel == Panel::Dialogue || g.panel == Panel::Event ||
+      (g.panel==Panel::FamilyTree&&g.familyFocus!=g.familyRoot) ||
       (g.panel == Panel::None && (g.homeTown || g.s->world.inTown ||
        currentTown(*g.s) >= 0 || atHome(*g.s) || g.s->world.camp ||
        g.s->event.type != EncounterType::None));
@@ -1312,15 +1317,17 @@ void draw_map(lv_obj_t *p) {
       const unsigned colors[]={0x617555,0x95704c,0x657a7b,0x786788};
       box(canvas,x*g.mapScale+1,y*g.mapScale+1,g.mapScale-2,g.mapScale-2,colors[tileHabitat(x,y)%4]);
     }
-  for (int t = 0; t < 3; ++t)
-    if (g.s->world.townDiscovered[t])
-      button(canvas, LV_SYMBOL_HOME, towns[t][0] * g.mapScale, towns[t][1] * g.mapScale, g.mapScale,
-             g.mapScale, Command::MapTown, t);
-  const int checkpoints[] = {40, 19, 16, 67, 70, 46};
-  for (int cell : checkpoints)
-    if (g.s->world.visited[cell]) {
-      button(canvas,cell==40?LV_SYMBOL_HOME:LV_SYMBOL_GPS,(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,Command::MapCheckpoint,cell);
-    }
+  const auto townMarker=[&](int cell,Command command,int target){
+    auto* marker=button(canvas,"",(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,command,target);
+    auto* image=lv_image_create(marker);lv_image_set_src(image,&icons[static_cast<int>(Icon::Town)].d);
+    lv_image_set_scale(image,std::min(512,(g.mapScale-4)*16));lv_image_set_antialias(image,false);lv_obj_center(image);
+  };
+  for(int t=0;t<3;++t)if(g.s->world.townDiscovered[t])townMarker(towns[t][1]*9+towns[t][0],Command::MapTown,t);
+  const int checkpoints[]={40,19,16,67,70,46};
+  for(int cell:checkpoints)if(g.s->world.visited[cell]){
+    if(cell==40)townMarker(cell,Command::MapCheckpoint,cell);
+    else button(canvas,LV_SYMBOL_GPS,(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,Command::MapCheckpoint,cell);
+  }
   auto *location = lv_image_create(canvas);
   lv_image_set_src(location, &icons[static_cast<int>(Icon::Location)].d);
   const int scale = std::min(512, g.mapScale * 8);
@@ -2140,8 +2147,6 @@ void draw_family_tree(lv_obj_t *p) {
   std::snprintf(text, sizeof(text), "Generation %llu",
                 static_cast<unsigned long long>(focus.generation));
   label(p, text, 6, 2, 250, Mint);
-  auto *home = button(p, LV_SYMBOL_HOME, 280, 0, 44, 24, Command::FamilyRoot);
-  lv_obj_set_ext_click_area(home, 6);
   if (focus.parentA || focus.parentB) {
     if (focus.parentA)
       box(p, 77, 88, 2, 12, 0x6d806a);
@@ -2487,6 +2492,33 @@ void quest_gesture(lv_event_t *e) {
   lv_indev_wait_release(input);
   command(Command::QuestTab, direction == LV_DIR_LEFT ? 1 : 0, 0);
 }
+const lv_font_t* dialogue_font(){
+#if LV_FONT_MONTSERRAT_24
+  return &lv_font_montserrat_24;
+#else
+  return LV_FONT_DEFAULT;
+#endif
+}
+const char* dialogue_page(const char* text,unsigned start,int width,int height,unsigned& next){
+  const unsigned length=std::strlen(text);start=std::min(start,length);
+  while(start<length&&(text[start]==' '||text[start]=='\n'||text[start]=='\r'))++start;
+  unsigned end=start,best=start,lastBreak=start;
+  while(end<length){
+    ++end;while(end<length&&(static_cast<unsigned char>(text[end])&0xc0)==0x80)++end;
+    const unsigned count=end-start;
+    if(count>=sizeof(g.dialoguePageText))break;
+    std::memcpy(g.dialoguePageText,text+start,count);g.dialoguePageText[count]=0;
+    lv_point_t size{};lv_text_get_size(&size,g.dialoguePageText,dialogue_font(),0,4,width,LV_TEXT_FLAG_NONE);
+    if(size.y>height)break;
+    best=end;if(text[end-1]==' '||text[end-1]=='\n')lastBreak=end;
+  }
+  unsigned cut=best;
+  if(best<length&&lastBreak>start)cut=lastBreak;
+  if(cut==start&&start<length){cut=start+1;while(cut<length&&(static_cast<unsigned char>(text[cut])&0xc0)==0x80)++cut;}
+  const unsigned count=cut-start;std::memcpy(g.dialoguePageText,text+start,count);g.dialoguePageText[count]=0;
+  next=cut;while(next<length&&(text[next]==' '||text[next]=='\n'||text[next]=='\r'))++next;
+  return g.dialoguePageText;
+}
 void draw_panel() {
   if (g.panel == Panel::None)
     return;
@@ -2728,17 +2760,19 @@ void draw_panel() {
       if (g.s->party[i] == g.selected)
         button(p, LV_SYMBOL_MINUS, 86, 195, 156, 42, Command::PartyRemove, i);
     break;
-  case Panel::Dialogue: {
-    auto *text = label(p, g.noticeText, 8, 5, 310);
-    const int town = currentTown(*g.s);
-    if (town >= 0 && g.s->world.inTown && !g.homeTown && near(3, 2) &&
-        !g.s->world.guardianDefeated[town]) {
-      lv_obj_update_layout(text);
-      button(p, "Challenge guardian", 8, 18 + lv_obj_get_height(text), 304, 44, Command::Challenge);
-    } else if (town == 2 && g.s->world.inTown && near(3, 2) && g.s->breederUnlocked) {
-      lv_obj_update_layout(text);
-      button(p, "Stable", 8, 18 + lv_obj_get_height(text), 304, 44, Command::Open,
-             static_cast<int>(Panel::Roster));
+  case Panel::Dialogue:{
+    lv_obj_update_layout(p);lv_obj_remove_flag(p,LV_OBJ_FLAG_SCROLLABLE);
+    const int town=currentTown(*g.s),height=lv_obj_get_content_height(p),width=lv_obj_get_content_width(p)-16;
+    const bool challenge=town>=0&&g.s->world.inTown&&!g.homeTown&&near(3,2)&&!g.s->world.guardianDefeated[town];
+    const bool breeder=town==2&&g.s->world.inTown&&near(3,2)&&g.s->breederUnlocked;
+    const int reserve=challenge||breeder?104:46;
+    auto* text=label(p,dialogue_page(g.noticeText,g.noticeStart,width,std::max(28,height-reserve),g.noticeNext),8,0,width);
+    lv_obj_set_style_text_font(text,dialogue_font(),0);lv_obj_set_style_text_line_space(text,4,0);
+    g.noticeMore=g.noticeNext<std::strlen(g.noticeText);
+    label(p,g.noticeMore?"A: Continue":"A: Close",8,height-30,width,Mint);
+    if(!g.noticeMore){
+      if(challenge)button(p,"Challenge guardian",8,height-98,width,56,Command::Challenge);
+      else if(breeder)button(p,"Stable",8,height-98,width,56,Command::Open,static_cast<int>(Panel::Roster));
     }
     break;
   }
@@ -2811,7 +2845,7 @@ void draw_guardian_story() {
   const auto &b = g.s->battle;
   if (g.guardianStoryId != b.id) {
     g.guardianStoryId = b.id;
-    g.guardianStoryPage = 0;
+    g.guardianStoryPage = 0;g.storyStart=g.storyNext=0;g.storyMore=false;
   }
   const unsigned t = b.guardianIndex, page = g.guardianStoryPage;
   static const char *guardianLines[3][3] = {
@@ -2860,16 +2894,18 @@ void draw_guardian_story() {
     const auto &m=g.s->monsters[g.s->party[0]];
     picture(scene,m.species,m.stage,112,128,48);
   }
-  auto *dialogue=box(scene,8,182,W-16,130,Ink,5);
+  auto *dialogue=box(scene,8,146,W-16,164,Ink,5);
   const bool boss=page==0||page==2||page==4;
   const char *speaker=page==5?town_names[t]:boss?guardianNames[t]:g.playerProfile.playerName;
   const char *line=page==5?restored[t]:boss?guardianLines[t][page/2]:heroLines[t][page/2];
   label(dialogue,speaker,10,7,330,0xffd67a);
-  label(dialogue,line,10,34,330);
+  auto* story=label(dialogue,dialogue_page(line,g.storyStart,330,112,g.storyNext),10,34,330);
+  lv_obj_set_style_text_font(story,dialogue_font(),0);lv_obj_set_style_text_line_space(story,4,0);
+  g.storyMore=g.storyNext<std::strlen(line);
   char progress[48];
   if(page==5) std::snprintf(progress,sizeof(progress),"Victory reward: %u gold",30+25*t);
   else std::snprintf(progress,sizeof(progress),"%u / 6",page+1);
-  label(scene,progress,10,314,340,Mint);
+  label(scene,progress,10,SCENE_H-18,340,Mint);
 }
 #include "battle_effects.inc"
 void draw_battle() {
@@ -2922,7 +2958,7 @@ void draw_battle() {
     label(commandBox, "Victory", 12, 10, 320);
     if (b.recruitEligible) {
       button(commandBox, "Invite", 12, 54, 150, 54, Command::Recruit);
-      button(commandBox, LV_SYMBOL_CLOSE, 185, 54, 150, 54, Command::Decline);
+      button(commandBox, "Leave", 185, 54, 150, 54, Command::Decline);
     } else
       button(commandBox, LV_SYMBOL_OK, 92, 54, 166, 54, Command::Decline);
   } else if (b.phase == BattlePhase::Lost || b.phase == BattlePhase::Fled) {
@@ -3272,8 +3308,9 @@ void finish_pet_game(Panel destination){
 void command(Command c, int a, int b) {
   if (guardian_story_pending()) {
     if (c == Command::Interact) {
-      if (g.guardianStoryId != g.s->battle.id) {g.guardianStoryId=g.s->battle.id;g.guardianStoryPage=0;}
-      if (g.guardianStoryPage < 6) ++g.guardianStoryPage;
+      if (g.guardianStoryId != g.s->battle.id) {g.guardianStoryId=g.s->battle.id;g.guardianStoryPage=0;g.storyStart=g.storyNext=0;g.storyMore=false;}
+      if(g.storyMore){g.storyStart=g.storyNext;}
+      else if(g.guardianStoryPage<6){++g.guardianStoryPage;g.storyStart=g.storyNext=0;}
       g.dirty=true;
     }
     return;
@@ -3296,6 +3333,8 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Interact:
+    if(g.panel==Panel::FamilyTree){command(Command::FamilyRoot,0,0);break;}
+    if(g.panel==Panel::Dialogue&&g.noticeMore){g.noticeStart=g.noticeNext;g.bodyScroll=0;g.body=nullptr;g.dirty=true;break;}
     if (g.restConfirm && g.panel == Panel::Dialogue) {
       close();
       if (!canPitchCamp(*g.s)) break;
@@ -4358,7 +4397,7 @@ void hw_ui_result(const Result &r) {
   if (r.events & Victory) {g.selected=g.s->party[featuredPartySlot(*g.s)];cue(UiCue::Happy,g.s->monsters[g.selected].species);hw_ui_pet_reaction(UiPetExpression::Happy);}
 }
 void hw_ui_notice(const char *title, const char *message) {
-  g.voiceNotice=false;
+  g.voiceNotice=false;g.noticeStart=g.noticeNext=0;g.noticeMore=false;
   std::snprintf(g.noticeTitle, sizeof(g.noticeTitle), "%s", title ? title : "");
   std::snprintf(g.noticeText, sizeof(g.noticeText), "%s", message ? message : "");
   open(Panel::Dialogue);

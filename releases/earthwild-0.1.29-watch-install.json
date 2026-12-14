@@ -1,0 +1,18 @@
+{
+  "version": "0.1.29",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "application": {
+    "bytes": 10668736,
+    "sha256": "19645ab2210aaa5bffe4cd7e91dc55813da5d5fe46d1705b8802acad0cdacfe9"
+  },
+  "ui_init_stack_bytes": 96,
+  "installation": "Final application-only upload at 0x20000 completed after interrupted attempt; device hash verified; restarted",
+  "runtime": "setupComplete=1; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; UI ready; no startup panic observed",
+  "speaker_volume": 100,
+  "preservation": "Existing game, family archive, player profile, Wi-Fi credentials and preferences preserved; no backup or reset",
+  "changes": "Retain speech reply until GUI lock; 24px paged dialogue with A; remove Home/X navigation controls; family root on A and exit on B; settlement map icons",
+  "tests": "Native compilation; artifact/package SHA agreement; native navigation, paged dialogue/UTF-8/complete text, actual berry touch/history, voice notice ownership, setup/Wi-Fi/notifications/watch layout",
+  "physical_confirmation": "0.1.28 owner reported voice working; recognized Hungry and Walk observed. Final volume and navigation changes installed for owner testing.",
+  "ota": "Release counter 29; feed publication and OTA validation remain separate",
+  "browser_demo": "Hosted demo unchanged"
+}

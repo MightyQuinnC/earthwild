@@ -152,7 +152,7 @@ bool audio_init() {
   if(!codec) return initFailed();
   esp_codec_dev_sample_info_t format{};format.bits_per_sample=16;format.channel=1;format.sample_rate=16000;format.mclk_multiple=256;
   if(esp_codec_dev_open(codec,&format)!=ESP_CODEC_DEV_OK) return initFailed();
-  if(esp_codec_dev_set_out_vol(codec,25)!=ESP_CODEC_DEV_OK)return initFailed();
+  if(esp_codec_dev_set_out_vol(codec,100)!=ESP_CODEC_DEV_OK)return initFailed();
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
   // This watch records through its separate ES7210, not the ES8311 DAC.
   // Select MIC1 only: standard mono I2S, no 3-channel TDM interpretation.
