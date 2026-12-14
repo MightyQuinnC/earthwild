@@ -15,6 +15,8 @@
 #include "esp_netif_sntp.h"
 #include "esp_ota_ops.h"
 #include "esp_timer.h"
+#include "esp_heap_caps.h"
+#include "esp_log.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -99,6 +101,7 @@ bool parseSigned(const std::string& envelope,Release& out) {
 }
 void checkTask(void*) {
   stage(UpdateStage::Checking,"Checking for updates");
+  ESP_LOGI("hw_update","Checking signed release feed");
   // TLS certificate dates use UTC from SNTP; local pet bedtime uses the board RTC.
   if(std::time(nullptr)<1700000000) esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
   auto client=clientFor(CONFIG_HW_UPDATE_URL);std::string body; Release next{};
@@ -110,11 +113,13 @@ void checkTask(void*) {
     release=next;
     portENTER_CRITICAL(&guard);std::snprintf(status.version,sizeof(status.version),"%s",next.version);portEXIT_CRITICAL(&guard);
     stage(UpdateStage::Available,"Update available");
+    ESP_LOGI("hw_update","Verified release %s build %lu",next.version,static_cast<unsigned long>(next.build));
   }
   worker=false;vTaskDelete(nullptr);
 }
 void installTask(void*) {
   stage(UpdateStage::Downloading,"Downloading update");staged=nullptr;
+  ESP_LOGI("hw_update","Downloading build %lu (%lu bytes)",static_cast<unsigned long>(release.build),static_cast<unsigned long>(release.size));
   auto partition=esp_ota_get_next_update_partition(nullptr);
   auto client=clientFor(release.url);esp_ota_handle_t ota=0;bool begun=false;
   bool ok=partition&&release.size<=partition->size&&client&&esp_http_client_open(client,0)==ESP_OK;
@@ -136,7 +141,7 @@ void installTask(void*) {
   ok=ok&&std::strcmp(hex,release.sha)==0;mbedtls_sha256_free(&hash);
   if(begun) { if(ok) ok=esp_ota_end(ota)==ESP_OK;else esp_ota_abort(ota); }
   if(client) {esp_http_client_close(client);esp_http_client_cleanup(client);}
-  if(ok) {staged=partition;stage(UpdateStage::Ready,"Saving before restart",100);}
+  if(ok) {staged=partition;stage(UpdateStage::Ready,"Saving before restart",100);ESP_LOGI("hw_update","Image hash verified; staged at 0x%lx",static_cast<unsigned long>(partition->address));}
   else stage(UpdateStage::Failed,"Update download failed");
   worker=false;vTaskDelete(nullptr);
 }
@@ -212,12 +217,18 @@ bool network_connect(const char* ssid,const char* password) {
 bool network_check_update() {
   if(!CONFIG_HW_UPDATE_URL[0]||!network_status().connected) return false;
   bool expected=false;if(!worker.compare_exchange_strong(expected,true)) return false;
-  if(xTaskCreate(checkTask,"update_check",8192,nullptr,3,nullptr)!=pdPASS) {worker=false;return false;}return true;
+  if(xTaskCreate(checkTask,"update_check",8192,nullptr,3,nullptr)!=pdPASS) {
+    worker=false;stage(UpdateStage::Failed,"Not enough update memory");
+    ESP_LOGE("hw_update","Check task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
+  }return true;
 }
 bool network_install_update() {
   if(network_status().update!=UpdateStage::Available||!network_status().connected) return false;
   bool expected=false;if(!worker.compare_exchange_strong(expected,true)) return false;
-  if(xTaskCreate(installTask,"update_install",12288,nullptr,3,nullptr)!=pdPASS) {worker=false;return false;}return true;
+  if(xTaskCreate(installTask,"update_install",12288,nullptr,3,nullptr)!=pdPASS) {
+    worker=false;stage(UpdateStage::Failed,"Not enough download memory");
+    ESP_LOGE("hw_update","Download task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
+  }return true;
 }
 bool network_activate_update() {
   return network_status().update==UpdateStage::Ready&&staged&&esp_ota_set_boot_partition(staged)==ESP_OK;
