@@ -268,7 +268,7 @@ struct Context {
   char noticeTitle[40]{}, noticeText[1024]{}, dialoguePageText[1024]{};
   unsigned noticeStart=0,noticeNext=0,storyStart=0,storyNext=0;
   bool noticeMore=false,storyMore=false;
-  int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 32;
+  int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 40;
   int town = -1, travelTown = 0;
   int travelCell = 40;
   Position player{3, 6}, followers[3]{{3, 6}, {2, 6}, {1, 6}};
@@ -1318,7 +1318,7 @@ void draw_book(lv_obj_t *p) {
   }
 }
 void draw_map(lv_obj_t *p) {
-  auto *viewport = box(p, 0, 0, 328, 120, 0x263b40);
+  auto *viewport = box(p, 0, 0, W, SCENE_H, 0x263b40);
   lv_obj_add_flag(viewport, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scrollbar_mode(viewport, LV_SCROLLBAR_MODE_OFF);
   lv_obj_set_scroll_dir(viewport, LV_DIR_ALL);
@@ -1353,17 +1353,18 @@ void draw_map(lv_obj_t *p) {
                  g.s->world.y * g.mapScale + g.mapScale / 2 - 15 * scale / 256);
   lv_obj_remove_flag(location, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_remove_flag(location, LV_OBJ_FLAG_SCROLLABLE);
-  button(p,"-",0,124,44,35,Command::MapScale,-8);
-  button(p,"+",204,124,44,35,Command::MapScale,8);
-  button(p,"Info",252,124,72,35,Command::Open,static_cast<int>(Panel::MapInfo));
+  const int controls=SCENE_H-50;
+  button(p,"-",6,controls,44,44,Command::MapScale,-8);
+  button(p,"+",164,controls,44,44,Command::MapScale,8);
+  button(p,"Nearby",214,controls,148,44,Command::Open,static_cast<int>(Panel::MapInfo));
   const char* headings[]={"North","East","South","West"};char text[72];
   std::snprintf(text,sizeof(text),"%s",headings[g.s->world.direction%4]);
-  button(p,text,48,124,152,35,Command::Open,static_cast<int>(Panel::Directions));
-  std::snprintf(text,sizeof(text),"Today: %llu steps",static_cast<unsigned long long>(g.hooks.daily_steps?g.hooks.daily_steps():0));label(p,text,4,164,320);
-  std::snprintf(text,sizeof(text),"Lifetime: %llu steps",static_cast<unsigned long long>(g.s->totalSteps));label(p,text,4,187,320);
-  label(p,"Nearby",4,225,82,Mint);std::uint8_t local[3]{};
-  const unsigned count=nearbySpecies(*g.s,local);
-  for(unsigned i=0;i<count;++i)picture(p,local[i],3,90+i*76,210,40,!g.s->catalog[local[i]]);
+  button(p,text,54,controls,106,44,Command::Open,static_cast<int>(Panel::Directions));
+  std::snprintf(text,sizeof(text),"Today: %llu steps",static_cast<unsigned long long>(g.hooks.daily_steps?g.hooks.daily_steps():0));
+  auto* today=label(p,text,8,8,W-16);
+  std::snprintf(text,sizeof(text),"Lifetime: %llu steps",static_cast<unsigned long long>(g.s->totalSteps));
+  auto* lifetime=label(p,text,8,31,W-16);
+  for(auto* counter:{today,lifetime}){lv_obj_remove_flag(counter,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_text_color(counter,lv_color_hex(Cream),0);lv_obj_set_style_shadow_color(counter,lv_color_hex(Ink),0);lv_obj_set_style_shadow_width(counter,2,0);}
 
 }
 void draw_map_info(lv_obj_t *p) {
@@ -2638,6 +2639,11 @@ const char* dialogue_page(const char* text,unsigned start,int width,int height,u
   return g.dialoguePageText;
 }
 void draw_panel() {
+  if(g.panel==Panel::Map){
+    g.petCount=0;auto* p=box(g.root,0,TOP,W,SCENE_H,Dark);g.body=p;draw_map(p);
+    lv_obj_update_layout(g.mapViewport);lv_obj_scroll_to(g.mapViewport,g.mapScrollX,g.mapScrollY,LV_ANIM_OFF);
+    return;
+  }
   if (g.panel == Panel::None)
     return;
   g.petCount = 0;
@@ -3259,8 +3265,9 @@ void render() {
     draw_battle();
   else {
     draw_bars();
-    g.scene = box(g.root, 0, TOP, W, SCENE_H, Dark);
-    if (g.s->world.inTown || g.homeTown)
+    g.scene = g.panel==Panel::Map?nullptr:box(g.root,0,TOP,W,SCENE_H,Dark);
+    if(g.panel==Panel::Map){}
+    else if (g.s->world.inTown || g.homeTown)
       draw_town();
     else if (g.s->world.camp)
       draw_camp();
