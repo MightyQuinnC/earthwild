@@ -1,0 +1,23 @@
+{
+  "version": "0.1.46",
+  "source_commit": "2ad69a2",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "site_commit": "e08cf6b2a78db0cf39a9da3dbb4697a6227d8d5b",
+  "deployment_id": "appgdep_6b1f842d74d08191a9d853439c1b63ec",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_f00c30cbcf1c81918a179562751cca17",
+  "status": "succeeded",
+  "hardware_installation": "Pending owner OTA installation; no USB flash or save reset performed",
+  "preservation": "State3 ABI unchanged; partition layout unchanged; existing unowned profiles remain v4. Save migration, archive, profile and naming persistence tests passed.",
+  "tests": "Full host regression suite passed for shared 0.1.44 core/platform changes; targeted native LVGL tests passed for 0.1.45 featured pet bed and 0.1.46 real B click flows in Items/Targets/Spells; final watch206 build and signed package checks passed.",
+  "notes": "Includes all 0.1.44/45 changes. Retains prior versioned binaries. Actual Bluetooth battle/trading and Link quest acquisition remain unimplemented. Downloader improvements apply after this version is installed.",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 46,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.46.bin",
+    "format": 1,
+    "sha256": "aaac967b30ce2ce568469a563fd641000192ebbd6f31dda824f5f03344363476",
+    "size": 10970816,
+    "version": "0.1.46"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
