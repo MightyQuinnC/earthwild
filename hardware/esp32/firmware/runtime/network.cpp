@@ -101,14 +101,16 @@ bool parseSigned(const std::string& envelope,Release& out) {
   for(unsigned i=0;ok&&i<64;++i) ok=(out.sha[i]>='0'&&out.sha[i]<='9')||(out.sha[i]>='a'&&out.sha[i]<='f');
   cJSON_Delete(json);return ok;
 }
+bool fetchRelease(Release& next){
+  auto client=clientFor(CONFIG_HW_UPDATE_URL);std::string body;
+  const bool ok=client&&get(client,body)&&parseSigned(body,next);
+  if(client){esp_http_client_close(client);esp_http_client_cleanup(client);}return ok;
+}
 void checkTask(void*) {
   stage(UpdateStage::Checking,"Checking for updates");
   ESP_LOGI("hw_update","Checking signed release feed");
-  // TLS certificate dates use UTC from SNTP; local pet bedtime uses the board RTC.
-  if(std::time(nullptr)<1700000000) esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
-  auto client=clientFor(CONFIG_HW_UPDATE_URL);std::string body; Release next{};
-  bool ok=client&&get(client,body)&&parseSigned(body,next);
-  if(client) {esp_http_client_close(client);esp_http_client_cleanup(client);}
+  if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
+  Release next{};const bool ok=fetchRelease(next);
   if(!ok) stage(UpdateStage::Failed,"Update check failed");
   else if(next.build<=kReleaseBuild) stage(UpdateStage::Current,"Up to date");
   else {
@@ -120,37 +122,49 @@ void checkTask(void*) {
   worker=false;vTaskDeleteWithCaps(nullptr);
 }
 void installTask(void*) {
-  stage(UpdateStage::Downloading,"Downloading update");staged=nullptr;
+  stage(UpdateStage::Checking,"Refreshing update offer");staged=nullptr;
+  Release latest{};
+  if(!fetchRelease(latest)){stage(UpdateStage::Failed,"Cannot check latest release. Retry.");worker=false;vTaskDelete(nullptr);return;}
+  if(latest.build<=kReleaseBuild){stage(UpdateStage::Current,"Up to date");worker=false;vTaskDelete(nullptr);return;}
+  release=latest;portENTER_CRITICAL(&guard);std::snprintf(status.version,sizeof(status.version),"%s",latest.version);portEXIT_CRITICAL(&guard);
+  stage(UpdateStage::Downloading,"Downloading update");
   ESP_LOGI("hw_update","Downloading build %lu (%lu bytes)",static_cast<unsigned long>(release.build),static_cast<unsigned long>(release.size));
+  wifi_ps_type_t previousPs=WIFI_PS_MIN_MODEM;
+  const bool restorePs=esp_wifi_get_ps(&previousPs)==ESP_OK;
+  if(restorePs)esp_wifi_set_ps(WIFI_PS_NONE);
   auto partition=esp_ota_get_next_update_partition(nullptr);
   auto client=clientFor(release.url);esp_ota_handle_t ota=0;bool begun=false;
+  const char* failure="Cannot open download. Retry update.";
   bool ok=partition&&release.size<=partition->size&&client&&esp_http_client_open(client,0)==ESP_OK;
-  if(ok) {auto length=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(length<0||length==release.size);}
-  if(ok) {stage(UpdateStage::Downloading,"Preparing update slot");const auto err=esp_ota_begin(partition,release.size,&ota);ok=err==ESP_OK;begun=ok;if(!ok)ESP_LOGE("hw_update","OTA begin: %s",esp_err_to_name(err));}
+  if(ok) {failure="Download unavailable. Check updates.";auto length=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(length<0||length==release.size);}
+  if(ok) {stage(UpdateStage::Downloading,"Preparing update slot");failure="Cannot prepare update slot. Retry.";const auto err=esp_ota_begin(partition,OTA_WITH_SEQUENTIAL_WRITES,&ota);ok=err==ESP_OK;begun=ok;if(!ok)ESP_LOGE("hw_update","OTA begin: %s",esp_err_to_name(err));}
   const auto downloadStarted=esp_timer_get_time();unsigned loggedPercent=0;
   mbedtls_sha256_context hash;mbedtls_sha256_init(&hash);mbedtls_sha256_starts(&hash,0);
   constexpr unsigned bufferSize=4096;
   auto* buffer=static_cast<unsigned char*>(heap_caps_malloc(bufferSize,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
   ok=ok&&buffer;std::uint32_t received=0;
   while(ok&&received<release.size) {
+    failure="Connection interrupted. Retry update.";
     const int n=esp_http_client_read(client,reinterpret_cast<char*>(buffer),std::min<std::size_t>(bufferSize,release.size-received));
     if(n<=0) {ok=false;break;}
     ok=writeOtaChunk(buffer,static_cast<std::size_t>(n),[&](const unsigned char* page,std::size_t length){const auto err=esp_ota_write(ota,page,length);if(err!=ESP_OK)ESP_LOGE("hw_update","OTA write: %s",esp_err_to_name(err));return err==ESP_OK;})&&mbedtls_sha256_update(&hash,buffer,n)==0;
     received+=n;const unsigned percent=received*100u/release.size;stage(UpdateStage::Downloading,"Downloading update",percent);
     if(percent/10>loggedPercent/10){loggedPercent=percent;ESP_LOGI("hw_update","Download %u%% (%lu bytes)",percent,static_cast<unsigned long>(received));}
-    taskYIELD();
+    vTaskDelay(1); // Let idle/radio tasks run between bounded flash writes.
   }
-  if(ok) {unsigned char extra;ok=esp_http_client_read(client,reinterpret_cast<char*>(&extra),1)==0&&esp_http_client_is_complete_data_received(client);}
+  if(ok) {failure="Incomplete download. Retry update.";unsigned char extra;ok=esp_http_client_read(client,reinterpret_cast<char*>(&extra),1)==0&&esp_http_client_is_complete_data_received(client);}
   std::array<unsigned char,32> digest{};char hex[65]{};
   ok=ok&&received==release.size&&mbedtls_sha256_finish(&hash,digest.data())==0;
   for(unsigned i=0;i<digest.size();++i) std::snprintf(hex+i*2,3,"%02x",digest[i]);
+  if(ok)failure="Download hash mismatch. Retry update.";
   ok=ok&&std::strcmp(hex,release.sha)==0;mbedtls_sha256_free(&hash);
   heap_caps_free(buffer);
   if(ok)ESP_LOGI("hw_update","SHA256 verified: %lu bytes in %lld seconds",static_cast<unsigned long>(received),static_cast<long long>((esp_timer_get_time()-downloadStarted)/1000000));
-  if(begun) { if(ok){const auto err=esp_ota_end(ota);ok=err==ESP_OK;if(!ok)ESP_LOGE("hw_update","OTA final verification: %s",esp_err_to_name(err));}else esp_ota_abort(ota); }
+  if(begun) { if(ok){failure="Firmware validation failed. Check updates.";const auto err=esp_ota_end(ota);ok=err==ESP_OK;if(!ok)ESP_LOGE("hw_update","OTA final verification: %s",esp_err_to_name(err));}else esp_ota_abort(ota); }
   if(client) {esp_http_client_close(client);esp_http_client_cleanup(client);}
+  if(restorePs)esp_wifi_set_ps(previousPs);
   if(ok) {staged=partition;stage(UpdateStage::Ready,"Saving before restart",100);ESP_LOGI("hw_update","Image hash verified; staged at 0x%lx",static_cast<unsigned long>(partition->address));}
-  else stage(UpdateStage::Failed,"Update download failed");
+  else stage(UpdateStage::Failed,failure);
   worker=false;vTaskDelete(nullptr);
 }
 void reconnect(void*) { if(!network_status().connected&&network_status().configured&&!worker&&!scanning) esp_wifi_connect(); }

@@ -45,6 +45,7 @@ struct PlatformProfile {
   std::uint64_t stepDay=0,stepDayBaseline=0;
   bool stepCounterReady=false;
   std::uint16_t chestItems[12]{};
+  bool linkDevice=false; // Permanent key item. Future story grant; never a consumable.
 };
 constexpr std::size_t kPlatformProfileBytes=192;
 inline void syncDailySteps(PlatformProfile& p,const hearthwild::State& s){

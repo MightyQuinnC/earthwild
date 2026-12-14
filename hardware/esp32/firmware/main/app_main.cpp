@@ -357,6 +357,7 @@ bool birthdayDue() {
   auto profile=playerPlatform.profile();const auto raw=rawClockSecond(profile);hw::CalendarTime local{};
   return profile.clockValid&&hw::localCalendar(raw+profile.rawToUtcSecond,profile.timeZone,profile.automaticDst,local)&&hw::birthdayDue(profile,local);
 }
+Result renamePet(EntityId id,const char* name){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=renameMonster(candidate,id,name);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result chestTransfer(unsigned item,unsigned quantity,bool deposit){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::transferHome(candidate,candidateProfile,item,quantity,deposit);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 int claimHint(unsigned source,unsigned detail) {
@@ -411,7 +412,7 @@ hw::PetConversation petConversation;
 void nearbyEnable(bool yes) {
   if(!nearbyReady) {hw::audio_play(hw::Sound::Error);return;}
   hw_nearby_set_enabled(yes);
-  if(preferences&&nvs_set_u8(preferences,"nearby",yes?1:0)==ESP_OK) nvs_commit(preferences);
+  if(playerPlatform.profile().linkDevice&&preferences&&nvs_set_u8(preferences,"nearby",yes?1:0)==ESP_OK) nvs_commit(preferences);
 }
 std::uint32_t journalReadReceipt() { return journalReceipt; }
 bool saveJournalReceipt(std::uint32_t receipt) {
@@ -572,7 +573,7 @@ extern "C" void app_main() {
     unsigned char enabled=1;
     if(nvs_open("earthwild_prefs",NVS_READWRITE,&preferences)==ESP_OK) nvs_get_u8(preferences,"nearby",&enabled);
     const auto& lead=game.monsters[game.party[0]];
-    hw_nearby_set_pet(lead.species,lead.stage);hw_nearby_set_enabled(nearbyReady&&enabled);
+    hw_nearby_set_pet(lead.species,lead.stage);hw_nearby_set_enabled(nearbyReady&&enabled&&playerPlatform.profile().linkDevice);
   }
   ESP_LOGI(TAG,"UI memory: internal=%u largest=%u PSRAM=%u",static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
   while(!hw_board_gui_lock(1000)) {
@@ -584,7 +585,10 @@ extern "C" void app_main() {
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
     hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;hooks.touch_feedback=[](){hw_board_vibrate(25);};
-    hooks.display_sleep=[](){setScreen(false);};hooks.add_test_steps=[](unsigned count){addAccepted(count);};
+    hooks.display_sleep=[](){setScreen(false);};
+    hooks.build_version=[]()->const char*{return esp_app_get_description()->version;};
+    hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};
+    hooks.device_info=[]()->const char*{static char info[160];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\n410 x 502 display\nAutosaves %s",savesEnabled?"ready":"unavailable");return info;};
     hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;
     hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;
     hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
@@ -596,7 +600,7 @@ extern "C" void app_main() {
     hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
-    hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
+    hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;
@@ -614,6 +618,7 @@ extern "C" void app_main() {
   std::int64_t greetingAt=0;
   unsigned char advertisedSpecies=255,advertisedStage=255;
   hw::UpdateStage previousUpdate=hw::UpdateStage::Unconfigured;
+  unsigned previousUpdatePercent=~0u;char previousUpdateDetail[96]{};
   for(;;) {
     const auto micros=esp_timer_get_time();
     hw_accel_sample_t sample{};
@@ -715,8 +720,8 @@ extern "C" void app_main() {
         }
         hw_board_gui_unlock();
       }
-      const auto update=hw::network_status().update;
-      if(update!=previousUpdate&&hw_board_gui_lock(100)) {hw_ui_refresh();hw_board_gui_unlock();previousUpdate=update;}
+      const auto network=hw::network_status();
+      if((network.update!=previousUpdate||network.percent!=previousUpdatePercent||std::strcmp(network.detail,previousUpdateDetail))&&hw_board_gui_lock(100)) {hw_ui_refresh();hw_board_gui_unlock();previousUpdate=network.update;previousUpdatePercent=network.percent;std::snprintf(previousUpdateDetail,sizeof(previousUpdateDetail),"%s",network.detail);}
     }
     if(hw_board_gui_lock(20)) {
       hw_ui_tick();const auto updating=hw::network_status().update;

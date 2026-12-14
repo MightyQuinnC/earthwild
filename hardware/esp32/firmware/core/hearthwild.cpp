@@ -675,7 +675,7 @@ Result act(State& s,Action a,const FamilyArchive* archive){
  if(!revivalCount(s))return fail(Error::NeedItem,"No revival seeds remain.");
  --s.inventory.revivals;m.hp=std::max<unsigned>(1,stats(m).hp/3);m.persistentShield=0;m.persistentShieldTurns=0;m.conditionTag=0xa5;break;
  }
- case ActionKind::UseMedicine:case ActionKind::UseEther:{if(a.a>=s.monsterCount)return fail(Error::Invalid,"Choose a companion.");if(!atHome(s)&&!s.world.camp&&!s.world.inTown)return fail(Error::NeedHome,"Use recovery items at home, camp, or an inn.");auto& m=s.monsters[a.a];if(m.hibernating)return fail(Error::Sleeping,"Wake this companion from hibernation first.");const auto st=stats(m);if(a.kind==ActionKind::UseMedicine){if(!s.inventory.medicine)return fail(Error::NeedItem,"Buy medicine at a shop.");if(!m.hp)return fail(Error::NoTarget,"Use a revival seed or a full rest for a knocked-out monster.");if(m.hp>=st.hp)return fail(Error::Invalid,"This companion is already healthy.");--s.inventory.medicine;m.hp=std::min<unsigned>(st.hp,m.hp+medicineHealing(m));}else{if(!s.inventory.ether)return fail(Error::NeedItem,"No ether remains.");if(m.mp>=st.mp)return fail(Error::Invalid,"This companion already has full magic.");--s.inventory.ether;m.mp=std::min<unsigned>(st.mp,m.mp+14);}break;}
+ case ActionKind::UseMedicine:case ActionKind::UseEther:{if(a.a>=s.monsterCount)return fail(Error::Invalid,"Choose a companion.");if(!inParty(s,a.a))return fail(Error::NoParty,"Choose a companion in your party.");auto& m=s.monsters[a.a];if(m.hibernating)return fail(Error::Sleeping,"Wake this companion from hibernation first.");if(!m.hp)return fail(Error::NoTarget,"Use a revival seed for a knocked-out companion.");const auto st=stats(m);if(a.kind==ActionKind::UseMedicine){if(!s.inventory.medicine)return fail(Error::NeedItem,"Buy medicine at a shop.");if(!m.hp)return fail(Error::NoTarget,"Use a revival seed or a full rest for a knocked-out monster.");if(m.hp>=st.hp)return fail(Error::Invalid,"This companion is already healthy.");--s.inventory.medicine;m.hp=std::min<unsigned>(st.hp,m.hp+medicineHealing(m));}else{if(!s.inventory.ether)return fail(Error::NeedItem,"No ether remains.");if(m.mp>=st.mp)return fail(Error::Invalid,"This companion already has full magic.");--s.inventory.ether;m.mp=std::min<unsigned>(st.mp,m.mp+14);}break;}
  case ActionKind::SetDirection:if(a.a>3)return fail(Error::Invalid,"Choose a compass direction.");if(s.world.direction!=a.a)s.world.stepRemainder=0;s.world.direction=a.a;break;
  case ActionKind::DiscardItem:{
   if(s.event.type!=EncounterType::None||s.pendingRecruitId)return fail(Error::Busy,"Finish the encounter first.");
@@ -821,6 +821,19 @@ Result restoreCold(State& s,const PetRecord& pet){
 }
 
 namespace { template<class S> std::uint32_t checksum(const S& s){std::uint32_t crc=0xffffffffu;const auto* bytes=reinterpret_cast<const std::uint8_t*>(&s);for(std::size_t i=0;i<offsetof(S,crc);i++){crc^=bytes[i];for(unsigned b=0;b<8;b++)crc=(crc>>1)^(0xedb88320u&(~(crc&1u)+1u));}return ~crc;} }
+Result renameMonster(State& s,EntityId id,const char* name){
+  if(!name||s.battle.phase==BattlePhase::Waiting||s.battle.phase==BattlePhase::Manual)return result(Error::Busy,"Cannot rename during battle.");
+  unsigned index=0;for(;index<s.monsterCount&&s.monsters[index].id!=id;++index){}
+  if(index==s.monsterCount)return result(Error::Invalid,"That companion is unavailable.");
+  while(*name==' ')++name;
+  std::size_t length=std::strlen(name);while(length&&name[length-1]==' ')--length;
+  if(!length||length>=sizeof(s.monsters[index].nickname))return result(Error::Invalid,"Use 1 to 19 letters or symbols.");
+  for(std::size_t i=0;i<length;++i)if(static_cast<unsigned char>(name[i])<32||static_cast<unsigned char>(name[i])>126)return result(Error::Invalid,"Use the letters and symbols on the keyboard.");
+  char clean[20]{};std::memcpy(clean,name,length);
+  if(!std::strcmp(clean,s.monsters[index].nickname))return result();
+  std::memcpy(s.monsters[index].nickname,clean,sizeof(clean));sealState(s);
+  return result(Error::None,"Companion renamed.",Changed);
+}
 void sealState(State& s){s.magic=kMagic;s.version=kSaveVersion;s.bytes=sizeof(State);s.crc=checksum(s);}
 namespace {
 template<class S> bool validateStateImpl(const S& s,bool legacyCaps){

@@ -242,6 +242,7 @@ std::uint8_t nearbySpecies(const State&, std::uint8_t out[3]);
 std::uint16_t questProgress(const State&, std::uint8_t town);
 // Repeated local dates never reopen an already claimed daily request.
 bool questRepeatAvailable(const State&, std::uint8_t town);
+Result renameMonster(State&, EntityId, const char* name);
 void sealState(State&);
 bool validateState(const State&);
 // One exact committed-prefix pass; bounded PSRAM scratch, non-reentrant.

@@ -32,6 +32,8 @@ std::uint32_t currentGeneration=0;
 std::atomic<bool> captureRequested{false};
 bool rxEnabled=false;
 bool initialized=false,attempted=false;
+static const std::int16_t toneTable[256]={0,804,1608,2410,3212,4011,4808,5602,6393,7179,7962,8739,9512,10278,11039,11793,12539,13279,14010,14732,15446,16151,16846,17530,18204,18868,19519,20159,20787,21403,22005,22594,23170,23731,24279,24811,25329,25832,26319,26790,27245,27683,28105,28510,28898,29268,29621,29956,30273,30571,30852,31113,31356,31580,31785,31971,32137,32285,32412,32521,32609,32678,32728,32757,32767,32757,32728,32678,32609,32521,32412,32285,32137,31971,31785,31580,31356,31113,30852,30571,30273,29956,29621,29268,28898,28510,28105,27683,27245,26790,26319,25832,25329,24811,24279,23731,23170,22594,22005,21403,20787,20159,19519,18868,18204,17530,16846,16151,15446,14732,14010,13279,12539,11793,11039,10278,9512,8739,7962,7179,6393,5602,4808,4011,3212,2410,1608,804,0,-804,-1608,-2410,-3212,-4011,-4808,-5602,-6393,-7179,-7962,-8739,-9512,-10278,-11039,-11793,-12539,-13279,-14010,-14732,-15446,-16151,-16846,-17530,-18204,-18868,-19519,-20159,-20787,-21403,-22005,-22594,-23170,-23731,-24279,-24811,-25329,-25832,-26319,-26790,-27245,-27683,-28105,-28510,-28898,-29268,-29621,-29956,-30273,-30571,-30852,-31113,-31356,-31580,-31785,-31971,-32137,-32285,-32412,-32521,-32609,-32678,-32728,-32757,-32767,-32757,-32728,-32678,-32609,-32521,-32412,-32285,-32137,-31971,-31785,-31580,-31356,-31113,-30852,-30571,-30273,-29956,-29621,-29268,-28898,-28510,-28105,-27683,-27245,-26790,-26319,-25832,-25329,-24811,-24279,-23731,-23170,-22594,-22005,-21403,-20787,-20159,-19519,-18868,-18204,-17530,-16846,-16151,-15446,-14732,-14010,-13279,-12539,-11793,-11039,-10278,-9512,-8739,-7962,-7179,-6393,-5602,-4808,-4011,-3212,-2410,-1608,-804};
+bool combatSound(Sound s){return s==Sound::Hit||s==Sound::Hurt||s==Sound::Fire||s==Sound::Magic||s==Sound::Ice||s==Sound::Heal;}
 struct Cue {Sound sound;unsigned species;unsigned stage=2;PetMood mood=PetMood::Happy;unsigned variation=0;};
 void releaseChannel(i2s_chan_handle_t& channel) {
   if(!channel) return;
@@ -61,16 +63,29 @@ void note(float hz,unsigned duration,float amplitude=2200) {
   constexpr unsigned rate=16000, chunk=256;
   std::int16_t samples[chunk]{};
   const unsigned total=duration*rate/1000;
+  const auto increment=static_cast<std::uint32_t>(hz*(4294967296.0/rate));
   for(unsigned n=0;n<total;n+=chunk) {
     if(!enabled || listening || generation.load()!=currentGeneration) return;
     const unsigned count=std::min(chunk,total-n);
     for(unsigned i=0;i<count;++i) {
       const unsigned t=n+i;
-      const float envelope=std::min(1.0f,std::min(t/160.0f,(total-t)/240.0f));
-      const float phase=t*6.283185307f*hz/rate;
-      samples[i]=static_cast<std::int16_t>((std::sin(phase)+0.15f*std::sin(phase*2))*amplitude*envelope);
+      const unsigned envelope=std::min(1024u,std::min(t*1024/160,(total-t)*1024/240));
+      const std::uint32_t phase=increment*t;
+      const int tone=toneTable[phase>>24]+toneTable[(phase*2u)>>24]/7;
+      const int scaled=static_cast<int>(tone*amplitude/32768);
+      samples[i]=static_cast<std::int16_t>(scaled*static_cast<int>(envelope)/1024);
     }
     if(esp_codec_dev_write(codec,samples,count*sizeof(samples[0]))!=ESP_CODEC_DEV_OK) return;
+  }
+}
+void impact(unsigned duration,bool hurt){
+  constexpr unsigned rate=16000,totalMax=2048;const unsigned total=std::min(totalMax,duration*rate/1000);
+  std::int16_t pcm[256];std::uint32_t random=0x4a317u,phase=0;
+  for(unsigned n=0;n<total;n+=256){
+    if(!enabled||listening||generation.load()!=currentGeneration)return;
+    const unsigned count=std::min(256u,total-n);
+    for(unsigned i=0;i<count;++i){const unsigned t=n+i,left=total-t;random=random*1664525u+1013904223u;phase+=static_cast<std::uint32_t>((hurt?85:145)*(4294967296.0/rate));const int noise=int((random>>19)&8191)-4096;const int tone=toneTable[phase>>24]/12;const int envelope=static_cast<int>(left*1024/total);pcm[i]=static_cast<std::int16_t>((noise/3+tone)*envelope/1024*envelope/1024);}
+    if(esp_codec_dev_write(codec,pcm,count*sizeof(pcm[0]))!=ESP_CODEC_DEV_OK)return;
   }
 }
 void task(void*) {
@@ -97,12 +112,12 @@ void task(void*) {
       case Sound::Discovery:note(659,80);note(880,80);note(1319,180);break;
       case Sound::Encounter:note(523,60);note(659,60);note(784,100);break;
       case Sound::Stop: break; // UI cue 6 is reserved for the browser stop command.
-      case Sound::Hit: note(190,35,3000);note(95,70,2500);break;
-      case Sound::Hurt: note(150,60,2500);note(70,90,2300);break;
-      case Sound::Fire: for(unsigned i=0;i<7;++i)note(130+i*93,35,2400-i*180);break;
-      case Sound::Magic: note(440,55);note(660,55);note(990,75);note(1320,100);break;
-      case Sound::Ice: note(1760,45,1600);note(1320,55,1600);note(2093,90,1500);break;
-      case Sound::Heal: note(523,70);note(659,70);note(1047,130);break;
+      case Sound::Hit: impact(70,false);break;
+      case Sound::Hurt: impact(90,true);break;
+      case Sound::Fire: for(unsigned i=0;i<4;++i)note(170+i*120,25,2000-i*180);break;
+      case Sound::Magic: note(440,35);note(880,35);note(1320,55);break;
+      case Sound::Ice: note(1760,35,1400);note(2093,65,1300);break;
+      case Sound::Heal: note(523,40);note(659,40);note(1047,70);break;
       case Sound::Growth: {
         const float melody[]={523,659,784,1047,988,880,784,1047,1319};
         for(unsigned i=0;i<9;++i) note(melody[i],i==8?1400:540,1700);
@@ -177,7 +192,7 @@ bool audio_init() {
   return initialized;
 }
 void audio_enable(bool yes) { enabled=yes;if(!yes&&queue)xQueueReset(queue); }
-void audio_play(Sound sound,unsigned species) { if(enabled&&queue&&!listening){Cue cue{sound,species};xQueueSend(queue,&cue,0);} }
+void audio_play(Sound sound,unsigned species) { if(enabled&&queue&&!listening){if(combatSound(sound)){++generation;xQueueReset(queue);}Cue cue{sound,species};xQueueSend(queue,&cue,0);} }
 void audio_banter(unsigned species,unsigned stage,PetMood mood,unsigned variation){if(enabled&&queue&&!listening){Cue cue{Sound::Banter,species,stage,mood,variation};xQueueSend(queue,&cue,0);}}
 void audio_stop() {++generation;if(queue)xQueueReset(queue);}
 void audio_set_listening(bool yes) {
