@@ -1,0 +1,4 @@
+#include "../runtime/wifi_retry.hpp"
+#include <cassert>
+#include <cstdio>
+int main(){hw::WifiRetry r;assert(r.due(0));r.started(0);assert(!r.due(10000)&&!r.expired(29999)&&r.expired(30000));r.disconnected(1000);assert(!r.inFlight&&!r.due(5999)&&r.due(6000));r.started(6000);r.disconnected(7000);assert(!r.due(16999)&&r.due(17000));r.started(17000);r.disconnected(18000);assert(!r.due(37999)&&r.due(38000));r.disconnected(40000);assert(!r.due(69999)&&r.due(70000));for(unsigned i=0;i<100;++i)r.disconnected(80000);assert(r.failures==4&&r.nextMs==110000);r.connected();assert(!r.inFlight&&!r.failures);r.disconnected(120000);assert(r.nextMs==125000);r.manual();assert(r.due(120000)&&!r.failures);puts("PASS reconnect starts immediately, one in-flight attempt, stalled association timeout, 5/10/20/30-second backoff, success reset and manual retry without credentials");}

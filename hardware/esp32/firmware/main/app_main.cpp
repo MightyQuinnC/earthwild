@@ -611,6 +611,11 @@ extern "C" void app_main() {
     hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
     hooks.family_related=[](EntityId a,EntityId b,bool& kin){return archiveAvailable?familyArchive.related(game.gameUuid,game.archiveHead,a,b,kin):ArchiveStatus::IoError;};
     hooks.stable_cold_page=coldPage;hooks.archive_pet=archivePet;hooks.restore_pet=restorePet;
+    hooks.battery_status=[](){hw_board_battery_t b{};UiBattery out{};
+      if(hw_board_battery(&b)==ESP_OK&&b.available&&b.present){out.available=true;out.charging=b.charging;out.percent=b.percent;}
+      return out;};
+    hooks.wifi_saved_ssid=[]()->const char*{static char ssid[33]{};const auto status=hw::network_status();std::memcpy(ssid,status.ssid,sizeof(ssid));return status.configured?ssid:"";};
+    hooks.wifi_reconnect=[](){return networkReady&&hw::network_reconnect();};
     hooks.wifi_setup_available=true;hooks.wifi_connected=[](){return networkReady&&hw::network_status().connected;};
     hooks.wifi_scan=[](){return networkReady&&hw::network_scan();};
     hooks.wifi_scan_status=[](){UiWifiScan out{};auto in=hw::network_scan_status();out.revision=in.revision;out.count=in.count;out.scanning=in.scanning;out.failed=in.failed;for(unsigned i=0;i<in.count;++i){std::memcpy(out.rows[i].ssid,in.rows[i].ssid,33);out.rows[i].signal=in.rows[i].signal;out.rows[i].secured=in.rows[i].secured;}return out;};

@@ -119,7 +119,7 @@ enum class Command {
   MapScale,
   ClockChange,
   ClockSave,
-  WifiConnect, WifiScan, WifiChoose, WifiManual,
+  WifiConnect, WifiReconnect, WifiPasswordEdit, WifiScan, WifiChoose, WifiManual,
   UpdateCheck,
   UpdateInstall,
   Sound,
@@ -242,7 +242,10 @@ struct Context {
   char wifiName[33]{}, wifiSecret[64]{};
   unsigned wifiPage=0;
   bool wifiPicking=false, wifiChosen=false, wifiTyping=false; UiWifiScan wifiScan{};
-  bool wifiSubmitted = false, wifiEditingPassword = false;
+  bool wifiSubmitted = false, wifiEditingPassword = false, wifiSavedView=false, wifiUseManual=false;
+  UiBattery battery{};
+  std::uint32_t batteryAt=0;
+  lv_obj_t* batteryLabel=nullptr;
   unsigned wifiStatusAt = 0;
   lv_obj_t *wifiNextLabel = nullptr;
   bool setupActive = false, setupReturning = false, setupLoaded = false;
@@ -1656,7 +1659,7 @@ void forget_wifi_input() {
   std::memset(g.wifiName, 0, sizeof(g.wifiName));
   std::memset(g.wifiSecret, 0, sizeof(g.wifiSecret));
   g.wifiSubmitted = g.wifiEditingPassword = false;
-  g.wifiPicking=g.wifiChosen=g.wifiTyping=false;
+  g.wifiPicking=g.wifiChosen=g.wifiTyping=g.wifiSavedView=g.wifiUseManual=false;
 }
 void update_wifi_status() {
   if (!g.wifiStatus)
@@ -1766,6 +1769,17 @@ void draw_wifi(lv_obj_t *p) {
         8, 18, 312);
     return;
   }
+  const char* saved=g.hooks.wifi_saved_ssid?g.hooks.wifi_saved_ssid():"";
+  if(!g.wifiPicking&&!g.wifiTyping&&!g.wifiChosen&&!g.wifiUseManual&&saved&&*saved){
+    g.wifiSavedView=true;
+    label(p,saved,6,8,310,Mint);
+    label(p,"Password saved. Reconnects automatically.",6,46,310);
+    button(p,"Reconnect",0,116,324,58,Command::WifiReconnect);
+    button(p,"Change password",0,184,324,58,Command::WifiPasswordEdit);
+    button(p,"Other network",0,252,324,58,Command::WifiScan);
+    return;
+  }
+  g.wifiSavedView=false;
   if(g.wifiPicking && g.hooks.wifi_scan_status) {
     g.wifiScan=g.hooks.wifi_scan_status();
     button(p,g.wifiScan.scanning?"Scanning...":"Scan again",0,0,158,52,Command::WifiScan);
@@ -3442,9 +3456,25 @@ void layout_watch_canvas(){
   lv_obj_set_style_transform_scale(g.root,scale,0);lv_obj_set_pos(g.root,(pw-W*scale/256)/2,(ph-H*scale/256)/2);
   lv_obj_set_style_radius(g.root,edge?52:0,0);lv_obj_set_style_clip_corner(g.root,edge,0);
 }
+void draw_battery_hud(){
+  g.batteryLabel=nullptr;
+  if(!g.hooks.battery_status)return;
+  if(g.battery.available&&g.battery.charging){
+    auto* body=box(g.root,163,TOP+7,30,16,Cream,0);lv_obj_set_style_bg_opa(body,LV_OPA_TRANSP,0);
+    lv_obj_set_style_border_color(body,lv_color_hex(Cream),0);lv_obj_set_style_border_width(body,2,0);
+    box(g.root,193,TOP+11,3,8,Cream);
+    // Pixel lightning bolt inside the battery; distinct from the settings gear.
+    box(g.root,177,TOP+9,5,5,Cream);box(g.root,174,TOP+13,7,4,Cream);box(g.root,176,TOP+16,4,5,Cream);
+  }else{
+    char text[12];if(g.battery.available&&g.battery.percent>=0&&g.battery.percent<=100)std::snprintf(text,sizeof(text),"%d%%",g.battery.percent);
+    else std::snprintf(text,sizeof(text),"--%%");
+    g.batteryLabel=hud_label(g.root,text,148,TOP+3,72,LV_TEXT_ALIGN_CENTER);
+  }
+}
 void render() {
   if (!g.s || !g.root)
     return;
+  g.batteryLabel=nullptr;
   g.dirty = false;
   layout_watch_canvas();g.voiceOverlayLabel=nullptr;
   if (!atHome(*g.s)){g.homeTown=false;g.homeRoom=false;g.stableVisit=false;}
@@ -3546,8 +3576,9 @@ void render() {
                   hour % 12 ? hour % 12 : 12, minute % 60, hour < 12 ? "AM" : "PM");
     std::snprintf(goldText, sizeof(goldText), "Gold %lu",
                   static_cast<unsigned long>(g.s->inventory.gold));
-    hud_label(g.root,timeText,8,TOP+3,160);
-    hud_label(g.root,goldText,176,TOP+3,W-184,LV_TEXT_ALIGN_RIGHT);
+    hud_label(g.root,timeText,8,TOP+3,136);
+    hud_label(g.root,goldText,222,TOP+3,W-230,LV_TEXT_ALIGN_RIGHT);
+    draw_battery_hud();
   }
   g.renderedPanel = g.panel;
 
@@ -4467,25 +4498,43 @@ void command(Command c, int a, int b) {
     g.dirty = true;
     break;
   case Command::WifiScan:
-    capture_wifi_input();g.wifiPicking=true;g.wifiPage=0;
+    capture_wifi_input();g.wifiSavedView=false;g.wifiPicking=true;g.wifiPage=0;
     if(g.hooks.wifi_scan)g.hooks.wifi_scan();
     g.dirty=true;break;
   case Command::WifiManual:
-    g.wifiPicking=false;g.wifiChosen=false;g.dirty=true;break;
+    g.wifiPicking=false;g.wifiChosen=false;g.wifiUseManual=true;g.dirty=true;break;
   case Command::WifiChoose:
     if(a>=0 && a<g.wifiScan.count){
+      g.wifiUseManual=false;
       std::snprintf(g.wifiName,sizeof(g.wifiName),"%s",g.wifiScan.rows[a].ssid);
       std::memset(g.wifiSecret,0,sizeof(g.wifiSecret));g.wifiEditingPassword=true;
       g.wifiPicking=false;g.wifiChosen=true;g.wifiTyping=true;g.dirty=true;
+      const char* saved=g.hooks.wifi_saved_ssid?g.hooks.wifi_saved_ssid():"";
+      if(saved&&*saved&&!std::strcmp(saved,g.wifiName)&&g.hooks.wifi_reconnect){
+        g.hooks.wifi_reconnect();g.wifiChosen=g.wifiTyping=false;g.wifiSubmitted=true;
+      }
     }
     break;
+  case Command::WifiReconnect:
+    if(!g.hooks.wifi_reconnect||!g.hooks.wifi_reconnect())cue(UiCue::Error);
+    else g.wifiSubmitted=true;
+    g.dirty=true;break;
+  case Command::WifiPasswordEdit:{
+    const char* saved=g.hooks.wifi_saved_ssid?g.hooks.wifi_saved_ssid():"";
+    if(!saved||!*saved)break;
+    std::snprintf(g.wifiName,sizeof(g.wifiName),"%s",saved);std::memset(g.wifiSecret,0,sizeof(g.wifiSecret));
+    g.wifiChosen=g.wifiTyping=g.wifiEditingPassword=true;g.wifiSavedView=false;g.dirty=true;break;
+  }
   case Command::WifiConnect:
     if (g.hooks.wifi_setup_available && g.hooks.wifi_connect && g.wifiPassword &&
         (g.wifiChosen?g.wifiName[0]:(g.wifiSsid&&*lv_textarea_get_text(g.wifiSsid)))) {
       capture_wifi_input();
       g.hooks.wifi_connect(g.wifiName, g.wifiSecret);
       g.wifiSubmitted = true;
-      g.wifiTyping=false;g.dirty=true;
+      g.wifiTyping=false;
+      const char* saved=g.hooks.wifi_saved_ssid?g.hooks.wifi_saved_ssid():"";
+      if(saved&&*saved&&!std::strcmp(saved,g.wifiName)){g.wifiChosen=false;std::memset(g.wifiSecret,0,sizeof(g.wifiSecret));g.wifiSsid=g.wifiPassword=nullptr;}
+      g.dirty=true;
       update_wifi_status();
     } else
       cue(UiCue::Error);
@@ -4705,6 +4754,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
     g.journalReadReceipt = hooks.journal_read_receipt();
   g.dirty = true;
   init_icons();
+  if(hooks.battery_status){g.battery=hooks.battery_status();g.batteryAt=lv_tick_get();}
   if (hooks.player_settings)
     g.profileLoaded = hooks.player_settings(g.playerProfile);
   auto *surface=lv_obj_create(nullptr);
@@ -4754,6 +4804,10 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
+  if(g.hooks.battery_status&&now-g.batteryAt>=5000){
+    g.batteryAt=now;const auto b=g.hooks.battery_status();
+    if(b.available!=g.battery.available||b.charging!=g.battery.charging||b.percent!=g.battery.percent){g.battery=b;if(g.panel==Panel::None&&!g.setupActive)g.dirty=true;}
+  }
   if(g.voiceOverlayUntil&&now>=g.voiceOverlayUntil){g.voiceOverlayUntil=0;g.voiceOverlay[0]=0;g.listening=false;g.dirty=true;}
   if(g.battleHurtAt&&now>=g.battleHurtAt){g.battleHurtAt=0;cue(UiCue::Hurt);}
   if(g.battleVictoryAt&&now>=g.battleVictoryAt){g.battleVictoryAt=0;if(g.s->partyCount)cue(UiCue::Happy,g.s->monsters[g.s->party[featuredPartySlot(*g.s)]].species);}

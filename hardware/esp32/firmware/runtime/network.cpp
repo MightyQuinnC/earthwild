@@ -1,4 +1,5 @@
 #include "network.hpp"
+#include "wifi_retry.hpp"
 #include "ota_stream.hpp"
 #include <algorithm>
 #include <atomic>
@@ -40,6 +41,7 @@ WifiScan scanStatus{};
 std::atomic<bool> scanning{false};
 std::atomic<bool> worker{false};
 esp_timer_handle_t reconnectTimer=nullptr;
+WifiRetry retry;
 const esp_partition_t* staged=nullptr;
 struct Release { char url[512],version[32],sha[65]; std::uint32_t size,build; } release{};
 void stage(UpdateStage s,const char* detail,unsigned percent=0) {
@@ -167,7 +169,20 @@ void installTask(void*) {
   else stage(UpdateStage::Failed,failure);
   worker=false;vTaskDelete(nullptr);
 }
-void reconnect(void*) { if(!network_status().connected&&network_status().configured&&!worker&&!scanning) esp_wifi_connect(); }
+void reconnect(void*) {
+  if(worker||scanning)return;
+  const auto now=esp_timer_get_time()/1000;
+  bool attempt=false,timeout=false;
+  portENTER_CRITICAL(&guard);
+  if(status.configured&&!status.connected){
+    timeout=retry.expired(now);
+    if(timeout)retry.disconnected(now);
+    else if(retry.due(now)){retry.started(now);attempt=true;}
+  }
+  portEXIT_CRITICAL(&guard);
+  if(timeout){esp_wifi_disconnect();return;}
+  if(attempt&&esp_wifi_connect()!=ESP_OK){portENTER_CRITICAL(&guard);retry.disconnected(now);portEXIT_CRITICAL(&guard);}
+}
 void event(void*,esp_event_base_t base,int32_t id,void*) {
   if(base==WIFI_EVENT&&id==WIFI_EVENT_SCAN_DONE) {
     static wifi_ap_record_t records[32]; uint16_t count=32;
@@ -188,10 +203,10 @@ void event(void*,esp_event_base_t base,int32_t id,void*) {
     portENTER_CRITICAL(&guard);next.revision=scanStatus.revision+1;scanStatus=next;portEXIT_CRITICAL(&guard);
     scanning=false;
   } else if(base==IP_EVENT&&id==IP_EVENT_STA_GOT_IP) {
-    portENTER_CRITICAL(&guard);status.connected=true;portEXIT_CRITICAL(&guard);
+    portENTER_CRITICAL(&guard);status.connected=true;retry.connected();portEXIT_CRITICAL(&guard);
     network_check_update();
   } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_DISCONNECTED) {
-    portENTER_CRITICAL(&guard);status.connected=false;portEXIT_CRITICAL(&guard);
+    portENTER_CRITICAL(&guard);status.connected=false;retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
   }
 }
 }
@@ -214,7 +229,8 @@ bool network_init() {
   wifi_init_config_t init=WIFI_INIT_CONFIG_DEFAULT();if(esp_wifi_init(&init)!=ESP_OK) return false;
   if(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,event,nullptr)!=ESP_OK ||
      esp_event_handler_register(IP_EVENT,IP_EVENT_STA_GOT_IP,event,nullptr)!=ESP_OK) return false;
-  esp_wifi_set_storage(WIFI_STORAGE_FLASH);
+  // Preserve the driver's saved SSID/password across OTA and power cycles.
+  if(esp_wifi_set_storage(WIFI_STORAGE_FLASH)!=ESP_OK)return false;
   esp_sntp_config_t sntp=ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
   esp_netif_sntp_init(&sntp);
   if(esp_wifi_set_mode(WIFI_MODE_STA)!=ESP_OK||esp_wifi_start()!=ESP_OK) return false;
@@ -222,22 +238,42 @@ bool network_init() {
   if(esp_wifi_get_config(WIFI_IF_STA,&cfg)==ESP_OK&&cfg.sta.ssid[0]) {
     portENTER_CRITICAL(&guard);status.configured=true;
     std::snprintf(status.ssid,sizeof(status.ssid),"%.32s",reinterpret_cast<char*>(cfg.sta.ssid));portEXIT_CRITICAL(&guard);
-    esp_wifi_connect();
+    portENTER_CRITICAL(&guard);retry.started(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
+    if(esp_wifi_connect()!=ESP_OK){portENTER_CRITICAL(&guard);retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);}
   }
   esp_timer_create_args_t timer{};timer.callback=reconnect;timer.name="wifi_retry";
-  if(esp_timer_create(&timer,&reconnectTimer)==ESP_OK) esp_timer_start_periodic(reconnectTimer,60000000);
+  if(esp_timer_create(&timer,&reconnectTimer)==ESP_OK) esp_timer_start_periodic(reconnectTimer,5000000);
   return true;
+}
+bool network_reconnect() {
+  if(!network_status().configured||worker||scanning)return false;
+  if(network_status().connected)return true;
+  portENTER_CRITICAL(&guard);const bool busy=retry.inFlight;portEXIT_CRITICAL(&guard);
+  if(busy)return true;
+  portENTER_CRITICAL(&guard);retry.manual();portEXIT_CRITICAL(&guard);reconnect(nullptr);return true;
 }
 bool network_connect(const char* ssid,const char* password) {
   if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>63||worker||scanning) return false;
+  // A blank field for the same secured network must never erase its secret.
+  wifi_config_t saved{};
+  if(!password[0]&&esp_wifi_get_config(WIFI_IF_STA,&saved)==ESP_OK&&saved.sta.password[0]&&
+     !std::strncmp(reinterpret_cast<const char*>(saved.sta.ssid),ssid,32))return network_reconnect();
   wifi_config_t cfg{};std::memcpy(cfg.sta.ssid,ssid,std::strlen(ssid));std::memcpy(cfg.sta.password,password,std::strlen(password));
   cfg.sta.threshold.authmode=WIFI_AUTH_OPEN;
   esp_wifi_disconnect();if(esp_wifi_set_config(WIFI_IF_STA,&cfg)!=ESP_OK) return false;
-  portENTER_CRITICAL(&guard);status.configured=true;std::snprintf(status.ssid,sizeof(status.ssid),"%s",ssid);portEXIT_CRITICAL(&guard);
-  return esp_wifi_connect()==ESP_OK;
+  portENTER_CRITICAL(&guard);status.configured=true;retry.manual();retry.started(esp_timer_get_time()/1000);std::snprintf(status.ssid,sizeof(status.ssid),"%s",ssid);portEXIT_CRITICAL(&guard);
+  const auto connected=esp_wifi_connect();
+  if(connected!=ESP_OK){portENTER_CRITICAL(&guard);retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);}
+  return connected==ESP_OK;
 }
 bool network_check_update() {
-  if(!CONFIG_HW_UPDATE_URL[0]||!network_status().connected) return false;
+  if(!CONFIG_HW_UPDATE_URL[0])return false;
+  if(!network_status().connected){
+    const bool saved=network_status().configured;
+    stage(UpdateStage::Idle,saved?"Reconnecting saved Wi-Fi...":"Connect Wi-Fi in Settings.");
+    if(saved)network_reconnect();
+    return false;
+  }
   bool expected=false;if(!worker.compare_exchange_strong(expected,true)) return false;
   if(xTaskCreateWithCaps(checkTask,"update_check",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS) {
     worker=false;stage(UpdateStage::Failed,"Not enough update memory");
