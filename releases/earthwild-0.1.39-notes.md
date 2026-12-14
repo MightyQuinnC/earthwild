@@ -1,0 +1,7 @@
+# EarthWild 0.1.39 — pixel-art cottage / OTA
+
+Replaces the home room's geometric placeholder scenery with detailed pixel-art timber walls, wood floors, quilted bed, fireplace stove, open monster book on the desk, chest, companion bed, rug and window. Master: assets/home/cottage-interior.png. export_home.py deterministically resamples to the existing 368x320 logical scene and emits a235520-byte RGB565 flash constant; no extra runtime bitmap allocation. Existing approach cells, furniture interactions, follower/avatar layers, A actions and B exit remain. No game/profile/family schema changes.
+
+Watch206 firmware builds as0.1.39/build39. Native room rendered and inspected at410x502; home/stable/bed/desk/cooking/storage and eligible-choice regressions pass. Viewing does not mutate the save.
+
+Release delivery is the existing signed HTTPS updater, not USB. Owner approved public firmware downloads at hearthwild-device-updates. Only the app binary, signed manifest, release metadata and download instructions are published. Source, saves, signing keys and player/network credentials remain private. Signature verified against the public key already installed. Board ID, version/build, image length and SHA256 are signed. Device writes the inactive app slot; activation uses the existing save-flush gate and rollback confirmation. No erase, backup or reset. Publication and owner-confirmed device installation are separate verification steps.

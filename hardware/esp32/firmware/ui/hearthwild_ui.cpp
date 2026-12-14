@@ -16,6 +16,7 @@
 
 namespace hearthwild {
 namespace {
+#include "generated/home-room.inc"
 constexpr int W = 368, H = 448, TOP = 64, BOTTOM = 384, SCENE_H = BOTTOM - TOP;
 constexpr unsigned Ink = 0x172c32, Cream = 0xf7e6b5, Mint = 0xafd5b0, Dark = 0x203638;
 enum class Panel {
@@ -1167,28 +1168,11 @@ void draw_town() {
   avatar_picture(g.scene, g.playerProfile.avatar, 36 + g.player.x * 44, 14 + g.player.y * 44, 32);
 }
 void draw_home_room(){
-  for(int y=0;y<7;++y)for(int x=0;x<7;++x){
-    const bool wall=x==0||x==6||y==0||y==6;
-    box(g.scene,30+x*44,12+y*44,44,44,wall?0x514333:((x+y)%2?0x96754d:0x9e7c52));
-    if(!town_blocked(x,y)){auto* hit=box(g.scene,30+x*44,12+y*44,44,44,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TownTap,x,y);}
-  }
-  auto* rug=box(g.scene,145,145,80,80,0x8c5350,3);lv_obj_set_style_border_width(rug,3,0);lv_obj_set_style_border_color(rug,lv_color_hex(0xd4b775),0);lv_obj_remove_flag(rug,LV_OBJ_FLAG_CLICKABLE);
-  box(g.scene,284,21,28,28,0xc5b78f,2);box(g.scene,288,25,20,20,0x8ebdc4);box(g.scene,297,25,2,20,0xe7debd);box(g.scene,288,34,20,2,0xe7debd);
-  for(unsigned i=0;i<std::min(2u,unsigned(g.s->partyCount));++i){auto* photo=box(g.scene,60+i*32,22,25,28,0x6b4d34,2);const auto& pet=g.s->monsters[g.s->party[i]];picture(photo,pet.species,pet.stage,2,3,21);}
-  // Cooking stove, supply chest, and a soft companion mat.
-  box(g.scene,162,56,44,44,0x4c4539,3);box(g.scene,168,64,32,20,0x222d2b,4);box(g.scene,171,60,26,6,0xb5b8aa,3);box(g.scene,174,88,20,8,0xdf9c48,2);
-  auto* stove=box(g.scene,162,56,44,44,0);lv_obj_set_style_bg_opa(stove,LV_OPA_TRANSP,0);lv_obj_add_flag(stove,LV_OBJ_FLAG_CLICKABLE);bind(stove,Command::TownTap,3,2);
-  box(g.scene,76,190,38,32,0x704c2e,3);box(g.scene,76,190,38,12,0x9d7746,3);box(g.scene,91,199,8,10,0xd8b96b,1);
-  auto* chest=box(g.scene,74,188,44,40,0);lv_obj_set_style_bg_opa(chest,LV_OPA_TRANSP,0);lv_obj_add_flag(chest,LV_OBJ_FLAG_CLICKABLE);bind(chest,Command::TownTap,2,4);
-  box(g.scene,252,190,36,36,0x6b9290,14);box(g.scene,258,196,24,24,0x9fc0ad,10);box(g.scene,259,237,10,10,0xdab36d,5);
-  auto* mat=box(g.scene,250,188,42,42,0);lv_obj_set_style_bg_opa(mat,LV_OPA_TRANSP,0);lv_obj_add_flag(mat,LV_OBJ_FLAG_CLICKABLE);bind(mat,Command::TownTap,4,4);
-  box(g.scene,162,276,44,44,0x46382b); // Room doorway; only B leaves.
-  box(g.scene,72,54,48,88,0x47382c,3);box(g.scene,77,59,38,77,0xd6d8c1,3);
-  box(g.scene,80,63,32,20,0xf3e7c8,3);box(g.scene,77,90,38,45,0x527d76,2);
-  box(g.scene,244,60,80,50,0x5b402b,3);box(g.scene,250,66,68,34,0x9c7448,2);
-  auto* book=lv_image_create(g.scene);lv_image_set_src(book,&icons[static_cast<int>(Icon::Book)].d);lv_image_set_scale(book,384);lv_obj_set_pos(book,272,70);
-  for(auto dest:{Position{1,3},Position{5,3}}){auto* hit=box(g.scene,dest.x==1?72:244,54,dest.x==1?48:80,88,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TownTap,dest.x,dest.y);}
-  hud_label(g.scene,"Your room",48,14,272,LV_TEXT_ALIGN_CENTER);
+  auto* background=lv_image_create(g.scene);lv_image_set_src(background,&homeRoomImage);lv_obj_set_pos(background,0,0);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
+  // Artwork replaces scenery only. Original paths, approach cells and explicit A interactions remain.
+  for(int y=0;y<7;++y)for(int x=0;x<7;++x)if(!town_blocked(x,y)){auto* hit=box(g.scene,30+x*44,12+y*44,44,44,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TownTap,x,y);}
+  struct FurnitureHit{int x,y,w,h,dx,dy;};
+  for(const auto& f:{FurnitureHit{72,54,48,88,1,3},FurnitureHit{244,60,80,50,5,3},FurnitureHit{162,56,44,44,3,2},FurnitureHit{74,188,44,40,2,4},FurnitureHit{250,188,52,42,4,4}}){auto* hit=box(g.scene,f.x,f.y,f.w,f.h,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TownTap,f.dx,f.dy);}
   for(int i=int(g.s->partyCount)-1;i>=0;--i){auto at=g.followers[i];auto* hit=box(g.scene,30+at.x*44,12+at.y*44,44,44,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);track_pet(companion_picture(hit,g.s->party[i],0,0,40),g.s->party[i]);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::PetTap,g.s->party[i]);}
   avatar_picture(g.scene,g.playerProfile.avatar,36+g.player.x*44,14+g.player.y*44,32);
 }
