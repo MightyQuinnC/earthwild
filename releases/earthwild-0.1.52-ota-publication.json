@@ -1,0 +1,23 @@
+{
+  "version": "0.1.52",
+  "source_commit": "4cc46c267d233dcd9c5a572ed8944216ae8cf1f6",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "site_commit": "1bbd1a9577fece66a50101db5c871a32d1bb47ff",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_c7acea3e98888191af960b16c71c1fd5",
+  "deployment_id": "appgdep_6b204f9af2bc81918ee3896020d5bbc2",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 52,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.52.bin",
+    "format": 1,
+    "sha256": "effc9dc1598f8ec8811dda359168599b887020f23dd7a05826185a56b017f391",
+    "size": 11994480,
+    "version": "0.1.52"
+  },
+  "live_verification": "Anonymous signed manifest, ECDSA signature, board/version/build, full download size/SHA256, release page and retained0.1.50/51 URLs verified",
+  "checks": "Complete host suite and temporary-Link policy/actual shutdown-helper tests; final paused travel with saved steps; native LVGL Link ownership/start/greeting/B/end/navigation/sleep/encounter/reinit/status/reopen and nearby-test/power-WiFi/voice/corner screens; watch206 and shared browser WASM builds",
+  "preservation": "Monsters, saves, permanent Link, inventories, Wi-Fi credentials and profile/archive/State3/partitions unchanged. Accepted steps continue to save while travel pauses during Link. No USB flash, backup or reset.",
+  "hardware_installation": "Owner OTA/two-watch verification pending",
+  "scope": "Existing cosmetic greeting transport only. Session ends on completion, cancel, timeout or sleep; background manager deinitializes host/controller. Bluetooth battles, trading, GATT connections/pairing and their disconnect hooks are not implemented."
+}
