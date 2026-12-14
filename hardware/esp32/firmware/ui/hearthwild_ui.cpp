@@ -1196,14 +1196,25 @@ unsigned bag_count(unsigned i);
 unsigned stored_count(unsigned item){return g.hooks.chest_count?g.hooks.chest_count(item):0;}
 unsigned chest_limit(){const unsigned source=g.chestDeposit?bag_count(g.chestItem):stored_count(g.chestItem),dest=g.chestDeposit?stored_count(g.chestItem):bag_count(g.chestItem);return std::min(source,60000u-std::min(60000u,dest));}
 void large_text(lv_obj_t* text){lv_obj_set_style_text_font(text,&lv_font_montserrat_18,0);}
+bool recipe_ready(unsigned index){
+  if(index>=3||!g.hooks.cook_home)return false;
+  const auto& r=hw::homeRecipes[index];unsigned consumed=0;
+  for(unsigned i=0;i<3;++i){if(bag_count(r.item[i])<r.amount[i])return false;if(r.item[i]==r.output)consumed+=r.amount[i];}
+  return bag_count(r.output)-consumed+r.quantity<=60000;
+}
 void draw_kitchen(lv_obj_t* p){
-  for(unsigned i=0;i<3;++i){const auto& recipe=hw::homeRecipes[i];auto* card=button(p,"",4,i*76,320,68,Command::RecipeSelect,i);large_text(label(card,recipe.name,12,8,296));char detail[64];std::snprintf(detail,sizeof(detail),"Makes %u %s",recipe.quantity,recipe.output==0?"meals":"fine treats");label(card,detail,12,38,296);}
+  unsigned choices[3],count=0;
+  for(unsigned i=0;i<3;++i)if(recipe_ready(i))choices[count++]=i;
+  // Prefer the output in shortest supply; ties preserve the familiar recipe order.
+  std::stable_sort(choices,choices+count,[](unsigned a,unsigned b){return bag_count(hw::homeRecipes[a].output)<bag_count(hw::homeRecipes[b].output);});
+  for(unsigned row=0;row<count;++row){unsigned i=choices[row];const auto& recipe=hw::homeRecipes[i];auto* card=button(p,"",4,row*76,320,68,Command::RecipeSelect,i);large_text(label(card,recipe.name,12,8,296));char detail[64];std::snprintf(detail,sizeof(detail),"Makes %u %s",recipe.quantity,recipe.output==0?"meals":"fine treats");label(card,detail,12,38,296);}
+  if(!count)large_text(label(p,"No recipes ready. Bring ingredients from your trips or chest.",8,12,310));
 }
 void draw_cook_recipe(lv_obj_t* p){
   const auto& recipe=hw::homeRecipes[std::min(2u,g.recipeIndex)];large_text(label(p,recipe.name,8,0,312));bool ready=g.hooks.cook_home;unsigned row=0;
   for(unsigned i=0;i<3;++i)if(recipe.amount[i]){const auto have=bag_count(recipe.item[i]);char line[100];std::snprintf(line,sizeof(line),"%s %u   Have %u",hw::homeItemNames[recipe.item[i]],recipe.amount[i],have);auto* text=label(p,line,8,34+row++*32,312,have>=recipe.amount[i]?Cream:0xf4a59a);large_text(text);ready=ready&&have>=recipe.amount[i];}
   char output[64];std::snprintf(output,sizeof(output),"Makes %u %s",recipe.quantity,recipe.output==0?"meals":"fine treats");large_text(label(p,output,8,138,312));
-  auto* cook=button(p,"Cook",4,168,320,62,Command::CookConfirm);lv_obj_set_style_text_font(cook,&lv_font_montserrat_24,0);if(!ready){lv_obj_remove_flag(cook,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(cook,LV_OPA_40,0);}
+  auto* cook=button(p,"Cook",4,168,320,62,Command::CookConfirm);lv_obj_set_style_text_font(cook,&lv_font_montserrat_24,0);if(!ready||!recipe_ready(g.recipeIndex)){lv_obj_remove_flag(cook,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(cook,LV_OPA_40,0);}
 }
 void draw_chest(lv_obj_t* p){
   button(p,g.chestDeposit?"Store *":"Store",4,0,156,44,Command::ChestMode,1);button(p,g.chestDeposit?"Take":"Take *",168,0,156,44,Command::ChestMode,0);unsigned row=0;
@@ -1269,13 +1280,31 @@ void draw_care(lv_obj_t *p) {
   if(at_stable())button(p,"Stable keeper",5,212,284,36,Command::Open,static_cast<int>(Panel::StableKeeper),0,stable_needs_care());
 
 }
+bool breed_adult(unsigned i){
+  if(i>=g.s->monsterCount||!resident_in_party(i))return false;
+  const auto& m=g.s->monsters[i];return m.stage==3&&!m.hibernating&&!m.sleeping&&!m.bred&&!m.partnerId;
+}
+bool breed_pair(unsigned a,unsigned b){
+  if(a==b||!breed_adult(a)||!breed_adult(b))return false;
+  const auto& x=g.s->monsters[a];const auto& y=g.s->monsters[b];if(x.sex==y.sex)return false;
+  bool kin=true;
+  if(g.s->archiveHead.sequence)return g.hooks.family_related&&g.hooks.family_related(x.id,y.id,kin)==ArchiveStatus::Ok&&!kin;
+  return !related(*g.s,x.id,y.id);
+}
+bool breed_choice(unsigned i){
+  if(g.choosingMate)return breed_pair(g.parentA,i);
+  if(!breed_adult(i))return false;
+  for(unsigned j=0;j<g.s->monsterCount;++j)if(breed_pair(i,j))return true;
+  return false;
+}
 void draw_roster(lv_obj_t *p, bool choose) {
   unsigned row = 0;
-  for (unsigned i = 0; i < g.s->monsterCount; ++i) {
+  unsigned choices[kMaxMonsters],count=0;
+  for(unsigned i=0;i<g.s->monsterCount;++i)if(!choose||breed_choice(i))choices[count++]=i;
+  if(choose&&g.choosingMate)std::stable_sort(choices,choices+count,[](unsigned a,unsigned b){return affection(*g.s,g.s->monsters[g.parentA].id,g.s->monsters[a].id)>affection(*g.s,g.s->monsters[g.parentA].id,g.s->monsters[b].id);});
+  for(unsigned n=0;n<count;++n){
+    const unsigned i=choices[n];
     const auto &m = g.s->monsters[i];
-    if (choose && (!resident_in_party(i)||m.stage != 3 || (g.choosingMate &&
-        (g.parentA >= g.s->monsterCount || i == g.parentA ||
-         m.sex == g.s->monsters[g.parentA].sex)))) continue;
     int y = row++ * 66;
     auto *b = button(p, "", 0, y, 328, 60, choose ? Command::Pair : Command::SelectMonster, i);
     picture(b, m.species, m.stage, 3, 2, 56, false, static_cast<int>(companion_mood(i)), true);
@@ -1288,7 +1317,7 @@ void draw_roster(lv_obj_t *p, bool choose) {
     if (care_notices(m))
       dot(b, 310, 7);
   }
-  if (choose && !row) label(p, g.choosingMate ? "No adult mates available." : "No adult monsters yet.", 8, 12, 310);
+  if (choose && !row) label(p, g.choosingMate ? "No eligible mates in your team." : "No eligible adult pairs in your team.", 8, 12, 310);
 }
 void stat_bar(lv_obj_t *p, const char *text, unsigned value, int x, int y, int maximum = -1) {
   constexpr int width = 148;
@@ -1427,19 +1456,31 @@ void draw_bag_action(lv_obj_t *p) {
     button(p,"Use",8,112,304,44,Command::BagAction,0);
   button(p,"Delete",8,166,304,44,Command::BagAction,1);
 }
+int item_fit(unsigned i){
+  if(i>=g.s->monsterCount||!resident_in_party(i))return -1;
+  const auto& m=g.s->monsters[i];if(m.hibernating||!bag_count(g.bagItem))return -1;
+  const auto st=stats(m);
+  if(g.bagItem==11)return !m.hp?100:-1;
+  if(g.bagItem==4||g.bagItem==5){
+    if(!atHome(*g.s)&&!g.s->world.camp&&!g.s->world.inTown)return -1;
+    if(g.bagItem==4)return m.hp&&m.hp<st.hp?int(100u*(st.hp-m.hp)/std::max(1u,unsigned(st.hp))):-1;
+    return m.mp<st.mp?int(100u*(st.mp-m.mp)/std::max(1u,unsigned(st.mp))):-1;
+  }
+  if(m.sleeping)return -1;
+  if(g.bagItem==0)return m.hunger?m.hunger:-1;
+  if(g.bagItem==1)return m.treatsToday<2?100-m.bond:-1;
+  return -1;
+}
 void draw_bag_give(lv_obj_t *p) {
   label(p,"Give to which monster?",8,0,310);
-  int y=32;
-  for(unsigned i=0;i<g.s->monsterCount;++i) {
-    const auto &m=g.s->monsters[i];
-    bool eligible=false;
-    for(unsigned j=0;j<g.s->partyCount;++j) eligible|=g.s->party[j]==i;
-    if(!eligible||m.hibernating) continue;
-    auto *entry=button(p,"",4,y,320,58,Command::BagTarget,i);
-    picture(entry,m.species,m.stage,4,2,52,false,static_cast<int>(companion_mood(i)),true);
-    label(entry,m.nickname,66,18,246);
-    y+=64;
+  unsigned choices[3],count=0;
+  for(unsigned slot=0;slot<g.s->partyCount;++slot){unsigned i=g.s->party[slot];if(item_fit(i)>=0)choices[count++]=i;}
+  std::stable_sort(choices,choices+count,[](unsigned a,unsigned b){return item_fit(a)>item_fit(b);});
+  for(unsigned row=0;row<count;++row){unsigned i=choices[row];const auto& m=g.s->monsters[i];
+    auto *entry=button(p,"",4,32+row*64,320,58,Command::BagTarget,i);
+    picture(entry,m.species,m.stage,4,2,52,false,static_cast<int>(companion_mood(i)),true);label(entry,m.nickname,66,18,246);
   }
+  if(!count)label(p,"No eligible companions for this item here.",8,40,310);
 }
 void draw_bag_delete(lv_obj_t *p) {
   char text[96];
@@ -2562,15 +2603,29 @@ void draw_abilities(lv_obj_t *p) {
       label(p, "None yet.", 6 + category * 164, 30, 156);
   }
 }
+int battle_item_fit(unsigned item,unsigned slot){
+  if(slot>=g.s->partyCount)return -1;
+  const auto& m=g.s->monsters[g.s->party[slot]];if(m.hibernating)return -1;
+  if(item==5)return !m.hp?100:-1;
+  if(!m.hp)return -1;
+  const auto st=stats(m);
+  if(item==3)return m.hp<st.hp?int(100u*(st.hp-m.hp)/std::max(1u,unsigned(st.hp))):-1;
+  if(item==4)return m.mp<st.mp?int(100u*(st.mp-m.mp)/std::max(1u,unsigned(st.mp))):-1;
+  return -1;
+}
 void draw_items(lv_obj_t *p) {
   const char *names[] = {"Meat", "Fine treat", "Star treat", "Medicine", "Ether", "Revival seed"};
   unsigned values[] = {g.s->inventory.treats[0], g.s->inventory.treats[1], g.s->inventory.treats[2],
                        g.s->inventory.medicine, g.s->inventory.ether, revivalCount(*g.s)};
   char text[48];
+  unsigned row=0;
   for (int i = 0; i < 6; ++i) {
+    if(!values[i]){continue;}
+    if(i>=3){bool needed=false;for(unsigned slot=0;slot<g.s->partyCount;++slot)needed|=battle_item_fit(i,slot)>=0;if(!needed)continue;}
     std::snprintf(text, sizeof(text), "%s  %u", names[i], values[i]);
-    button(p, text, 4, i * 46, 320, 40, Command::BattleItem, i);
+    button(p, text, 4, row++ * 46, 320, 40, Command::BattleItem, i);
   }
+  if(!row)label(p,"Your battle supplies are empty.",8,12,310);
 }
 void draw_quest(lv_obj_t *p) {
   const int t = currentTown(*g.s);
@@ -3073,16 +3128,14 @@ void draw_panel() {
   case Panel::Arena:
     button(p, "Battle", 50, 85, 228, 70, Command::Arena);
     break;
-  case Panel::Targets:
-    for (unsigned i = 0; i < g.s->partyCount; ++i) {
-      const auto &m = g.s->monsters[g.s->party[i]];
-      char n[64];
-      std::snprintf(n, sizeof(n), "%s  HP %u  MP %u", m.nickname, m.hp, m.mp);
-      auto* target=button(p,n,8,i*75,312,65,Command::BattleTarget,i);
-      const bool valid=g.pendingItem==5?!m.hp:m.hp>0;
-      if(!valid){lv_obj_remove_flag(target,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(target,105,0);}
-    }
+  case Panel::Targets:{
+    unsigned choices[3],count=0;
+    for(unsigned slot=0;slot<g.s->partyCount;++slot)if(battle_item_fit(g.pendingItem,slot)>=0)choices[count++]=slot;
+    std::stable_sort(choices,choices+count,[](unsigned a,unsigned b){return battle_item_fit(g.pendingItem,a)>battle_item_fit(g.pendingItem,b);});
+    for(unsigned row=0;row<count;++row){const unsigned slot=choices[row];const auto& m=g.s->monsters[g.s->party[slot]];char n[64];std::snprintf(n,sizeof(n),"%s  HP %u  MP %u",m.nickname,m.hp,m.mp);button(p,n,8,row*75,312,65,Command::BattleTarget,slot);}
+    if(!count)label(p,"No companions need this item.",8,12,310);
     break;
+  }
   case Panel::Abilities:
     draw_abilities(p);
     break;
@@ -3860,7 +3913,7 @@ void command(Command c, int a, int b) {
   case Command::BagTarget: {
     bool inParty=false;
     for(unsigned j=0;j<g.s->partyCount;++j) inParty|=g.s->party[j]==a;
-    if(a<0||a>=g.s->monsterCount||!inParty||g.s->monsters[a].hibernating) {cue(UiCue::Error);break;}
+    if(a<0||a>=g.s->monsterCount||!inParty||item_fit(a)<0) {cue(UiCue::Error);break;}
     const auto kind=g.bagItem==11?ActionKind::UseRevival:g.bagItem==0?ActionKind::Feed:g.bagItem==1?ActionKind::GrowthTreat:g.bagItem==4?ActionKind::UseMedicine:ActionKind::UseEther;
     const auto result=dispatch({kind,static_cast<unsigned short>(a)});
     if(result) {close();open(Panel::Bag);}
@@ -3902,7 +3955,7 @@ void command(Command c, int a, int b) {
     path_to({a, b});
     break;
   case Command::RecipeSelect:
-    if(!g.homeRoom||a<0||a>=3){cue(UiCue::Error);break;}g.recipeIndex=a;open(Panel::CookRecipe);break;
+    if(!g.homeRoom||a<0||a>=3||!recipe_ready(a)){cue(UiCue::Error);break;}g.recipeIndex=a;open(Panel::CookRecipe);break;
   case Command::CookConfirm:{
     if(!g.homeRoom||g.recipeIndex>=3||!g.hooks.cook_home){cue(UiCue::Error);break;}
     const auto result=g.hooks.cook_home(g.recipeIndex);if(result){g.historyCount=0;g.panel=Panel::HomeKitchen;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::Discovery);}hw_ui_notice("Kitchen",result.message);break;
@@ -4008,7 +4061,7 @@ void command(Command c, int a, int b) {
     open(Panel::PairChoose);
     break;
   case Command::Pair:
-    if (a < 0 || a >= g.s->monsterCount || g.s->monsters[a].stage != 3) { cue(UiCue::Error); break; }
+    if (a < 0 || !breed_choice(static_cast<unsigned>(a))) { cue(UiCue::Error); break; }
     if (!g.choosingMate) {
       g.parentA = a;
       g.choosingMate = true;
@@ -4457,6 +4510,7 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::BattleTarget:
+    if(a<0||battle_item_fit(g.pendingItem,a)<0){cue(UiCue::Error);break;}
     dispatch({g.pendingItem == 5 ? ActionKind::BattleRevival : g.pendingItem == 3 ? ActionKind::BattleMedicine : ActionKind::BattleEther, g.actor,
               static_cast<unsigned short>(a)});
     next_actor();
