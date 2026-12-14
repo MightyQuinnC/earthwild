@@ -1,0 +1,30 @@
+{
+  "version": "0.1.43",
+  "source_commit": "c5b4ed5",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "site_commit": "3c382a21cf2a67b77e37982188c87036cf7450cf",
+  "deployment_id": "appgdep_6b1f73ee389481919809e11e3dbc1c47",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 43,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.43.bin",
+    "format": 1,
+    "sha256": "a780ac3e89af81113c899efed662cfe58116bb28d05bf33a393c817afc6e1e0d",
+    "size": 10962000,
+    "version": "0.1.43"
+  },
+  "live_verification": "Anonymous direct HTTPS manifest/app, ECDSA signature, board/build/version/length/SHA256 passed",
+  "owner_authorization": "Explicitly approved bootloader repair while keeping monsters and saves, then retry OTA",
+  "usb_repair": {
+    "version": "0.1.38-ota4",
+    "bootloader_sha256": "751b8abd647ee6f9499b842fed8f424866377201cb328e60f6d2696bc6dc7510",
+    "app_sha256": "9b77fa42c90d3a7581f78d52dadacb921778ef1b2b64833cb4328c076a017da5",
+    "result": "esptool exit0; both hashes verified",
+    "write_ranges": "bootloader0x0, app0x20000 only; erased sectors0x0..0x5fff and0x20000..0xa94fff",
+    "preservation": "Partition table0x8000, NVS0x9000, OTA selection0xf000, game_save0xe20000 and family_archive0xe60000 not written by USB repair. No full erase, new game or save backup."
+  },
+  "startup": "Loaded existing app0 bank; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; setupComplete=1; UI ready; internal16911 largest8704 PSRAM5162748; HTTPS certificate validated and signed release43 verified; no startup panic observed",
+  "addressing": "App and installed bootloader built with32-bit quad-flash cache mappings; data/partition layout unchanged",
+  "tests": "Both compiled flags/bootloader fit validated; negative release guards and aligned partial/full streaming/failure-stop tests passed; shake/gait/debounce/gap/non-monotonic/invalid samples passed",
+  "device_ota_installation": "Pending owner selecting Download for0.1.43; do not claim bank1 boot or successful OTA yet"
+}
