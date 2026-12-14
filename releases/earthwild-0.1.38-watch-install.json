@@ -1,0 +1,14 @@
+{
+  "version": "0.1.38",
+  "source_commit": "e8cfe84",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "application": {
+    "bytes": 10709072,
+    "sha256": "6aa947b22c23e30ba44ced4ddbf8ad0d4bb0d5e297450bed9c13fc3a7ccaa960"
+  },
+  "installation": "Application only at 0x20000; esptool exit0; device hash verified; fresh startup captured",
+  "runtime": "saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; setupComplete=1; UI ready; no startup panic observed",
+  "preservation": "Existing configured game and family archive loaded. No erase, new-game reset, backup or save schema changes.",
+  "tests": "Eligible recipe/capacity/mate/lineage availability/party item targets and need ranking; no mutation in read-only checks; home cooking cost/large controls/storage conservation and home/stable/bed/roster preservation regressions passed.",
+  "scope": "Eligible choices and best-fit ordering in cooking, breeding and item targets. Hosted browser website unchanged; OTA feed unchanged."
+}
