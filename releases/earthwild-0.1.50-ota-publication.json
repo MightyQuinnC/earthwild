@@ -1,0 +1,23 @@
+{
+  "version": "0.1.50",
+  "source_commit": "0dd18d1e071c7b9478f7c575acd124aded8a6c32",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "site_commit": "2d1167ccd88dc0ac3fb24212abdda8f839dbcb5c",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_d9821b97acd0819190bdb23fc520b7ae",
+  "deployment_id": "appgdep_6b2012649f588191a33608d77c765bff",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 50,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.50.bin",
+    "format": 1,
+    "sha256": "4882736c7f9e782d9aea18c668fb8ba157bd96228860cbca63089d4911f3a28c",
+    "size": 11991216,
+    "version": "0.1.50"
+  },
+  "live_verification": "Anonymous fixed signed manifest, ECDSA signature, target/version/build, complete binary size/SHA256, release page and retained 0.1.48/49 URLs verified",
+  "checks": "Full host suite, 3045 core checks, save migration/archive/profile/NVS, added power-mode and 900-step encounter tests; actual audio worker/lifecycle fake-I/O tests; native LVGL voice/corner/power-Wi-Fi/battle/scenery; watch206 + browser WASM builds",
+  "preservation": "State3 ABI/profile/archive/partitions/Wi-Fi remain unchanged. Tickets retained. No USB flash, backup or reset. Charger/thermal/rail/voltage/gauge settings unchanged.",
+  "hardware_installation": "Pending owner OTA and wake/step/PTT/sound test",
+  "battery_validation": "No measured power/current or runtime guarantee. Idle CPU scaling, display timer suspension and codec closure are implemented; actual battery comparison remains an owner test. No deep/light sleep."
+}
