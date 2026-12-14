@@ -130,25 +130,27 @@ bool validPlatformProfile(const PlatformProfile& p){
 bool encodePlatformProfile(const PlatformProfile& p,std::vector<std::uint8_t>& out){
  if(!validPlatformProfile(p))return false;
  out.assign(kPlatformProfileBytes,0);auto* d=out.data();
- put(d,0x31505745,4);put(d+4,2,2);put(d+6,kPlatformProfileBytes,2);
+ put(d,0x31505745,4);put(d+4,3,2);put(d+6,kPlatformProfileBytes,2);
  d[8]=p.timeZone;d[9]=p.automaticDst;d[10]=p.birthdayMonth;d[11]=p.birthdayDay;d[12]=p.setupMonth;d[13]=p.setupDay;d[14]=p.avatar;d[15]=p.configured;d[16]=static_cast<std::uint8_t>(p.source);d[17]=p.clockValid;
  std::memcpy(d+18,p.playerName,20);std::memcpy(d+38,p.birthdayYears,13);
  put(d+56,p.rawToUtcSecond,8);put(d+64,p.checkpointRawSecond,8);put(d+72,p.checkpointUtcSecond,8);put(d+80,p.processedUtcMinute,8);put(d+88,p.checkpointElapsedSecond,8);put(d+96,p.checkpointLocalMinute,8);
  put(d+104,p.clockNonce,8);
  put(d+112,p.learnedHints,8);
  for(unsigned i=0;i<8;++i){put(d+120+i*2,p.hintDays[i],2);d[136+i]=p.dailyHints[i];}
+ put(d+144,p.stepDay,8);put(d+152,p.stepDayBaseline,8);d[160]=p.stepCounterReady;
  put(d+188,crc32(d,188),4);return true;
 }
 bool decodePlatformProfile(const void* ptr,std::size_t size,PlatformProfile& out){
  if(!ptr||size!=kPlatformProfileBytes)return false;
  const auto* d=static_cast<const std::uint8_t*>(ptr);
- if(get(d,4)!=0x31505745||(get(d+4,2)!=1&&get(d+4,2)!=2)||get(d+6,2)!=size||get(d+188,4)!=crc32(d,188))return false;
+ if(get(d,4)!=0x31505745||(get(d+4,2)<1||get(d+4,2)>3)||get(d+6,2)!=size||get(d+188,4)!=crc32(d,188))return false;
  for(unsigned i=51;i<56;++i)if(d[i])return false;
- for(unsigned i=get(d+4,2)==1?112:144;i<188;++i)if(d[i])return false;
+ for(unsigned i=get(d+4,2)==1?112:get(d+4,2)==2?144:161;i<188;++i)if(d[i])return false;
  PlatformProfile p{};p.timeZone=d[8];p.automaticDst=d[9];p.birthdayMonth=d[10];p.birthdayDay=d[11];p.setupMonth=d[12];p.setupDay=d[13];p.avatar=d[14];p.configured=d[15];p.source=static_cast<ClockSource>(d[16]);p.clockValid=d[17];
  std::memcpy(p.playerName,d+18,20);std::memcpy(p.birthdayYears,d+38,13);p.rawToUtcSecond=static_cast<std::int64_t>(get(d+56,8));p.checkpointRawSecond=get(d+64,8);p.checkpointUtcSecond=get(d+72,8);p.processedUtcMinute=get(d+80,8);p.checkpointElapsedSecond=get(d+88,8);p.checkpointLocalMinute=get(d+96,8);
  p.clockNonce=get(d+104,8);
- if(get(d+4,2)==2){p.learnedHints=get(d+112,8);for(unsigned i=0;i<8;++i){p.hintDays[i]=get(d+120+i*2,2);p.dailyHints[i]=d[136+i];if(p.dailyHints[i]>=46)return false;}}
+ if(get(d+4,2)>=2){p.learnedHints=get(d+112,8);for(unsigned i=0;i<8;++i){p.hintDays[i]=get(d+120+i*2,2);p.dailyHints[i]=d[136+i];if(p.dailyHints[i]>=46)return false;}}
+ if(get(d+4,2)>=3){p.stepDay=get(d+144,8);p.stepDayBaseline=get(d+152,8);if(d[160]>1)return false;p.stepCounterReady=d[160];}
  if(!validPlatformProfile(p))return false;
  out=p;return true;
 }

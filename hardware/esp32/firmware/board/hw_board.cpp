@@ -156,7 +156,19 @@ extern "C" esp_err_t hw_board_init(void){
     if(initialized)return ESP_ERR_INVALID_STATE;
     events=xQueueCreate(24,sizeof(hw_board_event_t));bus_mutex=xSemaphoreCreateMutex();
     if(!events||!bus_mutex)return ESP_ERR_NO_MEM;
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+    bsp_display_cfg_t displayConfig{};
+    displayConfig.lvgl_port_cfg=ESP_LVGL_PORT_INIT_CONFIG();
+    // Rounded/clipped map layers require more than the BSP default 7 KiB.
+    // Keep the stack internal: UI hooks can perform flash-backed checkpoints.
+    displayConfig.lvgl_port_cfg.task_stack=16*1024;
+    displayConfig.buffer_size=BSP_LCD_DRAW_BUFF_SIZE;
+    displayConfig.double_buffer=BSP_LCD_DRAW_BUFF_DOUBLE;
+    displayConfig.flags.buff_dma=true;displayConfig.flags.buff_spiram=true;
+    if(!bsp_display_start_with_config(&displayConfig))return ESP_FAIL;
+#else
     if(!bsp_display_start())return ESP_FAIL;
+#endif
     const auto bus=bsp_i2c_get_handle();
     status.revision=i2c_master_probe(bus,0x15,I2C_TIMEOUT_MS)==ESP_OK?2:i2c_master_probe(bus,0x38,I2C_TIMEOUT_MS)==ESP_OK?1:0;
 #if CONFIG_HEARTHWILD_BOARD_V1

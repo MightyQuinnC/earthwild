@@ -224,6 +224,7 @@ struct Context {
   lv_obj_t *wifiSsid = nullptr;
   lv_obj_t *wifiPassword = nullptr, *wifiStatus = nullptr;
   char wifiName[33]{}, wifiSecret[64]{};
+  unsigned wifiPage=0;
   bool wifiPicking=false, wifiChosen=false, wifiTyping=false; UiWifiScan wifiScan{};
   bool wifiSubmitted = false, wifiEditingPassword = false;
   unsigned wifiStatusAt = 0;
@@ -280,6 +281,8 @@ struct Context {
   unsigned terminalBattleId = 0, terminalSince = 0;
   std::uint32_t journalReadReceipt = 0;
   unsigned journalPage = 0;
+  unsigned settingsPage = 0;
+  unsigned contentPages=1; int contentStride=1; lv_obj_t* pageLabel=nullptr;
   unsigned greetingUntil = 0;
   unsigned reactionUntil = 0;
   unsigned char reactionMonster = 0;
@@ -1315,7 +1318,7 @@ void draw_book(lv_obj_t *p) {
   }
 }
 void draw_map(lv_obj_t *p) {
-  auto *viewport = box(p, 0, 0, 328, 168, 0x263b40);
+  auto *viewport = box(p, 0, 0, 328, 120, 0x263b40);
   lv_obj_add_flag(viewport, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scrollbar_mode(viewport, LV_SCROLLBAR_MODE_OFF);
   lv_obj_set_scroll_dir(viewport, LV_DIR_ALL);
@@ -1332,7 +1335,7 @@ void draw_map(lv_obj_t *p) {
   const auto townMarker=[&](int cell,Command command,int target){
     auto* marker=button(canvas,"",(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,command,target);
     auto* image=lv_image_create(marker);lv_image_set_src(image,&icons[static_cast<int>(Icon::Town)].d);
-    lv_image_set_scale(image,std::min(512,(g.mapScale-4)*16));lv_image_set_antialias(image,false);lv_obj_center(image);
+    lv_image_set_antialias(image,false);lv_obj_center(image);
   };
   for(int t=0;t<3;++t)if(g.s->world.townDiscovered[t])townMarker(towns[t][1]*9+towns[t][0],Command::MapTown,t);
   const int checkpoints[]={40,19,16,67,70,46};
@@ -1350,16 +1353,17 @@ void draw_map(lv_obj_t *p) {
                  g.s->world.y * g.mapScale + g.mapScale / 2 - 15 * scale / 256);
   lv_obj_remove_flag(location, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_remove_flag(location, LV_OBJ_FLAG_SCROLLABLE);
-  button(p, "-", 8, 174, 68, 35, Command::MapScale, -8);
-  button(p, "+", 252, 174, 68, 35, Command::MapScale, 8);
-  char n[32];
-  std::snprintf(n, sizeof(n), "Wings %u", g.s->inventory.feathers);
-  label(p, n, 8, 220, 130);
-  button(p, "Info", 154, 214, 166, 38, Command::Open, static_cast<int>(Panel::MapInfo));
-  const char *headings[] = {"North", "East", "South", "West"};
-  char heading[48];
-  std::snprintf(heading, sizeof(heading), "Direction: %s", headings[g.s->world.direction % 4]);
-  button(p, heading, 82, 174, 164, 35, Command::Open, static_cast<int>(Panel::Directions));
+  button(p,"-",0,124,44,35,Command::MapScale,-8);
+  button(p,"+",204,124,44,35,Command::MapScale,8);
+  button(p,"Info",252,124,72,35,Command::Open,static_cast<int>(Panel::MapInfo));
+  const char* headings[]={"North","East","South","West"};char text[72];
+  std::snprintf(text,sizeof(text),"%s",headings[g.s->world.direction%4]);
+  button(p,text,48,124,152,35,Command::Open,static_cast<int>(Panel::Directions));
+  std::snprintf(text,sizeof(text),"Today: %llu steps",static_cast<unsigned long long>(g.hooks.daily_steps?g.hooks.daily_steps():0));label(p,text,4,164,320);
+  std::snprintf(text,sizeof(text),"Lifetime: %llu steps",static_cast<unsigned long long>(g.s->totalSteps));label(p,text,4,187,320);
+  label(p,"Nearby",4,225,82,Mint);std::uint8_t local[3]{};
+  const unsigned count=nearbySpecies(*g.s,local);
+  for(unsigned i=0;i<count;++i)picture(p,local[i],3,90+i*76,210,40,!g.s->catalog[local[i]]);
 
 }
 void draw_map_info(lv_obj_t *p) {
@@ -1577,6 +1581,17 @@ void configure_large_keyboard(lv_obj_t* kb) {
     lv_keyboard_def_event_cb(e);
   },LV_EVENT_VALUE_CHANGED,nullptr);
 }
+void wifi_swipe(lv_dir_t dir){
+  if(!g.wifiPicking||(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT))return;
+  const unsigned pages=std::max(1u,(g.wifiScan.count+2u)/3u);
+  g.wifiPage=(g.wifiPage+(dir==LV_DIR_LEFT?1:pages-1))%pages;g.dirty=true;
+}
+void wifi_gesture(lv_event_t* e){
+  auto* input=lv_event_get_indev(e);if(!input)return;
+  const auto dir=lv_indev_get_gesture_dir(input);
+  if(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT)return;
+  lv_indev_wait_release(input);wifi_swipe(dir);
+}
 void draw_wifi(lv_obj_t *p) {
   if (!g.hooks.wifi_setup_available) {
     label(
@@ -1591,13 +1606,15 @@ void draw_wifi(lv_obj_t *p) {
     button(p,g.wifiScan.scanning?"Scanning...":"Scan again",0,0,158,52,Command::WifiScan);
     button(p,"Type name",166,0,158,52,Command::WifiManual);
     auto* list=box(p,0,60,328,250,Ink);
-    lv_obj_add_flag(list,LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_scroll_dir(list,LV_DIR_VER);
+    lv_obj_remove_flag(list,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(list,LV_DIR_NONE);
+    lv_obj_remove_flag(list,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_add_event_cb(list,wifi_gesture,LV_EVENT_GESTURE,nullptr);
+    const unsigned pages=std::max(1u,(g.wifiScan.count+2u)/3u);g.wifiPage=std::min(g.wifiPage,pages-1);
+    char page[32];std::snprintf(page,sizeof(page),"Networks %u / %u",g.wifiPage+1,pages);label(list,page,4,218,310,Mint);
     if(!g.wifiScan.count)label(list,g.wifiScan.scanning?"Finding networks...":g.wifiScan.failed?"Scan failed. Try again.":"No networks found.",8,16,308);
-    for(unsigned i=0;i<g.wifiScan.count;++i){
+    for(unsigned i=g.wifiPage*3;i<g.wifiScan.count&&i<(g.wifiPage+1)*3;++i){
       const auto& row=g.wifiScan.rows[i];char text[100];
       std::snprintf(text,sizeof(text),"%s\n%s | %s",row.ssid,row.secured?"Secured":"Open",row.signal>=-60?"Strong":row.signal>=-75?"Good":"Weak");
-      button(list,text,0,i*68,310,62,Command::WifiChoose,i);
+      button(list,text,0,(i%3)*68,310,62,Command::WifiChoose,i);
     }
     return;
   }
@@ -2011,16 +2028,19 @@ void draw_birthday() {
   }
 }
 void draw_settings(lv_obj_t* p) {
-  int y=0;
-  button(p,"Wi-Fi",3,y,320,60,Command::Open,static_cast<int>(Panel::Wifi));y+=68;
+  char page[40];std::snprintf(page,sizeof(page),"Settings %u / 4",g.settingsPage+1);
+  label(p,page,4,0,320,Mint);
   const SetupStep steps[]={SetupStep::Profile,SetupStep::Name,SetupStep::Date,SetupStep::Time,SetupStep::Zone,SetupStep::Dst,SetupStep::Sleep,SetupStep::Wake,SetupStep::Birthday,SetupStep::Sound};
   const char* names[]={"Character","Player name","Today's date","Time / AM / PM","Time zone","Daylight saving","Bedtime","Wake-up time","Birthday date","Sound"};
-  for(unsigned i=0;i<10;++i){button(p,names[i],3,y,320,60,Command::SetupEdit,static_cast<int>(steps[i]));y+=68;}
-  button(p,"Updates",3,y,320,60,Command::Open,static_cast<int>(Panel::Updates),0,g.hooks.update_available&&g.hooks.update_available());y+=68;
-  button(p,"Nearby players",3,y,320,60,Command::Nearby);y+=68;
-  button(p,"Device information",3,y,320,60,Command::Open,static_cast<int>(Panel::Diagnostics));y+=68;
-  button(p,"Birthday card",3,y,320,60,Command::BirthdayOpen);y+=68;
-  button(p,"Full setup",3,y,320,60,Command::SetupStart);
+  for(unsigned row=0;row<4;++row){const unsigned option=g.settingsPage*4+row;const int y=32+row*56;
+    if(option==0)button(p,"Wi-Fi",3,y,320,50,Command::Open,static_cast<int>(Panel::Wifi));
+    else if(option<=10)button(p,names[option-1],3,y,320,50,Command::SetupEdit,static_cast<int>(steps[option-1]));
+    else if(option==11)button(p,"Updates",3,y,320,50,Command::Open,static_cast<int>(Panel::Updates),0,g.hooks.update_available&&g.hooks.update_available());
+    else if(option==12)button(p,"Nearby players",3,y,320,50,Command::Nearby);
+    else if(option==13)button(p,"Device information",3,y,320,50,Command::Open,static_cast<int>(Panel::Diagnostics));
+    else if(option==14)button(p,"Birthday card",3,y,320,50,Command::BirthdayOpen);
+    else button(p,"Full setup",3,y,320,50,Command::SetupStart);
+  }
 }
 void draw_journal(lv_obj_t *p) {
   static const char* pages[]={"Adventure Log  1/3","Breeding Notes  2/3","Gameplay Tips  3/3"};
@@ -2483,6 +2503,13 @@ void draw_memory(lv_obj_t *p) {
       lv_obj_set_style_bg_color(card, lv_color_hex(0x708c62), 0);
   }
 }
+bool cycle_party_monster(lv_dir_t direction){
+  if(!g.s||!g.s->partyCount||(direction!=LV_DIR_TOP&&direction!=LV_DIR_BOTTOM))return false;
+  unsigned position=0;
+  for(unsigned i=0;i<g.s->partyCount;++i)if(g.s->party[i]==g.selected)position=i;
+  position=(position+(direction==LV_DIR_TOP?1:g.s->partyCount-1))%g.s->partyCount;
+  g.selected=g.s->party[position];g.bodyScroll=0;g.body=nullptr;g.dirty=true;return true;
+}
 void pet_gesture(lv_event_t *e) {
   if (!g.teamPetView || !g.s || (g.panel != Panel::Care && g.panel != Panel::Monster))
     return;
@@ -2503,20 +2530,66 @@ void pet_gesture(lv_event_t *e) {
     open(Panel::Monster);
   else if (direction == LV_DIR_LEFT)
     open(Panel::Care);
-  else if (g.s->partyCount) {
-    unsigned position = 0;
-    for (unsigned i = 0; i < g.s->partyCount; ++i)
-      if (g.s->party[i] == g.selected)
-        position = i;
-    position = (position + (direction == LV_DIR_TOP ? 1 : g.s->partyCount - 1)) % g.s->partyCount;
-    g.selected = g.s->party[position];
-    g.dirty = true;
+  else cycle_party_monster(direction);
+}
+bool content_swipe(lv_dir_t dir){
+  if((dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT)||g.contentPages<2)return false;
+  const unsigned page=std::min(g.contentPages-1,unsigned(std::max(0,g.bodyScroll)/g.contentStride));
+  const unsigned next=(page+(dir==LV_DIR_LEFT?1:g.contentPages-1))%g.contentPages;
+  g.bodyScroll=next*g.contentStride;
+  if(g.pageLabel){char text[24];std::snprintf(text,sizeof(text),"%u / %u",next+1,g.contentPages);lv_label_set_text(g.pageLabel,text);}
+  if(g.body)lv_obj_scroll_to_y(g.body,g.bodyScroll,LV_ANIM_OFF);
+  return true;
+}
+void content_gesture(lv_event_t* e){
+  auto* input=lv_event_get_indev(e);if(!input)return;
+  const auto dir=lv_indev_get_gesture_dir(input);
+  if(dir==LV_DIR_LEFT||dir==LV_DIR_RIGHT){lv_indev_wait_release(input);content_swipe(dir);}
+  else if(g.panel==Panel::Monster&&g.s->partyCount&&(dir==LV_DIR_TOP||dir==LV_DIR_BOTTOM)){
+    lv_indev_wait_release(input);cycle_party_monster(dir);
   }
+}
+void paginate_content(lv_obj_t* p){
+  lv_obj_update_layout(p);g.contentStride=std::max(1,int(lv_obj_get_content_height(p)));
+  const int usable=std::max(1,g.contentStride-18);
+  struct Row{lv_obj_t* obj;int y,h;};static std::array<Row,128> rows;
+  const unsigned count=std::min<unsigned>(rows.size(),lv_obj_get_child_count(p));
+  for(unsigned i=0;i<count;++i){auto* child=lv_obj_get_child(p,i);rows[i]={child,int(lv_obj_get_y(child)),int(lv_obj_get_height(child))};}
+  std::sort(rows.begin(),rows.begin()+count,[](const Row& a,const Row& b){return a.y<b.y;});
+  int offset=0,last=0;
+  for(unsigned i=0;i<count;){unsigned end=i+1;int bottom=rows[i].y+rows[i].h;
+    while(end<count&&rows[end].y<bottom){bottom=std::max(bottom,rows[end].y+rows[end].h);++end;}
+    const int y=rows[i].y+offset,height=bottom-rows[i].y;
+    if(height<=usable&&y%g.contentStride+height>usable)offset+=g.contentStride-y%g.contentStride;
+    for(unsigned n=i;n<end;++n)lv_obj_set_y(rows[n].obj,rows[n].y+offset);
+    last=std::max(last,bottom+offset);i=end;
+  }
+  g.contentPages=std::max(1,(last+g.contentStride-1)/g.contentStride);
+  // The spacer gives the final page a complete viewport, avoiding a clamped
+  // partial scroll that would expose the bottom of the previous page.
+  if(g.contentPages>1){auto* spacer=box(p,0,g.contentPages*g.contentStride-1,1,1,Ink);lv_obj_set_style_bg_opa(spacer,LV_OPA_TRANSP,0);}
+  lv_obj_remove_flag(p,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(p,LV_DIR_NONE);
+  g.bodyScroll=std::min<unsigned>(g.contentPages-1,std::max(0,g.bodyScroll)/g.contentStride)*g.contentStride;
+  if(g.contentPages>1){char text[24];std::snprintf(text,sizeof(text),"%u / %u",unsigned(g.bodyScroll/g.contentStride)+1,g.contentPages);
+    auto* outer=lv_obj_get_parent(p);g.pageLabel=label(outer,text,250,lv_obj_get_height(outer)-24,70,Mint);}
+}
+void settings_swipe(lv_dir_t dir){
+  if(g.panel!=Panel::Settings||(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT))return;
+  g.settingsPage=(g.settingsPage+(dir==LV_DIR_LEFT?1:3))%4;
+  g.bodyScroll=0;g.dirty=true;
+}
+void settings_gesture(lv_event_t* e){
+  auto* input=lv_event_get_indev(e);if(!input)return;
+  const auto dir=lv_indev_get_gesture_dir(input);
+  if(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT)return;
+  lv_indev_wait_release(input);settings_swipe(dir);
 }
 void journal_swipe(lv_dir_t dir){
   if(g.panel!=Panel::Journal||(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT))return;
+  const unsigned page=unsigned(std::max(0,g.bodyScroll)/g.contentStride);
+  if(g.contentPages>1&&((dir==LV_DIR_LEFT&&page+1<g.contentPages)||(dir==LV_DIR_RIGHT&&page>0))){content_swipe(dir);return;}
   g.journalPage=(g.journalPage+(dir==LV_DIR_LEFT?1:2))%3;
-  g.bodyScroll=0;g.dirty=true;
+  g.bodyScroll=0;g.body=nullptr;g.dirty=true;
 }
 void journal_gesture(lv_event_t *e) {
   if(g.panel!=Panel::Journal)return;
@@ -2533,6 +2606,8 @@ void quest_gesture(lv_event_t *e) {
   const auto direction = lv_indev_get_gesture_dir(input);
   if (direction != LV_DIR_LEFT && direction != LV_DIR_RIGHT) return;
   lv_indev_wait_release(input);
+  const unsigned page=unsigned(std::max(0,g.bodyScroll)/g.contentStride);
+  if(g.contentPages>1&&((direction==LV_DIR_LEFT&&page+1<g.contentPages)||(direction==LV_DIR_RIGHT&&page>0))){content_swipe(direction);return;}
   command(Command::QuestTab, direction == LV_DIR_LEFT ? 1 : 0, 0);
 }
 const lv_font_t* dialogue_font(){
@@ -2867,6 +2942,13 @@ void draw_panel() {
     box(p, 150, 259, 6, 6, g.panel == Panel::Care ? Cream : 0x526a67, 3);
     box(p, 164, 259, 6, 6, g.panel == Panel::Monster ? Cream : 0x526a67, 3);
   }
+  if(g.panel==Panel::Settings||g.panel==Panel::Map){
+    lv_obj_remove_flag(p,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(p,LV_DIR_NONE);
+    if(g.panel==Panel::Settings){
+      auto* outer=lv_obj_get_parent(p);lv_obj_remove_flag(outer,LV_OBJ_FLAG_GESTURE_BUBBLE);
+      lv_obj_add_event_cb(outer,settings_gesture,LV_EVENT_GESTURE,nullptr);
+    }
+  }
   if(g.panel==Panel::Journal){
     auto* outer=lv_obj_get_parent(p);
     lv_obj_remove_flag(outer,LV_OBJ_FLAG_GESTURE_BUBBLE);
@@ -2876,6 +2958,13 @@ void draw_panel() {
     auto *outer = lv_obj_get_parent(p);
     lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
+  }
+  const bool paged=g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Wifi&&
+    g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
+    !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
+  g.contentPages=1;g.pageLabel=nullptr;
+  if(paged){paginate_content(p);
+    if(g.panel!=Panel::Journal&&g.panel!=Panel::Quests){auto* outer=lv_obj_get_parent(p);lv_obj_remove_flag(outer,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_add_event_cb(outer,content_gesture,LV_EVENT_GESTURE,nullptr);}
   }
   lv_obj_update_layout(p);
   lv_obj_scroll_to_y(p, g.bodyScroll, LV_ANIM_OFF);
@@ -3583,7 +3672,7 @@ void command(Command c, int a, int b) {
     open(Panel::Monster);
     break;
   case Command::BagSelect:
-    if(a>=0&&a<11&&bag_count(a)){g.bagItem=a;open(Panel::BagActions);}
+    if(a>=0&&a<12&&bag_count(a)){g.bagItem=a;open(Panel::BagActions);}
     break;
   case Command::BagAction:
     if(!bag_count(g.bagItem)) break;
@@ -4025,7 +4114,7 @@ void command(Command c, int a, int b) {
     g.dirty = true;
     break;
   case Command::WifiScan:
-    capture_wifi_input();g.wifiPicking=true;
+    capture_wifi_input();g.wifiPicking=true;g.wifiPage=0;
     if(g.hooks.wifi_scan)g.hooks.wifi_scan();
     g.dirty=true;break;
   case Command::WifiManual:

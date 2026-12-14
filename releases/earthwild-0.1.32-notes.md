@@ -1,0 +1,13 @@
+# EarthWild 0.1.32 — map stability and paged menus
+
+For Waveshare ESP32-S3-Touch-AMOLED-2.06. Install only the application at 0x20000. Do not erase flash or write bootloader/OTA metadata over an existing player's installation.
+
+The owner reproduced a map reset while serial diagnostics captured `A stack overflow in task taskLVGL`. The watch BSP's 7,168-byte internal display stack is now explicitly 16,384 bytes; it stays in internal memory because UI actions can checkpoint flash. Town map icons no longer need additional image scaling. A fully explored/visited map with zoom changes is covered by native refresh tests; on-device confirmation is recorded separately after installation.
+
+The map includes daily steps, the existing lifetime total, current direction, and two or three nearby monster sprites. Uncollected species remain silhouettes. Map pan, zoom, towns, checkpoints and travel remain available. Daily counting starts at this update's first accepted clock/action baseline; historical daily counts cannot be reconstructed from the old lifetime-only save. The counter resets at local midnight and is persisted in the paired profile. No steps are added or subtracted from the lifetime total.
+
+Settings has four fixed pages of four options each. Wi-Fi scan results show three large networks per page; selecting one still opens the full-size password keyboard. Other list sheets use horizontal, whole-row page snapping with a page indicator, not vertical touch scrolling. Item pages, shops, roster/catalog, journal content and quest content participate. Journal categories and quest tabs retain their own horizontal navigation at content boundaries. Map panning, keyboard/setup, birthday panorama, minigames and A-paginated dialogue retain their special controls. Monster care/stats still switch horizontally, and up/down cycles party monsters on both party stats and roster info screens.
+
+Player profile codec v3 uses previously reserved bytes for the daily baseline and reads v1/v2 profiles. State3 and Monster layout, saved monsters, family archive, inventory, settings and Wi-Fi data are unchanged. No new game, erase or new backup is part of the update. Older firmware cannot interpret this profile extension; do not downgrade an updated save.
+
+Tests cover all-map refresh/zoom, map counters and nearby hints, Settings page wrap without overflow, whole item-page positions, party-monster cycling, exact unchanged State bytes, daily reset/reload/CRC, prior profile versions, paired profile integration, notifications, setup and Wi-Fi. Firmware/package hashes and physical startup are recorded in the install JSON.

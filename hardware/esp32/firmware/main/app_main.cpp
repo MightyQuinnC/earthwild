@@ -137,7 +137,7 @@ Result synchronizeClock(State& state,hw::PlatformProfile& profile,std::int64_t& 
 bool beginCandidate(Result& clock) {
   candidate=game;candidateProfile=playerPlatform.profile();
   clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
-  if(clock){const auto progression=upgradeProgression(candidate);clock.events|=progression.events;}
+  if(clock){hw::syncDailySteps(candidateProfile,candidate);const auto progression=upgradeProgression(candidate);clock.events|=progression.events;}
   if(!clock) {savesEnabled=false;return false;}
   return true;
 }
@@ -587,6 +587,7 @@ extern "C" void app_main() {
     hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
+    hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;
     hw_ui_init(&game,hooks);

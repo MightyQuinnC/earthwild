@@ -42,8 +42,17 @@ struct PlatformProfile {
   std::uint64_t learnedHints=0;
   std::uint16_t hintDays[8]{}; // local calendar day + 1; zero means never visited
   std::uint8_t dailyHints[8]{};
+  std::uint64_t stepDay=0,stepDayBaseline=0;
+  bool stepCounterReady=false;
 };
 constexpr std::size_t kPlatformProfileBytes=192;
+inline void syncDailySteps(PlatformProfile& p,const hearthwild::State& s){
+ const auto day=s.wallMinute/1440;
+ if(!p.stepCounterReady||p.stepDay!=day||p.stepDayBaseline>s.totalSteps){p.stepDay=day;p.stepDayBaseline=s.totalSteps;p.stepCounterReady=true;}
+}
+inline std::uint64_t dailySteps(const PlatformProfile& p,const hearthwild::State& s){
+ return p.stepCounterReady&&p.stepDay==s.wallMinute/1440&&s.totalSteps>=p.stepDayBaseline?s.totalSteps-p.stepDayBaseline:0;
+}
 bool validPlatformProfile(const PlatformProfile&);
 bool encodePlatformProfile(const PlatformProfile&,std::vector<std::uint8_t>&);
 bool decodePlatformProfile(const void*,std::size_t,PlatformProfile&);
