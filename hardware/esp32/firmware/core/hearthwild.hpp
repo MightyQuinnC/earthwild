@@ -92,6 +92,7 @@ struct Inventory {
 };
 struct World {
   std::uint8_t x, y, direction, inTown, camp;
+  std::uint8_t guardianState; // Former World padding: A-tag, three recruitment bits, current-rematch bit.
   std::uint16_t stepRemainder;
   std::uint8_t revealed[81], visited[81];
   std::uint8_t townDiscovered[3], guardianDefeated[3], townRestored[3];
@@ -229,6 +230,9 @@ ArchiveStatus initialArchiveBatch(const State&, std::uint32_t& cursor, ArchiveBa
 ArchiveStatus archiveDeltaBatch(const State& before, const State& candidate, std::uint32_t& cursor, ArchiveBatch&, bool& done);
 Result coldArchive(State& candidate, std::uint8_t residentIndex);
 Result restoreCold(State& candidate, const PetRecord&);
+bool guardianRecruited(const State&, unsigned town);
+bool guardianRematch(const State&);
+std::uint8_t guardianSpecies(unsigned town);
 bool atHome(const State&);
 int currentTown(const State&);
 // Query current physical home/town shop or explicit wandering merchant stock.

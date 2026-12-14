@@ -1,0 +1,21 @@
+# EarthWild 0.1.47 — guardians, recruitment rematches and outdoor campsites
+
+Each of the three town guardians now has its own adult sprite in the town square, separate from NPCs and the breeder. Tap the guardian to get its reaction and walk over, then A opens its dialogue. Defeat it once to relight the town. If you decline or it refuses to join, it remains in town and offers a deliberate Rematch guardian action on later visits. Another victory allows another normal treat/invitation attempt. Once that individual guardian joins, its town sprite disappears and further challenges are locked. Breeding or owning another member of the same species does not substitute for recruiting the guardian.
+
+Only the first victory grants the liberation gold/XP/growth/bond rewards, TownLit/ChapterComplete events and restoration cutscene. Rematches preserve all town restoration, quests and breeder progression. They still use ordinary combat, consume offered treats and require winning before inviting. A loss retains the town's liberation and guardian eligibility, with the existing home recovery flow.
+
+## Save compatibility
+
+State3 remains 13,848 bytes; World remains 342 bytes. The former alignment byte at World offset5 now stores a tagged three-guardian recruitment mask and current-rematch bit; the step-remainder offset6, every other existing field, all partitions and archive/profile formats remain unchanged. Untagged old saves load unchanged and mean no recorded individual guardian recruitment. Older saves did not distinguish a caught town guardian from a wild/bred member of the same species, so guardians remain available for recruitment again rather than guessing from catalog ownership. No existing monster, lineage, gold, inventory, location or town progress is discarded or rebuilt. Recruitment flags survive autosave, restart and a guardian later leaving through breeding.
+
+## Validation
+
+Core tests cover all three guardians, first-victory versus rematch rewards/events, declined and unsuccessful invitations, successful recruitment, save/reload and recruited lockout. The host core regression is updated to require reward-free rematches rather than locking an uncaught guardian. Native 410×502 LVGL tests cover the actual visible guardian, tap/path/A dialogue flow, large paginated dialogue, explicit rematch action, skipped repeat cutscene and sprite/collision removal after recruitment. Home/stable and notification tests also pass. Existing save migration and archive/profile tests are run as part of the full host suite; the watch206 build validates the original board, partition and 32-bit flash mapping requirements.
+
+Signed OTA publication and anonymous full-download hash verification are recorded separately. No USB flashing or save reset is performed. Physical installation and watch interaction testing need owner confirmation.
+
+## Campsite scenery correction
+
+Camp scenery no longer inherits buildings from the hometown tile. At a town-like overworld location it shows a clearing framed by trees; other terrain keeps its local landscape. The tent and fire sit on the clearing ground behind the large companions. Night sky, lighting and existing weather remain driven by game time and location. Resting while camped stays outdoors even at the home coordinate; it does not switch to the home bedroom. Camping inside towns remains disabled. No map coordinate, step counter or save is changed by drawing this scene.
+
+Native awake/asleep camp tests and 410×502 night renders verify the tent/fire, absence of the home bedroom, and unchanged saved game while rendering. The actual rendered layouts were visually inspected.

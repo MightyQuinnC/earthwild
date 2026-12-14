@@ -12,6 +12,8 @@ clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearth
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/pet_conversation_tests.cpp -o "$out/pet-conversation-tests"
 "$out/pet-conversation-tests"
 sh core/test.sh
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/guardian_rematch_tests.cpp -o "$out/guardian-rematch-tests"
+"$out/guardian-rematch-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/combat_progression_tests.cpp -o "$out/combat-progression-tests"
 "$out/combat-progression-tests"
 sh nearby/test.sh

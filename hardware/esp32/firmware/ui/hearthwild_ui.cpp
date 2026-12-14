@@ -285,6 +285,7 @@ struct Context {
   int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 40;
   int town = -1, travelTown = 0;
   int travelCell = 40;
+  lv_obj_t* townGuardian=nullptr;
   Position player{3, 6}, followers[3]{{3, 6}, {2, 6}, {1, 6}};
   Position path[49]{};
   int pathCount = 0, pathCursor = 0;
@@ -1041,9 +1042,9 @@ void camp_art(const lv_image_dsc_t *source, int x, int y, int scale) {
   lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
 }
 void draw_camp() {
- scenery(g.scene,SCENE_H);
+ scenery(g.scene,SCENE_H,true);
  tentSprite.init(tentPixels,tentPalette);fireSprite.init(firePixels,firePalette);
- camp_art(&tentSprite.descriptor,24,54,650);camp_art(&fireSprite.descriptor,162,142,510);
+ camp_art(&tentSprite.descriptor,30,80,768);camp_art(&fireSprite.descriptor,260,128,512);
  draw_companions(true);
 }
 bool party_sleeping(){
@@ -1060,8 +1061,8 @@ void slide_object(lv_obj_t* object,int x,int y,unsigned duration=85){
 }
 void town_decoration(lv_obj_t* parent){for(unsigned i=0;i<lv_obj_get_child_count(parent);++i){auto* child=lv_obj_get_child(parent,i);lv_obj_remove_flag(child,LV_OBJ_FLAG_CLICKABLE);town_decoration(child);}}
 void town_reaction(unsigned index){
-  if(index>=6||!g.townObjects[index])return;
-  auto* object=g.townObjects[index];lv_obj_update_layout(object);
+  if(index>6)return;
+  auto* object=index==6?g.townGuardian:g.townObjects[index];if(!object)return;lv_obj_update_layout(object);
   lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,object);lv_anim_set_duration(&a,index<4?45:85);
   const int start=index<4?lv_obj_get_x(object):lv_obj_get_y(object);
   lv_anim_set_values(&a,start,start+(index<4?3:-6));lv_anim_set_playback_duration(&a,index<4?45:85);
@@ -1069,7 +1070,7 @@ void town_reaction(unsigned index){
   lv_anim_set_exec_cb(&a,index<4?[](void* p,int32_t v){lv_obj_set_x(static_cast<lv_obj_t*>(p),v);}:[](void* p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
 }
 void draw_sleep_scene(){
-  const bool home=atHome(*g.s),first=!g.sleepSceneActive;g.sleepSceneActive=true;
+  const bool home=atHome(*g.s)&&!g.s->world.camp,first=!g.sleepSceneActive;g.sleepSceneActive=true;
   g.pathCount=g.pathCursor=0;
   if(home){
     auto* background=lv_image_create(g.scene);lv_image_set_src(background,&homeRoomImage);lv_obj_set_pos(background,0,0);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
@@ -1084,9 +1085,10 @@ void draw_sleep_scene(){
       auto* pet=companion_picture(g.scene,index,first?246+slot*4:x,first?184:y,40);track_pet(pet,index);if(first)slide_object(pet,x-28,y-28,900+slot*100);
     }
   }else{
-    scenery(g.scene,SCENE_H);
-    if(g.s->world.camp||g.s->world.inTown){tentSprite.init(tentPixels,tentPalette);camp_art(&tentSprite.descriptor,22,68,650);}
-    for(unsigned slot=0;slot<g.s->partyCount;++slot){const unsigned index=g.s->party[slot];auto* pet=companion_picture(g.scene,index,30+slot*112,158,100);track_pet(pet,index);}
+    scenery(g.scene,SCENE_H,g.s->world.camp);
+    if(g.s->world.camp){tentSprite.init(tentPixels,tentPalette);fireSprite.init(firePixels,firePalette);camp_art(&tentSprite.descriptor,30,80,768);camp_art(&fireSprite.descriptor,260,128,512);}
+    const int start=(W-(g.s->partyCount*96-16))/2;
+    for(unsigned slot=0;slot<g.s->partyCount;++slot){const unsigned index=g.s->party[slot];auto* pet=companion_picture(g.scene,index,start+slot*96,176,80);track_pet(pet,index);}
   }
   auto* shade=box(g.scene,0,0,W,SCENE_H,0x081724);lv_obj_set_style_bg_opa(shade,LV_OPA_20,0);lv_obj_remove_flag(shade,LV_OBJ_FLAG_CLICKABLE);
   hud_label(g.scene,"Resting",100,32,168,LV_TEXT_ALIGN_CENTER);
@@ -1099,7 +1101,7 @@ bool town_blocked(int x, int y) {
     return x==0||x==6||y==0||y==6||((x==1||x==5)&&y<=2)||(x==3&&y==1)||((x==1||x==5)&&y==4);
   }
   return x < 0 || x > 6 || y < 0 || y > 6 || ((x <= 1 || x >= 5) && (y <= 1 || y >= 5)) ||
-         (x == 3 && (y == 2 || y == 4));
+         (x == 3 && (y == 2 || y == 4)) || (!g.homeTown && x==2 && y==3 && currentTown(*g.s)>=0 && !guardianRecruited(*g.s,currentTown(*g.s)));
 }
 void path_to(Position dest) {
   g.pathCount = g.pathCursor = 0;
@@ -1201,6 +1203,10 @@ void draw_town() {
     g.townObjects[4+i]=group;bind(group,Command::TownObjectTap,4+i);tile(group,"town",9+i,0,0,44);
     const bool quest=!g.homeTown&&(i?(!g.s->world.townRestored[t]||quest_attention(t)):!g.s->world.guardianDefeated[t]);
     auto* bubble=box(group,23,-8,18,14,quest?0xe991b0:Cream,4);box(bubble,3,4,2,2,Ink);box(bubble,8,4,2,2,Ink);town_decoration(group);
+  }
+  if(!g.homeTown&&!guardianRecruited(*g.s,t)){
+    auto* guardian=box(g.scene,118,132,44,56,0);lv_obj_set_style_bg_opa(guardian,LV_OPA_TRANSP,0);lv_obj_add_flag(guardian,LV_OBJ_FLAG_OVERFLOW_VISIBLE);lv_obj_add_flag(guardian,LV_OBJ_FLAG_CLICKABLE);bind(guardian,Command::TownObjectTap,6);g.townGuardian=guardian;
+    picture(guardian,guardianSpecies(t),3,-6,-10,56);town_decoration(guardian);
   }
   for (int i = static_cast<int>(g.s->partyCount) - 1; i >= 0; --i) {
     const auto &m = g.s->monsters[g.s->party[i]];
@@ -3160,7 +3166,7 @@ void draw_panel() {
   case Panel::Dialogue:{
     lv_obj_update_layout(p);lv_obj_remove_flag(p,LV_OBJ_FLAG_SCROLLABLE);
     const int town=currentTown(*g.s),height=lv_obj_get_content_height(p),width=lv_obj_get_content_width(p)-16;
-    const bool challenge=town>=0&&g.s->world.inTown&&!g.homeTown&&near(3,2)&&!g.s->world.guardianDefeated[town];
+    const bool challenge=town>=0&&g.s->world.inTown&&!g.homeTown&&near(2,3)&&!guardianRecruited(*g.s,town);
     const bool breeder=town==2&&g.s->world.inTown&&near(3,2)&&g.s->breederUnlocked;
     const int reserve=challenge||breeder?104:46;
     auto* text=label(p,dialogue_page(g.noticeText,g.noticeStart,width,std::max(28,height-reserve),g.noticeNext),8,0,width);
@@ -3168,7 +3174,7 @@ void draw_panel() {
     g.noticeMore=g.noticeNext<std::strlen(g.noticeText);
     label(p,g.noticeMore?"A: Continue    B: Close":"B: Close",8,height-30,width,Mint);
     if(!g.noticeMore){
-      if(challenge)button(p,"Challenge guardian",8,height-98,width,56,Command::Challenge);
+      if(challenge)button(p,g.s->world.guardianDefeated[town]?"Rematch guardian":"Challenge guardian",8,height-98,width,56,Command::Challenge);
       else if(breeder)button(p,"Choose parents",8,height-98,width,56,Command::PairChoose,g.selected);
     }
     break;
@@ -3252,7 +3258,7 @@ void draw_panel() {
 }
 bool guardian_story_pending() {
   const auto &b = g.s->battle;
-  return b.guardian && b.guardianIndex < 3 && b.phase == BattlePhase::Won &&
+  return b.guardian && !guardianRematch(*g.s) && b.guardianIndex < 3 && b.phase == BattlePhase::Won &&
          (g.guardianStoryId != b.id || g.guardianStoryPage < 6);
 }
 void draw_guardian_story() {
@@ -3483,7 +3489,7 @@ void render() {
     std::snprintf(g.setupDraft.playerName, sizeof(g.setupDraft.playerName), "%s",
                   lv_textarea_get_text(g.playerNameInput));
   if(g.petNameInput)std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",lv_textarea_get_text(g.petNameInput));
-  g.petNameInput=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
+  g.petNameInput=nullptr;g.townGuardian=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
   art::release_mood_cache();
@@ -3647,6 +3653,11 @@ void talk() {
 }
 void interact() {
   if(g.pathCursor<g.pathCount){cue(UiCue::Error);return;}
+  const int guardianTown=currentTown(*g.s);
+  if(!g.homeRoom&&!g.homeTown&&guardianTown>=0&&g.s->world.inTown&&near(2,3)&&!guardianRecruited(*g.s,guardianTown)){
+    static const char* names[]={"Mallow","Ticktock","Ruckus"};
+    hw_ui_notice(names[guardianTown],g.s->world.guardianDefeated[guardianTown]?"Another friendly match? Show me how your companions have grown. You can offer treats and invite me again afterward.":town_story(guardianTown));return;
+  }
   if(g.homeRoom){
     if(g.player.x==3&&g.player.y==2)open(Panel::HomeKitchen);
     else if(g.player.x==2&&g.player.y==4)open(Panel::HomeChest);
@@ -4035,7 +4046,8 @@ void command(Command c, int a, int b) {
     if (dispatch({ActionKind::EnterTown})) { g.town = -1; close(); }
     break;
   case Command::TownObjectTap:{
-    if(party_sleeping()||a<0||a>=6)break;
+    if(party_sleeping()||a<0||a>6)break;
+    if(a==6){if(g.townGuardian){town_reaction(6);path_to({2,4});g.moveNotBefore=lv_tick_get()+180;}break;}
     const Position destinations[]={{1,2},{5,2},{1,4},{5,4},{3,1},{3,5}};
     town_reaction(a);path_to(destinations[a]);g.moveNotBefore=lv_tick_get()+180;break;
   }
