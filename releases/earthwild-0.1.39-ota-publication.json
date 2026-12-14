@@ -1,0 +1,21 @@
+{
+  "version": "0.1.39",
+  "source_commit": "62c7e3e",
+  "delivery": "OTA only; no USB flash performed",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b1f6c0d1878819195bfd8110f045dae",
+  "site_commit": "38829b64b9fff9fa8ff750f0f1c365ee40ce4e35",
+  "publication": "succeeded; owner explicitly approved public firmware downloads",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 39,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.39.bin",
+    "format": 1,
+    "sha256": "89267a081e3bc9899f017c917ae3121cd2b05f6e33a5d67d314b682f1d8819b6",
+    "size": 10943488,
+    "version": "0.1.39"
+  },
+  "verification": "Anonymous direct HTTPS200 for manifest and binary; ECDSA signature verified against installed key; board/build/version/length/SHA256 matched live firmware; native410x502 room visually inspected; home/stable/bed/desk/cooking/storage and eligible-choice regressions passed",
+  "preservation": "Scenery-only UI replacement; unchanged save/profile/archive schemas; no erase, reset, backup or USB install",
+  "device_installation": "Awaiting owner OTA test; watch not connected by USB; no successful device install claimed"
+}

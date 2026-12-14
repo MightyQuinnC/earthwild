@@ -155,10 +155,10 @@ signed HTTPS manifest when connected. Installation remains explicit. The updater
 checks the publisher's ECDSA signature, target, version, image size and SHA-256,
 writes the inactive app slot, and activates after a current save. Assets and the
 offline voice model are bundled with each app so rollback stays coherent.
-Two 7 MiB app slots fit in 16 MiB flash alongside separate save space. The
-current update host is prepared privately; anonymous device downloads need the
-owner to approve public release hosting before activation. No private signing
-key is present in the source or installation packages.
+The 2.06-inch watch has two 13 MiB application slots in 32 MiB flash, alongside separate save/archive space. The 1.8-inch target retains its smaller partition layout.
+The signed OTA feed is now public at https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/manifest.json and targets the 2.06-inch watch. No private signing key, source code, save or credentials are published.
+
+From 0.1.39 onward, deliver normal watch updates through OTA. Do not silently install by USB as a fallback; discuss a recovery/bootstrap need with the owner first. Publish the application binary plus a matching signed manifest, anonymously fetch both, verify signature/board/build/size/SHA256, then have the owner choose Settings page3 > Updates > Check > Download. Record publication separately from device installation; a hosted artifact alone does not prove a successful watch update. Keep saves/profile/archive formats compatible, preserve existing configured players, and do not reset or create new backups unless requested.
 
 ## Validation and remaining work
 
