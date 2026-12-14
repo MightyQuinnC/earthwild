@@ -1,0 +1,17 @@
+{
+  "version": "0.1.30",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "source_commit": "b92124a",
+  "application": {
+    "bytes": 10679504,
+    "sha256": "4d4403fc4fcafe28fee7c8ee11fa3b23e8c35e09926cc02cae0d7687e46bcd6a"
+  },
+  "ui_init_stack_bytes": 96,
+  "installation": "Application-only USB write at 0x20000; esptool exit 0; device hash verified; fresh startup captured",
+  "runtime": "saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; UI ready; setupComplete=1; no startup panic observed",
+  "preservation": "Save/archive/profile/Wi-Fi partitions not erased or rewritten by installer; existing configured save and family archive loaded successfully. No reset or new backup. Progression conversion preserves identity, lineage, inventory and current-health fractions.",
+  "tests": "Chapter One public-action campaign to breeding unlock; native core 2948; catalog 4566; lineage 1702; calendar 2789; growth/balance 64 saved schedules; duel/KO/revival; combat/progression preservation; archive transactions 1364; paired sidecars 1017; calendar/profile 2454; daily hints; timezone 6640; platform store 396; player settings 190; NVS51; navigation/dialogue/berry/voice/watch/notifications/setup/Wi-Fi/journal UI tests passed.",
+  "physical_confirmation": "Firmware startup confirmed via serial. Visual appearance, sound and haptics await owner playtesting.",
+  "browser_demo": "Hosted demo unchanged; this installation targets the physical watch.",
+  "ota": "Build counter 30; OTA feed publication and end-to-end update validation remain future work."
+}
