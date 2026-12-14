@@ -12,6 +12,8 @@
 #include "nvs_platform.hpp"
 #include "player_settings.hpp"
 #include "step_detector.hpp"
+#include "screen_policy.hpp"
+#include "lvgl.h"
 #include "network.hpp"
 #include "audio.hpp"
 #include "pet_conversation.hpp"
@@ -76,6 +78,7 @@ hw::StepDetector detector;
 std::atomic<std::uint32_t> revision{0};
 std::atomic<std::uint32_t> savedRevision{0};
 std::atomic<bool> urgent{false},displayAwake{true};
+std::atomic<bool> screenWakeRequested{false};
 bool powerOffRequested=false;
 std::atomic<bool> savesEnabled{false};
 bool networkReady=false;
@@ -151,6 +154,7 @@ Result familyFailure(ArchiveStatus status) {
 }
 void applyEvents(const Result& r) {
   if(r.events&Changed) changed();
+  if(r.events&(Encounter|Found|Grew|Born|Recruited|TownLit|ChapterComplete|Victory|Defeat))screenWakeRequested=true;
   if((r.events&Encounter)&&awakeParty()) {
     hw_board_vibrate(140);
     if(game.settings.soundEnabled)hw::audio_play(hw::Sound::Encounter);
@@ -177,7 +181,8 @@ bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false
     }
   }
   else playerPlatform.profile()=candidateProfile;
-  game=candidate;applyEvents(result);
+  const bool arrived=(game.world.x!=candidate.world.x||game.world.y!=candidate.world.y)&&(atHome(candidate)||currentTown(candidate)>=0);
+  game=candidate;applyEvents(result);if(arrived)screenWakeRequested=true;
   if(appended||durable) {savedRevision=revision.load();urgent=false;}
   return true;
 }
@@ -209,7 +214,8 @@ void setScreen(bool awake) {
   hw_ui_voice_status(false,nullptr);
   hw_ui_set_display_awake(awake);
   if(!awake) hw::audio_stop();
-  if(hw_board_set_screen_awake(awake)==ESP_OK) displayAwake=awake;
+  if(hw_board_set_screen_awake(awake)==ESP_OK){displayAwake=awake;ESP_LOGI(TAG,"Display %s; step tracking stays active",awake?"awake":"asleep");}
+  if(awake&&lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());
   // Screen sleep does not trigger a special save; gameplay owns checkpoints.
 }
 bool addAccepted(unsigned count) {
@@ -603,6 +609,7 @@ extern "C" void app_main() {
   }
   std::int64_t lastTick=0,lastSave=0,lastSaveAttempt=0;bool trialConfirmed=false;
   std::uint32_t pendingSteps=0;
+  hw::ShakeWake shakeWake;
   hw_nearby_greeting_t pendingGreeting{};bool hasGreeting=false;
   std::int64_t greetingAt=0;
   unsigned char advertisedSpecies=255,advertisedStage=255;
@@ -611,7 +618,9 @@ extern "C" void app_main() {
     const auto micros=esp_timer_get_time();
     hw_accel_sample_t sample{};
     if(!powerOffRequested&&hw_board_read_accel(&sample)==ESP_OK) {
-      if(sample.discontinuity) detector.reset();
+      if(sample.discontinuity){detector.reset();shakeWake.reset();}
+      if(displayAwake)shakeWake.reset();
+      else if(shakeWake.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))screenWakeRequested=true;
       const bool step=detector.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000);
       if(step&&pendingSteps<1000000) ++pendingSteps;
     }
@@ -619,9 +628,11 @@ extern "C" void app_main() {
       if(addAccepted(pendingSteps)) pendingSteps=0;
       hw_board_gui_unlock();
     }
+    if(!powerOffRequested&&screenWakeRequested&&hw_board_gui_lock(20)){screenWakeRequested=false;if(!displayAwake)setScreen(true);else if(lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());hw_board_gui_unlock();}
     hw_board_event_t input{};
     while(hw_board_poll_event(&input,0)) {
       if(powerOffRequested)continue;
+      if(hw_board_gui_lock(20)){if(lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());hw_board_gui_unlock();}
       if(input.type==HW_BOARD_PWR_SHORT) {
         hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
@@ -707,7 +718,11 @@ extern "C" void app_main() {
       const auto update=hw::network_status().update;
       if(update!=previousUpdate&&hw_board_gui_lock(100)) {hw_ui_refresh();hw_board_gui_unlock();previousUpdate=update;}
     }
-    if(hw_board_gui_lock(20)) {hw_ui_tick();hw_board_gui_unlock();}
+    if(hw_board_gui_lock(20)) {
+      hw_ui_tick();const auto updating=hw::network_status().update;
+      if(displayAwake&&!voiceHeld&&!hw_ui_growth_active()&&!powerOffRequested&&updating!=hw::UpdateStage::Downloading&&updating!=hw::UpdateStage::Ready&&lv_display_get_default()&&lv_display_get_inactive_time(lv_display_get_default())>=hw::screenIdleMilliseconds)setScreen(false);
+      hw_board_gui_unlock();
+    }
     if(nearbyReady&&displayAwake&&hw_nearby_enabled()) {
       if(!hasGreeting&&hw_nearby_poll(&pendingGreeting)) {hasGreeting=true;greetingAt=micros;}
       if(hasGreeting&&micros-greetingAt>60000000) hasGreeting=false;

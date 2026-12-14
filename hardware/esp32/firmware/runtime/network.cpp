@@ -20,6 +20,7 @@
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/idf_additions.h"
 #include "mbedtls/base64.h"
 #include "mbedtls/pk.h"
 #include "mbedtls/sha256.h"
@@ -115,7 +116,7 @@ void checkTask(void*) {
     stage(UpdateStage::Available,"Update available");
     ESP_LOGI("hw_update","Verified release %s build %lu",next.version,static_cast<unsigned long>(next.build));
   }
-  worker=false;vTaskDelete(nullptr);
+  worker=false;vTaskDeleteWithCaps(nullptr);
 }
 void installTask(void*) {
   stage(UpdateStage::Downloading,"Downloading update");staged=nullptr;
@@ -126,11 +127,13 @@ void installTask(void*) {
   if(ok) {auto length=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(length<0||length==release.size);}
   if(ok) {ok=esp_ota_begin(partition,release.size,&ota)==ESP_OK;begun=ok;}
   mbedtls_sha256_context hash;mbedtls_sha256_init(&hash);mbedtls_sha256_starts(&hash,0);
-  std::array<unsigned char,4096> buffer{};std::uint32_t received=0;
+  constexpr unsigned bufferSize=4096;
+  auto* buffer=static_cast<unsigned char*>(heap_caps_malloc(bufferSize,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
+  ok=ok&&buffer;std::uint32_t received=0;
   while(ok&&received<release.size) {
-    const int n=esp_http_client_read(client,reinterpret_cast<char*>(buffer.data()),std::min<std::size_t>(buffer.size(),release.size-received));
+    const int n=esp_http_client_read(client,reinterpret_cast<char*>(buffer),std::min<std::size_t>(bufferSize,release.size-received));
     if(n<=0) {ok=false;break;}
-    ok=esp_ota_write(ota,buffer.data(),n)==ESP_OK&&mbedtls_sha256_update(&hash,buffer.data(),n)==0;
+    ok=esp_ota_write(ota,buffer,n)==ESP_OK&&mbedtls_sha256_update(&hash,buffer,n)==0;
     received+=n;stage(UpdateStage::Downloading,"Downloading update",received*100u/release.size);
     taskYIELD();
   }
@@ -139,6 +142,7 @@ void installTask(void*) {
   ok=ok&&received==release.size&&mbedtls_sha256_finish(&hash,digest.data())==0;
   for(unsigned i=0;i<digest.size();++i) std::snprintf(hex+i*2,3,"%02x",digest[i]);
   ok=ok&&std::strcmp(hex,release.sha)==0;mbedtls_sha256_free(&hash);
+  heap_caps_free(buffer);
   if(begun) { if(ok) ok=esp_ota_end(ota)==ESP_OK;else esp_ota_abort(ota); }
   if(client) {esp_http_client_close(client);esp_http_client_cleanup(client);}
   if(ok) {staged=partition;stage(UpdateStage::Ready,"Saving before restart",100);ESP_LOGI("hw_update","Image hash verified; staged at 0x%lx",static_cast<unsigned long>(partition->address));}
@@ -217,7 +221,7 @@ bool network_connect(const char* ssid,const char* password) {
 bool network_check_update() {
   if(!CONFIG_HW_UPDATE_URL[0]||!network_status().connected) return false;
   bool expected=false;if(!worker.compare_exchange_strong(expected,true)) return false;
-  if(xTaskCreate(checkTask,"update_check",8192,nullptr,3,nullptr)!=pdPASS) {
+  if(xTaskCreateWithCaps(checkTask,"update_check",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS) {
     worker=false;stage(UpdateStage::Failed,"Not enough update memory");
     ESP_LOGE("hw_update","Check task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
   }return true;
@@ -225,7 +229,7 @@ bool network_check_update() {
 bool network_install_update() {
   if(network_status().update!=UpdateStage::Available||!network_status().connected) return false;
   bool expected=false;if(!worker.compare_exchange_strong(expected,true)) return false;
-  if(xTaskCreate(installTask,"update_install",12288,nullptr,3,nullptr)!=pdPASS) {
+  if(xTaskCreate(installTask,"update_install",8192,nullptr,3,nullptr)!=pdPASS) {
     worker=false;stage(UpdateStage::Failed,"Not enough download memory");
     ESP_LOGE("hw_update","Download task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
   }return true;
