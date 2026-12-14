@@ -217,6 +217,7 @@ void setScreen(bool awake) {
   hw_ui_set_display_awake(awake);
   if(!awake) hw::audio_stop();
   if(hw_board_set_screen_awake(awake)==ESP_OK){displayAwake=awake;ESP_LOGI(TAG,"Display %s; step tracking stays active",awake?"awake":"asleep");}
+  hw::network_set_idle(!awake);
   if(awake&&lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());
   // Screen sleep does not trigger a special save; gameplay owns checkpoints.
 }
@@ -428,7 +429,9 @@ void installUpdate() {
 }
 hw::PetConversation petConversation;
 void nearbyEnable(bool yes) {
-  if(!nearbyReady) {hw::audio_play(hw::Sound::Error);return;}
+  if(yes&&!nearbyReady)nearbyReady=hw_nearby_init();
+  if(!nearbyReady) {if(yes)hw::audio_play(hw::Sound::Error);return;}
+  if(yes){const auto& lead=game.monsters[game.party[0]];hw_nearby_set_pet(lead.species,lead.stage);}
   hw_nearby_set_enabled(yes);
   if(playerPlatform.profile().linkDevice&&preferences&&nvs_set_u8(preferences,"nearby",yes?1:0)==ESP_OK) nvs_commit(preferences);
 }
@@ -588,9 +591,9 @@ extern "C" void app_main() {
   ESP_LOGI(TAG,"Earthwild %s: board=%d saves=%d archive=%d IMU=%d audio=%d voice=%s",esp_app_get_description()->version,hw_board_status().revision,static_cast<int>(savesEnabled.load()),static_cast<int>(archiveAvailable),hw_board_status().imu_available,audioReady,esp_err_to_name(voiceInit));
   if(nvsStatus==ESP_OK) networkReady=hw::network_init();
   if(nvsStatus==ESP_OK) {
-    nearbyReady=hw_nearby_init();
     unsigned char enabled=1;
     if(nvs_open("earthwild_prefs",NVS_READWRITE,&preferences)==ESP_OK) nvs_get_u8(preferences,"nearby",&enabled);
+    if(enabled&&playerPlatform.profile().linkDevice)nearbyReady=hw_nearby_init();
     const auto& lead=game.monsters[game.party[0]];
     hw_nearby_set_pet(lead.species,lead.stage);hw_nearby_set_enabled(nearbyReady&&enabled&&playerPlatform.profile().linkDevice);
   }
@@ -780,6 +783,7 @@ extern "C" void app_main() {
         esp_ota_mark_app_invalid_rollback_and_reboot();
       } else if(savedRevision==revision&&esp_ota_mark_app_valid_cancel_rollback()==ESP_OK) trialConfirmed=true;
     }
+    hw::network_set_idle(!displayAwake);
     const auto powerUpdate=hw::network_status().update;
     hw::power_set_active(hw::needsPerformance(displayAwake,voiceHeld||voiceFinishDeadline,hw::audio_busy(),powerUpdate==hw::UpdateStage::Checking||powerUpdate==hw::UpdateStage::Downloading||powerUpdate==hw::UpdateStage::Ready));
     vTaskDelay(pdMS_TO_TICKS(20));

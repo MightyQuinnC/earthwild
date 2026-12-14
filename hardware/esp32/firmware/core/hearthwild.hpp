@@ -152,6 +152,7 @@ struct State {
   WorldEvent event;
   TownQuest quests[3];
   std::uint16_t knownRecipeHints;
+  std::uint16_t encounterPacing; // Former padding before reports; A-tag + remaining steps.
   Report reports[5]; std::uint8_t reportCount;
   EntityId pendingRecruitId;
   std::uint64_t savedWallSecond;
@@ -162,6 +163,7 @@ struct State {
 };
 static_assert(std::is_trivially_copyable<State>::value, "Save state must be POD");
 static_assert(sizeof(State)==13848 && sizeof(Monster)==128 && sizeof(Battle)==64 && sizeof(Inventory)==28, "State3 ABI must remain unchanged");
+static_assert(offsetof(State,encounterPacing)==13186 && offsetof(State,reports)==13188, "Encounter pacing uses existing State3 padding");
 static_assert(offsetof(State,battle)==13032 && offsetof(State,crc)==13840 && offsetof(Inventory,gold)==24, "Preserve historical save offsets");
 static_assert(sizeof(State) < 16384, "Bound native save size");
 constexpr std::uint32_t kCompanionRulesTag = 0x45574431;

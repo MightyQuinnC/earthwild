@@ -16,10 +16,11 @@ WifiScan network_scan_status();
 bool network_init();
 bool network_connect(const char* ssid,const char* password);
 bool network_reconnect();
+void network_set_idle(bool idle);
 NetworkStatus network_status();
 bool network_check_update();
 bool network_install_update();
 // Only the game task may call after flushing its latest save successfully.
 bool network_activate_update();
-constexpr std::uint32_t kReleaseBuild=50;
+constexpr std::uint32_t kReleaseBuild=51;
 }

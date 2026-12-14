@@ -98,7 +98,7 @@ void poll_inputs(void*){
         const int64_t now=esp_timer_get_time();
         if(level!=candidate){candidate=level;changed=now;}
         if(candidate!=stable&&now-changed>=40000){stable=candidate;emit(stable?HW_BOARD_BOOT_RELEASE:HW_BOARD_BOOT_PRESS);}
-        if(status.pmu_available&&now-last_pmu>=80000){
+        if(status.pmu_available&&now-last_pmu>=(screen_awake.load()?80000:200000)){
             last_pmu=now;uint8_t flags=0;
             BusLock lock;
             if(lock&&read(pmu,PMU_KEY_STATUS,&flags,1)==ESP_OK){
@@ -112,7 +112,7 @@ void poll_inputs(void*){
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
         if(motor_ready)gpio_set_level(MOTOR_PIN,now<motor_until.load()?1:0);
 #endif
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(screen_awake.load()?10:20));
     }
 }
 esp_err_t init_pmu(){

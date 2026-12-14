@@ -42,6 +42,14 @@ std::atomic<bool> scanning{false};
 std::atomic<bool> worker{false};
 esp_timer_handle_t reconnectTimer=nullptr;
 WifiRetry retry;
+std::atomic<bool> radioReady{false},idleRadio{false};
+std::atomic<int> appliedRadioMode{-1};
+void applyRadioPower(){
+ if(!radioReady||worker)return;
+ const auto mode=idleRadio.load()?WIFI_PS_MAX_MODEM:WIFI_PS_MIN_MODEM;
+ if(appliedRadioMode.load()!=int(mode)&&esp_wifi_set_ps(mode)==ESP_OK)appliedRadioMode=int(mode);
+}
+void finishWorker(){appliedRadioMode=-1;worker=false;applyRadioPower();}
 const esp_partition_t* staged=nullptr;
 struct Release { char url[512],version[32],sha[65]; std::uint32_t size,build; } release{};
 void stage(UpdateStage s,const char* detail,unsigned percent=0) {
@@ -109,6 +117,7 @@ bool fetchRelease(Release& next){
   if(client){esp_http_client_close(client);esp_http_client_cleanup(client);}return ok;
 }
 void checkTask(void*) {
+  esp_wifi_set_ps(WIFI_PS_MIN_MODEM);appliedRadioMode=WIFI_PS_MIN_MODEM;
   stage(UpdateStage::Checking,"Checking for updates");
   ESP_LOGI("hw_update","Checking signed release feed");
   if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
@@ -121,13 +130,14 @@ void checkTask(void*) {
     stage(UpdateStage::Available,"Update available");
     ESP_LOGI("hw_update","Verified release %s build %lu",next.version,static_cast<unsigned long>(next.build));
   }
-  worker=false;vTaskDeleteWithCaps(nullptr);
+  finishWorker();vTaskDeleteWithCaps(nullptr);
 }
 void installTask(void*) {
+  esp_wifi_set_ps(WIFI_PS_MIN_MODEM);appliedRadioMode=WIFI_PS_MIN_MODEM;
   stage(UpdateStage::Checking,"Refreshing update offer");staged=nullptr;
   Release latest{};
-  if(!fetchRelease(latest)){stage(UpdateStage::Failed,"Cannot check latest release. Retry.");worker=false;vTaskDelete(nullptr);return;}
-  if(latest.build<=kReleaseBuild){stage(UpdateStage::Current,"Up to date");worker=false;vTaskDelete(nullptr);return;}
+  if(!fetchRelease(latest)){stage(UpdateStage::Failed,"Cannot check latest release. Retry.");finishWorker();vTaskDelete(nullptr);return;}
+  if(latest.build<=kReleaseBuild){stage(UpdateStage::Current,"Up to date");finishWorker();vTaskDelete(nullptr);return;}
   release=latest;portENTER_CRITICAL(&guard);std::snprintf(status.version,sizeof(status.version),"%s",latest.version);portEXIT_CRITICAL(&guard);
   stage(UpdateStage::Downloading,"Downloading update");
   ESP_LOGI("hw_update","Downloading build %lu (%lu bytes)",static_cast<unsigned long>(release.build),static_cast<unsigned long>(release.size));
@@ -167,7 +177,7 @@ void installTask(void*) {
   if(restorePs)esp_wifi_set_ps(previousPs);
   if(ok) {staged=partition;stage(UpdateStage::Ready,"Saving before restart",100);ESP_LOGI("hw_update","Image hash verified; staged at 0x%lx",static_cast<unsigned long>(partition->address));}
   else stage(UpdateStage::Failed,failure);
-  worker=false;vTaskDelete(nullptr);
+  finishWorker();vTaskDelete(nullptr);
 }
 void reconnect(void*) {
   if(worker||scanning)return;
@@ -210,6 +220,7 @@ void event(void*,esp_event_base_t base,int32_t id,void*) {
   }
 }
 }
+void network_set_idle(bool idle){idleRadio=idle;applyRadioPower();}
 NetworkStatus network_status() {portENTER_CRITICAL(&guard);auto copy=status;portEXIT_CRITICAL(&guard);return copy;}
 WifiScan network_scan_status() {portENTER_CRITICAL(&guard);auto copy=scanStatus;portEXIT_CRITICAL(&guard);return copy;}
 bool network_scan() {
@@ -234,6 +245,7 @@ bool network_init() {
   esp_sntp_config_t sntp=ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
   esp_netif_sntp_init(&sntp);
   if(esp_wifi_set_mode(WIFI_MODE_STA)!=ESP_OK||esp_wifi_start()!=ESP_OK) return false;
+  radioReady=true;applyRadioPower();
   wifi_config_t cfg{};
   if(esp_wifi_get_config(WIFI_IF_STA,&cfg)==ESP_OK&&cfg.sta.ssid[0]) {
     portENTER_CRITICAL(&guard);status.configured=true;
@@ -276,7 +288,7 @@ bool network_check_update() {
   }
   bool expected=false;if(!worker.compare_exchange_strong(expected,true)) return false;
   if(xTaskCreateWithCaps(checkTask,"update_check",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS) {
-    worker=false;stage(UpdateStage::Failed,"Not enough update memory");
+    finishWorker();stage(UpdateStage::Failed,"Not enough update memory");
     ESP_LOGE("hw_update","Check task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
   }return true;
 }
@@ -284,7 +296,7 @@ bool network_install_update() {
   if(network_status().update!=UpdateStage::Available||!network_status().connected) return false;
   bool expected=false;if(!worker.compare_exchange_strong(expected,true)) return false;
   if(xTaskCreate(installTask,"update_install",8192,nullptr,3,nullptr)!=pdPASS) {
-    worker=false;stage(UpdateStage::Failed,"Not enough download memory");
+    finishWorker();stage(UpdateStage::Failed,"Not enough download memory");
     ESP_LOGE("hw_update","Download task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
   }return true;
 }
