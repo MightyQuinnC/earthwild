@@ -46,7 +46,7 @@ hearthwild::Result applyPlayerSettings(hearthwild::State& s,PlatformProfile& p,c
  s.settings.bedMinute=input.bedMinute;s.settings.wakeMinute=input.wakeMinute;s.settings.soundEnabled=input.soundEnabled;
  const auto rebased=rebaseCalendar(s,minute,elapsed);
  if(!rebased){s.settings=prior;sealState(s);return rebased;}
- if(finish)s.settings.setupComplete=1;
+ if(finish){s.settings.setupComplete=1;if(atHome(s)){s.world.inTown=1;s.world.camp=0;s.world.stepRemainder=0;}}
  next.processedUtcMinute=utc/60;
  sealState(s);p=next;
  Result result{};result.events=Changed;std::snprintf(result.message,sizeof(result.message),"Player settings saved.");return result;

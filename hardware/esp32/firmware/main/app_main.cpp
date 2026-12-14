@@ -68,6 +68,7 @@ hw::NvsArchiveBlobStore archiveBlobs;
 FamilyArchive familyArchive(archiveBlobs);
 hw::NvsPlatformStore platformStorage;
 hw::PlayerPlatform playerPlatform(platformStorage);
+hw::BirthdayAlbum birthdayAlbum(platformStorage);
 hw::PlatformProfile candidateProfile{},snapshotProfile{};
 bool platformInitialized=false,platformAvailable=false,rootStorageAvailable=false;
 std::int64_t rawFallbackSecond=0,rawFallbackStarted=0;
@@ -352,11 +353,25 @@ Result savePlayerSettings(const UiPlayerSettings& input,bool finishSetup) {
   if(!publishCandidate(result,true,true))return result;
   hw::audio_enable(game.settings.soundEnabled);return result;
 }
-bool birthdayDue() {
-  if(!savesEnabled||!game.settings.setupComplete||!playerPlatform.profile().clockValid)return false;
-  auto profile=playerPlatform.profile();const auto raw=rawClockSecond(profile);hw::CalendarTime local{};
-  return profile.clockValid&&hw::localCalendar(raw+profile.rawToUtcSecond,profile.timeZone,profile.automaticDst,local)&&hw::birthdayDue(profile,local);
+bool birthdayCalendar(hw::CalendarTime& local) {
+  auto p=playerPlatform.profile();const auto raw=rawClockSecond(p);return hw::localCalendar(raw+p.rawToUtcSecond,p.timeZone,p.automaticDst,local);
 }
+bool birthdayDue() {
+  if(!(savesEnabled&&game.settings.setupComplete&&playerPlatform.profile().clockValid))return false;
+  if(birthdayAlbum.pending(game.gameUuid))return true;
+  hw::CalendarTime local{};return birthdayCalendar(local)&&hw::birthdayDue(playerPlatform.profile(),local);
+}
+bool birthdayCard(unsigned year,hw::BirthdayMemory& out) {
+  if(!(savesEnabled&&game.settings.setupComplete&&playerPlatform.profile().clockValid))return false;
+  if(year)return birthdayAlbum.load(game.gameUuid,year,out);
+  year=birthdayAlbum.pending(game.gameUuid);
+  if(year)return birthdayAlbum.load(game.gameUuid,year,out);
+  hw::CalendarTime local{};
+  if(!birthdayCalendar(local)||!hw::birthdayDue(playerPlatform.profile(),local))return false;
+  if(!birthdayAlbum.load(game.gameUuid,local.year,out)&&!hw::captureBirthday(game,familyArchive,playerPlatform.profile(),local.year,out))return false;
+  return birthdayAlbum.show(out);
+}
+unsigned birthdayYears(std::uint16_t* years,unsigned capacity) {return birthdayAlbum.years(game.gameUuid,years,capacity);}
 Result renamePet(EntityId id,const char* name){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=renameMonster(candidate,id,name);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result chestTransfer(unsigned item,unsigned quantity,bool deposit){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::transferHome(candidate,candidateProfile,item,quantity,deposit);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
@@ -368,12 +383,14 @@ int claimHint(unsigned source,unsigned detail) {
   return static_cast<int>(id);
 }
 Result acknowledgeBirthday() {
-  if(!savesEnabled)return locked();
+  const unsigned year=birthdayAlbum.pending(game.gameUuid);
+  hw::BirthdayMemory card{};
+  if(!year||!birthdayAlbum.load(game.gameUuid,year,card))return locked();
   Result clock{};if(!beginCandidate(clock))return locked();
-  hw::CalendarTime local{};
-  if(!candidateProfile.clockValid||!hw::localCalendar(candidateRawSecond+candidateProfile.rawToUtcSecond,candidateProfile.timeZone,candidateProfile.automaticDst,local)||!hw::birthdayDue(candidateProfile,local)||!hw::markBirthdayYear(candidateProfile,local.year))return locked();
-  Result result{};result.events=Changed|clock.events;std::snprintf(result.message,sizeof(result.message),"Birthday card opened.");
-  publishCandidate(result,true);return result;
+  hw::markBirthdayYear(candidateProfile,year);
+  clock.events|=Changed;
+  if(!publishCandidate(clock,true)||!birthdayAlbum.dismiss(game.gameUuid))return locked();
+  return clock;
 }
 
 void setClock(unsigned short hour,unsigned short minute) {
@@ -603,7 +620,7 @@ extern "C" void app_main() {
     hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
-    hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;
+    hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;
     hw_ui_init(&game,hooks);
     ESP_LOGI(TAG,"Earthwild UI ready: setupComplete=%u",static_cast<unsigned>(game.settings.setupComplete));
     hw_board_vibrate(90); // One bounded ready pulse on the watch.

@@ -1,5 +1,6 @@
 #pragma once
 #include "family_archive.hpp"
+#include "../runtime/birthday_memory.hpp"
 #include "hearthwild.hpp"
 
 // All calls, including callbacks, run on the LVGL thread with the board's LVGL
@@ -74,6 +75,8 @@ struct UiHooks {
   bool (*player_settings)(UiPlayerSettings &out) = nullptr;
   Result (*save_player_settings)(const UiPlayerSettings &settings, bool finishSetup) = nullptr;
   bool (*birthday_due)() = nullptr;
+  bool (*birthday_card)(unsigned year, hw::BirthdayMemory &out) = nullptr;
+  unsigned (*birthday_years)(std::uint16_t *years, unsigned capacity) = nullptr;
   Result (*acknowledge_birthday)() = nullptr;
   Result (*share_birthday_card)() = nullptr; // Null on devices without PNG export.
   ArchiveStatus (*family_related)(EntityId, EntityId, bool &) = nullptr;

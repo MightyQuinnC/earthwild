@@ -86,8 +86,8 @@ void testResourcesAndRecovery(){
  auto batches=createGame();good(batches,{ActionKind::SetCamp,1});for(unsigned i=0;i<40;i++)check(bool(addSteps(batches,15)),"small real sensor batch accepted");
  check(batches.totalSteps==600&&batches.inventory.wood==2&&batches.inventory.stone==1,"stone rewards accumulate across small sensor batches");
  batches.inventory.gold=0;batches.inventory.food=0;batches.inventory.medicine=0;batches.monsters[0].hp=1;batches.monsters[0].wakeLockedUntilMinute=batches.wallMinute+120;sealState(batches);
- check(bool(addSteps(batches,1500)),"poor party can earn supplies while camping");check(batches.inventory.gold==0,"walking alone does not fund shopping");batches.inventory.gold=33;sealState(batches);good(batches,{ActionKind::BuyMedicine});good(batches,{ActionKind::UseMedicine,0});check(batches.monsters[0].hp>1,"earned gold buys home medicine to recover from1HP");
- check(bool(addSteps(batches,1800)),"walking keeps supplying materials");batches.monsters[0].mp=0;sealState(batches);const auto home=batches;check(act(batches,{ActionKind::BuyEther}).error==Error::Locked&&std::memcmp(&batches,&home,sizeof(batches))==0,"home shop does not sell advanced magic supplies");batches.world.guardianDefeated[0]=1;place(batches,4,1,true);good(batches,{ActionKind::BuyEther});good(batches,{ActionKind::UseEther,0});check(batches.monsters[0].mp>0,"magic supplies are replenishable in relit Lanternford");
+ check(bool(addSteps(batches,1500)),"poor party can earn supplies while camping");check(batches.inventory.gold==0,"walking alone does not fund shopping");batches.inventory.gold=33;batches.event={EncounterType::Merchant,batches.nextBattleId++,0};sealState(batches);good(batches,{ActionKind::BuyMedicine});good(batches,{ActionKind::InteractEvent});good(batches,{ActionKind::UseMedicine,0});check(batches.monsters[0].hp>1,"earned gold buys merchant medicine to recover from1HP");
+ check(bool(addSteps(batches,1800)),"walking keeps supplying materials");batches.monsters[0].mp=0;sealState(batches);const auto home=batches;check(act(batches,{ActionKind::BuyEther}).error==Error::NeedTown&&std::memcmp(&batches,&home,sizeof(batches))==0,"Hearth has no shop");batches.world.guardianDefeated[0]=1;place(batches,4,1,true);good(batches,{ActionKind::BuyEther});good(batches,{ActionKind::UseEther,0});check(batches.monsters[0].mp>0,"magic supplies are replenishable in relit Lanternford");
 }
 Action shopAction(ShopItem item){
  switch(item){
@@ -124,10 +124,10 @@ void testShopCatalog(){
   for(unsigned i=0;i<static_cast<unsigned>(ShopItem::Count);++i){
    const auto item=static_cast<ShopItem>(i);const auto before=s;const auto offer=shopOffer(s,item);
    check(offer.price==prices[i]&&offer.name&&offer.name[0],"shop catalog exposes authoritative name and price");
-   check(offer.available==(tier>=tiers[i]),"physical town shop has exactly its progression tier stock");
+   check(offer.available==(tier>0&&tier>=tiers[i]),"physical town shop has exactly its progression tier stock");
    const auto r=act(s,shopAction(item));
    if(offer.available){check(bool(r)&&s.inventory.gold==before.inventory.gold-offer.price&&shopStock(s,item)==shopStock(before,item)+1,"available shop offer charges listed price and grants exactly one item");check(s.rng==before.rng&&validateState(s),"shop purchase leaves RNG alone and seals valid save");}
-   else check(r.error==Error::Locked&&std::memcmp(&s,&before,sizeof(s))==0,"unavailable tier rejects without charging or changing save");
+   else check(r.error==(tier?Error::Locked:Error::NeedTown)&&std::memcmp(&s,&before,sizeof(s))==0,"unavailable tier rejects without charging or changing save");
   }
  }
  for(unsigned inside=0;inside<2;++inside){
@@ -141,8 +141,8 @@ void testShopCatalog(){
   if(tier){merchant.world.guardianDefeated[tier-1]=1;merchant.world.townDiscovered[tier-1]=1;}sealState(merchant);
   for(unsigned i=0;i<static_cast<unsigned>(ShopItem::Count);++i){const auto item=static_cast<ShopItem>(i);const auto before=merchant;const auto offer=shopOffer(merchant,item);check(offer.available==(tier>=tiers[i]),"explicit merchant stock follows relit region progression");const auto r=act(merchant,shopAction(item));if(offer.available)check(bool(r)&&merchant.inventory.gold==before.inventory.gold-prices[i]&&merchant.event.type==EncounterType::Merchant,"merchant purchases are explicit and preserve encounter until leave");else check(r.error==Error::Locked&&std::memcmp(&merchant,&before,sizeof(merchant))==0,"merchant cannot bypass rare item progression");}
  }
- auto empty=createGame();empty.inventory.gold=7;sealState(empty);const auto poor=empty;check(act(empty,{ActionKind::BuyFood}).error==Error::NotEnoughGold&&std::memcmp(&empty,&poor,sizeof(empty))==0,"listed offer still requires enough gold atomically");
- auto full=createGame();full.inventory.food=60000;sealState(full);const auto capped=full;check(act(full,{ActionKind::BuyFood}).error==Error::Capacity&&std::memcmp(&full,&capped,sizeof(full))==0,"full item stack is not charged");
+ auto empty=createGame();empty.event={EncounterType::Merchant,1,0};empty.inventory.gold=7;sealState(empty);const auto poor=empty;check(act(empty,{ActionKind::BuyFood}).error==Error::NotEnoughGold&&std::memcmp(&empty,&poor,sizeof(empty))==0,"listed offer still requires enough gold atomically");
+ auto full=createGame();full.event={EncounterType::Merchant,1,0};full.inventory.food=60000;sealState(full);const auto capped=full;check(act(full,{ActionKind::BuyFood}).error==Error::Capacity&&std::memcmp(&full,&capped,sizeof(full))==0,"full item stack is not charged");
  const auto invalid=shopOffer(full,ShopItem::Count);check(!invalid.available&&invalid.price==0,"invalid shop item has no offer");
  auto clue=createGame();clue.event={EncounterType::Clue,1,0};sealState(clue);const auto event=clue;check(!shopOffer(clue,ShopItem::Food).available&&act(clue,{ActionKind::BuyFood}).error==Error::NeedTown&&std::memcmp(&clue,&event,sizeof(clue))==0,"nonmerchant encounter is not a shop even at home");
 }
@@ -168,7 +168,7 @@ void testAllSpeciesChain(){
  check(s.monsterCount==32&&s.monsterCount<kMaxMonsters,"complete catalog requires fewer than64 permanent family slots");
 }
 void settleCampaign(State& s){
- if(s.event.type!=EncounterType::None){good(s,{ActionKind::InteractEvent});return;}
+ if(s.event.type!=EncounterType::None){if(s.event.type==EncounterType::Merchant){while(s.inventory.food<12&&s.inventory.gold>=8)good(s,{ActionKind::BuyFood});while(s.inventory.medicine<8&&s.inventory.gold>=15)good(s,{ActionKind::BuyMedicine});}good(s,{ActionKind::InteractEvent});return;}
  unsigned guard=0;
  while((s.battle.phase==BattlePhase::Manual||s.battle.phase==BattlePhase::Waiting)&&guard++<100){
   for(unsigned i=0;i<s.partyCount;i++){
@@ -183,6 +183,7 @@ void settleCampaign(State& s){
   }
  }
  check(guard<100,"campaign fight bounded");
+ if(s.battle.phase==BattlePhase::Lost){std::fprintf(stderr,"campaign loss: completed=%u species=%u enemyLv=%u guardian=%u time=%llu party=%u leadLv=%u med=%u food=%u\n",s.completedEncounters,s.battle.enemySpecies,s.battle.enemyLevel,s.battle.guardian,static_cast<unsigned long long>(s.wallMinute%1440),s.partyCount,s.monsters[s.party[0]].level,s.inventory.medicine,s.inventory.food);}
  check(s.battle.phase!=BattlePhase::Lost,"careful first-chapter campaign avoids defeat");
  if(s.battle.phase==BattlePhase::Won&&s.battle.recruitEligible&&s.monsterCount<3)good(s,{ActionKind::Recruit});
  else if(s.battle.phase!=BattlePhase::None)good(s,{ActionKind::DeclineRecruit});
@@ -191,15 +192,14 @@ void settleCampaign(State& s){
 void prepareCampaign(State& s){
  check(atHome(s),"campaign team preparation really occurs at home");good(s,{ActionKind::SetCamp,1});
  for(unsigned i=s.partyCount;i<s.monsterCount&&i<3;i++)good(s,{ActionKind::SetParty,static_cast<std::uint16_t>(i),static_cast<std::uint16_t>(i)});
- if(s.monsters[s.party[0]].level>=20){
- while(s.inventory.medicine<8)good(s,{ActionKind::BuyMedicine});
- }
  for(unsigned i=0;i<s.partyCount;i++){
-  const unsigned idx=s.party[i];auto& m=s.monsters[idx];
-  for(unsigned p=m.playsToday;p<3;p++){good(s,{ActionKind::Play,static_cast<std::uint16_t>(idx)});if(!s.inventory.food)good(s,{ActionKind::BuyFood});good(s,{ActionKind::Feed,static_cast<std::uint16_t>(idx)});}
-  if(m.hunger>40){if(!s.inventory.food)good(s,{ActionKind::BuyFood});good(s,{ActionKind::Feed,static_cast<std::uint16_t>(idx)});}
-  while(m.hp<stats(m).hp*3/4){if(!s.inventory.medicine)good(s,{ActionKind::BuyMedicine});good(s,{ActionKind::UseMedicine,static_cast<std::uint16_t>(idx)});}
+  const unsigned idx=s.party[i];auto& m=s.monsters[idx];if(m.sleeping)good(s,{ActionKind::Wake,static_cast<std::uint16_t>(idx)});
+  for(unsigned p=m.playsToday;p<3;p++){good(s,{ActionKind::Play,static_cast<std::uint16_t>(idx)});if(s.inventory.food)good(s,{ActionKind::Feed,static_cast<std::uint16_t>(idx)});}
+  if(m.hunger>40){if(s.inventory.food)good(s,{ActionKind::Feed,static_cast<std::uint16_t>(idx)});}
+  while(m.hp<stats(m).hp*3/4&&s.inventory.medicine)good(s,{ActionKind::UseMedicine,static_cast<std::uint16_t>(idx)});
+  if(m.hp<stats(m).hp*3/4){if(s.wallMinute<m.wakeLockedUntilMinute){const auto wait=m.wakeLockedUntilMinute-s.wallMinute;check(bool(advanceTime(s,s.wallMinute+wait,s.elapsedSecond+wait*60)),"campaign waits until bedtime");}if(!m.sleeping)good(s,{ActionKind::Rest,static_cast<std::uint16_t>(idx)});const auto morning=(s.wallMinute/1440+1)*1440+8*60;const auto wait=morning-s.wallMinute;check(bool(advanceTime(s,morning,s.elapsedSecond+wait*60)),"campaign sleeps safely until morning");if(m.sleeping)good(s,{ActionKind::Wake,static_cast<std::uint16_t>(idx)});}
  }
+ for(unsigned slot=0;slot<s.partyCount;++slot)if(s.monsters[s.party[slot]].sleeping)good(s,{ActionKind::Wake,s.party[slot]});
 }
 void campaignWalk(State& s,Direction d,unsigned steps){good(s,{ActionKind::SetCamp,0});good(s,{ActionKind::SetDirection,static_cast<std::uint16_t>(d)});check(bool(addSteps(s,steps)),"campaign actual step credits move map");settleCampaign(s);}
 void testFirstChapterWithoutStatCheats(){
@@ -211,8 +211,8 @@ void testFirstChapterWithoutStatCheats(){
  }
  prepareCampaign(s);check(s.partyCount==3,"campaign earns three companions through actual recruiting");
  for(unsigned i=0;i<s.partyCount;i++)check(s.monsters[s.party[i]].stage==3,"care and earned encounters raise party to Adult");
- campaignWalk(s,Direction::North,900);check(currentTown(s)==0,"walk reaches Lanternford");good(s,{ActionKind::EnterTown});check(bool(advanceTime(s,s.wallMinute+1440,s.elapsedSecond+86400)),"campaign rests overnight in town before its guardian");good(s,{ActionKind::ChallengeGuardian});settleCampaign(s);good(s,{ActionKind::RestoreTown});good(s,{ActionKind::LeaveTown});
- campaignWalk(s,Direction::South,900);campaignWalk(s,Direction::East,900);check(currentTown(s)==1,"walk reaches Copperbell");good(s,{ActionKind::EnterTown});check(bool(advanceTime(s,s.wallMinute+1440,s.elapsedSecond+86400)),"campaign rests overnight in town before its guardian");good(s,{ActionKind::ChallengeGuardian});settleCampaign(s);good(s,{ActionKind::RestoreTown});good(s,{ActionKind::LeaveTown});
+ campaignWalk(s,Direction::North,900);check(currentTown(s)==0,"walk reaches Lanternford");good(s,{ActionKind::EnterTown});check(bool(advanceTime(s,s.wallMinute+1440,s.elapsedSecond+86400)),"campaign rests overnight in town before its guardian");for(unsigned slot=0;slot<s.partyCount;++slot)if(s.monsters[s.party[slot]].sleeping)good(s,{ActionKind::Wake,s.party[slot]});good(s,{ActionKind::ChallengeGuardian});settleCampaign(s);good(s,{ActionKind::RestoreTown});good(s,{ActionKind::LeaveTown});
+ campaignWalk(s,Direction::South,900);campaignWalk(s,Direction::East,900);check(currentTown(s)==1,"walk reaches Copperbell");good(s,{ActionKind::EnterTown});check(bool(advanceTime(s,s.wallMinute+1440,s.elapsedSecond+86400)),"campaign rests overnight in town before its guardian");for(unsigned slot=0;slot<s.partyCount;++slot)if(s.monsters[s.party[slot]].sleeping)good(s,{ActionKind::Wake,s.party[slot]});good(s,{ActionKind::ChallengeGuardian});settleCampaign(s);good(s,{ActionKind::RestoreTown});good(s,{ActionKind::LeaveTown});
  campaignWalk(s,Direction::West,900);campaignWalk(s,Direction::South,900);campaignWalk(s,Direction::West,600);check(currentTown(s)==2,"first two victories open actual route to Mossmarket");good(s,{ActionKind::EnterTown});good(s,{ActionKind::VisitBreeder});check(s.breederUnlocked&&!s.world.guardianDefeated[2],"breeder opens before final guardian");// Chapter One ends at the breeder; the third guardian remains a later challenge.
  for(unsigned i=0;i<2;i++)check(s.world.guardianDefeated[i]&&s.world.townRestored[i],"both chapter guardians and towns finish through public actions");
  check(validateState(s),"completed chapter save validates");

@@ -11,9 +11,9 @@ int main(){
  command(Command::RenameStart,0,0);render();assert(g.panel==Panel::Rename&&g.petNameInput);lv_textarea_set_text(g.petNameInput,"  Jelly Bean  ");command(Command::RenameSave,0,0);assert(!std::strcmp(s.monsters[0].nickname,"Jelly Bean")&&validateState(s));render();
  command(Command::RenameStart,0,0);render();lv_textarea_set_text(g.petNameInput,"Other name");command(Command::Back,0,0);render();assert(!std::strcmp(s.monsters[0].nickname,"Jelly Bean"));
  // Town reactions run before the first step, while logical positions and followers remain correct.
- close();g.homeTown=true;g.town=-1;render();auto* avatar=g.townAvatar;assert(avatar&&g.townObjects[0]&&g.townObjects[4]);const auto start=g.player;
+ close();g.homeTown=true;g.town=-1;render();auto* avatar=g.townAvatar;assert(avatar&&!g.townObjects[0]&&!g.townObjects[1]&&!g.townObjects[5]&&g.townObjects[2]&&g.townObjects[3]&&g.townObjects[4]);const auto start=g.player;
  command(Command::TownObjectTap,4,0);assert(g.pathCount>0&&g.pathCursor==0&&g.player.x==start.x&&g.player.y==start.y);lv_tick_inc(100);hw_ui_tick();assert(g.pathCursor==0);lv_tick_inc(100);hw_ui_tick();assert(g.pathCursor==1&&g.townAvatar==avatar); // no whole-scene rebuild
- for(int i=0;i<20;++i){lv_tick_inc(100);hw_ui_tick();lv_timer_handler();}assert(g.player.x==3&&g.player.y==1);
+ for(int i=0;i<20;++i){lv_tick_inc(100);hw_ui_tick();lv_timer_handler();}assert(g.player.x==3&&g.player.y==4);
  // A sleeping party stays asleep when the display wakes; no movement or accidental B exit.
  g.homeRoom=true;g.player={1,3};g.pathCount=g.pathCursor=0;assert(act(s,{ActionKind::Rest,0}));render();assert(party_sleeping()&&g.sleepSceneActive&&g.petCount==1);const auto before=s;hw_ui_set_display_awake(false);hw_ui_set_display_awake(true);render();assert(!std::memcmp(&before,&s,sizeof(s)));command(Command::Back,0,0);assert(g.homeRoom&&party_sleeping());command(Command::TownTap,3,6);assert(g.pathCount==0);command(Command::WakeParty,0,0);assert(!s.monsters[0].sleeping&&validateState(s));
  s=createGame(17,720);s.settings.setupComplete=1;s.monsters[0].growthShownStage=s.monsters[0].stage;

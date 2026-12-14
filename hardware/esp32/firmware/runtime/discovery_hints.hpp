@@ -5,14 +5,14 @@ namespace hw {
 struct DiscoveryHint { const char* speaker; const char* text; };
 inline DiscoveryHint discoveryHint(unsigned id) {
  static const DiscoveryHint hints[]={
- {"Old Rowan","Care builds trust. Fighting and walking earn experience."},
- {"Old Rowan","Stay on the northern road toward Lanternford before braving the rocky east."},
- {"Old Rowan","A baby grows young at level 10, then becomes an adult at level 20."},
- {"Old Rowan","Gondwanaland may be closer whenever neighbors learn to trust each other."},
- {"Pip","Try asking: Are you hungry? Your companion answers in its own voice."},
- {"Pip","Ask: Want to play? Even a grumpy conversation is time spent together."},
- {"Pip","A full belly does not mean your companion wants another meal."},
- {"Pip","Try: Want to go on a walk? Watch its face as well as listening."},
+ {"Pip the keeper","Care builds trust. Fighting and walking earn experience."},
+ {"Pip the keeper","Stay on the northern road toward Lanternford before braving the rocky east."},
+ {"Pip the keeper","A baby grows young at level 10, then becomes an adult at level 20."},
+ {"Pip the keeper","Gondwanaland may be closer whenever neighbors learn to trust each other."},
+ {"Pip the keeper","Try asking: Are you hungry? Your companion answers in its own voice."},
+ {"Pip the keeper","Ask: Want to play? Even a grumpy conversation is time spent together."},
+ {"Pip the keeper","A full belly does not mean your companion wants another meal."},
+ {"Pip the keeper","Try: Want to go on a walk? Watch its face as well as listening."},
  {"Fern the ranger","Spriggle prefers the morning. Return after sunrise to look for one."},
  {"Fern the ranger","Wickwyrm appears during the day. A habitat can change after sunset."},
  {"Fern the ranger","Socktopus comes out at night. Abacrab is less particular about the hour."},
@@ -50,9 +50,10 @@ inline unsigned claimDiscovery(PlatformProfile& p,hearthwild::State& s,unsigned 
   const auto day=static_cast<std::uint16_t>((s.wallMinute/1440)%65534+1);
   if(p.hintDays[source]==day)return p.dailyHints[source];
   const unsigned seed=static_cast<unsigned>(p.clockNonce)^(day*2654435761u)^(source*2246822519u);
-  id=source*4+(seed%4);
-  // Prefer something this character has not taught yet.
-  for(unsigned i=0;i<4;++i){const unsigned pick=source*4+(seed+i)%4;if(!(p.learnedHints&(1ull<<pick))){id=pick;break;}}
+  const unsigned pool=source==0?8:4,base=source*4;
+  id=base+(seed%pool);
+  // Hearth's one caretaker owns both care and speech knowledge; still one saved hint per day.
+  for(unsigned i=0;i<pool;++i){const unsigned pick=base+(seed+i)%pool;if(!(p.learnedHints&(1ull<<pick))){id=pick;break;}}
   if(source==6&&s.breederUnlocked){
    const unsigned pick=32+seed%hearthwild::kRecipeCount;
    if(!(p.learnedHints&(1ull<<pick)))id=pick;

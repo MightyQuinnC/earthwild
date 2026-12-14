@@ -11,6 +11,7 @@ def emit(name,source,width,height,columns=1,rows=1):
   for col in range(columns):
    symbol=name if columns*rows==1 else name+str(row*columns+col)
    x,y=col*w//columns,row*h//rows;right,bottom=(col+1)*w//columns,(row+1)*h//rows
+   if name=='homeYardImage':x,y,right,bottom=30,230,385,405
    if name=='worldSceneImage':
     # Measured cell bounds in the approved alpha-cleaned master; omit painted atlas borders.
     x,right=[(2,417),(420,835),(838,w-2)][col];y,bottom=[(2,410),(412,822),(824,h-2)][row]
@@ -29,3 +30,4 @@ if __name__=='__main__':
  if not args.home_only:
   emit('campSceneImage','assets/camp/campsite-props.png',184,160)
   emit('worldSceneImage','assets/world/landscapes-atlas-alpha.png',184,160,3,3)
+  emit('homeYardImage','assets/world/landscapes-atlas-alpha.png',184,160)

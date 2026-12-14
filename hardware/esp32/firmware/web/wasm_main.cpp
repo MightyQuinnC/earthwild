@@ -100,6 +100,7 @@ hw::BrowserArchiveBlobStore archiveBlobs;
 FamilyArchive familyArchive(archiveBlobs);
 hw::BrowserPlatformStore platformStorage;
 hw::PlayerPlatform playerPlatform(platformStorage);
+hw::BirthdayAlbum birthdayAlbum(platformStorage);
 hw::PlatformProfile candidateProfile{};
 hw::BirthdayCapture birthdayCapture;
 bool archiveAvailable=false,rootAvailable=false,platformInitialized=false;
@@ -382,11 +383,25 @@ Result savePlayerSettings(const UiPlayerSettings& draft,bool finish) {
   auto r=hw::applyPlayerSettings(candidate,candidateProfile,draft,finish,candidateRawSecond,actualElapsed());
   if(!r){publishCandidate(clock);return r;}r.events|=clock.events;publishCandidate(r);return r;
 }
-bool birthdayDue() {
-  if(!storageOk||!platformInitialized||birthdayCapture.active()||!game.settings.setupComplete)return false;
-  std::int64_t raw=0;hw::CalendarTime local{};const auto &p=playerPlatform.profile();
-  return rawNow(raw)&&hw::localCalendar(raw+p.rawToUtcSecond,p.timeZone,p.automaticDst,local)&&hw::birthdayDue(p,local);
+bool birthdayCalendar(hw::CalendarTime& local) {
+  const auto& p=playerPlatform.profile();std::int64_t raw=0;return rawNow(raw)&&hw::localCalendar(raw+p.rawToUtcSecond,p.timeZone,p.automaticDst,local);
 }
+bool birthdayDue() {
+  if(!(storageOk&&platformInitialized&&!birthdayCapture.active()&&game.settings.setupComplete))return false;
+  if(birthdayAlbum.pending(game.gameUuid))return true;
+  hw::CalendarTime local{};return birthdayCalendar(local)&&hw::birthdayDue(playerPlatform.profile(),local);
+}
+bool birthdayCard(unsigned year,hw::BirthdayMemory& out) {
+  if(!(storageOk&&platformInitialized&&!birthdayCapture.active()&&game.settings.setupComplete))return false;
+  if(year)return birthdayAlbum.load(game.gameUuid,year,out);
+  year=birthdayAlbum.pending(game.gameUuid);
+  if(year)return birthdayAlbum.load(game.gameUuid,year,out);
+  hw::CalendarTime local{};
+  if(!birthdayCalendar(local)||!hw::birthdayDue(playerPlatform.profile(),local))return false;
+  if(!birthdayAlbum.load(game.gameUuid,local.year,out)&&!hw::captureBirthday(game,familyArchive,playerPlatform.profile(),local.year,out))return false;
+  return birthdayAlbum.show(out);
+}
+unsigned birthdayYears(std::uint16_t* years,unsigned capacity) {return birthdayAlbum.years(game.gameUuid,years,capacity);}
 Result renamePet(EntityId id,const char* name){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=renameMonster(candidate,id,name);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result chestTransfer(unsigned item,unsigned quantity,bool deposit){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::transferHome(candidate,candidateProfile,item,quantity,deposit);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
@@ -398,11 +413,14 @@ int claimHint(unsigned source,unsigned detail) {
   return static_cast<int>(id);
 }
 Result acknowledgeBirthday() {
+  const unsigned year=birthdayAlbum.pending(game.gameUuid);
+  hw::BirthdayMemory card{};
+  if(!year||!birthdayAlbum.load(game.gameUuid,year,card))return rejected();
   Result clock{};if(!beginCandidate(clock))return rejected();
-  hw::CalendarTime local{};
-  if(!hw::localCalendar(candidateRawSecond+candidateProfile.rawToUtcSecond,candidateProfile.timeZone,candidateProfile.automaticDst,local)||
-     !hw::birthdayDue(candidateProfile,local)||!hw::markBirthdayYear(candidateProfile,local.year))return rejected("Birthday is already remembered.");
-  clock.events|=Changed;publishCandidate(clock);return clock;
+  hw::markBirthdayYear(candidateProfile,year);
+  clock.events|=Changed;
+  if(!publishCandidate(clock)||!birthdayAlbum.dismiss(game.gameUuid))return rejected();
+  return clock;
 }
 Result shareBirthday() {
   if(birthdayCapture.active()||!request_birthday_export())return rejected("Card sharing is unavailable. Your monsters are safe.");
@@ -486,7 +504,7 @@ int main() {
   hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
-    hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;hooks.share_birthday_card=shareBirthday;
+    hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;hooks.share_birthday_card=shareBirthday;
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
   hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.47";};hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.47";};

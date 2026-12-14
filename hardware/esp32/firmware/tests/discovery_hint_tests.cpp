@@ -6,7 +6,7 @@ using namespace hw;
 int main(){
  auto s=hearthwild::createGame(17,720);const auto old=s;
  PlatformProfile p{};p.clockNonce=42;
- const auto first=claimDiscovery(p,s,0);assert(first<4);
+ const auto first=claimDiscovery(p,s,0);assert(first<8);
  for(unsigned n=0;n<100;++n)assert(claimDiscovery(p,s,0)==first);
  assert(claimDiscovery(p,s,2)>=8&&claimDiscovery(p,s,2)<12);
  std::vector<std::uint8_t> encoded;assert(encodePlatformProfile(p,encoded));

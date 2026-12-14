@@ -20,10 +20,12 @@ namespace {
 #include "generated/homeExteriorImage.inc"
 #include "generated/campSceneImage.inc"
 #include "generated/worldSceneImage.inc"
+#include "generated/homeYardImage.inc"
 constexpr int W = 368, H = 448, TOP = 64, BOTTOM = 384, SCENE_H = BOTTOM - TOP;
 constexpr unsigned Ink = 0x172c32, Cream = 0xf7e6b5, Mint = 0xafd5b0, Dark = 0x203638;
 enum class Panel {
   None,
+  HearthFriend, HearthGuide, Desk, BirthdayAlbum,
   Rename,
   Nearby,
   Care,
@@ -100,7 +102,7 @@ enum class Command {
   TownTalk,
   TownInteract,
   TownExit,
-  TownTap, TownObjectTap, RenameStart, RenameSave,
+  TownTap, TownObjectTap, RenameStart, RenameSave, FriendGroom, IntroBack,
   StableService, StableChoose, StableSwapChoose,
   RecipeSelect, CookConfirm, ChestMode, ChestSelect, ChestQty, ChestConfirm,
   Party,
@@ -254,6 +256,8 @@ struct Context {
   unsigned moveNotBefore=0;bool sleepSceneActive=false;
   UiPlayerSettings playerProfile{};
   bool profileLoaded = false;
+  hw::BirthdayMemory birthdayMemory{};
+  bool birthdayStored=false;
   std::uint64_t birthdayCount = 0, birthdayFingerprint = 0;
   std::uint32_t birthdayRows = 4, birthdayHeight = 400, birthdayOffset = 0,
                 birthdayExportOffset = 0;
@@ -279,6 +283,7 @@ struct Context {
   unsigned bagItem = 0, bagQuantity = 1;
   unsigned char pendingSpell = 0;
   EntityId goodbyeId=0; unsigned goodbyeStart=0;
+  unsigned introPage=0;
   bool introShown = false, listening = false, noticeOpen = false, voiceNotice = false;
   bool edgeLayout=false,canvasConfigured=false;
   char voiceOverlay[120]{};unsigned voiceOverlayUntil=0;lv_obj_t* voiceOverlayLabel=nullptr;
@@ -291,7 +296,7 @@ struct Context {
   lv_obj_t* townGuardian=nullptr;
   Position player{3, 6}, followers[3]{{3, 6}, {2, 6}, {1, 6}};
   Position path[49]{};
-  int pathCount = 0, pathCursor = 0;
+  int pathCount = 0, pathCursor = 0, townFocus=-1;
   unsigned lastWalk = 0, lastAnimation = 0, jiggleUntil = 0, growthUntil = 0, growthStart = 0;
   unsigned char growthSpecies = 0, growthStage = 1;
   unsigned char growthMonster = 0;
@@ -805,9 +810,11 @@ bool resident_in_party(unsigned index){for(unsigned i=0;i<g.s->partyCount;++i)if
 bool at_stable(){return g.stableVisit&&g.homeTown&&!g.homeRoom&&atHome(*g.s);}
 bool at_desk(){return g.homeRoom&&g.homeTown&&atHome(*g.s)&&std::abs(g.player.x-5)+std::abs(g.player.y-2)<=1;}
 void open(Panel p) {
+  if(g.panel==Panel::Birthday&&p!=Panel::Birthday)return;
+  if((p==Panel::HearthFriend||p==Panel::HearthGuide)&&(!g.homeTown||g.homeRoom))return;
   if(p==Panel::Nearby&&!(g.hooks.link_owned&&g.hooks.link_owned())&&!g.developerNearby)return;
   if((p==Panel::HomeKitchen||p==Panel::CookRecipe||p==Panel::HomeChest||p==Panel::ChestAmount)&&!g.homeRoom){cue(UiCue::Error);return;}
-  if(p==Panel::Book&&!at_desk()){cue(UiCue::Error);return;}
+  if((p==Panel::Book||p==Panel::Desk||p==Panel::BirthdayAlbum)&&!at_desk()){cue(UiCue::Error);return;}
   if((p==Panel::Roster||p==Panel::ColdStable||p==Panel::Party||p==Panel::StableKeeper||p==Panel::StableSelect||p==Panel::StableSwap)&&!at_stable()){cue(UiCue::Error);return;}
   if (g.panel != p) {
     if (g.historyCount == g.history.size()) {
@@ -835,7 +842,8 @@ lv_obj_t *sheet(const char *name) {
   auto *outer = box(g.root, 8, TOP + 6, W - 16, SCENE_H - 12, Ink, 7);
   lv_obj_set_style_border_width(outer, 2, 0);
   lv_obj_set_style_border_color(outer, lv_color_hex(0x7a9a83), 0);
-  label(outer, name, 12, 10, 270);
+  auto* caption=label(outer,name,12,10,g.panel==Panel::Dialogue?320:270);
+  if(g.panel==Panel::Dialogue){lv_obj_set_style_text_font(caption,&lv_font_montserrat_18,0);lv_label_set_long_mode(caption,LV_LABEL_LONG_DOT);box(outer,12,41,W-48,1,0x7a9a83);}
   if (g.panel == Panel::Monster)
     label(outer, "0 - 100", 204, 10, 84, Mint);
   if (g.panel == Panel::Roster || g.panel == Panel::ColdStable) {
@@ -847,7 +855,7 @@ lv_obj_t *sheet(const char *name) {
     lv_obj_center(symbol);
   }
   lv_obj_update_layout(outer);
-  constexpr int gutter = 8, bodyTop = 43;
+  const int gutter=g.panel==Panel::Dialogue?12:8,bodyTop=g.panel==Panel::Dialogue?54:43;
   auto *body = box(outer, gutter, bodyTop, lv_obj_get_content_width(outer) - 2 * gutter,
                    lv_obj_get_content_height(outer) - bodyTop - gutter, Ink);
   lv_obj_add_flag(body, LV_OBJ_FLAG_SCROLLABLE);
@@ -1003,8 +1011,9 @@ bool town_blocked(int x, int y) {
     if(y==6&&x==3)return false;
     return x==0||x==6||y==0||y==6||((x==1||x==5)&&y<=2)||(x==3&&y==1)||((x==1||x==5)&&y==4);
   }
+  if(g.homeTown)return x<0||x>6||y<0||y>6||((x<=1||x>=5)&&y>=5)||(x==2&&y==4);
   return x < 0 || x > 6 || y < 0 || y > 6 || ((x <= 1 || x >= 5) && (y <= 1 || y >= 5)) ||
-         (x == 3 && (y == 2 || y == 4)) || (!g.homeTown && x==2 && y==3 && currentTown(*g.s)>=0 && !guardianRecruited(*g.s,currentTown(*g.s)));
+         (g.homeTown?(x==2&&y==4):(x==3&&(y==2||y==4))) || (!g.homeTown && x==2 && y==3 && currentTown(*g.s)>=0 && !guardianRecruited(*g.s,currentTown(*g.s)));
 }
 void path_to(Position dest) {
   g.pathCount = g.pathCursor = 0;
@@ -1045,6 +1054,15 @@ void path_to(Position dest) {
   g.lastWalk = lv_tick_get();g.moveNotBefore=0;
 }
 bool near(int x, int y) { return std::abs(g.player.x - x) + std::abs(g.player.y - y) <= 1; }
+void npc_bubble(lv_obj_t* parent,bool quest){
+  const unsigned paper=quest?0xf39abc:0xfff8e5,border=0x172c32;
+  // A centered pixel balloon, entirely inside its hit area; no negative-position clipping.
+  box(parent,12,0,20,2,border);box(parent,10,2,24,14,border);box(parent,12,16,20,2,border);
+  box(parent,12,2,20,14,paper);box(parent,20,18,6,2,border);box(parent,20,20,4,2,border);box(parent,20,22,2,2,border);
+  box(parent,21,16,4,3,paper);box(parent,21,19,2,2,paper);
+  if(quest){box(parent,21,4,2,7,border);box(parent,21,12,2,2,border);}
+  else for(unsigned i=0;i<3;++i)box(parent,16+i*5,8,2,2,border);
+}
 void draw_town() {
   int t = currentTown(*g.s);
   if (t < 0)
@@ -1056,10 +1074,11 @@ void draw_town() {
     g.followers[0] = {2, 6};
     g.followers[1] = {2, 5};
     g.followers[2] = {3, 5};
-    g.pathCount = 0;
+    g.pathCount = 0;g.townFocus=-1;
   }
   bool lit = g.homeTown || g.s->world.guardianDefeated[t];
-  for (int y = 0; y < 7; ++y)
+  if(g.homeTown){const bool night=g.s->wallMinute%1440<360||g.s->wallMinute%1440>=1200;landscape_picture(g.scene,&homeYardImage,0,0,W,night?72:0);const auto earth=night?0x71674d:0xb6a57b;box(g.scene,169,12,30,308,earth);box(g.scene,30,151,308,30,earth);for(unsigned n=0;n<22;++n)box(g.scene,172+(n*7)%24,18+(n*31)%296,2,2,night?0x8b7c59:0xd2bd88);}
+  if(!g.homeTown)for (int y = 0; y < 7; ++y)
     for (int x = 0; x < 7; ++x) {
       int sx = 30 + x * 44, sy = 12 + y * 44;
       tile(g.scene, "terrain", lit ? 8 : 0, sx, sy, 44);
@@ -1068,6 +1087,7 @@ void draw_town() {
     }
   const Position buildings[]={{30,12},{250,12},{30,232},{250,232}};
   for(unsigned i=0;i<4;++i){
+    if(g.homeTown&&i<2)continue;
     const auto at=buildings[i];auto* group=box(g.scene,at.x,at.y,88,88,0);lv_obj_set_style_bg_opa(group,LV_OPA_TRANSP,0);
     lv_obj_add_flag(group,LV_OBJ_FLAG_CLICKABLE);bind(group,Command::TownObjectTap,i);g.townObjects[i]=group;
     if(i<3)tile(group,"town",lit?i+2:1,0,0,88);
@@ -1089,7 +1109,7 @@ void draw_town() {
       for(unsigned n=0;n<lv_obj_get_child_count(group);++n){auto* child=lv_obj_get_child(group,n);lv_obj_set_pos(child,lv_obj_get_x(child)-250,lv_obj_get_y(child)-232);}
     }
   }
-  for(unsigned i=0;i<4;++i)town_decoration(g.townObjects[i]);
+  for(unsigned i=0;i<4;++i)if(g.townObjects[i])town_decoration(g.townObjects[i]);
   if(g.homeTown)hud_label(g.scene,"Stable",30,246,88,LV_TEXT_ALIGN_CENTER);
   for (int y = 0; y < 7; ++y)
     for (int x = 0; x < 7; ++x)
@@ -1099,11 +1119,11 @@ void draw_town() {
         lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
         bind(hit, Command::TownTap, x, y);
       }
-  for(unsigned i=0;i<2;++i){
-    const int y=i?4:2;auto* group=box(g.scene,162,12+y*44,44,44,0);lv_obj_set_style_bg_opa(group,LV_OPA_TRANSP,0);lv_obj_remove_flag(group,LV_OBJ_FLAG_SCROLLABLE);lv_obj_add_flag(group,LV_OBJ_FLAG_OVERFLOW_VISIBLE);lv_obj_add_flag(group,LV_OBJ_FLAG_CLICKABLE);
-    g.townObjects[4+i]=group;bind(group,Command::TownObjectTap,4+i);tile(group,"town",9+i,0,0,44);
+  for(unsigned i=0;i<(g.homeTown?1u:2u);++i){
+    const int y=g.homeTown?4:i?4:2,x=g.homeTown?2:3;auto* group=box(g.scene,30+x*44,12+y*44-24,44,68,0);lv_obj_set_style_bg_opa(group,LV_OPA_TRANSP,0);lv_obj_remove_flag(group,LV_OBJ_FLAG_SCROLLABLE);lv_obj_add_flag(group,LV_OBJ_FLAG_OVERFLOW_VISIBLE);lv_obj_add_flag(group,LV_OBJ_FLAG_CLICKABLE);
+    g.townObjects[4+i]=group;bind(group,Command::TownObjectTap,4+i);tile(group,"town",g.homeTown?10:9+i,0,24,44);
     const bool quest=!g.homeTown&&(i?(!g.s->world.townRestored[t]||quest_attention(t)):!g.s->world.guardianDefeated[t]);
-    auto* bubble=box(group,23,-8,18,14,quest?0xe991b0:Cream,4);box(bubble,3,4,2,2,Ink);box(bubble,8,4,2,2,Ink);town_decoration(group);
+    npc_bubble(group,quest);town_decoration(group);
   }
   if(!g.homeTown&&!guardianRecruited(*g.s,t)){
     auto* guardian=box(g.scene,118,132,44,56,0);lv_obj_set_style_bg_opa(guardian,LV_OPA_TRANSP,0);lv_obj_add_flag(guardian,LV_OBJ_FLAG_OVERFLOW_VISIBLE);lv_obj_add_flag(guardian,LV_OBJ_FLAG_CLICKABLE);bind(guardian,Command::TownObjectTap,6);g.townGuardian=guardian;
@@ -1119,6 +1139,7 @@ void draw_town() {
     bind(hit, Command::PetTap, g.s->party[i]);
   }
   g.townAvatar=avatar_picture(g.scene, g.playerProfile.avatar, 36 + g.player.x * 44, 14 + g.player.y * 44, 32);
+  for(unsigned i=4;i<6;++i)if(g.townObjects[i])lv_obj_move_foreground(g.townObjects[i]);
 }
 void draw_home_room(){
   auto* background=lv_image_create(g.scene);lv_image_set_src(background,&homeRoomImage);lv_obj_set_pos(background,0,0);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
@@ -1921,6 +1942,7 @@ void draw_setup() {
   button(g.root,g.setupSingle?"Save":g.setupStep==SetupStep::Ready?"Finish":"Next",180,384,180,56,Command::SetupNext);
 }
 std::uint64_t birthday_fingerprint() {
+  if(g.birthdayStored)return (static_cast<std::uint64_t>(g.birthdayMemory.year)<<32)^g.birthdayMemory.total;
   std::uint64_t hash = 1469598103934665603ull;
   const auto part = [&](const void *data, std::size_t size) {
     const auto *bytes = static_cast<const unsigned char *>(data);
@@ -1946,13 +1968,14 @@ bool prepare_birthday() {
   g.birthdayValid = false;
   g.birthdayRows = 4;
   g.birthdayHeight = 400;
-  g.birthdayCount = g.s->monsterCount;
+  g.birthdayCount = g.birthdayStored ? g.birthdayMemory.total : g.s->monsterCount;
   std::uint64_t expected = 0;
   for (const auto count : g.s->ownedSpecies) {
     if (UINT64_MAX - expected < count)
       return false;
     expected += count;
   }
+  if(g.birthdayStored)expected=g.birthdayCount;
   if (expected < g.birthdayCount)
     return false;
   if (expected > g.birthdayCount) {
@@ -1990,7 +2013,13 @@ bool prepare_birthday() {
   g.birthdayValid = true;
   return true;
 }
-void open_birthday(bool automatic) {
+void open_birthday(bool automatic, unsigned year=0) {
+  if(!automatic&&!at_desk()){cue(UiCue::Error);return;}
+  g.birthdayStored=false;
+  if(g.hooks.birthday_card){
+    if(!g.hooks.birthday_card(year,g.birthdayMemory)){cue(UiCue::Error);return;}
+    g.birthdayStored=true;
+  }
   g.birthdayReturn = g.panel;
   if (g.birthdayReturn == Panel::Birthday)
     g.birthdayReturn = Panel::Settings;
@@ -2001,6 +2030,7 @@ void open_birthday(bool automatic) {
   g.birthdayExport = false;
   if (g.hooks.player_settings)
     g.profileLoaded = g.hooks.player_settings(g.playerProfile);
+  if(g.birthdayStored){g.playerProfile.avatar=g.birthdayMemory.avatar;std::memcpy(g.playerProfile.playerName,g.birthdayMemory.playerName,20);}
   prepare_birthday();
   if (!g.profileLoaded)
     g.birthdayValid = false;
@@ -2013,6 +2043,7 @@ struct BirthdayCursor {
   unsigned char count = 0;
   bool more = true;
   bool get(std::uint64_t index, FamilyNode &out) {
+    if(g.birthdayStored){for(unsigned i=0;i<60;++i){if(index<g.birthdayMemory.counts[i]){out={};out.species=i/3;out.stage=i%3+1;return true;}index-=g.birthdayMemory.counts[i];}return false;}
     if (index < g.s->monsterCount) {
       const auto &m = g.s->monsters[index];
       out = {};
@@ -2067,7 +2098,10 @@ void birthday_cell(std::uint64_t index, unsigned &column, unsigned &row) {
 bool draw_birthday_content(lv_obj_t *canvas, std::uint32_t offset, bool exportTile) {
   lv_obj_clean(canvas);
   const int shift = exportTile ? static_cast<int>(offset) : 0;
-  auto *heading = label(canvas, "Happy Birthday!", 20, 20 - shift, 328);
+  char headingText[48];
+  if(g.birthdayStored)std::snprintf(headingText,sizeof(headingText),"Happy Birthday!  %u",g.birthdayMemory.year);
+  else std::snprintf(headingText,sizeof(headingText),"Happy Birthday!");
+  auto *heading = label(canvas, headingText, 20, 20 - shift, 328);
   lv_obj_set_style_text_align(heading, LV_TEXT_ALIGN_CENTER, 0);
   if (!g.birthdayValid || g.birthdayFingerprint != birthday_fingerprint()) {
     label(canvas,
@@ -2181,7 +2215,7 @@ void draw_settings(lv_obj_t* p) {
     else if(option<=10)button(p,names[option-1],3,y,320,50,Command::SetupEdit,static_cast<int>(steps[option-1]));
     else if(option==11)button(p,"Updates",3,y,320,50,Command::Open,static_cast<int>(Panel::Updates),0,g.hooks.update_available&&g.hooks.update_available());
     else if(option==12)button(p,"Device information",3,y,320,50,Command::Open,static_cast<int>(Panel::Diagnostics));
-    else if(option==13)button(p,"Birthday card",3,y,320,50,Command::BirthdayOpen);
+    else if(option==13)label(p,"Birthday cards live at your desk.",8,y+10,310,Mint);
     else if(option==14)button(p,"Full setup",3,y,320,50,Command::SetupStart);
   }
 }
@@ -2806,6 +2840,8 @@ void draw_panel() {
   g.petCount = 0;
   const char *title = "";
   switch (g.panel) {
+  case Panel::HearthFriend: title="Pip the keeper";break;
+  case Panel::HearthGuide: title="Pip's guide";break;
   case Panel::Care:
     title = "Care";
     break;
@@ -2828,6 +2864,8 @@ void draw_panel() {
   case Panel::StableKeeper:title="Stable keeper";break;
   case Panel::StableSelect:title=g.stableService==0?"Pick up":g.stableService==1?"Drop off":g.stableService==2?"Deep sleep":"Wake up";break;
   case Panel::StableSwap:title="Change companions";break;
+  case Panel::Desk:title="Your desk";break;
+  case Panel::BirthdayAlbum:title="Birthday cards";break;
   case Panel::Book:
     title = "Monster Dex";
     break;
@@ -2932,6 +2970,27 @@ void draw_panel() {
   }
   auto *p = sheet(title);
   switch (g.panel) {
+  case Panel::HearthFriend:{
+    auto* hello=label(p,"I'm Pip, your friend and stable keeper. Welcome home!",8,4,312);lv_obj_set_style_text_font(hello,&lv_font_montserrat_18,0);
+    button(p,"Guide",4,88,152,64,Command::Open,static_cast<int>(Panel::HearthGuide));
+    button(p,"Groom party",168,88,152,64,Command::FriendGroom);
+    button(p,"Care",4,164,152,64,Command::PetMenu);
+    button(p,"Today's hint",168,164,152,64,Command::DailyHint,0);
+    break;
+  }
+  case Panel::HearthGuide:{
+    const char* titles[]={"Welcome home","Your first trail","Living companions","A good night's sleep","Battle choices","A world to restore","Growing families"};
+    const char* lessons[]={
+      "I'm Pip. I look after the stable while you explore. Your cottage has a bed, kitchen, chest and Monster Dex at the desk. Bring your companions home often.",
+      "Follow the northern road to Lanternford. Real steps move you along your chosen direction outside camp. The map shows where you are. A blocked route needs another path or the right companion.",
+      "Tap your monster and listen. Feed, groom, play and talk to build trust. Walking and battles earn experience. Babies grow young at level 10 and adult at level 20.",
+      "Your bed or an outdoor camp gives safe rest. Six hours restores health and magic; eight hours is the longest sleep. Breakfast and play are separate. Wake early for partial recovery.",
+      "Choose Attack, Spells, Items or Run. B returns from item and spell menus without spending a turn. Medicine and Ether help living companions. A knocked-out friend needs revival or full safe rest.",
+      "Guardians keep towns in darkness. Defeat one to bring back its light. Treats may persuade it to join after victory. An uncaught guardian stays for rematches. Other towns and travelers sell supplies.",
+      g.s->breederUnlocked?"The breeder can help unrelated adult partners start a family. Team Bond grows through time together. Families pass on potential and chosen spells. Bring discoveries back to your desk.":"Some family secrets need a teacher beyond Hearth. Restore the first two towns, then seek the breeder in Mossmarket. Keep making friends and raising your companions along the way."};
+    for(unsigned page=0;page<7;++page){auto* card=box(p,0,page*240,320,224,Ink);auto* title=label(card,titles[page],4,2,312);lv_obj_set_style_text_font(title,&lv_font_montserrat_18,0);auto* body=label(card,lessons[page],4,36,312);lv_obj_set_style_text_font(body,&lv_font_montserrat_18,0);}
+    break;
+  }
   case Panel::Care:
     draw_care(p);
     break;
@@ -2954,6 +3013,20 @@ void draw_panel() {
   case Panel::Bag:
     draw_bag(p);
     break;
+  case Panel::Desk:
+    button(p,"Monster Dex",4,14,318,88,Command::Open,static_cast<int>(Panel::Book));
+    button(p,"Birthday cards",4,122,318,88,Command::Open,static_cast<int>(Panel::BirthdayAlbum));
+    break;
+  case Panel::BirthdayAlbum:{
+    std::uint16_t years[100]{};
+    const unsigned n=g.hooks.birthday_years?g.hooks.birthday_years(years,100):0;
+    if(!n)label(p,"Your birthday memories will be kept here.",8,20,310,Mint);
+    for(unsigned i=0;i<n;++i){char text[64];hw::BirthdayMemory card{};
+      if(g.hooks.birthday_card&&g.hooks.birthday_card(years[i],card))std::snprintf(text,sizeof(text),"%u  -  %llu monsters",years[i],static_cast<unsigned long long>(card.total));
+      else std::snprintf(text,sizeof(text),"%u",years[i]);
+      button(p,text,4,8+i*76,318,64,Command::BirthdayOpen,years[i]);}
+    break;
+  }
   case Panel::Book:
     draw_book(p);
     break;
@@ -3069,11 +3142,11 @@ void draw_panel() {
     const int town=currentTown(*g.s),height=lv_obj_get_content_height(p),width=lv_obj_get_content_width(p)-16;
     const bool challenge=town>=0&&g.s->world.inTown&&!g.homeTown&&near(2,3)&&!guardianRecruited(*g.s,town);
     const bool breeder=town==2&&g.s->world.inTown&&near(3,2)&&g.s->breederUnlocked;
-    const int reserve=challenge||breeder?104:46;
+    const int reserve=challenge||breeder?102:42;g.bodyScroll=0;lv_obj_scroll_to_y(p,0,LV_ANIM_OFF);
     auto* text=label(p,dialogue_page(g.noticeText,g.noticeStart,width,std::max(28,height-reserve),g.noticeNext),8,0,width);
     lv_obj_set_style_text_font(text,dialogue_font(),0);lv_obj_set_style_text_line_space(text,4,0);
     g.noticeMore=g.noticeNext<std::strlen(g.noticeText);
-    label(p,g.noticeMore?"A: Continue    B: Close":"B: Close",8,height-30,width,Mint);
+    auto* controls=label(p,g.noticeMore?"A: Continue   B: Close":"B: Close",8,height-26,width,Mint);lv_obj_set_style_text_font(controls,&lv_font_montserrat_18,0);
     if(!g.noticeMore){
       if(challenge)button(p,g.s->world.guardianDefeated[town]?"Rematch guardian":"Challenge guardian",8,height-98,width,56,Command::Challenge);
       else if(breeder)button(p,"Choose parents",8,height-98,width,56,Command::PairChoose,g.selected);
@@ -3329,15 +3402,16 @@ void draw_welcome(unsigned index) {
   button(g.root, "Continue", 192, 359, 168, 56, Command::AckRecruit);
 }
 void draw_intro() {
-  box(g.root, 0, 0, W, H, Ink);
-  picture(g.root, 0, 1, 136, 64, 96);
-  label(g.root, "EARTHWILD", 70, 30, 250);
-  label(g.root,
-        "Everyone dreams of Gondwanaland, where humans and monsters once shared a home.\n\n"
-        "Now fear keeps them apart. Every map points somewhere different.\n\n"
-        "Your search begins with one baby slime.",
-        30, 178, 310);
-  button(g.root, LV_SYMBOL_RIGHT, 124, 344, 120, 56, Command::Intro);
+  box(g.root,0,0,W,H,Ink);
+  auto* room=lv_image_create(g.root);lv_image_set_src(room,&homeRoomImage);lv_obj_set_pos(room,0,48);lv_obj_remove_flag(room,LV_OBJ_FLAG_CLICKABLE);
+  tile(g.root,"town",10,48,90,80);picture(g.root,0,1,220,91,88);
+  label(g.root,"Welcome to Hearth",60,20,280);
+  auto* dialogue=box(g.root,12,190,344,174,Ink,5);lv_obj_set_style_bg_opa(dialogue,LV_OPA_90,0);
+  const char* lines[]={"Hey! I'm Pip. You're a Monster Master now, and this little slime has chosen you. Welcome home!","This is Hearth: your cottage, the stable and me. I'll help you care for the team. Your bed, kitchen and Monster Dex are inside.","Everyone dreams of Gondwanaland, where people and monsters belong together. Follow the northern road to Lanternford. Let's begin with one friendship."};
+  auto* text=label(dialogue,lines[std::min(2u,g.introPage)],10,12,324);lv_obj_set_style_text_font(text,&lv_font_montserrat_18,0);
+  if(g.introPage)button(g.root,"B",12,380,84,56,Command::IntroBack);
+  char page[16];std::snprintf(page,sizeof(page),"%u / 3",g.introPage+1);label(g.root,page,156,397,70);
+  button(g.root,"A",272,380,84,56,Command::Intro);
 }
 void draw_growth() {
   box(g.root, 0, 0, W, H, 0x152b32);
@@ -3503,19 +3577,7 @@ bool npc_hint(unsigned source){
 }
 void talk() {
   if (g.homeTown) {
-    if(near(3,2)&&npc_hint(0))return;
-    if(near(3,4)&&npc_hint(1))return;
-    if (near(3, 2))
-      hw_ui_notice("The Hearth",
-                   "They say Gondwanaland welcomed humans and monsters together. Your slime "
-                   "chose to trust you. Follow the old roads, and remember to return. Meals and "
-                   "medicine are in the shop; change companions at the stable across the square.");
-    else if (near(3, 4))
-      hw_ui_notice("A familiar friend",
-                   "Ask your companion: Are you HUNGRY? Or: want to go on a WALK? "
-                   "Its little sounds will help you understand it.");
-    else
-      cue(UiCue::Error);
+    if(near(2,4))open(Panel::HearthFriend);else cue(UiCue::Error);
     return;
   }
   int t = currentTown(*g.s);
@@ -3554,6 +3616,10 @@ void talk() {
 }
 void interact() {
   if(g.pathCursor<g.pathCount){cue(UiCue::Error);return;}
+  if(!g.homeRoom&&g.townFocus>=4&&g.townFocus<6){
+    const bool adjacent=g.homeTown?g.townFocus==4&&near(2,4):near(3,g.townFocus==4?2:4);
+    if(adjacent){talk();return;}
+  }
   const int guardianTown=currentTown(*g.s);
   if(!g.homeRoom&&!g.homeTown&&guardianTown>=0&&g.s->world.inTown&&near(2,3)&&!guardianRecruited(*g.s,guardianTown)){
     static const char* names[]={"Mallow","Ticktock","Ruckus"};
@@ -3563,7 +3629,7 @@ void interact() {
     if(g.player.x==3&&g.player.y==2)open(Panel::HomeKitchen);
     else if(g.player.x==2&&g.player.y==4)open(Panel::HomeChest);
     else if(g.player.x==4&&g.player.y==4)command(Command::PetMenu,0,0);
-    else if(near(5,2))open(Panel::Book);
+    else if(near(5,2))open(Panel::Desk);
     else if(near(1,2)){
       for(unsigned i=0;i<g.s->partyCount;++i){const auto& pet=g.s->monsters[g.s->party[i]];if(!pet.sleeping&&g.s->wallMinute<pet.wakeLockedUntilMinute){hw_ui_notice("Bedtime","Your companions are not ready to sleep again yet.");return;}}
       for(unsigned i=0;i<g.s->partyCount;++i){const auto index=g.s->party[i];if(!g.s->monsters[index].sleeping){auto result=dispatch({ActionKind::Rest,index});if(!result){hw_ui_notice("Bedtime",result.message);return;}}}
@@ -3572,18 +3638,11 @@ void interact() {
     return;
   }
   if (g.homeTown) {
-    if (near(1, 2))
-      open(Panel::Shop);
-    else if (near(5, 2)){
-      for(unsigned i=0;i<g.s->partyCount;++i)if(!g.s->monsters[g.s->party[i]].sleeping)dispatch({ActionKind::Rest,g.s->party[i]});
-    }else if (near(1, 4)) {
-      g.teamPetView=false;g.stableVisit=true;open(Panel::StableKeeper);
-    } else if (near(5,4)){
+    if(near(1,4)){g.teamPetView=false;g.stableVisit=true;open(Panel::StableKeeper);}
+    else if(near(5,4)){
       g.houseReturn=g.player;g.homeRoom=true;g.stableVisit=false;g.player={3,5};
       g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.pathCount=g.pathCursor=0;g.dirty=true;
-    }
-    else
-      talk();
+    }else talk();
     return;
   }
   int t = currentTown(*g.s);
@@ -3706,6 +3765,11 @@ void command(Command c, int a, int b) {
     if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];command(Command::PetMenu, 0, 0);}
     else open(a == 1 ? Panel::Bag : a == 2 ? Panel::Quests : a == 3 ? Panel::Settings : Panel::Map);
     break;
+  case Command::FriendGroom:{
+    if(g.panel!=Panel::HearthFriend||!g.homeTown||g.homeRoom)break;
+    bool helped=false;for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto i=g.s->party[slot];const auto& m=g.s->monsters[i];if(!m.sleeping&&!m.hibernating&&m.cleanliness<100)helped=dispatch({ActionKind::Wash,i})||helped;}
+    hw_ui_notice("Pip",helped?"A little grooming helps. Bring them back whenever they need attention.":"Everyone is tidy, or sleeping peacefully. Let them rest.");break;
+  }
   case Command::DailyHint:
     npc_hint(a);break;
   case Command::QuestTab:
@@ -3845,7 +3909,7 @@ void command(Command c, int a, int b) {
       restore_archived_pet(g.coldIds[a]);
     break;
   case Command::HomeTown:
-    if (atHome(*g.s) && dispatch({ActionKind::SetCamp, 1})) {
+    if (atHome(*g.s) && dispatch({ActionKind::EnterHome})) {
       g.homeTown = true;
       close();
     }
@@ -3886,7 +3950,10 @@ void command(Command c, int a, int b) {
     }
     close();
     break;
+  case Command::IntroBack:
+    if(g.introPage){--g.introPage;}g.dirty=true;break;
   case Command::Intro:
+    if(g.introPage<2){++g.introPage;g.dirty=true;break;}
     g.introShown = true;
     begin_setup();
     break;
@@ -3947,14 +4014,15 @@ void command(Command c, int a, int b) {
     if (dispatch({ActionKind::EnterTown})) { g.town = -1; close(); }
     break;
   case Command::TownObjectTap:{
-    if(party_sleeping()||a<0||a>6)break;
+    if(party_sleeping()||a<0||a>6||(g.homeTown&&(a<2||a==5))){break;}g.townFocus=a;
     if(a==6){if(g.townGuardian){town_reaction(6);path_to({2,4});g.moveNotBefore=lv_tick_get()+180;}break;}
-    const Position destinations[]={{1,2},{5,2},{1,4},{5,4},{3,1},{3,5}};
+    if(g.homeTown&&a==4){town_reaction(4);path_to({3,4});g.moveNotBefore=lv_tick_get()+180;break;}
+    const Position destinations[]={{1,2},{5,2},{1,4},{5,4},{4,2},{4,4}};
     town_reaction(a);path_to(destinations[a]);g.moveNotBefore=lv_tick_get()+180;break;
   }
   case Command::TownTap:
     if(party_sleeping())break;
-    g.moveNotBefore=0;path_to({a, b});
+    g.townFocus=-1;g.moveNotBefore=0;path_to({a, b});
     break;
   case Command::RecipeSelect:
     if(!g.homeRoom||a<0||a>=3||!recipe_ready(a)){cue(UiCue::Error);break;}g.recipeIndex=a;open(Panel::CookRecipe);break;
@@ -4156,13 +4224,15 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::BirthdayOpen:
-    open_birthday(false);
+    open_birthday(false,a);
     break;
   case Command::BirthdayClose:
-    if (g.birthdayAuto)
-      g.birthdayDismissed = true;
+    if (g.birthdayAuto && g.hooks.acknowledge_birthday && !g.hooks.acknowledge_birthday()) {cue(UiCue::Error);break;}
+    if (g.birthdayAuto)g.birthdayDismissed = true;
+    if(g.hooks.player_settings)g.profileLoaded=g.hooks.player_settings(g.playerProfile);
     g.birthdayExport = false;
-    open(g.birthdayReturn);
+    if(g.historyCount&&g.history[g.historyCount-1].panel==g.birthdayReturn)--g.historyCount;
+    g.panel=g.birthdayReturn;g.body=nullptr;g.bodyScroll=0;g.dirty=true;
     break;
   case Command::BirthdayShare:
     if (g.birthdayRenderOk && g.hooks.share_birthday_card) {
@@ -4296,8 +4366,9 @@ void command(Command c, int a, int b) {
     forget_wifi_input();
     if (g.setupReturning)
       open(Panel::Settings);
-    else
-      close();
+    else{
+      close();if(atHome(*g.s)){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
+    }
     break;
   }
   case Command::SetupAdjust: {
@@ -4627,6 +4698,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   static_assert(std::is_trivially_destructible<Context>::value, "Review context resource cleanup before changing initialization.");
   ::new (static_cast<void *>(&g)) Context{}; // No large stack temporary on the MCU.
   g.s = state;
+  if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
   g.hooks = hooks;
   if (hooks.journal_read_receipt)
@@ -4687,12 +4759,7 @@ void hw_ui_tick() {
   if(g.battleVictoryAt&&now>=g.battleVictoryAt){g.battleVictoryAt=0;if(g.s->partyCount)cue(UiCue::Happy,g.s->monsters[g.s->party[featuredPartySlot(*g.s)]].species);}
   if(g.battleFxUntil&&now>=g.battleFxUntil){g.battleFxUntil=0;g.battleFx=0;if(g.battleFxLayer){lv_obj_delete(g.battleFxLayer);g.battleFxLayer=nullptr;}if(g.battleHurtFrame){lv_obj_delete(g.battleHurtFrame);g.battleHurtFrame=nullptr;}}
   if(!party_sleeping()){g.sleepSceneActive=false;g.overnightRest=false;}
-  else if(!g.sleepSceneActive&&!g.setupActive&&g.panel!=Panel::Settings&&g.panel!=Panel::Clock&&g.panel!=Panel::Wifi&&g.panel!=Panel::Updates&&g.panel!=Panel::Diagnostics&&g.panel!=Panel::Rename){close();}
-  if (g.panel == Panel::Birthday && !g.birthdayExport &&
-      (any_battle() || g.s->pendingRecruitId || g.s->event.type != EncounterType::None)) {
-    g.birthdayDismissed = true;
-    close();
-  }
+  else if(!g.sleepSceneActive&&!g.setupActive&&g.panel!=Panel::Settings&&g.panel!=Panel::Clock&&g.panel!=Panel::Wifi&&g.panel!=Panel::Updates&&g.panel!=Panel::Diagnostics&&g.panel!=Panel::Rename&&g.panel!=Panel::Birthday){close();}
   const bool birthdayDue = g.hooks.birthday_due && g.hooks.birthday_due();
   if (!birthdayDue)
     g.birthdayDismissed = false;
@@ -4700,11 +4767,6 @@ void hw_ui_tick() {
       g.panel == Panel::None && !g.growthUntil && !g.listening && !g.s->pendingRecruitId &&
       !any_battle() && g.s->event.type == EncounterType::None)
     open_birthday(true);
-  if (g.panel == Panel::Birthday && g.birthdayAuto && g.birthdayRenderOk &&
-      !g.birthdayAckAttempted && g.hooks.acknowledge_birthday) {
-    g.birthdayAckAttempted = true;
-    g.birthdayAcknowledged = static_cast<bool>(g.hooks.acknowledge_birthday());
-  }
   if (g.wifiStatus && now - g.wifiStatusAt >= 250) {
     g.wifiStatusAt = now;
     update_wifi_status();
@@ -4843,16 +4905,17 @@ void hw_ui_result(const Result &r) {
   if ((r.events & TrailBlocked) && g.hooks.cue && g.s->settings.soundEnabled)
     g.hooks.cue(UiCue::Error, 0);
   g.dirty = g.dirty || model_changed();
-  if (r.events & Encounter)
+  if ((r.events & Encounter) && g.panel!=Panel::Birthday)
     g.panel = Panel::None;
   if (r.events & Found) {cue(UiCue::Discovery);hw_ui_pet_reaction(UiPetExpression::Happy);}
   if (r.events & Victory) {g.selected=g.s->party[featuredPartySlot(*g.s)];if(r.battleFeedback)g.battleVictoryAt=lv_tick_get()+760;else cue(UiCue::Happy,g.s->monsters[g.selected].species);hw_ui_pet_reaction(UiPetExpression::Happy);}
 }
 void hw_ui_notice(const char *title, const char *message) {
+  if(g.panel==Panel::Birthday)return;
   g.voiceNotice=false;g.noticeStart=g.noticeNext=0;g.noticeMore=false;
   std::snprintf(g.noticeTitle, sizeof(g.noticeTitle), "%s", title ? title : "");
   std::snprintf(g.noticeText, sizeof(g.noticeText), "%s", message ? message : "");
-  open(Panel::Dialogue);
+  open(Panel::Dialogue);g.bodyScroll=0;g.body=nullptr;
 }
 void dismiss_voice_notice() {
   if(g.voiceNotice&&g.panel==Panel::Dialogue){
