@@ -1,0 +1,20 @@
+{
+  "version": "0.1.32",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "source_commit": "fa8539a",
+  "application": {
+    "bytes": 10683088,
+    "sha256": "92e2f296702db773a8ea16c78d644809850b59c2f69678ca95656e7be8c42242"
+  },
+  "installation": "Final application-only USB upload at 0x20000; esptool exit 0; device hash verified; fresh startup log captured",
+  "runtime": "saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; setupComplete=1; UI ready; internal heap10951 largest7680 PSRAM5176628; no startup panic; 120-second monitored run without reset/stack overflow",
+  "preservation": "Save and family partitions not erased; current configured save/archive loaded. No new game or backup. Existing lifetime total retained.",
+  "map_diagnosis": "Owner reproduced map reset; serial captured stack overflow in taskLVGL with original7168-byte stack. Watch now explicitly allocates16384-byte internal LVGL stack and avoids scaled town images.",
+  "daily_steps": "Paired profile codec3 stores local-day/lifetime baseline; reads profile codecs1/2; resets daily baseline at local midnight; historical daily totals unavailable and not fabricated.",
+  "ui": "Fixed Settings pages; large Wi-Fi scan-result pages; generic whole-row horizontal list pages; journal category navigation; monster-info up/down party switching; map counters and nearby silhouettes.",
+  "tests": "All-revealed map zoom/refresh, whole item-page positions, four Settings pages and no overflow, party-monster cycling, Wi-Fi paging/password handoff, exact unchanged save bytes; daily-counter persistence/reset/CRC; calendar2454/timezone6640; paired platform396/settings190/NVS51; notifications/navigation/dialogue/berry/voice/watch/setup/Wi-Fi/journal tests passed.",
+  "ui_init_stack_bytes": 96,
+  "physical_confirmation": "Owner asked to replay map zoom and Settings swipes while serial is connected; response pending.",
+  "ota": "Not published as an OTA feed; installed by USB.",
+  "browser_demo": "Hosted demo unchanged."
+}
