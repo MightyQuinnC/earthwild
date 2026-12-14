@@ -14,5 +14,5 @@ class WatchLayout(unittest.TestCase):
    if i:self.assertLessEqual(regions[i-1][1],start)
   self.assertEqual(parts['ota_0'][1],0xd00000);self.assertEqual(parts['ota_1'][1],0xd00000)
  def test_watch_allocator(self):
-  root=Path(__file__).resolve().parents[1];defaults=(root/'sdkconfig.watch206.defaults').read_text();self.assertIn('CONFIG_LV_USE_CLIB_MALLOC=y',defaults)
+  root=Path(__file__).resolve().parents[1];defaults=(root/'sdkconfig.watch206.defaults').read_text();self.assertIn('CONFIG_LV_USE_CLIB_MALLOC=y',defaults);self.assertIn('CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y',defaults);self.assertIn('CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=0',defaults);self.assertIn('CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=65536',defaults)
 if __name__=='__main__':unittest.main()

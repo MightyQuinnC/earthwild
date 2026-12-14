@@ -9,3 +9,6 @@ idf_component_register(
            esp_http_client esp_https_ota mbedtls json esp_codec_dev lvgl
   EMBED_TXTFILES "../runtime/release-public.pem")
 target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
+
+# Keep native task-stack costs reviewable; host tests have much larger stacks.
+target_compile_options(${COMPONENT_LIB} PRIVATE -fstack-usage)

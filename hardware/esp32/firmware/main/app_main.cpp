@@ -25,6 +25,7 @@
 #include <type_traits>
 #include "esp_attr.h"
 #include "esp_app_desc.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_random.h"
@@ -537,6 +538,7 @@ hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
 }
 
 extern "C" void app_main() {
+  (void)std::time(nullptr); // Initialize the small libc clock lock before radio/model allocations.
   const auto nvsStatus=nvs_flash_init();
   ESP_ERROR_CHECK(hw_board_init());
   ::new (static_cast<void*>(&archiveScratchBytes)) ArchiveBatch;
@@ -557,6 +559,7 @@ extern "C" void app_main() {
     const auto& lead=game.monsters[game.party[0]];
     hw_nearby_set_pet(lead.species,lead.stage);hw_nearby_set_enabled(nearbyReady&&enabled);
   }
+  ESP_LOGI(TAG,"UI memory: internal=%u largest=%u PSRAM=%u",static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
   if(hw_board_gui_lock(1000)) {
     UiHooks hooks{};hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.set_clock=setClock;
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;

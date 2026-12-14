@@ -30,7 +30,7 @@ was prepared locally; it has not been published to the OTA host. The existing
 Validation passed: complete automated host suite, dedicated watch partition
 checks, native 410×502 pointer and layout tests, button-feedback dispatch,
 reinitialization, state-preserving renders, native travel and notification
-regressions, and ESP-IDF 5.5.5/BSP 2.0.1 compilation. The 10,603,488-byte native
+regressions, and ESP-IDF 5.5.5/BSP 2.0.1 compilation. The 10,603,472-byte native
 application fits a 13 MiB slot. Happy-companion and item-bag screenshots were
 visually inspected. Physical installation results are recorded separately.
 
@@ -41,11 +41,23 @@ initialization is restricted to the newly assigned game/archive areas; no full
 flash erase is used. Existing Earthwild devices must preserve those save areas.
 
 
-During first installation, a mixed-driver build passed compilation but did not
-reach the game UI. The BSP requirement was being evaluated before Kconfig was
-available. Selection now happens before requirement expansion via the explicit
-watch target and conditional manifest rules. Build reports reject mixed BSPs
-and wrong board-header include paths. The corrected build contains only the
-2.06-inch BSP. A first image was written and verified; replacing it with the
-corrected image requires the connected watch to enter download mode. Do not
-interpret successful flashing as confirmed game startup.
+During first installation, a mixed-driver build did not reach the game UI.
+BSP requirements were being evaluated before Kconfig was available. Selection
+now happens before requirement expansion via the explicit watch target and
+conditional manifest rules. Build reports reject mixed BSPs and incorrect
+board-header include paths. The corrected build contains only the 2.06 BSP.
+
+Physical bring-up also exposed internal-memory pressure and a large UI reset
+temporary: `g = {}` consumed 22,032 bytes of a 12,288-byte task stack. Context
+initialization now uses placement construction in its static storage and takes
+96 bytes of native stack. The build emits stack-usage reports and rejects UI
+initialization above 2,048 bytes. NimBLE host allocations and ordinary malloc
+prefer PSRAM; 64 KiB is reserved for internal hardware/OS allocations. Before
+UI creation, the board reported approximately 54 KiB of free internal memory
+and 5 MiB of free PSRAM, with valid heap integrity.
+
+All repairs after initial partition setup write only the application region.
+Game-save/archive partitions are preserved. The latest application was written
+and verified by the device. Physical screen and vibration confirmation is
+recorded separately in the installation receipt; it must not be inferred from
+successful flashing alone.

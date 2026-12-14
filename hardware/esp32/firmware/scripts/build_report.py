@@ -19,6 +19,12 @@ compiles = json.loads((build / "compile_commands.json").read_text())
 board_compile = next(row["command"] for row in compiles if row["file"].endswith("/board/hw_board.cpp"))
 if expected_bsp + "/include" not in board_compile:
     raise SystemExit("Board adapter was compiled with the wrong BSP headers")
+stack_files = list((build / "esp-idf/main").rglob("hearthwild_ui.cpp.su"))
+if not stack_files:
+    raise SystemExit("Native UI stack-usage report missing")
+init_frames = [int(row.split("\t")[1]) for path in stack_files for row in path.read_text().splitlines() if "hw_ui_init(" in row]
+if not init_frames or max(init_frames) > 2048:
+    raise SystemExit("UI initialization exceeds its native stack budget: " + str(init_frames))
 artifacts = {}
 names = ["hearthwild.bin", "hearthwild.elf", "hw_voice_model.bin",
          "bootloader/bootloader.bin", "partition_table/partition-table.bin"]
@@ -41,6 +47,7 @@ report = {
     "nearby_cosmetic_presence": "CONFIG_HW_NEARBY_BLE=y" in config,
     "model_delivery": "embedded-in-application" if "hw_voice_model.bin" in artifacts else "none",
     "hardware_validation": "not-performed",
+    "ui_init_stack_bytes": max(init_frames),
     "artifacts": artifacts,
 }
 (build / "build-info.json").write_text(json.dumps(report, indent=2) + "\n")

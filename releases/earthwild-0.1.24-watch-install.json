@@ -1,0 +1,16 @@
+{
+  "version": "0.1.24",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "application": {
+    "bytes": 10603472,
+    "sha256": "76f935f5096a89a2025a501af4636b22dfe78fbb11b691b1d8e68373f23bd426"
+  },
+  "ui_init_stack_bytes": 96,
+  "flash_verification": "device checksum matched; application-only repair",
+  "factory_backup_bytes": 33554432,
+  "factory_backup_location": "local private output directory; not included in GitHub",
+  "save_partitions": "preserved during every application repair",
+  "physical_confirmation": "awaiting user confirmation of setup screen and haptics",
+  "browser_demo": "unchanged at 0.1.23",
+  "ota_package": "signed locally, not published to update host"
+}

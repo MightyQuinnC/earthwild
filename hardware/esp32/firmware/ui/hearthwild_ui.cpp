@@ -8,6 +8,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <new>
+#include <type_traits>
 
 namespace hearthwild {
 namespace {
@@ -4036,7 +4038,8 @@ void command(Command c, int a, int b) {
 
 void hw_ui_init(State *state, UiHooks hooks) {
   auto *previous = g.root ? lv_obj_get_screen(g.root) : nullptr;
-  g = {};
+  static_assert(std::is_trivially_destructible<Context>::value, "Review context resource cleanup before changing initialization.");
+  ::new (static_cast<void *>(&g)) Context{}; // No large stack temporary on the MCU.
   g.s = state;
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
   g.hooks = hooks;
