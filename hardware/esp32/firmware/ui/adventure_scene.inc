@@ -50,7 +50,7 @@ void scenery(lv_obj_t* p,int height){
  }
  if(kind==Landscape::Cave||kind==Landscape::Dungeon){gradient(p,93,65,182,125,kind==Landscape::Cave?0x7a7a74:0x666077,0x3e454d,52);box(p,143,110,82,85,0x15242d,38);if(kind==Landscape::Dungeon){for(int i=0;i<4;++i)box(p,93+i*49,65,34,25,0x696378);box(p,135,152,6,16,0xe49e72);box(p,230,152,6,16,0xe49e72);}}
  if(rain){for(int i=0;i<28;++i)box(p,(i*53)%366,15+(i*37)%(height-20),1,10,0xacc4cb);}
- if(dark&&town>=0){label(p,"A town waiting for its light",14,29,320,0xb6b5b7);}
+ if(dark&&town>=0){hud_label(p,"A town waiting for its light",14,29,320);}
 }
 void animate_position(lv_obj_t* o,int from,int to,bool horizontal){
  lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,o);lv_anim_set_values(&a,from,to);lv_anim_set_duration(&a,420);lv_anim_set_path_cb(&a,lv_anim_path_ease_in_out);
@@ -65,9 +65,9 @@ void draw_companions(bool camp=false){
    const int size=rank?116:168,x=rank==1?8:rank==2?244:96,y=rank?118:137;
    auto* hit=box(g.scene,x,y,size,size,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(hit,LV_OBJ_FLAG_OVERFLOW_VISIBLE);bind(hit,Command::PetTap,idx);
    auto* im=companion_picture(hit,idx,0,0,size);track_pet(im,idx);
-   if(!m.hp){lv_obj_set_style_image_opa(im,110,0);label(hit,"KO",size/2-16,8,40,0xf1a3a7);}
-   if(!rank){g.petImage=im;char info[80];std::snprintf(info,sizeof(info),"%s  Lv %u  HP %u%s",m.nickname,m.level,m.hp,!m.hp?"  KO":"");auto* n=label(g.scene,info,32,SCENE_H-24,W-64);lv_obj_set_style_text_align(n,LV_TEXT_ALIGN_CENTER,0);}
-   if(rank){char hp[48];std::snprintf(hp,sizeof(hp),"HP %u%s",m.hp,!m.hp?"  KO":"");auto* h=label(g.scene,hp,rank==1?8:274,254,86);lv_obj_set_style_text_align(h,LV_TEXT_ALIGN_CENTER,0);}
+   if(!m.hp){lv_obj_set_style_image_opa(im,110,0);hud_label(hit,"KO",size/2-16,8,40);}
+   if(!rank){g.petImage=im;char info[80];std::snprintf(info,sizeof(info),"%s  Lv %u  HP %u%s",m.nickname,m.level,m.hp,!m.hp?"  KO":"");hud_label(g.scene,info,8,SCENE_H-24,W-16,LV_TEXT_ALIGN_CENTER);}
+   if(rank){char hp[48];std::snprintf(hp,sizeof(hp),"HP %u%s",m.hp,!m.hp?"  KO":"");hud_label(g.scene,hp,rank==1?8:274,254,86,LV_TEXT_ALIGN_CENTER);}
    if(g.featureTransitionUntil>lv_tick_get()){
     const auto old=position(slot,g.previousFeaturedSlot);int oldX=old==1?8:old==2?244:96,oldY=old?118:137;
     animate_position(hit,oldX,x,true);animate_position(hit,oldY,y,false);

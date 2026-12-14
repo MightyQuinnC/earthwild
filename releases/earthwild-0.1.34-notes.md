@@ -1,0 +1,9 @@
+# EarthWild 0.1.34 — legibility, B-only exits and curved corner controls
+
+Time, gold, heading/coordinates, map step counters, location/entry prompts and companion health information use white bitmap text with a black one-pixel glyph halo. Normal HUD text increases from14px to18px; exceptionally long labels fit with the14px fallback rather than wrapping under the footer. Headings spell out North/East/South/West. HUD labels are transparent, have no background/border, do not intercept touches, and remain fully opaque while scenery fades.
+
+Town A-interaction no longer dispatches LeaveTown. The hometown's entrance NPC shares an approach square with the exit's proximity zone; speaking there now stays in town. An interaction attempted while still walking waits rather than acting on the departing position. B retains the route-to-gate/leave-town action. Text boxes show `A: Continue` only for additional pages, and `B: Close`. Pressing A on a completed conversation leaves it open. Explicit action confirmations (rest, fight, collect) retain their action behavior.
+
+On the round watch, the four outside menu corners follow the glass's52px logical curve. The root clips native solid/pressed fills; a matching curved border is drawn without triangle seams. Advanced touch hit testing rejects the cut-away corner area. The inner buttons and rectangular browser layouts retain their normal geometry. This uses the pinned LVGL9.3 hit-test payload.
+
+Native regression tests cover the entrance NPC, A during movement, final dialogue remaining open on A, B closing without leaving town, B-only gate exits, glyph colors/transparency/font size, corner masks and actual LVGL hit tests, full map/nearby return, menu paging, party switching and watch touch layout. A rendered watch frame was inspected. No game/profile/archive schema changes or reset are included. Install only the application at0x20000; preserve the existing save, family archive and Wi-Fi partitions.

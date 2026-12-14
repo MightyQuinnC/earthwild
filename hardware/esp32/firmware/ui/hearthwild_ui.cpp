@@ -4,6 +4,7 @@
 #include "generated/mood-assets.h"
 #include "generated/player-assets.h"
 #include "lvgl.h"
+#include "src/core/lv_obj_event_private.h" // Pinned LVGL 9.3 hit-test payload.
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -482,6 +483,21 @@ lv_obj_t *label(lv_obj_t *parent, const char *text, int x, int y, int width,
   lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
   return l;
 }
+// Bitmap fonts do not support vector stroke styles. Draw a one-pixel black
+// glyph halo explicitly; every layer stays transparent and non-interactive.
+lv_obj_t* hud_label(lv_obj_t* parent,const char* text,int x,int y,int width,lv_text_align_t align=LV_TEXT_ALIGN_LEFT){
+  // Landscape fades must never dim essential information along with the art.
+  if(g.scene&&parent==g.scene){parent=g.root;y+=TOP;}
+  static const int offsets[5][2]={{-1,0},{1,0},{0,-1},{0,1},{0,0}};lv_obj_t* foreground=nullptr;
+  lv_point_t measured{};lv_text_get_size(&measured,text,&lv_font_montserrat_18,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
+  const auto* font=measured.x>width?&lv_font_montserrat_14:&lv_font_montserrat_18;
+  for(unsigned i=0;i<5;++i){auto* line=label(parent,text,x+offsets[i][0],y+offsets[i][1],width,i==4?0xffffff:0x000000);
+    lv_obj_set_style_text_font(line,font,0);lv_obj_set_style_text_align(line,align,0);
+    lv_obj_set_style_bg_opa(line,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(line,0,0);lv_obj_set_style_shadow_width(line,0,0);
+    lv_obj_remove_flag(line,LV_OBJ_FLAG_CLICKABLE);if(i==4)foreground=line;
+  }
+  return foreground;
+}
 void dot(lv_obj_t *parent, int x, int y) { box(parent, x, y, 7, 7, 0xf07475, 4); }
 lv_obj_t *button(lv_obj_t *p, const char *text, int x, int y, int w, int h, Command c, int a = 0,
                  int b = 0, bool attention = false) {
@@ -509,6 +525,37 @@ lv_obj_t *icon_button(lv_obj_t *p, Icon icon, int x, int y, Command c, int a = 0
   lv_image_set_scale(im, 512);
   lv_obj_center(im);
   return o;
+}
+bool corner_contains(int corner,int width,int height,int x,int y){
+  if(x<0||y<0||x>=width||y>=height)return false;
+  if(corner&1){x=width-1-x;}
+  if(corner&2){y=height-1-y;}
+  const int radius=std::min(52,std::min(width-1,height-1));
+  const int dx=radius-x,dy=radius-y;
+  return x>=radius||y>=radius||dx*dx+dy*dy<=radius*radius;
+}
+void corner_button_event(lv_event_t* e){
+  auto* obj=static_cast<lv_obj_t*>(lv_event_get_target(e));
+  const int corner=int(reinterpret_cast<std::uintptr_t>(lv_event_get_user_data(e)))-1;
+  lv_area_t area{};lv_obj_get_coords(obj,&area);const int w=lv_area_get_width(&area),h=lv_area_get_height(&area);
+  if(lv_event_get_code(e)==LV_EVENT_HIT_TEST){auto* hit=lv_event_get_hit_test_info(e);if(hit&&hit->res)hit->res=corner_contains(corner,w,h,hit->point->x-area.x1,hit->point->y-area.y1);return;}
+  if(lv_event_get_code(e)!=LV_EVENT_DRAW_MAIN)return;
+  // Pixel-aligned quarter circle; only the outside corner is curved.
+  static const int curve[9][2]={{0,52},{1,42},{4,32},{9,23},{15,15},{23,9},{32,4},{42,1},{52,0}};
+  lv_point_precise_t points[12]={{lv_value_precise_t(w-1),0},{lv_value_precise_t(w-1),lv_value_precise_t(h-1)},{0,lv_value_precise_t(h-1)},{0,52}};
+  for(unsigned i=1;i<9;++i)points[3+i]={lv_value_precise_t(curve[i][0]),lv_value_precise_t(curve[i][1])};
+  for(auto& point:points){if(corner&1)point.x=w-1-point.x;if(corner&2)point.y=h-1-point.y;point.x+=area.x1;point.y+=area.y1;}
+  auto* layer=lv_event_get_layer(e);
+  lv_draw_line_dsc_t border;lv_draw_line_dsc_init(&border);border.color=lv_obj_get_style_border_color(obj,0);border.width=1;
+  for(unsigned i=0;i<12;++i){border.p1=points[i];border.p2=points[(i+1)%12];lv_draw_line(layer,&border);}
+}
+void curve_corner_button(lv_obj_t* target,int corner){
+  // The root already clips the fill to the glass's outer curve. Keep native
+  // solid/pressed fills and draw just the matching outside border here.
+  lv_obj_set_style_bg_opa(target,LV_OPA_COVER,0);lv_obj_set_style_border_width(target,0,0);lv_obj_set_style_radius(target,0,0);
+  lv_obj_add_flag(target,LV_OBJ_FLAG_ADV_HITTEST);
+  lv_obj_add_event_cb(target,corner_button_event,LV_EVENT_DRAW_MAIN,reinterpret_cast<void*>(std::uintptr_t(corner+1)));
+  lv_obj_add_event_cb(target,corner_button_event,LV_EVENT_HIT_TEST,reinterpret_cast<void*>(std::uintptr_t(corner+1)));
 }
 void star_badges(lv_obj_t *parent, unsigned count, int x, int y, int size = 12) {
   for (unsigned i = 0; i < std::min(4u, count); ++i) {
@@ -791,7 +838,7 @@ void draw_bars() {
               g.hooks.update_available && g.hooks.update_available());
   for(unsigned i=0;i<lv_obj_get_child_count(top);++i){
     auto* target=lv_obj_get_child(top,i);
-    if(g.edgeLayout){lv_obj_set_pos(target,i*93,0);lv_obj_set_size(target,89,64);}
+    if(g.edgeLayout){lv_obj_set_pos(target,i*93,0);lv_obj_set_size(target,89,64);if(i==0||i==3)curve_corner_button(target,(i==3?1:0));}
     else lv_obj_set_height(target,56);
     for(unsigned j=0;j<lv_obj_get_child_count(target);++j) {
       auto* child=lv_obj_get_child(target,j);
@@ -806,7 +853,7 @@ void draw_bars() {
   auto *back = icon_button(bottom, Icon::BackB, 281, 7, Command::Back);
   for(unsigned i=0;i<lv_obj_get_child_count(bottom);++i){
     auto* target=lv_obj_get_child(bottom,i);
-    if(g.edgeLayout){lv_obj_set_pos(target,i*93,0);lv_obj_set_size(target,89,64);}
+    if(g.edgeLayout){lv_obj_set_pos(target,i*93,0);lv_obj_set_size(target,89,64);if(i==0||i==3)curve_corner_button(target,2+(i==3?1:0));}
     else {lv_obj_set_y(target,4);lv_obj_set_height(target,56);}
     for(unsigned j=0;j<lv_obj_get_child_count(target);++j){auto* child=lv_obj_get_child(target,j);if(lv_obj_get_width(child)>10)lv_obj_center(child);}
   }
@@ -860,9 +907,9 @@ void draw_world() {
  scenery(g.scene,SCENE_H);
  draw_companions();
  const auto* location=enterable_location_name(*g.s);
- if(location){auto* name=label(g.scene,location,12,49,W-24,Cream);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);auto* enter=label(g.scene,"A: Enter",12,73,W-24,Mint);lv_obj_set_style_text_align(enter,LV_TEXT_ALIGN_CENTER,0);}
- const char* directions[]={"N","E","S","W"};
- char heading[32];std::snprintf(heading,sizeof(heading),"%s  %u,%u",directions[g.s->world.direction%4],g.s->world.x,g.s->world.y);label(g.scene,heading,W-84,SCENE_H-47,80,Mint);
+ if(location){hud_label(g.scene,location,12,54,W-24,LV_TEXT_ALIGN_CENTER);hud_label(g.scene,"A: Enter",12,80,W-24,LV_TEXT_ALIGN_CENTER);}
+ const char* directions[]={"North","East","South","West"};
+ char heading[32];std::snprintf(heading,sizeof(heading),"%s  %u,%u",directions[g.s->world.direction%4],g.s->world.x,g.s->world.y);hud_label(g.scene,heading,W-128,SCENE_H-45,120);
  const int cell=g.s->world.y*9+g.s->world.x;
  if(g.previousWorldTile!=cell){if(g.previousWorldTile>=0)g.walkingUntil=lv_tick_get()+1600;g.previousWorldTile=cell;lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,g.scene);lv_anim_set_values(&a,130,255);lv_anim_set_duration(&a,550);lv_anim_set_exec_cb(&a,[](void* p,int32_t v){lv_obj_set_style_opa(static_cast<lv_obj_t*>(p),v,0);});lv_anim_start(&a);}
 }
@@ -1359,12 +1406,12 @@ void draw_map(lv_obj_t *p) {
   button(p,"Nearby",214,controls,148,44,Command::Open,static_cast<int>(Panel::MapInfo));
   const char* headings[]={"North","East","South","West"};char text[72];
   std::snprintf(text,sizeof(text),"%s",headings[g.s->world.direction%4]);
-  button(p,text,54,controls,106,44,Command::Open,static_cast<int>(Panel::Directions));
+  auto* direction=button(p,text,54,controls,106,44,Command::Open,static_cast<int>(Panel::Directions));
+  lv_obj_set_style_text_font(direction,&lv_font_montserrat_18,0);lv_obj_set_style_text_color(direction,lv_color_hex(0xffffff),0);
   std::snprintf(text,sizeof(text),"Today: %llu steps",static_cast<unsigned long long>(g.hooks.daily_steps?g.hooks.daily_steps():0));
-  auto* today=label(p,text,8,8,W-16);
+  hud_label(p,text,8,8,W-16);
   std::snprintf(text,sizeof(text),"Lifetime: %llu steps",static_cast<unsigned long long>(g.s->totalSteps));
-  auto* lifetime=label(p,text,8,31,W-16);
-  for(auto* counter:{today,lifetime}){lv_obj_remove_flag(counter,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_text_color(counter,lv_color_hex(Cream),0);lv_obj_set_style_shadow_color(counter,lv_color_hex(Ink),0);lv_obj_set_style_shadow_width(counter,2,0);}
+  hud_label(p,text,8,34,W-16);
 
 }
 void draw_map_info(lv_obj_t *p) {
@@ -2893,7 +2940,7 @@ void draw_panel() {
     auto* text=label(p,dialogue_page(g.noticeText,g.noticeStart,width,std::max(28,height-reserve),g.noticeNext),8,0,width);
     lv_obj_set_style_text_font(text,dialogue_font(),0);lv_obj_set_style_text_line_space(text,4,0);
     g.noticeMore=g.noticeNext<std::strlen(g.noticeText);
-    label(p,g.noticeMore?"A: Continue":"A: Close",8,height-30,width,Mint);
+    label(p,g.noticeMore?"A: Continue    B: Close":"B: Close",8,height-30,width,Mint);
     if(!g.noticeMore){
       if(challenge)button(p,"Challenge guardian",8,height-98,width,56,Command::Challenge);
       else if(breeder)button(p,"Stable",8,height-98,width,56,Command::Open,static_cast<int>(Panel::Roster));
@@ -3284,13 +3331,8 @@ void render() {
                   hour % 12 ? hour % 12 : 12, minute % 60, hour < 12 ? "AM" : "PM");
     std::snprintf(goldText, sizeof(goldText), "Gold %lu",
                   static_cast<unsigned long>(g.s->inventory.gold));
-    auto *clock = label(g.root, timeText, 8, TOP + 2, 160);
-    auto *gold = label(g.root, goldText, 176, TOP + 2, W - 184, 0xffd67a);
-    for (auto *overlay : {clock, gold}) {
-      lv_obj_remove_flag(overlay, LV_OBJ_FLAG_CLICKABLE);
-      lv_obj_set_style_bg_opa(overlay, LV_OPA_TRANSP, 0);
-    }
-    lv_obj_set_style_text_align(gold, LV_TEXT_ALIGN_RIGHT, 0);
+    hud_label(g.root,timeText,8,TOP+3,160);
+    hud_label(g.root,goldText,176,TOP+3,W-184,LV_TEXT_ALIGN_RIGHT);
   }
   g.renderedPanel = g.panel;
 
@@ -3370,11 +3412,8 @@ void talk() {
   g.dirty = true;
 }
 void interact() {
+  if(g.pathCursor<g.pathCount){cue(UiCue::Error);return;}
   if (g.homeTown) {
-    if (near(3, 6)) {
-      command(Command::TownExit, 0, 0);
-      return;
-    }
     if (near(1, 2))
       open(Panel::Shop);
     else if (near(5, 2))
@@ -3428,9 +3467,7 @@ void interact() {
       open(Panel::Quest);
     else
       talk();
-  } else if (near(3, 6))
-    dispatch({ActionKind::LeaveTown});
-  else
+  } else
     cue(UiCue::Error);
 }
 void next_actor() { g.actor=activeBattleSlot(*g.s); }
@@ -3528,7 +3565,7 @@ void command(Command c, int a, int b) {
       g.overnightRest = true;
       g.restFadeAt = lv_tick_get() + 2500;
       g.dirty = true;
-    } else if (g.panel == Panel::Dialogue) command(Command::Back, 0, 0);
+    } else if (g.panel == Panel::Dialogue) { /* B owns closing dialogue. */ }
     else if (g.panel == Panel::Event) {
       if (g.s->event.type == EncounterType::Merchant) open(Panel::Shop);
       else command(Command::InteractEvent, 0, 0);
