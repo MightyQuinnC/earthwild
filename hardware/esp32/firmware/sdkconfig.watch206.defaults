@@ -22,3 +22,6 @@ CONFIG_ESP_WIFI_CACHE_TX_BUFFER_NUM=8
 # Software TLS crypto avoids hardware DMA scratch allocations at low internal heap.
 # CONFIG_MBEDTLS_HARDWARE_AES is not set
 # CONFIG_MBEDTLS_HARDWARE_SHA is not set
+# ota_1 begins at16MiB; both app and bootloader must map the full32MiB quad flash.
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH=y

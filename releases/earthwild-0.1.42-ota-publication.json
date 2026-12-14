@@ -18,7 +18,8 @@
   "bootstrap": "0.1.38-ota3 app-only at0x20000; hash verified; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; setupComplete=1; UI ready; internal16915 largest8704 PSRAM5162604; HTTPS certificate validated and signed release41 verified on watch",
   "corrections": "First bootstrap hit BLE init DMA memory assertion; second booted but hardware AES scratch allocation failed; third uses bounded WiFi DMA, PSRAM read-only check task/TLS and software AES/SHA. Internal downloader stack8KiB with PSRAM4KiB stream buffer. No erase/reset/new game or save backup.",
   "tests": "Watch206 build passed; installer compiler stack frame336 bytes; deliberate shake/gait/debounce/gap/non-monotonic/invalid-input tests passed. Existing home and save formats unchanged.",
-  "device_ota_installation": "Awaiting owner selection of0.1.42 in Updates; no successful OTA boot claimed yet",
+  "device_ota_installation": "Failed at esp_ota_end after complete build42 transfer/hash check: flash_mmap rejected0x1000000 because32-bit quad-flash cache mapping was disabled. Boot selection did not change;0.1.38-ota3 remains active. Owner reported85% then Failed; device log confirms mapping error. Bootloader+app addressing repair requires separate owner approval.",
   "screen_feature_testing": "Implemented3-minute idle screen sleep, shake/event wake and ongoing step sampling; physical wear/timeout sensitivity awaits post-OTA test",
-  "github_visibility": "MightyQuinnC/earthwild verified private via GitHub connector; public OTA site contains compiled firmware/release data only"
+  "github_visibility": "MightyQuinnC/earthwild verified private via GitHub connector; public OTA site contains compiled firmware/release data only",
+  "measured_transfer_seconds": 227.5
 }

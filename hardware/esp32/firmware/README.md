@@ -158,6 +158,8 @@ offline voice model are bundled with each app so rollback stays coherent.
 The 2.06-inch watch has two 13 MiB application slots in 32 MiB flash, alongside separate save/archive space. The 1.8-inch target retains its smaller partition layout.
 The signed OTA feed is now public at https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/manifest.json and targets the 2.06-inch watch. No private signing key, source code, save or credentials are published.
 
+For the2.06-inch32MiB watch, BOTH bootloader and app must enable CONFIG_IDF_EXPERIMENTAL_FEATURES and CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH. The second app slot begins at16MiB; selecting32MiB flash size alone is insufficient. Existing installations missing this require an explicitly approved bootloader+app USB repair, leaving partition table, OTA metadata, saves and family archive untouched. build_report.py rejects watch releases missing either compiled flag.
+
 From 0.1.39 onward, deliver normal watch updates through OTA. Do not silently install by USB as a fallback; discuss a recovery/bootstrap need with the owner first. Publish the application binary plus a matching signed manifest, anonymously fetch both, verify signature/board/build/size/SHA256, then have the owner choose Settings page3 > Updates > Check > Download. Record publication separately from device installation; a hosted artifact alone does not prove a successful watch update. Keep saves/profile/archive formats compatible, preserve existing configured players, and do not reset or create new backups unless requested.
 
 ## Validation and remaining work

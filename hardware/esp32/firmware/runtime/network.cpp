@@ -1,4 +1,5 @@
 #include "network.hpp"
+#include "ota_stream.hpp"
 #include <algorithm>
 #include <atomic>
 #include <array>
@@ -125,7 +126,8 @@ void installTask(void*) {
   auto client=clientFor(release.url);esp_ota_handle_t ota=0;bool begun=false;
   bool ok=partition&&release.size<=partition->size&&client&&esp_http_client_open(client,0)==ESP_OK;
   if(ok) {auto length=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(length<0||length==release.size);}
-  if(ok) {ok=esp_ota_begin(partition,release.size,&ota)==ESP_OK;begun=ok;}
+  if(ok) {stage(UpdateStage::Downloading,"Preparing update slot");const auto err=esp_ota_begin(partition,release.size,&ota);ok=err==ESP_OK;begun=ok;if(!ok)ESP_LOGE("hw_update","OTA begin: %s",esp_err_to_name(err));}
+  const auto downloadStarted=esp_timer_get_time();unsigned loggedPercent=0;
   mbedtls_sha256_context hash;mbedtls_sha256_init(&hash);mbedtls_sha256_starts(&hash,0);
   constexpr unsigned bufferSize=4096;
   auto* buffer=static_cast<unsigned char*>(heap_caps_malloc(bufferSize,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
@@ -133,8 +135,9 @@ void installTask(void*) {
   while(ok&&received<release.size) {
     const int n=esp_http_client_read(client,reinterpret_cast<char*>(buffer),std::min<std::size_t>(bufferSize,release.size-received));
     if(n<=0) {ok=false;break;}
-    ok=esp_ota_write(ota,buffer,n)==ESP_OK&&mbedtls_sha256_update(&hash,buffer,n)==0;
-    received+=n;stage(UpdateStage::Downloading,"Downloading update",received*100u/release.size);
+    ok=writeOtaChunk(buffer,static_cast<std::size_t>(n),[&](const unsigned char* page,std::size_t length){const auto err=esp_ota_write(ota,page,length);if(err!=ESP_OK)ESP_LOGE("hw_update","OTA write: %s",esp_err_to_name(err));return err==ESP_OK;})&&mbedtls_sha256_update(&hash,buffer,n)==0;
+    received+=n;const unsigned percent=received*100u/release.size;stage(UpdateStage::Downloading,"Downloading update",percent);
+    if(percent/10>loggedPercent/10){loggedPercent=percent;ESP_LOGI("hw_update","Download %u%% (%lu bytes)",percent,static_cast<unsigned long>(received));}
     taskYIELD();
   }
   if(ok) {unsigned char extra;ok=esp_http_client_read(client,reinterpret_cast<char*>(&extra),1)==0&&esp_http_client_is_complete_data_received(client);}
@@ -143,7 +146,8 @@ void installTask(void*) {
   for(unsigned i=0;i<digest.size();++i) std::snprintf(hex+i*2,3,"%02x",digest[i]);
   ok=ok&&std::strcmp(hex,release.sha)==0;mbedtls_sha256_free(&hash);
   heap_caps_free(buffer);
-  if(begun) { if(ok) ok=esp_ota_end(ota)==ESP_OK;else esp_ota_abort(ota); }
+  if(ok)ESP_LOGI("hw_update","SHA256 verified: %lu bytes in %lld seconds",static_cast<unsigned long>(received),static_cast<long long>((esp_timer_get_time()-downloadStarted)/1000000));
+  if(begun) { if(ok){const auto err=esp_ota_end(ota);ok=err==ESP_OK;if(!ok)ESP_LOGE("hw_update","OTA final verification: %s",esp_err_to_name(err));}else esp_ota_abort(ota); }
   if(client) {esp_http_client_close(client);esp_http_client_cleanup(client);}
   if(ok) {staged=partition;stage(UpdateStage::Ready,"Saving before restart",100);ESP_LOGI("hw_update","Image hash verified; staged at 0x%lx",static_cast<unsigned long>(partition->address));}
   else stage(UpdateStage::Failed,"Update download failed");
