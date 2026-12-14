@@ -1,3 +1,4 @@
+#include "../runtime/home_supplies.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hearthwild.hpp"
 #include "pet_conversation.hpp"
@@ -386,6 +387,8 @@ bool birthdayDue() {
   std::int64_t raw=0;hw::CalendarTime local{};const auto &p=playerPlatform.profile();
   return rawNow(raw)&&hw::localCalendar(raw+p.rawToUtcSecond,p.timeZone,p.automaticDst,local)&&hw::birthdayDue(p,local);
 }
+Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
+Result chestTransfer(unsigned item,unsigned quantity,bool deposit){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::transferHome(candidate,candidateProfile,item,quantity,deposit);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 int claimHint(unsigned source,unsigned detail) {
   Result clock{};if(!beginCandidate(clock))return -1;
   const unsigned id=hw::claimDiscovery(candidateProfile,candidate,source,detail);
@@ -461,7 +464,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.34\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.37\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -479,12 +482,13 @@ int main() {
   hooks.wifi_setup_available=false;
   hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
   hooks.player_settings=playerSettings;hooks.preview_player_settings=previewPlayer;hooks.save_player_settings=savePlayerSettings;
-  hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
+  hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
+    hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;hooks.share_birthday_card=shareBirthday;
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.update_status=[](){return "Current handheld game · 0.1.34";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.update_status=[](){return "Current handheld game · 0.1.37";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};
   hw_ui_init(&game,hooks);

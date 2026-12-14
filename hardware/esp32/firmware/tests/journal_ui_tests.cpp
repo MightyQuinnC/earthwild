@@ -9,7 +9,8 @@ int main(){
  lv_init();auto*d=lv_display_create(410,502);std::vector<unsigned char> pixels(410*502*4);lv_display_set_buffers(d,pixels.data(),nullptr,pixels.size(),LV_DISPLAY_RENDER_MODE_FULL);lv_display_set_flush_cb(d,[](lv_display_t*d,const lv_area_t*,unsigned char*){lv_display_flush_ready(d);});
  auto s=createGame(17,720);s.settings.setupComplete=1;s.monsters[0].growthShownStage=s.monsters[0].stage;s.knownRecipeHints=1;sealState(s);const auto before=s;
  UiHooks h{};h.learned_hints=[]()->std::uint64_t{return 1ull<<8;};hw_ui_init(&s,h);
- open(Panel::Journal);render();assert(textContains(g.root,"Adventure Log"));
+ open(Panel::Bag);render();assert(!textContains(g.body,"Journal"));open(Panel::Quests);render();assert(textContains(g.body,"Journal")&&journal_attention()&&quest_log_attention()&&!bag_attention());
+ command(Command::Open,static_cast<int>(Panel::Journal),0);render();assert(textContains(g.root,"Adventure Log")&&!journal_attention());
  journal_swipe(LV_DIR_LEFT);render();assert(textContains(g.root,"Breeding Notes")&&textContains(g.root,kRecipes[0].hint)&&!textContains(g.root,"Fern the ranger"));
  journal_swipe(LV_DIR_LEFT);render();assert(textContains(g.root,"Gameplay Tips")&&textContains(g.root,"Fern the ranger")&&!textContains(g.root,kRecipes[0].hint));
  journal_swipe(LV_DIR_RIGHT);render();assert(g.journalPage==1);

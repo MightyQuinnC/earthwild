@@ -49,6 +49,8 @@ clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/he
 "$out/discovery-hint-tests"
 clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/platform_clock.cpp tests/daily_step_tests.cpp -o "$out/daily-step-tests"
 "$out/daily-step-tests"
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/platform_clock.cpp tests/home_supplies_tests.cpp -o "$out/home-supplies-tests"
+"$out/home-supplies-tests"
 python3 tests/timezone_reference_tests.py "$out/platform-clock-tests"
 
 clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/paired_sidecar.cpp runtime/platform_clock.cpp runtime/platform_store.cpp tests/platform_store_tests.cpp -o "$out/platform-store-tests"

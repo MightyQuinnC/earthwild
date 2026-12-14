@@ -1,3 +1,4 @@
+#include "../runtime/home_supplies.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hw_board.h"
 #include "hearthwild.hpp"
@@ -350,6 +351,8 @@ bool birthdayDue() {
   auto profile=playerPlatform.profile();const auto raw=rawClockSecond(profile);hw::CalendarTime local{};
   return profile.clockValid&&hw::localCalendar(raw+profile.rawToUtcSecond,profile.timeZone,profile.automaticDst,local)&&hw::birthdayDue(profile,local);
 }
+Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
+Result chestTransfer(unsigned item,unsigned quantity,bool deposit){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::transferHome(candidate,candidateProfile,item,quantity,deposit);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 int claimHint(unsigned source,unsigned detail) {
   Result clock{};if(!beginCandidate(clock))return -1;
   const unsigned id=hw::claimDiscovery(candidateProfile,candidate,source,detail);
@@ -587,6 +590,7 @@ extern "C" void app_main() {
     hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
+    hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;

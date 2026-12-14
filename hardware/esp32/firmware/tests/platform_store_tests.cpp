@@ -1,4 +1,5 @@
 #include "../runtime/platform_store.hpp"
+#include "../runtime/home_supplies.hpp"
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -119,5 +120,13 @@ void faultBoundaries(){
  for(unsigned kind=0;kind<4;++kind){Fixture f;auto candidate=f.candidate();check(f.player.prepare(candidate,f.journal,configuredProfile(f.legacy),f.raw),"stage before journal fault");if(kind==0)f.roots.failWrite=true;else if(kind==1)f.roots.completeFalse=true;else if(kind==2)f.roots.cutRecord=32+sizeof(State)/2;else f.roots.failRecordReadback=true;check(!f.journal.save(&candidate,sizeof(candidate))&&!f.live.settings.setupComplete&&!f.player.profile().configured&&f.profiles.values.count("clock_ready")==0,"failed root does not publish profile or ready");f.roots.clearFaults();SaveJournal rebootJournal(f.roots,3);const auto recovered=loadRoot(f.roots,rebootJournal);PlayerPlatform reboot(f.profiles);const auto status=reboot.load(recovered,rebootJournal,f.legacy);const bool actuallyWritten=kind==1||kind==3;check(status==(actuallyWritten?PlatformLoad::Ready:PlatformLoad::Legacy)&&bool(recovered.settings.setupComplete)==actuallyWritten,"reboot distinguishes complete-but-unconfirmed root from torn/unwritten root");}
  for(unsigned kind=0;kind<4;++kind){Fixture f;auto candidate=f.candidate();check(f.player.prepare(candidate,f.journal,configuredProfile(f.legacy),f.raw)&&f.journal.save(&candidate,sizeof(candidate)),"root durable before ready-marker fault");if(kind==0)f.profiles.failValueWrite="clock_ready";else if(kind==1)f.profiles.uncertainValueWrite="clock_ready";else if(kind==2)f.profiles.failValueReadback="clock_ready";else f.profiles.cutValue=39;check(!f.player.confirm(candidate,f.journal)&&!f.player.healthy()&&!f.player.profile().configured,"failed ready marker never publishes live configured profile");f.profiles.clearFaults();SaveJournal rebootJournal(f.roots,3);const auto recovered=loadRoot(f.roots,rebootJournal);PlayerPlatform reboot(f.profiles);const auto status=reboot.load(recovered,rebootJournal,f.legacy);check(status==(kind==3?PlatformLoad::Recovery:PlatformLoad::Ready),"ready-marker reboot preserves durable bundle or reports corrupt marker without defaults");}
 }
+void homeChestFaults(){
+ for(unsigned fault=0;fault<3;++fault){Fixture f;f.setup();const auto old=f.live;auto candidate=f.live;auto profile=f.player.profile();check(bool(transferHome(candidate,profile,0,2,true)),"stage chest transfer privately");
+  if(fault==0)f.profiles.failWrite=true;else if(fault==1)f.roots.cutRecord=32+sizeof(State)/2;else f.roots.completeFalse=true;
+  const bool prepared=f.player.prepare(candidate,f.journal,profile,f.raw);if(prepared){const bool saved=f.journal.save(&candidate,sizeof(candidate));if(saved)check(f.player.confirm(candidate,f.journal),"confirmed chest checkpoint");}
+  f.profiles.clearFaults();f.roots.clearFaults();SaveJournal rebootJournal(f.roots,3);const auto recovered=loadRoot(f.roots,rebootJournal);PlayerPlatform reboot(f.profiles);check(reboot.load(recovered,rebootJournal,f.legacy)==PlatformLoad::Ready,"chest fault recovers a complete paired save");
+  check(recovered.inventory.food+reboot.profile().chestItems[0]==old.inventory.food,"power loss cannot duplicate or lose stored supplies");check(reboot.profile().chestItems[0]==(fault==2?2:0),"game bag and chest select the same checkpoint");check(!std::memcmp(recovered.monsters,old.monsters,sizeof(old.monsters))&&!std::memcmp(recovered.lineage,old.lineage,sizeof(old.lineage)),"chest interruption preserves every monster and family record");
+ }
 }
-int main(){initialAndPersistence();defaultBirthdayAcknowledgment();rootBindingAndBackgroundConfirm();retainedRootsAndOrphanRetry();activeProfileFailure();rtcPendingRecovery();configuredRtcInterruptionRepair();faultBoundaries();std::printf("Player platform store integration: %u checks passed\n",checks);}
+}
+int main(){homeChestFaults();initialAndPersistence();defaultBirthdayAcknowledgment();rootBindingAndBackgroundConfirm();retainedRootsAndOrphanRetry();activeProfileFailure();rtcPendingRecovery();configuredRtcInterruptionRepair();faultBoundaries();std::printf("Player platform store integration: %u checks passed\n",checks);}

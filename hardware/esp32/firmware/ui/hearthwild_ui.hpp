@@ -25,6 +25,9 @@ struct UiWifiScan {
   std::uint32_t revision=0; unsigned char count=0; bool scanning=false, failed=false;
 };
 struct UiHooks {
+  Result (*cook_home)(unsigned recipe) = nullptr;
+  unsigned (*chest_count)(unsigned item) = nullptr;
+  Result (*chest_transfer)(unsigned item,unsigned quantity,bool deposit) = nullptr;
   std::uint64_t (*daily_steps)() = nullptr;
   std::uint64_t (*learned_hints)() = nullptr;
   int (*claim_hint)(unsigned source, unsigned detail) = nullptr;

@@ -1,3 +1,4 @@
+#include "../runtime/home_supplies.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hearthwild_ui.hpp"
 #include "generated/assets.h"
@@ -53,7 +54,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, HomeChest, ChestAmount
 };
 enum class Icon {
   Pet,
@@ -93,6 +94,8 @@ enum class Command {
   TownInteract,
   TownExit,
   TownTap,
+  StableService, StableChoose, StableSwapChoose,
+  RecipeSelect, CookConfirm, ChestMode, ChestSelect, ChestQty, ChestConfirm,
   Party,
   Hibernate,
   PairChoose,
@@ -207,7 +210,9 @@ struct Context {
   bool teamPetView = false, petPressMoved = false;
   bool petGestureLatched = false;
   lv_indev_t *petGestureInput = nullptr;
-  bool homeTown = false;
+  bool homeTown = false, homeRoom=false, stableVisit=false;
+  int stableService=0;EntityId stablePickup=0;
+  unsigned recipeIndex=0,chestItem=0,chestQuantity=1;bool chestDeposit=true;Position houseReturn{5,4};
   lv_point_t petPressOrigin{};
   lv_obj_t *root = nullptr;
   lv_obj_t *scene = nullptr;
@@ -324,8 +329,8 @@ const unsigned short glyphs[][16] = {
     {0x0100, 0x0380, 0x0380, 0x03c0, 0x06c0, 0x06e0, 0x0d70, 0x0d30, 0x1ab8, 0x1a9c, 0x344c, 0x344e, 0x6426, 0x6827, 0xffff, 0xffff},
     {0, 0x0180, 0x03c0, 0x07e0, 0x0180, 0x0180, 0x2184, 0x6186, 0xffff, 0x6186, 0x2184, 0x0180,
      0x0180, 0x07e0, 0x03c0, 0x0180},
-    // Open-ended wrench with a thick diagonal handle.
-    {0x0000, 0x39c0, 0x39c0, 0x39c0, 0x39c0, 0x3fc0, 0x1f80, 0x1fc0, 0x03e0, 0x01f0, 0x00f8, 0x007e, 0x003f, 0x001f, 0x001f, 0x000e},
+    // Conventional settings cog: broad flat teeth and a clear circular hub.
+    {0x03c0, 0x03c0, 0x3bdc, 0x3ffc, 0x3ffc, 0x1ff8, 0xfc3f, 0xfc3f, 0xfc3f, 0xfc3f, 0x1ff8, 0x3ffc, 0x3ffc, 0x3bdc, 0x03c0, 0x03c0},
     {0, 0, 0x3ffc, 0x6006, 0x4002, 0x4992, 0x4992, 0x4002, 0x6006, 0x3ffc, 0x0600, 0x0c00, 0x1800,
      0, 0, 0},
     {0, 0, 0x0180, 0x0180, 0x0180, 0x0198, 0x01bc, 0x1ffe, 0x3ffe, 0x3ffe, 0x1ffe, 0x0ffc, 0x07f8,
@@ -716,7 +721,7 @@ bool journal_attention() {
   return receipt && receipt != g.journalReadReceipt;
 }
 bool bag_attention() {
-  return journal_attention();
+  return false; // Journal notifications belong to the envelope hub.
 }
 void read_journal() {
   const auto receipt = journal_receipt();
@@ -733,6 +738,7 @@ bool quest_attention(int town) {
   return q.accepted || questRepeatAvailable(*g.s, town);
 }
 bool quest_log_attention() {
+  if(journal_attention())return true;
   for (unsigned town = 0; town < 3; ++town) {
     if (!g.s->world.townDiscovered[town])
       continue;
@@ -782,7 +788,13 @@ const char *stage_name(unsigned char n) { return n == 1 ? "Baby" : n == 2 ? "You
 const Monster *selected() {
   return g.selected < g.s->monsterCount ? &g.s->monsters[g.selected] : nullptr;
 }
+bool resident_in_party(unsigned index){for(unsigned i=0;i<g.s->partyCount;++i)if(g.s->party[i]==index)return true;return false;}
+bool at_stable(){return g.stableVisit&&g.homeTown&&!g.homeRoom&&atHome(*g.s);}
+bool at_desk(){return g.homeRoom&&g.homeTown&&atHome(*g.s)&&std::abs(g.player.x-5)+std::abs(g.player.y-2)<=1;}
 void open(Panel p) {
+  if((p==Panel::HomeKitchen||p==Panel::CookRecipe||p==Panel::HomeChest||p==Panel::ChestAmount)&&!g.homeRoom){cue(UiCue::Error);return;}
+  if(p==Panel::Book&&!at_desk()){cue(UiCue::Error);return;}
+  if((p==Panel::Roster||p==Panel::ColdStable||p==Panel::Party||p==Panel::StableKeeper||p==Panel::StableSelect||p==Panel::StableSwap)&&!at_stable()){cue(UiCue::Error);return;}
   if (g.panel != p) {
     if (g.historyCount == g.history.size()) {
       for (unsigned i = 1; i < g.historyCount; ++i) g.history[i - 1] = g.history[i];
@@ -798,6 +810,7 @@ void open(Panel p) {
   g.dirty = true;
 }
 void close() {
+  g.stableVisit=false;
   g.historyCount = 0;
   g.panel = Panel::None;
   g.noticeOpen = false;
@@ -907,7 +920,14 @@ void draw_world() {
  scenery(g.scene,SCENE_H);
  draw_companions();
  const auto* location=enterable_location_name(*g.s);
- if(location){hud_label(g.scene,location,12,54,W-24,LV_TEXT_ALIGN_CENTER);hud_label(g.scene,"A: Enter",12,80,W-24,LV_TEXT_ALIGN_CENTER);}
+ if(location){
+   lv_point_t size{};lv_text_get_size(&size,location,&lv_font_montserrat_18,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
+   const int width=std::max(112,std::min(W-32,int(size.x)+32));
+   auto* sign=box(g.root,(W-width)/2,TOP+54,width,34,0x614631,3);
+   lv_obj_set_style_border_width(sign,1,0);lv_obj_set_style_border_color(sign,lv_color_hex(0xb39560),0);
+   box(sign,4,12,3,3,0xc8ab6c,1);box(sign,width-8,12,3,3,0xc8ab6c,1);
+   hud_label(sign,location,10,5,width-20,LV_TEXT_ALIGN_CENTER);
+ }
  const char* directions[]={"North","East","South","West"};
  char heading[32];std::snprintf(heading,sizeof(heading),"%s  %u,%u",directions[g.s->world.direction%4],g.s->world.x,g.s->world.y);hud_label(g.scene,heading,W-128,SCENE_H-45,120);
  const int cell=g.s->world.y*9+g.s->world.x;
@@ -1014,6 +1034,11 @@ void draw_camp() {
  draw_companions(true);
 }
 bool town_blocked(int x, int y) {
+  if(g.homeRoom){
+    if(x<0||x>6||y<0||y>6)return true;
+    if(y==6&&x==3)return false;
+    return x==0||x==6||y==0||y==6||((x==1||x==5)&&y<=2)||(x==3&&y==1)||((x==1||x==5)&&y==4);
+  }
   return x < 0 || x > 6 || y < 0 || y > 6 || ((x <= 1 || x >= 5) && (y <= 1 || y >= 5)) ||
          (x == 3 && (y == 2 || y == 4));
 }
@@ -1064,9 +1089,9 @@ void draw_town() {
   if (g.town != sceneTown) {
     g.town = sceneTown;
     g.player = {3, 6};
-    g.followers[0] = {3, 6};
-    g.followers[1] = {2, 6};
-    g.followers[2] = {1, 6};
+    g.followers[0] = {2, 6};
+    g.followers[1] = {2, 5};
+    g.followers[2] = {3, 5};
     g.pathCount = 0;
   }
   bool lit = g.homeTown || g.s->world.guardianDefeated[t];
@@ -1080,7 +1105,6 @@ void draw_town() {
   tile(g.scene, "town", lit ? 2 : 1, 30, 12, 88);
   tile(g.scene, "town", lit ? 3 : 1, 250, 12, 88);
   tile(g.scene, "town", lit ? 4 : 1, 30, 232, 88);
-  tile(g.scene, "town", lit ? 5 : 1, 250, 232, 88);
   // Door destinations are walkable. Tapping buildings moves to their entrances.
   button(g.scene, "", 30, 12, 88, 88, Command::TownTap, 1, 2);
   button(g.scene, "", 250, 12, 88, 88, Command::TownTap, 5, 2);
@@ -1090,7 +1114,21 @@ void draw_town() {
   tile(g.scene, "town", lit ? 2 : 1, 30, 12, 88);
   tile(g.scene, "town", lit ? 3 : 1, 250, 12, 88);
   tile(g.scene, "town", lit ? 4 : 1, 30, 232, 88);
-  tile(g.scene, "town", lit ? 5 : 1, 250, 232, 88);
+  if(g.homeTown){
+    box(g.scene,254,248,80,72,0x9b805b,2);
+    for(int row=0;row<5;++row)box(g.scene,270-row*4,232+row*4,48+row*8,4,0x704c3e);
+    box(g.scene,263,266,18,20,0xf0ca7b,2);box(g.scene,305,266,18,20,0xf0ca7b,2);
+    box(g.scene,285,288,20,32,0x3e3028,2);box(g.scene,299,304,3,3,0xd8b669);
+    hud_label(g.scene,"Home",254,246,80,LV_TEXT_ALIGN_CENTER);
+    hud_label(g.scene,"Stable",30,246,88,LV_TEXT_ALIGN_CENTER);
+  }else{
+    box(g.scene,262,280,7,40,0x493827);box(g.scene,317,280,7,40,0x493827);
+    auto* board=box(g.scene,253,238,81,57,lit?0x6b4c32:0x40392f,2);
+    lv_obj_set_style_border_width(board,2,0);lv_obj_set_style_border_color(board,lv_color_hex(lit?0xad8655:0x6e6d5d),0);
+    box(g.scene,251,234,85,6,lit?0x8e653d:0x555044,1);
+    const unsigned paper=lit?0xe8ddb0:0x8a9187,pin=lit?0xb85c51:0x555b5c;
+    for(unsigned i=0;i<3;++i){const int x=260+i*23,y=246+(i%2)*3;box(g.scene,x,y,18,29,paper,1);box(g.scene,x+7,y+2,3,3,pin,1);for(int line=0;line<3;++line)box(g.scene,x+3,y+10+line*5,11-(line%2)*3,1,0x70685a);}
+  }
   for (int y = 0; y < 7; ++y)
     for (int x = 0; x < 7; ++x)
       if (!town_blocked(x, y)) {
@@ -1128,6 +1166,77 @@ void draw_town() {
   }
   avatar_picture(g.scene, g.playerProfile.avatar, 36 + g.player.x * 44, 14 + g.player.y * 44, 32);
 }
+void draw_home_room(){
+  for(int y=0;y<7;++y)for(int x=0;x<7;++x){
+    const bool wall=x==0||x==6||y==0||y==6;
+    box(g.scene,30+x*44,12+y*44,44,44,wall?0x514333:((x+y)%2?0x96754d:0x9e7c52));
+    if(!town_blocked(x,y)){auto* hit=box(g.scene,30+x*44,12+y*44,44,44,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TownTap,x,y);}
+  }
+  auto* rug=box(g.scene,145,145,80,80,0x8c5350,3);lv_obj_set_style_border_width(rug,3,0);lv_obj_set_style_border_color(rug,lv_color_hex(0xd4b775),0);lv_obj_remove_flag(rug,LV_OBJ_FLAG_CLICKABLE);
+  box(g.scene,284,21,28,28,0xc5b78f,2);box(g.scene,288,25,20,20,0x8ebdc4);box(g.scene,297,25,2,20,0xe7debd);box(g.scene,288,34,20,2,0xe7debd);
+  for(unsigned i=0;i<std::min(2u,unsigned(g.s->partyCount));++i){auto* photo=box(g.scene,60+i*32,22,25,28,0x6b4d34,2);const auto& pet=g.s->monsters[g.s->party[i]];picture(photo,pet.species,pet.stage,2,3,21);}
+  // Cooking stove, supply chest, and a soft companion mat.
+  box(g.scene,162,56,44,44,0x4c4539,3);box(g.scene,168,64,32,20,0x222d2b,4);box(g.scene,171,60,26,6,0xb5b8aa,3);box(g.scene,174,88,20,8,0xdf9c48,2);
+  auto* stove=box(g.scene,162,56,44,44,0);lv_obj_set_style_bg_opa(stove,LV_OPA_TRANSP,0);lv_obj_add_flag(stove,LV_OBJ_FLAG_CLICKABLE);bind(stove,Command::TownTap,3,2);
+  box(g.scene,76,190,38,32,0x704c2e,3);box(g.scene,76,190,38,12,0x9d7746,3);box(g.scene,91,199,8,10,0xd8b96b,1);
+  auto* chest=box(g.scene,74,188,44,40,0);lv_obj_set_style_bg_opa(chest,LV_OPA_TRANSP,0);lv_obj_add_flag(chest,LV_OBJ_FLAG_CLICKABLE);bind(chest,Command::TownTap,2,4);
+  box(g.scene,252,190,36,36,0x6b9290,14);box(g.scene,258,196,24,24,0x9fc0ad,10);box(g.scene,259,237,10,10,0xdab36d,5);
+  auto* mat=box(g.scene,250,188,42,42,0);lv_obj_set_style_bg_opa(mat,LV_OPA_TRANSP,0);lv_obj_add_flag(mat,LV_OBJ_FLAG_CLICKABLE);bind(mat,Command::TownTap,4,4);
+  box(g.scene,162,276,44,44,0x46382b); // Room doorway; only B leaves.
+  box(g.scene,72,54,48,88,0x47382c,3);box(g.scene,77,59,38,77,0xd6d8c1,3);
+  box(g.scene,80,63,32,20,0xf3e7c8,3);box(g.scene,77,90,38,45,0x527d76,2);
+  box(g.scene,244,60,80,50,0x5b402b,3);box(g.scene,250,66,68,34,0x9c7448,2);
+  auto* book=lv_image_create(g.scene);lv_image_set_src(book,&icons[static_cast<int>(Icon::Book)].d);lv_image_set_scale(book,384);lv_obj_set_pos(book,272,70);
+  for(auto dest:{Position{1,3},Position{5,3}}){auto* hit=box(g.scene,dest.x==1?72:244,54,dest.x==1?48:80,88,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TownTap,dest.x,dest.y);}
+  hud_label(g.scene,"Your room",48,14,272,LV_TEXT_ALIGN_CENTER);
+  for(int i=int(g.s->partyCount)-1;i>=0;--i){auto at=g.followers[i];auto* hit=box(g.scene,30+at.x*44,12+at.y*44,44,44,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);track_pet(companion_picture(hit,g.s->party[i],0,0,40),g.s->party[i]);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::PetTap,g.s->party[i]);}
+  avatar_picture(g.scene,g.playerProfile.avatar,36+g.player.x*44,14+g.player.y*44,32);
+}
+unsigned bag_count(unsigned i);
+unsigned stored_count(unsigned item){return g.hooks.chest_count?g.hooks.chest_count(item):0;}
+unsigned chest_limit(){const unsigned source=g.chestDeposit?bag_count(g.chestItem):stored_count(g.chestItem),dest=g.chestDeposit?stored_count(g.chestItem):bag_count(g.chestItem);return std::min(source,60000u-std::min(60000u,dest));}
+void large_text(lv_obj_t* text){lv_obj_set_style_text_font(text,&lv_font_montserrat_18,0);}
+void draw_kitchen(lv_obj_t* p){
+  for(unsigned i=0;i<3;++i){const auto& recipe=hw::homeRecipes[i];auto* card=button(p,"",4,i*76,320,68,Command::RecipeSelect,i);large_text(label(card,recipe.name,12,8,296));char detail[64];std::snprintf(detail,sizeof(detail),"Makes %u %s",recipe.quantity,recipe.output==0?"meals":"fine treats");label(card,detail,12,38,296);}
+}
+void draw_cook_recipe(lv_obj_t* p){
+  const auto& recipe=hw::homeRecipes[std::min(2u,g.recipeIndex)];large_text(label(p,recipe.name,8,0,312));bool ready=g.hooks.cook_home;unsigned row=0;
+  for(unsigned i=0;i<3;++i)if(recipe.amount[i]){const auto have=bag_count(recipe.item[i]);char line[100];std::snprintf(line,sizeof(line),"%s %u   Have %u",hw::homeItemNames[recipe.item[i]],recipe.amount[i],have);auto* text=label(p,line,8,34+row++*32,312,have>=recipe.amount[i]?Cream:0xf4a59a);large_text(text);ready=ready&&have>=recipe.amount[i];}
+  char output[64];std::snprintf(output,sizeof(output),"Makes %u %s",recipe.quantity,recipe.output==0?"meals":"fine treats");large_text(label(p,output,8,138,312));
+  auto* cook=button(p,"Cook",4,168,320,62,Command::CookConfirm);lv_obj_set_style_text_font(cook,&lv_font_montserrat_24,0);if(!ready){lv_obj_remove_flag(cook,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(cook,LV_OPA_40,0);}
+}
+void draw_chest(lv_obj_t* p){
+  button(p,g.chestDeposit?"Store *":"Store",4,0,156,44,Command::ChestMode,1);button(p,g.chestDeposit?"Take":"Take *",168,0,156,44,Command::ChestMode,0);unsigned row=0;
+  for(unsigned i=0;i<12;++i){const unsigned count=g.chestDeposit?bag_count(i):stored_count(i);if(!count)continue;auto* card=button(p,"",4,54+row++*62,320,56,Command::ChestSelect,i);large_text(label(card,hw::homeItemNames[i],12,5,220));char countText[32];std::snprintf(countText,sizeof(countText),"%u",count);large_text(label(card,countText,240,5,72));}
+  if(!row)large_text(label(p,g.chestDeposit?"Your bag is empty.":"Your chest is empty.",8,66,310));
+}
+void draw_chest_amount(lv_obj_t* p){
+  large_text(label(p,hw::homeItemNames[g.chestItem],8,0,310));char text[96];std::snprintf(text,sizeof(text),"Bag %u   Chest %u",bag_count(g.chestItem),stored_count(g.chestItem));large_text(label(p,text,8,34,310));
+  std::snprintf(text,sizeof(text),"Move %u",g.chestQuantity);auto* amount=label(p,text,8,72,310);lv_obj_set_style_text_font(amount,&lv_font_montserrat_24,0);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_CENTER,0);
+  button(p,"-1",4,112,100,50,Command::ChestQty,-1);button(p,"+1",114,112,100,50,Command::ChestQty,1);button(p,"All",224,112,100,50,Command::ChestQty,0);
+  auto* move=button(p,g.chestDeposit?"Store":"Take",4,174,320,56,Command::ChestConfirm);lv_obj_set_style_text_font(move,&lv_font_montserrat_24,0);if(!chest_limit()||!g.hooks.chest_transfer){lv_obj_remove_flag(move,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(move,LV_OPA_40,0);}
+}
+void draw_stable_keeper(lv_obj_t* p){
+  tile(p,"town",10,6,0,56);auto* greeting=label(p,"How can I help?",78,12,242);lv_obj_set_style_text_font(greeting,&lv_font_montserrat_18,0);
+  const char* options[]={"Pick up","Drop off","Deep sleep","Wake up"};
+  for(unsigned i=0;i<4;++i)button(p,options[i],4+(i%2)*164,80+(i/2)*58,156,50,Command::StableService,i);
+  button(p,"Monster roster",4,194,320,38,Command::Open,static_cast<int>(Panel::Roster),0,stable_needs_care());
+}
+void draw_stable_select(lv_obj_t* p){
+  unsigned count=0;
+  for(unsigned i=0;i<g.s->monsterCount;++i){const auto& m=g.s->monsters[i];const bool party=resident_in_party(i);
+    const bool eligible=g.stableService==0?!party&&!m.hibernating:g.stableService==1?party:g.stableService==2?!party&&!m.hibernating:bool(m.hibernating);
+    if(!eligible){continue;}
+    auto* row=button(p,"",4,count++*66,320,60,Command::StableChoose,i);
+    companion_picture(row,i,3,2,54);label(row,m.nickname,70,7,236);char details[64];std::snprintf(details,sizeof(details),"Lv %u  HP %u/%u",m.level,m.hp,stats(m).hp);label(row,details,70,31,236);
+  }
+  if(!count)label(p,g.stableService==0?"No companions waiting here.":g.stableService==2?"Drop off a companion first.":g.stableService==3?"No companions sleeping here.":"No trail companions.",8,12,308);
+  if(g.stableService==3)button(p,"More sleeping companions",4,std::max(64u,count*66),320,48,Command::Open,static_cast<int>(Panel::ColdStable));
+}
+void draw_stable_swap(lv_obj_t* p){
+  label(p,"Who should stay here?",8,0,310);
+  for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];auto* row=button(p,"",4,34+slot*66,320,60,Command::StableSwapChoose,slot);companion_picture(row,index,3,2,54);label(row,g.s->monsters[index].nickname,70,17,240);}
+}
 void heart_meter(lv_obj_t *p, int value, int x, int y, int w) {
   box(p, x, y, w, 8, 0x3b5152, 3);
   box(p, x, y, std::max(2, w * value / 100), 8, 0xe991b0, 3);
@@ -1157,14 +1266,14 @@ void draw_care(lv_obj_t *p) {
               static_cast<int>(m->sleeping ? ActionKind::Wake : ActionKind::Sleep));
   icon_button(p, Icon::Star, 105, 154, Command::CareAction, static_cast<int>(ActionKind::Train));
   icon_button(p, Icon::Heart, 205, 154, Command::Open, static_cast<int>(Panel::Monster), 0, care_notices(*m)&PendingSpell);
-  button(p, "Team & stable", 5, 212, 284, 36, Command::Open, static_cast<int>(Panel::Roster), 0, stable_needs_care());
+  if(at_stable())button(p,"Stable keeper",5,212,284,36,Command::Open,static_cast<int>(Panel::StableKeeper),0,stable_needs_care());
 
 }
 void draw_roster(lv_obj_t *p, bool choose) {
   unsigned row = 0;
   for (unsigned i = 0; i < g.s->monsterCount; ++i) {
     const auto &m = g.s->monsters[i];
-    if (choose && (m.stage != 3 || (g.choosingMate &&
+    if (choose && (!resident_in_party(i)||m.stage != 3 || (g.choosingMate &&
         (g.parentA >= g.s->monsterCount || i == g.parentA ||
          m.sex == g.s->monsters[g.parentA].sex)))) continue;
     int y = row++ * 66;
@@ -1276,10 +1385,7 @@ void draw_monster(lv_obj_t *p) {
                 m->cleanliness);
   label(p, text, 8, 157, 316);
   icon_button(p, Icon::Heart, 7, 177, Command::PairChoose, g.selected);
-  if (atHome(*g.s)) {
-    icon_button(p, Icon::Roster, 111, 177, Command::Party, g.selected);
-    icon_button(p, Icon::Moon, 215, 177, Command::Hibernate, g.selected, !m->hibernating);
-  }
+  if(at_stable())button(p,"Stable keeper",111,177,213,44,Command::Open,static_cast<int>(Panel::StableKeeper));
   button(p, "Spells", 8, 230, 148, 36, Command::Open, static_cast<int>(Panel::Abilities), 0,
          m->pendingSpells != 0);
   button(p, "Family Tree", 176, 230, 148, 36, Command::FamilyOpen);
@@ -1309,8 +1415,6 @@ void draw_bag(lv_obj_t *p) {
     y+=50;
   }
   if(y==30) label(p,"Your bag is empty.",8,y,310);
-  button(p,"Journal",4,y+30,152,44,Command::Open,static_cast<int>(Panel::Journal),0,journal_attention());
-  button(p,"Monster List",168,y+30,152,44,Command::Open,static_cast<int>(Panel::Book));
 }
 void draw_bag_action(lv_obj_t *p) {
   char text[80];
@@ -1348,13 +1452,11 @@ void draw_bag_delete(lv_obj_t *p) {
   label(p,"B: Cancel",8,184,304,Mint);
 }
 void draw_book(lv_obj_t *p) {
-  button(p, "Stable", 8, 0, 304, 44, Command::Open, static_cast<int>(Panel::Roster), 0,
-         stable_needs_care());
   unsigned visible = 0;
   for (unsigned i = 0; i < kSpeciesCount; ++i) {
     if (!speciesVisibleInCatalog(*g.s, i))
       continue;
-    int x = (visible % 3) * 108, y = 54 + (visible / 3) * 128;
+    int x = (visible % 3) * 108, y = (visible / 3) * 128;
     ++visible;
     auto *cell = box(p, x, y, 103, 122, 0x2b4545, 4);
     picture(cell, i, 3, 4, 0, 96, !g.s->catalog[i]);
@@ -2124,8 +2226,9 @@ void draw_journal(lv_obj_t *p) {
   }
 }
 void draw_quests(lv_obj_t *p) {
-  button(p, g.completedQuests ? "Active" : "Active *", 4, 0, 154, 40, Command::QuestTab, 0);
-  button(p, g.completedQuests ? "Completed *" : "Completed", 170, 0, 154, 40, Command::QuestTab, 1);
+  button(p, g.completedQuests ? "Active" : "Active *", 4, 0, 102, 40, Command::QuestTab, 0);
+  button(p, g.completedQuests ? "Completed *" : "Completed", 112, 0, 102, 40, Command::QuestTab, 1);
+  button(p,"Journal",220,0,104,40,Command::Open,static_cast<int>(Panel::Journal),0,journal_attention());
   int y = 52;
   if (g.completedQuests) {
     char text[144];
@@ -2307,7 +2410,7 @@ void draw_family_tree(lv_obj_t *p) {
     node(focus.partnerId, 252, 108, 72, 70, false);
   }
   if (focus.flags & FamilyDeparted)label(p,"Departed",252,180,72,Mint);
-  if ((focus.flags & FamilyCold) && !(focus.flags & FamilyDeparted) && atHome(*g.s) && g.hooks.restore_pet) {
+  if ((focus.flags & FamilyCold) && !(focus.flags & FamilyDeparted) && at_stable() && g.hooks.restore_pet) {
     auto *wake = button(p, "Wake", 252, 180, 72, 24, Command::FamilyWake);
     lv_obj_set_ext_click_area(wake, 5);
   }
@@ -2343,9 +2446,9 @@ void draw_cold_stable(lv_obj_t *p) {
   unsigned char count = 0;
   bool more = false;
   const auto status = g.hooks.stable_cold_page
-                          ? g.hooks.stable_cold_page(g.coldAfter, rows, 4, count, more)
+                          ? g.hooks.stable_cold_page(g.coldAfter, rows, 3, count, more)
                           : ArchiveStatus::Unsupported;
-  if (status != ArchiveStatus::Ok || count > 4) {
+  if (status != ArchiveStatus::Ok || count > 3) {
     label(p, "Stable records unavailable.", 8, 12, 310);
     return;
   }
@@ -2366,7 +2469,7 @@ void draw_cold_stable(lv_obj_t *p) {
     auto *depth = label(card, generation, 52, 28, atHome(*g.s) ? 184 : 260, Mint);
     lv_obj_set_height(depth, 16);
     lv_label_set_long_mode(depth, LV_LABEL_LONG_DOT);
-    if (atHome(*g.s) && g.hooks.restore_pet)
+    if (at_stable() && g.hooks.restore_pet)
       button(p, "Wake", 256, i * 54 + 3, 68, 44, Command::ColdWake, i);
   }
   if (count)
@@ -2375,9 +2478,9 @@ void draw_cold_stable(lv_obj_t *p) {
   if (!count)
     label(p, "No hibernating companions.", 8, 12, 310);
   if (g.coldAfter)
-    button(p, LV_SYMBOL_PREV, 4, 225, 68, 40, Command::ColdFirst);
+    button(p, LV_SYMBOL_PREV, 4, 190, 68, 40, Command::ColdFirst);
   if (g.coldMore)
-    button(p, LV_SYMBOL_NEXT, 256, 225, 68, 40, Command::ColdNext);
+    button(p, LV_SYMBOL_NEXT, 256, 190, 68, 40, Command::ColdNext);
 }
 void draw_spells(lv_obj_t *p) {
   if (g.actor >= g.s->partyCount)
@@ -2711,8 +2814,15 @@ void draw_panel() {
   case Panel::Bag:
     title = "Item Bag";
     break;
+  case Panel::HomeKitchen:title="Kitchen";break;
+  case Panel::CookRecipe:title="Cooking";break;
+  case Panel::HomeChest:title="Storage chest";break;
+  case Panel::ChestAmount:title="Move supplies";break;
+  case Panel::StableKeeper:title="Stable keeper";break;
+  case Panel::StableSelect:title=g.stableService==0?"Pick up":g.stableService==1?"Drop off":g.stableService==2?"Deep sleep":"Wake up";break;
+  case Panel::StableSwap:title="Change companions";break;
   case Panel::Book:
-    title = "Monster List";
+    title = "Monster Dex";
     break;
   case Panel::MapInfo: title = "Local monsters"; break;
   case Panel::Map:
@@ -2816,6 +2926,13 @@ void draw_panel() {
   case Panel::Care:
     draw_care(p);
     break;
+  case Panel::HomeKitchen:draw_kitchen(p);break;
+  case Panel::CookRecipe:draw_cook_recipe(p);break;
+  case Panel::HomeChest:draw_chest(p);break;
+  case Panel::ChestAmount:draw_chest_amount(p);break;
+  case Panel::StableKeeper:draw_stable_keeper(p);break;
+  case Panel::StableSelect:draw_stable_select(p);break;
+  case Panel::StableSwap:draw_stable_swap(p);break;
   case Panel::Roster:
     draw_roster(p, false);
     break;
@@ -2943,7 +3060,7 @@ void draw_panel() {
     label(p,g.noticeMore?"A: Continue    B: Close":"B: Close",8,height-30,width,Mint);
     if(!g.noticeMore){
       if(challenge)button(p,"Challenge guardian",8,height-98,width,56,Command::Challenge);
-      else if(breeder)button(p,"Stable",8,height-98,width,56,Command::Open,static_cast<int>(Panel::Roster));
+      else if(breeder)button(p,"Choose parents",8,height-98,width,56,Command::PairChoose,g.selected);
     }
     break;
   }
@@ -3241,8 +3358,7 @@ void render() {
     return;
   g.dirty = false;
   layout_watch_canvas();g.voiceOverlayLabel=nullptr;
-  if (!atHome(*g.s))
-    g.homeTown = false;
+  if (!atHome(*g.s)){g.homeTown=false;g.homeRoom=false;g.stableVisit=false;}
   g.bindingCount = 0;
   g.observed = *g.s;
   g.observedValid = true;
@@ -3314,6 +3430,8 @@ void render() {
     draw_bars();
     g.scene = g.panel==Panel::Map?nullptr:box(g.root,0,TOP,W,SCENE_H,Dark);
     if(g.panel==Panel::Map){}
+    else if(g.homeRoom)
+      draw_home_room();
     else if (g.s->world.inTown || g.homeTown)
       draw_town();
     else if (g.s->world.camp)
@@ -3413,16 +3531,29 @@ void talk() {
 }
 void interact() {
   if(g.pathCursor<g.pathCount){cue(UiCue::Error);return;}
+  if(g.homeRoom){
+    if(g.player.x==3&&g.player.y==2)open(Panel::HomeKitchen);
+    else if(g.player.x==2&&g.player.y==4)open(Panel::HomeChest);
+    else if(g.player.x==4&&g.player.y==4)command(Command::PetMenu,0,0);
+    else if(near(5,2))open(Panel::Book);
+    else if(near(1,2)){
+      for(unsigned i=0;i<g.s->partyCount;++i){const auto& pet=g.s->monsters[g.s->party[i]];if(!pet.sleeping&&g.s->wallMinute<pet.wakeLockedUntilMinute){hw_ui_notice("Bedtime","Your companions are not ready to sleep again yet.");return;}}
+      for(unsigned i=0;i<g.s->partyCount;++i){const auto index=g.s->party[i];if(!g.s->monsters[index].sleeping){auto result=dispatch({ActionKind::Rest,index});if(!result){hw_ui_notice("Bedtime",result.message);return;}}}
+      g.dirty=true;
+    }else cue(UiCue::Error);
+    return;
+  }
   if (g.homeTown) {
     if (near(1, 2))
       open(Panel::Shop);
     else if (near(5, 2))
       dispatch({ActionKind::Rest, g.selected});
     else if (near(1, 4)) {
-      g.teamPetView = false;
-      open(Panel::Roster);
-    } else if (near(5, 4))
-      open(Panel::Book);
+      g.teamPetView=false;g.stableVisit=true;open(Panel::StableKeeper);
+    } else if (near(5,4)){
+      g.houseReturn=g.player;g.homeRoom=true;g.stableVisit=false;g.player={3,5};
+      g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.pathCount=g.pathCursor=0;g.dirty=true;
+    }
     else
       talk();
     return;
@@ -3463,10 +3594,8 @@ void interact() {
                             "belonged together. Every old map disagrees. Start with the lantern; "
                             "our neighbors might remember something the maps forgot.");
   } else if (near(5, 4)) {
-    if (g.s->world.guardianDefeated[t])
-      open(Panel::Quest);
-    else
-      talk();
+    if (g.s->world.guardianDefeated[t])open(Panel::Quest);
+    else hw_ui_notice("Notice board",town_story(t));
   } else
     cue(UiCue::Error);
 }
@@ -3484,7 +3613,7 @@ bool model_changed() {
          g.s->elapsedSecond != g.observed.elapsedSecond;
 }
 void restore_archived_pet(EntityId id) {
-  if (!id || !atHome(*g.s) || !g.hooks.restore_pet) {
+  if (!id || !at_stable() || !g.hooks.restore_pet) {
     cue(UiCue::Error);
     return;
   }
@@ -3601,9 +3730,12 @@ void command(Command c, int a, int b) {
         g.selected = previous.selected;
         g.teamPetView = previous.team;
         g.bodyScroll = previous.scroll;
+        if(previous.panel==Panel::None)g.stableVisit=false;
         g.body = nullptr; // Do not capture the departing panel's scroll during render.
         g.dirty = true;
       } else close();
+    } else if(g.homeRoom){
+      g.homeRoom=false;g.player=g.houseReturn;g.followers[0]={4,4};g.followers[1]={4,3};g.followers[2]={5,3};g.pathCount=g.pathCursor=0;g.town=-2;g.dirty=true;
     } else if (g.homeTown || g.s->world.inTown) {
       if (near(3, 6)) command(Command::TownExit, 0, 0);
       else path_to({3, 6});
@@ -3769,6 +3901,53 @@ void command(Command c, int a, int b) {
   case Command::TownTap:
     path_to({a, b});
     break;
+  case Command::RecipeSelect:
+    if(!g.homeRoom||a<0||a>=3){cue(UiCue::Error);break;}g.recipeIndex=a;open(Panel::CookRecipe);break;
+  case Command::CookConfirm:{
+    if(!g.homeRoom||g.recipeIndex>=3||!g.hooks.cook_home){cue(UiCue::Error);break;}
+    const auto result=g.hooks.cook_home(g.recipeIndex);if(result){g.historyCount=0;g.panel=Panel::HomeKitchen;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::Discovery);}hw_ui_notice("Kitchen",result.message);break;
+  }
+  case Command::ChestMode:g.chestDeposit=a!=0;g.bodyScroll=0;g.body=nullptr;g.dirty=true;break;
+  case Command::ChestSelect:
+    if(!g.homeRoom||a<0||a>=12){cue(UiCue::Error);break;}g.chestItem=a;g.chestQuantity=1;if(!chest_limit()){hw_ui_notice("Chest","There is no room for more of that supply.");break;}open(Panel::ChestAmount);break;
+  case Command::ChestQty:
+    if(!g.homeRoom)break;
+    g.chestQuantity=a==0?chest_limit():unsigned(std::max(1,std::min(int(chest_limit()),int(g.chestQuantity)+a)));g.dirty=true;break;
+  case Command::ChestConfirm:{
+    if(!g.homeRoom||!g.hooks.chest_transfer){cue(UiCue::Error);break;}
+    const auto result=g.hooks.chest_transfer(g.chestItem,g.chestQuantity,g.chestDeposit);if(result){g.historyCount=0;g.panel=Panel::HomeChest;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}hw_ui_notice("Chest",result.message);break;
+  }
+  case Command::StableService:
+    if(!at_stable()||a<0||a>3){cue(UiCue::Error);break;}
+    g.stableService=a;g.bodyScroll=0;g.body=nullptr;g.coldAfter=0;
+    if(a==3){bool residentSleeping=false;for(unsigned i=0;i<g.s->monsterCount;++i)residentSleeping|=bool(g.s->monsters[i].hibernating);if(!residentSleeping){open(Panel::ColdStable);break;}}
+    open(Panel::StableSelect);break;
+  case Command::StableChoose:{
+    if(!at_stable()||a<0||a>=g.s->monsterCount){cue(UiCue::Error);break;}
+    const bool party=resident_in_party(a);char name[20];std::snprintf(name,sizeof(name),"%s",g.s->monsters[a].nickname);Result result{};
+    if(g.stableService==0){
+      if(party||g.s->monsters[a].hibernating){cue(UiCue::Error);break;}
+      if(g.s->partyCount==kPartySize){g.stablePickup=g.s->monsters[a].id;open(Panel::StableSwap);break;}
+      result=dispatch({ActionKind::SetParty,g.s->partyCount,static_cast<unsigned short>(a)});
+    }else if(g.stableService==1){
+      if(!party){cue(UiCue::Error);break;}unsigned slot=0;for(unsigned i=0;i<g.s->partyCount;++i)if(g.s->party[i]==a)slot=i;
+      result=dispatch({ActionKind::SetParty,static_cast<unsigned short>(slot),kNoIndex});
+    }else if(g.stableService==2){
+      if(party||g.s->monsters[a].hibernating){cue(UiCue::Error);break;}
+      result=g.hooks.archive_pet?g.hooks.archive_pet(a):dispatch({ActionKind::SetHibernation,static_cast<unsigned short>(a),1});
+    }else result=dispatch({ActionKind::SetHibernation,static_cast<unsigned short>(a),0});
+    if(!result){hw_ui_notice("Stable keeper",result.message);break;}
+    g.historyCount=0;g.panel=Panel::StableKeeper;g.body=nullptr;g.bodyScroll=0;g.selected=g.s->party[0];g.dirty=true;
+    char text[96];std::snprintf(text,sizeof(text),"%s %s",name,g.stableService==0?"is coming with you.":g.stableService==1?"will stay here.":g.stableService==2?"is safe in deep sleep.":"is out of deep sleep.");hw_ui_notice("Stable keeper",text);break;
+  }
+  case Command::StableSwapChoose:{
+    unsigned incoming=0;while(incoming<g.s->monsterCount&&g.s->monsters[incoming].id!=g.stablePickup)++incoming;
+    if(!at_stable()||a<0||a>=g.s->partyCount||incoming>=g.s->monsterCount||resident_in_party(incoming)||g.s->monsters[incoming].hibernating){cue(UiCue::Error);break;}
+    const auto result=dispatch({ActionKind::SetParty,static_cast<unsigned short>(a),static_cast<unsigned short>(incoming)});
+    if(!result){hw_ui_notice("Stable keeper",result.message);break;}
+    g.historyCount=0;g.panel=Panel::StableKeeper;g.body=nullptr;g.bodyScroll=0;g.selected=g.s->party[a];g.dirty=true;hw_ui_notice("Stable keeper","Your companions are ready. The other monster will stay here with me.");break;
+  }
+
   case Command::TownTalk:
     talk();
     break;
@@ -3792,19 +3971,23 @@ void command(Command c, int a, int b) {
       cue(UiCue::Error);
     break;
   case Command::Party:
+    if(!at_stable()){cue(UiCue::Error);break;}
     g.selected = a;
     open(Panel::Party);
     break;
   case Command::PartySlot:
+    if(!at_stable()){cue(UiCue::Error);break;}
     dispatch({ActionKind::SetParty, static_cast<unsigned short>(a),
               static_cast<unsigned short>(g.selected)});
     open(Panel::Monster);
     break;
   case Command::PartyRemove:
+    if(!at_stable()){cue(UiCue::Error);break;}
     dispatch({ActionKind::SetParty, static_cast<unsigned short>(a), kNoIndex});
     open(Panel::Monster);
     break;
   case Command::Hibernate:
+    if(!at_stable()){cue(UiCue::Error);break;}
     if (b && g.hooks.archive_pet) {
       const auto result = g.hooks.archive_pet(static_cast<unsigned char>(a));
       hw_ui_result(result);
