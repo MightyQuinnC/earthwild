@@ -1,0 +1,22 @@
+{
+  "version": "0.1.49",
+  "source_commit": "39fc20c77c2471796c1cd399b5de8a1efecbfe33",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "site_commit": "5a4ddd7446ae3df50b98ed13dd630d446da0150b",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_f20d32ac1620819189082070d4082b8e",
+  "deployment_id": "appgdep_6b20022e73f48191a80aee85b27c458c",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 49,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.49.bin",
+    "format": 1,
+    "sha256": "6cad44b8d86df93e611cdb222c03f55416ad912429fa63f6d76f0b2af8e890d9",
+    "size": 11983696,
+    "version": "0.1.49"
+  },
+  "live_verification": "Anonymous signed manifest, ECDSA signature, target/version/build, complete binary size/SHA256, release page and retained prior URLs",
+  "tests": "Corner-safe icon/notification-mask, Wi-Fi/battery, notification receipts, OTA/item-back and birthday UI passed; watch206 and shared browser WebAssembly built. Actual 410x502 image visually checked.",
+  "preservation": "UI-only layout; game/save/profile/archive/partition/Wi-Fi formats unchanged. No USB flash, backup or reset.",
+  "hardware_installation": "Pending owner OTA installation and physical edge-fit confirmation"
+}
