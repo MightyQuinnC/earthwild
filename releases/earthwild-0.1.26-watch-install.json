@@ -1,0 +1,14 @@
+{
+  "version": "0.1.26",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "application": {
+    "bytes": 10631936,
+    "sha256": "ee2d5457ffc07556ce5ddfa165a18a7411bacd456c70135ad4a5a23fffed16b6"
+  },
+  "ui_init_stack_bytes": 96,
+  "installation": "application at 0x20000; device hash verified; restarted",
+  "runtime": "saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; UI ready setupComplete=0; no startup panic observed",
+  "fresh_game": "Owner requested fresh game, then cancelled backup. Read stopped; game_save and family_archive explicitly reset for this installation only. No new backup completed.",
+  "physical_confirmation": "Owner testing Wi-Fi scanning and enlarged keyboard; no claim of successful router association yet.",
+  "browser_demo": "unchanged at 0.1.23"
+}

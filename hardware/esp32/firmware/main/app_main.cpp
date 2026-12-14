@@ -576,6 +576,8 @@ extern "C" void app_main() {
     hooks.family_related=[](EntityId a,EntityId b,bool& kin){return archiveAvailable?familyArchive.related(game.gameUuid,game.archiveHead,a,b,kin):ArchiveStatus::IoError;};
     hooks.stable_cold_page=coldPage;hooks.archive_pet=archivePet;hooks.restore_pet=restorePet;
     hooks.wifi_setup_available=true;hooks.wifi_connected=[](){return networkReady&&hw::network_status().connected;};
+    hooks.wifi_scan=[](){return networkReady&&hw::network_scan();};
+    hooks.wifi_scan_status=[](){UiWifiScan out{};auto in=hw::network_scan_status();out.revision=in.revision;out.count=in.count;out.scanning=in.scanning;out.failed=in.failed;for(unsigned i=0;i<in.count;++i){std::memcpy(out.rows[i].ssid,in.rows[i].ssid,33);out.rows[i].signal=in.rows[i].signal;out.rows[i].secured=in.rows[i].secured;}return out;};
     hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;

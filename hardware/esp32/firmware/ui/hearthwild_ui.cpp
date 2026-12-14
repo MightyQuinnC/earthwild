@@ -13,7 +13,7 @@
 
 namespace hearthwild {
 namespace {
-constexpr int W = 368, H = 448, TOP = 52, BOTTOM = 388, SCENE_H = BOTTOM - TOP;
+constexpr int W = 368, H = 448, TOP = 64, BOTTOM = 384, SCENE_H = BOTTOM - TOP;
 constexpr unsigned Ink = 0x172c32, Cream = 0xf7e6b5, Mint = 0xafd5b0, Dark = 0x203638;
 enum class Panel {
   None,
@@ -104,7 +104,7 @@ enum class Command {
   MapScale,
   ClockChange,
   ClockSave,
-  WifiConnect,
+  WifiConnect, WifiScan, WifiChoose, WifiManual,
   UpdateCheck,
   UpdateInstall,
   Sound,
@@ -220,6 +220,7 @@ struct Context {
   lv_obj_t *wifiSsid = nullptr;
   lv_obj_t *wifiPassword = nullptr, *wifiStatus = nullptr;
   char wifiName[33]{}, wifiSecret[64]{};
+  bool wifiPicking=false, wifiChosen=false, wifiTyping=false; UiWifiScan wifiScan{};
   bool wifiSubmitted = false, wifiEditingPassword = false;
   unsigned wifiStatusAt = 0;
   lv_obj_t *wifiNextLabel = nullptr;
@@ -769,11 +770,22 @@ void draw_bars() {
   icon_button(top, Icon::Quests, 189, 4, Command::Navigate, 2, 0, quest_log_attention());
   icon_button(top, Icon::Gear, 281, 4, Command::Navigate, 3, 0,
               g.hooks.update_available && g.hooks.update_available());
+  for(unsigned i=0;i<lv_obj_get_child_count(top);++i){
+    auto* target=lv_obj_get_child(top,i);lv_obj_set_height(target,56);
+    for(unsigned j=0;j<lv_obj_get_child_count(target);++j) {
+      auto* child=lv_obj_get_child(target,j);
+      if(lv_obj_get_width(child)>10)lv_obj_center(child);
+    }
+  }
   auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, Ink);
   auto *action = button(bottom, "A", 5, 7, 84, 44, Command::Interact);
   auto *tent = icon_button(bottom, Icon::Tent, 97, 7, Command::Camp, !g.s->world.camp);
   icon_button(bottom, Icon::Map, 189, 7, Command::Navigate, 4);
   auto *back = button(bottom, "B", 281, 7, 84, 44, Command::Back);
+  for(unsigned i=0;i<lv_obj_get_child_count(bottom);++i){
+    auto* target=lv_obj_get_child(bottom,i);lv_obj_set_y(target,4);lv_obj_set_height(target,56);
+    for(unsigned j=0;j<lv_obj_get_child_count(target);++j){auto* child=lv_obj_get_child(target,j);if(lv_obj_get_width(child)>10)lv_obj_center(child);}
+  }
   const bool campAllowed = !g.homeTown && !g.s->world.inTown &&
       currentTown(*g.s) < 0 && !any_battle() &&
       g.s->event.type == EncounterType::None && !g.s->pendingRecruitId &&
@@ -1464,6 +1476,7 @@ void forget_wifi_input() {
   std::memset(g.wifiName, 0, sizeof(g.wifiName));
   std::memset(g.wifiSecret, 0, sizeof(g.wifiSecret));
   g.wifiSubmitted = g.wifiEditingPassword = false;
+  g.wifiPicking=g.wifiChosen=g.wifiTyping=false;
 }
 void update_wifi_status() {
   if (!g.wifiStatus)
@@ -1498,38 +1511,110 @@ void draw_wifi(lv_obj_t *p) {
         8, 18, 312);
     return;
   }
+  if(g.wifiPicking && g.hooks.wifi_scan_status) {
+    g.wifiScan=g.hooks.wifi_scan_status();
+    button(p,g.wifiScan.scanning?"Scanning...":"Scan again",0,0,158,52,Command::WifiScan);
+    button(p,"Type name",166,0,158,52,Command::WifiManual);
+    auto* list=box(p,0,60,328,250,Ink);
+    lv_obj_add_flag(list,LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scroll_dir(list,LV_DIR_VER);
+    if(!g.wifiScan.count)label(list,g.wifiScan.scanning?"Finding networks...":g.wifiScan.failed?"Scan failed. Try again.":"No networks found.",8,16,308);
+    for(unsigned i=0;i<g.wifiScan.count;++i){
+      const auto& row=g.wifiScan.rows[i];char text[100];
+      std::snprintf(text,sizeof(text),"%s\n%s | %s",row.ssid,row.secured?"Secured":"Open",row.signal>=-60?"Strong":row.signal>=-75?"Good":"Weak");
+      button(list,text,0,i*68,310,62,Command::WifiChoose,i);
+    }
+    return;
+  }
+  if(!g.wifiChosen){
   g.wifiSsid = lv_textarea_create(p);
   lv_obj_set_pos(g.wifiSsid, 3, 0);
-  lv_obj_set_size(g.wifiSsid, 322, 38);
+  lv_obj_set_size(g.wifiSsid, 236, 52);
+  if(g.hooks.wifi_scan)button(p,"Scan",246,0,77,52,Command::WifiScan);
   lv_textarea_set_one_line(g.wifiSsid, true);
+  lv_obj_set_height(g.wifiSsid,52);
   lv_textarea_set_max_length(g.wifiSsid, 32);
   lv_textarea_set_placeholder_text(g.wifiSsid, "Wi-Fi name");
   lv_textarea_set_text(g.wifiSsid, g.wifiName);
+  }
   g.wifiPassword = lv_textarea_create(p);
-  lv_obj_set_pos(g.wifiPassword, 3, 43);
-  lv_obj_set_size(g.wifiPassword, 236, 38);
+  lv_obj_set_pos(g.wifiPassword, g.wifiTyping?0:3, g.wifiChosen?0:60);
+  lv_obj_set_size(g.wifiPassword, g.wifiTyping?270:236, 52);
   lv_textarea_set_one_line(g.wifiPassword, true);
+  lv_obj_set_height(g.wifiPassword,g.wifiTyping?56:52);
   lv_textarea_set_password_mode(g.wifiPassword, true);
   lv_textarea_set_max_length(g.wifiPassword, 63);
   lv_textarea_set_placeholder_text(g.wifiPassword, "Password");
   lv_textarea_set_text(g.wifiPassword, g.wifiSecret);
-  button(p, "Join", 246, 43, 77, 38, Command::WifiConnect);
+  button(p, "Join", g.wifiTyping?278:246, g.wifiChosen?0:60, g.wifiTyping?82:77, g.wifiTyping?56:52, Command::WifiConnect);
   auto *kb = lv_keyboard_create(p);
   lv_obj_set_align(kb, LV_ALIGN_TOP_LEFT);
-  lv_obj_set_pos(kb, 0, 91);
-  lv_obj_set_size(kb, 328, 168);
+  lv_obj_set_pos(kb, 0, g.wifiTyping?64:g.wifiChosen?60:118);
+  lv_obj_set_size(kb, g.wifiTyping?360:328, g.wifiTyping?376:g.wifiChosen?252:194);
+  lv_obj_set_style_pad_all(kb,2,0);
+  lv_obj_set_style_pad_row(kb,4,0);lv_obj_set_style_pad_column(kb,4,0);
+#if LV_FONT_MONTSERRAT_18
+  lv_obj_set_style_text_font(kb,&lv_font_montserrat_18,LV_PART_ITEMS);
+#endif
+  // Seven letters across instead of twelve tiny keys on a watch.
+  static const char* lower[]={"a","b","c","d","e","f","g","\n","h","i","j","k","l","m","n","\n","o","p","q","r","s","t","u","\n","v","w","x","y","z",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
+  static const char* upper[]={"A","B","C","D","E","F","G","\n","H","I","J","K","L","M","N","\n","O","P","Q","R","S","T","U","\n","V","W","X","Y","Z",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
+  static const char* symbols[]={"0","1","2","3","4","5","6","\n","7","8","9","!","@","#","$","\n","%","^","&","*","(",")","-","\n","_","+","=","/",".",",","?","\n",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
+  static const char* moreSymbols[]={"[","]","{","}",":",";","\"","\n","'","\\","<",">","|","~","`","\n",LV_SYMBOL_BACKSPACE,"\n","Caps","Symbols"," ",LV_SYMBOL_OK,""};
+  static lv_buttonmatrix_ctrl_t letterControls[64], symbolControls[64], extraControls[64];
+  for(auto& c:letterControls)c=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  letterControls[27]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  letterControls[28]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  letterControls[29]=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  letterControls[30]=static_cast<lv_buttonmatrix_ctrl_t>(2);
+  for(auto& c:symbolControls)c=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  symbolControls[29]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  symbolControls[30]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  symbolControls[31]=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  symbolControls[32]=static_cast<lv_buttonmatrix_ctrl_t>(2);
+  for(auto& c:extraControls)c=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  extraControls[15]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  extraControls[16]=static_cast<lv_buttonmatrix_ctrl_t>(3);
+  extraControls[17]=static_cast<lv_buttonmatrix_ctrl_t>(1);
+  extraControls[18]=static_cast<lv_buttonmatrix_ctrl_t>(2);
+  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_TEXT_LOWER,lower,letterControls);
+  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_TEXT_UPPER,upper,letterControls);
+  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_SPECIAL,symbols,symbolControls);
+  lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_USER_1,moreSymbols,extraControls);
+  lv_obj_remove_event_cb(kb,lv_keyboard_def_event_cb);
+  lv_obj_add_event_cb(kb,[](lv_event_t* e){
+    auto* keyboard=static_cast<lv_obj_t*>(lv_event_get_target(e));
+    const auto selected=lv_buttonmatrix_get_selected_button(keyboard);
+    if(selected==LV_BUTTONMATRIX_BUTTON_NONE)return;
+    const char* key=lv_buttonmatrix_get_button_text(keyboard,selected);
+    const auto mode=lv_keyboard_get_mode(keyboard);
+    if(!std::strcmp(key,"Caps")){
+      lv_keyboard_set_mode(keyboard,mode==LV_KEYBOARD_MODE_TEXT_UPPER?LV_KEYBOARD_MODE_TEXT_LOWER:LV_KEYBOARD_MODE_TEXT_UPPER);return;
+    }
+    if(!std::strcmp(key,"Symbols")){
+      lv_keyboard_set_mode(keyboard,mode==LV_KEYBOARD_MODE_SPECIAL?LV_KEYBOARD_MODE_USER_1:LV_KEYBOARD_MODE_SPECIAL);return;
+    }
+    if(!std::strcmp(key,LV_SYMBOL_OK)&&g.wifiTyping){
+      capture_wifi_input();g.wifiTyping=false;g.dirty=true;return;
+    }
+    lv_keyboard_def_event_cb(e);
+  },LV_EVENT_VALUE_CHANGED,nullptr);
   lv_keyboard_set_textarea(kb, g.wifiEditingPassword ? g.wifiPassword : g.wifiSsid);
-  lv_obj_add_event_cb(g.wifiSsid, keyboard_event, LV_EVENT_FOCUSED, kb);
+  if(g.wifiSsid)lv_obj_add_event_cb(g.wifiSsid, keyboard_event, LV_EVENT_FOCUSED, kb);
   lv_obj_add_event_cb(g.wifiPassword, keyboard_event, LV_EVENT_FOCUSED, kb);
 }
 void draw_wifi_screen(bool setup = false) {
   box(g.root, 0, 0, W, H, Ink);
-  label(g.root, setup ? "First steps: Wi-Fi" : "Wi-Fi", 16, 18, 250);
-  g.wifiStatus = label(g.root, "", 16, 52, 336, Mint);
-  lv_obj_set_height(g.wifiStatus, 44);
+  if(g.wifiTyping&&!g.wifiPicking){
+    auto* body=box(g.root,4,4,360,440,Ink);draw_wifi(body);return;
+  }
+  label(g.root, "Wi-Fi", 16, 18, 190);
+  if(g.wifiChosen&&!g.wifiPicking)button(g.root,"Change network",218,8,130,52,Command::WifiScan);
+  g.wifiStatus = label(g.root, "", 16, 52, g.wifiChosen?190:336, Mint);
+  lv_obj_set_height(g.wifiStatus, 24);
   lv_label_set_long_mode(g.wifiStatus, LV_LABEL_LONG_DOT);
   update_wifi_status();
-  auto *body = box(g.root, 20, 104, 328, 272, Ink);
+  auto *body = box(g.root, 20, 78, 328, 312, Ink);
   draw_wifi(body);
   if (setup) {
     button(g.root, "B", 281, 395, 84, 44, Command::Back);
@@ -3270,6 +3355,8 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if(g.wifiTyping){capture_wifi_input();g.wifiTyping=false;g.dirty=true;break;}
+    if(g.wifiPicking){g.wifiPicking=false;g.dirty=true;break;}
     if (g.panel == Panel::PairChoose && g.choosingMate) {
       g.choosingMate = false; g.bodyScroll = 0; g.body = nullptr; g.dirty = true; break;
     }
@@ -3828,12 +3915,26 @@ void command(Command c, int a, int b) {
     g.setupDraft.birthdayMonth = g.setupDraft.birthdayDay = 0;
     g.dirty = true;
     break;
+  case Command::WifiScan:
+    capture_wifi_input();g.wifiPicking=true;
+    if(g.hooks.wifi_scan)g.hooks.wifi_scan();
+    g.dirty=true;break;
+  case Command::WifiManual:
+    g.wifiPicking=false;g.wifiChosen=false;g.dirty=true;break;
+  case Command::WifiChoose:
+    if(a>=0 && a<g.wifiScan.count){
+      std::snprintf(g.wifiName,sizeof(g.wifiName),"%s",g.wifiScan.rows[a].ssid);
+      std::memset(g.wifiSecret,0,sizeof(g.wifiSecret));g.wifiEditingPassword=true;
+      g.wifiPicking=false;g.wifiChosen=true;g.wifiTyping=true;g.dirty=true;
+    }
+    break;
   case Command::WifiConnect:
-    if (g.hooks.wifi_setup_available && g.hooks.wifi_connect && g.wifiSsid && g.wifiPassword &&
-        *lv_textarea_get_text(g.wifiSsid)) {
+    if (g.hooks.wifi_setup_available && g.hooks.wifi_connect && g.wifiPassword &&
+        (g.wifiChosen?g.wifiName[0]:(g.wifiSsid&&*lv_textarea_get_text(g.wifiSsid)))) {
       capture_wifi_input();
       g.hooks.wifi_connect(g.wifiName, g.wifiSecret);
       g.wifiSubmitted = true;
+      g.wifiTyping=false;g.dirty=true;
       update_wifi_status();
     } else
       cue(UiCue::Error);
@@ -4068,7 +4169,9 @@ void hw_ui_init(State *state, UiHooks hooks) {
   lv_obj_set_style_bg_opa(g.root, LV_OPA_COVER, 0);
   lv_obj_set_style_text_color(g.root, lv_color_hex(Cream), 0);
   if(g.root!=surface){
-    const int scale=std::min(physicalW*256/W,physicalH*256/H);
+    // The 2.06-inch watch has strongly rounded physical corners.
+    const int inset=(physicalW==410&&physicalH==502)?24:0;
+    const int scale=std::min((physicalW-2*inset)*256/W,(physicalH-2*inset)*256/H);
     lv_obj_set_style_transform_pivot_x(g.root,0,0);lv_obj_set_style_transform_pivot_y(g.root,0,0);
     lv_obj_set_style_transform_scale(g.root,scale,0);
     lv_obj_set_pos(g.root,(physicalW-W*scale/256)/2,(physicalH-H*scale/256)/2);
@@ -4116,6 +4219,7 @@ void hw_ui_tick() {
   if (g.wifiStatus && now - g.wifiStatusAt >= 250) {
     g.wifiStatusAt = now;
     update_wifi_status();
+    if(g.wifiPicking&&g.hooks.wifi_scan_status&&g.hooks.wifi_scan_status().revision!=g.wifiScan.revision)g.dirty=true;
   }
   if (finished_wild() && !g.s->pendingRecruitId) {
     if (g.terminalBattleId != g.s->battle.id) {

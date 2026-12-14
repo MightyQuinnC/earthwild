@@ -20,6 +20,10 @@ struct UiPlayerSettings {
   char playerName[20] = "Player";
   unsigned char setupMonth = 0, setupDay = 0; // Original setup date, read-only.
 };
+struct UiWifiScan {
+  struct Row { char ssid[33]{}; signed char signal=0; bool secured=false; } rows[12]{};
+  std::uint32_t revision=0; unsigned char count=0; bool scanning=false, failed=false;
+};
 struct UiHooks {
   Result (*dispatch)(Action) = nullptr;
   Result (*breed)(unsigned char, unsigned char, const Inheritance &) = nullptr;
@@ -53,6 +57,8 @@ struct UiHooks {
   // and must never show or submit a router-password form.
   bool wifi_setup_available = false;
   bool (*wifi_connected)() = nullptr;
+  bool (*wifi_scan)() = nullptr;
+  UiWifiScan (*wifi_scan_status)() = nullptr;
   unsigned char (*time_zone_count)() = nullptr;
   const char *(*time_zone_name)(unsigned char index) = nullptr;
   bool (*player_settings)(UiPlayerSettings &out) = nullptr;

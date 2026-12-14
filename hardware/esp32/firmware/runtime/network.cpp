@@ -32,6 +32,8 @@ constexpr char board[]="waveshare-esp32-s3-touch-amoled-1.8";
 #endif
 portMUX_TYPE guard=portMUX_INITIALIZER_UNLOCKED;
 NetworkStatus status{};
+WifiScan scanStatus{};
+std::atomic<bool> scanning{false};
 std::atomic<bool> worker{false};
 esp_timer_handle_t reconnectTimer=nullptr;
 const esp_partition_t* staged=nullptr;
@@ -138,9 +140,27 @@ void installTask(void*) {
   else stage(UpdateStage::Failed,"Update download failed");
   worker=false;vTaskDelete(nullptr);
 }
-void reconnect(void*) { if(!network_status().connected&&network_status().configured&&!worker) esp_wifi_connect(); }
+void reconnect(void*) { if(!network_status().connected&&network_status().configured&&!worker&&!scanning) esp_wifi_connect(); }
 void event(void*,esp_event_base_t base,int32_t id,void*) {
-  if(base==IP_EVENT&&id==IP_EVENT_STA_GOT_IP) {
+  if(base==WIFI_EVENT&&id==WIFI_EVENT_SCAN_DONE) {
+    static wifi_ap_record_t records[32]; uint16_t count=32;
+    const bool ok=esp_wifi_scan_get_ap_records(&count,records)==ESP_OK;
+    WifiScan next{}; next.failed=!ok;
+    if(ok) {
+      std::sort(records,records+count,[](const auto&a,const auto&b){return a.rssi>b.rssi;});
+      for(unsigned i=0;i<count&&next.count<12;++i) {
+        if(!records[i].ssid[0]) continue;
+        bool duplicate=false;
+        for(unsigned j=0;j<next.count;++j) if(!std::strncmp(next.rows[j].ssid,reinterpret_cast<char*>(records[i].ssid),32)) duplicate=true;
+        if(duplicate) continue;
+        auto& row=next.rows[next.count++];
+        std::snprintf(row.ssid,sizeof(row.ssid),"%.32s",reinterpret_cast<char*>(records[i].ssid));
+        row.signal=records[i].rssi;row.secured=records[i].authmode!=WIFI_AUTH_OPEN;
+      }
+    }
+    portENTER_CRITICAL(&guard);next.revision=scanStatus.revision+1;scanStatus=next;portEXIT_CRITICAL(&guard);
+    scanning=false;
+  } else if(base==IP_EVENT&&id==IP_EVENT_STA_GOT_IP) {
     portENTER_CRITICAL(&guard);status.connected=true;portEXIT_CRITICAL(&guard);
     network_check_update();
   } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_DISCONNECTED) {
@@ -149,6 +169,16 @@ void event(void*,esp_event_base_t base,int32_t id,void*) {
 }
 }
 NetworkStatus network_status() {portENTER_CRITICAL(&guard);auto copy=status;portEXIT_CRITICAL(&guard);return copy;}
+WifiScan network_scan_status() {portENTER_CRITICAL(&guard);auto copy=scanStatus;portEXIT_CRITICAL(&guard);return copy;}
+bool network_scan() {
+  bool expected=false;if(worker||!scanning.compare_exchange_strong(expected,true))return false;
+  portENTER_CRITICAL(&guard);scanStatus.scanning=true;scanStatus.failed=false;++scanStatus.revision;portEXIT_CRITICAL(&guard);
+  wifi_scan_config_t cfg{};cfg.show_hidden=false;
+  if(esp_wifi_scan_start(&cfg,false)==ESP_OK)return true;
+  scanning=false;
+  portENTER_CRITICAL(&guard);scanStatus.scanning=false;scanStatus.failed=true;++scanStatus.revision;portEXIT_CRITICAL(&guard);
+  return false;
+}
 bool network_init() {
   stage(CONFIG_HW_UPDATE_URL[0]?UpdateStage::Idle:UpdateStage::Unconfigured,CONFIG_HW_UPDATE_URL[0]?"Offline":"Release hosting not configured");
   if(esp_netif_init()!=ESP_OK) return false;
@@ -172,7 +202,7 @@ bool network_init() {
   return true;
 }
 bool network_connect(const char* ssid,const char* password) {
-  if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>63||worker) return false;
+  if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>63||worker||scanning) return false;
   wifi_config_t cfg{};std::memcpy(cfg.sta.ssid,ssid,std::strlen(ssid));std::memcpy(cfg.sta.password,password,std::strlen(password));
   cfg.sta.threshold.authmode=WIFI_AUTH_OPEN;
   esp_wifi_disconnect();if(esp_wifi_set_config(WIFI_IF_STA,&cfg)!=ESP_OK) return false;
