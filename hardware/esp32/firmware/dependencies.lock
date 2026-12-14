@@ -92,7 +92,7 @@ dependencies:
       require: private
       version: '>=4.0'
     source:
-      registry_url: https://components.espressif.com
+      registry_url: https://components.espressif.com/
       type: service
     version: 1.5.11
   espressif/esp_io_expander:
@@ -120,7 +120,7 @@ dependencies:
       require: private
       version: '>=4.4.2'
     source:
-      registry_url: https://components.espressif.com
+      registry_url: https://components.espressif.com/
       type: service
     version: 1.0.1~1
   espressif/esp_lcd_touch:
@@ -144,7 +144,7 @@ dependencies:
       require: private
       version: '>=5.2'
     source:
-      registry_url: https://components.espressif.com
+      registry_url: https://components.espressif.com/
       type: service
     version: 1.1.2
   espressif/esp_lcd_touch_ft5x06:
@@ -158,7 +158,7 @@ dependencies:
       require: private
       version: '>=5.2'
     source:
-      registry_url: https://components.espressif.com
+      registry_url: https://components.espressif.com/
       type: service
     version: 1.1.1
   espressif/esp_lvgl_port:
@@ -172,7 +172,7 @@ dependencies:
       require: public
       version: '>=8,<10'
     source:
-      registry_url: https://components.espressif.com
+      registry_url: https://components.espressif.com/
       type: service
     version: 2.9.3
   espressif/esp_new_jpeg:
@@ -206,48 +206,33 @@ dependencies:
       type: service
     version: 9.3.0
   waveshare/esp32_s3_touch_amoled_2_06:
-    component_hash: 9bc36c8579bed75687663624c526e73b2ff436af3cff61a579e3c3c878aafb45
     dependencies:
     - name: espressif/esp_codec_dev
-      registry_url: https://components.espressif.com
-      require: public
+      public: true
       version: ~1.5
     - name: espressif/esp_lcd_panel_io_additions
-      registry_url: https://components.espressif.com
-      require: private
       version: ^1
     - name: espressif/esp_lcd_touch_ft5x06
-      registry_url: https://components.espressif.com
-      require: private
       version: '*'
     - name: espressif/esp_lcd_touch_cst816s
-      registry_url: https://components.espressif.com
-      require: private
       version: ^1.1.1
     - name: espressif/esp_lvgl_port
-      registry_url: https://components.espressif.com
-      require: public
+      public: true
       version: ^2
     - name: idf
-      require: private
       version: '>=5.3'
     - name: lvgl/lvgl
-      registry_url: https://components.espressif.com
-      require: private
       version: '>=8,<10'
     - name: espressif/usb
-      registry_url: https://components.espressif.com
-      require: public
+      public: true
       rules:
       - if: idf_version >=6.0
       version: ^1.0.0
     - name: waveshare/esp_lcd_sh8601
-      registry_url: https://components.espressif.com
-      require: private
       version: '*'
     source:
-      registry_url: https://components.espressif.com/
-      type: service
+      path: /Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-github-private/hardware/esp32/firmware/vendor/waveshare__esp32_s3_touch_amoled_2_06
+      type: local
     targets:
     - esp32s3
     version: 2.0.1
@@ -262,7 +247,7 @@ dependencies:
       require: private
       version: '>=5.3'
     source:
-      registry_url: https://components.espressif.com
+      registry_url: https://components.espressif.com/
       type: service
     version: 2.0.0
   waveshare/pcf85063a:
@@ -292,6 +277,6 @@ direct_dependencies:
 - waveshare/esp32_s3_touch_amoled_2_06
 - waveshare/pcf85063a
 - waveshare/qmi8658
-manifest_hash: 6b2437d909527f5f6a07ca936dd365985ce63af875f29155a6c7984909c7d6ce
+manifest_hash: 469236b441e0b76738bffa9fc28b1ac1a69661d0d4cff200110ccddf06af8377
 target: esp32s3
 version: 2.0.0

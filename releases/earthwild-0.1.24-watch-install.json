@@ -10,7 +10,7 @@
   "factory_backup_bytes": 33554432,
   "factory_backup_location": "local private output directory; not included in GitHub",
   "save_partitions": "preserved during every application repair",
-  "physical_confirmation": "awaiting user confirmation of setup screen and haptics",
+  "physical_confirmation": "Owner reported white screen; superseded by verified 0.1.25",
   "browser_demo": "unchanged at 0.1.23",
   "ota_package": "signed locally, not published to update host"
 }

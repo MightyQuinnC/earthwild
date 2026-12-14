@@ -1,0 +1,21 @@
+{
+  "version": "0.1.25",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "application": {
+    "bytes": 10603392,
+    "sha256": "36a3edb4e1bb71768f2399d654a0d708980fb452f7005a0450b97c6fdd3a4f7e"
+  },
+  "ui_init_stack_bytes": 96,
+  "installation": "application-only update; device checksum matched",
+  "runtime": "Earthwild UI ready; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; no panic or SPI transfer errors in startup capture",
+  "physical_confirmation": "User answered yes to setup-screen visibility and light button haptic check",
+  "power_controls": "short press screen sleep/wake, long press confirmed-save then power off; mappings inspected, no separate physical power-cycle claim",
+  "factory_backup": {
+    "bytes": 33554432,
+    "sha256": "847d38eac4f75a48ffa67be5db52ccb846cde73c9f6189fb6ee0c15e440ec81e",
+    "location": "local private output directory; excluded from package and GitHub"
+  },
+  "save_partitions": "preserved throughout all application repairs",
+  "browser_demo": "unchanged at 0.1.23",
+  "ota_package": "signed locally; not published to the update host"
+}

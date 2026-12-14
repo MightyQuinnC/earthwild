@@ -94,3 +94,5 @@ Reference: official Waveshare `ESP32-S3-Touch-AMOLED-2.06` repository at
 `3de8684cc3b27a8b6aa920157ecf399287528181`, its schematic, and the managed BSP
 2.0.1. First-install logs and validation are recorded separately in releases.
 A factory dump may contain private settings; it stays outside the repository.
+
+The verified 0.1.25 watch build uses the documented local QSPI/DMA patch in `vendor/waveshare__esp32_s3_touch_amoled_2_06/EARTHWILD-PATCH.md`; startup reached UI ready and the owner confirmed the screen and button haptics. See the release receipt for validation limits.

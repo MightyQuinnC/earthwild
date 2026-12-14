@@ -560,7 +560,11 @@ extern "C" void app_main() {
     hw_nearby_set_pet(lead.species,lead.stage);hw_nearby_set_enabled(nearbyReady&&enabled);
   }
   ESP_LOGI(TAG,"UI memory: internal=%u largest=%u PSRAM=%u",static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
-  if(hw_board_gui_lock(1000)) {
+  while(!hw_board_gui_lock(1000)) {
+    ESP_LOGW(TAG,"Waiting for the display lock before creating the game UI");
+    vTaskDelay(pdMS_TO_TICKS(50));
+  }
+  {
     UiHooks hooks{};hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.set_clock=setClock;
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
@@ -577,6 +581,7 @@ extern "C" void app_main() {
     hooks.preview_player_settings=previewPlayerSettings;
     hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;
     hw_ui_init(&game,hooks);
+    ESP_LOGI(TAG,"Earthwild UI ready: setupComplete=%u",static_cast<unsigned>(game.settings.setupComplete));
     hw_board_vibrate(90); // One bounded ready pulse on the watch.
     if(!savesEnabled) hw_ui_notice("Save recovery","Your saved game could not be loaded safely. It has been preserved. Do not erase the device.");
     else if(loaded==hw::LoadStatus::Recovered) hw_ui_notice("Recovered","Your previous complete autosave was recovered.");

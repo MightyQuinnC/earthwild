@@ -84,3 +84,5 @@ fingerprint are recorded in `output/hearthwild/earthwild-v21-deployment.json` in
 the parent workspace. Keep browser distribution files synchronized from the
 shared native sources before publishing updates.
 
+
+Installed 2.06-inch watch release: **0.1.25** — [hardware validation and display fix](releases/earthwild-0.1.25-watch-display.md).
