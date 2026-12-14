@@ -272,6 +272,7 @@ struct Context {
   bool birthdayAckAttempted = false, birthdayDismissed = false;
   lv_obj_t *body = nullptr, *mapViewport = nullptr;
   int bodyScroll = 0, mapScrollX = 0, mapScrollY = 0;
+  bool linkSessionActive=false;unsigned char linkStatus=255;
   Panel panel = Panel::None;
   Panel renderedPanel = Panel::None;
   struct Navigation { Panel panel; int scroll; unsigned char selected; bool team; };
@@ -820,6 +821,15 @@ const Monster *selected() {
 bool resident_in_party(unsigned index){for(unsigned i=0;i<g.s->partyCount;++i)if(g.s->party[i]==index)return true;return false;}
 bool at_stable(){return g.stableVisit&&g.homeTown&&!g.homeRoom&&atHome(*g.s);}
 bool at_desk(){return g.homeRoom&&g.homeTown&&atHome(*g.s)&&std::abs(g.player.x-5)+std::abs(g.player.y-2)<=1;}
+void end_link_session(){
+  if((g.linkSessionActive||(g.hooks.nearby_enabled&&g.hooks.nearby_enabled()))&&g.hooks.nearby_enable)g.hooks.nearby_enable(false);
+  g.linkSessionActive=false;g.greetingUntil=0;g.dirty=true;
+}
+void start_link_session(){
+  if(g.panel!=Panel::Nearby)return;
+  if(!g.hooks.nearby_enable||!g.hooks.nearby_enabled){cue(UiCue::Error);return;}
+  g.hooks.nearby_enable(true);g.linkSessionActive=g.hooks.nearby_enabled();g.linkStatus=255;g.dirty=true;
+}
 void open(Panel p) {
   if(g.panel==Panel::Birthday&&p!=Panel::Birthday)return;
   if((p==Panel::HearthFriend||p==Panel::HearthGuide)&&(!g.homeTown||g.homeRoom))return;
@@ -827,6 +837,7 @@ void open(Panel p) {
   if((p==Panel::HomeKitchen||p==Panel::CookRecipe||p==Panel::HomeChest||p==Panel::ChestAmount)&&!g.homeRoom){cue(UiCue::Error);return;}
   if((p==Panel::Book||p==Panel::Desk||p==Panel::BirthdayAlbum)&&!at_desk()){cue(UiCue::Error);return;}
   if((p==Panel::Roster||p==Panel::ColdStable||p==Panel::Party||p==Panel::StableKeeper||p==Panel::StableSelect||p==Panel::StableSwap)&&!at_stable()){cue(UiCue::Error);return;}
+  if(g.panel==Panel::Nearby&&p!=Panel::Nearby)end_link_session();
   if (g.panel != p) {
     if (g.historyCount == g.history.size()) {
       for (unsigned i = 1; i < g.historyCount; ++i) g.history[i - 1] = g.history[i];
@@ -842,6 +853,7 @@ void open(Panel p) {
   g.dirty = true;
 }
 void close() {
+  if(g.linkSessionActive||g.panel==Panel::Nearby)end_link_session();
   g.stableVisit=false;
   g.historyCount = 0;
   g.panel = Panel::None;
@@ -3134,8 +3146,12 @@ void draw_panel() {
     if(!owned&&!g.developerNearby){label(p,"",8,8,310);break;}
     const bool on=g.hooks.nearby_enabled&&g.hooks.nearby_enabled();
     label(p,g.developerNearby&&!owned?"Nearby test":"Link",8,8,310);
-    button(p,on?"Nearby: ON":"Nearby: OFF",4,62,320,64,Command::Nearby);
-    label(p,on?"Nearby greetings enabled.":"Nearby greetings disabled.",8,148,310);
+    const bool radio=g.hooks.nearby_radio_active&&g.hooks.nearby_radio_active();
+    button(p,on?"End session":"Start session",4,32,320,56,Command::Nearby);
+    const bool greeting=g.greetingUntil>lv_tick_get();
+    label(p,on?(greeting?"Companion found!":"Searching for a nearby Link..."):radio?"Shutting down Bluetooth...":"Session ended. Bluetooth off.",8,102,310);
+    if(on&&greeting){picture(p,g.guestSpecies,g.guestStage,120,132,80);}
+    else if(on)label(p,"B cancels. Search ends after 2 minutes.",8,156,310,Mint);
     break;
   }
   case Panel::Diagnostics: {
@@ -3791,12 +3807,12 @@ void command(Command c, int a, int b) {
     if(r){g.petNameInput=nullptr;command(Command::Back,0,0);cue(UiCue::Happy);}else{std::snprintf(g.renameError,sizeof(g.renameError),"%s",r.message);g.dirty=true;}break;
   }
   case Command::LinkOpen:
-    if(g.hooks.link_owned&&g.hooks.link_owned()){open(Panel::Nearby);}
+    if(g.hooks.link_owned&&g.hooks.link_owned()){open(Panel::Nearby);start_link_session();}
     break;
   case Command::DeveloperNearby:{
     if(g.panel!=Panel::Diagnostics)break;
     const auto now=lv_tick_get();if(now-g.developerTapAt>3000)g.developerTapCount=0;g.developerTapAt=now;
-    if(++g.developerTapCount>=5){g.developerTapCount=0;g.developerNearby=true;open(Panel::Nearby);}break;
+    if(++g.developerTapCount>=5){g.developerTapCount=0;g.developerNearby=true;open(Panel::Nearby);start_link_session();}break;
   }
   case Command::Navigate:
     if(party_sleeping()&&a!=3)break;
@@ -3857,6 +3873,7 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if(g.panel==Panel::Nearby)end_link_session();
     if(g.wifiTyping){capture_wifi_input();g.wifiTyping=false;g.dirty=true;break;}
     if(g.wifiPicking){g.wifiPicking=false;g.dirty=true;break;}
     if (g.panel == Panel::PairChoose && g.choosingMate) {
@@ -4568,9 +4585,7 @@ void command(Command c, int a, int b) {
     break;
   case Command::Nearby:
     if(!(g.hooks.link_owned&&g.hooks.link_owned())&&!g.developerNearby)break;
-    if (g.hooks.nearby_enable)
-      g.hooks.nearby_enable(!(g.hooks.nearby_enabled && g.hooks.nearby_enabled()));
-    g.dirty = true;
+    if(g.hooks.nearby_enabled&&g.hooks.nearby_enabled())end_link_session();else start_link_session();
     break;
   case Command::ShopBuy:
     dispatch({a == 0   ? ActionKind::BuyFood
@@ -4751,6 +4766,7 @@ void command(Command c, int a, int b) {
 } // namespace
 
 void hw_ui_init(State *state, UiHooks hooks) {
+  if(g.linkSessionActive)end_link_session();
   auto *previous = g.root ? lv_obj_get_screen(g.root) : nullptr;
   static_assert(std::is_trivially_destructible<Context>::value, "Review context resource cleanup before changing initialization.");
   ::new (static_cast<void *>(&g)) Context{}; // No large stack temporary on the MCU.
@@ -4812,6 +4828,13 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
+  if(g.linkSessionActive&&g.panel!=Panel::Nearby)end_link_session();
+  if(g.panel==Panel::Nearby){
+    const bool on=g.hooks.nearby_enabled&&g.hooks.nearby_enabled();
+    const unsigned status=(on?1u:0u)|((g.hooks.nearby_radio_active&&g.hooks.nearby_radio_active())?2u:0u);
+    if(!on)g.linkSessionActive=false;
+    if(status!=g.linkStatus){g.linkStatus=status;g.dirty=true;}
+  }
   if(g.hooks.battery_status&&now-g.batteryAt>=5000){
     g.batteryAt=now;const auto b=g.hooks.battery_status();
     if(b.available!=g.battery.available||b.charging!=g.battery.charging||b.percent!=g.battery.percent){g.battery=b;if(g.panel==Panel::None&&!g.setupActive)g.dirty=true;}
@@ -4967,6 +4990,7 @@ void hw_ui_result(const Result &r) {
   if ((r.events & TrailBlocked) && g.hooks.cue && g.s->settings.soundEnabled)
     g.hooks.cue(UiCue::Error, 0);
   g.dirty = g.dirty || model_changed();
+  if((r.events&Encounter)&&g.linkSessionActive)end_link_session();
   if ((r.events & Encounter) && g.panel!=Panel::Birthday)
     g.panel = Panel::None;
   if (r.events & Found) {cue(UiCue::Discovery);hw_ui_pet_reaction(UiPetExpression::Happy);}
@@ -5006,7 +5030,7 @@ void hw_ui_pet_reaction(UiPetExpression expression, unsigned char monster) {
 }
 bool hw_ui_nearby_greeting(unsigned char species, unsigned char stage) {
   if(!(g.hooks.link_owned&&g.hooks.link_owned())&&!g.developerNearby)return false;
-  if (!g.s || !g.displayAwake || !g.s->settings.setupComplete || g.panel != Panel::None ||
+  if (!g.s || !g.displayAwake || !g.s->settings.setupComplete || (g.panel != Panel::Nearby || !g.linkSessionActive) ||
       g.growthUntil || g.listening || g.s->pendingRecruitId || any_battle() ||
       g.s->event.type != EncounterType::None || g.greetingUntil > lv_tick_get())
     return false;
@@ -5024,6 +5048,7 @@ bool hw_ui_nearby_greeting(unsigned char species, unsigned char stage) {
 void hw_ui_set_display_awake(bool awake) {
   g.displayAwake = awake;
   if (!awake) {
+    if(g.linkSessionActive)end_link_session();
     g.battleHurtAt=g.battleVictoryAt=0;
     g.growthUntil = 0;
     g.growthStart = 0;

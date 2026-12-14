@@ -22,6 +22,7 @@
 #include "nearby_protocol.hpp"
 #include "away_trail.hpp"
 #include "power_mode.hpp"
+#include "link_session.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
@@ -91,7 +92,8 @@ hw_voice_result_t pendingVoiceReply{};bool hasPendingVoiceReply=false;
 std::int64_t voiceFinishDeadline=0;
 unsigned char voiceMonster=kNoIndex;
 bool nearbyReady=false;
-nvs_handle_t preferences=0;
+hw::LinkSession linkSession;
+std::uint64_t linkGreetingDoneMs=0;
 nvs_handle_t journalPreferences=0;
 std::uint32_t journalReceipt=0;
 char wifiCaption[96]{},updateCaption[128]{};
@@ -226,7 +228,7 @@ bool addAccepted(unsigned count) {
   if(!savesEnabled||!game.settings.setupComplete) return false;
   if(hw_ui_growth_active()) game.interactUntilSecond=game.elapsedSecond+2;
   Result clock{};if(!beginCandidate(clock))return false;
-  auto r=addSteps(candidate,count,&familyArchive);if(r)r.events|=clock.events;
+  auto r=addSteps(candidate,count,&familyArchive,linkSession.active());if(r)r.events|=clock.events;
   const bool accepted=publishCandidate(r);hw_ui_result(r);return accepted;
 }
 bool flushSave() {
@@ -433,7 +435,8 @@ void nearbyEnable(bool yes) {
   if(!nearbyReady) {if(yes)hw::audio_play(hw::Sound::Error);return;}
   if(yes){const auto& lead=game.monsters[game.party[0]];hw_nearby_set_pet(lead.species,lead.stage);}
   hw_nearby_set_enabled(yes);
-  if(playerPlatform.profile().linkDevice&&preferences&&nvs_set_u8(preferences,"nearby",yes?1:0)==ESP_OK) nvs_commit(preferences);
+  if(yes)linkSession.begin(esp_timer_get_time()/1000);else linkSession.complete();
+  linkGreetingDoneMs=0;
 }
 std::uint32_t journalReadReceipt() { return journalReceipt; }
 bool saveJournalReceipt(std::uint32_t receipt) {
@@ -590,13 +593,7 @@ extern "C" void app_main() {
   const auto voiceInit=hw_voice_init();
   ESP_LOGI(TAG,"Earthwild %s: board=%d saves=%d archive=%d IMU=%d audio=%d voice=%s",esp_app_get_description()->version,hw_board_status().revision,static_cast<int>(savesEnabled.load()),static_cast<int>(archiveAvailable),hw_board_status().imu_available,audioReady,esp_err_to_name(voiceInit));
   if(nvsStatus==ESP_OK) networkReady=hw::network_init();
-  if(nvsStatus==ESP_OK) {
-    unsigned char enabled=1;
-    if(nvs_open("earthwild_prefs",NVS_READWRITE,&preferences)==ESP_OK) nvs_get_u8(preferences,"nearby",&enabled);
-    if(enabled&&playerPlatform.profile().linkDevice)nearbyReady=hw_nearby_init();
-    const auto& lead=game.monsters[game.party[0]];
-    hw_nearby_set_pet(lead.species,lead.stage);hw_nearby_set_enabled(nearbyReady&&enabled&&playerPlatform.profile().linkDevice);
-  }
+  // Link sessions never resume automatically after restart.
   ESP_LOGI(TAG,"UI memory: internal=%u largest=%u PSRAM=%u",static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
   while(!hw_board_gui_lock(1000)) {
     ESP_LOGW(TAG,"Waiting for the display lock before creating the game UI");
@@ -611,7 +608,7 @@ extern "C" void app_main() {
     hooks.build_version=[]()->const char*{return esp_app_get_description()->version;};
     hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};
     hooks.device_info=[]()->const char*{static char info[160];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\n410 x 502 display\nAutosaves %s",savesEnabled?"ready":"unavailable");return info;};
-    hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;
+    hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;hooks.nearby_radio_active=hw_nearby_radio_active;
     hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;
     hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
     hooks.family_related=[](EntityId a,EntityId b,bool& kin){return archiveAvailable?familyArchive.related(game.gameUuid,game.archiveHead,a,b,kin):ArchiveStatus::IoError;};
@@ -669,7 +666,7 @@ extern "C" void app_main() {
         hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
       } else if(input.type==HW_BOARD_PWR_LONG) {
-        hw_voice_cancel();voiceHeld=false;
+        hw_voice_cancel();voiceHeld=false;nearbyEnable(false);
         if(pendingSteps&&hw_board_gui_lock(200)) {if(addAccepted(pendingSteps))pendingSteps=0;hw_board_gui_unlock();}
         powerOffRequested=true; // Existing autosave loop drains outstanding progress; no power-off save.
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
@@ -755,11 +752,14 @@ extern "C" void app_main() {
       if(displayAwake&&!voiceHeld&&!hw_ui_growth_active()&&!powerOffRequested&&updating!=hw::UpdateStage::Downloading&&updating!=hw::UpdateStage::Ready&&lv_display_get_default()&&lv_display_get_inactive_time(lv_display_get_default())>=hw::screenIdleMilliseconds)setScreen(false);
       hw_board_gui_unlock();
     }
-    if(nearbyReady&&displayAwake&&hw_nearby_enabled()) {
-      if(!hasGreeting&&hw_nearby_poll(&pendingGreeting)) {hasGreeting=true;greetingAt=micros;}
+    const auto linkNow=static_cast<std::uint64_t>(micros/1000);
+    if(linkSession.active()&&(linkSession.expired(linkNow)||(linkGreetingDoneMs&&linkNow>=linkGreetingDoneMs)||!hw_nearby_enabled())){nearbyEnable(false);hasGreeting=false;}
+    if(nearbyReady&&linkSession.active()&&displayAwake&&hw_nearby_enabled()) {
+      if(linkSession.phase==hw::LinkSession::Phase::Searching&&!hasGreeting&&hw_nearby_poll(&pendingGreeting)) {hasGreeting=true;greetingAt=micros;}
       if(hasGreeting&&micros-greetingAt>60000000) hasGreeting=false;
       if(hasGreeting&&hw_board_gui_lock(20)) {
         if(hw_ui_nearby_greeting(pendingGreeting.species,pendingGreeting.stage)) {
+          linkSession.interacting();linkGreetingDoneMs=linkNow+4000;
           hw::audio_play(hw::Sound::Happy,pendingGreeting.species);hasGreeting=false;
         }
         hw_board_gui_unlock();
@@ -770,7 +770,7 @@ extern "C" void app_main() {
     }
     if(powerOffRequested&&hw_board_gui_lock(100)) {
       if(hw::powerOffReady(true,pendingSteps!=0,savesEnabled,revision.load(),savedRevision.load())) {
-        hw::audio_enable(false);hw_board_power_off();
+        nearbyEnable(false);hw::audio_enable(false);hw_board_power_off();
       } else if(!savesEnabled) {powerOffRequested=false;hw::audio_play(hw::Sound::Error);}
       hw_board_gui_unlock();
     }

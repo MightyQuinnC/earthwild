@@ -9,6 +9,9 @@ python3 tests/mood_manifest_tests.py
 python3 tests/watch_partition_tests.py
 python3 tests/audio_power_tests.py
 python3 tests/radio_power_tests.py
+python3 tests/link_radio_shutdown_tests.py
+clang++ -std=c++17 -Wall -Wextra -Werror tests/link_session_tests.cpp -o "$out/link-session-tests"
+"$out/link-session-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror -Itests/power-fakes runtime/power_mode.cpp tests/power_mode_tests.cpp -o "$out/power-mode-tests"
 "$out/power-mode-tests"
 "$out/power-mode-tests" fail

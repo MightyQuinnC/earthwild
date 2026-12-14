@@ -210,7 +210,7 @@ Result act(State&, Action, const FamilyArchive* archive=nullptr);
 Result breed(State&, std::uint8_t parentA, std::uint8_t parentB,
              const Inheritance&, const FamilyArchive* archive=nullptr); // explicit bounded inheritance choices
 // Caller supplies actual accepted NEW steps; no elapsed-time walking is invented.
-Result addSteps(State&, std::uint32_t acceptedSteps, const FamilyArchive* archive=nullptr);
+Result addSteps(State&, std::uint32_t acceptedSteps, const FamilyArchive* archive=nullptr, bool pauseTravel=false);
 // Monotonic elapsed seconds controls the 15s encounter deadline. Local wall
 // minutes control bedtime; caller handles timezone/RTC validity and persistence.
 Result advanceTime(State&, std::uint64_t wallMinute, std::uint64_t elapsedSecond);

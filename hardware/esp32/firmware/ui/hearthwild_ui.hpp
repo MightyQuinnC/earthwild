@@ -54,6 +54,7 @@ struct UiHooks {
   void (*display_sleep)() = nullptr;
   void (*add_test_steps)(unsigned steps) = nullptr;
   bool (*nearby_enabled)() = nullptr;
+  bool (*nearby_radio_active)() = nullptr;
   void (*nearby_enable)(bool enabled) = nullptr;
   // Read receipts live beside the game save; they never alter portable State.
   std::uint32_t (*journal_read_receipt)() = nullptr;
