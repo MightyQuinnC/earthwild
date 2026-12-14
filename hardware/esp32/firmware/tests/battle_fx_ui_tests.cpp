@@ -6,7 +6,8 @@
 using namespace hearthwild;
 std::vector<unsigned char> captured(368*448*4);
 std::vector<UiCue> sounds;
-unsigned images(lv_obj_t* o){unsigned n=lv_obj_check_type(o,&lv_image_class);for(unsigned i=0;i<lv_obj_get_child_count(o);++i)n+=images(lv_obj_get_child(o,i));return n;}
+unsigned images(lv_obj_t* o){unsigned n=0;if(lv_obj_check_type(o,&lv_image_class)){const auto* source=lv_image_get_src(o);bool scenery=source==&homeExteriorImage||source==&campSceneImage;for(auto* backdrop:worldSceneImageFrames)scenery|=source==backdrop;n=!scenery;}for(unsigned i=0;i<lv_obj_get_child_count(o);++i)n+=images(lv_obj_get_child(o,i));return n;}
+
 int main(){
  lv_init();auto*d=lv_display_create(368,448);std::vector<unsigned char> pixels(368*448*4);lv_display_set_color_format(d,LV_COLOR_FORMAT_ARGB8888);lv_display_set_buffers(d,pixels.data(),nullptr,pixels.size(),LV_DISPLAY_RENDER_MODE_FULL);lv_display_set_flush_cb(d,[](lv_display_t* d,const lv_area_t* a,unsigned char* p){for(int y=a->y1;y<=a->y2;++y)std::memcpy(captured.data()+(y*368+a->x1)*4,p+(y-a->y1)*(a->x2-a->x1+1)*4,(a->x2-a->x1+1)*4);lv_display_flush_ready(d);});
  for(unsigned scenario=0;scenario<5;++scenario){

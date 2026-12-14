@@ -17,6 +17,9 @@
 namespace hearthwild {
 namespace {
 #include "generated/home-room.inc"
+#include "generated/homeExteriorImage.inc"
+#include "generated/campSceneImage.inc"
+#include "generated/worldSceneImage.inc"
 constexpr int W = 368, H = 448, TOP = 64, BOTTOM = 384, SCENE_H = BOTTOM - TOP;
 constexpr unsigned Ink = 0x172c32, Cream = 0xf7e6b5, Mint = 0xafd5b0, Dark = 0x203638;
 enum class Panel {
@@ -937,7 +940,7 @@ void draw_world() {
  if(location){
    lv_point_t size{};lv_text_get_size(&size,location,&lv_font_montserrat_18,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
    const int width=std::max(112,std::min(W-32,int(size.x)+32));
-   auto* sign=box(g.root,(W-width)/2,TOP+54,width,34,0x614631,3);
+   auto* sign=box(g.root,(W-width)/2,TOP+(atHome(*g.s)?28:54),width,34,0x614631,3);
    lv_obj_set_style_border_width(sign,1,0);lv_obj_set_style_border_color(sign,lv_color_hex(0xb39560),0);
    box(sign,4,12,3,3,0xc8ab6c,1);box(sign,width-8,12,3,3,0xc8ab6c,1);
    hud_label(sign,location,10,5,width-20,LV_TEXT_ALIGN_CENTER);
@@ -947,106 +950,7 @@ void draw_world() {
  const int cell=g.s->world.y*9+g.s->world.x;
  if(g.previousWorldTile!=cell){if(g.previousWorldTile>=0)g.walkingUntil=lv_tick_get()+1600;g.previousWorldTile=cell;lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,g.scene);lv_anim_set_values(&a,130,255);lv_anim_set_duration(&a,550);lv_anim_set_exec_cb(&a,[](void* p,int32_t v){lv_obj_set_style_opa(static_cast<lv_obj_t*>(p),v,0);});lv_anim_start(&a);}
 }
-// Palette-reduced sprites derived from the approved campsite artwork.
-template<unsigned Width, unsigned Height> struct CampSprite {
-  unsigned char pixels[Width * Height * 4]{};
-  lv_image_dsc_t descriptor{};
-  void init(const char *source, const unsigned *palette) {
-    if (descriptor.data) return;
-    for (unsigned i = 0; i < Width * Height; ++i) {
-      const unsigned index = source[i] <= '9' ? source[i] - '0' : source[i] - 'a' + 10;
-      const unsigned color = palette[index];
-      pixels[i*4] = color & 255;
-      pixels[i*4+1] = (color >> 8) & 255;
-      pixels[i*4+2] = (color >> 16) & 255;
-      pixels[i*4+3] = index ? 255 : 0;
-    }
-    descriptor.header.magic = LV_IMAGE_HEADER_MAGIC;
-    descriptor.header.cf = LV_COLOR_FORMAT_ARGB8888;
-    descriptor.header.w = Width;
-    descriptor.header.h = Height;
-    descriptor.header.stride = Width * 4;
-    descriptor.data = pixels;
-    descriptor.data_size = sizeof(pixels);
-  }
-};
-static const unsigned tentPalette[] = {0, 0xfcdc8a, 0xfcd27e, 0xf8c371, 0xe7a156, 0xde8b4b, 0xee6837, 0xb5703f, 0xd54d33, 0xc64232, 0xa0402f, 0x603b32, 0x4f2526, 0x381b1f, 0x340f15, 0x000000};
-static const char tentPixels[] =
-    "0000000000000000000e70005700000000000000"
-    "0000000000000000000b8a0b7b00000000000000"
-    "00000000000000000000b7daad00000000000000"
-    "00000000000000000000da55b000000000000000"
-    "00000000000000000000511c3000000000000000"
-    "0000000000000000000ea53b3d00000000000000"
-    "00000000000004e0e668ebbdb700000000000000"
-    "000000000000da66666857c55860000000000000"
-    "0000000000000e86669a6c9bdc8d000000000000"
-    "000000000000d8966a86666bc588000000000000"
-    "00000000000068a6a8a6b5b47bc8800000000000"
-    "00000000000b889a896653c96d468e0000000000"
-    "0000000000d88898866c51c61d55880000000000"
-    "0000000000888888966544b77b31c99000000000"
-    "000000000998888966e4224cd431599e00000000"
-    "00000000e88889996941513c33452ea900000000"
-    "000000008999998a9d7522edc14425aa90000000"
-    "0000000898888899951112cdd22455caa3000000"
-    "0000003298298933d5111dcddd115159a9300000"
-    "00000e88883883867a33edcddc55134a34e00000"
-    "000007e7dcaba96d512dcdcddcd17777dde00000"
-    "0000ed5ce557aa752eedcdedccdce24b7c300000"
-    "00002d32755b75551aed7777dcdce15a3e030000"
-    "0004c33d777b22a537d77bd7dddcc111330de000"
-    "e40ad3377a5d223a52bbbbbcddddd111a3d01000"
-    "aa50331a77a52a5151ebaabbabadd13213400745"
-    "edeb34254552225242eaaab9b9a9d15225320e7d"
-    "0bd7a5222254d772221996655999d1522aa7ed30"
-    "07eec77753eac4222216964444aa115277aecab0"
-    "00000eee77d14a2ba76dadde00000057de000ae0"
-    "000000000007eeee67e000000000000000000000"
-    "00000000000ae000000000000000000000000000";
-static CampSprite<40, 32> tentSprite;
-static const unsigned firePalette[] = {0, 0xfcf080, 0xf6ca91, 0xedaa4b, 0xc4a49d, 0xf08120, 0x937578, 0xeb4a15, 0x9b5747, 0xcb391a, 0x715b64, 0x584952, 0x47292b, 0x671015, 0x211620, 0x000000};
-static const char firePixels[] =
-    "000000000005000000000000"
-    "000000000000090000000000"
-    "000000000000070000000000"
-    "000000000000077000000000"
-    "000000050077559050000000"
-    "000000000975570000000000"
-    "000000000755770700000000"
-    "000000090751579790700000"
-    "000000070951157590700000"
-    "000000957755155570000000"
-    "000000075555131770000000"
-    "000000095111111790000000"
-    "0000e4c751127d15744e0000"
-    "0000a285751d55e9e82bee00"
-    "00e26ae83e75d85d788246e0"
-    "04443c8ce338e88837ca24ac"
-    "eabec9e835dc1e85837626ae"
-    "ea44427cc8ceded55d2446bb"
-    "ab464a45eed557222e6226ac"
-    "eeaaab444422c24444eaaaae"
-    "0e66ab6646ae444444aa6bbe"
-    "0e8ab6664abaaaa2aabb6be0"
-    "000e0baa6bcaaaaabbe00000"
-    "000000eeee0ebaeee0000000";
-static CampSprite<24, 24> fireSprite;
-void camp_art(const lv_image_dsc_t *source, int x, int y, int scale) {
-  auto *image = lv_image_create(g.scene);
-  lv_image_set_src(image, source);
-  lv_image_set_pivot(image, 0, 0);
-  lv_image_set_scale(image, scale);
-  lv_image_set_antialias(image, false);
-  lv_obj_set_pos(image, x, y);
-  lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
-}
-void draw_camp() {
- scenery(g.scene,SCENE_H,true);
- tentSprite.init(tentPixels,tentPalette);fireSprite.init(firePixels,firePalette);
- camp_art(&tentSprite.descriptor,30,80,768);camp_art(&fireSprite.descriptor,260,128,512);
- draw_companions(true);
-}
+void draw_camp(){scenery(g.scene,SCENE_H,true);draw_companions(true);}
 bool party_sleeping(){
   if(!g.s||!g.s->partyCount||any_battle())return false;
   for(unsigned i=0;i<g.s->partyCount;++i)if(!g.s->monsters[g.s->party[i]].sleeping)return false;
@@ -1070,7 +974,7 @@ void town_reaction(unsigned index){
   lv_anim_set_exec_cb(&a,index<4?[](void* p,int32_t v){lv_obj_set_x(static_cast<lv_obj_t*>(p),v);}:[](void* p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
 }
 void draw_sleep_scene(){
-  const bool home=atHome(*g.s)&&!g.s->world.camp,first=!g.sleepSceneActive;g.sleepSceneActive=true;
+  const bool home=g.homeRoom||(atHome(*g.s)&&!g.s->world.camp),first=!g.sleepSceneActive;g.sleepSceneActive=true;
   g.pathCount=g.pathCursor=0;
   if(home){
     auto* background=lv_image_create(g.scene);lv_image_set_src(background,&homeRoomImage);lv_obj_set_pos(background,0,0);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
@@ -1086,7 +990,6 @@ void draw_sleep_scene(){
     }
   }else{
     scenery(g.scene,SCENE_H,g.s->world.camp);
-    if(g.s->world.camp){tentSprite.init(tentPixels,tentPalette);fireSprite.init(firePixels,firePalette);camp_art(&tentSprite.descriptor,30,80,768);camp_art(&fireSprite.descriptor,260,128,512);}
     const int start=(W-(g.s->partyCount*96-16))/2;
     for(unsigned slot=0;slot<g.s->partyCount;++slot){const unsigned index=g.s->party[slot];auto* pet=companion_picture(g.scene,index,start+slot*96,176,80);track_pet(pet,index);}
   }
@@ -1171,11 +1074,8 @@ void draw_town() {
     else{
       const auto originalScene=g.scene;g.scene=group;
   if(g.homeTown){
-    box(g.scene,254,248,80,72,0x9b805b,2);
-    for(int row=0;row<5;++row)box(g.scene,270-row*4,232+row*4,48+row*8,4,0x704c3e);
-    box(g.scene,263,266,18,20,0xf0ca7b,2);box(g.scene,305,266,18,20,0xf0ca7b,2);
-    box(g.scene,285,288,20,32,0x3e3028,2);box(g.scene,299,304,3,3,0xd8b669);
-    hud_label(g.scene,"Home",254,246,80,LV_TEXT_ALIGN_CENTER);
+    auto* house=lv_image_create(g.scene);lv_image_set_src(house,&homeExteriorImage);lv_image_set_antialias(house,false);lv_obj_set_pos(house,246,224);lv_obj_remove_flag(house,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(g.scene,LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+    hud_label(g.scene,"Home",254,304,80,LV_TEXT_ALIGN_CENTER);
   }else{
     box(g.scene,262,280,7,40,0x493827);box(g.scene,317,280,7,40,0x493827);
     auto* board=box(g.scene,253,238,81,57,lit?0x6b4c32:0x40392f,2);
@@ -1185,6 +1085,7 @@ void draw_town() {
     for(unsigned i=0;i<3;++i){const int x=260+i*23,y=246+(i%2)*3;box(g.scene,x,y,18,29,paper,1);box(g.scene,x+7,y+2,3,3,pin,1);for(int line=0;line<3;++line)box(g.scene,x+3,y+10+line*5,11-(line%2)*3,1,0x70685a);}
   }
       g.scene=originalScene;
+      lv_obj_update_layout(group); // Read resolved child positions before converting artwork to building-local coordinates.
       for(unsigned n=0;n<lv_obj_get_child_count(group);++n){auto* child=lv_obj_get_child(group,n);lv_obj_set_pos(child,lv_obj_get_x(child)-250,lv_obj_get_y(child)-232);}
     }
   }

@@ -1,4 +1,4 @@
-# EarthWild 0.1.47 — guardians, recruitment rematches and outdoor campsites
+# EarthWild 0.1.47 — guardians, a special home and pixel-art landscapes
 
 Each of the three town guardians now has its own adult sprite in the town square, separate from NPCs and the breeder. Tap the guardian to get its reaction and walk over, then A opens its dialogue. Defeat it once to relight the town. If you decline or it refuses to join, it remains in town and offers a deliberate Rematch guardian action on later visits. Another victory allows another normal treat/invitation attempt. Once that individual guardian joins, its town sprite disappears and further challenges are locked. Breeding or owning another member of the same species does not substitute for recruiting the guardian.
 
@@ -16,6 +16,14 @@ Signed OTA publication and anonymous full-download hash verification are recorde
 
 ## Campsite scenery correction
 
-Camp scenery no longer inherits buildings from the hometown tile. At a town-like overworld location it shows a clearing framed by trees; other terrain keeps its local landscape. The tent and fire sit on the clearing ground behind the large companions. Night sky, lighting and existing weather remain driven by game time and location. Resting while camped stays outdoors even at the home coordinate; it does not switch to the home bedroom. Camping inside towns remains disabled. No map coordinate, step counter or save is changed by drawing this scene.
+Camp scenery no longer inherits buildings from the hometown tile. At a town-like overworld location it shows open outskirts ground; other terrain keeps its local landscape. The tent and fire sit on the clearing ground behind the large companions. Night sky, lighting and existing weather remain driven by game time and location. Resting while camped stays outdoors even at the home coordinate; it does not switch to the home bedroom. Camping inside towns remains disabled. No map coordinate, step counter or save is changed by drawing this scene.
 
 Native awake/asleep camp tests and 410×502 night renders verify the tent/fire, absence of the home bedroom, and unchanged saved game while rendering. The actual rendered layouts were visually inspected.
+
+## Final artwork and home layout correction
+
+This release replaces geometric adventure scenery with a shared original pixel-art atlas for all Landscape kinds. Runtime sky/time, weather and corruption lighting remain dynamic. The transparent tent/fire equipment layers over the land's own backdrop, rather than imposing forest scenery; a town-like tile uses open outskirts ground. Home has a distinctive green-roofed cottage with a slime crest in both adventure and hometown views. Generated raw RGB565/A8 descriptors are immutable flash data. The legacy camp sprite RAM buffers are removed.
+
+A resolved-layout conversion bug put bottom-right building artwork outside its slot. Resolve child coordinates before converting them to local coordinates; this restores the actual home and notice board. Regression tests now assert their real local positions, not just image/object presence. The actual home-entry → walk to cottage → room → sleep flow is tested with its saved camp/travel-pause flag set, and bedroom sleep now explicitly takes priority over that flag. Camp sleep remains outdoors. Room furniture and save semantics are preserved.
+
+Artwork masters, references, final prompt briefs and exporter are in assets/artwork-0.1.47.md. Built-in image generation was used, followed only by deterministic crop/format conversion. Native renders are inspected at the watch's 410×502 layout. Background images are excluded from the existing enemy-only sprite count test, which still rejects extra monster sprites in battle.

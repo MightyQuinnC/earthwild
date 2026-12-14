@@ -1,0 +1,17 @@
+#include "../ui/hearthwild_ui.cpp"
+#include <cassert>
+#include <cstring>
+#include <vector>
+#include <cstdio>
+using namespace hearthwild;
+lv_obj_t* findArt(lv_obj_t* o,const void* source){if(lv_obj_check_type(o,&lv_image_class)&&lv_image_get_src(o)==source)return o;for(unsigned i=0;i<lv_obj_get_child_count(o);++i)if(auto* image=findArt(lv_obj_get_child(o,i),source))return image;return nullptr;}
+bool artIn(lv_obj_t* o,const void* source){if(lv_obj_check_type(o,&lv_image_class)&&lv_image_get_src(o)==source)return true;for(unsigned i=0;i<lv_obj_get_child_count(o);++i)if(artIn(lv_obj_get_child(o,i),source))return true;return false;}
+void snapshot(lv_display_t* d,const std::vector<unsigned char>& pixels,const char* path){lv_refr_now(d);auto*f=std::fopen(path,"wb");assert(f);std::fwrite(pixels.data(),1,pixels.size(),f);std::fclose(f);}
+int main(){lv_init();auto*d=lv_display_create(410,502);std::vector<unsigned char> pixels(410*502*4);lv_display_set_color_format(d,LV_COLOR_FORMAT_ARGB8888);lv_display_set_buffers(d,pixels.data(),nullptr,pixels.size(),LV_DISPLAY_RENDER_MODE_FULL);lv_display_set_flush_cb(d,[](lv_display_t*d,const lv_area_t*,unsigned char*){lv_display_flush_ready(d);});auto s=createGame(17,720);s.settings.setupComplete=1;s.monsters[0].growthShownStage=s.monsters[0].stage;sealState(s);UiHooks h{};hw_ui_init(&s,h);const auto before=s;render();assert(artIn(g.scene,&homeExteriorImage)&&!std::memcmp(&before,&s,sizeof(s)));snapshot(d,pixels,"/tmp/ew147-home-world.bgra");
+ // Exercise actual saved home entry, not a manually enabled hometown flag.
+ command(Command::HomeTown,0,0);render();assert(g.homeTown&&s.world.camp&&artIn(g.scene,&homeExteriorImage));lv_obj_update_layout(g.root);auto* house=findArt(g.scene,&homeExteriorImage);assert(house&&lv_obj_get_x(house)==-4&&lv_obj_get_y(house)==-8);snapshot(d,pixels,"/tmp/ew147-home-town.bgra");command(Command::TownObjectTap,3,0);for(unsigned i=0;i<30;++i){lv_tick_inc(100);hw_ui_tick();lv_timer_handler();}assert(g.player.x==5&&g.player.y==4);command(Command::Interact,0,0);render();assert(g.homeRoom&&artIn(g.scene,&homeRoomImage));g.player={1,3};command(Command::Interact,0,0);render();assert(party_sleeping()&&artIn(g.scene,&homeRoomImage));
+ assert(act(s,{ActionKind::Wake,0}));g.homeTown=g.homeRoom=false;close();const unsigned xs[]={4,2,8,8,7},ys[]={4,3,3,0,7};
+ for(unsigned i=0;i<5;++i){s.world.x=xs[i];s.world.y=ys[i];s.world.camp=1;s.world.revealed[ys[i]*9+xs[i]]=s.world.visited[ys[i]*9+xs[i]]=1;s.wallMinute=21*60;s.monsters[0].sleeping=0;sealState(s);render();const auto local=landscape_at(xs[i],ys[i]);const unsigned backdrop=local==Landscape::Town||local==Landscape::Castle?0:static_cast<unsigned>(local);assert(artIn(g.scene,worldSceneImageFrames[backdrop])&&artIn(g.scene,&campSceneImage));char path[96];std::snprintf(path,sizeof(path),"/tmp/ew147-camp-land-%u.bgra",i);snapshot(d,pixels,path);}
+ const auto count=184u*160;unsigned opaque=0,lowerClear=0;for(unsigned i=0;i<count;++i){const auto a=campSceneImage.data[count*2+i];opaque+=a>200;if(i>=count/2)lowerClear+=a<8;}assert(opaque<count*40/100&&lowerClear>count*40/100);
+ for(unsigned i=0;i<9;++i){assert(worldSceneImageFrames[i]->header.cf==LV_COLOR_FORMAT_RGB565A8&&worldSceneImageFrames[i]->data_size==184*160*3);}
+ puts("PASS unique home exterior and actual home-entry/bed flow; camping layers over local terrain; nine flash-resident pixel-art backdrops; no state changes from art rendering");}
