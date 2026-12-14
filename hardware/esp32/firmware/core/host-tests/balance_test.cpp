@@ -11,7 +11,7 @@ int main(){
   assert(m.naturalLearnLevels[2]>=21&&m.naturalLearnLevels[2]<=100);
   const auto schedule=m;
   for(unsigned level=2;level<=21;++level){
-   m.playsToday=0;m.xp=20+10*m.level-15;sealState(s);const auto history=m.spellHistory;
+   m.playsToday=0;m.xp=20+10*m.level;sealState(s);const auto history=m.spellHistory;
    const auto r=act(s,{ActionKind::Train,0});assert(r&&m.level==level);
    assert(m.stage==(level<10?1:level<20?2:3));
    if(level==10||level==20){assert((r.events&Grew)&&m.spellHistory==history);}

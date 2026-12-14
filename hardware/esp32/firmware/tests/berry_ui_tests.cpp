@@ -9,7 +9,7 @@ int main(){lv_init();auto*d=lv_display_create(410,502);std::vector<unsigned char
  auto s=createGame(17,720);s.settings.setupComplete=1;s.monsters[0].growthShownStage=s.monsters[0].stage;s.monsters[0].playNeed=80;sealState(s);const auto before=s;hw_ui_init(&s,{});open(Panel::Games);command(Command::GameStart,0,0);render();lv_obj_update_layout(g.root);
  auto frame=[](){lv_tick_inc(40);lv_timer_handler();hw_ui_tick();};
  // A held press on B must survive several falling-berry timer frames.
- px=342;py=439;down=true;for(int i=0;i<8;++i)frame();down=false;frame();frame();assert(g.panel==Panel::Games);assert(!std::memcmp(&s,&before,sizeof(s)));
+ px=360;py=466;down=true;for(int i=0;i<8;++i)frame();down=false;frame();frame();assert(g.panel==Panel::Games);assert(!std::memcmp(&s,&before,sizeof(s)));
  command(Command::GameStart,0,0);render();lv_obj_update_layout(g.root);
  auto* berry=g.berryObject;assert(berry&&lv_obj_get_width(berry)==72);for(int i=0;i<4;++i)frame();assert(g.berryObject==berry); // Movement must not rebuild touch targets.
  for(unsigned score=0;score<3;++score){

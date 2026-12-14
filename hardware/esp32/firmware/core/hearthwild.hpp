@@ -39,7 +39,7 @@ enum class ActionKind : std::uint8_t {
   BattleEther, Run, Recruit, DeclineRecruit, BuyFood, BuyTreat, BuyMedicine,
   RestoreTown, SetSleepSchedule, SetSound, SetCamp, PetTap, Zoom, ChooseCommands,
   CourtshipGift, BuyGift, Sleep, Wake, InteractEvent, Arena, AcceptQuest, ClaimQuest,
-  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival
+  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare
 };
 enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   NeedTown, Locked, Capacity, NotAdult, Related, AlreadyPaired, NeedAffection,
@@ -168,6 +168,12 @@ unsigned activeBattleSlot(const State&);
 bool needsReplacement(const State&);
 unsigned revivalCount(const State&);
 struct Stats { std::uint16_t hp, mp, attack, defense, magic, speed; };
+// Tagged grade byte extends the existing POD without moving any saved fields.
+bool perfectIVs(const Monster&);
+unsigned breedingDepth(const Monster&);
+unsigned magicPower(const Monster&,unsigned base);
+struct Result;
+Result upgradeProgression(State&);
 struct Action { ActionKind kind; std::uint16_t a=0, b=0, c=0; };
 struct Result {
   Error error; std::uint32_t events; EntityId monsterId;
@@ -175,6 +181,7 @@ struct Result {
   // Transient presentation feedback, never serialized into State or archives.
   std::uint8_t battleFeedback=0, battleSpell=kNoIndex, hitSpecies=kNoIndex;
   std::uint16_t damageDealt=0, damageTaken=0;
+  std::uint8_t cheerSlot=kNoIndex;
   explicit operator bool() const { return error == Error::None; }
 };
 

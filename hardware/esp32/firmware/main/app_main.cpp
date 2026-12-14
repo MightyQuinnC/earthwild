@@ -1,3 +1,4 @@
+#include "../runtime/discovery_hints.hpp"
 #include "hw_board.h"
 #include "hearthwild.hpp"
 #include "hearthwild_ui.hpp"
@@ -136,6 +137,7 @@ Result synchronizeClock(State& state,hw::PlatformProfile& profile,std::int64_t& 
 bool beginCandidate(Result& clock) {
   candidate=game;candidateProfile=playerPlatform.profile();
   clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
+  if(clock){const auto progression=upgradeProgression(candidate);clock.events|=progression.events;}
   if(!clock) {savesEnabled=false;return false;}
   return true;
 }
@@ -347,6 +349,13 @@ bool birthdayDue() {
   if(!savesEnabled||!game.settings.setupComplete||!playerPlatform.profile().clockValid)return false;
   auto profile=playerPlatform.profile();const auto raw=rawClockSecond(profile);hw::CalendarTime local{};
   return profile.clockValid&&hw::localCalendar(raw+profile.rawToUtcSecond,profile.timeZone,profile.automaticDst,local)&&hw::birthdayDue(profile,local);
+}
+int claimHint(unsigned source,unsigned detail) {
+  Result clock{};if(!beginCandidate(clock))return -1;
+  const unsigned id=hw::claimDiscovery(candidateProfile,candidate,source,detail);
+  clock.events|=Changed;
+  if(!publishCandidate(clock,true))return -1;
+  return static_cast<int>(id);
 }
 Result acknowledgeBirthday() {
   if(!savesEnabled)return locked();
@@ -578,6 +587,7 @@ extern "C" void app_main() {
     hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
+    hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;
     hw_ui_init(&game,hooks);
     ESP_LOGI(TAG,"Earthwild UI ready: setupComplete=%u",static_cast<unsigned>(game.settings.setupComplete));
@@ -652,7 +662,9 @@ extern "C" void app_main() {
       const auto& spoken=pendingVoiceReply;
       if(spoken.session_id==voiceSession){
         if(spoken.recognized&&voiceMonster<game.monsterCount){
-          const auto& m=game.monsters[voiceMonster];const auto reply=petConversation.ask(m,spoken.intent_id,actualElapsed());
+          const auto reply=petConversation.ask(game.monsters[voiceMonster],spoken.intent_id,actualElapsed());
+          dispatch({ActionKind::TalkCare,voiceMonster});
+          const auto& m=game.monsters[voiceMonster];
           ESP_LOGI(TAG,"Pet reply: species=%u mood=%u",m.species,static_cast<unsigned>(reply.mood));
           hw_ui_pet_reaction(static_cast<UiPetExpression>(reply.mood),voiceMonster);
           hw::audio_banter(m.species,m.stage,reply.mood,reply.variation);

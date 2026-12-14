@@ -1,3 +1,5 @@
+#include <initializer_list>
+
 #include "hearthwild.hpp"
 #include <cassert>
 #include <cstdio>
@@ -27,9 +29,9 @@ int main(){
   auto s=createGame(42,720);
   for(unsigned phase=0;phase<2;++phase){
     if(phase){s.monsters[0].stage=2;s.monsters[0].growth=40;s.monsters[0].bond=80;s.completedEncounters=3;}
-    for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){
-      s.world.x=x;s.world.y=y;unsigned char pool[3];check(nearbySpecies(s,pool)==3);
-      for(auto sp:pool){check(sp<kSpeciesCount);check(sp!=2&&sp!=9&&sp!=11);check(!kSpecies[sp].breedOnly);
+    for(unsigned hour: {8u,14u,22u})for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){s.wallMinute=hour*60;
+      s.world.x=x;s.world.y=y;unsigned char pool[3];const auto count=nearbySpecies(s,pool);check(count>=2&&count<=3);
+      for(unsigned i=0;i<count;++i)if(const auto sp=pool[i];true){check(sp<kSpeciesCount);check(sp!=2&&sp!=9&&sp!=11);check(!kSpecies[sp].breedOnly);
         if(!phase)check(sp!=0);else if(sp==0)foundDewdrop=true;
         accessible[sp]=true;families[static_cast<unsigned>(kSpecies[sp].family)]=true;
       }

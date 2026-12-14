@@ -39,6 +39,9 @@ struct PlatformProfile {
   std::int64_t processedUtcMinute=0;
   std::uint64_t checkpointElapsedSecond=0,checkpointLocalMinute=0;
   std::uint64_t clockNonce=0;
+  std::uint64_t learnedHints=0;
+  std::uint16_t hintDays[8]{}; // local calendar day + 1; zero means never visited
+  std::uint8_t dailyHints[8]{};
 };
 constexpr std::size_t kPlatformProfileBytes=192;
 bool validPlatformProfile(const PlatformProfile&);

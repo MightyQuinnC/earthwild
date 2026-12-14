@@ -12,6 +12,8 @@ clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearth
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/pet_conversation_tests.cpp -o "$out/pet-conversation-tests"
 "$out/pet-conversation-tests"
 sh core/test.sh
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/combat_progression_tests.cpp -o "$out/combat-progression-tests"
+"$out/combat-progression-tests"
 sh nearby/test.sh
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined runtime/save_journal.cpp runtime/step_detector.cpp tests/runtime_tests.cpp -o "$out/runtime-tests"
 "$out/runtime-tests"
@@ -42,7 +44,9 @@ clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearth
 clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/paired_sidecar.cpp tests/paired_sidecar_tests.cpp -o "$out/paired-sidecar-tests"
 "$out/paired-sidecar-tests"
 clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/platform_clock.cpp tests/platform_clock_tests.cpp -o "$out/platform-clock-tests"
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/platform_clock.cpp tests/discovery_hint_tests.cpp -o "$out/discovery-hint-tests"
 "$out/platform-clock-tests"
+"$out/discovery-hint-tests"
 python3 tests/timezone_reference_tests.py "$out/platform-clock-tests"
 
 clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/paired_sidecar.cpp runtime/platform_clock.cpp runtime/platform_store.cpp tests/platform_store_tests.cpp -o "$out/platform-store-tests"

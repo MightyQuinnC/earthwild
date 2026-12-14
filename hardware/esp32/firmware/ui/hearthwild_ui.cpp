@@ -1,3 +1,4 @@
+#include "../runtime/discovery_hints.hpp"
 #include "hearthwild_ui.hpp"
 #include "generated/assets.h"
 #include "generated/mood-assets.h"
@@ -146,6 +147,7 @@ enum class Command {
   Navigate,
   Interact,
   Back,
+  DailyHint,
   QuestTab,
   FamilyOpen,
   FamilyFocus,
@@ -260,6 +262,8 @@ struct Context {
   unsigned char pendingSpell = 0;
   EntityId goodbyeId=0; unsigned goodbyeStart=0;
   bool introShown = false, listening = false, noticeOpen = false, voiceNotice = false;
+  bool edgeLayout=false,canvasConfigured=false;
+  char voiceOverlay[120]{};unsigned voiceOverlayUntil=0;lv_obj_t* voiceOverlayLabel=nullptr;
   char noticeTitle[40]{}, noticeText[1024]{}, dialoguePageText[1024]{};
   unsigned noticeStart=0,noticeNext=0,storyStart=0,storyNext=0;
   bool noticeMore=false,storyMore=false;
@@ -275,6 +279,7 @@ struct Context {
   unsigned lastEventId = 0, dismissedEventId = 0;
   unsigned terminalBattleId = 0, terminalSince = 0;
   std::uint32_t journalReadReceipt = 0;
+  unsigned journalPage = 0;
   unsigned greetingUntil = 0;
   unsigned reactionUntil = 0;
   unsigned char reactionMonster = 0;
@@ -626,6 +631,8 @@ std::uint32_t journal_receipt() {
     for (unsigned i = 0; i < 4; ++i)
       byte(static_cast<unsigned char>(value >> (i * 8)));
   };
+  if(g.hooks.learned_hints){const auto notes=g.hooks.learned_hints();if(notes)content=true;for(unsigned i=0;i<8;++i)byte(notes>>(i*8));}
+  number(g.s->knownRecipeHints);if(g.s->knownRecipeHints)content=true;
   byte(1); // Receipt format version, independent of the game save ABI.
   for (unsigned t = 0; t < 3; ++t) {
     byte(g.s->world.townDiscovered[t]);
@@ -780,10 +787,13 @@ void draw_bars() {
   icon_button(top, Icon::Gear, 281, 4, Command::Navigate, 3, 0,
               g.hooks.update_available && g.hooks.update_available());
   for(unsigned i=0;i<lv_obj_get_child_count(top);++i){
-    auto* target=lv_obj_get_child(top,i);lv_obj_set_height(target,56);
+    auto* target=lv_obj_get_child(top,i);
+    if(g.edgeLayout){lv_obj_set_pos(target,i*93,0);lv_obj_set_size(target,89,64);}
+    else lv_obj_set_height(target,56);
     for(unsigned j=0;j<lv_obj_get_child_count(target);++j) {
       auto* child=lv_obj_get_child(target,j);
       if(lv_obj_get_width(child)>10)lv_obj_center(child);
+      else if(g.edgeLayout&&i==3&&lv_obj_get_width(child)==7)lv_obj_set_pos(child,54,10);
     }
   }
   auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, Ink);
@@ -792,7 +802,9 @@ void draw_bars() {
   icon_button(bottom, Icon::Map, 189, 7, Command::Navigate, 4);
   auto *back = icon_button(bottom, Icon::BackB, 281, 7, Command::Back);
   for(unsigned i=0;i<lv_obj_get_child_count(bottom);++i){
-    auto* target=lv_obj_get_child(bottom,i);lv_obj_set_y(target,4);lv_obj_set_height(target,56);
+    auto* target=lv_obj_get_child(bottom,i);
+    if(g.edgeLayout){lv_obj_set_pos(target,i*93,0);lv_obj_set_size(target,89,64);}
+    else {lv_obj_set_y(target,4);lv_obj_set_height(target,56);}
     for(unsigned j=0;j<lv_obj_get_child_count(target);++j){auto* child=lv_obj_get_child(target,j);if(lv_obj_get_width(child)>10)lv_obj_center(child);}
   }
   const bool campAllowed = !g.homeTown && !g.s->world.inTown &&
@@ -1149,7 +1161,7 @@ void draw_stat_profile(lv_obj_t *p) {
   const auto *symbol=male?malePixels:femalePixels;
   for(int yy=0;yy<9;++yy) for(int xx=0;xx<9;++xx)
     if(symbol[yy][xx]=='1') box(p,sexX+xx*2,2+yy*2,2,2,male?0x8ccfff:0xf3a3c7);
-  std::snprintf(text, sizeof(text), "%s  Lv %u  Grade %u", stage_name(m->stage), m->level, m->grade);
+  std::snprintf(text, sizeof(text), "%s  Lv %u  Line %u", stage_name(m->stage), m->level, breedingDepth(*m));
   label(p, text, 66, 25, 250);
   std::snprintf(text, sizeof(text), "HP %u/%u", m->hp, st.hp);
   stat_bar(p, text, m->hp, 8, 44, st.hp);
@@ -2011,7 +2023,24 @@ void draw_settings(lv_obj_t* p) {
   button(p,"Full setup",3,y,320,60,Command::SetupStart);
 }
 void draw_journal(lv_obj_t *p) {
-  int y = 0;
+  static const char* pages[]={"Adventure Log  1/3","Breeding Notes  2/3","Gameplay Tips  3/3"};
+  label(p,pages[g.journalPage],8,0,305,Mint);
+  int y = 38;
+  if(g.journalPage){
+    const auto learned=g.hooks.learned_hints?g.hooks.learned_hints():0;
+    bool any=false;
+    for(unsigned id=0;id<46;++id){
+      const bool recipe=id>=32;
+      if(recipe!=(g.journalPage==1))continue;
+      if(!(learned&(1ull<<id))&&!(recipe&&(g.s->knownRecipeHints&(1u<<(id-32)))))continue;
+      const auto h=hw::discoveryHint(id);
+      label(p,h.speaker,8,y,305,Mint);y+=28;
+      auto* note=label(p,h.text,8,y,305);lv_obj_update_layout(note);
+      y+=lv_obj_get_height(note)+26;any=true;
+    }
+    if(!any)label(p,"Meet people and explore to collect clues.",8,y,305);
+    return;
+  }
   char text[128];
   for (int t = 0; t < 3; ++t) {
     if (!g.s->world.townDiscovered[t])
@@ -2390,6 +2419,7 @@ void draw_quest(lv_obj_t *p) {
     button(p, LV_SYMBOL_OK, 176, 183, 140, 48, Command::ClaimQuest, t, 0, true);
   if (g.s->world.guardianDefeated[t] && !g.s->world.townRestored[t])
     button(p, "Rebuild town", 12, 243, 304, 44, Command::Restore);
+  button(p,"Talk",12,300,304,44,Command::DailyHint,3+t*2);
 
 }
 void draw_event(lv_obj_t *p) {
@@ -2482,6 +2512,19 @@ void pet_gesture(lv_event_t *e) {
     g.selected = g.s->party[position];
     g.dirty = true;
   }
+}
+void journal_swipe(lv_dir_t dir){
+  if(g.panel!=Panel::Journal||(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT))return;
+  g.journalPage=(g.journalPage+(dir==LV_DIR_LEFT?1:2))%3;
+  g.bodyScroll=0;g.dirty=true;
+}
+void journal_gesture(lv_event_t *e) {
+  if(g.panel!=Panel::Journal)return;
+  auto* input=lv_event_get_indev(e);if(!input)return;
+  const auto dir=lv_indev_get_gesture_dir(input);
+  if(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT)return;
+  lv_indev_wait_release(input);
+  journal_swipe(dir);
 }
 void quest_gesture(lv_event_t *e) {
   if (g.panel != Panel::Quests) return;
@@ -2824,6 +2867,11 @@ void draw_panel() {
     box(p, 150, 259, 6, 6, g.panel == Panel::Care ? Cream : 0x526a67, 3);
     box(p, 164, 259, 6, 6, g.panel == Panel::Monster ? Cream : 0x526a67, 3);
   }
+  if(g.panel==Panel::Journal){
+    auto* outer=lv_obj_get_parent(p);
+    lv_obj_remove_flag(outer,LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(outer,journal_gesture,LV_EVENT_GESTURE,nullptr);
+  }
   if (g.panel == Panel::Quests) {
     auto *outer = lv_obj_get_parent(p);
     lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
@@ -3035,10 +3083,22 @@ void draw_growth() {
     label(g.root, stage_name(g.growthStage), 146, 332, 160);
 }
 
+void layout_watch_canvas(){
+  const int pw=lv_display_get_horizontal_resolution(nullptr),ph=lv_display_get_vertical_resolution(nullptr);
+  if(pw!=410||ph!=502)return;
+  const bool edge=g.s->settings.setupComplete&&!g.setupActive&&g.panel!=Panel::Birthday&&g.panel!=Panel::Wifi&&
+    !g.growthUntil&&pending_recruit()<0&&(!any_battle()||guardian_story_pending());
+  if(g.canvasConfigured&&edge==g.edgeLayout)return;
+  g.edgeLayout=edge;g.canvasConfigured=true;const int inset=edge?0:24;
+  const int scale=std::min((pw-2*inset)*256/W,(ph-2*inset)*256/H);
+  lv_obj_set_style_transform_scale(g.root,scale,0);lv_obj_set_pos(g.root,(pw-W*scale/256)/2,(ph-H*scale/256)/2);
+  lv_obj_set_style_radius(g.root,edge?52:0,0);lv_obj_set_style_clip_corner(g.root,edge,0);
+}
 void render() {
   if (!g.s || !g.root)
     return;
   g.dirty = false;
+  layout_watch_canvas();g.voiceOverlayLabel=nullptr;
   if (!atHome(*g.s))
     g.homeTown = false;
   g.bindingCount = 0;
@@ -3145,15 +3205,27 @@ void render() {
     lv_image_set_src(heart, &icons[static_cast<int>(Icon::Heart)].d);
     lv_obj_set_pos(heart, 75, 86);
   }
-  if (g.listening) {
-    auto *status = box(g.root, 54, TOP + 8, 260, 40, 0x5b725a, 5);
-    label(status, LV_SYMBOL_AUDIO, 112, 10, 80);
+  if(g.voiceOverlay[0]&&lv_tick_get()<g.voiceOverlayUntil){
+    for(unsigned layer=0;layer<2;++layer){
+      auto* text=label(g.root,g.voiceOverlay,16+(layer?0:1),TOP+28+(layer?0:1),W-32,layer?Cream:Ink);
+      lv_obj_set_style_text_font(text,dialogue_font(),0);lv_obj_set_style_text_align(text,LV_TEXT_ALIGN_CENTER,0);
+      lv_obj_set_style_bg_opa(text,LV_OPA_TRANSP,0);lv_obj_remove_flag(text,LV_OBJ_FLAG_CLICKABLE);
+      if(layer)g.voiceOverlayLabel=text;
+    }
   }
   g.observed = *g.s;
   g.observedValid = true;
 }
+bool npc_hint(unsigned source){
+  if(!g.hooks.claim_hint)return false;
+  const int id=g.hooks.claim_hint(source,0);
+  if(id<0){cue(UiCue::Error);return true;}
+  const auto h=hw::discoveryHint(id);hw_ui_notice(h.speaker,h.text);return true;
+}
 void talk() {
   if (g.homeTown) {
+    if(near(3,2)&&npc_hint(0))return;
+    if(near(3,4)&&npc_hint(1))return;
     if (near(3, 2))
       hw_ui_notice("The Hearth",
                    "They say Gondwanaland welcomed humans and monsters together. Your slime "
@@ -3182,6 +3254,8 @@ void talk() {
         hw_ui_notice("The breeder", "Travel builds affection. Adults from unrelated families may "
                                     "choose one lifelong partner. Their child carries the family "
                                     "forward. Visit the stable heart to compare companions.");
+    } else if(npc_hint(2+t*2)){
+      // Character-specific daily knowledge; plot and unlocks take priority.
     } else if (t == 2 && (g.s->completedEncounters & 1u)) {
       // Keep the breeder's existing rotating family clues between story visits.
       hw_ui_notice("The breeder", kRecipes[(g.s->completedEncounters + t) % kRecipeCount].hint);
@@ -3324,6 +3398,8 @@ void command(Command c, int a, int b) {
     if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];command(Command::PetMenu, 0, 0);}
     else open(a == 1 ? Panel::Bag : a == 2 ? Panel::Quests : a == 3 ? Panel::Settings : Panel::Map);
     break;
+  case Command::DailyHint:
+    npc_hint(a);break;
   case Command::QuestTab:
     if (g.completedQuests != (a != 0)) {
       g.completedQuests = a != 0;
@@ -4232,6 +4308,7 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
+  if(g.voiceOverlayUntil&&now>=g.voiceOverlayUntil){g.voiceOverlayUntil=0;g.voiceOverlay[0]=0;g.listening=false;g.dirty=true;}
   if(g.battleFxUntil&&now>=g.battleFxUntil){g.battleFxUntil=0;g.battleFx=0;if(g.battleFxLayer){lv_obj_delete(g.battleFxLayer);g.battleFxLayer=nullptr;}}
   if (g.overnightRest && g.restFadeAt && now >= g.restFadeAt) {
     g.restFadeAt = 0;
@@ -4410,16 +4487,15 @@ void dismiss_voice_notice() {
   }
   g.voiceNotice=false;
 }
-void hw_ui_voice_status(bool listening, const char *response) {
-  g.listening = listening;
-  if (listening)
-    g.reactionUntil = 0;
-  if(response&&*response){hw_ui_notice("",response);g.voiceNotice=true;}
-  else if(!listening) dismiss_voice_notice();
-  g.dirty = true;
+void hw_ui_voice_status(bool listening,const char* response){
+  dismiss_voice_notice();g.listening=listening;
+  if(listening){std::snprintf(g.voiceOverlay,sizeof(g.voiceOverlay),"Listening...");g.voiceOverlayUntil=lv_tick_get()+11000;}
+  else if(response&&*response){std::snprintf(g.voiceOverlay,sizeof(g.voiceOverlay),"%s",response);g.voiceOverlayUntil=lv_tick_get()+4000;}
+  else {g.voiceOverlay[0]=0;g.voiceOverlayUntil=0;}
+  g.dirty=true;
 }
 void hw_ui_pet_reaction(UiPetExpression expression, unsigned char monster) {
-  g.listening = false;
+  g.listening = false;g.voiceOverlay[0]=0;g.voiceOverlayUntil=0;
   dismiss_voice_notice();
   g.reaction = static_cast<unsigned>(expression) <= static_cast<unsigned>(UiPetExpression::Sleeping)
                    ? expression

@@ -25,6 +25,8 @@ struct UiWifiScan {
   std::uint32_t revision=0; unsigned char count=0; bool scanning=false, failed=false;
 };
 struct UiHooks {
+  std::uint64_t (*learned_hints)() = nullptr;
+  int (*claim_hint)(unsigned source, unsigned detail) = nullptr;
   Result (*dispatch)(Action) = nullptr;
   Result (*breed)(unsigned char, unsigned char, const Inheritance &) = nullptr;
   void (*set_clock)(unsigned short hour, unsigned short minute) = nullptr;

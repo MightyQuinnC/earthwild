@@ -224,7 +224,8 @@ void testColdRestoreAndCorruption(const std::vector<std::uint8_t>& raw) {
   FamilyNode child{};check(archive.parents(original.gameUuid,original.archiveHead,childId,child)==ArchiveStatus::Ok&&((child.parentA==expected.id&&child.parentB==partnerId)||(child.parentB==expected.id&&child.parentA==partnerId)),"archived parent remains in child's permanent ancestry");
   check(related(original,expected.id,childId,&archive),"relatedness still sees cold parent");candidate=original;
   check(bool(restoreCold(candidate,coldPet))&&validateState(candidate),"cold pet can restore into warm home cache");
-  const int restored=indexOf(candidate,expected.id);check(restored>=0&&std::memcmp(&candidate.monsters[restored],&expected,sizeof(expected))==0,"restoration retains all stats, choices, and lifetime partnership");
+  auto converted=createGame();converted.monsters[0]=expected;check(bool(upgradeProgression(converted)),"archived legacy progression upgrades");
+  const int restored=indexOf(candidate,expected.id);check(restored>=0&&std::memcmp(&candidate.monsters[restored],&converted.monsters[0],sizeof(expected))==0,"restoration retains all choices and lifetime partnership with proportional progression conversion");
   appended=false;check(hw::stageFamilyDelta(original,candidate,archive,scratch,appended)==ArchiveStatus::Ok&&journal.save(&candidate,sizeof(candidate)),"restored resident and exact head commit");original=candidate;
   hw::SaveJournal reboot(disk,kSaveVersion);loadJournal(reboot,archive);
   check(sameState(original,reloaded)&&listed(archive,reloaded)==3,"cold/restore transaction never duplicates a family member");

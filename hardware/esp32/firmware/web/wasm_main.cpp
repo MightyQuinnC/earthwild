@@ -1,3 +1,4 @@
+#include "../runtime/discovery_hints.hpp"
 #include "hearthwild.hpp"
 #include "pet_conversation.hpp"
 #include "hearthwild_ui.hpp"
@@ -244,6 +245,7 @@ bool beginCandidate(Result& clock) {
   if(!mayMutate())return false;
   candidate=game;candidateProfile=playerPlatform.profile();
   clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
+  if(clock){const auto progression=upgradeProgression(candidate);clock.events|=progression.events;}
   if(!clock){failStorage(clock.message);return false;}
   return true;
 }
@@ -384,6 +386,13 @@ bool birthdayDue() {
   std::int64_t raw=0;hw::CalendarTime local{};const auto &p=playerPlatform.profile();
   return rawNow(raw)&&hw::localCalendar(raw+p.rawToUtcSecond,p.timeZone,p.automaticDst,local)&&hw::birthdayDue(p,local);
 }
+int claimHint(unsigned source,unsigned detail) {
+  Result clock{};if(!beginCandidate(clock))return -1;
+  const unsigned id=hw::claimDiscovery(candidateProfile,candidate,source,detail);
+  clock.events|=Changed;
+  if(!publishCandidate(clock,true))return -1;
+  return static_cast<int>(id);
+}
 Result acknowledgeBirthday() {
   Result clock{};if(!beginCandidate(clock))return rejected();
   hw::CalendarTime local{};
@@ -440,6 +449,7 @@ EMSCRIPTEN_KEEPALIVE void earthwild_talk(int intent) {
   if(!game.settings.setupComplete||game.battle.phase!=BattlePhase::None||index>=game.monsterCount||game.monsters[index].sleeping||game.monsters[index].hibernating||hw_ui_growth_active())return;
   static hw::PetConversation conversation;
   const auto& pet=game.monsters[index];const auto reply=conversation.ask(pet,intent,game.elapsedSecond);
+  dispatch({ActionKind::TalkCare,index});
   hw_ui_pet_reaction(static_cast<UiPetExpression>(reply.mood),index);
   if(game.settings.soundEnabled)sound(13+static_cast<int>(reply.mood),pet.species);
 
@@ -451,7 +461,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.29\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.30\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -469,10 +479,11 @@ int main() {
   hooks.wifi_setup_available=false;
   hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
   hooks.player_settings=playerSettings;hooks.preview_player_settings=previewPlayer;hooks.save_player_settings=savePlayerSettings;
-  hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;hooks.share_birthday_card=shareBirthday;
+  hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
+    hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;hooks.share_birthday_card=shareBirthday;
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.update_status=[](){return "Current handheld game · 0.1.29";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.update_status=[](){return "Current handheld game · 0.1.30";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};
   hw_ui_init(&game,hooks);
