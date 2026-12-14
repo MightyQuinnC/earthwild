@@ -1077,7 +1077,12 @@ void draw_sleep_scene(){
     // The quilt in the room artwork covers the body; a clipped portrait rests on the pillow.
     avatar_picture(human,g.playerProfile.avatar,0,0,32);
     if(first)slide_object(human,80,65,850);
-    for(unsigned slot=0;slot<g.s->partyCount;++slot){const unsigned index=g.s->party[slot];const int x=142+(slot%2)*42,y=150+(slot/2)*37;auto* pet=companion_picture(g.scene,index,first?246+slot*4:x,first?184:y,40);track_pet(pet,index);if(first)slide_object(pet,x,y,900+slot*100);}
+    unsigned rugSlot=0;const unsigned featured=featuredPartySlot(*g.s);
+    for(unsigned slot=0;slot<g.s->partyCount;++slot){
+      const unsigned index=g.s->party[slot];const bool petBed=slot==featured;
+      const unsigned rug=petBed?0:rugSlot++;const int x=petBed?251:145+int(rug)*40,y=petBed?191:158+int(rug)*20;
+      auto* pet=companion_picture(g.scene,index,first?246+slot*4:x,first?184:y,40);track_pet(pet,index);if(first)slide_object(pet,x-28,y-28,900+slot*100);
+    }
   }else{
     scenery(g.scene,SCENE_H);
     if(g.s->world.camp||g.s->world.inTown){tentSprite.init(tentPixels,tentPalette);camp_art(&tentSprite.descriptor,22,68,650);}

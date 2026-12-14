@@ -16,5 +16,9 @@ int main(){
  for(int i=0;i<20;++i){lv_tick_inc(100);hw_ui_tick();lv_timer_handler();}assert(g.player.x==3&&g.player.y==1);
  // A sleeping party stays asleep when the display wakes; no movement or accidental B exit.
  g.homeRoom=true;g.player={1,3};g.pathCount=g.pathCursor=0;assert(act(s,{ActionKind::Rest,0}));render();assert(party_sleeping()&&g.sleepSceneActive&&g.petCount==1);const auto before=s;hw_ui_set_display_awake(false);hw_ui_set_display_awake(true);render();assert(!std::memcmp(&before,&s,sizeof(s)));command(Command::Back,0,0);assert(g.homeRoom&&party_sleeping());command(Command::TownTap,3,6);assert(g.pathCount==0);command(Command::WakeParty,0,0);assert(!s.monsters[0].sleeping&&validateState(s));
+ s=createGame(17,720);s.settings.setupComplete=1;s.monsters[0].growthShownStage=s.monsters[0].stage;
+ for(unsigned i=1;i<3;++i){s.monsters[i]=s.monsters[0];s.monsters[i].id=s.monsters[i].lineageId=s.nextMonsterId++;s.lineage[i]={s.monsters[i].id,0,0,1};s.party[i]=i;}s.monsterCount=s.lineageCount=s.partyCount=3;s.ownedSpecies[0]=3;sealState(s);assert(validateState(s));assert(act(s,{ActionKind::SelectFeatured,1}));for(unsigned i=0;i<3;++i)assert(act(s,{ActionKind::Rest,static_cast<unsigned short>(i)}));
+ g.sleepSceneActive=false;g.homeRoom=g.homeTown=true;close();render();for(unsigned i=0;i<16;++i){lv_tick_inc(100);lv_timer_handler();}lv_obj_update_layout(g.root);
+ assert(g.petCount==3&&g.petIndices[1]==s.party[1]);assert(lv_obj_get_x(g.petImages[1])==223&&lv_obj_get_y(g.petImages[1])==163);assert(lv_obj_get_x(g.petImages[0])==117&&lv_obj_get_x(g.petImages[2])==157);assert(validateState(s));
  puts("PASS monster naming/save/cancel, delayed NPC feedback, smooth town movement without rebuild, home sleep scene, display-only wake and B safety");
 }
