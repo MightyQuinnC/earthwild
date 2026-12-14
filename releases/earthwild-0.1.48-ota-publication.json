@@ -1,0 +1,23 @@
+{
+  "version": "0.1.48",
+  "source_commit": "1d902657e22550bb263d8555b7ad566219a57141",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "site_commit": "00ec3dbb3c3a1a6357a3ede86b7ef80bd19461a5",
+  "deployment_id": "appgdep_6b1ff8d9bc088191b9a42be170e639d6",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_9da117df45b48191bc4deac47c054ed1",
+  "status": "succeeded",
+  "hardware_installation": "Pending owner OTA installation; no USB flash or save reset",
+  "preservation": "Portable State3, profile, family archive and partition formats unchanged; flash Wi-Fi configuration retained, not re-created. Monsters, saves and settings unchanged.",
+  "tests": "Full host suite, Wi-Fi retry policy, saved-network/password UI, charging/percentage/unknown HUD, typing preservation, setup, home/stable and birthday regression UI passed. Native watch206 and browser WASM builds passed.",
+  "live_verification": "Anonymous fixed manifest URL, ECDSA signature, target/build/version, complete firmware download size/SHA256, release page and retained 0.1.46/47 URLs verified.",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 48,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.48.bin",
+    "format": 1,
+    "sha256": "777ebdd82d5956de11dc0957c95530c3cf5dd9a0c1c9e95bd87669e0b52bbc3b",
+    "size": 11983376,
+    "version": "0.1.48"
+  },
+  "limits": "Real watch reconnection and charging indication await owner test. Remembers last configured Wi-Fi network; no arbitrary-network joining. Screen sleep remains display-off rather than ESP32 deep sleep."
+}
