@@ -56,6 +56,7 @@ struct Species {
 struct Recipe { std::uint8_t parentA, parentB, child; const char* hint; };
 extern const Species kSpecies[kSpeciesCount];
 constexpr std::uint8_t kRecipeCount = 14;
+constexpr unsigned kEncounterSteps = 900;
 extern const Recipe kRecipes[kRecipeCount];
 
 struct Settings {

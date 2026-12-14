@@ -1,0 +1,59 @@
+"""Exercise actual audio lifecycle/worker bodies against fake codec + RTOS I/O.
+The full ESP-IDF build checks hardware types; this host harness drives the same
+functions through repeated playback, recording, cancellation and failure paths.
+"""
+from pathlib import Path
+import subprocess,tempfile
+root=Path(__file__).resolve().parents[1]
+source=(root/'runtime/audio.cpp').read_text()
+def function(name):
+    start=source.index(name);begin=source.index('{',start);depth=1;end=begin+1
+    while depth:
+        depth+=(source[end]=='{')-(source[end]=='}');end+=1
+    return source[start:end]
+functions='\n'.join(function(n)for n in ['esp_codec_dev_sample_info_t audioFormat()', 'bool openOutput()', 'void closeOutput()', 'void task(void*)', 'void audio_set_listening(bool yes)'])
+harness=r'''
+#include "audio.hpp"
+#include "monster_banter.hpp"
+#include <atomic>
+#include <cassert>
+#include <cstdio>
+#include <vector>
+#include <string>
+#include <algorithm>
+#define CONFIG_HEARTHWILD_BOARD_WATCH_206 1
+#define ESP_LOGW(...) ((void)0)
+constexpr int ESP_CODEC_DEV_OK=0,portMAX_DELAY=0,pdTRUE=1;
+struct esp_codec_dev_sample_info_t{int bits_per_sample,channel,sample_rate,mclk_multiple;};
+namespace hw {int boosts=0;struct PowerBoost{PowerBoost(){++boosts;}~PowerBoost(){--boosts;}};}
+namespace hw {
+int codec=1,microphone=2,queue=1,captureMutex=1,mutexDepth=0;
+bool outputOpen=false,rxEnabled=false,initialized=true,failInput=false,failOutput=false;
+std::atomic<bool>enabled{true},listening{false},captureRequested{false};
+std::atomic<unsigned>generation{0};unsigned currentGeneration=0;
+bool playing=false;bool driverOut=false,driverIn=false;unsigned reads=0;
+std::vector<std::string>trace;
+struct Cue{Sound sound;unsigned species=0,stage=2;PetMood mood=PetMood::Happy;unsigned variation=0;};
+Cue queued{Sound::Hit};struct Stop{};
+int xQueueReceive(int,Cue*out,int){if(reads++)throw Stop{};*out=queued;return pdTRUE;}
+void xQueueReset(int){}
+void xSemaphoreTake(int,int){assert(!mutexDepth);++mutexDepth;}
+void xSemaphoreGive(int){assert(mutexDepth==1);--mutexDepth;}
+int esp_codec_dev_open(int id,esp_codec_dev_sample_info_t*f){assert(f->sample_rate==16000);trace.push_back(id==1?"out+":"in+");if(id==1){driverOut=true;if(failOutput)return -1;}else{assert(driverOut);driverIn=true;if(failInput)return -1;}return 0;}
+int esp_codec_dev_close(int id){trace.push_back(id==1?"out-":"in-");if(id==1){assert(!driverIn);driverOut=false;}else driverIn=false;return 0;}
+int esp_codec_dev_set_out_mute(int,bool muted){trace.push_back(muted?"mute":"unmute");assert(driverOut);return 0;}
+int esp_codec_dev_write(int,const short*,unsigned){assert(driverOut&&!driverIn);return 0;}
+void note(float,unsigned,float=2200){assert(driverOut&&!driverIn&&boosts);}
+void impact(unsigned,bool){assert(driverOut&&!driverIn&&boosts);}
+'''+functions+r'''
+}
+int main(){using namespace hw;
+for(unsigned n=0;n<6;++n){reads=0;try{task(nullptr);}catch(Stop&){}assert(!playing&&!driverOut&&!driverIn&&!outputOpen&&!mutexDepth&&!boosts);audio_set_listening(true);assert(listening&&rxEnabled&&driverOut&&driverIn&&outputOpen);audio_set_listening(true);audio_set_listening(false);assert(!listening&&!rxEnabled&&!driverIn&&!driverOut&&!outputOpen&&!mutexDepth);audio_set_listening(false);}
+failOutput=true;assert(!openOutput()&&!driverOut&&!outputOpen);failOutput=false;failInput=true;audio_set_listening(true);assert(!listening&&!rxEnabled&&!captureRequested&&!driverOut&&!outputOpen);failInput=false;audio_set_listening(true);assert(listening&&driverIn);audio_set_listening(false);
+assert(trace.size()>30);puts("PASS actual audio worker and codec lifecycle: repeated sound/PTT resume, idle close, shared TX microphone clock, mute, balanced locks/boosts, cancel/idempotence and microphone-open failure cleanup");
+}
+'''
+with tempfile.TemporaryDirectory()as d:
+ p=Path(d);(p/'test.cpp').write_text(harness)
+ subprocess.run(['clang++','-std=c++17','-O1','-Wall','-Wextra','-Werror','-I'+str(root/'runtime'),'-I'+str(root/'core'),str(p/'test.cpp'),str(root/'core/hearthwild.cpp'),str(root/'core/family_archive.cpp'),'-o',str(p/'test')],check=True)
+ subprocess.run([str(p/'test')],check=True)

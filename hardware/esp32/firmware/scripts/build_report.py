@@ -15,6 +15,8 @@ watch = "CONFIG_HEARTHWILD_BOARD_WATCH_206=y" in config
 # executable mappings there; reject release packages missing either flag.
 cache32 = "CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH=y" in config
 if watch:
+    if "CONFIG_PM_ENABLE=y" not in config:
+        raise SystemExit("Watch release requires idle CPU frequency scaling (CONFIG_PM_ENABLE=y)")
     boot_header = build / "bootloader/config/sdkconfig.h"
     if not cache32 or not boot_header.is_file() or "#define CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH 1" not in boot_header.read_text():
         raise SystemExit("Watch OTA slot exceeds16MiB: rebuild BOTH app and bootloader with32-bit quad-flash cache mapping")
@@ -56,6 +58,7 @@ report = {
     "nearby_cosmetic_presence": "CONFIG_HW_NEARBY_BLE=y" in config,
     "model_delivery": "embedded-in-application" if "hw_voice_model.bin" in artifacts else "none",
     "hardware_validation": "not-performed",
+    "cpu_frequency_scaling": "CONFIG_PM_ENABLE=y" in config,
     "cache_32bit_quad_flash": cache32,
     "ui_init_stack_bytes": max(init_frames),
     "artifacts": artifacts,

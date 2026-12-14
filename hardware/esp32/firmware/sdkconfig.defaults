@@ -43,3 +43,6 @@ CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
 
 # Keep the growing archive NVS metadata out of internal RAM.
 CONFIG_NVS_ALLOCATE_CACHE_IN_SPIRAM=y
+
+# Scale idle CPU without interrupting the polled step/wake sensors.
+CONFIG_PM_ENABLE=y

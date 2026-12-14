@@ -7,6 +7,7 @@
 #include "bsp/esp-bsp.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "esp_lvgl_port.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
@@ -208,9 +209,11 @@ extern "C" void hw_board_gui_unlock(void){bsp_display_unlock();}
 extern "C" esp_err_t hw_board_set_screen_awake(bool awake){
     if(!initialized)return ESP_ERR_INVALID_STATE;
     if(!bsp_display_lock(200))return ESP_ERR_TIMEOUT;
+    if(awake==screen_awake.load()){bsp_display_unlock();return ESP_OK;}
     const esp_err_t ret=bsp_display_brightness_set(awake?70:0);
     if(ret==ESP_OK){
         if(auto input=bsp_display_get_input_dev())lv_indev_enable(input,awake);
+        if(awake)lvgl_port_resume();else lvgl_port_stop();
         screen_awake.store(awake);
     }
     bsp_display_unlock();

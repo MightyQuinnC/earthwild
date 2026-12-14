@@ -7,6 +7,12 @@ cd "$root"
 python3 tests/browser_build_tests.py
 python3 tests/mood_manifest_tests.py
 python3 tests/watch_partition_tests.py
+python3 tests/audio_power_tests.py
+clang++ -std=c++17 -Wall -Wextra -Werror -Itests/power-fakes runtime/power_mode.cpp tests/power_mode_tests.cpp -o "$out/power-mode-tests"
+"$out/power-mode-tests"
+"$out/power-mode-tests" fail
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/away_trail.cpp tests/encounter_spacing_tests.cpp -o "$out/encounter-spacing-tests"
+"$out/encounter-spacing-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror tests/wifi_retry_tests.cpp -o "$out/wifi-retry-tests"
 "$out/wifi-retry-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/archive_transaction.cpp runtime/save_journal.cpp runtime/platform_clock.cpp tests/birthday_memory_tests.cpp -o "$out/birthday-memory-tests"

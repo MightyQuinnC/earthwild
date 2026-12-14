@@ -14,7 +14,8 @@ hearthwild::Result continue_away_trail(hearthwild::State& state,const hearthwild
   }
   if(fight.phase!=BattlePhase::None) return idle;
   if(state.event.type!=EncounterType::None) return act(state,{ActionKind::InteractEvent},archive);
-  if(state.encounterTickets&&state.elapsedSecond>=state.interactUntilSecond) return act(state,{ActionKind::StartEncounter},archive);
+  // Banked tickets must not create a new fight while standing still. Fresh
+  // walking triggers encounters in addSteps; finish only the current event here.
   return idle;
 }
 }

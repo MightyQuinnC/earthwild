@@ -5,4 +5,4 @@ else()
 endif()
 idf_component_register(SRCS "hw_board.cpp" INCLUDE_DIRS "."
   REQUIRES ${earthwild_bsp} waveshare__qmi8658 waveshare__pcf85063a
-           esp_driver_gpio esp_driver_i2c esp_timer)
+           esp_driver_gpio esp_driver_i2c esp_timer espressif__esp_lvgl_port)

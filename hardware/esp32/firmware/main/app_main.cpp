@@ -21,6 +21,7 @@
 #include "hw_nearby.h"
 #include "nearby_protocol.hpp"
 #include "away_trail.hpp"
+#include "power_mode.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
@@ -571,6 +572,7 @@ hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
 }
 
 extern "C" void app_main() {
+  hw::power_init();
   (void)std::time(nullptr); // Initialize the small libc clock lock before radio/model allocations.
   const auto nvsStatus=nvs_flash_init();
   ESP_ERROR_CHECK(hw_board_init());
@@ -778,6 +780,8 @@ extern "C" void app_main() {
         esp_ota_mark_app_invalid_rollback_and_reboot();
       } else if(savedRevision==revision&&esp_ota_mark_app_valid_cancel_rollback()==ESP_OK) trialConfirmed=true;
     }
+    const auto powerUpdate=hw::network_status().update;
+    hw::power_set_active(hw::needsPerformance(displayAwake,voiceHeld||voiceFinishDeadline,hw::audio_busy(),powerUpdate==hw::UpdateStage::Checking||powerUpdate==hw::UpdateStage::Downloading||powerUpdate==hw::UpdateStage::Ready));
     vTaskDelay(pdMS_TO_TICKS(20));
   }
 }

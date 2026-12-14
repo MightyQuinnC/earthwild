@@ -1,4 +1,5 @@
 #include "audio.hpp"
+#include "power_mode.hpp"
 #include "monster_banter.hpp"
 #include <algorithm>
 #include <atomic>
@@ -30,7 +31,7 @@ std::atomic<bool> enabled{true}, listening{false}, playing{false};
 std::atomic<std::uint32_t> generation{0};
 std::uint32_t currentGeneration=0;
 std::atomic<bool> captureRequested{false};
-bool rxEnabled=false;
+bool rxEnabled=false,outputOpen=false;
 bool initialized=false,attempted=false;
 static const std::int16_t toneTable[256]={0,804,1608,2410,3212,4011,4808,5602,6393,7179,7962,8739,9512,10278,11039,11793,12539,13279,14010,14732,15446,16151,16846,17530,18204,18868,19519,20159,20787,21403,22005,22594,23170,23731,24279,24811,25329,25832,26319,26790,27245,27683,28105,28510,28898,29268,29621,29956,30273,30571,30852,31113,31356,31580,31785,31971,32137,32285,32412,32521,32609,32678,32728,32757,32767,32757,32728,32678,32609,32521,32412,32285,32137,31971,31785,31580,31356,31113,30852,30571,30273,29956,29621,29268,28898,28510,28105,27683,27245,26790,26319,25832,25329,24811,24279,23731,23170,22594,22005,21403,20787,20159,19519,18868,18204,17530,16846,16151,15446,14732,14010,13279,12539,11793,11039,10278,9512,8739,7962,7179,6393,5602,4808,4011,3212,2410,1608,804,0,-804,-1608,-2410,-3212,-4011,-4808,-5602,-6393,-7179,-7962,-8739,-9512,-10278,-11039,-11793,-12539,-13279,-14010,-14732,-15446,-16151,-16846,-17530,-18204,-18868,-19519,-20159,-20787,-21403,-22005,-22594,-23170,-23731,-24279,-24811,-25329,-25832,-26319,-26790,-27245,-27683,-28105,-28510,-28898,-29268,-29621,-29956,-30273,-30571,-30852,-31113,-31356,-31580,-31785,-31971,-32137,-32285,-32412,-32521,-32609,-32678,-32728,-32757,-32767,-32757,-32728,-32678,-32609,-32521,-32412,-32285,-32137,-31971,-31785,-31580,-31356,-31113,-30852,-30571,-30273,-29956,-29621,-29268,-28898,-28510,-28105,-27683,-27245,-26790,-26319,-25832,-25329,-24811,-24279,-23731,-23170,-22594,-22005,-21403,-20787,-20159,-19519,-18868,-18204,-17530,-16846,-16151,-15446,-14732,-14010,-13279,-12539,-11793,-11039,-10278,-9512,-8739,-7962,-7179,-6393,-5602,-4808,-4011,-3212,-2410,-1608,-804};
 bool combatSound(Sound s){return s==Sound::Hit||s==Sound::Hurt||s==Sound::Fire||s==Sound::Magic||s==Sound::Ice||s==Sound::Heal;}
@@ -88,11 +89,22 @@ void impact(unsigned duration,bool hurt){
     if(esp_codec_dev_write(codec,pcm,count*sizeof(pcm[0]))!=ESP_CODEC_DEV_OK)return;
   }
 }
+esp_codec_dev_sample_info_t audioFormat(){esp_codec_dev_sample_info_t f{};f.bits_per_sample=16;f.channel=1;f.sample_rate=16000;f.mclk_multiple=256;return f;}
+bool openOutput(){
+ if(outputOpen)return true;
+ auto format=audioFormat();
+ if(esp_codec_dev_open(codec,&format)!=ESP_CODEC_DEV_OK){esp_codec_dev_close(codec);return false;}
+ outputOpen=true;esp_codec_dev_set_out_mute(codec,false);return true;
+}
+void closeOutput(){if(outputOpen){esp_codec_dev_close(codec);outputOpen=false;}}
 void task(void*) {
   Cue cue{};
   for(;;) {
     if(xQueueReceive(queue,&cue,portMAX_DELAY)!=pdTRUE) continue;
     if(!enabled || listening) continue;
+    hw::PowerBoost performance;
+    xSemaphoreTake(captureMutex,portMAX_DELAY);
+    if(!enabled||listening||!openOutput()){xSemaphoreGive(captureMutex);continue;}
     playing=true;currentGeneration=generation.load();
     const float voice=420.0f+(cue.species*83u)%620;
     switch(cue.sound) {
@@ -124,7 +136,8 @@ void task(void*) {
         break;
       }
     }
-    playing=false;
+    closeOutput();playing=false;
+    xSemaphoreGive(captureMutex);
   }
 }
 }
@@ -167,6 +180,7 @@ bool audio_init() {
   if(!codec) return initFailed();
   esp_codec_dev_sample_info_t format{};format.bits_per_sample=16;format.channel=1;format.sample_rate=16000;format.mclk_multiple=256;
   if(esp_codec_dev_open(codec,&format)!=ESP_CODEC_DEV_OK) return initFailed();
+  outputOpen=true;
   if(esp_codec_dev_set_out_vol(codec,100)!=ESP_CODEC_DEV_OK)return initFailed();
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
   // This watch records through its separate ES7210, not the ES8311 DAC.
@@ -180,10 +194,11 @@ bool audio_init() {
 #else
   if(esp_codec_dev_set_in_gain(codec,24)!=ESP_CODEC_DEV_OK)return initFailed();
 #endif
-  // ES8311's pinned codec driver has no input-mute callback. Stop the actual
-  // ESP32-S3 RX DMA channel instead; TX remains available for pet sounds.
-  if(i2s_channel_disable(rxChannel)!=ESP_OK) return initFailed();
-  rxEnabled=false;
+  // Let the codec driver stop DMA and power down both chips between uses.
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+  if(esp_codec_dev_close(microphone)!=ESP_CODEC_DEV_OK)return initFailed();
+#endif
+  closeOutput();rxEnabled=false;
   captureMutex=xSemaphoreCreateMutex();
   queue=xQueueCreate(8,sizeof(Cue));
   if(!captureMutex||!queue) return initFailed();
@@ -204,13 +219,26 @@ void audio_set_listening(bool yes) {
   xSemaphoreTake(captureMutex,portMAX_DELAY);
   const bool want=captureRequested.load();
   if(want&&!rxEnabled) {
-    const auto ret=i2s_channel_enable(rxChannel); // Also resets the stale RX queue.
-    if(ret==ESP_OK) rxEnabled=true;
-    else {captureRequested=false;ESP_LOGW("pet_audio","RX start failed: %s",esp_err_to_name(ret));}
+    // Keep TX/MCLK alive while the watch's separate ES7210 is recording.
+    bool ok=openOutput();
+    if(ok)esp_codec_dev_set_out_mute(codec,true);
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+    auto format=audioFormat();
+    if(ok)ok=esp_codec_dev_open(microphone,&format)==ESP_CODEC_DEV_OK;
+#endif
+    if(ok)rxEnabled=true;
+    else {
+      captureRequested=false;
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+      esp_codec_dev_close(microphone);
+#endif
+      closeOutput();ESP_LOGW("pet_audio","Microphone start failed");
+    }
   } else if(!want&&rxEnabled) {
-    const auto ret=i2s_channel_disable(rxChannel);
-    if(ret==ESP_OK) rxEnabled=false;
-    else ESP_LOGW("pet_audio","RX stop failed: %s",esp_err_to_name(ret));
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+    esp_codec_dev_close(microphone);
+#endif
+    rxEnabled=false;closeOutput();
   }
   listening=captureRequested.load()&&rxEnabled;
   xSemaphoreGive(captureMutex);
