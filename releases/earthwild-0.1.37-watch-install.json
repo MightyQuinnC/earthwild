@@ -1,0 +1,17 @@
+{
+  "version": "0.1.37",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "source_commit": "704cd0d",
+  "application": {
+    "bytes": 10696192,
+    "sha256": "8d341c811203d10640f28f2e8e49fcd6d00c8ceeeacfcf5326c718b147d0e789"
+  },
+  "installation": "Application-only USB update at0x20000; esptool exit0; device hash verified; fresh restart captured",
+  "runtime": "saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; setupComplete=1; UI ready; internal10791 largest7680 PSRAM5176612; no startup panic observed",
+  "preservation": "Existing configured save and archive loaded; no new game, erase or backup. State3/Monster/family layout unchanged. Profile codec4 retains old v1-v3 settings/hints/steps and adds paired chest storage.",
+  "features": "House/bed/desk-only Monster Dex; cooking and durable storage; companion corner and decoration; physical stable keeper with named swaps/drop-off/deep sleep/wake; envelope Journal/badges; notice boards; wooden town signs without A:Enter; settings cog; high-contrast HUD and curved outer controls retained.",
+  "tests": "Home/desk/roster guards; bed six-hour recovery; keeper swap/cancel/drop/sleep/wake/pickup and unchanged identities; board quest access; cooking button dimensions/exact costs/no XP or money; chest conservation, codec reload/CRC/overflow/failure atomicity; paired chest fault recovery and player platform441; calendar2454/timezone6640; daily steps, hints, settings190/NVS51; journal/notifications/map/dialogue/navigation/watch layout regressions.",
+  "physical_confirmation": "Installed firmware startup confirmed; native room/keeper/board visuals inspected; owner playtesting of new home/cooking remains available.",
+  "ota": "USB installed; OTA feed publication remains separate.",
+  "browser_demo": "Hosted website unchanged."
+}
