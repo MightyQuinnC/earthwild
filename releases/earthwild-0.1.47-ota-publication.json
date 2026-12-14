@@ -1,0 +1,23 @@
+{
+  "version": "0.1.47",
+  "source_commit": "3bb5df637fc80de394163ae930f1b9c5ce2b4220",
+  "site_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "site_commit": "570aa1a0932a5023e292c6dc2909bf1fe8388e56",
+  "deployment_id": "appgdep_6b1f90f049988191845bc0651e55d7c8",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_9cad809abfac819192a4fcb6c0b11e8c",
+  "status": "succeeded",
+  "hardware_installation": "Pending owner OTA installation; no USB flash, save backup or reset performed",
+  "preservation": "State3 13848 bytes, unchanged partitions and portable profile/archive formats; birthday memories are separate CRC-protected records in existing platform storage. Existing monsters, save, settings and Wi-Fi retained.",
+  "checks": "Full host suite and ten native LVGL UI suites passed. watch206 and shared browser WebAssembly built as 0.1.47. Existing save migration, cold archive, settings/NVS failure recovery and birthday pending/close tests passed.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, board/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 47,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.47.bin",
+    "format": 1,
+    "sha256": "4360e6920b80f96d26303de2c059a2249ca84291a4c559e75d14ded0bc0d4383",
+    "size": 11980512,
+    "version": "0.1.47"
+  },
+  "limits": "Physical watch install pending. Existing acknowledged birthdays without snapshots are not retroactively recreated. Link battle/trading remains a future gameplay unlock, not newly implemented here."
+}
