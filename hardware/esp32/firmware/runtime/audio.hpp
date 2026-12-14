@@ -2,11 +2,13 @@
 #include <cstddef>
 #include <cstdint>
 namespace hw {
-enum class Sound : std::uint8_t { Error, Happy, Grumpy, Discovery, Growth, Encounter, Stop, Hit, Fire, Magic, Ice, Heal, Hurt };
+enum class PetMood : unsigned char;
+enum class Sound : std::uint8_t { Error, Happy, Grumpy, Discovery, Growth, Encounter, Stop, Hit, Fire, Magic, Ice, Heal, Hurt, Banter };
 // One shared 16kHz/16bit/mono duplex codec; no continuously processed microphone.
 bool audio_init();
 void audio_enable(bool);
 void audio_play(Sound,unsigned species=0);
+void audio_banter(unsigned species,unsigned stage,PetMood mood,unsigned variation);
 void audio_stop();
 void audio_set_listening(bool);
 bool audio_busy();

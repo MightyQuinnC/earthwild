@@ -1,4 +1,5 @@
 #include "audio.hpp"
+#include "monster_banter.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -31,7 +32,7 @@ std::uint32_t currentGeneration=0;
 std::atomic<bool> captureRequested{false};
 bool rxEnabled=false;
 bool initialized=false,attempted=false;
-struct Cue {Sound sound;unsigned species;};
+struct Cue {Sound sound;unsigned species;unsigned stage=2;PetMood mood=PetMood::Happy;unsigned variation=0;};
 void releaseChannel(i2s_chan_handle_t& channel) {
   if(!channel) return;
   i2s_chan_info_t info{};
@@ -80,6 +81,16 @@ void task(void*) {
     playing=true;currentGeneration=generation.load();
     const float voice=420.0f+(cue.species*83u)%620;
     switch(cue.sound) {
+      case Sound::Banter:{
+        MonsterBanter talk{cue.species,cue.stage,cue.variation,cue.mood};
+        std::int16_t pcm[256];
+        for(unsigned n=0;n<talk.samples();n+=256){
+          if(!enabled||listening||generation.load()!=currentGeneration)break;
+          const unsigned count=std::min(256u,talk.samples()-n);
+          for(unsigned i=0;i<count;++i)pcm[i]=talk.sample(n+i);
+          if(esp_codec_dev_write(codec,pcm,count*sizeof(pcm[0]))!=ESP_CODEC_DEV_OK)break;
+        }break;
+      }
       case Sound::Error: note(175,90,2600);break;
       case Sound::Happy:note(voice,70);note(voice*1.25f,60);note(voice*1.5f,100);break;
       case Sound::Grumpy:note(voice*.65f,110);note(voice*.47f,140);break;
@@ -167,6 +178,7 @@ bool audio_init() {
 }
 void audio_enable(bool yes) { enabled=yes;if(!yes&&queue)xQueueReset(queue); }
 void audio_play(Sound sound,unsigned species) { if(enabled&&queue&&!listening){Cue cue{sound,species};xQueueSend(queue,&cue,0);} }
+void audio_banter(unsigned species,unsigned stage,PetMood mood,unsigned variation){if(enabled&&queue&&!listening){Cue cue{Sound::Banter,species,stage,mood,variation};xQueueSend(queue,&cue,0);}}
 void audio_stop() {++generation;if(queue)xQueueReset(queue);}
 void audio_set_listening(bool yes) {
   captureRequested=yes;listening=yes&&initialized;

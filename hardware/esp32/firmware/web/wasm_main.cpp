@@ -1,4 +1,5 @@
 #include "hearthwild.hpp"
+#include "pet_conversation.hpp"
 #include "hearthwild_ui.hpp"
 #include "save_journal.hpp"
 #include "away_trail.hpp"
@@ -437,14 +438,11 @@ EMSCRIPTEN_KEEPALIVE void earthwild_talk(int intent) {
   hw_ui_voice_status(false);
   const auto index=hw_ui_selected_monster();
   if(!game.settings.setupComplete||game.battle.phase!=BattlePhase::None||index>=game.monsterCount||game.monsters[index].sleeping||game.monsters[index].hibernating||hw_ui_growth_active())return;
-  const auto &pet=game.monsters[index];auto expression=UiPetExpression::Neutral;
-  if(!pet.hp||pet.hunger>=70||pet.playNeed>=80||pet.cleanliness<=20||pet.bond<25)expression=UiPetExpression::Sad;
-  else if(pet.hunger<50&&pet.playNeed<50&&pet.cleanliness>=50&&pet.bond>=50)expression=UiPetExpression::Happy;
-  switch(intent){case 2:expression=pet.hunger>=50?UiPetExpression::Sad:UiPetExpression::Happy;break;
-    case 3:expression=pet.playNeed>=50?UiPetExpression::Neutral:UiPetExpression::Happy;break;
-    case 4:expression=pet.cleanliness<50?UiPetExpression::Sad:UiPetExpression::Happy;break;
-    case 6:expression=pet.bond>=60?UiPetExpression::Happy:UiPetExpression::Neutral;break;default:break;}
-  hw_ui_pet_reaction(expression);if(game.settings.soundEnabled)sound(pet.hunger>=70?2:1,pet.species);
+  static hw::PetConversation conversation;
+  const auto& pet=game.monsters[index];const auto reply=conversation.ask(pet,intent,game.elapsedSecond);
+  hw_ui_pet_reaction(static_cast<UiPetExpression>(reply.mood),index);
+  if(game.settings.soundEnabled)sound(13+static_cast<int>(reply.mood),pet.species);
+
 }
 EMSCRIPTEN_KEEPALIVE void earthwild_listening(int yes){if(!birthdayCapture.active())hw_ui_voice_status(yes!=0);}
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
@@ -453,7 +451,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.27\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.28\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -474,7 +472,7 @@ int main() {
   hooks.birthday_due=birthdayDue;hooks.acknowledge_birthday=acknowledgeBirthday;hooks.share_birthday_card=shareBirthday;
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.update_status=[](){return "Current handheld game · 0.1.27";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.update_status=[](){return "Current handheld game · 0.1.28";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};
   hw_ui_init(&game,hooks);

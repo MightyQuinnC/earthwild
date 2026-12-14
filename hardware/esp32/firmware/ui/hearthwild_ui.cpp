@@ -75,6 +75,7 @@ enum class Icon {
   Location,
   Quests,
   Family,
+  ActionA, BackB,
   Count
 };
 enum class Command {
@@ -258,7 +259,7 @@ struct Context {
   unsigned bagItem = 0, bagQuantity = 1;
   unsigned char pendingSpell = 0;
   EntityId goodbyeId=0; unsigned goodbyeStart=0;
-  bool introShown = false, listening = false, noticeOpen = false;
+  bool introShown = false, listening = false, noticeOpen = false, voiceNotice = false;
   char noticeTitle[40]{}, noticeText[256]{};
   int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 32;
   int town = -1, travelTown = 0;
@@ -284,7 +285,8 @@ struct Context {
   bool familyMore = false, coldMore = false;
   Panel familyReturn = Panel::Monster;
   unsigned char guestSpecies = 0, guestStage = 1;
-  int gameScore = 0, gameAttempts = 0, berryX = 0, berryY = 0;
+  int gameScore = 0, gameAttempts = 0, berryX = 0, berryY = 0, berryFloor = 180;
+  lv_obj_t* berryObject=nullptr;
   unsigned gameFrame = 0, gameHideAt = 0;
   int memoryFirst = -1, memorySecond = -1;
   unsigned char memoryCards[8]{0, 1, 2, 3, 0, 1, 2, 3}, memoryMatched = 0;
@@ -341,7 +343,9 @@ const unsigned short glyphs[][16] = {
      0x7ffe, 0, 0},
     // Two parent records join one growing family branch.
     {0, 0x781e, 0x4812, 0x4812, 0x781e, 0x1008, 0x1008, 0x1ff8, 0x0180, 0x0180, 0x07e0, 0x0420,
-     0x0420, 0x0420, 0x07e0, 0}};
+     0x0420, 0x0420, 0x07e0, 0},
+    {0x0,0x7e0,0x7e0,0x1e78,0x1e78,0x1e78,0x1e78,0x1ff8,0x1ff8,0x1e78,0x1e78,0x1e78,0x1e78,0x1e78,0x1e78,0x0},
+    {0x0,0x1fe0,0x1fe0,0x1e78,0x1e78,0x1e78,0x1e78,0x1fe0,0x1fe0,0x1e78,0x1e78,0x1e78,0x1e78,0x1fe0,0x1fe0,0x0}};
 struct IconAsset {
   unsigned char data[16 * 16 * 4]{};
   lv_image_dsc_t d{};
@@ -551,12 +555,11 @@ lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int
 art::Mood companion_mood(unsigned index) {
   const auto& m=g.s->monsters[index];
   if(m.sleeping||m.hibernating)return art::Mood::Sleeping;
-  if(!m.hp||m.hp*4<stats(m).hp||m.bond<15)return art::Mood::Sad;
+  if(!m.hp)return art::Mood::Sad;
+  if(g.reactionMonster==index&&g.reactionUntil>lv_tick_get())return static_cast<art::Mood>(g.reaction);
+  if(m.hp*4<stats(m).hp||m.bond<15)return art::Mood::Sad;
   if(m.hunger>=85||m.playNeed>=90||m.cleanliness<15)return art::Mood::Angry;
   if(m.hunger>=75||m.playNeed>=80||m.bond<30)return art::Mood::Sad;
-  if(g.reactionMonster==index&&g.reactionUntil>lv_tick_get()){
-    return g.reaction==UiPetExpression::Happy?art::Mood::Happy:g.reaction==UiPetExpression::Sad?art::Mood::Sad:art::Mood::NotHappy;
-  }
   if(m.hunger>=60||m.playNeed>=60||m.cleanliness<=25||m.bond<45)return art::Mood::NotHappy;
   return art::Mood::Happy;
 }
@@ -780,10 +783,10 @@ void draw_bars() {
     }
   }
   auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, Ink);
-  auto *action = button(bottom, "A", 5, 7, 84, 44, Command::Interact);
+  auto *action = icon_button(bottom, Icon::ActionA, 5, 7, Command::Interact);
   auto *tent = icon_button(bottom, Icon::Tent, 97, 7, Command::Camp, !g.s->world.camp);
   icon_button(bottom, Icon::Map, 189, 7, Command::Navigate, 4);
-  auto *back = button(bottom, "B", 281, 7, 84, 44, Command::Back);
+  auto *back = icon_button(bottom, Icon::BackB, 281, 7, Command::Back);
   for(unsigned i=0;i<lv_obj_get_child_count(bottom);++i){
     auto* target=lv_obj_get_child(bottom,i);lv_obj_set_y(target,4);lv_obj_set_height(target,56);
     for(unsigned j=0;j<lv_obj_get_child_count(target);++j){auto* child=lv_obj_get_child(target,j);if(lv_obj_get_width(child)>10)lv_obj_center(child);}
@@ -2419,9 +2422,10 @@ void draw_berry(lv_obj_t *p) {
     if (i >= g.gameScore)
       lv_obj_set_style_opa(im, 70, 0);
   }
-  auto *berry = box(p, g.berryX, g.berryY, 52, 52, 0);
+  lv_obj_update_layout(p);g.berryFloor=std::max(90,int(lv_obj_get_content_height(p))-76);
+  auto *berry = box(p, g.berryX, g.berryY, 72, 72, 0);g.berryObject=berry;
   lv_obj_set_style_bg_opa(berry, LV_OPA_TRANSP, 0);
-  tile(berry, "care", 3, 2, 2, 48);
+  tile(berry, "care", 3, 12, 12, 48);
   lv_obj_add_flag(berry, LV_OBJ_FLAG_CLICKABLE);
   bind(berry, Command::GameCatch, 0, 0, LV_EVENT_PRESSED);
   box(p, 105, 222, 118, 13, 0x91a070, 5);
@@ -3016,7 +3020,7 @@ void render() {
   if (g.playerNameInput)
     std::snprintf(g.setupDraft.playerName, sizeof(g.setupDraft.playerName), "%s",
                   lv_textarea_get_text(g.playerNameInput));
-  g.battleFxLayer=nullptr;
+  g.battleFxLayer=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
   art::release_mood_cache();
   g.playerNameInput = nullptr;
@@ -3255,6 +3259,15 @@ void restore_archived_pet(EntityId id) {
       return;
     }
   open(Panel::Roster);
+}
+void finish_pet_game(Panel destination){
+  // Completed boards must never become a Back destination.
+  unsigned kept=0;
+  for(unsigned i=0;i<g.historyCount;++i){const auto panel=g.history[i].panel;
+    if(panel!=Panel::Berry&&panel!=Panel::Memory&&panel!=Panel::Games&&panel!=destination)g.history[kept++]=g.history[i];
+  }
+  g.historyCount=kept;g.gameHideAt=0;g.berryObject=nullptr;
+  g.panel=destination;g.bodyScroll=0;g.body=nullptr;g.dirty=true;
 }
 void command(Command c, int a, int b) {
   if (guardian_story_pending()) {
@@ -4051,8 +4064,10 @@ void command(Command c, int a, int b) {
     g.selected = a;
     g.jiggleUntil = lv_tick_get() + 700;
     dispatch({ActionKind::PetTap, static_cast<unsigned short>(a)});
-    cue(g.s->monsters[a].hunger >= 70 ? UiCue::Grumpy : UiCue::Happy, g.s->monsters[a].species);
-    hw_ui_pet_reaction(g.s->monsters[a].hunger>=70?UiPetExpression::Sad:UiPetExpression::Happy);
+    {const auto mood=companion_mood(a);
+     hw_ui_pet_reaction(static_cast<UiPetExpression>(mood),a);
+     cue(static_cast<UiCue>(13+static_cast<unsigned>(mood)),g.s->monsters[a].species);}
+
     break;
   case Command::GameStart:
     g.gameScore = g.gameAttempts = 0;
@@ -4077,7 +4092,7 @@ void command(Command c, int a, int b) {
     ++g.gameAttempts;
     if (g.gameScore >= 3) {
       dispatch({ActionKind::Play, g.selected});
-      open(Panel::Care);
+      finish_pet_game(Panel::Care);
       cue(UiCue::Happy, g.s->monsters[g.selected].species);
     } else {
       g.berryY = 29;
@@ -4099,7 +4114,7 @@ void command(Command c, int a, int b) {
         ++g.gameScore;
         if (g.gameScore >= 4) {
           dispatch({ActionKind::Play, g.selected});
-          open(Panel::Care);
+          finish_pet_game(Panel::Care);
           cue(UiCue::Happy, g.s->monsters[g.selected].species);
         }
       } else
@@ -4165,6 +4180,11 @@ void hw_ui_init(State *state, UiHooks hooks) {
   render();
 }
 void hw_ui_refresh() { g.dirty = true; }
+bool ui_pointer_held(){
+  for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))
+    if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER&&lv_indev_get_state(input)==LV_INDEV_STATE_PRESSED)return true;
+  return false;
+}
 void hw_ui_tick() {
   if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady)g.dirty=true;
   if (!g.s || !g.displayAwake)
@@ -4230,19 +4250,19 @@ void hw_ui_tick() {
     g.reactionUntil = 0;
     g.dirty = true;
   }
-  if (g.panel == Panel::Berry && now - g.gameFrame >= 100) {
+  if (g.panel == Panel::Berry && !ui_pointer_held() && now - g.gameFrame >= 100) {
     g.gameFrame = now;
     g.berryY += 9;
-    if (g.berryY > 218) {
+    if (g.berryY > g.berryFloor) {
       ++g.gameAttempts;
       g.berryY = 29;
       g.berryX = 34 + ((now + g.gameAttempts * 41) % 220);
       if (g.gameAttempts >= 6) {
-        open(Panel::Games);
+        finish_pet_game(Panel::Games);
         cue(UiCue::Grumpy, g.s->monsters[g.selected].species);
       }
     }
-    g.dirty = true;
+    if(g.panel==Panel::Berry&&g.berryObject)lv_obj_set_pos(g.berryObject,g.berryX,g.berryY);
   }
   if (g.panel == Panel::Memory && g.gameHideAt && now >= g.gameHideAt) {
     g.gameHideAt = 0;
@@ -4292,7 +4312,7 @@ void hw_ui_tick() {
     g.dirty = true;
   // Keep the touched LVGL objects alive until the physical release. Deleting
   // them mid-swipe resets the input device and can recognize one swipe twice.
-  if (g.dirty && !g.petGestureLatched)
+  if (g.dirty && !g.petGestureLatched && !ui_pointer_held())
     render();
   if (now - g.lastPetFrame >= 80) {
     g.lastPetFrame = now;
@@ -4301,11 +4321,18 @@ void hw_ui_tick() {
       const bool jiggle = g.jiggleUntil > now && g.petIndices[i] == g.selected;
       int angle = jiggle ? static_cast<int>(std::sin(now * 0.05) * 80)
                          : static_cast<int>(std::sin(now * (m.sleeping ? 0.001 : 0.002) + i) * 12);
+      const bool reacting=g.reactionUntil>now&&g.petIndices[i]==g.reactionMonster;
+      if(reacting){
+        if(g.reaction==UiPetExpression::Angry)angle=static_cast<int>(std::sin(now*.06)*45);
+        else if(g.reaction==UiPetExpression::Happy)angle=static_cast<int>(std::sin(now*.025)*20);
+        else angle=0;
+      }
       lv_image_set_rotation(g.petImages[i], m.hp?angle:0);
       const auto breathe=!m.hp?0.0:m.sleeping?0.008:0.014;
       lv_image_set_scale(g.petImages[i],g.petScales[i]*(1.0+std::sin(now*0.002+i)*breathe));
-      lv_obj_set_style_translate_y(
-          g.petImages[i], m.sleeping||!m.hp ? 0 : static_cast<int>(std::sin(now * (now<g.walkingUntil?0.018:0.003) + i) * (now<g.walkingUntil?5:2)), 0);
+      int lift=m.sleeping||!m.hp?0:static_cast<int>(std::sin(now*(now<g.walkingUntil?.018:.003)+i)*(now<g.walkingUntil?5:2));
+      if(reacting){if(g.reaction==UiPetExpression::Happy)lift=-static_cast<int>(std::abs(std::sin(now*.018))*7);else if(g.reaction==UiPetExpression::Sad)lift=2;else lift=0;}
+      lv_obj_set_style_translate_y(g.petImages[i],lift,0);
     }
   }
 }
@@ -4331,25 +4358,35 @@ void hw_ui_result(const Result &r) {
   if (r.events & Victory) {g.selected=g.s->party[featuredPartySlot(*g.s)];cue(UiCue::Happy,g.s->monsters[g.selected].species);hw_ui_pet_reaction(UiPetExpression::Happy);}
 }
 void hw_ui_notice(const char *title, const char *message) {
+  g.voiceNotice=false;
   std::snprintf(g.noticeTitle, sizeof(g.noticeTitle), "%s", title ? title : "");
   std::snprintf(g.noticeText, sizeof(g.noticeText), "%s", message ? message : "");
   open(Panel::Dialogue);
+}
+void dismiss_voice_notice() {
+  if(g.voiceNotice&&g.panel==Panel::Dialogue){
+    if(g.historyCount){const auto previous=g.history[--g.historyCount];g.panel=previous.panel;g.selected=previous.selected;g.teamPetView=previous.team;g.bodyScroll=previous.scroll;g.body=nullptr;}
+    else close();
+    g.dirty=true;
+  }
+  g.voiceNotice=false;
 }
 void hw_ui_voice_status(bool listening, const char *response) {
   g.listening = listening;
   if (listening)
     g.reactionUntil = 0;
-  if (response && *response)
-    hw_ui_notice("", response);
+  if(response&&*response){hw_ui_notice("",response);g.voiceNotice=true;}
+  else if(!listening) dismiss_voice_notice();
   g.dirty = true;
 }
-void hw_ui_pet_reaction(UiPetExpression expression) {
+void hw_ui_pet_reaction(UiPetExpression expression, unsigned char monster) {
   g.listening = false;
-  g.reaction = static_cast<unsigned>(expression) <= static_cast<unsigned>(UiPetExpression::Sad)
+  dismiss_voice_notice();
+  g.reaction = static_cast<unsigned>(expression) <= static_cast<unsigned>(UiPetExpression::Sleeping)
                    ? expression
                    : UiPetExpression::Neutral;
-  g.reactionMonster = hw_ui_selected_monster();
-  g.reactionUntil = lv_tick_get() + 2500;
+  g.reactionMonster = monster<g.s->monsterCount?monster:hw_ui_selected_monster();
+  g.reactionUntil = lv_tick_get() + 3200;
   g.dirty = true;
 }
 bool hw_ui_nearby_greeting(unsigned char species, unsigned char stage) {

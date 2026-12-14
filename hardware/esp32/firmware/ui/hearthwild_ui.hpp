@@ -5,8 +5,8 @@
 // All calls, including callbacks, run on the LVGL thread with the board's LVGL
 // lock held. Hooks perform runtime I/O; this renderer never writes flash itself.
 namespace hearthwild {
-enum class UiCue : unsigned char { Error, Happy, Grumpy, Discovery, Growth, Encounter, Stop, Hit, Fire, Magic, Ice, Heal, Hurt };
-enum class UiPetExpression : unsigned char { Happy, Neutral, Sad };
+enum class UiCue : unsigned char { Error, Happy, Grumpy, Discovery, Growth, Encounter, Stop, Hit, Fire, Magic, Ice, Heal, Hurt, BanterHappy, BanterNeutral, BanterSad, BanterAngry, BanterSleeping };
+enum class UiPetExpression : unsigned char { Happy, Neutral, Sad, Angry, Sleeping };
 // UI drafts are committed by runtime beside State3, never serialized by LVGL.
 struct UiPlayerSettings {
   std::uint16_t year = 2026;
@@ -80,7 +80,7 @@ void hw_ui_notice(const char *title, const char *message);
 // Runtime voice adapter may show its status here. No microphone is opened by UI.
 void hw_ui_voice_status(bool listening, const char *response = nullptr);
 // Cosmetic face bubble; preserves the current screen and expires after 2.5s.
-void hw_ui_pet_reaction(UiPetExpression expression);
+void hw_ui_pet_reaction(UiPetExpression expression, unsigned char monster = 255);
 // Returns false during interaction, sleep, growth, or an encounter so runtime
 // can defer a peer's cosmetic greeting. Does not mutate game state or grant loot.
 bool hw_ui_nearby_greeting(unsigned char species, unsigned char stage);

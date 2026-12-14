@@ -135,6 +135,8 @@ void run_session(uint32_t token, uint32_t session_id) {
     message(result.message, "I could not make out a phrase. Hold BOOT and try again.");
     const int64_t started = esp_timer_get_time();
     bool failed = false, closed = false, had_audio = false, timed_out = false;
+    unsigned frames=0,maximumPeak=0;int64_t lastLevelAt=started;
+    ESP_LOGI(TAG,"session=%u capture started",static_cast<unsigned>(session_id));
     multinet->clean(model_data);
     // The shared audio worker observes listening and stops its current cue.
     for (unsigned attempt = 0; hw::audio_busy() && attempt < 20 && current(token) == Request::Hold; ++attempt) vTaskDelay(pdMS_TO_TICKS(10));
@@ -172,8 +174,16 @@ void run_session(uint32_t token, uint32_t session_id) {
         }
         // A release/cancel can arrive during the bounded blocking codec read.
         // That in-flight chunk may include post-release samples: discard it.
-        had_audio = true;
+        had_audio = true;++frames;
+        unsigned peak=0,sum=0;
+        for(int i=0;i<chunk_samples;++i){const unsigned level=pcm[i]<0?-static_cast<int>(pcm[i]):pcm[i];if(level>peak)peak=level;sum+=level;}
+        if(peak>maximumPeak)maximumPeak=peak;
+        const auto now=esp_timer_get_time();
+        if(now-lastLevelAt>=1000000){lastLevelAt=now;ESP_LOGI(TAG,"session=%u mic frames=%u peak=%u mean=%u",static_cast<unsigned>(session_id),frames,peak,sum/static_cast<unsigned>(chunk_samples));}
         closed = detect(result);
+        // Buffered I2S reads may never block. Yield to lower-priority button/UI
+        // tasks even when speech decoding is slower than capture.
+        vTaskDelay(1);
         if (result.recognized) session_message(token, "I heard a phrase. Release BOOT to see the reply.");
         else if (closed) session_message(token, "Release BOOT, then try a shorter phrase.");
     }
@@ -185,10 +195,11 @@ void run_session(uint32_t token, uint32_t session_id) {
         std::memset(pcm, 0, chunk_samples * sizeof(int16_t));
         for (unsigned samples = 0; samples < kTailSamples && current(token) == Request::Finish; samples += static_cast<unsigned>(chunk_samples)) {
             if (detect(result)) break;
-            taskYIELD();
+            vTaskDelay(1);
         }
     }
     multinet->clean(model_data);
+    ESP_LOGI(TAG,"session=%u completed frames=%u peak=%u recognized=%d intent=%u failed=%d",static_cast<unsigned>(session_id),frames,maximumPeak,static_cast<int>(result.recognized),result.intent_id,static_cast<int>(failed));
     portENTER_CRITICAL(&state_lock);
     if (generation == token && (request == Request::Finish || request == Request::Cancel)) {
         if (request == Request::Cancel) {
@@ -306,7 +317,7 @@ extern "C" void hw_voice_finish(void) {
         message(status.message, "Finishing the pet phrase.");
     }
     portEXIT_CRITICAL(&state_lock);
-    if (active) { hw::audio_set_listening(false); xTaskNotifyGive(worker); }
+    if (active) { ESP_LOGI(TAG,"finish requested");hw::audio_set_listening(false); xTaskNotifyGive(worker); }
 }
 extern "C" void hw_voice_cancel(void) {
     portENTER_CRITICAL(&state_lock);

@@ -7,6 +7,7 @@ for(const name of ['phone','index']){
  let stopped=0;const made=[];const scope={window:{},document:{hidden:false},voices:[],stopAudio(){++stopped;},audio:{state:'running',currentTime:0,destination:{},createOscillator(){const o={frequency:{},connect(){},disconnect(){},start(t){this.startAt=t;},stop(t){this.stopAt=t;}};made.push(o);return o;},createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(v){assert(v<=.06);}},connect(){},disconnect(){}};}}};
  vm.runInNewContext('window.earthwildSound=function(cue,species){'+fn+'}',scope);
  for(const [cue,count] of [[7,2],[8,5],[9,4],[10,3],[11,3],[12,2]]){made.length=0;scope.window.earthwildSound(cue,0);assert.equal(made.length,count);assert(made.every(o=>o.frequency.value>0&&o.stopAt>o.startAt));for(const o of made)o.onended();assert.equal(scope.voices.length,0);}
+ for(let cue=13;cue<=17;++cue){made.length=0;scope.window.earthwildSound(cue,5);assert(made.length>=2&&made.length<=5);assert(made.every(o=>o.frequency.value>0&&o.stopAt>o.startAt));for(const o of made)o.onended();}
  made.length=0;scope.window.earthwildSound(6,0);assert.equal(stopped,1);assert.equal(made.length,0);
  scope.audio.state='suspended';scope.window.earthwildSound(8,0);assert.equal(made.length,0);
  if(name==='phone'){scope.audio.state='running';scope.document.hidden=true;scope.window.earthwildSound(7,0);assert.equal(made.length,0);}

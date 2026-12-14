@@ -85,4 +85,4 @@ the parent workspace. Keep browser distribution files synchronized from the
 shared native sources before publishing updates.
 
 
-Installed 2.06-inch watch release: **0.1.27** — [step-by-step setup and gameplay autosaves](releases/earthwild-0.1.27-watch-setup.md).
+Installed 2.06-inch watch release: **0.1.28** — [expressive companions and responsive input](releases/earthwild-0.1.28-watch-companions.md).

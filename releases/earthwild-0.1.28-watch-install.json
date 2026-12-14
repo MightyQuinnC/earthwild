@@ -1,0 +1,16 @@
+{
+  "version": "0.1.28",
+  "board": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+  "application": {
+    "bytes": 10665984,
+    "sha256": "900a8349bed1677f80ae4a25f95129c94d8107bc9176ba65f7f8493a87f8b960"
+  },
+  "ui_init_stack_bytes": 96,
+  "installation": "Final application-only update at 0x20000; device hash verified; restarted",
+  "runtime": "setupComplete=1; saves=1 archive=1 IMU=1 audio=1 voice=ESP_OK; UI ready; no startup panic observed",
+  "preservation": "No game-save, family-archive, Wi-Fi or preference erase; no new backup. Existing setup remains complete.",
+  "physical_confirmation": "Live diagnostic monitor attached; owner testing voice and game interactions. No successful spoken recognition claimed yet.",
+  "tests": "Full host suite; all-species bounded banter PCM; need/repetition/cooldown; native voice notices; actual pointer berry catch/held Back; post-win history for both games; miss exit; setup/Wi-Fi/notifications/layout",
+  "ota": "Native release counter 28; board-specific feed not published by this change",
+  "browser_demo": "Hosted demo unchanged; compatible browser source updated"
+}

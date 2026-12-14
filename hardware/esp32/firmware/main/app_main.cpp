@@ -12,6 +12,7 @@
 #include "step_detector.hpp"
 #include "network.hpp"
 #include "audio.hpp"
+#include "pet_conversation.hpp"
 #include "hw_voice.h"
 #include "hw_nearby.h"
 #include "nearby_protocol.hpp"
@@ -79,6 +80,7 @@ bool networkReady=false;
 std::uint64_t elapsedBase=0;
 std::uint32_t voiceSession=0;
 bool voiceHeld=false;
+std::int64_t voiceFinishDeadline=0;
 unsigned char voiceMonster=kNoIndex;
 bool nearbyReady=false;
 nvs_handle_t preferences=0;
@@ -199,7 +201,8 @@ Result breedPair(unsigned char a,unsigned char b,const Inheritance& choices) {
   publishCandidate(r,true);return r;
 }
 void setScreen(bool awake) {
-  hw_voice_cancel();voiceHeld=false;
+  hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;
+  hw_ui_voice_status(false,nullptr);
   hw_ui_set_display_awake(awake);
   if(!awake) hw::audio_stop();
   if(hw_board_set_screen_awake(awake)==ESP_OK) displayAwake=awake;
@@ -363,7 +366,10 @@ void setClock(unsigned short hour,unsigned short minute) {
 void cue(UiCue value,unsigned char species) {
   if(value==UiCue::Discovery)hw_board_vibrate(70);
   if(value==UiCue::Growth)hw_board_vibrate(180);
-  hw::audio_play(static_cast<hw::Sound>(value),species);
+  if(static_cast<unsigned>(value)>=13&&static_cast<unsigned>(value)<=17){
+    static unsigned variant=0;const auto index=hw_ui_selected_monster();
+    hw::audio_banter(species,index<game.monsterCount?game.monsters[index].stage:2,static_cast<hw::PetMood>(static_cast<unsigned>(value)-13),variant++%4);
+  }else hw::audio_play(static_cast<hw::Sound>(value),species);
 }
 void connectWifi(const char* ssid,const char* password) {
   if(!networkReady||!hw::network_connect(ssid,password)) hw::audio_play(hw::Sound::Error);
@@ -382,20 +388,7 @@ const char* updateStatus() {
 void installUpdate() {
   if(!savesEnabled||game.battle.phase!=BattlePhase::None||!hw::network_install_update()) hw::audio_play(hw::Sound::Error);
 }
-UiPetExpression voiceExpression(unsigned intent) {
-  if(!game.partyCount) return UiPetExpression::Neutral;
-  const auto& m=game.monsters[voiceMonster<game.monsterCount?voiceMonster:game.party[0]];
-  switch(intent) {
-    case 2:return m.hunger>=50?UiPetExpression::Sad:UiPetExpression::Happy;
-    case 3:return m.playNeed>=50?UiPetExpression::Neutral:UiPetExpression::Happy;
-    case 4:return m.cleanliness<50?UiPetExpression::Sad:UiPetExpression::Happy;
-    case 6:return m.bond>=60?UiPetExpression::Happy:UiPetExpression::Neutral;
-    default:break;
-  }
-  if(!m.hp||m.hunger>=70||m.playNeed>=80||m.cleanliness<=20||m.bond<25) return UiPetExpression::Sad;
-  if(m.hunger<50&&m.playNeed<50&&m.cleanliness>=50&&m.bond>=50) return UiPetExpression::Happy;
-  return UiPetExpression::Neutral;
-}
+hw::PetConversation petConversation;
 void nearbyEnable(bool yes) {
   if(!nearbyReady) {hw::audio_play(hw::Sound::Error);return;}
   hw_nearby_set_enabled(yes);
@@ -621,6 +614,7 @@ extern "C" void app_main() {
         if(pendingSteps&&hw_board_gui_lock(200)) {if(addAccepted(pendingSteps))pendingSteps=0;hw_board_gui_unlock();}
         powerOffRequested=true; // Existing autosave loop drains outstanding progress; no power-off save.
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
+        ESP_LOGI(TAG,"BOOT down: session=%u",static_cast<unsigned>(voiceSession+1));
         hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {
           voiceMonster=hw_ui_selected_monster();
@@ -628,24 +622,42 @@ extern "C" void app_main() {
           for(unsigned i=0;i<game.partyCount;++i) nearbyMonster=nearbyMonster||game.party[i]==voiceMonster;
           const bool mayTalk=displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&voiceMonster<game.monsterCount&&!game.monsters[voiceMonster].sleeping&&!game.monsters[voiceMonster].hibernating;
           hw_board_gui_unlock();
-          if(!mayTalk) continue;
-          ++voiceSession;voiceHeld=hw_voice_start(voiceSession);
+          if(!mayTalk){ESP_LOGW(TAG,"Voice rejected: screen=%d setup=%u saved=%d",static_cast<int>(displayAwake.load()),game.settings.setupComplete,static_cast<int>(savesEnabled.load()));continue;}
+          ++voiceSession;voiceFinishDeadline=0;voiceHeld=hw_voice_start(voiceSession);
+          ESP_LOGI(TAG,"Voice start: session=%u accepted=%d",static_cast<unsigned>(voiceSession),static_cast<int>(voiceHeld));
           if(hw_board_gui_lock(200)) {
             const auto status=hw_voice_status();hw_ui_voice_status(voiceHeld,status.message);hw_board_gui_unlock();
           }
         }
-      } else if(input.type==HW_BOARD_BOOT_RELEASE) {if(voiceHeld) {hw_voice_finish();voiceHeld=false;}}
-      else {hw_voice_cancel();voiceHeld=false;}
+      } else if(input.type==HW_BOARD_BOOT_RELEASE) {
+        ESP_LOGI(TAG,"BOOT up: session=%u held=%d",static_cast<unsigned>(voiceSession),static_cast<int>(voiceHeld));
+        if(voiceHeld){
+          voiceHeld=false;voiceFinishDeadline=esp_timer_get_time()+8000000;
+          if(hw_board_gui_lock(200)){hw_ui_voice_status(false,"Thinking...");hw_board_gui_unlock();}
+          hw_voice_finish();
+        }
+      }
+      else {hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;if(hw_board_gui_lock(100)){hw_ui_voice_status(false,nullptr);hw_board_gui_unlock();}}
     }
     hw_voice_result_t spoken{};
     while(hw_voice_poll(&spoken)) {
       if(spoken.session_id!=voiceSession||spoken.canceled) continue;
+      voiceFinishDeadline=0;
+      ESP_LOGI(TAG,"Voice reply: session=%u recognized=%d intent=%u confidence=%.2f",static_cast<unsigned>(spoken.session_id),static_cast<int>(spoken.recognized),spoken.intent_id,static_cast<double>(spoken.confidence));
       if(hw_board_gui_lock(100)) {
-        if(spoken.recognized) hw_ui_pet_reaction(voiceExpression(spoken.intent_id));
-        else hw_ui_voice_status(false,spoken.message);
-        if(spoken.recognized&&game.partyCount) {const auto& m=game.monsters[voiceMonster<game.monsterCount?voiceMonster:game.party[0]];hw::audio_play(m.hunger>=70?hw::Sound::Grumpy:hw::Sound::Happy,m.species);}
+        if(spoken.recognized&&voiceMonster<game.monsterCount){
+          const auto& m=game.monsters[voiceMonster];const auto reply=petConversation.ask(m,spoken.intent_id,actualElapsed());
+          ESP_LOGI(TAG,"Pet reply: species=%u mood=%u",m.species,static_cast<unsigned>(reply.mood));
+          hw_ui_pet_reaction(static_cast<UiPetExpression>(reply.mood),voiceMonster);
+          hw::audio_banter(m.species,m.stage,reply.mood,reply.variation);
+        }else hw_ui_voice_status(false,spoken.message);
         hw_board_gui_unlock();
       }
+    }
+    if(voiceFinishDeadline&&micros>=voiceFinishDeadline){
+      voiceFinishDeadline=0;hw_voice_cancel();
+      ESP_LOGW(TAG,"Voice finish timed out: session=%u",static_cast<unsigned>(voiceSession));
+      if(hw_board_gui_lock(100)){hw_ui_voice_status(false,"Please try a shorter phrase.");hw_board_gui_unlock();}
     }
     if(micros-lastTick>=1000000) {
       lastTick=micros;
