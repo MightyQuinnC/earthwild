@@ -1,14 +1,15 @@
 #pragma once
 #include "platform_clock.hpp"
 #include "hearthwild.hpp"
+#include "home_supplies.hpp"
 namespace hw {
 struct DiscoveryHint { const char* speaker; const char* text; };
 inline DiscoveryHint discoveryHint(unsigned id) {
  static const DiscoveryHint hints[]={
- {"Pip the keeper","Care builds trust. Fighting and walking earn experience."},
- {"Pip the keeper","Stay on the northern road toward Lanternford before braving the rocky east."},
- {"Pip the keeper","A baby grows young at level 10, then becomes an adult at level 20."},
- {"Pip the keeper","Gondwanaland may be closer whenever neighbors learn to trust each other."},
+ {"Pip the keeper","I have heard of something along the road north of Hearth. Try setting North on your map."},
+ {"Pip the keeper","The northern town feels different now. Someone mentioned a distant bell along the eastern road."},
+ {"Pip the keeper","Two town lights are shining again. I have heard curious things about the trail southwest of Hearth."},
+ {"Pip the keeper","You have been farther than I have! Keep an ear out near the mountains and the water. Who knows what comes next?"},
  {"Pip the keeper","Try asking: Are you hungry? Your companion answers in its own voice."},
  {"Pip the keeper","Ask: Want to play? Even a grumpy conversation is time spent together."},
  {"Pip the keeper","A full belly does not mean your companion wants another meal."},
@@ -27,8 +28,8 @@ inline DiscoveryHint discoveryHint(unsigned id) {
  {"Neri the inventor","A spell can be useful outside a fight. Keep unusual talents in the family."},
  {"Tobin the trader","Treats spend a battle turn. Better food helps recruitment, but willingness still matters."},
  {"Tobin the trader","More treats help less each time. A strong team can also impress a wild monster."},
- {"Tobin the trader","Owning many of one species makes another harder to recruit."},
- {"Tobin the trader","Distant towns stock different supplies. Visit old shops as your journey grows."},
+ {"Tobin the trader","I found a recipe for Glazed Meat: two Meat, two Magic dust and two Wood. I have copied it into your recipe book."},
+ {"Tobin the trader","Here is my Star Roast recipe: two Glazed Meat, four Magic dust and three Wood. Keep it in your recipe book."},
  {"Iona the breeder","Only unrelated adult males and females can become parents."},
  {"Iona the breeder","Time together builds Team Bond. Any companions can become friends."},
  {"Iona the breeder","Breeding strengthens the next generation. Even a humble family can become formidable."},
@@ -48,18 +49,30 @@ inline unsigned claimDiscovery(PlatformProfile& p,hearthwild::State& s,unsigned 
  unsigned id=0;
  if(source<8){
   const auto day=static_cast<std::uint16_t>((s.wallMinute/1440)%65534+1);
-  if(p.hintDays[source]==day)return p.dailyHints[source];
+  if(p.hintDays[source]==day){
+   const unsigned saved=p.dailyHints[source];
+   if(source==5&&saved==22){learnHomeRecipe(p,2);}
+   if(source==5&&saved==23){learnHomeRecipe(p,3);}
+   return saved;
+  }
   const unsigned seed=static_cast<unsigned>(p.clockNonce)^(day*2654435761u)^(source*2246822519u);
-  const unsigned pool=source==0?8:4,base=source*4;
+  if(source==0){
+   id=!s.world.guardianDefeated[0]?0:!s.world.guardianDefeated[1]?1:!s.world.guardianDefeated[2]?2:3;
+   p.hintDays[0]=day;p.dailyHints[0]=id;p.learnedHints|=1ull<<id;return id;
+  }
+  const unsigned pool=4,base=source*4;
   id=base+(seed%pool);
-  // Hearth's one caretaker owns both care and speech knowledge; still one saved hint per day.
+  // Other NPCs keep their own daily knowledge pools.
   for(unsigned i=0;i<pool;++i){const unsigned pick=base+(seed+i)%pool;if(!(p.learnedHints&(1ull<<pick))){id=pick;break;}}
   if(source==6&&s.breederUnlocked){
    const unsigned pick=32+seed%hearthwild::kRecipeCount;
    if(!(p.learnedHints&(1ull<<pick)))id=pick;
   }
+  if(source==5){if(!homeRecipeKnown(p,2))id=22;else if(!homeRecipeKnown(p,3))id=23;}
   p.hintDays[source]=day;p.dailyHints[source]=id;
  }else id=32+detail%hearthwild::kRecipeCount;
+ if(id==22){learnHomeRecipe(p,2);}
+ if(id==23){learnHomeRecipe(p,3);}
  p.learnedHints|=1ull<<id;
  if(id>=32)s.knownRecipeHints|=1u<<(id-32);
  return id;

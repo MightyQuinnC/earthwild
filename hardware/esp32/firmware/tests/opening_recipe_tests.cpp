@@ -1,0 +1,11 @@
+#include "../runtime/opening_story.hpp"
+#include "../runtime/home_supplies.hpp"
+#include <cassert>
+#include <cstring>
+#include <cstdio>
+using namespace hearthwild;using namespace hw;
+int main(){auto s=createGame(17,720);PlatformProfile p{};assert(!openingPending(p)&&openingPhase(p)==0);const auto existing=s;assert(!advanceOpening(s,p,1,nullptr)&&!std::memcmp(&s,&existing,sizeof(s)));beginOpening(p);assert(openingPending(p));
+ for(unsigned phase=1;phase<=8;++phase){assert(openingPhase(p)==phase);const auto before=s;if(phase==3){assert(!advanceOpening(s,p,phase," ")&&openingPhase(p)==3&&!std::memcmp(&before,&s,sizeof(s)));}assert(advanceOpening(s,p,phase,phase==3?"Pebble":nullptr));std::vector<std::uint8_t>data;assert(encodePlatformProfile(p,data));PlatformProfile restart{};assert(decodePlatformProfile(data.data(),data.size(),restart)&&openingPhase(restart)==phase+1);p=restart;assert(validateState(s));}
+ assert(!openingPending(p)&&openingPhase(p)==9&&!std::strcmp(s.monsters[0].nickname,"Pebble")&&s.world.direction==0&&!s.world.inTown);assert(!std::memcmp(existing.lineage,s.lineage,sizeof(s.lineage)));
+ auto kitchen=existing;PlatformProfile recipes{};assert(homeRecipeKnown(recipes,0)&&homeRecipeKnown(recipes,1)&&!homeRecipeKnown(recipes,2)&&!homeRecipeKnown(recipes,3));kitchen.inventory.treats[0]=8;kitchen.inventory.treats[1]=4;kitchen.inventory.dust=20;kitchen.inventory.wood=20;sealState(kitchen);const auto untouched=kitchen;assert(!cookHome(kitchen,recipes,2)&&!std::memcmp(&untouched,&kitchen,sizeof(kitchen)));assert(claimTrailRecipe(recipes,{EncounterType::Cache,3,0})==2);assert(cookHome(kitchen,recipes,2));assert(claimTrailRecipe(recipes,{EncounterType::Clue,5,0})==3);assert(cookHome(kitchen,recipes,3));assert(claimTrailRecipe(recipes,{EncounterType::Cache,3,0})<0);assert(claimTrailRecipe(recipes,{EncounterType::Merchant,10,0})<0);assert(!openingPending(recipes));std::vector<std::uint8_t>data;assert(encodePlatformProfile(recipes,data));PlatformProfile restored{};assert(decodePlatformProfile(data.data(),data.size(),restored)&&homeRecipeKnown(restored,2)&&homeRecipeKnown(restored,3));
+ puts("PASS mandatory opening stages persist across reload, atomic starter naming, existing games skipped, North departure; two starter recipes, discovered-only advanced cooking, trail notes, no duplicate/merchant unlock and profile compatibility");}

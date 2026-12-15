@@ -30,6 +30,9 @@ struct UiWifiScan {
   std::uint32_t revision=0; unsigned char count=0; bool scanning=false, failed=false;
 };
 struct UiHooks {
+  unsigned (*opening_phase)() = nullptr;
+  Result (*opening_next)(unsigned phase,const char* name) = nullptr;
+  bool (*recipe_known)(unsigned recipe) = nullptr;
   Result (*reset_game)() = nullptr;
   const char* (*build_version)() = nullptr;
   bool (*link_owned)() = nullptr;

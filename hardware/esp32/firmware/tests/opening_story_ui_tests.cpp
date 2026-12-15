@@ -1,0 +1,12 @@
+#include "../ui/hearthwild_ui.cpp"
+#include "../runtime/opening_story.hpp"
+#include <cassert>
+#include <cstring>
+#include <vector>
+#include <cstdio>
+using namespace hearthwild;
+State* model;hw::PlatformProfile profile;
+bool text(lv_obj_t*o,const char*value){if(lv_obj_check_type(o,&lv_label_class)&&std::strstr(lv_label_get_text(o),value))return true;for(unsigned i=0;i<lv_obj_get_child_count(o);++i)if(text(lv_obj_get_child(o,i),value))return true;return false;}
+int main(){lv_init();auto*d=lv_display_create(410,502);std::vector<unsigned char>pixels(410*502*4);lv_display_set_color_format(d,LV_COLOR_FORMAT_ARGB8888);lv_display_set_buffers(d,pixels.data(),nullptr,pixels.size(),LV_DISPLAY_RENDER_MODE_FULL);lv_display_set_flush_cb(d,[](lv_display_t*d,const lv_area_t*,unsigned char*){lv_display_flush_ready(d);});auto s=createGame(17,720);model=&s;s.settings.setupComplete=1;s.world.inTown=1;s.monsters[0].growthShownStage=s.monsters[0].stage;sealState(s);hw::beginOpening(profile);UiHooks h{};h.opening_phase=[](){return hw::openingPhase(profile);};h.opening_next=[](unsigned phase,const char*name){return hw::advanceOpening(*model,profile,phase,name);};h.rename_pet=[](EntityId id,const char*name){return renameMonster(*model,id,name);};hw_ui_init(&s,h);
+ for(unsigned phase=1;phase<=8;++phase){render();assert(hw::openingPhase(profile)==phase);command(Command::Navigate,3,0);command(Command::Back,0,0);assert(hw::openingPhase(profile)==phase);if(phase==3){assert(g.petNameInput);lv_textarea_set_text(g.petNameInput,"Pebble");command(Command::RenameSave,0,0);}else{if(phase==5)assert(text(g.root,"kids")||text(g.root,"Gondwanaland"));if(phase==6)assert(text(g.root,"top buttons"));lv_tick_inc(1600);unsigned pages=0;while(g.openingMore){assert(++pages<12);command(Command::Interact,0,0);render();}lv_refr_now(d);if(phase==1||phase==5||phase==6){char path[80];std::snprintf(path,sizeof(path),"/tmp/ew157-opening-%u.bgra",phase);auto*f=std::fopen(path,"wb");assert(f);std::fwrite(pixels.data(),1,pixels.size(),f);std::fclose(f);}command(Command::Interact,0,0);}assert(hw::openingPhase(profile)==phase+1);}
+ assert(!opening_active()&&s.world.direction==0&&!s.world.inTown&&!std::strcmp(s.monsters[0].nickname,"Pebble")&&validateState(s));hw_ui_init(&s,h);render();assert(!opening_active());profile={};hw_ui_init(&s,h);assert(!opening_active());puts("PASS mandatory animated wake/greet/name/walk/Pip-childhood/header/footer/North sequence, input locks, no page skipping, saved phase resume, existing games not forced and watch-sized render captures");}

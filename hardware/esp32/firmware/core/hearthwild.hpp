@@ -233,6 +233,7 @@ ArchiveStatus initialArchiveBatch(const State&, std::uint32_t& cursor, ArchiveBa
 ArchiveStatus archiveDeltaBatch(const State& before, const State& candidate, std::uint32_t& cursor, ArchiveBatch&, bool& done);
 Result coldArchive(State& candidate, std::uint8_t residentIndex);
 Result restoreCold(State& candidate, const PetRecord&);
+const char* guardianFoodClue(unsigned town);
 bool guardianRecruited(const State&, unsigned town);
 bool guardianRematch(const State&);
 std::uint8_t guardianSpecies(unsigned town);

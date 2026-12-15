@@ -1,4 +1,5 @@
 #include "../runtime/home_supplies.hpp"
+#include "../runtime/opening_story.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hw_board.h"
 #include "hearthwild.hpp"
@@ -198,9 +199,11 @@ Result dispatch(Action action) {
   if(update==hw::UpdateStage::Downloading||update==hw::UpdateStage::Ready) return locked();
   if(action.kind==ActionKind::SetSleepSchedule&&!game.settings.setupComplete)return locked();
   Result clock{};if(!beginCandidate(clock))return locked();
+  const auto priorEvent=candidate.event;
   auto r=act(candidate,action,&familyArchive);
   if(r)r.events|=clock.events;
   else {publishCandidate(clock);return r;}
+  if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: %s. You can now cook it at home.",hw::homeRecipes[recipe].name);}
   publishCandidate(r,hw::checkpointAction(action.kind));
   if(r&&(r.events&Changed)&&action.kind!=ActionKind::PetTap&&savedRevision!=revision) urgent=true;
   hw::audio_enable(game.settings.soundEnabled);
@@ -230,7 +233,7 @@ bool addAccepted(unsigned count) {
   if(!savesEnabled||!game.settings.setupComplete) return false;
   if(hw_ui_growth_active()) game.interactUntilSecond=game.elapsedSecond+2;
   Result clock{};if(!beginCandidate(clock))return false;
-  auto r=addSteps(candidate,count,&familyArchive,linkSession.active());if(r)r.events|=clock.events;
+  auto r=addSteps(candidate,count,&familyArchive,linkSession.active()||hw::openingPending(candidateProfile));if(r)r.events|=clock.events;
   const bool accepted=publishCandidate(r);hw_ui_result(r);return accepted;
 }
 bool flushSave() {
@@ -359,6 +362,9 @@ Result savePlayerSettings(const UiPlayerSettings& input,bool finishSetup) {
   if(!publishCandidate(result,true,true))return result;
   hw::audio_enable(game.settings.soundEnabled);return result;
 }
+Result openingNext(unsigned phase,const char* name){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");
+ auto r=hw::advanceOpening(candidate,candidateProfile,phase,name);if(!r)return r;r.events|=clock.events;publishCandidate(r,true);return r;
+}
 bool birthdayCalendar(hw::CalendarTime& local) {
   auto p=playerPlatform.profile();const auto raw=rawClockSecond(p);return hw::localCalendar(raw+p.rawToUtcSecond,p.timeZone,p.automaticDst,local);
 }
@@ -379,7 +385,7 @@ bool birthdayCard(unsigned year,hw::BirthdayMemory& out) {
 }
 unsigned birthdayYears(std::uint16_t* years,unsigned capacity) {return birthdayAlbum.years(game.gameUuid,years,capacity);}
 Result renamePet(EntityId id,const char* name){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=renameMonster(candidate,id,name);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
-Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
+Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,candidateProfile,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result chestTransfer(unsigned item,unsigned quantity,bool deposit){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::transferHome(candidate,candidateProfile,item,quantity,deposit);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 int claimHint(unsigned source,unsigned detail) {
   Result clock{};if(!beginCandidate(clock))return -1;
@@ -631,9 +637,10 @@ extern "C" void app_main() {
     hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
+    hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
     hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
-    hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
+    hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&((1ull<<46)-1);};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;
     hw_ui_init(&game,hooks);
     ESP_LOGI(TAG,"Earthwild UI ready: setupComplete=%u",static_cast<unsigned>(game.settings.setupComplete));

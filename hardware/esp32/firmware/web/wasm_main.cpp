@@ -1,4 +1,5 @@
 #include "../runtime/home_supplies.hpp"
+#include "../runtime/opening_story.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hearthwild.hpp"
 #include "pet_conversation.hpp"
@@ -330,8 +331,10 @@ Result dispatch(Action action) {
   if(!mayMutate()||(action.kind==ActionKind::SetSleepSchedule&&!game.settings.setupComplete))return rejected();
   const auto prior=playerPlatform.profile();Result clock{};
   if(!beginCandidate(clock))return rejected();
+  const auto priorEvent=candidate.event;
   auto r=act(candidate,action,&familyArchive);
   if(!r){publishCandidate(clock,clockNeedsSave(prior,clock));return r;}
+  if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: %s. You can now cook it at home.",hw::homeRecipes[recipe].name);}
   r.events|=clock.events;publishCandidate(r);return r;
 }
 Result breedPair(unsigned char a,unsigned char b,const Inheritance& inherited) {
@@ -342,7 +345,7 @@ Result breedPair(unsigned char a,unsigned char b,const Inheritance& inherited) {
 void addStepsForTest(unsigned count) {
   if(!mayMutate()||!game.settings.setupComplete)return;
   Result clock{};if(!beginCandidate(clock))return;
-  auto r=addSteps(candidate,count,&familyArchive);r.events|=clock.events;
+  auto r=addSteps(candidate,count,&familyArchive,hw::openingPending(candidateProfile));r.events|=clock.events;
   publishCandidate(r);hw_ui_result(r);
 }
 EntityId familyRoot(unsigned char index){return index<game.monsterCount?game.monsters[index].id:0;}
@@ -390,6 +393,9 @@ Result savePlayerSettings(const UiPlayerSettings& draft,bool finish) {
   auto r=hw::applyPlayerSettings(candidate,candidateProfile,draft,finish,candidateRawSecond,actualElapsed());
   if(!r){publishCandidate(clock);return r;}r.events|=clock.events;publishCandidate(r);return r;
 }
+Result openingNext(unsigned phase,const char* name){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");
+ auto r=hw::advanceOpening(candidate,candidateProfile,phase,name);if(!r)return r;r.events|=clock.events;publishCandidate(r,true);return r;
+}
 bool birthdayCalendar(hw::CalendarTime& local) {
   const auto& p=playerPlatform.profile();std::int64_t raw=0;return rawNow(raw)&&hw::localCalendar(raw+p.rawToUtcSecond,p.timeZone,p.automaticDst,local);
 }
@@ -410,7 +416,7 @@ bool birthdayCard(unsigned year,hw::BirthdayMemory& out) {
 }
 unsigned birthdayYears(std::uint16_t* years,unsigned capacity) {return birthdayAlbum.years(game.gameUuid,years,capacity);}
 Result renamePet(EntityId id,const char* name){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=renameMonster(candidate,id,name);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
-Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
+Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,candidateProfile,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result chestTransfer(unsigned item,unsigned quantity,bool deposit){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::transferHome(candidate,candidateProfile,item,quantity,deposit);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 int claimHint(unsigned source,unsigned detail) {
   Result clock{};if(!beginCandidate(clock))return -1;
@@ -490,7 +496,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.56\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.57\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -509,13 +515,14 @@ int main() {
   hooks.wifi_setup_available=false;
   hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
   hooks.player_settings=playerSettings;hooks.preview_player_settings=previewPlayer;hooks.save_player_settings=savePlayerSettings;
-  hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
+  hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
+    hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
-    hooks.learned_hints=[](){return playerPlatform.profile().learnedHints;};hooks.claim_hint=claimHint;
+    hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&((1ull<<46)-1);};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;hooks.share_birthday_card=shareBirthday;
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.56";};hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.56";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.57";};hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.57";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};
   hw_ui_init(&game,hooks);

@@ -6,6 +6,10 @@ mkdir -p "$out"
 cd "$root"
 python3 tools/check_release_identity.py
 python3 tests/release_identity_tests.py
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/platform_clock.cpp tests/pip_food_tests.cpp -o "$out/pip-food-tests"
+"$out/pip-food-tests"
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/platform_clock.cpp tests/opening_recipe_tests.cpp -o "$out/opening-recipe-tests"
+"$out/opening-recipe-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror -Itests/reset-fakes runtime/factory_reset.cpp tests/factory_reset_tests.cpp -o "$out/factory-reset-tests"
 "$out/factory-reset-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/zoom_travel_tests.cpp -o "$out/zoom-travel-tests"

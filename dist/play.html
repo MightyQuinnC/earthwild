@@ -17,7 +17,7 @@
 </head>
 <body>
 <main class="shell">
-<header class="brand"><h1>EARTHWILD</h1><span class="build">Phone · 0.1.56</span></header>
+<header class="brand"><h1>EARTHWILD</h1><span class="build">Phone · 0.1.57</span></header>
 <section class="stage" id="stage" aria-label="Earthwild game">
 <div class="screen" id="screen">
 <canvas id="game" width="368" height="448" tabindex="0" aria-label="Earthwild game touchscreen"></canvas>
@@ -40,9 +40,9 @@
 <h3 class="sheetTitle">Walking override · test controls</h3>
 <div class="stepButtons"><button id="walk300" disabled>+300 steps</button><button id="walk1200" disabled>+1,200 steps</button></div>
 <p class="sheetNote">These steps are simulated. This browser does not count your steps while your phone is locked.</p>
-<p class="versionNote">Earthwild · 0.1.56</p>
+<p class="versionNote">Earthwild · 0.1.57</p>
 </dialog>
-<script src="/birthday-export.js?build=21b1e0ebcde85096"></script>
+<script src="/birthday-export.js?build=99fef7abd9536052"></script>
 <script id="phone-shell">
 (function(){
 'use strict';
@@ -74,7 +74,7 @@ window.earthwildSound=function(cue,species){
  var start=audio.currentTime+.01;
  notes.forEach(function(n){var o=audio.createOscillator(),g=audio.createGain();o.type=cue>=13?'triangle':cue===7||cue===12?'triangle':cue===8?'sawtooth':'sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.06,start+.01);g.gain.linearRampToValueAtTime(0,start+n[1]);o.connect(g);g.connect(audio.destination);o.start(start);o.stop(start+n[1]+.01);voices.push(o);o.onended=function(){o.disconnect();g.disconnect();var i=voices.indexOf(o);if(i>=0)voices.splice(i,1);};start+=n[1];});
 };
-window.Module={locateFile:function(path){return '/'+path+'?build=21b1e0ebcde85096';},onRuntimeInitialized:function(){ready=true;document.getElementById('loading').hidden=true;controls();say('Ready to play. Progress autosaves.');fit();},onAbort:function(){ready=false;controls();cancelPointer();cancelTalk();stopAudio();document.getElementById('loading').hidden=false;document.getElementById('loading-text').textContent='Could not load. Refresh to try again.';say('The game could not start. Your saved progress is preserved.',true);}};
+window.Module={locateFile:function(path){return '/'+path+'?build=99fef7abd9536052';},onRuntimeInitialized:function(){ready=true;document.getElementById('loading').hidden=true;controls();say('Ready to play. Progress autosaves.');fit();},onAbort:function(){ready=false;controls();cancelPointer();cancelTalk();stopAudio();document.getElementById('loading').hidden=false;document.getElementById('loading-text').textContent='Could not load. Refresh to try again.';say('The game could not start. Your saved progress is preserved.',true);}};
 function move(e,down){if(!ready||!awake||capturingBirthday)return;e.preventDefault();var b=canvas.getBoundingClientRect();if(b.width&&b.height)Module._earthwild_pointer(Math.round((e.clientX-b.left)*368/b.width),Math.round((e.clientY-b.top)*448/b.height),down?1:0);}
 canvas.addEventListener('pointerdown',function(e){if(!ready||!awake||capturingBirthday||activePointer!==null)return;unlock();activePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch(_){}move(e,true);});
 canvas.addEventListener('pointermove',function(e){if(activePointer===e.pointerId)move(e,true);});
@@ -105,7 +105,7 @@ microphone.addEventListener('pointerdown',function(e){e.preventDefault();try{mic
 microphone.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();startTalk();}});microphone.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();finishTalk();}});
 document.querySelectorAll('[data-intent]').forEach(function(button){button.onclick=function(){if(!ready||!awake||capturingBirthday)return;cancelTalk();Module._earthwild_talk(Number(button.dataset.intent));closeSheet('phrases');say('Your companion heard you.');};});
 document.addEventListener('visibilitychange',function(){cancelPointer();cancelTalk();if(ready)Module._earthwild_visible(document.hidden?0:1);if(document.hidden)stopAudio();});window.addEventListener('blur',function(){cancelPointer();cancelTalk();stopAudio();});window.addEventListener('pagehide',function(){cancelPointer();cancelTalk();stopAudio();});
-var script=document.createElement('script');script.src='/earthwild.js?build=21b1e0ebcde85096';script.async=true;script.onerror=function(){ready=false;controls();document.getElementById('loading').hidden=false;document.getElementById('loading-text').textContent='Connection interrupted. Refresh to load the game.';say('Could not connect. Your saved progress is preserved.',true);};document.body.appendChild(script);
+var script=document.createElement('script');script.src='/earthwild.js?build=99fef7abd9536052';script.async=true;script.onerror=function(){ready=false;controls();document.getElementById('loading').hidden=false;document.getElementById('loading-text').textContent='Connection interrupted. Refresh to load the game.';say('Could not connect. Your saved progress is preserved.',true);};document.body.appendChild(script);
 })();
 </script>
 </body>
