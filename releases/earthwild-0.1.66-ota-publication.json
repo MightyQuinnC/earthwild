@@ -1,0 +1,19 @@
+{
+  "version": "0.1.66",
+  "source_commit": "c885de6689d5e8a9fe35151ddea63e151e9d97bd",
+  "site_source_commit": "0db9ca27bb33f884d43b6d0bc3e95041a59ae3c3",
+  "deployment_id": "appgdep_6b214f1739708191b1e747c5332a319e",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 66,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.66.bin",
+    "format": 1,
+    "sha256": "bab04e2faafa085bc065c1b62aa1f1a3e8926b97902860b0e29421b58b656f94",
+    "size": 12337552,
+    "version": "0.1.66"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Full host/save/migration/archive suite; actual pointer naming, blank name entries, setup, cookbook, recovery crafting and save/profile flags; native watch206 and shared WebAssembly builds",
+  "preservation": "Existing player data retained. No device flashed or reset. Physical watch installation pending."
+}
