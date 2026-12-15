@@ -64,7 +64,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, HomeChest, ChestAmount
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, HomeChest, ChestAmount
 };
 enum class Icon {
   Pet,
@@ -106,7 +106,7 @@ enum class Command {
   TownExit,
   TownTap, TownObjectTap, RenameStart, RenameSave, FriendGroom, IntroBack,
   StableService, StableChoose, StableSwapChoose,
-  RecipeSelect, CookConfirm, ChestMode, ChestSelect, ChestQty, ChestConfirm,
+  RecipeSelect, CookbookSelect, CookConfirm, ChestMode, ChestSelect, ChestQty, ChestConfirm,
   Party,
   Hibernate,
   PairChoose,
@@ -853,7 +853,7 @@ void open(Panel p) {
   if((p==Panel::HearthFriend||p==Panel::HearthGuide)&&(!g.homeTown||g.homeRoom))return;
   if(p==Panel::Nearby&&!(g.hooks.link_owned&&g.hooks.link_owned())&&!g.developerNearby)return;
   if((p==Panel::HomeKitchen||p==Panel::CookRecipe||p==Panel::HomeChest||p==Panel::ChestAmount)&&!g.homeRoom){cue(UiCue::Error);return;}
-  if((p==Panel::Book||p==Panel::Desk||p==Panel::BirthdayAlbum)&&!at_desk()){cue(UiCue::Error);return;}
+  if((p==Panel::Book||p==Panel::Desk||p==Panel::BirthdayAlbum||p==Panel::Cookbook)&&!at_desk()){cue(UiCue::Error);return;}
   if((p==Panel::Roster||p==Panel::ColdStable||p==Panel::Party||p==Panel::StableKeeper||p==Panel::StableSelect||p==Panel::StableSwap)&&!at_stable()){cue(UiCue::Error);return;}
   if(g.panel==Panel::Nearby&&p!=Panel::Nearby)end_link_session();
   if (g.panel != p) {
@@ -1212,6 +1212,15 @@ void draw_kitchen(lv_obj_t* p){
   std::stable_sort(choices,choices+count,[](unsigned a,unsigned b){return bag_count(hw::homeRecipes[a].output)<bag_count(hw::homeRecipes[b].output);});
   for(unsigned row=0;row<count;++row){unsigned i=choices[row];const auto& recipe=hw::homeRecipes[i];auto* card=button(p,"",4,row*76,320,68,Command::RecipeSelect,i);large_text(label(card,recipe.name,12,8,296));char detail[64];std::snprintf(detail,sizeof(detail),"Makes %u %s",recipe.quantity,hw::homeItemNames[recipe.output]);label(card,detail,12,38,296);}
   if(!count)large_text(label(p,"No recipes ready. Bring ingredients from your trips or chest.",8,12,310));
+}
+void draw_cookbook(lv_obj_t* p){
+ unsigned found=0;for(unsigned i=0;i<hw::kHomeRecipeCount;++i)if(g.hooks.recipe_known?g.hooks.recipe_known(i):i<2)++found;
+ char count[48];std::snprintf(count,sizeof(count),"Collected %u / %u pages",found,hw::kHomeRecipeCount);large_text(label(p,count,8,0,312));
+ for(unsigned i=0;i<hw::kHomeRecipeCount;++i){const bool known=g.hooks.recipe_known?g.hooks.recipe_known(i):i<2;
+  char title[64];std::snprintf(title,sizeof(title),"Page %02u - %s",i+1,known?hw::homeRecipes[i].name:"Missing");
+  auto* card=button(p,"",4,34+i*76,320,68,Command::CookbookSelect,i);large_text(label(card,title,10,8,300));label(card,known?"Collected":"Find this page on your travels.",10,38,300,Mint);
+  if(!known){lv_obj_remove_flag(card,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(card,LV_OPA_60,0);}
+ }
 }
 void draw_cook_recipe(lv_obj_t* p){
   const auto& recipe=hw::homeRecipes[std::min(hw::kHomeRecipeCount-1,g.recipeIndex)];large_text(label(p,recipe.name,8,0,312));bool ready=g.hooks.cook_home;unsigned row=0;
@@ -2911,6 +2920,7 @@ void draw_panel() {
     break;
   case Panel::HomeKitchen:title="Kitchen";break;
   case Panel::CookRecipe:title="Cooking";break;
+  case Panel::Cookbook:title="Cookbook";break;
   case Panel::HomeChest:title="Storage chest";break;
   case Panel::ChestAmount:title="Move supplies";break;
   case Panel::StableKeeper:title="Stable keeper";break;
@@ -3049,6 +3059,7 @@ void draw_panel() {
     break;
   case Panel::HomeKitchen:draw_kitchen(p);break;
   case Panel::CookRecipe:draw_cook_recipe(p);break;
+  case Panel::Cookbook:draw_cookbook(p);break;
   case Panel::HomeChest:draw_chest(p);break;
   case Panel::ChestAmount:draw_chest_amount(p);break;
   case Panel::StableKeeper:draw_stable_keeper(p);break;
@@ -3067,8 +3078,9 @@ void draw_panel() {
     draw_bag(p);
     break;
   case Panel::Desk:
-    button(p,"Monster Dex",4,14,318,88,Command::Open,static_cast<int>(Panel::Book));
-    button(p,"Birthday cards",4,122,318,88,Command::Open,static_cast<int>(Panel::BirthdayAlbum));
+    button(p,"Monster Dex",4,8,318,64,Command::Open,static_cast<int>(Panel::Book));
+    button(p,"Birthday cards",4,84,318,64,Command::Open,static_cast<int>(Panel::BirthdayAlbum));
+    button(p,"Cookbook",4,160,318,64,Command::Open,static_cast<int>(Panel::Cookbook));
     break;
   case Panel::BirthdayAlbum:{
     std::uint16_t years[100]{};
@@ -4226,6 +4238,8 @@ void command(Command c, int a, int b) {
     if(party_sleeping())break;
     g.townFocus=-1;g.moveNotBefore=0;path_to({a, b});
     break;
+  case Command::CookbookSelect:
+    if(!at_desk()||a<0||a>=static_cast<int>(hw::kHomeRecipeCount)||!(g.hooks.recipe_known?g.hooks.recipe_known(a):a<2)){cue(UiCue::Error);break;}g.recipeIndex=a;open(Panel::CookRecipe);break;
   case Command::RecipeSelect:
     if(!g.homeRoom||a<0||a>=static_cast<int>(hw::kHomeRecipeCount)||!recipe_ready(a)){cue(UiCue::Error);break;}g.recipeIndex=a;open(Panel::CookRecipe);break;
   case Command::CookConfirm:{

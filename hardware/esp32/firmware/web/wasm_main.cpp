@@ -334,7 +334,7 @@ Result dispatch(Action action) {
   const auto priorEvent=candidate.event;
   auto r=act(candidate,action,&familyArchive);
   if(!r){publishCandidate(clock,clockNeedsSave(prior,clock));return r;}
-  if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: %s. You can now cook it at home.",hw::homeRecipes[recipe].name);}
+  if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: Cookbook page %02u - %s. Cook it at home.",recipe+1,hw::homeRecipes[recipe].name);}
   r.events|=clock.events;publishCandidate(r);return r;
 }
 Result breedPair(unsigned char a,unsigned char b,const Inheritance& inherited) {
@@ -496,7 +496,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.64\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.65\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -522,7 +522,7 @@ int main() {
     hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;hooks.share_birthday_card=shareBirthday;
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.64";};hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.64";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.65";};hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.65";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};
   hw_ui_init(&game,hooks);

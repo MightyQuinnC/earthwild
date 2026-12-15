@@ -206,7 +206,7 @@ Result dispatch(Action action) {
   auto r=act(candidate,action,&familyArchive);
   if(r)r.events|=clock.events;
   else {publishCandidate(clock);return r;}
-  if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: %s. You can now cook it at home.",hw::homeRecipes[recipe].name);}
+  if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: Cookbook page %02u - %s. Cook it at home.",recipe+1,hw::homeRecipes[recipe].name);}
   publishCandidate(r,hw::checkpointAction(action.kind));
   if(r&&(r.events&Changed)&&action.kind!=ActionKind::PetTap&&savedRevision!=revision) urgent=true;
   hw::audio_enable(game.settings.soundEnabled);

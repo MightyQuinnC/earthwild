@@ -1,10 +1,7 @@
 // Navigation terrain is deliberately abstract; adventure scenery is continuous.
 enum class Landscape { Meadow, Forest, Mountain, Desert, Water, Town, Castle, Cave, Dungeon };
 Landscape landscape_at(unsigned x,unsigned y){
- if((x==4&&(y==1||y==4))||(x==7&&y==4)||(x==2&&y==7))return Landscape::Town;
- if((x==7&&y==7)||(x==8&&y>=4))return Landscape::Water;
- const unsigned h=tileHabitat(x,y);
- return h==1?(x==8?Landscape::Mountain:Landscape::Desert):h==2?Landscape::Mountain:h==0&&((x+y)%3)?Landscape::Forest:Landscape::Meadow;
+ return static_cast<Landscape>(trailLand(x,y));
 }
 unsigned landscape_color(Landscape kind){
  const unsigned colors[]={0x7da469,0x346d55,0x788393,0xd5b370,0x497f9b,0xbda378,0x9296ae,0x72645c,0x655578};

@@ -20,7 +20,7 @@ int main(){
    auto loaded=createGame();assert(importStatePayload(&s,sizeof(s),loaded));assert(!std::memcmp(&s,&loaded,sizeof(s)));
   }
  }
- auto s=createGame(9,720);const auto gold=s.inventory.gold;assert(addSteps(s,1200));assert(s.inventory.gold==gold&&s.inventory.wood==4);
+ auto s=createGame(9,720);const auto gold=s.inventory.gold;assert(addSteps(s,1200));assert(s.inventory.gold==gold&&s.inventory.wood==3&&s.inventory.food==8&&s.inventory.treats[0]==5);
  auto old=createGame(17,720);old.monsters[0].stage=3;old.monsters[0].growth=100;old.monsters[0].naturalLearnLevels[0]=15;old.monsters[0].naturalLearnLevels[1]=45;sealState(old);
  auto loaded=createGame();assert(importStatePayload(&old,sizeof(old),loaded));assert(!std::memcmp(&loaded,&old,sizeof(old)));
  assert(act(loaded,{ActionKind::Train,0}));assert(loaded.monsters[0].stage==3&&loaded.monsters[0].id==old.monsters[0].id);

@@ -15,8 +15,9 @@ inline bool homeRecipeKnown(const PlatformProfile& p,unsigned recipe){return rec
 inline void learnHomeRecipe(PlatformProfile& p,unsigned recipe){if(recipe>=2&&recipe<kHomeRecipeCount)p.learnedHints|=1ull<<(48+recipe);}
 inline int claimTrailRecipe(PlatformProfile& p,const hearthwild::WorldEvent& event){
  if(event.type!=hearthwild::EncounterType::Cache&&event.type!=hearthwild::EncounterType::Clue)return -1;
- const unsigned recipe=event.id%3==0?2:event.id%5==0?3:0;
- if(recipe<2||homeRecipeKnown(p,recipe))return -1;
+ if(event.id%3!=0&&event.id%5!=0)return -1;
+ unsigned recipe=2;while(recipe<kHomeRecipeCount&&homeRecipeKnown(p,recipe))++recipe;
+ if(recipe>=kHomeRecipeCount)return -1;
  learnHomeRecipe(p,recipe);return recipe;
 }
 inline const char* homeItemNames[]={"Food","Meat","Glazed Meat","Star Roast","Medicine","Ether","Wings","Gifts","Wood","Stone","Magic dust","Revival seeds"};

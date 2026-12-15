@@ -247,6 +247,8 @@ int currentTown(const State&);
 // Query current physical home/town shop or explicit wandering merchant stock.
 // Names/prices are stable; unavailable items cannot be bought through act().
 ShopOffer shopOffer(const State&, ShopItem);
+enum class TrailLand { Meadow, Forest, Mountain, Desert, Water, Town };
+TrailLand trailLand(unsigned x,unsigned y);
 bool canEnterTile(const State&, std::uint8_t x, std::uint8_t y);
 bool canPitchCamp(const State&);
 std::uint8_t tileHabitat(std::uint8_t x, std::uint8_t y);
