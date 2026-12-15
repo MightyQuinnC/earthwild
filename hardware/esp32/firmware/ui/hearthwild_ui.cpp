@@ -3023,7 +3023,7 @@ void draw_panel() {
   auto *p = sheet(title);
   switch (g.panel) {
   case Panel::HearthFriend:{
-    auto* hello=label(p,"I'm Pip, your friend and stable keeper. Welcome home!",8,4,312);lv_obj_set_style_text_font(hello,&lv_font_montserrat_18,0);
+    auto* hello=label(p,"Welcome home! I'll look after the stable.",8,4,312);lv_obj_set_style_text_font(hello,&lv_font_montserrat_18,0);
     button(p,"Guide",4,88,152,64,Command::Open,static_cast<int>(Panel::HearthGuide));
     button(p,"Groom party",168,88,152,64,Command::FriendGroom);
     button(p,"Care",4,164,152,64,Command::PetMenu);
@@ -3033,7 +3033,7 @@ void draw_panel() {
   case Panel::HearthGuide:{
     const char* titles[]={"Welcome home","Top buttons","Bottom buttons","Heading north","Living companions","A good night's sleep","Your kitchen"};
     const char* lessons[]={
-      "I'm Pip. I'll tend the stable while you explore. Your cottage has a bed, kitchen, chest and Monster Dex at the desk. Come home whenever you like.",
+      "I'll tend the stable while you explore. Your cottage has a bed, kitchen, chest and Monster Dex at the desk. Come home whenever you like.",
       "The four top buttons open your monster team, item bag, quests and Settings. Start with your team to check how your companions are doing.",
       "Along the bottom: A interacts, the tent makes camp, the globe opens your map, and B goes back or closes a page. Swipe left or right to change pages.",
       "I've heard of something north. Open the globe map and choose North. Leave town, then walk to follow that road.",
@@ -3466,7 +3466,7 @@ void draw_intro() {
   tile(g.root,"town",10,48,90,80);picture(g.root,0,1,220,91,88);
   label(g.root,"Welcome to Hearth",60,20,280);
   auto* dialogue=box(g.root,12,190,344,174,Ink,5);lv_obj_add_flag(dialogue,LV_OBJ_FLAG_CLICKABLE);bind(dialogue,Command::TextNext);lv_obj_set_style_bg_opa(dialogue,LV_OPA_90,0);
-  const char* lines[]={"Hey! I'm Pip, your friend and stable keeper. I've heard of something to the north. First, let's get you ready!","Top buttons: your monster team, bag, quests and Settings. Tap a button to open it, and swipe left or right to change pages.","Bottom buttons: A interacts, the tent camps, the globe opens the map, and B goes back. On the map choose North, leave town, then walk!"};
+  const char* lines[]={"Hey! I've heard of something to the north. First, let's get you ready!","Top buttons: your monster team, bag, quests and Settings. Tap a button to open it, and swipe left or right to change pages.","Bottom buttons: A interacts, the tent camps, the globe opens the map, and B goes back. On the map choose North, leave town, then walk!"};
   auto* text=label(dialogue,lines[std::min(2u,g.introPage)],10,12,324);lv_obj_set_style_text_font(text,&lv_font_montserrat_18,0);
   if(g.introPage)button(g.root,"B",12,380,84,56,Command::IntroBack);
   char page[16];std::snprintf(page,sizeof(page),"%u / 3",g.introPage+1);label(g.root,page,156,397,70);
