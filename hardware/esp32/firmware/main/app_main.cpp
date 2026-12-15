@@ -33,6 +33,7 @@
 #include <new>
 #include <mutex>
 #include <type_traits>
+#include "../runtime/step_inbox.hpp"
 #include "esp_attr.h"
 #include "esp_app_desc.h"
 #include "esp_heap_caps.h"
@@ -84,7 +85,9 @@ std::atomic<std::uint32_t> revision{0};
 std::atomic<std::uint32_t> savedRevision{0};
 std::atomic<bool> urgent{false},displayAwake{true};
 std::atomic<bool> screenWakeRequested{false};
-bool powerOffRequested=false;
+std::atomic<bool> powerOffRequested{false};
+hw::StepInbox motionSteps;
+hw::ShakeWake shakeWake;
 std::atomic<bool> savesEnabled{false};
 bool networkReady=false;
 std::uint64_t elapsedBase=0;
@@ -236,6 +239,21 @@ bool addAccepted(unsigned count) {
   auto r=addSteps(candidate,count,&familyArchive,linkSession.active()||hw::openingPending(candidateProfile));if(r)r.events|=clock.events;
   const bool accepted=publishCandidate(r);hw_ui_result(r);return accepted;
 }
+// Sensor sampling never waits for the GUI, flash transactions or artwork.
+// Only this worker owns the detector; the main loop credits its atomic inbox.
+void sampleMotion(){
+ if(powerOffRequested)return;
+ hw_accel_sample_t sample{};if(hw_board_read_accel(&sample)!=ESP_OK)return;
+ if(sample.discontinuity){detector.reset();shakeWake.reset();}
+ if(displayAwake)shakeWake.reset();
+ else if(shakeWake.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))screenWakeRequested=true;
+ if(detector.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))motionSteps.credit();
+}
+void motionTask(void*){
+ auto previous=xTaskGetTickCount();
+ for(;;){sampleMotion();vTaskDelayUntil(&previous,pdMS_TO_TICKS(20));}
+}
+void drainMotion(){const auto count=motionSteps.pending();if(count&&addAccepted(count))motionSteps.accept(count);}
 bool flushSave() {
   if(!savesEnabled) return false;
   std::uint32_t candidateRevision=0;
@@ -650,8 +668,8 @@ extern "C" void app_main() {
     hw_board_gui_unlock();
   }
   std::int64_t lastTick=0,lastSave=0,lastSaveAttempt=0;bool trialConfirmed=false;
-  std::uint32_t pendingSteps=0;
-  hw::ShakeWake shakeWake;
+  const bool motionTaskStarted=xTaskCreate(motionTask,"hw_motion",3072,nullptr,5,nullptr)==pdPASS;
+  if(!motionTaskStarted)ESP_LOGE(TAG,"Motion task unavailable; using main-loop fallback");
   hw_nearby_greeting_t pendingGreeting{};bool hasGreeting=false;
   std::int64_t greetingAt=0;
   unsigned char advertisedSpecies=255,advertisedStage=255;
@@ -660,17 +678,9 @@ extern "C" void app_main() {
   for(;;) {
     if(factoryResetRequested)esp_restart();
     const auto micros=esp_timer_get_time();
-    hw_accel_sample_t sample{};
-    if(!powerOffRequested&&hw_board_read_accel(&sample)==ESP_OK) {
-      if(sample.discontinuity){detector.reset();shakeWake.reset();}
-      if(displayAwake)shakeWake.reset();
-      else if(shakeWake.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))screenWakeRequested=true;
-      const bool step=detector.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000);
-      if(step&&pendingSteps<1000000) ++pendingSteps;
-    }
-    if(pendingSteps&&hw_board_gui_lock(50)) {
-      if(addAccepted(pendingSteps)) pendingSteps=0;
-      hw_board_gui_unlock();
+    if(!motionTaskStarted)sampleMotion();
+    if(motionSteps.pending()&&hw_board_gui_lock(50)) {
+      drainMotion();hw_board_gui_unlock();
     }
     if(!powerOffRequested&&screenWakeRequested&&hw_board_gui_lock(20)){screenWakeRequested=false;if(!displayAwake)setScreen(true);else if(lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());hw_board_gui_unlock();}
     hw_board_event_t input{};
@@ -682,7 +692,7 @@ extern "C" void app_main() {
         if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
       } else if(input.type==HW_BOARD_PWR_LONG) {
         hw_voice_cancel();voiceHeld=false;nearbyEnable(false);
-        if(pendingSteps&&hw_board_gui_lock(200)) {if(addAccepted(pendingSteps))pendingSteps=0;hw_board_gui_unlock();}
+        if(motionSteps.pending()&&hw_board_gui_lock(200)) {drainMotion();hw_board_gui_unlock();}
         powerOffRequested=true; // Existing autosave loop drains outstanding progress; no power-off save.
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
         ESP_LOGI(TAG,"BOOT down: session=%u",static_cast<unsigned>(voiceSession+1));
@@ -784,12 +794,12 @@ extern "C" void app_main() {
       lastSaveAttempt=micros;if(flushSave()) lastSave=micros;
     }
     if(powerOffRequested&&hw_board_gui_lock(100)) {
-      if(hw::powerOffReady(true,pendingSteps!=0,savesEnabled,revision.load(),savedRevision.load())) {
+      if(hw::powerOffReady(true,motionSteps.pending()!=0,savesEnabled,revision.load(),savedRevision.load())) {
         nearbyEnable(false);hw::audio_enable(false);hw_board_power_off();
       } else if(!savesEnabled) {powerOffRequested=false;hw::audio_play(hw::Sound::Error);}
       hw_board_gui_unlock();
     }
-    if(hw::network_status().update==hw::UpdateStage::Ready&&!pendingSteps&&flushSave()&&savedRevision==revision&&hw::network_activate_update()) esp_restart();
+    if(hw::network_status().update==hw::UpdateStage::Ready&&!motionSteps.pending()&&flushSave()&&savedRevision==revision&&hw::network_activate_update()) esp_restart();
     if(!trialConfirmed&&micros>=30000000) {
       esp_ota_img_states_t otaState{};
       const bool pending=esp_ota_get_state_partition(esp_ota_get_running_partition(),&otaState)==ESP_OK&&otaState==ESP_OTA_IMG_PENDING_VERIFY;

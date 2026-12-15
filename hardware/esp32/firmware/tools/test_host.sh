@@ -43,6 +43,8 @@ clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearth
 sh nearby/test.sh
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined runtime/save_journal.cpp runtime/step_detector.cpp tests/runtime_tests.cpp -o "$out/runtime-tests"
 "$out/runtime-tests"
+clang++ -std=c++17 -pthread -Wall -Wextra -Werror -fsanitize=undefined runtime/step_detector.cpp tests/step_inbox_tests.cpp -o "$out/step-inbox-tests"
+"$out/step-inbox-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Itests/nvs-fakes runtime/nvs_store.cpp tests/nvs_store_tests.cpp -o "$out/nvs-store-tests"
 "$out/nvs-store-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Itests/archive-nvs-fakes runtime/archive_blobs.cpp runtime/nvs_archive.cpp tests/nvs_archive_tests.cpp -o "$out/nvs-archive-tests"

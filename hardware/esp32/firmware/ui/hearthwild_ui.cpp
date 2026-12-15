@@ -994,6 +994,8 @@ void draw_world() {
  }
  const char* directions[]={"North","East","South","West"};
  char heading[32];std::snprintf(heading,sizeof(heading),"%s  %u,%u",directions[g.s->world.direction%4],g.s->world.x,g.s->world.y);hud_label(g.scene,heading,W-128,SCENE_H-45,120);
+ char steps[40];std::snprintf(steps,sizeof(steps),"Steps %llu",static_cast<unsigned long long>(g.hooks.daily_steps?g.hooks.daily_steps():g.s->totalSteps));
+ hud_label(g.scene,steps,8,SCENE_H-45,168);
  const int cell=g.s->world.y*9+g.s->world.x;
  if(g.previousWorldTile!=cell){if(g.previousWorldTile>=0)g.walkingUntil=lv_tick_get()+1600;g.previousWorldTile=cell;lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,g.scene);lv_anim_set_values(&a,130,255);lv_anim_set_duration(&a,550);lv_anim_set_exec_cb(&a,[](void* p,int32_t v){lv_obj_set_style_opa(static_cast<lv_obj_t*>(p),v,0);});lv_anim_start(&a);}
 }

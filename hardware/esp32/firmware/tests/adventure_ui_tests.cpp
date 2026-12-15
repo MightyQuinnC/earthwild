@@ -14,7 +14,7 @@ int main(){
  for(unsigned i=1;i<3;++i){s.monsters[i]=s.monsters[0];s.monsters[i].id=s.monsters[i].lineageId=s.nextMonsterId++;s.lineage[i]={s.monsters[i].id,0,0,1};s.party[i]=i;}
  s.ownedSpecies[0]=3;s.monsters[1].species=5;s.monsters[2].species=8;s.world.x=3;s.world.y=3;s.world.revealed[30]=s.world.visited[30]=1;s.world.direction=1;
  for(unsigned i=0;i<3;++i)s.monsters[i].growthShownStage=s.monsters[i].stage;
- hw_ui_init(&s,{});const auto before=s;render();assert(!std::memcmp(&s,&before,sizeof(s)));assert(g.petCount==3);assert(lv_image_get_scale_x(g.petImage)>=400);
+ hw_ui_init(&s,{});const auto before=s;render();assert(!std::memcmp(&s,&before,sizeof(s)));assert(g.petCount==3);assert(hasText(g.root,"Steps 0"));s.totalSteps=42;sealState(s);hw_ui_refresh();hw_ui_tick();assert(hasText(g.root,"Steps 42"));assert(lv_image_get_scale_x(g.petImage)>=400);
  pointerX=50;pointerY=228;pointerDown=true;lv_tick_inc(40);lv_timer_handler();pointerDown=false;lv_tick_inc(40);lv_timer_handler();hw_ui_tick();render();assert(featuredPartySlot(s)==1&&g.selected==1&&g.featureTransitionUntil>lv_tick_get());
  for(unsigned i=0;i<30;++i){lv_tick_inc(20);hw_ui_tick();lv_timer_handler();}render();lv_refr_now(d);
  auto capture=[&](const char* path){render();lv_refr_now(d);auto*f=std::fopen(path,"wb");assert(f);std::fwrite(framebuffer.data(),1,framebuffer.size(),f);std::fclose(f);};

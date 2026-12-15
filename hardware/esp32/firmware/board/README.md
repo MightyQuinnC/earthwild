@@ -32,7 +32,9 @@ from a successful compilation.
 
 Acceleration is sampled from the onboard QMI8658 through the vendor component.
 The accelerometer runs at 62.5 Hz with ±4 g range; the gyroscope is disabled.
-The application should poll approximately every 20 ms. Values are m/s² plus a
+A dedicated motion task polls approximately every 20 ms, independently of
+GUI rendering and save transactions. Accepted steps are transferred through
+an atomic inbox; failed game credits remain pending for retry. Values are m/s² plus a
 monotonic timestamp and sensor counter. A read failure or processing gap over
 100 ms marks a discontinuity for the detector. There is no autonomous hardware
 step counter, FIFO-history import, or deep-sleep counting implemented here.
