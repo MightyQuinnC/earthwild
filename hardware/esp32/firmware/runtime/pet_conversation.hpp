@@ -13,7 +13,8 @@ class PetConversation {
  public:
  static unsigned unmetNeed(const hearthwild::Monster& m,unsigned intent) {
    switch(intent){
-    case 1:case 3:return m.playNeed; // An outing is an offer of activity.
+    case 1:return m.playNeed;
+    case 3:return 100u-hearthwild::careMeters(m).walking;
     case 2:return m.hunger; // Hunger counts UP; fullness is its inverse.
     case 4:return 100u-std::min(100u,unsigned(m.cleanliness));
     case 5:{const auto s=hearthwild::stats(m);return std::max(s.hp?100u-std::min(100u,unsigned(m.hp)*100u/s.hp):0u,s.mp?100u-std::min(100u,unsigned(m.mp)*100u/s.mp):0u);}

@@ -69,7 +69,10 @@ struct Monster {
   std::uint8_t species, sex, stage, level, growth, bond, hunger, playNeed;
   std::uint8_t cleanliness, hibernating, bred, grade;
   std::uint16_t hp, mp, xp, sleepStartHp, sleepStartMp;
-  std::uint16_t sleepMinutes, awakeHungerMinutes, awakePlayMinutes;
+  std::uint16_t sleepMinutes;
+  // Low bytes: existing hunger/play minute clocks. Tagged high bytes: new
+  // talking/walking satisfaction. Keeps the 128-byte Monster/archive ABI.
+  std::uint16_t awakeHungerMinutes, awakePlayMinutes;
   std::uint64_t wakeLockedUntilMinute;
   std::uint32_t careDay;
   std::uint8_t mealsToday, playsToday, treatsToday, sleeping, earlySleep, arenaToday;
@@ -80,6 +83,8 @@ struct Monster {
   std::uint16_t persistentShield;
   std::uint8_t persistentShieldTurns, conditionTag; // Former trailing padding; tagged.
 };
+struct CareMeters {unsigned hunger,play,talking,walking,bath,affection;};
+CareMeters careMeters(const Monster&);
 // Warm resident cache only; the archive keeps every ancestor permanently.
 struct Lineage { EntityId id, parentA, parentB; std::uint64_t generation; };
 struct Affection {

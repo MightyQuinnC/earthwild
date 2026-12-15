@@ -176,6 +176,7 @@ enum class Command {
   ColdWake,
   WifiBack,
   ResetGame,
+  MonsterPage,
   OpeningChoice,
   TitleContinue,
   TextNext,
@@ -285,6 +286,7 @@ struct Context {
   bool linkSessionActive=false;unsigned char linkStatus=255;
   Panel panel = Panel::None;
   Panel renderedPanel = Panel::None;
+  unsigned monsterInfoPage=0;
   struct Navigation { Panel panel; int scroll; unsigned char selected; bool team; };
   std::array<Navigation, 16> history{};
   unsigned historyCount = 0;
@@ -863,6 +865,7 @@ void open(Panel p) {
                                   g.selected, g.teamPetView};
     g.bodyScroll = 0;
   }
+  if(p==Panel::Monster&&g.panel!=Panel::Monster)g.monsterInfoPage=0;
   g.panel = p;
   if (p == Panel::Journal)
     read_journal();
@@ -884,7 +887,7 @@ lv_obj_t *sheet(const char *name) {
   lv_obj_set_style_border_color(outer, lv_color_hex(0x7a9a83), 0);
   auto* caption=label(outer,name,12,10,g.panel==Panel::Dialogue?320:270);
   if(g.panel==Panel::Dialogue){lv_obj_set_style_text_font(caption,&lv_font_montserrat_18,0);lv_label_set_long_mode(caption,LV_LABEL_LONG_DOT);box(outer,12,41,W-48,1,0x7a9a83);}
-  if (g.panel == Panel::Monster)
+  if (g.panel == Panel::Monster && g.monsterInfoPage!=2)
     label(outer, "0 - 100", 204, 10, 84, Mint);
   if (g.panel == Panel::Roster || g.panel == Panel::ColdStable) {
     const bool cold = g.panel == Panel::ColdStable;
@@ -1329,11 +1332,10 @@ void stat_bar(lv_obj_t *p, const char *text, unsigned value, int x, int y, int m
     box(track, 0, 0, width * std::min(100, maximum) / 100, 6, 0x708078, 3);
   box(track, 0, 0, width * std::min(100u, value) / 100, 6, 0xe991b0, 3);
 }
-void draw_stat_profile(lv_obj_t *p) {
+void draw_monster_heading(lv_obj_t *p) {
   const auto *m = selected();
   if (!m)
     return;
-  const auto st = stats(*m);
   char text[144];
   companion_picture(p, g.selected, 4, 0, 48);
   auto *name = label(p, m->nickname, 66, 1, 166);
@@ -1351,6 +1353,9 @@ void draw_stat_profile(lv_obj_t *p) {
     if(symbol[yy][xx]=='1') box(p,sexX+xx*2,2+yy*2,2,2,male?0x8ccfff:0xf3a3c7);
   std::snprintf(text, sizeof(text), "%s  Lv %u  Line %u", stage_name(m->stage), m->level, breedingDepth(*m));
   label(p, text, 66, 25, 250);
+}
+void draw_stat_profile(lv_obj_t *p) {
+  const auto *m=selected();if(!m)return;const auto st=stats(*m);char text[144];draw_monster_heading(p);
   std::snprintf(text, sizeof(text), "HP %u/%u", m->hp, st.hp);
   stat_bar(p, text, m->hp, 8, 44, st.hp);
   std::snprintf(text, sizeof(text), "MP %u/%u", m->mp, st.mp);
@@ -1363,7 +1368,7 @@ void draw_stat_profile(lv_obj_t *p) {
   stat_bar(p, text, st.magic, 8, 100);
   std::snprintf(text, sizeof(text), "SPD %u", st.speed);
   stat_bar(p, text, st.speed, 176, 100);
-  std::snprintf(text, sizeof(text), "Bond %u", m->bond);
+  std::snprintf(text, sizeof(text), "Affection %u", m->bond);
   stat_bar(p, text, m->bond, 8, 128);
   std::snprintf(text, sizeof(text), "Growth %u", m->growth);
   stat_bar(p, text, m->growth, 176, 128);
@@ -1380,49 +1385,35 @@ void draw_passives(lv_obj_t *p, int y) {
   label(p, text, 8, y, 310);
 }
 void draw_team_stats(lv_obj_t *p) {
-  const auto *m = selected();
-  if (!m)
-    return;
-  draw_stat_profile(p);
-  char text[80];
-  std::snprintf(text, sizeof(text), "Hunger %u", m->hunger);
-  stat_bar(p, text, m->hunger, 8, 156);
-  std::snprintf(text, sizeof(text), "Play need %u", m->playNeed);
-  stat_bar(p, text, m->playNeed, 176, 156);
-  std::snprintf(text, sizeof(text), "Clean %u", m->cleanliness);
-  stat_bar(p, text, m->cleanliness, 8, 184);
-  std::snprintf(text, sizeof(text), "XP %u", m->xp);
-  label(p, text, 176, 184, 148);
-  draw_passives(p, 210);
-  button(p,"Rename",8,230,100,44,Command::RenameStart,g.selected);
-  auto *spells = button(p, "Spells", 116, 230, 100, 44, Command::Open,
-                        static_cast<int>(Panel::Abilities), 0, m->pendingSpells != 0);
-  lv_obj_set_ext_click_area(spells, 6);
-  auto *family = button(p, "Family", 224, 230, 100, 44, Command::FamilyOpen);
-  lv_obj_set_ext_click_area(family, 6);
+  const auto *m=selected();if(!m)return;draw_stat_profile(p);char text[80];
+  std::snprintf(text,sizeof(text),"XP %u",m->xp);label(p,text,8,160,310);draw_passives(p,184);
+  button(p,"Rename",8,212,100,40,Command::RenameStart,g.selected);
+  button(p,"Skills",116,212,100,40,Command::MonsterPage,2,0,m->pendingSpells!=0);
+  button(p,"Family",224,212,100,40,Command::FamilyOpen);
+}
+void care_stat_bar(lv_obj_t* p,const char* text,unsigned value,int x,int y){
+ auto* words=label(p,text,x,y,148);lv_obj_set_style_text_font(words,&lv_font_montserrat_18,0);
+ box(p,x,y+24,148,8,0x3b5152,3);if(value)box(p,x,y+24,148*std::min(100u,value)/100,8,0xe991b0,3);
+}
+void draw_care_meters(lv_obj_t* p){
+ const auto* m=selected();if(!m)return;draw_monster_heading(p);const auto c=careMeters(*m);
+ const char* names[]={"Hunger (fed)","Playtime","Talking","Walking","Bath","Affection"};
+ const unsigned values[]={c.hunger,c.play,c.talking,c.walking,c.bath,c.affection};
+ for(unsigned i=0;i<6;++i){const int x=i%2?176:8,y=62+(i/2)*48;char text[40];std::snprintf(text,sizeof(text),"%s %u",names[i],values[i]);care_stat_bar(p,text,values[i],x,y);}
+ button(p,"Compatibility",8,212,160,40,Command::PairChoose,g.selected);
+ label(p,"Full = good\nAffection to you",180,214,140,Mint);
+}
+void draw_monster_skills(lv_obj_t* p){
+ const auto* m=selected();if(!m)return;draw_monster_heading(p);
+ button(p,"Manage skills",8,52,312,44,Command::Open,static_cast<int>(Panel::Abilities),0,m->pendingSpells!=0);
+ if(!m->activeCount){label(p,"Skills arrive as you level up.\nCheck Manage skills for your next one.",8,120,310);return;}
+ for(unsigned i=0;i<m->activeCount;++i){const auto spell=m->activeSpells[i];const auto& skill=spellDefinition(spell);auto* card=button(p,"",8+(i%2)*168,106+(i/2)*48,148,44,Command::Open,static_cast<int>(Panel::Abilities));
+  auto* name=label(card,skill.name,4,2,138);lv_label_set_long_mode(name,LV_LABEL_LONG_DOT);
+  char detail[40];std::snprintf(detail,sizeof(detail),"%s %u* MP%u",m->naturalSpells&(1u<<spell)?"Natural":"Inherited",skill.stars,skill.mpCost);auto* line=label(card,detail,4,23,138,Mint);lv_obj_set_style_text_font(line,&lv_font_montserrat_14,0);
+ }
 }
 void draw_monster(lv_obj_t *p) {
-  if (g.teamPetView) {
-    draw_team_stats(p);
-    return;
-  }
-  const auto *m = selected();
-  if (!m)
-    return;
-  draw_stat_profile(p);
-  char text[128];
-  std::snprintf(text, sizeof(text), "Hunger %u   Play need %u   Clean %u", m->hunger, m->playNeed,
-                m->cleanliness);
-  label(p, text, 8, 157, 316);
-  icon_button(p, Icon::Heart, 7, 177, Command::PairChoose, g.selected);
-  if(at_stable())button(p,"Stable keeper",111,177,213,44,Command::Open,static_cast<int>(Panel::StableKeeper));
-  button(p,"Rename",8,230,100,44,Command::RenameStart,g.selected);
-  button(p, "Spells", 116, 230, 100, 44, Command::Open, static_cast<int>(Panel::Abilities), 0,
-         m->pendingSpells != 0);
-  button(p, "Family", 224, 230, 100, 44, Command::FamilyOpen);
-  std::snprintf(text, sizeof(text), "XP %u", m->xp);
-  label(p, text, 8, 278, 310);
-  draw_passives(p, 302);
+ if(g.monsterInfoPage==1)draw_care_meters(p);else if(g.monsterInfoPage==2)draw_monster_skills(p);else draw_team_stats(p);
 }
 const char *bagNames[] = {"Food","Meat","Glazed Meat","Star Roast","Medicine","Ether","Wing","Courtship Gift","Wood","Stone","Dust","Revival seed"};
 const char *bagDetails[] = {"Reduces hunger.","Give to a wild monster during battle, or use as a growth treat.","Glazed meat with a richer aroma. Offer during battle.","A rare, richly cooked roast. Offer during battle.","Restores missing HP to a party monster anywhere.","Restores missing MP to a party monster anywhere.","Travel to a previously visited eligible destination.","Share with an eligible pair at home or camp.","Town rebuilding material.","Town rebuilding material.","Collected crafting material.","Revives a knocked-out party monster with one-third HP."};
@@ -2758,8 +2749,16 @@ bool cycle_party_monster(lv_dir_t direction){
   position=(position+(direction==LV_DIR_TOP?1:g.s->partyCount-1))%g.s->partyCount;
   g.selected=g.s->party[position];g.bodyScroll=0;g.body=nullptr;g.dirty=true;return true;
 }
+bool monster_page_swipe(lv_dir_t direction){
+ if(direction!=LV_DIR_LEFT&&direction!=LV_DIR_RIGHT)return false;
+ if(g.panel==Panel::Care&&g.teamPetView){open(Panel::Monster);g.monsterInfoPage=direction==LV_DIR_RIGHT?0:2;g.dirty=true;return true;}
+ if(g.panel!=Panel::Monster)return false;
+ const int next=int(g.monsterInfoPage)+(direction==LV_DIR_RIGHT?1:-1);
+ if((next<0||next>2)&&g.teamPetView){if(g.historyCount&&g.history[g.historyCount-1].panel==Panel::Care)--g.historyCount;g.panel=Panel::Care;g.bodyScroll=0;g.body=nullptr;g.dirty=true;}
+ else{g.monsterInfoPage=(next+3)%3;g.bodyScroll=0;g.body=nullptr;g.dirty=true;}return true;
+}
 void pet_gesture(lv_event_t *e) {
-  if (!g.teamPetView || !g.s || (g.panel != Panel::Care && g.panel != Panel::Monster))
+  if (!g.s || (g.panel!=Panel::Monster&&(!g.teamPetView||g.panel!=Panel::Care)))
     return;
   auto *input = lv_event_get_indev(e);
   if (!input)
@@ -2774,11 +2773,8 @@ void pet_gesture(lv_event_t *e) {
   g.petGestureLatched = true;
   g.petGestureInput = input;
   g.petPressMoved = true;
-  if (direction == LV_DIR_RIGHT)
-    open(Panel::Monster);
-  else if (direction == LV_DIR_LEFT)
-    open(Panel::Care);
-  else cycle_party_monster(direction);
+  if (direction==LV_DIR_RIGHT||direction==LV_DIR_LEFT)monster_page_swipe(direction);
+  else if(g.teamPetView)cycle_party_monster(direction);
 }
 bool content_swipe(lv_dir_t dir){
   if((dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT)||g.contentPages<2)return false;
@@ -2905,7 +2901,7 @@ void draw_panel() {
     title = "Stable";
     break;
   case Panel::Monster:
-    title = g.teamPetView ? "Stats" : "Companion";
+    title = g.monsterInfoPage==0?"Stats 1/3":g.monsterInfoPage==1?"Care 2/3":"Skills 3/3";
     break;
   case Panel::BagActions: title = "Item actions"; break;
   case Panel::BagGive: title = "Give item"; break;
@@ -3252,14 +3248,12 @@ void draw_panel() {
   default:
     break;
   }
-  if (g.teamPetView && (g.panel == Panel::Care || g.panel == Panel::Monster)) {
+  if (g.panel==Panel::Monster || (g.teamPetView&&g.panel==Panel::Care)) {
     auto *outer = lv_obj_get_parent(p);
     lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(outer, pet_gesture, LV_EVENT_GESTURE, nullptr);
     lv_obj_remove_flag(p, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_scroll_dir(p, LV_DIR_NONE);
-    box(p, 150, 259, 6, 6, g.panel == Panel::Care ? Cream : 0x526a67, 3);
-    box(p, 164, 259, 6, 6, g.panel == Panel::Monster ? Cream : 0x526a67, 3);
   }
   if(g.panel==Panel::Settings||g.panel==Panel::Map){
     lv_obj_remove_flag(p,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(p,LV_DIR_NONE);
@@ -3278,7 +3272,7 @@ void draw_panel() {
     lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
-  const bool paged=g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Wifi&&
+  const bool paged=g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Wifi&&
     g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
     !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
   g.contentPages=1;g.pageLabel=nullptr;
@@ -3941,6 +3935,7 @@ void command(Command c, int a, int b) {
   const bool battleCommand=c==Command::BattleAttack||c==Command::BattleSpell||c==Command::BattleItem||c==Command::BattleTarget||c==Command::BattleRun;
   if(battleCommand&&g.battleFxUntil>lv_tick_get())return;
   switch (c) {
+  case Command::MonsterPage:open(Panel::Monster);g.monsterInfoPage=std::min(2,std::max(0,a));g.dirty=true;break;
   case Command::RenameStart:
     if(a>=0&&a<g.s->monsterCount&&g.hooks.rename_pet){g.renameId=g.s->monsters[a].id;std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",g.s->monsters[a].nickname);g.renameError[0]=0;g.petKeyboardMode=LV_KEYBOARD_MODE_TEXT_LOWER;g.petNameCursor=LV_TEXTAREA_CURSOR_LAST;open(Panel::Rename);}break;
   case Command::RenameSave:{
