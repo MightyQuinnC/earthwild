@@ -496,6 +496,14 @@ Result breed(State& s,std::uint8_t a,std::uint8_t b,const Inheritance& choices,c
  r.events=Changed|Born|(twins?static_cast<std::uint32_t>(Twins):0u);r.monsterId=s.monsters[s.monsterCount-1].id;r.quantity=count;std::snprintf(r.message,sizeof(r.message),twins?"Rare twins! Your partners welcomed two %s babies.":"Your partners welcomed a Baby %s.",kSpecies[child].name);finishResult(s,r);return r;
 }
 
+namespace {
+unsigned nextEncounterSteps(State& s){
+ const unsigned hour=s.wallMinute%1440/60;
+ const unsigned maximum=hour<6||hour>=20?300:hour>=17?500:600;
+ return 150+random(s)%(maximum-150+1);
+}
+}
+
 Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pauseTravel){if(s.archiveHead.sequence){for(unsigned i=0;i<s.partyCount;++i)for(unsigned j=i+1;j<s.partyCount;++j){CoupleRecord bond{};const auto status=lookupBond(s,s.monsters[s.party[i]].id,s.monsters[s.party[j]].id,archive,bond);if(status!=ArchiveStatus::Ok&&status!=ArchiveStatus::Missing)return result(Error::ArchiveUnavailable,"Friendship records are unavailable. Steps were not consumed.");}}if(!n||n>2000000||s.totalSteps>1000000000000ull-n)return result(Error::Invalid,"Invalid new step credit.");Result r=result(Error::None,"Your walking brought supplies.",Changed);const auto before=s.totalSteps;s.totalSteps+=n;const auto earned=s.totalSteps/300-before/300;s.encounterTickets=std::min<std::uint64_t>(60,s.encounterTickets+s.totalSteps/kEncounterSteps-before/kEncounterSteps);s.inventory.wood=std::min<std::uint64_t>(60000,s.inventory.wood+earned);s.inventory.stone=std::min<std::uint64_t>(60000,s.inventory.stone+s.totalSteps/600-before/600);s.inventory.feathers=std::min<std::uint64_t>(60000,s.inventory.feathers+s.totalSteps/1200-before/1200);s.inventory.dust=std::min<std::uint64_t>(60000,s.inventory.dust+s.totalSteps/900-before/900);
  unsigned progressed=0;std::uint32_t travelEvents=0;
  const bool travelling=!pauseTravel&&!s.pendingRecruitId&&!s.world.inTown&&!s.world.camp&&s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None&&partyAwake(s)&&!allDown(s)&&s.elapsedSecond>=s.interactUntilSecond;
@@ -521,14 +529,14 @@ Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pause
   }
  }
  if(travelling&&progressed&&!atHome(s)){
-  unsigned left=(s.encounterPacing&0xfc00)==0xa000?(s.encounterPacing&0x3ff):0;
-  if(!left||left>900)left=300+random(s)%601;
+  unsigned left=(s.encounterPacing&0xfc00)==0xb000?(s.encounterPacing&0x3ff):0;
+  if(!left||left>600)left=nextEncounterSteps(s);
   if(progressed>=left){
    // Only one new encounter per credit; no leftover steps turn into a chain.
-   s.encounterPacing=0xa000|(300+random(s)%601);
+   s.encounterPacing=0xb000|nextEncounterSteps(s);
    if(!s.encounterTickets)++s.encounterTickets;
    r=startEncounter(s);r.events|=Changed;
-  }else s.encounterPacing=0xa000|(left-progressed);
+  }else s.encounterPacing=0xb000|(left-progressed);
  }
  r.events|=travelEvents;
  finishResult(s,r);return r;}
