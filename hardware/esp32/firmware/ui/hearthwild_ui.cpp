@@ -260,7 +260,9 @@ struct Context {
   bool setupSingle=false;
   UiPlayerSettings setupDraft{};
   char setupError[112]{};
-  lv_obj_t *playerNameInput = nullptr, *petNameInput=nullptr;
+  lv_obj_t *playerNameInput = nullptr, *petNameInput=nullptr, *petNameKeyboard=nullptr;
+  lv_keyboard_mode_t petKeyboardMode=LV_KEYBOARD_MODE_TEXT_LOWER;
+  int32_t petNameCursor=LV_TEXTAREA_CURSOR_LAST;
   EntityId renameId=0;char renameDraft[20]{},renameError[112]{};
   lv_obj_t *townAvatar=nullptr,*townFollowers[3]{},*townObjects[6]{};
   unsigned moveNotBefore=0;bool sleepSceneActive=false;
@@ -1132,7 +1134,7 @@ void draw_town() {
       const auto originalScene=g.scene;g.scene=group;
   if(g.homeTown){
     auto* house=lv_image_create(g.scene);lv_image_set_src(house,&homeExteriorImage);lv_image_set_antialias(house,false);lv_obj_set_pos(house,246,224);lv_obj_remove_flag(house,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(g.scene,LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-    hud_label(g.scene,"Home",254,304,80,LV_TEXT_ALIGN_CENTER);
+    if(!opening_cinematic())hud_label(g.scene,"Home",254,304,80,LV_TEXT_ALIGN_CENTER);
   }else{
     box(g.scene,262,280,7,40,0x493827);box(g.scene,317,280,7,40,0x493827);
     auto* board=box(g.scene,253,238,81,57,lit?0x6b4c32:0x40392f,2);
@@ -1147,7 +1149,7 @@ void draw_town() {
     }
   }
   for(unsigned i=0;i<4;++i)if(g.townObjects[i])town_decoration(g.townObjects[i]);
-  if(g.homeTown)hud_label(g.scene,"Stable",30,246,88,LV_TEXT_ALIGN_CENTER);
+  if(g.homeTown&&!opening_cinematic())hud_label(g.scene,"Stable",30,246,88,LV_TEXT_ALIGN_CENTER);
   for (int y = 0; y < 7; ++y)
     for (int x = 0; x < 7; ++x)
       if (!town_blocked(x, y)) {
@@ -1778,10 +1780,12 @@ void draw_rename(){
   lv_textarea_set_one_line(g.petNameInput,true);lv_obj_set_size(g.petNameInput,204,56);
   lv_textarea_set_max_length(g.petNameInput,19);lv_textarea_set_text(g.petNameInput,g.renameDraft);
   lv_textarea_set_placeholder_text(g.petNameInput,"Monster name");
+  lv_textarea_set_cursor_pos(g.petNameInput,g.petNameCursor);
   button(g.root,"Save",288,4,76,56,Command::RenameSave);
   if(*g.renameError)label(g.root,g.renameError,8,65,352,0xf4a59a);
   auto* kb=lv_keyboard_create(g.root);lv_obj_set_align(kb,LV_ALIGN_TOP_LEFT);lv_obj_set_pos(kb,4,96);lv_obj_set_size(kb,360,348);
   configure_large_keyboard(kb);lv_keyboard_set_textarea(kb,g.petNameInput);
+  g.petNameKeyboard=kb;lv_keyboard_set_mode(kb,g.petKeyboardMode);
 }
 void wifi_swipe(lv_dir_t dir){
   if(!g.wifiPicking||(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT))return;
@@ -3497,16 +3501,19 @@ void draw_opening(){
  }
  g.panel=Panel::None;box(g.root,0,0,W,H,Ink);draw_bars();
  auto* scene=box(g.root,0,TOP,W,SCENE_H,Ink);g.scene=scene;
- if(phase<=2)landscape_picture(scene,&homeRoomImage,0,0,W,0);else scenery(scene,SCENE_H);
- const bool childhood=phase==6;
- const int humanSize=childhood?40:64;
- auto* human=avatar_picture(scene,g.playerProfile.avatar,phase==1?86:68,phase==1?60:childhood?95:86,humanSize);
- if(phase==1)opening_motion(human,60,84,false,1500);
- else if(phase==4)opening_motion(human,68,176,true,1500);
- else opening_motion(human,childhood?95:86,childhood?91:82,false,1100,true);
- if(phase>=5){tile(scene,"town",10,childhood?206:248,childhood?116:78,childhood?48:72);}
- if(!childhood){const auto& m=g.s->monsters[g.s->party[0]];auto* pet=picture(scene,m.species,m.stage,phase==4?112:196,88,80,false,static_cast<int>(UiPetExpression::Happy),true);opening_motion(pet,88,82,false,900,true);}
- if(childhood)label(scene,"Years ago...",16,8,320,0xffd67a);
+ if(phase<=2){
+  landscape_picture(scene,&homeRoomImage,0,0,W,0);
+  auto* human=avatar_picture(scene,g.playerProfile.avatar,phase==1?86:68,phase==1?60:86,64);
+  if(phase==1)opening_motion(human,60,84,false,1500);
+  const auto& m=g.s->monsters[g.s->party[0]];
+  auto* pet=picture(scene,m.species,m.stage,196,88,80,false,static_cast<int>(UiPetExpression::Happy),true);opening_motion(pet,88,82,false,900,true);
+ }else{
+  // Use the actual town path/stable and its grounded actor positions, rather
+  // than floating actors over the exterior adventure illustration.
+  auto* townScene=box(scene,0,-100,W,SCENE_H+100,Ink);
+  g.scene=townScene;draw_town();g.scene=scene;
+  if(phase==6)label(scene,"Years ago...",16,8,320,0xffd67a);
+ }
  const auto& starter=g.s->monsters[g.s->party[0]];
  const bool male=starter.sex==static_cast<unsigned char>(Sex::Male);
  const char* subject=male?"He":"She";const char* object=male?"him":"her";
@@ -3603,7 +3610,9 @@ void render() {
   if (g.playerNameInput)
     std::snprintf(g.setupDraft.playerName, sizeof(g.setupDraft.playerName), "%s",
                   lv_textarea_get_text(g.playerNameInput));
-  if(g.petNameInput)std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",lv_textarea_get_text(g.petNameInput));
+  if(g.petNameInput){std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",lv_textarea_get_text(g.petNameInput));g.petNameCursor=lv_textarea_get_cursor_pos(g.petNameInput);}
+  if(g.petNameKeyboard)g.petKeyboardMode=lv_keyboard_get_mode(g.petNameKeyboard);
+  g.petNameKeyboard=nullptr;
   g.petNameInput=nullptr;g.townGuardian=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
@@ -3930,7 +3939,7 @@ void command(Command c, int a, int b) {
   if(battleCommand&&g.battleFxUntil>lv_tick_get())return;
   switch (c) {
   case Command::RenameStart:
-    if(a>=0&&a<g.s->monsterCount&&g.hooks.rename_pet){g.renameId=g.s->monsters[a].id;std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",g.s->monsters[a].nickname);g.renameError[0]=0;open(Panel::Rename);}break;
+    if(a>=0&&a<g.s->monsterCount&&g.hooks.rename_pet){g.renameId=g.s->monsters[a].id;std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",g.s->monsters[a].nickname);g.renameError[0]=0;g.petKeyboardMode=LV_KEYBOARD_MODE_TEXT_LOWER;g.petNameCursor=LV_TEXTAREA_CURSOR_LAST;open(Panel::Rename);}break;
   case Command::RenameSave:{
     if(g.panel!=Panel::Rename||!g.petNameInput||!g.hooks.rename_pet)break;
     const bool openingName=opening_active()&&opening_phase()==3;
@@ -4981,7 +4990,7 @@ void hw_ui_tick() {
   if (!g.s || !g.displayAwake)
     return;
   if(!g.titleDismissed){if(g.dirty)render();return;}
-  if(opening_cinematic()&&!g.setupActive){if(g.dirty||g.openingRendered!=opening_phase())render();return;}
+  if(opening_cinematic()&&!g.setupActive){if((g.dirty||g.openingRendered!=opening_phase())&&!ui_pointer_held())render();return;}
   if (g.petGestureLatched && g.petGestureInput &&
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
