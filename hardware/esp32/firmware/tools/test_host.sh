@@ -14,6 +14,8 @@ clang++ -std=c++17 -Wall -Wextra -Werror -Itests/reset-fakes runtime/factory_res
 "$out/factory-reset-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/zoom_travel_tests.cpp -o "$out/zoom-travel-tests"
 "$out/zoom-travel-tests"
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/first_recruitment_tests.cpp -o "$out/first-recruitment-tests"
+"$out/first-recruitment-tests"
 python3 tests/browser_build_tests.py
 python3 tests/mood_manifest_tests.py
 python3 tests/watch_partition_tests.py

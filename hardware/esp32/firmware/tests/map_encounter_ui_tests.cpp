@@ -20,5 +20,9 @@ int main(){
   }
   assert(s.totalSteps==200);results[map]=s;if(map)assert(!std::memcmp(&results[0],&results[1],sizeof(s)));
  }
+ auto north=createGame(17,21*60);north.settings.setupComplete=1;north.monsters[0].growthShownStage=north.monsters[0].stage;sealState(north);hw_ui_init(&north,{});open(Panel::Map);render();unsigned northEncounter=0;
+ for(unsigned n=1;n<=300;++n){const auto r=addSteps(north,1);assert(r);hw_ui_result(r);lv_tick_inc(20);hw_ui_tick();if(r.events&Encounter){northEncounter=n;break;}assert(g.panel==Panel::Map&&g.mapViewport&&north.battle.phase==BattlePhase::None);}
+ assert(northEncounter>=150&&northEncounter<=300&&north.battle.phase==BattlePhase::Waiting&&g.panel==Panel::None&&!g.mapViewport&&g.enemySprite&&validateState(north));
+ north.battle.phase=BattlePhase::Won;north.battle.enemyHp=0;sealState(north);hw_ui_tick();lv_tick_inc(1700);hw_ui_tick();assert(north.battle.phase==BattlePhase::None&&north.battle.recruitmentTried);
  assert(fights&&finds);std::printf("PASS map/adventure identical 200-step outcomes for 12 night walks; %u battle screens and %u noncombat events interrupt map, no hidden overlay, valid saves\n",fights,finds);
 }

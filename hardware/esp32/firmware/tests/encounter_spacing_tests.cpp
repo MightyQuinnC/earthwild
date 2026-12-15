@@ -16,6 +16,18 @@ int main(){
  }
  assert(intervals.size()>40);
  }
+ // Hearth's exterior is wilderness: one-step sensor credits must trigger
+ // the same first battle as a batch, before crossing another tile if due.
+ for(unsigned seed=1;seed<=96;++seed){
+  auto single=createGame(seed,21*60);single.settings.setupComplete=1;auto batch=single;unsigned first=0;
+  for(unsigned n=1;n<=300;++n){const auto r=addSteps(single,1);assert(r&&validateState(single));if(r.events&Encounter){assert(!first);first=n;assert(n>=150&&n<=300);if(n<300)assert(atHome(single));}}
+  assert(first&&single.battle.phase==BattlePhase::Waiting&&single.battle.recruitEligible);
+  assert(addSteps(batch,300)&&batch.battle.phase==BattlePhase::Waiting&&single.totalSteps==batch.totalSteps&&single.encounterPacing==batch.encounterPacing&&single.battle.enemySpecies==batch.battle.enemySpecies&&validateState(batch));
+  auto interior=createGame(seed,21*60);interior.settings.setupComplete=1;interior.world.inTown=1;sealState(interior);assert(addSteps(interior,600)&&!interior.encounterPacing&&interior.battle.phase==BattlePhase::None&&atHome(interior));
+ }
+ // Existing saved countdowns continue without resetting their progress.
+ auto saved=createGame(17,21*60);saved.world.y=3;saved.world.stepRemainder=100;saved.totalSteps=400;saved.encounterPacing=0xb000|82;saved.world.visited[31]=saved.world.revealed[31]=1;sealState(saved);
+ assert(addSteps(saved,81)&&saved.battle.phase==BattlePhase::None&&(saved.encounterPacing&1023)==1);assert(addSteps(saved,1)&&saved.battle.phase==BattlePhase::Waiting&&validateState(saved));
  auto transition=createGame(17,1199);transition.world.x=3;transition.world.y=4;transition.world.revealed[39]=transition.world.visited[39]=1;transition.encounterPacing=0xb000|450;transition.wallMinute=1200;sealState(transition);assert(addSteps(transition,1)&&(transition.encounterPacing&0x3ff)==449);
  auto legacy=transition;legacy.encounterPacing=0xa000|800;sealState(legacy);assert(addSteps(legacy,1)&&(legacy.encounterPacing&0xfc00)==0xb000&&(legacy.encounterPacing&0x3ff)>=149&&(legacy.encounterPacing&0x3ff)<=299&&validateState(legacy));
  auto camp=createGame(18,720);assert(act(camp,{ActionKind::SetCamp,1}));assert(addSteps(camp,900)&&camp.encounterTickets==2&&camp.world.x==4&&camp.world.y==4&&!camp.encounterPacing&&camp.battle.phase==BattlePhase::None);assert(camp.inventory.wood==3&&camp.inventory.dust==1);

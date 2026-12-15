@@ -250,7 +250,8 @@ Affection* pair(State& s,EntityId a,EntityId b,bool create,const FamilyArchive* 
  if(s.affectionCount==kMaxAffection){if(!archive)return nullptr;for(unsigned i=1;i<s.affectionCount;++i)s.affection[i-1]=s.affection[i];--s.affectionCount;}
  auto& p=s.affection[s.affectionCount++];p={};p.a=a;p.b=b;p.value=prior.affection;p.separatedAwakeMinutes=prior.separatedAwakeMinutes;return &p;
 }
-bool recruitUnlocked(const State& s){return s.monsterCount&&s.monsters[0].stage>=2&&s.monsters[0].bond>=65&&s.completedEncounters>=3;}
+// Early fight assistance and starter-species discovery only; never invitation eligibility.
+bool experiencedTrail(const State& s){return s.monsterCount&&s.monsters[0].stage>=2&&s.monsters[0].bond>=65&&s.completedEncounters>=3;}
 void enableCompanionRules(State& s){
  if(s.companionRulesTag==kCompanionRulesTag)return;
  s.companionRulesTag=kCompanionRulesTag;s.featuredSlot=0;s.inventory.revivals=0;
@@ -347,8 +348,8 @@ void resolveRound(State& s,Result& r){
  m.persistentShield=b.shields[slot];m.persistentShieldTurns=b.shieldRounds[slot];m.conditionTag=0xa5;
 }
 Result startEncounter(State& s,int guardian=-1,bool arena=false){if(s.pendingRecruitId||s.battle.phase!=BattlePhase::None||s.event.type!=EncounterType::None)return result(Error::Busy,"Finish the current encounter first.");if(!s.partyCount)return result(Error::NoParty,"Choose a trail team at home.");if(!partyAwake(s))return result(Error::Sleeping,"Your companions are sleeping.");if(allDown(s))return result(Error::NoTarget,"Your team needs revival or a full rest.");if(guardian<0&&!arena&&!s.encounterTickets)return result(Error::NeedItem,"Keep exploring to meet another monster.");Result r=result(Error::None,"A wild companion appeared!",Changed|Encounter);if(guardian<0&&!arena&&s.completedEncounters>=3){const unsigned roll=random(s)%100;if(roll>=65){--s.encounterTickets;s.event={};s.event.id=s.nextBattleId++;s.event.type=roll<80?EncounterType::Cache:roll<92?EncounterType::Merchant:EncounterType::Clue;s.event.detail=s.event.type==EncounterType::Clue?random(s)%kRecipeCount:0;std::snprintf(r.message,112,"%s",s.event.type==EncounterType::Cache?"An old road cache bears a faded lantern crest.":s.event.type==EncounterType::Merchant?"Mira brings supplies and another map of Gondwanaland.":"A seeker left a breeding note beside a story of Gondwanaland.");return r;}}s.world.guardianState=0xa0|((s.world.guardianState&0xf0)==0xa0?(s.world.guardianState&7):0)|(guardian>=0&&s.world.guardianDefeated[guardian]?8:0);unsigned level=0;for(unsigned i=0;i<s.partyCount;i++){auto& m=s.monsters[s.party[i]];level+=m.level;m.hunger=std::min<unsigned>(100,m.hunger+4);m.playNeed=std::min<unsigned>(100,m.playNeed+2);if(m.hunger>80)m.bond=m.bond>3?m.bond-3:0;}level=std::max(1u,level/s.partyCount- (level/s.partyCount>2?2:0));enableCompanionRules(s);auto& b=s.battle;b={};b.reserved[0]=featuredPartySlot(s);b.reserved[1]=0xd1;for(unsigned i=0;i<s.partyCount;++i){const auto& m=s.monsters[s.party[i]];if(m.conditionTag==0xa5){b.shields[i]=m.persistentShield;b.shieldRounds[i]=m.persistentShieldTurns;}}if(!s.monsters[s.party[b.reserved[0]]].hp)b.reserved[1]=0xd2;b.id=s.nextBattleId++;b.phase=(guardian<0&&!arena)?BattlePhase::Waiting:BattlePhase::Manual;b.arena=arena;b.autoAtSecond=s.elapsedSecond+15;b.round=1;b.guardian=guardian>=0;b.guardianIndex=guardian>=0?guardian:0;
- if(guardian>=0){b.enemySpecies=guardians[guardian];b.enemyLevel=guardianLevels[guardian];b.recruitEligible=1;}else if(arena){b.benchCount=2;b.benchSpecies[0]=9;b.benchSpecies[1]=6;b.benchLevels[0]=b.benchLevels[1]=std::min<unsigned>(kMaxLevel,std::max(1u,level+1));b.enemySpecies=11;b.enemyLevel=std::min<unsigned>(kMaxLevel,std::max(1u,level+1));b.recruitEligible=0;}else{const unsigned h=tileHabitat(s.world.x,s.world.y),floor[]={1,6,12,18};level=std::min(100u,floor[h]+(road(s.world.x,s.world.y)?0u:2u)+(s.world.x+s.world.y)%3);--s.encounterTickets;std::uint8_t pool[3];const unsigned n=nearbySpecies(s,pool);unsigned total=0;for(unsigned i=0;i<n;++i)total+=wildEncounterWeight(pool[i]);unsigned pick=random(s)%std::max(1u,total);b.enemySpecies=1;for(unsigned i=0;i<n;++i){const unsigned weight=wildEncounterWeight(pool[i]);if(pick<weight){b.enemySpecies=pool[i];break;}pick-=weight;}b.enemyLevel=level;b.recruitEligible=recruitUnlocked(s);}
- b.enemyMaxHp=battleEnemyStats(b).hp;if(!b.guardian&&!b.arena&&!recruitUnlocked(s))b.enemyMaxHp=b.enemyMaxHp/2;b.enemyHp=b.enemyMaxHp;b.enemyMp=battleEnemyStats(b).mp;return r;
+ if(guardian>=0){b.enemySpecies=guardians[guardian];b.enemyLevel=guardianLevels[guardian];b.recruitEligible=1;}else if(arena){b.benchCount=2;b.benchSpecies[0]=9;b.benchSpecies[1]=6;b.benchLevels[0]=b.benchLevels[1]=std::min<unsigned>(kMaxLevel,std::max(1u,level+1));b.enemySpecies=11;b.enemyLevel=std::min<unsigned>(kMaxLevel,std::max(1u,level+1));b.recruitEligible=0;}else{const unsigned h=tileHabitat(s.world.x,s.world.y),floor[]={1,6,12,18};level=std::min(100u,floor[h]+(road(s.world.x,s.world.y)?0u:2u)+(s.world.x+s.world.y)%3);--s.encounterTickets;std::uint8_t pool[3];const unsigned n=nearbySpecies(s,pool);unsigned total=0;for(unsigned i=0;i<n;++i)total+=wildEncounterWeight(pool[i]);unsigned pick=random(s)%std::max(1u,total);b.enemySpecies=1;for(unsigned i=0;i<n;++i){const unsigned weight=wildEncounterWeight(pool[i]);if(pick<weight){b.enemySpecies=pool[i];break;}pick-=weight;}b.enemyLevel=level;b.recruitEligible=1;}
+ b.enemyMaxHp=battleEnemyStats(b).hp;if(!b.guardian&&!b.arena&&!experiencedTrail(s))b.enemyMaxHp=b.enemyMaxHp/2;b.enemyHp=b.enemyMaxHp;b.enemyMp=battleEnemyStats(b).mp;return r;
 }
 void awakeMinute(State& s){for(unsigned i=0;i<s.monsterCount;i++){auto& m=s.monsters[i];if(m.hibernating||m.sleeping)continue;if(inParty(s,i)) m.masterAwayAwakeMinutes=0;
  else {if(m.masterAwayAwakeMinutes<1000000) ++m.masterAwayAwakeMinutes;
@@ -371,6 +372,9 @@ Result upgradeProgression(State& s){
  if(s.world.camp&&(s.world.inTown||currentTown(s)>=0||s.world.y*9+s.world.x==70||(s.world.x==8&&s.world.y>=4))){
   s.world.camp=0;r.events|=Changed;sealState(s);
  }
+ // Existing wild battles may carry the retired early-game invitation lock.
+ // Change only eligibility; preserve combat progress, HP and prior attempts.
+ if((s.battle.phase==BattlePhase::Waiting||s.battle.phase==BattlePhase::Manual||s.battle.phase==BattlePhase::Won)&&!s.battle.arena&&!s.battle.recruitmentTried&&!s.battle.recruitEligible){s.battle.recruitEligible=1;r.events|=Changed;sealState(s);}
  if(s.battle.phase!=BattlePhase::None||s.pendingRecruitId)return r;
  for(unsigned i=0;i<s.monsterCount;++i)if(!(s.monsters[i].grade&0x80)){upgradePet(s.monsters[i]);r.events|=Changed;}
  if(r.events&Changed)sealState(s);
@@ -430,7 +434,7 @@ std::uint8_t nearbySpecies(const State& s,std::uint8_t out[3]){
   {{8,1,255},{8,5,255},{8,6,10}},{{1,8,255},{5,8,255},{10,6,8}}};
  const auto h=tileHabitat(s.world.x,s.world.y);unsigned count=0;
  for(unsigned i=0;i<3;++i)if(pools[h][period][i]!=255)out[count++]=pools[h][period][i];
- if(h==0&&recruitUnlocked(s)&&(s.world.x+3*s.world.y)%7==0){if(count<3)out[count++]=0;else out[2]=0;}
+ if(h==0&&experiencedTrail(s)&&(s.world.x+3*s.world.y)%7==0){if(count<3)out[count++]=0;else out[2]=0;}
  return count;
 }
 namespace { template<class S> bool relatedImpl(const S& s,EntityId a,EntityId b){const int ai=findMonster(s,a),bi=findMonster(s,b);if(ai<0||bi<0)return true;std::uint8_t aa[sizeof(s.lineage)/sizeof(s.lineage[0])+1]={},bb[sizeof(s.lineage)/sizeof(s.lineage[0])+1]={};aa[s.monsters[ai].lineageId]=1;bb[s.monsters[bi].lineageId]=1;for(int i=s.lineageCount;i>0;i--){const auto& n=s.lineage[i-1];if(aa[n.id]){aa[n.parentA]=n.parentA?1:aa[0];aa[n.parentB]=n.parentB?1:aa[0];}if(bb[n.id]){bb[n.parentA]=n.parentA?1:bb[0];bb[n.parentB]=n.parentB?1:bb[0];}}for(unsigned i=1;i<=s.lineageCount;i++)if(aa[i]&&bb[i])return true;return false;} }
@@ -535,11 +539,13 @@ Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pause
    }
   }
  }
- if(travelling&&progressed&&!atHome(s)){
+ // The exterior adventure screen at Hearth is wilderness too. Town
+ // interiors and camping are already excluded by the travelling predicate.
+ if(travelling&&progressed){
   unsigned left=(s.encounterPacing&0xfc00)==0xb000?(s.encounterPacing&0x3ff):0;
   if(!left||left>600)left=nextEncounterSteps(s);
   if(progressed>=left){
-   // Only one new encounter per credit; no leftover steps turn into a chain.
+   // Only one new encounter per credit; no backlog encounter chain.
    s.encounterPacing=0xb000|nextEncounterSteps(s);
    if(!s.encounterTickets)++s.encounterTickets;
    r=startEncounter(s);r.events|=Changed;

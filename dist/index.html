@@ -9,7 +9,7 @@
 </style>
 </head>
 <body><main>
-<header><h1>EARTHWILD</h1><span class="build">ESP32 · 0.1.61</span></header>
+<header><h1>EARTHWILD</h1><span class="build">ESP32 · 0.1.62</span></header>
 <section class="device" aria-label="Earthwild handheld">
 <div class="rim"><div class="screen"><canvas id="game" width="368" height="448" tabindex="0" aria-label="Earthwild game touchscreen"></canvas>
 <div class="loading" id="loading"><strong>EARTHWILD</strong><span id="loading-text">Waking your little world…</span><progress></progress></div>
@@ -21,7 +21,7 @@
 <section class="test" aria-label="Browser walking overrides"><p>WALKING OVERRIDE · TEST CONTROLS</p><button id="walk300" disabled>+300 steps</button><button id="walk1200" disabled>+1,200 steps</button></section>
 <p id="notice" role="status" aria-live="polite"></p>
 <p class="note">Browser preview of the ESP32 game · Autosaves<br>Use the walking overrides to test travel.<br>Real sensors and Bluetooth run on the handheld.</p>
-<script src="/birthday-export.js?build=8b52a5e56cde73c7"></script>
+<script src="/birthday-export.js?build=d6cd035cc7577daf"></script>
 <script>
 (function(){
 'use strict';
@@ -45,7 +45,7 @@ window.earthwildSound=function(cue,species){
  var start=audio.currentTime+.01;
  notes.forEach(function(n){var o=audio.createOscillator(),g=audio.createGain();o.type=cue>=13?'triangle':cue===7||cue===12?'triangle':cue===8?'sawtooth':'sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.06,start+.01);g.gain.linearRampToValueAtTime(0,start+n[1]);o.connect(g);g.connect(audio.destination);o.start(start);o.stop(start+n[1]+.01);voices.push(o);o.onended=function(){o.disconnect();g.disconnect();var i=voices.indexOf(o);if(i>=0)voices.splice(i,1);};start+=n[1];});
 };
-window.Module={locateFile:function(path){return '/'+path+'?build=8b52a5e56cde73c7';},onRuntimeInitialized:function(){ready=true;document.getElementById('loading').style.display='none';document.querySelectorAll('button').forEach(function(b){b.disabled=false;});say('Ready to play.');},onAbort:function(){document.getElementById('loading-text').textContent='Could not load. Please refresh to try again.';}};
+window.Module={locateFile:function(path){return '/'+path+'?build=d6cd035cc7577daf';},onRuntimeInitialized:function(){ready=true;document.getElementById('loading').style.display='none';document.querySelectorAll('button').forEach(function(b){b.disabled=false;});say('Ready to play.');},onAbort:function(){document.getElementById('loading-text').textContent='Could not load. Please refresh to try again.';}};
 function move(e,down){if(!ready||!awake||capturingBirthday)return;e.preventDefault();var b=canvas.getBoundingClientRect();Module._earthwild_pointer(Math.round((e.clientX-b.left)*368/b.width),Math.round((e.clientY-b.top)*448/b.height),down?1:0);}
 canvas.addEventListener('pointerdown',function(e){unlock();canvas.setPointerCapture(e.pointerId);move(e,true);});canvas.addEventListener('pointermove',function(e){if(e.buttons)move(e,true);});canvas.addEventListener('pointerup',function(e){move(e,false);});canvas.addEventListener('pointercancel',function(){if(ready)Module._earthwild_pointer(0,0,-1);});
 document.getElementById('walk300').onclick=function(){if(!ready||capturingBirthday)return;unlock();Module._earthwild_test_steps(300);say('300 test steps added.');};document.getElementById('walk1200').onclick=function(){if(!ready||capturingBirthday)return;unlock();Module._earthwild_test_steps(1200);say('1,200 test steps added.');};
@@ -62,6 +62,6 @@ document.querySelectorAll('[data-intent]').forEach(function(b){b.onclick=functio
 document.addEventListener('visibilitychange',function(){cancelTalk();if(ready)Module._earthwild_visible(document.hidden?0:1);if(document.hidden)stopAudio();});window.addEventListener('blur',cancelTalk);
 // Keep the original browser save untouched; the current game uses its own journal.
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(function(registrations){registrations.forEach(function(r){r.unregister();});});
-var script=document.createElement('script');script.src='/earthwild.js?build=8b52a5e56cde73c7';script.async=true;script.onerror=function(){document.getElementById('loading-text').textContent='Connection interrupted. Refresh to load the game.';};document.body.appendChild(script);
+var script=document.createElement('script');script.src='/earthwild.js?build=d6cd035cc7577daf';script.async=true;script.onerror=function(){document.getElementById('loading-text').textContent='Connection interrupted. Refresh to load the game.';};document.body.appendChild(script);
 })();
 </script></main></body></html>

@@ -152,7 +152,7 @@ struct State {
   WorldEvent event;
   TownQuest quests[3];
   std::uint16_t knownRecipeHints;
-  std::uint16_t encounterPacing; // Former padding before reports; A-tag + remaining steps.
+  std::uint16_t encounterPacing; // Former padding before reports; B-tag + remaining steps.
   Report reports[5]; std::uint8_t reportCount;
   EntityId pendingRecruitId;
   std::uint64_t savedWallSecond;
