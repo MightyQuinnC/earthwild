@@ -1,0 +1,21 @@
+{
+  "version": "0.1.53",
+  "source_commit": "3695854fd867e39d875c86128a2073465a038f83",
+  "site_source_commit": "5996832a6aa11eaa2dd1d8be80403e82e4c2bb1d",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b208a2c23e08191b4f8b94c7f6f1b83",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 53,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.53.bin",
+    "format": 1,
+    "sha256": "e62dde91905d2f9406a368fb59abf5cf4e85174ba0602d6b2d4637ffed96c1a7",
+    "size": 11994704,
+    "version": "0.1.53"
+  },
+  "live_verification": "Anonymous signed manifest, ECDSA signature, board/version/build, complete download size/SHA256, release page and previous app URLs verified",
+  "checks": "Host suite, native LVGL camp/Zoom/sleep/Link regressions, single-step Zoom travel, existing stuck save repair without monster/inventory change, valid campsite persistence, 359/360-minute KO revival boundary, town/castle/water restrictions, watch206 and WebAssembly builds",
+  "preservation": "State3 layout, family archive, profile, partitions, monsters, inventory, coordinates and Wi-Fi retained; no device flash/reset/backup",
+  "hardware_installation": "Owner OTA install and actual walking confirmation pending"
+}
