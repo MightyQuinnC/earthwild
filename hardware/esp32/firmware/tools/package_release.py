@@ -11,6 +11,7 @@ import struct
 import subprocess
 import tempfile
 from urllib.parse import urlparse
+from check_release_identity import check_release_identity
 
 
 def command(*args):
@@ -27,6 +28,10 @@ def main():
     parser.add_argument('--firmware-url', required=True)
     parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
+    try:
+        check_release_identity(Path(__file__).resolve().parents[1], args.version, args.build)
+    except ValueError as error:
+        parser.error(str(error))
     public = Path(__file__).resolve().parents[1] / 'runtime/release-public.pem'
     expected = command('openssl', 'pkey', '-pubin', '-in', str(public), '-outform', 'DER')
     actual = command('openssl', 'pkey', '-in', str(args.key), '-pubout', '-outform', 'DER')

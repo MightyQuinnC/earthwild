@@ -4,6 +4,8 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="${HEARTHWILD_TEST_OUTPUT:-$(mktemp -d -t hearthwild-tests)}"
 mkdir -p "$out"
 cd "$root"
+python3 tools/check_release_identity.py
+python3 tests/release_identity_tests.py
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/zoom_travel_tests.cpp -o "$out/zoom-travel-tests"
 "$out/zoom-travel-tests"
 python3 tests/browser_build_tests.py

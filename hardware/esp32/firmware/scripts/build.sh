@@ -3,6 +3,7 @@ set -euo pipefail
 revision="${1:-auto}"
 case "$revision" in auto|v1|v2|watch206) ;; *) echo "Usage: $0 [auto|v1|v2|watch206]" >&2; exit 2 ;; esac
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+python3 "$root/tools/check_release_identity.py"
 cache="${HEARTHWILD_TOOLCHAIN_CACHE:-$HOME/.cache/hearthwild-esp32}"
 idf="$cache/esp-idf-v5.5.5"
 if [[ ! -f "$idf/export.sh" ]]; then
