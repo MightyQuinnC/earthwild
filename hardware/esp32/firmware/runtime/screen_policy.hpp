@@ -21,5 +21,11 @@ public:
   return false;
  }
 };
-constexpr std::uint32_t screenIdleMilliseconds=180000;
+constexpr std::uint32_t screenDimMilliseconds=15000;
+constexpr std::uint32_t screenIdleMilliseconds=60000;
+enum class ScreenIdleMode { Bright, Dim, Sleep };
+inline ScreenIdleMode screenIdleMode(std::uint32_t idle,bool busy){
+ if(busy||idle<screenDimMilliseconds)return ScreenIdleMode::Bright;
+ return idle<screenIdleMilliseconds?ScreenIdleMode::Dim:ScreenIdleMode::Sleep;
+}
 }

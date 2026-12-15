@@ -1,3 +1,4 @@
+#include "companion_motion.hpp"
 #include "../runtime/home_supplies.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hearthwild_ui.hpp"
@@ -5122,25 +5123,33 @@ void hw_ui_tick() {
   // them mid-swipe resets the input device and can recognize one swipe twice.
   if (g.dirty && !g.petGestureLatched && !ui_pointer_held())
     render();
-  if (now - g.lastPetFrame >= 80) {
+  bool quickMotion=g.jiggleUntil>now||g.reactionUntil>now||g.walkingUntil>now;
+  for(unsigned i=0;i<g.petCount&&!quickMotion;++i)quickMotion=companionIdleMotion(now,i).jiggle;
+  if (now - g.lastPetFrame >= (quickMotion?40u:80u)) {
     g.lastPetFrame = now;
     for (unsigned i = 0; i < g.petCount; ++i) {
       const auto &m = g.s->monsters[g.petIndices[i]];
+      const auto idle=companionIdleMotion(now,i);
+      const bool walking=now<g.walkingUntil;
       const bool jiggle = g.jiggleUntil > now && g.petIndices[i] == g.selected;
-      int angle = jiggle ? static_cast<int>(std::sin(now * 0.05) * 80)
-                         : static_cast<int>(std::sin(now * (m.sleeping ? 0.001 : 0.002) + i) * 12);
+      int angle=m.sleeping?static_cast<int>(std::sin(now*.001+i)*12):idle.angle;
+      double scale=m.sleeping?1+std::sin(now*.002+i)*.008:idle.scale;
+      int lift=m.sleeping?0:idle.lift;
+      if(walking&&!m.sleeping){angle=std::sin(now*.004+i)*12;scale=1+std::sin(now*.004+i)*.014;lift=std::sin(now*.036+i)*5;}
+      if(jiggle)angle=static_cast<int>(std::sin(now*.05)*80);
       const bool reacting=g.reactionUntil>now&&g.petIndices[i]==g.reactionMonster;
       if(reacting){
         if(g.reaction==UiPetExpression::Angry)angle=static_cast<int>(std::sin(now*.06)*45);
         else if(g.reaction==UiPetExpression::Happy)angle=static_cast<int>(std::sin(now*.025)*20);
         else angle=0;
+        if(g.reaction==UiPetExpression::Happy)lift=-static_cast<int>(std::abs(std::sin(now*.018))*7);else if(g.reaction==UiPetExpression::Sad)lift=2;else lift=0;
       }
-      lv_image_set_rotation(g.petImages[i], m.hp?angle:0);
-      const auto breathe=!m.hp?0.0:m.sleeping?0.008:0.014;
-      lv_image_set_scale(g.petImages[i],g.petScales[i]*(1.0+std::sin(now*0.002+i)*breathe));
-      int lift=m.sleeping||!m.hp?0:static_cast<int>(std::sin(now*(now<g.walkingUntil?.018:.003)+i)*(now<g.walkingUntil?5:2));
-      if(reacting){if(g.reaction==UiPetExpression::Happy)lift=-static_cast<int>(std::abs(std::sin(now*.018))*7);else if(g.reaction==UiPetExpression::Sad)lift=2;else lift=0;}
-      lv_obj_set_style_translate_y(g.petImages[i],lift,0);
+      if(!m.hp){angle=0;scale=1;lift=0;}
+      const auto targetScale=static_cast<unsigned>(g.petScales[i]*scale);
+      // Paused poses must not keep invalidating and repainting the sprite.
+      if(lv_image_get_rotation(g.petImages[i])!=angle)lv_image_set_rotation(g.petImages[i],angle);
+      if(lv_image_get_scale_x(g.petImages[i])!=targetScale)lv_image_set_scale(g.petImages[i],targetScale);
+      if(lv_obj_get_style_translate_y(g.petImages[i],LV_PART_MAIN)!=lift)lv_obj_set_style_translate_y(g.petImages[i],lift,0);
     }
   }
 }

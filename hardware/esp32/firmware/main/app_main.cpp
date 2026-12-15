@@ -774,7 +774,12 @@ extern "C" void app_main() {
     }
     if(hw_board_gui_lock(20)) {
       hw_ui_tick();const auto updating=hw::network_status().update;
-      if(displayAwake&&!voiceHeld&&!hw_ui_growth_active()&&!powerOffRequested&&updating!=hw::UpdateStage::Downloading&&updating!=hw::UpdateStage::Ready&&lv_display_get_default()&&lv_display_get_inactive_time(lv_display_get_default())>=hw::screenIdleMilliseconds)setScreen(false);
+      if(displayAwake&&lv_display_get_default()){
+        const bool busy=voiceHeld||hw_ui_growth_active()||powerOffRequested||updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready;
+        const auto idleMode=hw::screenIdleMode(lv_display_get_inactive_time(lv_display_get_default()),busy);
+        if(idleMode==hw::ScreenIdleMode::Sleep)setScreen(false);
+        else hw_board_set_screen_dimmed(idleMode==hw::ScreenIdleMode::Dim);
+      }
       hw_board_gui_unlock();
     }
     const auto linkNow=static_cast<std::uint64_t>(micros/1000);

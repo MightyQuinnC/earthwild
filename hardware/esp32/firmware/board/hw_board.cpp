@@ -34,7 +34,8 @@ i2c_master_dev_handle_t pmu=nullptr;
 pcf85063a_dev_t rtc{};
 qmi8658_dev_t imu{};
 hw_board_status_t status{};
-std::atomic<bool> screen_awake{true};
+std::atomic<bool> screen_awake{true},screen_dimmed{false};
+constexpr int screenBrightness=70,dimBrightness=25;
 std::atomic<uint32_t> dropped{0};
 bool initialized=false;
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
@@ -178,7 +179,7 @@ extern "C" esp_err_t hw_board_init(void){
     if(status.revision!=2){ESP_LOGE(TAG,"Expected V2 CST820 board; revision check failed");return ESP_ERR_INVALID_STATE;}
 #endif
     if(status.revision==0)return ESP_ERR_NOT_FOUND;
-    ESP_ERROR_CHECK_WITHOUT_ABORT(bsp_display_brightness_set(70));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(bsp_display_brightness_set(screenBrightness));
     esp_err_t ret=init_pmu();status.pmu_available=ret==ESP_OK;if(ret!=ESP_OK)ESP_LOGW(TAG,"PMU unavailable: %s",esp_err_to_name(ret));
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
     // Published 2.06 schematic: GPIO18 sinks the motor transistor, ALDO3 is
@@ -210,14 +211,22 @@ extern "C" esp_err_t hw_board_set_screen_awake(bool awake){
     if(!initialized)return ESP_ERR_INVALID_STATE;
     if(!bsp_display_lock(200))return ESP_ERR_TIMEOUT;
     if(awake==screen_awake.load()){bsp_display_unlock();return ESP_OK;}
-    const esp_err_t ret=bsp_display_brightness_set(awake?70:0);
+    const esp_err_t ret=bsp_display_brightness_set(awake?screenBrightness:0);
     if(ret==ESP_OK){
         if(auto input=bsp_display_get_input_dev())lv_indev_enable(input,awake);
         if(awake)lvgl_port_resume();else lvgl_port_stop();
-        screen_awake.store(awake);
+        screen_awake.store(awake);screen_dimmed=false;
     }
     bsp_display_unlock();
     return ret;
+}
+extern "C" esp_err_t hw_board_set_screen_dimmed(bool dimmed){
+    if(!initialized||!screen_awake.load())return ESP_ERR_INVALID_STATE;
+    if(dimmed==screen_dimmed.load())return ESP_OK;
+    if(!bsp_display_lock(200))return ESP_ERR_TIMEOUT;
+    const auto ret=bsp_display_brightness_set(dimmed?dimBrightness:screenBrightness);
+    if(ret==ESP_OK)screen_dimmed=dimmed;
+    bsp_display_unlock();return ret;
 }
 extern "C" hw_board_status_t hw_board_status(void){auto result=status;result.display_awake=screen_awake.load();result.dropped_events=dropped.load();return result;}
 extern "C" i2c_master_bus_handle_t hw_board_i2c_handle(void){return bsp_i2c_get_handle();}

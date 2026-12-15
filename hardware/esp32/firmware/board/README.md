@@ -13,6 +13,10 @@ panel offset handling. `build.sh v1` / `v2` additionally reject a board whose
 detected revision differs from that selected expectation. The automatic build
 accepts either. No physical panel test has been performed.
 
+After 15 seconds without input the awake AMOLED dims from 70% to 25%;
+touch activity restores 70%. At 60 seconds it sleeps unless an update download,
+held voice input or growth animation is active.
+
 `hw_board_set_screen_awake(false)` sets AMOLED brightness to zero and disables
 touch input. It leaves the MCU, input task, and accelerometer running so the
 application can continue processing steps. This is screen darkness, not ESP32

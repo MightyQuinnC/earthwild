@@ -41,6 +41,7 @@ bool hw_board_poll_event(hw_board_event_t *event, uint32_t timeout_ms);
 bool hw_board_gui_lock(uint32_t timeout_ms);
 void hw_board_gui_unlock(void);
 esp_err_t hw_board_set_screen_awake(bool awake);
+esp_err_t hw_board_set_screen_dimmed(bool dimmed);
 hw_board_status_t hw_board_status(void);
 /* Poll at approximately 20 ms; ESP_ERR_NOT_FOUND means no fresh sample.
  * Screen darkness never stops this adapter or the MCU. No deep sleep is used. */
