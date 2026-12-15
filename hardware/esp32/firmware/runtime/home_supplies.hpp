@@ -32,10 +32,10 @@ inline std::uint16_t* homeItem(hearthwild::State& s,unsigned i){
 }
 inline unsigned homeItemCount(const hearthwild::State& s,unsigned i){const auto& v=s.inventory;const unsigned counts[]={v.food,v.treats[0],v.treats[1],v.treats[2],v.medicine,v.ether,v.feathers,v.gifts,v.wood,v.stone,v.dust,hearthwild::revivalCount(s)};return i<12?counts[i]:0;}
 inline hearthwild::Result homeFailure(hearthwild::Error error,const char* text){hearthwild::Result r{};r.error=error;std::snprintf(r.message,sizeof(r.message),"%s",text);return r;}
-inline bool homeSupplyAvailable(const hearthwild::State& s){return hearthwild::atHome(s)&&s.battle.phase==hearthwild::BattlePhase::None&&s.event.type==hearthwild::EncounterType::None;}
+inline bool homeSupplyAvailable(const hearthwild::State& s){return (hearthwild::atHome(s)||(s.world.inTown&&hearthwild::currentTown(s)>=0))&&s.battle.phase==hearthwild::BattlePhase::None&&s.event.type==hearthwild::EncounterType::None;}
 inline hearthwild::Result cookHome(hearthwild::State& s,const PlatformProfile& profile,unsigned recipe){
  using namespace hearthwild;
- if(!homeSupplyAvailable(s))return homeFailure(Error::NeedHome,"Cook in your kitchen at home.");
+ if(!homeSupplyAvailable(s))return homeFailure(Error::NeedHome,"Cook in your kitchen at home or at an inn.");
  if(recipe>=kHomeRecipeCount){return homeFailure(Error::Invalid,"Choose a recipe.");}
  if(!homeRecipeKnown(profile,recipe))return homeFailure(Error::Locked,"Find this recipe before cooking it.");
  const auto& r=homeRecipes[recipe];
@@ -47,7 +47,7 @@ inline hearthwild::Result cookHome(hearthwild::State& s,const PlatformProfile& p
 }
 inline hearthwild::Result transferHome(hearthwild::State& s,PlatformProfile& p,unsigned item,unsigned quantity,bool deposit){
  using namespace hearthwild;
- if(!homeSupplyAvailable(s))return homeFailure(Error::NeedHome,"Your storage chest is at home.");
+ if(!homeSupplyAvailable(s))return homeFailure(Error::NeedHome,"Visit storage at home or at a town inn.");
  if(item>=12||!quantity)return homeFailure(Error::Invalid,"Choose supplies and an amount.");
  const unsigned source=deposit?homeItemCount(s,item):p.chestItems[item],dest=deposit?p.chestItems[item]:homeItemCount(s,item);
  if(quantity>source)return homeFailure(Error::NeedItem,"There are not that many supplies here.");

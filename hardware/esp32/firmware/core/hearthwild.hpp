@@ -39,14 +39,14 @@ enum class ActionKind : std::uint8_t {
   BattleEther, Run, Recruit, DeclineRecruit, BuyFood, BuyTreat, BuyMedicine,
   RestoreTown, SetSleepSchedule, SetSound, SetCamp, PetTap, Zoom, ChooseCommands,
   CourtshipGift, BuyGift, Sleep, Wake, InteractEvent, Arena, AcceptQuest, ClaimQuest,
-  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome
+  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest
 };
 enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   NeedTown, Locked, Capacity, NotAdult, Related, AlreadyPaired, NeedAffection,
   SameSex, Sleeping, NoParty, NoTarget, NotEnoughGold, NeedSpellChoice, NotEnoughMP, ArchiveUnavailable };
 enum Event : std::uint32_t { Changed=1, Grew=2, Encounter=4, Victory=8,
   Defeat=16, Recruited=32, Born=64, Twins=128, TownLit=256,
-  SleepingChanged=512, Found=1024, ChapterComplete=2048, TrailBlocked=4096 };
+  SleepingChanged=512, Found=1024, ChapterComplete=2048, TrailBlocked=4096, Recovered=8192 };
 
 struct Species {
   const char* id; const char* name; const char* description;
@@ -176,6 +176,9 @@ unsigned featuredPartySlot(const State&);
 unsigned activeBattleSlot(const State&);
 bool needsReplacement(const State&);
 unsigned revivalCount(const State&);
+constexpr unsigned kInnPrice=10,kInnRestSeconds=600;
+bool innResting(const Monster&);
+unsigned innSecondsRemaining(const State&);
 struct Stats { std::uint16_t hp, mp, attack, defense, magic, speed; };
 // Tagged grade byte extends the existing POD without moving any saved fields.
 bool perfectIVs(const Monster&);

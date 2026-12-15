@@ -21,17 +21,16 @@ lv_obj_t* landscape_picture(lv_obj_t* parent,const lv_image_dsc_t* source,int x,
 void scenery(lv_obj_t* p,int height,bool campsite=false){
  const auto local=landscape_at(g.s->world.x,g.s->world.y);
  const auto kind=campsite&&(local==Landscape::Town||local==Landscape::Castle)?Landscape::Meadow:local;
- const unsigned hour=g.s->wallMinute%1440/60;const bool night=hour<6||hour>=20,dusk=hour>=17&&hour<20;
+ const unsigned minute=g.s->wallMinute%1440;const bool night=minute<300||minute>=1200;
  const int town=currentTown(*g.s);const unsigned region=town>=0?town:g.s->world.x>=6?1:g.s->world.y>=6?2:0;
  const bool dark=!atHome(*g.s)&&!g.s->world.guardianDefeated[region];
  const bool rain=!night&&((g.s->wallMinute/180+g.s->world.x*3+g.s->world.y)%9==0);
- const unsigned sky=night?0x12213d:dark?0x333e49:dusk?0xb77a87:rain?0x627d8c:0x79bfd9;
- const unsigned horizon=night?0x3d5672:dark?0x656f70:dusk?0xedbf95:rain?0xa1b6b5:0xc9e6d2;
+ const auto light=skyLighting(minute,rain,dark);const unsigned sky=light.sky,horizon=light.horizon;
  for(int band=0;band<16;++band){int y=band*height/16;box(p,0,y,W,(band+1)*height/16-y,mix_sky(sky,horizon,band,15));}
- const unsigned moon=night?0xeee6b8:dusk?0xf2c184:0xffe6ae;const unsigned spans[]={12,20,26,30,32,32,30,26,20,12};
+ const unsigned moon=light.sun;const unsigned spans[]={12,20,26,30,32,32,30,26,20,12};
  for(unsigned row=0;row<10;++row)box(p,278+(32-spans[row])/2,28+row*3,spans[row],3,moon);
  if(night)for(int i=0;i<13;++i)box(p,12+(i*61)%344,16+(i*29)%105,2,2,0xb1c7d4);
- const unsigned tint=dark?(night?135u:110u):night?88u:dusk?30u:rain?38u:0u;
+ const unsigned tint=light.tint;
  const bool home=atHome(*g.s)&&!campsite;
  const auto* scene=worldSceneImageFrames[home?0:static_cast<unsigned>(kind)];
  landscape_picture(p,scene,0,0,W,tint);

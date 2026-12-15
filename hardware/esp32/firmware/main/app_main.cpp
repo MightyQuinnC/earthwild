@@ -164,12 +164,13 @@ Result familyFailure(ArchiveStatus status) {
 }
 void applyEvents(const Result& r) {
   if(r.events&Changed) changed();
-  if(r.events&(Encounter|Found|Grew|Born|Recruited|TownLit|ChapterComplete|Victory|Defeat))screenWakeRequested=true;
+  if(r.events&(Encounter|Found|Grew|Born|Recruited|TownLit|ChapterComplete|Victory|Defeat|Recovered))screenWakeRequested=true;
   if((r.events&Encounter)&&awakeParty()) {
     hw_board_vibrate(140);
     if(game.settings.soundEnabled)hw::audio_play(hw::Sound::Encounter);
   }
   if(r.events&TrailBlocked)hw_board_vibrate(45);
+  if(r.events&Recovered)hw_board_vibrate(80);
 }
 bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false) {
   if(!result||(result.events&Changed)==0) return static_cast<bool>(result);
