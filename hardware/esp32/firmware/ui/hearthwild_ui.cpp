@@ -104,7 +104,7 @@ enum class Command {
   TownTalk,
   TownInteract,
   TownExit,
-  TownTap, TownObjectTap, RenameStart, RenameSave, FriendGroom, IntroBack,
+  TownTap, TownObjectTap, RenameStart, RenameSave, RenameKey, FriendGroom, IntroBack,
   StableService, StableChoose, StableSwapChoose,
   RecipeSelect, CookbookSelect, CookConfirm, ChestMode, ChestSelect, ChestQty, ChestConfirm,
   Party,
@@ -262,7 +262,7 @@ struct Context {
   bool setupSingle=false;
   UiPlayerSettings setupDraft{};
   char setupError[112]{};
-  lv_obj_t *playerNameInput = nullptr, *petNameInput=nullptr, *petNameKeyboard=nullptr;
+  lv_obj_t *playerNameInput = nullptr, *petNameInput=nullptr;
   lv_keyboard_mode_t petKeyboardMode=LV_KEYBOARD_MODE_TEXT_LOWER;
   int32_t petNameCursor=LV_TEXTAREA_CURSOR_LAST;
   EntityId renameId=0;char renameDraft[20]{},renameError[112]{};
@@ -1772,25 +1772,33 @@ void configure_large_keyboard(lv_obj_t* kb) {
     if(!std::strcmp(key,LV_SYMBOL_OK)&&g.wifiTyping){
       capture_wifi_input();g.wifiTyping=false;g.dirty=true;return;
     }
-    if(!std::strcmp(key,LV_SYMBOL_OK)&&g.panel==Panel::Rename){command(Command::RenameSave,0,0);return;}
     if(!std::strcmp(key,LV_SYMBOL_OK)&&g.setupActive&&g.setupStep==SetupStep::Name){command(Command::SetupNext,0,0);return;}
     lv_keyboard_def_event_cb(e);
   },LV_EVENT_VALUE_CHANGED,nullptr);
 }
 void draw_rename(){
   box(g.root,0,0,W,H,Ink);
-  if(opening_active())label(g.root,"Name",8,20,64);else button(g.root,"B",4,4,64,56,Command::Back);
-  g.petNameInput=lv_textarea_create(g.root);lv_obj_set_pos(g.petNameInput,76,4);
-  lv_textarea_set_one_line(g.petNameInput,true);lv_obj_set_size(g.petNameInput,204,56);
+  auto* heading=label(g.root,"Name your monster",32,8,304);lv_obj_set_style_text_font(heading,&lv_font_montserrat_24,0);
+  g.petNameInput=lv_textarea_create(g.root);lv_obj_set_pos(g.petNameInput,20,40);
+  lv_textarea_set_one_line(g.petNameInput,true);lv_obj_set_size(g.petNameInput,328,50);
+  lv_obj_set_style_text_font(g.petNameInput,&lv_font_montserrat_24,0);
   lv_textarea_set_max_length(g.petNameInput,19);lv_textarea_set_text(g.petNameInput,g.renameDraft);
-  lv_textarea_set_placeholder_text(g.petNameInput,"Monster name");
-  lv_textarea_set_cursor_pos(g.petNameInput,g.petNameCursor);
-  button(g.root,"Save",288,4,76,56,Command::RenameSave);
-  if(*g.renameError)label(g.root,g.renameError,8,65,352,0xf4a59a);
-  auto* kb=lv_keyboard_create(g.root);lv_obj_set_align(kb,LV_ALIGN_TOP_LEFT);lv_obj_set_pos(kb,4,96);lv_obj_set_size(kb,360,348);
-  configure_large_keyboard(kb);lv_keyboard_set_textarea(kb,g.petNameInput);
-  g.petNameKeyboard=kb;lv_keyboard_set_mode(kb,g.petKeyboardMode);
+  const char* oldName="Monster name";for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==g.renameId){oldName=g.s->monsters[i].nickname;break;}
+  lv_textarea_set_placeholder_text(g.petNameInput,oldName);lv_textarea_set_cursor_pos(g.petNameInput,g.petNameCursor);
+  auto* help=label(g.root,*g.renameError?g.renameError:"19 letters max - Clear to start again",20,96,328,*g.renameError?0xf4a59a:Mint);lv_obj_set_style_text_font(help,&lv_font_montserrat_14,0);
+  // Plain independent touch buttons write straight to the active name field.
+  // They do not depend on the shared Wi-Fi keyboard's textarea binding/maps.
+  const char* keys=g.petKeyboardMode==LV_KEYBOARD_MODE_TEXT_UPPER?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":g.petKeyboardMode==LV_KEYBOARD_MODE_SPECIAL?"0123456789!?@#%&()-_+.,'/:":"abcdefghijklmnopqrstuvwxyz";
+  for(unsigned i=0;i<26;++i){char key[2]={keys[i],0};auto* k=button(g.root,key,16+(i%7)*48,120+(i/7)*48,44,44,Command::RenameKey,keys[i]);lv_obj_set_style_text_font(k,&lv_font_montserrat_24,0);}
+  button(g.root,"Del",256,264,44,44,Command::RenameKey,258);
+  auto* space=button(g.root,"Space",304,264,48,44,Command::RenameKey,32);lv_obj_set_style_text_font(lv_obj_get_child(space,0),&lv_font_montserrat_14,0);lv_obj_set_width(lv_obj_get_child(space,0),44);
+  button(g.root,g.petKeyboardMode==LV_KEYBOARD_MODE_TEXT_UPPER?"Caps ON":"Caps",16,318,108,48,Command::RenameKey,256);
+  button(g.root,g.petKeyboardMode==LV_KEYBOARD_MODE_SPECIAL?"Letters":"Symbols",130,318,108,48,Command::RenameKey,257);
+  button(g.root,"Clear",244,318,108,48,Command::RenameKey,259);
+  if(!(opening_active()&&opening_phase()==3))button(g.root,"B - Cancel",32,382,144,50,Command::Back);
+  button(g.root,"Save",192,382,144,50,Command::RenameSave);
 }
+
 void wifi_swipe(lv_dir_t dir){
   if(!g.wifiPicking||(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT))return;
   const unsigned pages=std::max(1u,(g.wifiScan.count+2u)/3u);
@@ -1903,6 +1911,7 @@ void begin_setup(SetupStep step = SetupStep::Wifi) {
   g.setupDraft.wakeMinute = g.s->settings.wakeMinute;
   g.setupDraft.soundEnabled = g.s->settings.soundEnabled;
   g.setupLoaded = g.hooks.player_settings && g.hooks.player_settings(g.setupDraft);
+  if(!g.s->settings.setupComplete||step==SetupStep::Name)g.setupDraft.playerName[0]=0;
   g.setupActive = true;
   g.setupSingle=false;
   g.setupReturning = g.s->settings.setupComplete;
@@ -3506,7 +3515,7 @@ void draw_opening(){
  const unsigned phase=opening_phase();const bool first=g.openingRendered!=phase;
  if(first){g.openingRendered=phase;g.openingAt=lv_tick_get();g.openingStart=g.openingNext=0;g.openingMore=false;g.openingChoices=false;g.openingError[0]=0;if(phase>=5){g.homeRoom=false;g.homeTown=true;g.player={3,4};g.followers[0]={3,5};g.pathCount=g.pathCursor=0;g.town=-2;}}
  if(phase==3){
-  if(first){g.panel=Panel::Rename;g.renameId=g.s->monsters[g.s->party[0]].id;std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",g.s->monsters[g.s->party[0]].nickname);g.renameError[0]=0;}
+  if(first){g.panel=Panel::Rename;g.renameId=g.s->monsters[g.s->party[0]].id;g.renameDraft[0]=0;g.renameError[0]=0;}
   draw_rename();return;
  }
  g.panel=Panel::None;box(g.root,0,0,W,H,Ink);draw_bars();
@@ -3575,7 +3584,7 @@ void draw_growth() {
 void layout_watch_canvas(){
   const int pw=lv_display_get_horizontal_resolution(nullptr),ph=lv_display_get_vertical_resolution(nullptr);
   if(pw!=410||ph!=502)return;
-  const bool edge=g.s->settings.setupComplete&&!g.setupActive&&g.panel!=Panel::Birthday&&g.panel!=Panel::Wifi&&
+  const bool edge=g.s->settings.setupComplete&&!g.setupActive&&g.panel!=Panel::Birthday&&g.panel!=Panel::Wifi&&g.panel!=Panel::Rename&&!(opening_active()&&opening_phase()==3)&&
     !g.growthUntil&&pending_recruit()<0&&(!any_battle()||guardian_story_pending());
   if(g.canvasConfigured&&edge==g.edgeLayout)return;
   g.edgeLayout=edge;g.canvasConfigured=true;const int inset=edge?0:24;
@@ -3621,8 +3630,6 @@ void render() {
     std::snprintf(g.setupDraft.playerName, sizeof(g.setupDraft.playerName), "%s",
                   lv_textarea_get_text(g.playerNameInput));
   if(g.petNameInput){std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",lv_textarea_get_text(g.petNameInput));g.petNameCursor=lv_textarea_get_cursor_pos(g.petNameInput);}
-  if(g.petNameKeyboard)g.petKeyboardMode=lv_keyboard_get_mode(g.petNameKeyboard);
-  g.petNameKeyboard=nullptr;
   g.petNameInput=nullptr;g.townGuardian=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
@@ -3913,7 +3920,7 @@ void command(Command c, int a, int b) {
   }
   if(opening_cinematic()&&!g.setupActive){
     const unsigned phase=opening_phase();
-    if(phase==3){if(c!=Command::RenameSave)return;}
+    if(phase==3){if(c!=Command::RenameSave&&c!=Command::RenameKey)return;}
     else{
       if(c==Command::OpeningChoice){
         if(!g.openingChoices||(phase!=5&&phase!=6)||a<0||a>1)return;
@@ -3949,7 +3956,17 @@ void command(Command c, int a, int b) {
   switch (c) {
   case Command::MonsterPage:open(Panel::Monster);g.monsterInfoPage=std::min(2,std::max(0,a));g.dirty=true;break;
   case Command::RenameStart:
-    if(a>=0&&a<g.s->monsterCount&&g.hooks.rename_pet){g.renameId=g.s->monsters[a].id;std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",g.s->monsters[a].nickname);g.renameError[0]=0;g.petKeyboardMode=LV_KEYBOARD_MODE_TEXT_LOWER;g.petNameCursor=LV_TEXTAREA_CURSOR_LAST;open(Panel::Rename);}break;
+    if(a>=0&&a<g.s->monsterCount&&g.hooks.rename_pet){g.renameId=g.s->monsters[a].id;g.renameDraft[0]=0;g.renameError[0]=0;g.petKeyboardMode=LV_KEYBOARD_MODE_TEXT_LOWER;g.petNameCursor=LV_TEXTAREA_CURSOR_LAST;open(Panel::Rename);}break;
+  case Command::RenameKey:{
+    if(g.panel!=Panel::Rename||!g.petNameInput)break;
+    if(a==256){g.petKeyboardMode=g.petKeyboardMode==LV_KEYBOARD_MODE_TEXT_UPPER?LV_KEYBOARD_MODE_TEXT_LOWER:LV_KEYBOARD_MODE_TEXT_UPPER;g.dirty=true;}
+    else if(a==257){g.petKeyboardMode=g.petKeyboardMode==LV_KEYBOARD_MODE_SPECIAL?LV_KEYBOARD_MODE_TEXT_LOWER:LV_KEYBOARD_MODE_SPECIAL;g.dirty=true;}
+    else if(a==258)lv_textarea_delete_char(g.petNameInput);
+    else if(a==259)lv_textarea_set_text(g.petNameInput,"");
+    else if(a>=32&&a<=126)lv_textarea_add_char(g.petNameInput,a);
+    std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",lv_textarea_get_text(g.petNameInput));g.petNameCursor=lv_textarea_get_cursor_pos(g.petNameInput);if(*g.renameError)g.dirty=true;g.renameError[0]=0;
+    break;
+  }
   case Command::RenameSave:{
     if(g.panel!=Panel::Rename||!g.petNameInput||!g.hooks.rename_pet)break;
     const bool openingName=opening_active()&&opening_phase()==3;

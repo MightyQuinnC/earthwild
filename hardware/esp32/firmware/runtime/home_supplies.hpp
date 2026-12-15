@@ -8,11 +8,17 @@ inline const HomeRecipe homeRecipes[]={
  {"Trail stew",{1,8,0},{1,1,0},0,3},
  {"Travel rations",{0,8,0},{1,1,0},0,2},
  {"Glazed Meat",{1,10,8},{2,2,2},2,1},
- {"Star Roast",{2,10,8},{2,4,3},3,1}
+ {"Star Roast",{2,10,8},{2,4,3},3,1},
+ {"Medicine",{0,10,8},{2,1,1},4,1},
+ {"Ether",{10,0,8},{3,1,1},5,1},
+ {"Revival seed",{10,0,9},{4,2,2},11,1}
 };
 inline constexpr unsigned kHomeRecipeCount=sizeof(homeRecipes)/sizeof(homeRecipes[0]);
-inline bool homeRecipeKnown(const PlatformProfile& p,unsigned recipe){return recipe<2||(recipe<kHomeRecipeCount&&(p.learnedHints&(1ull<<(48+recipe))));}
-inline void learnHomeRecipe(PlatformProfile& p,unsigned recipe){if(recipe>=2&&recipe<kHomeRecipeCount)p.learnedHints|=1ull<<(48+recipe);}
+// Bits 52-55 belong to intro choices; do not overlap them with new recipes.
+inline constexpr unsigned homeRecipeBits[]={0,0,50,51,46,47,48};
+static_assert(hearthwild::kRecipeCount<=14,"Breeding hints must not overlap recovery recipe flags");
+inline bool homeRecipeKnown(const PlatformProfile& p,unsigned recipe){return recipe<2||(recipe<kHomeRecipeCount&&(p.learnedHints&(1ull<<homeRecipeBits[recipe])));}
+inline void learnHomeRecipe(PlatformProfile& p,unsigned recipe){if(recipe>=2&&recipe<kHomeRecipeCount)p.learnedHints|=1ull<<homeRecipeBits[recipe];}
 inline int claimTrailRecipe(PlatformProfile& p,const hearthwild::WorldEvent& event){
  if(event.type!=hearthwild::EncounterType::Cache&&event.type!=hearthwild::EncounterType::Clue)return -1;
  if(event.id%3!=0&&event.id%5!=0)return -1;
