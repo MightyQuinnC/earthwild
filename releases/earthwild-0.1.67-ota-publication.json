@@ -1,0 +1,22 @@
+{
+  "version": "0.1.67",
+  "source_commit": "d5b2387e1f6834627810a2070e8f6f31ce0f91ea",
+  "site_source_commit": "639558a4d77cc1c01415213d12598217696fc9ae",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b215473d8848191852de9fca9028545",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 67,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.67.bin",
+    "format": 1,
+    "sha256": "d43522bf86b06d7bfe2de85ddc905ce88d20c2405b5ba27f07698908f1cc2667",
+    "size": 12606912,
+    "version": "0.1.67"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Full host/save/migration/archive/calendar suite; paid 600-second inn and unchanged care/affection, KO recovery, reload/rebase/cancel/payment atomicity; actual pointer furniture taps, cooking/shared storage and home-only desk; short single-page swipes, press haptics and timer without per-second rebuild; naming and home/stable/camp regressions; dawn/rain/corruption and 15-second dim/30-second sleep; native watch206 and shared WebAssembly builds",
+  "preservation": "State3/Monster/profile sizes and versions retained; CRC-protected tagged inn deadline in the existing wake-lock field. Existing monsters, inventory, lineage, recipes, clock/Wi-Fi and player progress kept. No device flashed or reset.",
+  "artwork": "Built-in image_gen; saved assets/inn/inn-room.png, inn-exterior.png and README.md with final prompts; native export script included.",
+  "hardware_installation": "Owner OTA installation and physical-watch touch/battery confirmation pending"
+}
