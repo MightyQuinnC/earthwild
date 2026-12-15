@@ -1,4 +1,4 @@
-"""Run the actual network radio-mode helpers with a fake Wi-Fi driver."""
+"""Exercise actual session helpers against a fake radio and clock."""
 from pathlib import Path
 import subprocess,tempfile
 root=Path(__file__).resolve().parents[1];source=(root/'runtime/network.cpp').read_text()
@@ -6,15 +6,54 @@ def take(name):
  start=source.index(name);begin=source.index('{',start);depth=1;end=begin+1
  while depth:depth+=(source[end]=='{')-(source[end]=='}');end+=1
  return source[start:end]
-code='''#include <atomic>
+code=r'''
+#include <atomic>
 #include <cassert>
 #include <cstdio>
-constexpr int ESP_OK=0,WIFI_PS_MIN_MODEM=1,WIFI_PS_MAX_MODEM=2;
-std::atomic<bool> radioReady{false},idleRadio{false},worker{false};
-std::atomic<int> appliedRadioMode{-1};int mode=0,calls=0;bool fail=false;
-int esp_wifi_set_ps(int next){++calls;if(fail)return -1;mode=next;return ESP_OK;}
-'''+ '\n'.join(take(x)for x in ['void applyRadioPower()', 'void finishWorker()', 'void network_set_idle(bool idle)'])+'''
-int main(){network_set_idle(true);assert(!calls);radioReady=true;network_set_idle(false);assert(mode==WIFI_PS_MIN_MODEM);network_set_idle(true);assert(mode==WIFI_PS_MAX_MODEM);int before=calls;network_set_idle(true);assert(calls==before);worker=true;mode=0;network_set_idle(false);assert(!mode&&calls==before);finishWorker();assert(!worker&&mode==WIFI_PS_MIN_MODEM);worker=true;network_set_idle(true);assert(mode==WIFI_PS_MIN_MODEM);finishWorker();assert(mode==WIFI_PS_MAX_MODEM);fail=true;network_set_idle(false);assert(mode==WIFI_PS_MAX_MODEM&&appliedRadioMode==WIFI_PS_MAX_MODEM);fail=false;network_set_idle(false);assert(mode==WIFI_PS_MIN_MODEM);puts("PASS real radio helpers: asleep MAX/awake MIN, no redundant calls, uninitialized guard, OTA worker priority, restore after worker and retry on driver failure");}
+#include <vector>
+#include "wifi_retry.hpp"
+#include "wifi_session_policy.hpp"
+using hw::WifiRetry;using hw::wifiConnectBudgetMs;
+#define portENTER_CRITICAL(...) ((void)0)
+#define portEXIT_CRITICAL(...) ((void)0)
+#define ESP_LOGW(...) ((void)0)
+#define ESP_LOGE(...) ((void)0)
+#define CONFIG_HW_UPDATE_URL "https://example.invalid/manifest.json"
+#define pdMS_TO_TICKS(x) (x)
+#define xTaskCreateWithCaps(...) launchMock()
+#define xTaskCreate(...) launchMock()
+constexpr int ESP_OK=0,ESP_ERR_WIFI_NOT_STARTED=2,WIFI_PS_MIN_MODEM=1,WIFI_PS_MAX_MODEM=2,pdPASS=1;
+enum class UpdateStage {Idle,Checking,Available,Failed};
+struct NetworkStatus{bool connected=false,configured=true,radioActive=false;UpdateStage update=UpdateStage::Available;}status;
+struct Scan{bool scanning=false,failed=false;unsigned revision=0;}scanStatus;
+std::atomic<bool> radioReady{false},idleRadio{false},worker{false},scanning{false};
+std::atomic<int> appliedRadioMode{-1};std::atomic<std::int64_t> setupDeadline{0};bool sntpReady=false;
+WifiRetry retry;int mode=0,modeCalls=0,connectCalls=0,launches=0,scanStops=0;bool failStop=false,failLaunch=false,failPower=false;
+std::int64_t clockUs=0,connectAt=-1;std::vector<int> shutdown;
+int esp_wifi_set_ps(int value){++modeCalls;if(failPower)return -1;mode=value;return ESP_OK;}
+int esp_wifi_disconnect(){shutdown.push_back(1);return ESP_OK;}
+int esp_wifi_stop(){shutdown.push_back(2);return failStop?-7:ESP_OK;}
+void esp_netif_sntp_deinit(){shutdown.push_back(3);}
+int esp_wifi_scan_stop(){++scanStops;return ESP_OK;}
+int esp_wifi_connect(){++connectCalls;return ESP_OK;}
+std::int64_t esp_timer_get_time(){return clockUs;}
+void vTaskDelay(unsigned ticks){clockUs+=ticks*1000;}
+int launchMock(){++launches;return failLaunch?0:pdPASS;}
+NetworkStatus network_status(){if(connectAt>=0&&clockUs/1000>=connectAt)status.connected=true;return status;}
+void stage(UpdateStage next,const char*){status.update=next;}
+bool startRadio(){radioReady=true;sntpReady=true;status.radioActive=true;return true;}
+'''+ '\n'.join(take(x)for x in ['void applyRadioPower()', 'bool stopRadio()', 'void finishWorker()', 'bool claimWorker()', 'bool connectSaved()', 'void reconnect(void*)', 'void network_set_idle(bool idle)', 'bool network_check_update()', 'bool network_install_update()'])+r'''
+int main(){
+ network_set_idle(true);assert(!modeCalls);radioReady=true;network_set_idle(false);assert(mode==WIFI_PS_MIN_MODEM);network_set_idle(true);assert(mode==WIFI_PS_MAX_MODEM);const auto before=modeCalls;network_set_idle(true);assert(modeCalls==before);
+ worker=true;status.connected=status.radioActive=true;sntpReady=true;finishWorker();assert(!worker&&!radioReady&&!status.connected&&!status.radioActive&&status.configured&&status.update==UpdateStage::Available);assert((shutdown==std::vector<int>{1,2,3}));const auto count=shutdown.size();stopRadio();assert(shutdown.size()==count);
+ worker=true;connectAt=300;clockUs=0;assert(connectSaved()&&clockUs==300000);finishWorker();assert(!radioReady&&status.configured);
+ status.connected=false;connectAt=-1;clockUs=0;worker=true;const auto previous=connectCalls;assert(!connectSaved()&&clockUs==wifiConnectBudgetMs*1000&&connectCalls==previous+1);finishWorker();assert(!radioReady);
+ worker=true;radioReady=true;sntpReady=true;failStop=true;finishWorker();assert(!worker&&radioReady&&sntpReady);failStop=false;reconnect(nullptr);assert(!radioReady&&!sntpReady);
+ radioReady=true;setupDeadline=1000;clockUs=500000;reconnect(nullptr);assert(radioReady);worker=true;clockUs=2000000;reconnect(nullptr);assert(radioReady);worker=false;scanning=true;scanStatus.scanning=true;reconnect(nullptr);assert(scanStops==1&&!scanning&&!scanStatus.scanning&&scanStatus.failed&&!radioReady);
+ status.update=UpdateStage::Available;assert(network_install_update()&&worker);assert(!network_install_update());finishWorker();assert(!radioReady);status.connected=false;assert(network_check_update()&&worker);finishWorker();assert(!radioReady);failLaunch=true;assert(!network_check_update()&&!worker&&!radioReady&&status.update==UpdateStage::Failed);failLaunch=false;
+ status.configured=false;assert(!network_check_update()&&!worker);status.configured=true;scanning=true;assert(!network_check_update()&&!worker);scanning=false;
+ puts("PASS actual session radio shutdown/idempotence/retry, saved credentials and offer retained; offline manual check/install launch; bounded 30-second connection, setup timeout/hung scan cleanup and no shutdown during worker");
+}
 '''
 with tempfile.TemporaryDirectory()as d:
- p=Path(d);(p/'test.cpp').write_text(code);subprocess.run(['clang++','-std=c++17','-Wall','-Wextra','-Werror',str(p/'test.cpp'),'-o',str(p/'test')],check=True);subprocess.run([str(p/'test')],check=True)
+ p=Path(d);(p/'test.cpp').write_text(code);subprocess.run(['clang++','-std=c++17','-Wall','-Wextra','-Werror','-I'+str(root/'runtime'),str(p/'test.cpp'),'-o',str(p/'test')],check=True);subprocess.run([str(p/'test')],check=True)

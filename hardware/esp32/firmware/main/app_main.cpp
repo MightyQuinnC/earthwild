@@ -443,7 +443,7 @@ void connectWifi(const char* ssid,const char* password) {
 }
 const char* wifiStatus() {
   const auto net=hw::network_status();
-  std::snprintf(wifiCaption,sizeof(wifiCaption),"%s%s%s",net.connected?"Wi-Fi: ":net.configured?"Connecting: ":"Wi-Fi not set",net.configured?net.ssid:"",networkReady?"":" (unavailable)");
+  std::snprintf(wifiCaption,sizeof(wifiCaption),"%s%s%s",net.connected?"Wi-Fi: ":net.configured?(net.radioActive?"Wi-Fi session: ":"Saved / radio off: "):"Wi-Fi not set",net.configured?net.ssid:"",networkReady?"":" (unavailable)");
   return wifiCaption;
 }
 const char* updateStatus() {
@@ -767,6 +767,7 @@ extern "C" void app_main() {
         if(lead.species!=advertisedSpecies||lead.stage!=advertisedStage) {
           hw_nearby_set_pet(lead.species,lead.stage);advertisedSpecies=lead.species;advertisedStage=lead.stage;
         }
+        if(networkReady&&!powerOffRequested&&game.settings.setupComplete&&playerPlatform.profile().clockValid)hw::network_tick(game.wallMinute,game.settings.bedMinute,game.settings.wakeMinute,!displayAwake);
         hw_board_gui_unlock();
       }
       const auto network=hw::network_status();

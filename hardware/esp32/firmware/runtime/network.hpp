@@ -3,7 +3,7 @@
 namespace hw {
 enum class UpdateStage : std::uint8_t { Unconfigured, Idle, Checking, Current, Available, Downloading, Ready, Failed };
 struct NetworkStatus {
-  bool connected, configured;
+  bool connected, configured, radioActive;
   UpdateStage update;
   unsigned percent;
   char ssid[33], version[32], detail[96];
@@ -17,6 +17,7 @@ bool network_init();
 bool network_connect(const char* ssid,const char* password);
 bool network_reconnect();
 void network_set_idle(bool idle);
+void network_tick(std::uint64_t localMinute,unsigned bedMinute,unsigned wakeMinute,bool displayAsleep);
 NetworkStatus network_status();
 bool network_check_update();
 bool network_install_update();

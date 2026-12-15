@@ -1719,7 +1719,8 @@ void update_wifi_status() {
     lv_label_set_text(g.wifiStatus, text);
   if (g.wifiNextLabel) {
     const bool connected = g.hooks.wifi_connected && g.hooks.wifi_connected();
-    const char *next = !g.hooks.wifi_setup_available || connected ? "Continue" : "Not now";
+    const bool saved=g.hooks.wifi_saved_ssid&&g.hooks.wifi_saved_ssid()[0];
+    const char *next = !g.hooks.wifi_setup_available || connected || saved ? "Continue" : "Not now";
     if (std::strcmp(lv_label_get_text(g.wifiNextLabel), next))
       lv_label_set_text(g.wifiNextLabel, next);
   }
@@ -3788,7 +3789,6 @@ void interact() {
     else if(g.player.x==4&&g.player.y==4)command(Command::PetMenu,0,0);
     else if(near(5,2))open(Panel::Desk);
     else if(near(1,2)){
-      for(unsigned i=0;i<g.s->partyCount;++i){const auto& pet=g.s->monsters[g.s->party[i]];if(!pet.sleeping&&g.s->wallMinute<pet.wakeLockedUntilMinute){hw_ui_notice("Bedtime","Your companions are not ready to sleep again yet.");return;}}
       for(unsigned i=0;i<g.s->partyCount;++i){const auto index=g.s->party[i];if(!g.s->monsters[index].sleeping){auto result=dispatch({ActionKind::Rest,index});if(!result){hw_ui_notice("Bedtime",result.message);return;}}}
       g.dirty=true;
     }else cue(UiCue::Error);
@@ -3993,8 +3993,8 @@ void command(Command c, int a, int b) {
       if (!canPitchCamp(*g.s)) break;
       for (unsigned i = 0; i < g.s->partyCount; ++i) {
         const auto &m = g.s->monsters[g.s->party[i]];
-        if (m.hibernating || (!m.sleeping && g.s->wallMinute < m.wakeLockedUntilMinute)) {
-          hw_ui_notice("Rest", "Your party cannot rest again until bedtime.");
+        if (m.hibernating) {
+          hw_ui_notice("Rest", "Wake hibernating companions at the stable first.");
           return;
         }
       }
