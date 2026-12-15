@@ -1,0 +1,22 @@
+{
+  "version": "0.1.54",
+  "source_commit": "2a473cfff939db6573e7ce662c61814ac28c2f7f",
+  "site_source_commit": "70adec26d217e092d89b585e1b84a88e9bab203d",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b208d1307288191840f4367380344b0",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 54,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.54.bin",
+    "format": 1,
+    "sha256": "97b728930d3ac2f91e574d9eb27f1a49d20390ce4045a7aee51cc124129e17a1",
+    "size": 11994704,
+    "version": "0.1.54"
+  },
+  "live_verification": "Anonymous signed manifest, ECDSA signature, board/version/build, complete download size/SHA256, release page and previous app URLs verified",
+  "checks": "Release identity positive test and shipped 53/52 regression, stale browser and package negative tests; browser packaging, radio-power and Link-shutdown tests; native watch206 and WebAssembly builds. Native build and package helpers reject identity mismatches.",
+  "preservation": "State3 layout, family archive, profile, partitions, monsters, inventory, coordinates and Wi-Fi retained; no device flash/reset/backup",
+  "hardware_installation": "Owner OTA install and actual walking confirmation pending",
+  "cause": "0.1.53 app label was correct but kReleaseBuild remained 52, offering signed build53 repeatedly. Installed checker now reports54, matching manifest and app."
+}
