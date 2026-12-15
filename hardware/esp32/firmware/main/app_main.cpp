@@ -609,7 +609,7 @@ extern "C" void app_main() {
     vTaskDelay(pdMS_TO_TICKS(50));
   }
   {
-    UiHooks hooks{};hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.set_clock=setClock;
+    UiHooks hooks{};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.set_clock=setClock;
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
     hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;hooks.touch_feedback=[](){hw_board_vibrate(25);};
@@ -637,7 +637,7 @@ extern "C" void app_main() {
     hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
-    hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
+    hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_answer=[](unsigned phase){return hw::openingAnswer(playerPlatform.profile(),phase);};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
     hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&((1ull<<46)-1);};hooks.claim_hint=claimHint;

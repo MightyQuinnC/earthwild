@@ -17,6 +17,7 @@
 namespace hearthwild {
 namespace {
 #include "generated/home-room.inc"
+#include "generated/title-cover.inc"
 #include "generated/homeExteriorImage.inc"
 #include "generated/campSceneImage.inc"
 #include "generated/worldSceneImage.inc"
@@ -174,6 +175,8 @@ enum class Command {
   ColdWake,
   WifiBack,
   ResetGame,
+  OpeningChoice,
+  TitleContinue,
   TextNext,
   GuideNorth,
   SetupStart,
@@ -291,7 +294,8 @@ struct Context {
   unsigned bagItem = 0, bagQuantity = 1;
   unsigned char pendingSpell = 0;
   EntityId goodbyeId=0; unsigned goodbyeStart=0;
-  unsigned openingRendered=0,openingAt=0,openingStart=0,openingNext=0;bool openingMore=false;char openingError[112]{};
+  bool titleDismissed=true;
+  unsigned openingRendered=0,openingAt=0,openingStart=0,openingNext=0;bool openingMore=false,openingChoices=false;char openingError[112]{};
   unsigned introPage=0;
   bool introShown = false, listening = false, noticeOpen = false, voiceNotice = false;
   bool edgeLayout=false,canvasConfigured=false;
@@ -337,6 +341,7 @@ struct Context {
 } g;
 unsigned opening_phase(){return g.hooks.opening_phase?g.hooks.opening_phase():0;}
 bool opening_active(){const auto phase=opening_phase();return g.s&&g.s->settings.setupComplete&&phase>=1&&phase<=8;}
+bool opening_cinematic(){return opening_active()&&opening_phase()!=4;}
 
 // Compact code-native pixel icons. Each row is a 16-bit mask. Art sprites use
 // approved raster masters; menu symbols remain crisp at an exact 2x scale.
@@ -458,6 +463,7 @@ void init_icons() {
   }
 }
 void command(Command, int, int);
+void leave_opening_room();
 void event(lv_event_t *e) {
   if (lv_event_get_code(e) != LV_EVENT_CLICKED && lv_event_get_code(e) != LV_EVENT_PRESSED)
     return;
@@ -1977,7 +1983,7 @@ void draw_setup() {
   case SetupStep::Sound:
     button(g.root,draft.soundEnabled?"Sound on  " LV_SYMBOL_OK:"Sound off",8,140,352,84,Command::SetupSound);break;
   default:
-    picture(g.root,0,1,108,92,152);
+    avatar_picture(g.root,draft.avatar,142,92,84);
     label(g.root,"Your adventure saves as you play.\nPWR: sleep. Hold PWR: power off.\nHold BOOT to talk.",16,274,336);break;
   }
   button(g.root,"Back",8,384,104,56,Command::Back);
@@ -3462,6 +3468,21 @@ void draw_intro() {
   char page[16];std::snprintf(page,sizeof(page),"%u / 3",g.introPage+1);label(g.root,page,156,397,70);
   button(g.root,"A",272,380,84,56,Command::Intro);
 }
+void draw_title(){
+ auto* image=lv_image_create(g.root);lv_image_set_src(image,&titleCoverImage);lv_obj_set_pos(image,0,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
+ auto* prompt=box(g.root,68,H-48,232,30,Ink,8);lv_obj_set_style_bg_opa(prompt,LV_OPA_80,0);label(prompt,g.s->settings.setupComplete?"Tap to continue":"Tap to begin",20,5,210,Cream);
+ auto* hit=box(g.root,0,0,W,H,Ink);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(hit,0,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TitleContinue);
+}
+void begin_opening_room(){
+ g.openingRendered=4;g.homeTown=g.homeRoom=true;g.player={3,4};g.followers[0]={2,4};g.followers[1]={2,5};g.followers[2]={1,5};g.pathCount=g.pathCursor=0;g.town=-2;g.dirty=true;
+}
+void leave_opening_room(){
+ if(!g.hooks.opening_next)return;
+ const auto r=g.hooks.opening_next(4,nullptr);
+ if(!r){hw_ui_notice("Saved game",r.message);return;}
+ g.homeRoom=false;g.homeTown=true;g.player={3,4};g.followers[0]={3,5};g.pathCount=g.pathCursor=0;g.town=-2;g.dirty=true;
+}
+
 void opening_motion(lv_obj_t* object,int from,int to,bool horizontal,unsigned duration,bool repeat=false){
  lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,object);lv_anim_set_values(&a,from,to);lv_anim_set_duration(&a,duration);
  lv_anim_set_exec_cb(&a,horizontal?+[](void*p,int32_t v){lv_obj_set_x(static_cast<lv_obj_t*>(p),v);}: +[](void*p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});
@@ -3469,7 +3490,7 @@ void opening_motion(lv_obj_t* object,int from,int to,bool horizontal,unsigned du
 }
 void draw_opening(){
  const unsigned phase=opening_phase();const bool first=g.openingRendered!=phase;
- if(first){g.openingRendered=phase;g.openingAt=lv_tick_get();g.openingStart=g.openingNext=0;g.openingMore=false;g.openingError[0]=0;}
+ if(first){g.openingRendered=phase;g.openingAt=lv_tick_get();g.openingStart=g.openingNext=0;g.openingMore=false;g.openingChoices=false;g.openingError[0]=0;if(phase>=5){g.homeRoom=false;g.homeTown=true;g.player={3,4};g.followers[0]={3,5};g.pathCount=g.pathCursor=0;g.town=-2;}}
  if(phase==3){
   if(first){g.panel=Panel::Rename;g.renameId=g.s->monsters[g.s->party[0]].id;std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",g.s->monsters[g.s->party[0]].nickname);g.renameError[0]=0;}
   draw_rename();return;
@@ -3477,23 +3498,43 @@ void draw_opening(){
  g.panel=Panel::None;box(g.root,0,0,W,H,Ink);draw_bars();
  auto* scene=box(g.root,0,TOP,W,SCENE_H,Ink);g.scene=scene;
  if(phase<=2)landscape_picture(scene,&homeRoomImage,0,0,W,0);else scenery(scene,SCENE_H);
- const bool childhood=phase==5;
+ const bool childhood=phase==6;
  const int humanSize=childhood?40:64;
  auto* human=avatar_picture(scene,g.playerProfile.avatar,phase==1?86:68,phase==1?60:childhood?95:86,humanSize);
  if(phase==1)opening_motion(human,60,84,false,1500);
  else if(phase==4)opening_motion(human,68,176,true,1500);
  else opening_motion(human,childhood?95:86,childhood?91:82,false,1100,true);
- if(phase>=4){tile(scene,"town",10,childhood?206:248,childhood?116:78,childhood?48:72);}
+ if(phase>=5){tile(scene,"town",10,childhood?206:248,childhood?116:78,childhood?48:72);}
  if(!childhood){const auto& m=g.s->monsters[g.s->party[0]];auto* pet=picture(scene,m.species,m.stage,phase==4?112:196,88,80,false,static_cast<int>(UiPetExpression::Happy),true);opening_motion(pet,88,82,false,900,true);}
  if(childhood)label(scene,"Years ago...",16,8,320,0xffd67a);
- if(phase==8){auto* compass=lv_image_create(scene);lv_image_set_src(compass,&directionIcons[0].d);lv_image_set_scale(compass,768);lv_obj_set_pos(compass,150,20);label(scene,"North",154,73,100,Cream);}
- if(phase==6||phase==7){auto* bar=lv_obj_get_child(g.root,phase==6?1:2);if(bar)for(unsigned i=0;i<lv_obj_get_child_count(bar);++i){auto* control=lv_obj_get_child(bar,i);lv_obj_set_style_border_color(control,lv_color_hex(0xffd36e),0);lv_obj_set_style_border_width(control,3,0);}}
- const char* lines[]={"","You wake at home. A little slime is waiting nearby.","Your slime bounces over to greet you. What shall we call this new friend?","","With your new friend beside you, you head outside. Pip is waiting by the stable.","Remember when we were kids? Every hill was the road to Gondwanaland! Travelers said people and monsters felt at home together there. I still wonder where it is.","These top buttons open your monster team, bag, quests and Settings. Check your companions and supplies whenever you need.","Along the bottom: A interacts, the tent makes camp, the globe opens the map, and B goes back. Swipe sideways to change pages.","I've heard of something to the north. On the globe map, choose North, then walk. Let's set North for your first trip. Come back and tell me what you find!"};
+ const auto& starter=g.s->monsters[g.s->party[0]];
+ const bool male=starter.sex==static_cast<unsigned char>(Sex::Male);
+ const char* subject=male?"He":"She";const char* object=male?"him":"her";
+ char greeting[160],middle[640]{},reply[128];
+ std::snprintf(greeting,sizeof(greeting),"You wake at home. A little %s slime is waiting nearby.",male?"male":"female");
+
+ const unsigned firstAnswer=g.hooks.opening_answer?g.hooks.opening_answer(5):0;
+ const unsigned routeAnswer=g.hooks.opening_answer?g.hooks.opening_answer(6):0;
+ if(firstAnswer)std::snprintf(reply,sizeof(reply),"%s seems to have made up %s mind!",subject,male?"his":"her");
+ else std::snprintf(reply,sizeof(reply),"Found %s in your room? Already making %sself at home!",object,object);
+ std::snprintf(middle,sizeof(middle),"%s Remember when we were kids, listening to stories about Gondwanaland? Humans and monsters living together... You always said you'd find it someday.",reply);
+ const char* north=routeAnswer?"I'd start with the town to the north. I've heard something about that way. Someone there might know more. I'll tend the stable while you're away. Come home and tell me what you find.":"I've heard something about the town to the north. Someone there might know more. I'll tend the stable while you're away. Come home and tell me what you find.";
+ const char* lines[]={"",greeting,"Your slime bounces over to greet you. What shall we call this new friend?","","","Morning! You must be exhausted after getting that place ready. The stable's finished - just like we planned. Who's this little friend?",middle,north,north};
+ if(g.openingChoices&&(phase==5||phase==6)){
+  auto* choice=box(scene,8,SCENE_H-222,W-16,214,Ink,5);
+  label(choice,phase==5?"Pip: Who's this little friend?":"Setting off at last?",10,8,320,0xffd67a);
+  char first[128],second[128];
+  const auto& pet=g.s->monsters[g.s->party[0]];
+  if(phase==5){std::snprintf(first,sizeof(first),"This is %s. I found %s in my room.",pet.nickname,object);std::snprintf(second,sizeof(second),"%s. %s seems to have adopted me.",pet.nickname,subject);}
+  else{std::snprintf(first,sizeof(first),"I'm ready to look.");std::snprintf(second,sizeof(second),"Where should I start?");}
+  for(unsigned option=0;option<2;++option){auto* reply=button(choice,"",8,42+option*80,320,72,Command::OpeningChoice,option);auto* words=label(reply,option?second:first,10,8,296);lv_obj_set_style_text_font(words,&lv_font_montserrat_18,0);}
+  return;
+ }
  auto* dialogue=box(scene,8,SCENE_H-145,W-16,137,Ink,5);lv_obj_add_flag(dialogue,LV_OBJ_FLAG_CLICKABLE);bind(dialogue,Command::TextNext);lv_obj_set_style_bg_opa(dialogue,LV_OPA_90,0);
  label(dialogue,phase<=4?"A new day":"Pip",10,5,320,0xffd67a);
  const char* line=*g.openingError?g.openingError:lines[phase];
  auto* words=label(dialogue,dialogue_page(line,g.openingStart,324,94,g.openingNext),10,31,324);lv_obj_set_style_text_font(words,dialogue_font(),0);g.openingMore=g.openingNext<std::strlen(line);
- label(scene,phase==8&&!g.openingMore?"A: Set North":"A: Continue",12,SCENE_H-18,320,Mint);
+ label(scene,"Tap / A: Continue",12,SCENE_H-18,320,Mint);
 }
 
 void draw_growth() {
@@ -3571,13 +3612,15 @@ void render() {
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
   g.wifiSsid = g.wifiPassword = g.wifiStatus = g.wifiNextLabel = nullptr;
+  if(!g.titleDismissed){draw_title();return;}
   if (g.setupActive) {
     draw_setup();
     g.observed = *g.s;
     g.observedValid = true;
     return;
   }
-  if(opening_active()){draw_opening();return;}
+  if(opening_cinematic()){draw_opening();return;}
+  if(opening_active()&&opening_phase()==4&&g.openingRendered!=4)begin_opening_room();
   if (g.panel == Panel::Birthday) {
     draw_birthday();
     g.observed = *g.s;
@@ -3727,6 +3770,7 @@ void interact() {
     hw_ui_notice(names[guardianTown],g.s->world.guardianDefeated[guardianTown]?"Another friendly match? Show me how your companions have grown. You can offer treats and invite me again afterward.":town_story(guardianTown));return;
   }
   if(g.homeRoom){
+    if(opening_active()&&opening_phase()==4&&g.player.x==3&&g.player.y==6){leave_opening_room();return;}
     if(g.player.x==3&&g.player.y==2)open(Panel::HomeKitchen);
     else if(g.player.x==2&&g.player.y==4)open(Panel::HomeChest);
     else if(g.player.x==4&&g.player.y==4)command(Command::PetMenu,0,0);
@@ -3830,10 +3874,16 @@ void finish_pet_game(Panel destination){
   g.panel=destination;g.bodyScroll=0;g.body=nullptr;g.dirty=true;
 }
 void command(Command c, int a, int b) {
+  if(!g.titleDismissed){
+    if(c==Command::TitleContinue||c==Command::Interact||c==Command::TextNext){g.titleDismissed=true;if(!g.s->settings.setupComplete){g.introShown=true;begin_setup();}g.dirty=true;}
+    return;
+  }
+  if(c==Command::TitleContinue)return;
+  if(opening_active()&&opening_phase()==4&&g.homeRoom&&g.panel==Panel::None&&c==Command::Back){if(g.player.x==3&&g.player.y==6)leave_opening_room();else path_to({3,6});return;}
   const bool textAdvance=c==Command::TextNext;
   if(textAdvance){
-    if(opening_active()){
-      if(opening_phase()==3||(opening_phase()==8&&!g.openingMore))return;
+    if(opening_cinematic()){
+      if(opening_phase()==3||g.openingChoices)return;
       c=Command::Interact;
     }else if(guardian_story_pending())c=Command::Interact;
     else if(g.panel==Panel::Dialogue){if(!g.noticeMore)return;c=Command::Interact;}
@@ -3843,16 +3893,23 @@ void command(Command c, int a, int b) {
     else if(g.contentPages>1&&g.body){content_swipe(LV_DIR_LEFT);return;}
     else return;
   }
-  if(opening_active()&&!g.setupActive){
+  if(opening_cinematic()&&!g.setupActive){
     const unsigned phase=opening_phase();
     if(phase==3){if(c!=Command::RenameSave)return;}
     else{
-      if(c!=Command::Interact)return;
+      if(c==Command::OpeningChoice){
+        if(!g.openingChoices||(phase!=5&&phase!=6)||a<0||a>1)return;
+        const char* reply=a?"1":"0";const auto r=g.hooks.opening_next(phase,reply);
+        if(!r){std::snprintf(g.openingError,sizeof(g.openingError),"%s",r.message);}else g.openingChoices=false;
+        g.dirty=true;return;
+      }
+      if(c!=Command::Interact||g.openingChoices)return;
       if(!textAdvance&&(phase==1||phase==4)&&lv_tick_get()-g.openingAt<1500)return;
       if(g.openingMore){g.openingStart=g.openingNext;g.dirty=true;return;}
+      if((phase==5||phase==6)&&!*g.openingError){g.openingChoices=true;g.dirty=true;return;}
       const auto r=g.hooks.opening_next?g.hooks.opening_next(phase,nullptr):Result{};
       if(!r){std::snprintf(g.openingError,sizeof(g.openingError),"%s",r.message);g.openingStart=0;}
-      else{g.openingError[0]=0;if(phase==2)cue(UiCue::Happy);if(phase==8){g.homeTown=g.homeRoom=false;g.pathCount=g.pathCursor=0;close();}}
+      else{g.openingError[0]=0;if(phase==2)cue(UiCue::Happy);if(phase>=7){g.homeTown=true;g.homeRoom=false;g.player={3,4};g.pathCount=g.pathCursor=0;close();}}
       g.dirty=true;return;
     }
   }
@@ -4871,7 +4928,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   g.s = state;
   if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
-  g.hooks = hooks;
+  g.hooks = hooks;g.titleDismissed=!hooks.show_title;
   if (hooks.journal_read_receipt)
     g.journalReadReceipt = hooks.journal_read_receipt();
   g.dirty = true;
@@ -4910,7 +4967,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
     lv_obj_delete(previous);
   if (state)
     next_actor();
-  if(state&&!state->settings.setupComplete&&hooks.opening_phase){g.introShown=true;begin_setup();}
+  if(state&&!state->settings.setupComplete&&hooks.opening_phase){g.introShown=true;if(!hooks.show_title)begin_setup();}
   render();
 }
 void hw_ui_refresh() { g.dirty = true; }
@@ -4923,7 +4980,8 @@ void hw_ui_tick() {
   if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady)g.dirty=true;
   if (!g.s || !g.displayAwake)
     return;
-  if(opening_active()&&!g.setupActive){if(g.dirty||g.openingRendered!=opening_phase())render();return;}
+  if(!g.titleDismissed){if(g.dirty)render();return;}
+  if(opening_cinematic()&&!g.setupActive){if(g.dirty||g.openingRendered!=opening_phase())render();return;}
   if (g.petGestureLatched && g.petGestureInput &&
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
@@ -4945,7 +5003,7 @@ void hw_ui_tick() {
   if(g.battleFxUntil&&now>=g.battleFxUntil){g.battleFxUntil=0;g.battleFx=0;if(g.battleFxLayer){lv_obj_delete(g.battleFxLayer);g.battleFxLayer=nullptr;}if(g.battleHurtFrame){lv_obj_delete(g.battleHurtFrame);g.battleHurtFrame=nullptr;}}
   if(!party_sleeping()){g.sleepSceneActive=false;g.overnightRest=false;}
   else if(!g.sleepSceneActive&&!g.setupActive&&g.panel!=Panel::Settings&&g.panel!=Panel::Clock&&g.panel!=Panel::Wifi&&g.panel!=Panel::Updates&&g.panel!=Panel::Diagnostics&&g.panel!=Panel::Rename&&g.panel!=Panel::Birthday){close();}
-  const bool birthdayDue = g.hooks.birthday_due && g.hooks.birthday_due();
+  const bool birthdayDue = !opening_active()&&g.hooks.birthday_due && g.hooks.birthday_due();
   if (!birthdayDue)
     g.birthdayDismissed = false;
   if (birthdayDue && !g.birthdayDismissed && !g.setupActive && g.s->settings.setupComplete &&
@@ -5040,6 +5098,7 @@ void hw_ui_tick() {
       g.followers[i] = g.followers[i - 1];
     g.followers[0] = g.player;
     g.player = g.path[g.pathCursor++];
+    if(opening_active()&&opening_phase()==4&&g.homeRoom&&g.player.x==3&&g.player.y==6){leave_opening_room();}
     if(g.townAvatar){
       slide_object(g.townAvatar,36+g.player.x*44,14+g.player.y*44);
       for(unsigned i=0;i<g.s->partyCount;++i)slide_object(g.townFollowers[i],30+g.followers[i].x*44,12+g.followers[i].y*44);
