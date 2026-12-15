@@ -1,0 +1,21 @@
+{
+  "version": "0.1.64",
+  "source_commit": "6fbc71d1e024101b89f0387ea3f56b9c141b8d82",
+  "site_source_commit": "d4ec806a1d9ac9f2aea6ec6396a32b6621cb9879",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b20d8f319c08191921d75e507a44ba8",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 64,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.64.bin",
+    "format": 1,
+    "sha256": "93ab06eccfd41193cdf3b012d0ec9018eab66106f21b37b2519945481e1c43b4",
+    "size": 12335776,
+    "version": "0.1.64"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Full host suite; positive care/action/decay and legacy timers; save ABI/archive/calendar regressions; native LVGL Stats/Care/Skills fit and team navigation; existing adventure/watch UI; watch206 and shared WebAssembly builds",
+  "preservation": "Existing monsters, progress, affection and saves retained; no device flashed or reset. Talking/walking meters initialize to neutral 50 on old saves.",
+  "hardware_installation": "Owner OTA installation and physical watch interaction confirmation pending"
+}
