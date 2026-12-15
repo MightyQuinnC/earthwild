@@ -1,0 +1,21 @@
+{
+  "version": "0.1.55",
+  "source_commit": "f419bd0c819f82b24d62d2ac23124c135be255e1",
+  "site_source_commit": "cbcce3a8425633f41d36d7e044f12e3587a48a1d",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b20a4263914819192968a63be1d85d8",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 55,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.55.bin",
+    "format": 1,
+    "sha256": "88150a597ffe508f6cf1aa11c24be559ee32e7156c5aa4d239992021cc54db0d",
+    "size": 11994864,
+    "version": "0.1.55"
+  },
+  "live_verification": "Anonymous signed manifest, ECDSA signature, board/version/build, complete download size/SHA256, release page and previous app URLs verified",
+  "checks": "Full host suite and save migration, time-band boundaries across96 seeds per period, 150-600/150-500/150-300 inclusive random ranges, saved next-target stability, old countdown migration, paused travel, native watch206 and WebAssembly builds; actual current renderer noon screenshots",
+  "preservation": "State3 layout, family archive, profile, partitions, monsters, inventory, coordinates and Wi-Fi retained; no device flash/reset/backup",
+  "hardware_installation": "Owner OTA install and actual walking confirmation pending"
+}
