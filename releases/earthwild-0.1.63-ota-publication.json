@@ -1,0 +1,23 @@
+{
+  "version": "0.1.63",
+  "source_commit": "4f814370e44ba8cb94b0e6bf1bf61f01b3b9f524",
+  "site_source_commit": "374937ea0b706b5089cfe0236dc92147ce741d14",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b20d581a7908191ad3a8906ca9e2d6f",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 63,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.63.bin",
+    "format": 1,
+    "sha256": "2aeaafa946d4bcd2a0951e883bad91b201019e29983de06a22109ea6a4f66378",
+    "size": 12335984,
+    "version": "0.1.63"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Full host/save/profile/archive suite; real session radio helpers for stop/retry/timeout, no shutdown during update worker, offline check/install dispatch and credentials retained; sleep midpoint/NVS night key policy; manual early sleep and time-based recovery; native LVGL home bed/camp, Wi-Fi, adventure, opening and mood regressions; 2x burst/pause pose and 15/60 screen policy, shake/audio power tests; watch206/shared WebAssembly builds; live signed manifest and complete firmware size/hash verification",
+  "preservation": "Normal installation keeps existing games and does not force their opening. A previously explicitly confirmed reset that remains pending is resumed and erases player data/Wi-Fi, retaining the newly confirmed firmware. No physical watch was flashed or reset from this session.",
+  "hardware_installation": "Owner OTA installation and real-watch Wi-Fi/early-bed/animation/brightness/battery confirmation pending",
+  "reset_repair": "Confirm running pending OTA image before scheduling reset and before resuming erasure, preventing immediate reboot rollback to 0.1.55",
+  "hosting_retention": "Removed obsolete static installers to fit the 256 MiB expanded hosting limit. Retained 0.1.39, 0.1.42, 0.1.52, 0.1.53, 0.1.61, 0.1.62 and 0.1.63. Older blobs remain in Site source history. Expanded deployed static files: 82,900,338 bytes."
+}
