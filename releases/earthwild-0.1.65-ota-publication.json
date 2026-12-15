@@ -1,0 +1,21 @@
+{
+  "version": "0.1.65",
+  "source_commit": "763951966d47e41699c17d13e5c0207856449ab3",
+  "site_source_commit": "4b4b87a23c6fe01eeb4c8e1e7c4d50641d8a7fd4",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b214cbec56c8191be08bb458da6bc20",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 65,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.65.bin",
+    "format": 1,
+    "sha256": "cfb846faf3da23a22e056725c0108e854d0a59f41579ad81d6fb25ca7d13bf20",
+    "size": 12336816,
+    "version": "0.1.65"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Full host/save/migration/archive/calendar suite; full-night/manual/cap wake and short naps; exact terrain supplies, tiny step batches, no walking gold; unique ordered cookbook and preserved old recipes; native LVGL cookbook/home cooking/stable pages; watch206 and shared WebAssembly builds",
+  "preservation": "No save/profile format changes; existing monsters, affection, recipes, inventory, settings and progress retained. No device flashed or reset.",
+  "hardware_installation": "Owner OTA installation and physical watch interaction confirmation pending"
+}
