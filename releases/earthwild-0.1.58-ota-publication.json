@@ -1,0 +1,22 @@
+{
+  "version": "0.1.58",
+  "source_commit": "b9adc58fe47597774c902b7a090ea094afbb3c67",
+  "site_source_commit": "66d97a8a326bbd9b76dda122cf99e90a998c3f69",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b20c0f85aa08191ac42de4bba99a760",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 58,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.58.bin",
+    "format": 1,
+    "sha256": "ccee7958f57cf799e0ec5543176a050e2a0da480d736771478e4d41a69a676b3",
+    "size": 12333248,
+    "version": "0.1.58"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Complete host/save/profile/archive suite; native LVGL cover, free room exploration/door, two explicit responses, both persisted answer paths, male/female first greeting and matching pronouns; large text, cooking/Pip/guardian/reset regressions; watch206 and shared WebAssembly builds; watch-sized choice render review",
+  "preservation": "Normal installation keeps existing games and does not force their opening. A previously explicitly confirmed reset that remains pending is resumed and erases player data/Wi-Fi, retaining the newly confirmed firmware. No physical watch was flashed or reset from this session.",
+  "hardware_installation": "Owner OTA installation, actual fresh-start reset and real-touch confirmation pending",
+  "reset_repair": "Confirm running pending OTA image before scheduling reset and before resuming erasure, preventing immediate reboot rollback to 0.1.55"
+}
