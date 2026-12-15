@@ -1,0 +1,21 @@
+{
+  "version": "0.1.56",
+  "source_commit": "69c118f14ee8b6b3d3da61ed98a7740a331c78b4",
+  "site_source_commit": "a326930f11700306e82d8942af2b6f85f99551aa",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "deployment_id": "appgdep_6b20a78967288191824a982468b74757",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 56,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.56.bin",
+    "format": 1,
+    "sha256": "44f88180a31d8c38e7e5f8387293001829bbae1623379792f87e22f290d36b21",
+    "size": 11996320,
+    "version": "0.1.56"
+  },
+  "live_verification": "Anonymous signed manifest, ECDSA signature, board/version/build, complete download size/SHA256, release page and previous app URLs verified",
+  "checks": "Complete host and save/profile/archive suite, native LVGL three-page Settings and removals, warning pagination/B cancellation/explicit confirmation/unrelated-notice disarm and unchanged State, simulated native NVS erase allowlist/interruption, browser scoped reset/interruption/retry, existing onboarding and Settings flows; native watch206 and WebAssembly builds",
+  "preservation": "Installing update does not erase data. Only explicit in-game Reset confirmation schedules player-data erase, retaining firmware and OTA partitions. No real watch reset, USB flash, or save backup performed.",
+  "hardware_installation": "Owner OTA installation and real hardware reset verification pending"
+}
