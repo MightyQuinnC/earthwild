@@ -173,6 +173,7 @@ enum class Command {
   ColdNext,
   ColdWake,
   WifiBack,
+  ResetGame,
   SetupStart,
   SetupBack,
   SetupNext,
@@ -213,6 +214,7 @@ struct Context {
   State observed{};
   bool observedValid = false, dirty = true;
   bool displayAwake = true;
+  bool resetConfirm = false;
   bool restConfirm = false, overnightRest = false;
   unsigned restFadeAt = 0;
   unsigned guardianStoryId = 0, guardianStoryPage = 0;
@@ -859,6 +861,7 @@ void close() {
   g.panel = Panel::None;
   g.noticeOpen = false;
   g.restConfirm = false;
+  g.resetConfirm = false;
   g.dirty = true;
 }
 lv_obj_t *sheet(const char *name) {
@@ -2240,17 +2243,16 @@ void draw_birthday() {
   }
 }
 void draw_settings(lv_obj_t* p) {
-  char page[40];std::snprintf(page,sizeof(page),"Settings %u / 4",g.settingsPage+1);
+  char page[40];std::snprintf(page,sizeof(page),"Settings %u / 3",g.settingsPage+1);
   label(p,page,4,0,320,Mint);
-  const SetupStep steps[]={SetupStep::Profile,SetupStep::Name,SetupStep::Date,SetupStep::Time,SetupStep::Zone,SetupStep::Dst,SetupStep::Sleep,SetupStep::Wake,SetupStep::Birthday,SetupStep::Sound};
-  const char* names[]={"Character","Player name","Today's date","Time / AM / PM","Time zone","Daylight saving","Bedtime","Wake-up time","Birthday date","Sound"};
+  const SetupStep steps[]={SetupStep::Name,SetupStep::Date,SetupStep::Time,SetupStep::Zone,SetupStep::Dst,SetupStep::Sleep,SetupStep::Wake,SetupStep::Sound};
+  const char* names[]={"Player name","Today's date","Time / AM / PM","Time zone","Daylight saving","Bedtime","Wake-up time","Sound"};
   for(unsigned row=0;row<4;++row){const unsigned option=g.settingsPage*4+row;const int y=32+row*56;
     if(option==0)button(p,"Wi-Fi",3,y,320,50,Command::Open,static_cast<int>(Panel::Wifi));
-    else if(option<=10)button(p,names[option-1],3,y,320,50,Command::SetupEdit,static_cast<int>(steps[option-1]));
-    else if(option==11)button(p,"Updates",3,y,320,50,Command::Open,static_cast<int>(Panel::Updates),0,g.hooks.update_available&&g.hooks.update_available());
-    else if(option==12)button(p,"Device information",3,y,320,50,Command::Open,static_cast<int>(Panel::Diagnostics));
-    else if(option==13)label(p,"Birthday cards live at your desk.",8,y+10,310,Mint);
-    else if(option==14)button(p,"Full setup",3,y,320,50,Command::SetupStart);
+    else if(option<=8)button(p,names[option-1],3,y,320,50,Command::SetupEdit,static_cast<int>(steps[option-1]));
+    else if(option==9)button(p,"Updates",3,y,320,50,Command::Open,static_cast<int>(Panel::Updates),0,g.hooks.update_available&&g.hooks.update_available());
+    else if(option==10)button(p,"Device information",3,y,320,50,Command::Open,static_cast<int>(Panel::Diagnostics));
+    else if(option==11)button(p,"Reset Game",3,y,320,50,Command::ResetGame);
   }
 }
 void draw_journal(lv_obj_t *p) {
@@ -2801,7 +2803,7 @@ void paginate_content(lv_obj_t* p){
 }
 void settings_swipe(lv_dir_t dir){
   if(g.panel!=Panel::Settings||(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT))return;
-  g.settingsPage=(g.settingsPage+(dir==LV_DIR_LEFT?1:3))%4;
+  g.settingsPage=(g.settingsPage+(dir==LV_DIR_LEFT?1:2))%3;
   g.bodyScroll=0;g.dirty=true;
 }
 void settings_gesture(lv_event_t* e){
@@ -3795,6 +3797,7 @@ void command(Command c, int a, int b) {
   }
   if (g.growthUntil && lv_tick_get() < g.growthUntil)
     return;
+  if (g.resetConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
   if (g.restConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
   const bool battleCommand=c==Command::BattleAttack||c==Command::BattleSpell||c==Command::BattleItem||c==Command::BattleTarget||c==Command::BattleRun;
   if(battleCommand&&g.battleFxUntil>lv_tick_get())return;
@@ -3838,6 +3841,13 @@ void command(Command c, int a, int b) {
   case Command::Interact:
     if(g.panel==Panel::FamilyTree){command(Command::FamilyRoot,0,0);break;}
     if(g.panel==Panel::Dialogue&&g.noticeMore){g.noticeStart=g.noticeNext;g.bodyScroll=0;g.body=nullptr;g.dirty=true;break;}
+    if (g.resetConfirm && g.panel == Panel::Dialogue) {
+      g.resetConfirm=false;
+      Result r{};if(g.hooks.reset_game)r=g.hooks.reset_game();else{r.error=Error::Locked;std::snprintf(r.message,sizeof(r.message),"Reset is unavailable on this device.");}
+      if(r)hw_ui_notice("Reset Game","Resetting all player data. Please wait.");
+      else hw_ui_notice("Reset Game",r.message);
+      break;
+    }
     if (g.restConfirm && g.panel == Panel::Dialogue) {
       close();
       if (!canPitchCamp(*g.s)) break;
@@ -3873,6 +3883,7 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if(g.resetConfirm){close();open(Panel::Settings);break;}
     if(g.panel==Panel::Nearby)end_link_session();
     if(g.wifiTyping){capture_wifi_input();g.wifiTyping=false;g.dirty=true;break;}
     if(g.wifiPicking){g.wifiPicking=false;g.dirty=true;break;}
@@ -4309,6 +4320,11 @@ void command(Command c, int a, int b) {
       if (g.birthdayShareButton && !g.birthdayRenderOk)
         lv_obj_add_state(g.birthdayShareButton, LV_STATE_DISABLED);
     }
+    break;
+  case Command::ResetGame:
+    if(g.panel!=Panel::Settings)break;
+    hw_ui_notice("Erase all data?","All monsters, progress, family history, birthday cards, player settings and saved Wi-Fi passwords will be lost. This cannot be undone.\n\nA: Erase all data\nB: Cancel");
+    g.resetConfirm=true;
     break;
   case Command::SetupStart:
     begin_setup();
@@ -5001,6 +5017,7 @@ void hw_ui_result(const Result &r) {
 }
 void hw_ui_notice(const char *title, const char *message) {
   if(g.panel==Panel::Birthday)return;
+  g.resetConfirm=false;
   g.voiceNotice=false;g.noticeStart=g.noticeNext=0;g.noticeMore=false;
   std::snprintf(g.noticeTitle, sizeof(g.noticeTitle), "%s", title ? title : "");
   std::snprintf(g.noticeText, sizeof(g.noticeText), "%s", message ? message : "");

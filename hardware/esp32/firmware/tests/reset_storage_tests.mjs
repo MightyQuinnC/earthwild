@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const context=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../web/archive-storage.js',import.meta.url),'utf8'),context);
+class Storage {constructor(){this.data=new Map();this.fail=false;}get length(){return this.data.size;}key(i){return [...this.data.keys()][i]??null;}getItem(k){return this.data.get(k)??null;}setItem(k,v){this.data.set(k,v);}removeItem(k){if(this.fail&&k==='earthwild-platform-clock-v1-profile_a')throw Error('interrupted');this.data.delete(k);}}
+const store=new Storage();for(const key of ['earthwild-current-game-v1-0','earthwild-current-game-v2-0','earthwild-current-game-v3-ready','earthwild-current-archive-v3-b1','earthwild-platform-clock-v1-profile_a','earthwild-clock-offset','another-app'])store.setItem(key,'saved');
+store.fail=true;assert.equal(context.resetEarthwildStorage(store),false);assert.equal(store.getItem('earthwild-reset-pending'),'1');assert.equal(store.getItem('another-app'),'saved');store.fail=false;assert.equal(context.resetEarthwildStorage(store),true);assert.deepEqual([...store.data],[['another-app','saved']]);assert.equal(context.resetEarthwildStorage(store),true);assert.deepEqual([...store.data],[['another-app','saved']]);console.log('PASS browser reset erases all Earthwild save generations/archive/profile/preferences, retains unrelated storage, interrupted reset marker and safe retry');

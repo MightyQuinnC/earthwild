@@ -1,5 +1,5 @@
 idf_component_register(
-  SRCS "app_main.cpp" "../core/hearthwild.cpp" "../core/family_archive.cpp" "../runtime/save_journal.cpp"
+  SRCS "app_main.cpp" "../core/hearthwild.cpp" "../core/family_archive.cpp" "../runtime/save_journal.cpp" "../runtime/factory_reset.cpp"
        "../runtime/nvs_store.cpp" "../runtime/archive_blobs.cpp" "../runtime/nvs_archive.cpp" "../runtime/archive_transaction.cpp"
        "../runtime/platform_clock.cpp" "../runtime/platform_store.cpp" "../runtime/nvs_platform.cpp" "../runtime/paired_sidecar.cpp" "../runtime/player_settings.cpp"
        "../runtime/step_detector.cpp" "../runtime/network.cpp" "../runtime/audio.cpp" "../runtime/power_mode.cpp" "../runtime/away_trail.cpp"

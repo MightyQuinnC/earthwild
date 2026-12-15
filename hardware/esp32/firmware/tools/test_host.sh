@@ -6,6 +6,8 @@ mkdir -p "$out"
 cd "$root"
 python3 tools/check_release_identity.py
 python3 tests/release_identity_tests.py
+clang++ -std=c++17 -Wall -Wextra -Werror -Itests/reset-fakes runtime/factory_reset.cpp tests/factory_reset_tests.cpp -o "$out/factory-reset-tests"
+"$out/factory-reset-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/zoom_travel_tests.cpp -o "$out/zoom-travel-tests"
 "$out/zoom-travel-tests"
 python3 tests/browser_build_tests.py
@@ -48,6 +50,7 @@ if [[ -z "$browser_node" && -x "$HOME/.cache/earthwild-wasm/emsdk/node/24.19.0_6
   browser_node="$HOME/.cache/earthwild-wasm/emsdk/node/24.19.0_64bit/bin/node"
 fi
 if [[ -n "$browser_node" ]]; then
+  "$browser_node" tests/reset_storage_tests.mjs
   "$browser_node" tests/browser_archive_tests.mjs
   "$browser_node" tests/phone_shell_tests.mjs
   "$browser_node" tests/battle_sound_tests.mjs

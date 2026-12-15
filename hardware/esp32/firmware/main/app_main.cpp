@@ -23,6 +23,7 @@
 #include "away_trail.hpp"
 #include "power_mode.hpp"
 #include "link_session.hpp"
+#include "factory_reset.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
@@ -92,6 +93,7 @@ hw_voice_result_t pendingVoiceReply{};bool hasPendingVoiceReply=false;
 std::int64_t voiceFinishDeadline=0;
 unsigned char voiceMonster=kNoIndex;
 bool nearbyReady=false;
+std::atomic<bool> factoryResetRequested{false};
 hw::LinkSession linkSession;
 std::uint64_t linkGreetingDoneMs=0;
 nvs_handle_t journalPreferences=0;
@@ -581,6 +583,7 @@ extern "C" void app_main() {
   hw::power_init();
   (void)std::time(nullptr); // Initialize the small libc clock lock before radio/model allocations.
   const auto nvsStatus=nvs_flash_init();
+  if(nvsStatus==ESP_OK)ESP_ERROR_CHECK(hw::resumeFactoryReset()?ESP_OK:ESP_FAIL);
   ESP_ERROR_CHECK(hw_board_init());
   ::new (static_cast<void*>(&archiveScratchBytes)) ArchiveBatch;
   std::int64_t rtcMs=0;bool rtcValid=false;
@@ -605,6 +608,10 @@ extern "C" void app_main() {
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
     hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;hooks.touch_feedback=[](){hw_board_vibrate(25);};
     hooks.display_sleep=[](){setScreen(false);};
+    hooks.reset_game=[](){Result r{};const auto updating=hw::network_status().update;
+      if(updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Finish the update before resetting.");return r;}
+      if(!hw::requestFactoryReset()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Could not confirm reset. Please restart and try again.");return r;}
+      savesEnabled=false;factoryResetRequested=true;return r;};
     hooks.build_version=[]()->const char*{return esp_app_get_description()->version;};
     hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};
     hooks.device_info=[]()->const char*{static char info[160];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\n410 x 502 display\nAutosaves %s",savesEnabled?"ready":"unavailable");return info;};
@@ -644,6 +651,7 @@ extern "C" void app_main() {
   hw::UpdateStage previousUpdate=hw::UpdateStage::Unconfigured;
   unsigned previousUpdatePercent=~0u;char previousUpdateDetail[96]{};
   for(;;) {
+    if(factoryResetRequested)esp_restart();
     const auto micros=esp_timer_get_time();
     hw_accel_sample_t sample{};
     if(!powerOffRequested&&hw_board_read_accel(&sample)==ESP_OK) {

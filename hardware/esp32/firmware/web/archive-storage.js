@@ -69,6 +69,19 @@
     return { highWater, read, reserve, writeNew };
   }
   scope.createEarthwildArchiveStorage = createEarthwildArchiveStorage;
+  // This runs only after explicit confirmation, or to finish an interrupted reset.
+  const resetMarker='earthwild-reset-pending';
+  scope.resetEarthwildStorage = function(storage) {
+    try {
+      const store=storage||scope.localStorage;
+      store.setItem(resetMarker,'1');
+      if(store.getItem(resetMarker)!=='1')return false;
+      const keys=[];
+      for(let i=0;i<store.length;++i){const key=store.key(i);if(key&&key.startsWith('earthwild-')&&key!==resetMarker)keys.push(key);}
+      for(const key of keys)store.removeItem(key);
+      store.removeItem(resetMarker);return true;
+    } catch (_) { return false; }
+  };
   const writer = scope.EarthwildArchiveWriter = {
     allowed: false,
     reason: 'This page is read-only until safe saving is available.'
@@ -84,6 +97,10 @@
       let settled = false;
       const finish = (allowed, reason) => {
         if (settled) return false;
+        if(allowed){
+          try{if(scope.localStorage.getItem(resetMarker)==='1'&&!scope.resetEarthwildStorage()){allowed=false;reason='Reset interrupted. Reload to finish resetting.';}}
+          catch(_){allowed=false;reason='Saved data is unavailable.';}
+        }
         settled = true;writer.allowed = allowed;writer.reason = reason;
         removeRunDependency(dependency);return true;
       };
