@@ -4253,7 +4253,10 @@ void command(Command c, int a, int b) {
     break;
   case Command::Zoom: {
     const auto result = dispatch({ActionKind::Zoom, static_cast<unsigned short>(a)});
-    if (result) close();
+    if (result) {
+      g.homeTown=g.homeRoom=false;g.town=-1;g.pathCount=g.pathCursor=0;
+      g.overnightRest=g.sleepSceneActive=false;g.restFadeAt=0;close();
+    }
     else hw_ui_notice("Wing", result.message);
     break;
   }

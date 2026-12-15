@@ -364,7 +364,18 @@ bool perfectIVs(const Monster& m){return (m.grade&0xc0)==0xc0;}
 unsigned breedingDepth(const Monster& m){return m.grade&0x80?m.grade&63:std::min(10u,unsigned(m.grade));}
 unsigned magicPower(const Monster& m,unsigned base){return base*(100+stats(m).magic)/100;}
 namespace {void upgradePet(Monster& m){if(m.grade&0x80)return;const auto old=stats(m);m.grade=0x80|std::min(63u,unsigned(m.grade));const auto next=stats(m);const auto fraction=[](unsigned n,unsigned before,unsigned after){return std::uint16_t(n?std::max(1u,std::min(after,(n*after+before/2)/std::max(1u,before))):0);};m.hp=fraction(m.hp,old.hp,next.hp);m.mp=std::min<unsigned>(next.mp,(unsigned(m.mp)*next.mp+old.mp/2)/std::max(1u,unsigned(old.mp)));m.sleepStartHp=fraction(m.sleepStartHp,old.hp,next.hp);m.sleepStartMp=std::min<unsigned>(next.mp,(unsigned(m.sleepStartMp)*next.mp+old.mp/2)/std::max(1u,unsigned(old.mp)));}}
-Result upgradeProgression(State& s){auto r=result();if(s.battle.phase!=BattlePhase::None||s.pendingRecruitId)return r;for(unsigned i=0;i<s.monsterCount;++i)if(!(s.monsters[i].grade&0x80)){upgradePet(s.monsters[i]);r.events|=Changed;}if(r.events&Changed)sealState(s);return r;}
+Result upgradeProgression(State& s){
+ auto r=result();
+ // Older Zoom saves can retain a campsite at a destination that forbids it.
+ // Repair only that flag; never move, wake, heal or replace a companion.
+ if(s.world.camp&&(s.world.inTown||currentTown(s)>=0||s.world.y*9+s.world.x==70||(s.world.x==8&&s.world.y>=4))){
+  s.world.camp=0;r.events|=Changed;sealState(s);
+ }
+ if(s.battle.phase!=BattlePhase::None||s.pendingRecruitId)return r;
+ for(unsigned i=0;i<s.monsterCount;++i)if(!(s.monsters[i].grade&0x80)){upgradePet(s.monsters[i]);r.events|=Changed;}
+ if(r.events&Changed)sealState(s);
+ return r;
+}
 Stats stats(const Monster& m){return calculatedStats(m,true);}
 bool atHome(const State& s){return s.world.x==4&&s.world.y==4;}
 int currentTown(const State& s){for(int i=0;i<3;i++)if(s.world.x==townX[i]&&s.world.y==townY[i])return i;return -1;}
@@ -756,7 +767,7 @@ Result act(State& s,Action a,const FamilyArchive* archive){
  }
  case ActionKind::SetSound:s.settings.soundEnabled=a.a?1:0;break;
  case ActionKind::PetTap:{const unsigned tile=s.world.y*9+s.world.x;if(a.a>=s.monsterCount||!inParty(s,a.a))return fail(Error::Invalid,"Tap a trail companion.");s.interactUntilSecond=s.elapsedSecond+2;if(s.world.tileTaps[tile]<8)++s.world.tileTaps[tile];const unsigned threshold=2+(tile*17+s.rng%7)%5;if(!s.world.tileFinds[tile]&&s.world.tileTaps[tile]>=threshold){s.world.tileFinds[tile]=1;s.inventory.food=std::min<unsigned>(60000,s.inventory.food+1);r.events|=Found;std::snprintf(r.message,112,"Your companion found a tucked-away meal!");}break;}
- case ActionKind::Zoom:{if(a.a>=81||!s.world.visited[a.a])return fail(Error::Locked,"Visit a place before using Zoom.");const unsigned x=a.a%9,y=a.a/9;int town=-1;for(unsigned i=0;i<3;i++)if(x==townX[i]&&y==townY[i])town=i;const bool beacon=(x==1&&y==2)||(x==7&&y==1)||(x==4&&y==7)||(x==7&&y==7)||(x==1&&y==5);if(!(x==4&&y==4)&&!(town>=0&&s.world.guardianDefeated[town])&&!beacon)return fail(Error::Locked,"Zoom needs a relit town or visited beacon.");if(!s.inventory.feathers)return fail(Error::NeedItem,"You need a Zoom Feather.");if(x==s.world.x&&y==s.world.y)return fail(Error::Invalid,"Already here.");--s.inventory.feathers;s.world.x=x;s.world.y=y;s.world.inTown=0;s.world.stepRemainder=0;reveal(s);break;}
+ case ActionKind::Zoom:{if(a.a>=81||!s.world.visited[a.a])return fail(Error::Locked,"Visit a place before using Zoom.");const unsigned x=a.a%9,y=a.a/9;int town=-1;for(unsigned i=0;i<3;i++)if(x==townX[i]&&y==townY[i])town=i;const bool beacon=(x==1&&y==2)||(x==7&&y==1)||(x==4&&y==7)||(x==7&&y==7)||(x==1&&y==5);if(!(x==4&&y==4)&&!(town>=0&&s.world.guardianDefeated[town])&&!beacon)return fail(Error::Locked,"Zoom needs a relit town or visited beacon.");if(!s.inventory.feathers)return fail(Error::NeedItem,"You need a Zoom Feather.");if(x==s.world.x&&y==s.world.y)return fail(Error::Invalid,"Already here.");--s.inventory.feathers;s.world.x=x;s.world.y=y;s.world.inTown=0;s.world.camp=0;s.world.stepRemainder=0;reveal(s);break;}
  default:return fail(Error::Invalid,"Unknown action.");
  }
  finishResult(s,r);return r;
