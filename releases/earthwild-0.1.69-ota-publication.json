@@ -1,0 +1,22 @@
+{
+  "version": "0.1.69",
+  "source_commit": "b37651e20c72e3981ab9bda2cc06cbbef4a38a3a",
+  "site_source_commit": "902e99dfdad171d0d19e571aea46aeb755702c14",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_9c90c390f440819198a4275fd1dc6ef2",
+  "deployment_id": "appgdep_6b2225ca55ec8191a283806d05092992",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 69,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.69.bin",
+    "format": 1,
+    "sha256": "2cce603cec8ba2a1d20f23912c119a69d7399154fcef8bba212d5e8a5c8a8253",
+    "size": 12629792,
+    "version": "0.1.69"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Full host/save/migration/archive/calendar suite; group and stable sleep/wake, KO play rejection, no early revival and party-only inn recovery; LVGL KO portrait and mood priority, archive routing, no additional sprite objects, park/mini-game exclusion, mood/cache, care, compatibility, stats/menu, notifications and inn; watch206 and shared WASM builds",
+  "preservation": "Save3/Monster/archive formats unchanged. No device flashed or reset; current monsters, inventory, lineage, settings and progress retained. Deep-sleep storage stays separate.",
+  "hardware_installation": "Owner OTA installation pending"
+}
