@@ -5040,7 +5040,9 @@ void command(Command c, int a, int b) {
     break;
   }
   case Command::PetTap:
-    if(a>=0&&static_cast<unsigned>(a)<g.s->monsterCount&&!g.s->monsters[a].hp){g.selected=a;g.monsterInfoPage=0;open(Panel::Monster);break;}
+    if(a<0||static_cast<unsigned>(a)>=g.s->monsterCount||any_battle())break;
+    {bool member=false;for(unsigned slot=0;slot<g.s->partyCount;++slot)member|=g.s->party[slot]==a;if(!member)break;}
+    if(!g.s->monsters[a].hp||g.s->monsters[a].sleeping||g.s->monsters[a].hibernating){g.selected=a;command(Command::PetMenu,0,0);break;}
     if(!any_battle()&&(!g.s->world.inTown&&!g.homeTown)){
       for(unsigned slot=0;slot<g.s->partyCount;++slot)if(g.s->party[slot]==a&&slot!=featuredPartySlot(*g.s)){
         g.previousFeaturedSlot=featuredPartySlot(*g.s);g.featureTransitionUntil=lv_tick_get()+430;
@@ -5053,7 +5055,7 @@ void command(Command c, int a, int b) {
     {const auto mood=companion_mood(a);
      hw_ui_pet_reaction(static_cast<UiPetExpression>(mood),a);
      cue(static_cast<UiCue>(13+static_cast<unsigned>(mood)),g.s->monsters[a].species);}
-
+    command(Command::PetMenu,0,0);
     break;
   case Command::GameStart:
     if(!selected()||!selected()->hp||selected()->sleeping||selected()->hibernating){hw_ui_notice("Play","Your companion needs to be awake and healthy enough to play.");break;}
