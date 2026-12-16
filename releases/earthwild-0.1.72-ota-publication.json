@@ -1,0 +1,23 @@
+{
+  "version": "0.1.72",
+  "source_commit": "b52fdebdd7d4142f5cc02f76f96253f280efd186",
+  "guide_commit": "9626716aea53b4e93daacfb562fe329f4b5f5181",
+  "site_source_commit": "a330be51544a16df4ebabbd87f9458ee680b5fc2",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_b746b6450bfc8191b87ad78858d43211",
+  "deployment_id": "appgdep_6b22a32bf20c81919b00f0d751957dbc",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 72,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.72.bin",
+    "format": 1,
+    "sha256": "3823b2e3911a55ed8f9524c4ed99f38581962deb50be0fc875e32a3ec01caf0f",
+    "size": 12634480,
+    "version": "0.1.72"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Watch206 and shared WASM builds; host regression suite including milestone thresholds/idempotence, old unlock preservation, profile migration, interrupted save/archive transactions; actual watch-sized LVGL eating/Bond Time/Care/navigation/KO/notification tests and screenshots. Chapter One PDF regenerated, all 12 pages rendered/inspected, freshness checker passed.",
+  "preservation": "State and monster save ABI unchanged; existing unlocks, monsters, family history, settings, inventory and progress preserved. Profile extends reserved bytes for persistent morning Bond Time cooldown. No reset or device flash.",
+  "hardware_installation": "Owner OTA installation pending"
+}
