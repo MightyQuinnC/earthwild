@@ -632,7 +632,7 @@ else if(!std::strcmp(id,"HY06"))species=18;
 else if(!std::strcmp(id,"HY07"))species=19;
 if(species<0)return monster(id,stage);
 stage=stage<1?1:stage>3?3:stage;
-unsigned m=static_cast<unsigned>(mood);if(m>4)m=0;
+unsigned m=static_cast<unsigned>(mood);if(m==5)m=4;if(m>4)m=0;
 auto& a=frames[(species*3+stage-1)*5+m];
 if(!a.decoded&&liveFrames>=64)return monster(id,stage);
 bool fresh=!a.decoded;auto* result=codec::image(a);if(result&&fresh)++liveFrames;return result?result:monster(id,stage);

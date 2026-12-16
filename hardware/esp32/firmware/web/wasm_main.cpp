@@ -498,7 +498,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.68\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.69\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -512,6 +512,7 @@ int main() {
     storageOk=false;if(!reset_browser_game()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Reset interrupted. Reload to finish resetting.");}return r;};hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.add_test_steps=addStepsForTest;
   hooks.journal_read_receipt=read_journal_receipt;hooks.journal_mark_read=[](std::uint32_t receipt){if(mayMutate())write_journal_receipt(receipt);};
   hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
+    hooks.monster_knocked_out=[](EntityId id){PetRecord pet{};if(!archiveAvailable||familyArchive.getPet(game.gameUuid,game.archiveHead,id,pet)!=ArchiveStatus::Ok||pet.format!=kArchivePetFormat||pet.monsterBytes!=sizeof(Monster))return false;Monster m{};std::memcpy(&m,pet.monster,sizeof(m));return m.id==id&&!m.hp;};
     hooks.pair_compatibility=[](EntityId a,EntityId b)->unsigned{return affection(game,a,b,&familyArchive);};
     hooks.family_related=[](EntityId a,EntityId b,bool& kin){return archiveAvailable?familyArchive.related(game.gameUuid,game.archiveHead,a,b,kin):ArchiveStatus::IoError;};
   hooks.stable_cold_page=coldPage;hooks.archive_pet=archivePet;hooks.restore_pet=restorePet;
@@ -526,7 +527,7 @@ int main() {
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
   hooks.display_brightness=[](){return browserBrightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){return setBrowserBrightness(percent,persist)?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved.");};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.68";};hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.68";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.69";};hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.69";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};
   setBrowserBrightness(browserBrightness(),false);hw_ui_init(&game,hooks);

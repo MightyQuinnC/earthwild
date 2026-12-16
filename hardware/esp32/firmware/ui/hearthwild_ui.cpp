@@ -660,6 +660,35 @@ void direction_button(lv_obj_t *parent) {
                              static_cast<int>(Panel::Directions));
   lv_image_set_src(lv_obj_get_child(target, -1), &directionIcons[g.s->world.direction % 4].d);
 }
+// Face anchors in the approved 96px sleeping portraits, one pair per growth stage.
+// X eyes are drawn in the sprite's coordinate space and keep its silhouette/scale.
+struct KoEyes {unsigned char left,right,y;};
+constexpr KoEyes koEyes[kSpeciesCount][3]={
+ {{33,62,54},{32,63,55},{31,64,58}},{{42,63,64},{50,69,53},{48,68,56}},
+ {{43,65,64},{50,67,54},{50,68,49}},{{39,61,62},{46,63,55},{47,65,50}},
+ {{42,60,52},{36,50,48},{36,46,38}},{{30,48,62},{34,48,47},{36,48,37}},
+ {{34,47,58},{31,44,51},{24,35,42}},{{42,62,50},{46,66,41},{49,68,37}},
+ {{32,64,51},{34,63,55},{36,59,58}},{{36,63,60},{44,56,53},{43,56,59}},
+ {{35,64,52},{37,61,43},{38,61,41}},{{34,61,62},{41,64,53},{47,65,56}},
+ {{34,64,63},{35,59,57},{36,59,60}},{{55,66,51},{57,67,37},{59,68,30}},
+ {{57,80,57},{62,79,52},{43,58,63}},{{50,64,55},{55,67,45},{52,64,37}},
+ {{45,66,50},{63,73,43},{64,73,34}},{{41,64,51},{43,62,40},{42,62,50}},
+ {{44,66,53},{50,59,33},{50,60,42}},{{35,55,53},{39,52,38},{35,46,39}}
+};
+void draw_ko_eyes(lv_event_t* event){
+ auto* image=static_cast<lv_obj_t*>(lv_event_get_target(event));
+ const auto& face=*static_cast<const KoEyes*>(lv_event_get_user_data(event));
+ lv_area_t area;lv_obj_get_coords(image,&area);const int size=96*lv_image_get_scale_x(image)/256;
+ const int stroke=std::max(1,(size+95)/96),radius=std::max(2,4*size/96);
+ for(unsigned eye:{face.left,face.right})for(unsigned outline=0;outline<2;++outline)for(int direction:{-1,1}){
+  const int x=area.x1+48+(int(eye)-48)*size/96,y=area.y1+48+(int(face.y)-48)*size/96;
+  lv_draw_line_dsc_t line;lv_draw_line_dsc_init(&line);line.color=lv_color_hex(outline?0x302622:Cream);line.width=outline?stroke:stroke+2;line.p1={static_cast<lv_value_precise_t>(x-radius),static_cast<lv_value_precise_t>(y-direction*radius)};line.p2={static_cast<lv_value_precise_t>(x+radius),static_cast<lv_value_precise_t>(y+direction*radius)};
+  lv_draw_line(lv_event_get_layer(event),&line);
+ }
+}
+void ko_eyes(lv_obj_t* image,unsigned species,int stage,int){
+ lv_obj_add_event_cb(image,draw_ko_eyes,LV_EVENT_DRAW_MAIN_END,const_cast<KoEyes*>(&koEyes[species][std::max(1,std::min(3,stage))-1]));
+}
 lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int y, int size,
                   bool silhouette = false, int pose = 0, bool moodFrame = false) {
   if (species >= kSpeciesCount)
@@ -673,13 +702,14 @@ lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int
     lv_obj_set_style_image_recolor(image, lv_color_hex(0x536161), 0);
     lv_obj_set_style_image_recolor_opa(image, LV_OPA_COVER, 0);
   }
+  if(moodFrame&&pose==static_cast<int>(art::Mood::KnockedOut))ko_eyes(image,species,stage,size);
   return image;
 }
 // Expressions are real per-species artwork, never floating text or body distortion.
 art::Mood companion_mood(unsigned index) {
   const auto& m=g.s->monsters[index];
+  if(!m.hp)return art::Mood::KnockedOut;
   if(m.sleeping||m.hibernating)return art::Mood::Sleeping;
-  if(!m.hp)return art::Mood::Sad;
   if(g.reactionMonster==index&&g.reactionUntil>lv_tick_get())return static_cast<art::Mood>(g.reaction);
   if(m.hp*4<stats(m).hp||m.bond<15)return art::Mood::Sad;
   if(m.hunger>=85||m.playNeed>=90||m.cleanliness<15)return art::Mood::Angry;
@@ -690,6 +720,11 @@ art::Mood companion_mood(unsigned index) {
 lv_obj_t* companion_picture(lv_obj_t* p,unsigned index,int x,int y,int size){
  const auto& m=g.s->monsters[index];
  return picture(p,m.species,m.stage,x,y,size,false,static_cast<int>(companion_mood(index)),true);
+}
+lv_obj_t* recorded_picture(lv_obj_t* parent,const FamilyNode& record,int x,int y,int size){
+ for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==record.id)return companion_picture(parent,i,x,y,size);
+ const bool ko=g.hooks.monster_knocked_out&&g.hooks.monster_knocked_out(record.id);
+ return picture(parent,record.species,record.stage,x,y,size,false,ko?static_cast<int>(art::Mood::KnockedOut):0,ko);
 }
 void cue(UiCue c, unsigned char species = 0) {
   if (g.displayAwake && g.hooks.cue && g.s->settings.soundEnabled)
@@ -1336,7 +1371,7 @@ void draw_playtime(lv_obj_t* p){
     lv_anim_set_values(&a,y,y-7);lv_anim_set_duration(&a,140);lv_anim_set_playback_duration(&a,140);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
   };
   auto* hero=avatar_picture(park,g.playerProfile.avatar,30,92,64);run(hero,30,220,92,1000);
-  unsigned n=0;for(auto id:g.playtimeParty)if(id){for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==id){auto* pet=companion_picture(park,i,80+int(n)*60,125+int(n%2)*25,64);run(pet,80+int(n)*60,20+int(n)*60,125+int(n%2)*25,750+n*170);++n;break;}}
+  unsigned n=0;for(auto id:g.playtimeParty)if(id){for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==id&&g.s->monsters[i].hp&&!g.s->monsters[i].sleeping&&!g.s->monsters[i].hibernating){auto* pet=companion_picture(park,i,80+int(n)*60,125+int(n%2)*25,64);run(pet,80+int(n)*60,20+int(n)*60,125+int(n%2)*25,750+n*170);++n;break;}}
 }
 bool breed_adult(unsigned i){
   if(i>=g.s->monsterCount||!resident_in_party(i))return false;
@@ -1643,8 +1678,8 @@ void draw_pair(lv_obj_t *p) {
     return;
   const auto &a = g.s->monsters[g.parentA];
   const auto &b = g.s->monsters[g.parentB];
-  auto *first = picture(p, a.species, a.stage, 12, 8, 100);
-  auto *second = picture(p, b.species, b.stage, 218, 8, 100);
+  auto *first = companion_picture(p,g.parentA,12,8,100);
+  auto *second = companion_picture(p,g.parentB,218,8,100);
   auto *heart = lv_image_create(p);
   lv_image_set_src(heart, &icons[static_cast<int>(Icon::Heart)].d);
   lv_image_set_scale(heart, 512);
@@ -2533,7 +2568,7 @@ void draw_family_tree(lv_obj_t *p) {
     }
     const int size = h >= 80 ? 56 : h >= 66 ? 42 : 34;
     if (record.species < kSpeciesCount && record.stage >= 1 && record.stage <= 3)
-      picture(card, record.species, record.stage, (w - size) / 2, 2, size);
+      recorded_picture(card,record,(w-size)/2,2,size);
     char name[24];
     std::snprintf(name, sizeof(name), "%.*s", static_cast<int>(sizeof(record.nickname)),
                   record.nickname);
@@ -2605,7 +2640,7 @@ void draw_cold_stable(lv_obj_t *p) {
     g.coldIds[g.coldCount++] = record.id;
     auto *card = button(p, "", 0, i * 54, atHome(*g.s) ? 246 : 328, 50, Command::ColdFocus, i);
     if (record.species < kSpeciesCount && record.stage >= 1 && record.stage <= 3)
-      picture(card, record.species, record.stage, 3, 3, 40);
+      recorded_picture(card,record,3,3,40);
     char name[24], generation[48];
     std::snprintf(name, sizeof(name), "%.*s", static_cast<int>(sizeof(record.nickname)),
                   record.nickname);
@@ -3290,7 +3325,7 @@ void draw_panel() {
       button(p, n, 7 + i * 108, 48, 98, 125, Command::PartySlot, i);
       if (i < g.s->partyCount) {
         auto &m = g.s->monsters[g.s->party[i]];
-        picture(p, m.species, m.stage, 7 + i * 108, 66, 96);
+        companion_picture(p,g.s->party[i],7+i*108,66,96);
       }
     }
     for (unsigned i = 0; i < g.s->partyCount; ++i)
@@ -3446,7 +3481,7 @@ void draw_guardian_story() {
   picture(scene,b.enemySpecies,3,208,65,112,false,0);
   if(g.s->partyCount) {
     const auto &m=g.s->monsters[g.s->party[0]];
-    picture(scene,m.species,m.stage,112,128,48);
+    companion_picture(scene,g.s->party[featuredPartySlot(*g.s)],112,128,48);
   }
   auto *dialogue=box(scene,8,146,W-16,164,Ink,5);lv_obj_add_flag(dialogue,LV_OBJ_FLAG_CLICKABLE);bind(dialogue,Command::TextNext);
   const bool boss=page==0||page==2||page==4;
@@ -3468,7 +3503,7 @@ void draw_battle() {
   auto* stage=box(g.root,0,0,W,305,Ink);
   scenery(stage,305);
   const auto& own=g.s->monsters[g.s->party[g.actor]];
-  g.enemySprite=picture(stage,b.enemySpecies,3,82,98,204);
+  g.enemySprite=picture(stage,b.enemySpecies,3,82,98,204,false,b.enemyHp?0:static_cast<int>(art::Mood::KnockedOut),!b.enemyHp);
   const auto combat_status=[&](int x,const char* name,unsigned level,unsigned hp,unsigned maxHp,unsigned mp,const char* state){
     auto* card=box(g.root,x,8,172,82,Ink,5);lv_obj_set_style_bg_opa(card,LV_OPA_80,0);
     char line[80];std::snprintf(line,sizeof(line),"Lv %u  HP %u/%u",level,hp,maxHp);label(card,line,6,5,164);
@@ -3542,8 +3577,8 @@ void draw_welcome(unsigned index) {
     if(g.goodbyeId!=m.id){g.goodbyeId=m.id;g.goodbyeStart=lv_tick_get();g.goodbyeReady=false;}
     const unsigned elapsed=lv_tick_get()-g.goodbyeStart,progress=std::min(6000u,elapsed);
     box(g.root,0,0,W,H,Ink);label(g.root,"A new beginning",100,30,250);
-    auto* a=picture(g.root,g.s->monsters[pa].species,g.s->monsters[pa].stage,30-static_cast<int>(progress/70),110,110);
-    auto* b=picture(g.root,g.s->monsters[pb].species,g.s->monsters[pb].stage,228+progress/70,110,110);
+    auto* a=companion_picture(g.root,pa,30-static_cast<int>(progress/70),110,110);
+    auto* b=companion_picture(g.root,pb,228+progress/70,110,110);
     lv_obj_set_style_opa(a,255-progress*200/6000,0);lv_obj_set_style_opa(b,255-progress*200/6000,0);
     picture(g.root,m.species,m.stage,136,245,96);
     label(g.root,"Goodbye, little one.\nOur story lives on in you.",55,65,290);
@@ -3555,7 +3590,7 @@ void draw_welcome(unsigned index) {
   g.selected = index;
   box(g.root, 0, 0, W, H, Ink);
   label(g.root, "A new friend", 104, 35, 220);
-  picture(g.root, m.species, m.stage, 100, 103, 168);
+  companion_picture(g.root,static_cast<unsigned>(&m-g.s->monsters),100,103,168);
   label(g.root, m.nickname, 80, 283, 250);
   label(g.root, "Joined your stable", 95, 313, 240);
   button(g.root,"Name",8,359,168,56,Command::RenameStart,index);
@@ -5005,6 +5040,7 @@ void command(Command c, int a, int b) {
     break;
   }
   case Command::PetTap:
+    if(a>=0&&static_cast<unsigned>(a)<g.s->monsterCount&&!g.s->monsters[a].hp){g.selected=a;g.monsterInfoPage=0;open(Panel::Monster);break;}
     if(!any_battle()&&(!g.s->world.inTown&&!g.homeTown)){
       for(unsigned slot=0;slot<g.s->partyCount;++slot)if(g.s->party[slot]==a&&slot!=featuredPartySlot(*g.s)){
         g.previousFeaturedSlot=featuredPartySlot(*g.s);g.featureTransitionUntil=lv_tick_get()+430;
@@ -5020,6 +5056,7 @@ void command(Command c, int a, int b) {
 
     break;
   case Command::GameStart:
+    if(!selected()||!selected()->hp||selected()->sleeping||selected()->hibernating){hw_ui_notice("Play","Your companion needs to be awake and healthy enough to play.");break;}
     g.gameScore = g.gameAttempts = 0;
     g.berryX = 34 + (lv_tick_get() % 220);
     g.berryY = 29;

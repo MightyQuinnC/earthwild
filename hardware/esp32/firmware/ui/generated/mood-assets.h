@@ -1,7 +1,7 @@
 #pragma once
 #include "assets.h"
 namespace hearthwild::art {
-enum class Mood : unsigned char { Happy,NotHappy,Sad,Angry,Sleeping };
+enum class Mood : unsigned char { Happy,NotHappy,Sad,Angry,Sleeping,KnockedOut };
 const lv_image_dsc_t* monster_mood(const char*,int,Mood);
 void release_mood_cache();
 unsigned mood_cache_frames();

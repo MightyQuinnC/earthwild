@@ -648,6 +648,7 @@ extern "C" void app_main() {
     hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;hooks.nearby_radio_active=hw_nearby_radio_active;
     hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;
     hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
+    hooks.monster_knocked_out=[](EntityId id){PetRecord pet{};if(!archiveAvailable||familyArchive.getPet(game.gameUuid,game.archiveHead,id,pet)!=ArchiveStatus::Ok||pet.format!=kArchivePetFormat||pet.monsterBytes!=sizeof(Monster))return false;Monster m{};std::memcpy(&m,pet.monster,sizeof(m));return m.id==id&&!m.hp;};
     hooks.pair_compatibility=[](EntityId a,EntityId b)->unsigned{return affection(game,a,b,&familyArchive);};
     hooks.family_related=[](EntityId a,EntityId b,bool& kin){return archiveAvailable?familyArchive.related(game.gameUuid,game.archiveHead,a,b,kin):ArchiveStatus::IoError;};
     hooks.stable_cold_page=coldPage;hooks.archive_pet=archivePet;hooks.restore_pet=restorePet;
