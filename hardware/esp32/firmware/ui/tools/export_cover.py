@@ -3,7 +3,7 @@
 from pathlib import Path
 from export_assets import png,convert
 root=Path(__file__).resolve().parents[5]
-image=png(root/'assets/title/earthwild-cover-v1.png');width,height=image[:2]
+image=png(root/'assets/title/earthwild-cover-chapter-1.png');width,height=image[:2]
 if width*448>height*368:
  cropw=height*368//448;croph=height
 else:

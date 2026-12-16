@@ -3312,7 +3312,7 @@ void draw_panel() {
     break;
   }
   case Panel::Diagnostics: {
-    char versionText[64];std::snprintf(versionText,sizeof(versionText),"EarthWild %s",g.hooks.build_version?g.hooks.build_version():"");
+    char versionText[64];std::snprintf(versionText,sizeof(versionText),"EarthWild - Chapter 1\n%s",g.hooks.build_version?g.hooks.build_version():"");
     auto* version=button(p,versionText,4,6,320,52,Command::DeveloperNearby);
     (void)version;
     label(p,g.hooks.device_info?g.hooks.device_info():"Device information",8,76,310);

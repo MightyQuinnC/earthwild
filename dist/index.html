@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <base href="/"><meta name="theme-color" content="#142c2b"><meta name="description" content="Play the current Earthwild handheld game. Raise a Baby slime, walk, discover towns, battle, and breed a family of monsters.">
-<title>Earthwild · ESP32 Preview</title><link rel="icon" href="/assets/icon.svg"><link rel="manifest" href="/manifest.webmanifest">
+<title>Earthwild Chapter 1 · ESP32 Preview</title><link rel="icon" href="/assets/icon.svg"><link rel="manifest" href="/manifest.webmanifest">
 <style>
 :root{color-scheme:dark;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#edf1d5;background:#102221}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(ellipse at 50% 20%,#2d4c43,#102221 70%)}main{width:min(100%,440px);text-align:center}header{display:flex;justify-content:space-between;align-items:center;margin:0 14px 10px}h1{font-size:18px;letter-spacing:.18em;margin:0;color:#eef2cf}.build{font-size:11px;color:#a7bda4}.device{position:relative;padding:19px 19px 24px;background:#233c36;border:2px solid #526e56;border-radius:30px 30px 44px 44px;box-shadow:0 14px 0 #0b1816,0 20px 45px #0008}.rim{background:#071512;padding:6px;border-radius:8px;border:1px solid #748d69;position:relative}.screen{position:relative;width:100%;aspect-ratio:368/448;background:#102221;overflow:hidden}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;outline:none}canvas:focus-visible{outline:2px solid #f0d596;outline-offset:-2px}.loading,.asleep{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#132a29;color:#d9e7bd;gap:18px;font-size:13px}.loading strong{font-size:22px;letter-spacing:.18em}.loading progress{width:55%;accent-color:#bdd58c}.asleep{display:none;background:#07100e;color:#769180;pointer-events:none}.asleep span{font-size:11px}.controls{display:flex;justify-content:space-between;padding:15px 6px 0;gap:12px}.physical{border:1px solid #829070;border-radius:7px;background:#182b25;color:#e8e9bd;padding:9px 17px;font:inherit;font-size:11px;cursor:pointer;touch-action:none;box-shadow:0 3px 0 #06100c}.physical:active,.physical.held{transform:translateY(2px);box-shadow:none;background:#4b6450}.speaker{align-self:center;letter-spacing:4px;color:#8c9c79;font-size:10px}.test{margin:25px 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.test p{grid-column:1/-1;color:#bbccad;font-size:11px;margin:0 0 3px}.test button{background:#36554b;border:1px solid #6c8a6b;color:#eef3d4;min-height:38px;border-radius:6px;font:inherit;font-size:12px;cursor:pointer}.test button:hover{background:#456753}.test button:disabled,.physical:disabled{opacity:.35;cursor:wait}.note{font-size:11px;line-height:1.6;color:#b3c6ac;margin:12px 10px 0}#notice{min-height:18px;color:#edd49b;font-size:11px;margin:8px 0 0}.error{color:#f6c4a9}.voiceMenu{display:none;position:absolute;z-index:4;inset:20% 12% auto;background:#29463f;border:1px solid #d6dfb2;border-radius:10px;padding:12px}.voiceMenu p{margin:0 0 10px;font-size:12px}.voiceMenu button{display:block;width:100%;padding:9px;background:#3d5e4f;color:#f0efc9;border:1px solid #829777;margin:5px 0;font:inherit;font-size:12px;border-radius:5px}@media(max-height:850px){main{max-width:380px}.note{font-size:10px}}@media(max-height:740px){body{padding:8px}main{max-width:360px}.device{padding:12px 14px 16px}.controls{padding-top:10px}.test{margin-top:18px}.note{margin-top:8px}}
 </style>
 </head>
 <body><main>
-<header><h1>EARTHWILD</h1><span class="build">ESP32 · 0.1.69</span></header>
+<header><h1>EARTHWILD<br><small style="font-size:0.65em;letter-spacing:0.12em">CHAPTER 1</small></h1><span class="build">ESP32 · 0.1.70</span></header>
 <section class="device" aria-label="Earthwild handheld">
 <div class="rim"><div class="screen"><canvas id="game" width="368" height="448" tabindex="0" aria-label="Earthwild game touchscreen"></canvas>
-<div class="loading" id="loading"><strong>EARTHWILD</strong><span id="loading-text">Waking your little world…</span><progress></progress></div>
+<div class="loading" id="loading"><strong>EARTHWILD - CHAPTER 1</strong><span id="loading-text">Waking your little world…</span><progress></progress></div>
 <div class="asleep" id="asleep"><span>Press PWR to wake</span></div>
 <div class="voiceMenu" id="phrases"><p>Talk to your companion</p><button data-intent="1">Want to go on a WALK?</button><button data-intent="2">Are you HUNGRY?</button><button data-intent="3">Want to PLAY?</button><button data-intent="4">Time for a WASH?</button><button data-intent="5">Time to REST?</button><button data-intent="6">Good job!</button><button id="close-phrases">Close</button></div>
 </div></div>
@@ -21,7 +21,7 @@
 <section class="test" aria-label="Browser walking overrides"><p>WALKING OVERRIDE · TEST CONTROLS</p><button id="walk300" disabled>+300 steps</button><button id="walk1200" disabled>+1,200 steps</button></section>
 <p id="notice" role="status" aria-live="polite"></p>
 <p class="note">Browser preview of the ESP32 game · Autosaves<br>Use the walking overrides to test travel.<br>Real sensors and Bluetooth run on the handheld.</p>
-<script src="/birthday-export.js?build=0154cae357d4dbc2"></script>
+<script src="/birthday-export.js?build=c4e3a83456cbbf8d"></script>
 <script>
 (function(){
 'use strict';
@@ -45,7 +45,7 @@ window.earthwildSound=function(cue,species){
  var start=audio.currentTime+.01;
  notes.forEach(function(n){var o=audio.createOscillator(),g=audio.createGain();o.type=cue>=13?'triangle':cue===7||cue===12?'triangle':cue===8?'sawtooth':'sine';o.frequency.value=n[0];g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.06,start+.01);g.gain.linearRampToValueAtTime(0,start+n[1]);o.connect(g);g.connect(audio.destination);o.start(start);o.stop(start+n[1]+.01);voices.push(o);o.onended=function(){o.disconnect();g.disconnect();var i=voices.indexOf(o);if(i>=0)voices.splice(i,1);};start+=n[1];});
 };
-window.Module={locateFile:function(path){return '/'+path+'?build=0154cae357d4dbc2';},onRuntimeInitialized:function(){ready=true;document.getElementById('loading').style.display='none';document.querySelectorAll('button').forEach(function(b){b.disabled=false;});say('Ready to play.');},onAbort:function(){document.getElementById('loading-text').textContent='Could not load. Please refresh to try again.';}};
+window.Module={locateFile:function(path){return '/'+path+'?build=c4e3a83456cbbf8d';},onRuntimeInitialized:function(){ready=true;document.getElementById('loading').style.display='none';document.querySelectorAll('button').forEach(function(b){b.disabled=false;});say('Ready to play.');},onAbort:function(){document.getElementById('loading-text').textContent='Could not load. Please refresh to try again.';}};
 function move(e,down){if(!ready||!awake||capturingBirthday)return;e.preventDefault();var b=canvas.getBoundingClientRect();Module._earthwild_pointer(Math.round((e.clientX-b.left)*368/b.width),Math.round((e.clientY-b.top)*448/b.height),down?1:0);}
 canvas.addEventListener('pointerdown',function(e){unlock();canvas.setPointerCapture(e.pointerId);move(e,true);});canvas.addEventListener('pointermove',function(e){if(e.buttons)move(e,true);});canvas.addEventListener('pointerup',function(e){move(e,false);});canvas.addEventListener('pointercancel',function(){if(ready)Module._earthwild_pointer(0,0,-1);});
 document.getElementById('walk300').onclick=function(){if(!ready||capturingBirthday)return;unlock();Module._earthwild_test_steps(300);say('300 test steps added.');};document.getElementById('walk1200').onclick=function(){if(!ready||capturingBirthday)return;unlock();Module._earthwild_test_steps(1200);say('1,200 test steps added.');};
@@ -62,6 +62,6 @@ document.querySelectorAll('[data-intent]').forEach(function(b){b.onclick=functio
 document.addEventListener('visibilitychange',function(){cancelTalk();if(ready)Module._earthwild_visible(document.hidden?0:1);if(document.hidden)stopAudio();});window.addEventListener('blur',cancelTalk);
 // Keep the original browser save untouched; the current game uses its own journal.
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(function(registrations){registrations.forEach(function(r){r.unregister();});});
-var script=document.createElement('script');script.src='/earthwild.js?build=0154cae357d4dbc2';script.async=true;script.onerror=function(){document.getElementById('loading-text').textContent='Connection interrupted. Refresh to load the game.';};document.body.appendChild(script);
+var script=document.createElement('script');script.src='/earthwild.js?build=c4e3a83456cbbf8d';script.async=true;script.onerror=function(){document.getElementById('loading-text').textContent='Connection interrupted. Refresh to load the game.';};document.body.appendChild(script);
 })();
 </script></main></body></html>
