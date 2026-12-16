@@ -8,3 +8,7 @@ ios/DerivedData/
 ios/build/
 **/xcuserdata/
 *.xcuserstate
+
+# Python build caches
+__pycache__/
+*.py[cod]
