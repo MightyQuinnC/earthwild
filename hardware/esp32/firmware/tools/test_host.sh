@@ -10,6 +10,8 @@ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/motion_f
 "$out/motion-fifo-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined core/hearthwild.cpp core/family_archive.cpp tests/group_sleep_ko_tests.cpp -o "$out/group-sleep-ko-tests"
 "$out/group-sleep-ko-tests"
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/platform_clock.cpp runtime/save_journal.cpp tests/bond_time_tests.cpp -o "$out/bond-time-tests"
+"$out/bond-time-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror tests/sky_light_tests.cpp -o "$out/sky-light-tests"
 "$out/sky-light-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/inn_recovery_tests.cpp -o "$out/inn-recovery-tests"

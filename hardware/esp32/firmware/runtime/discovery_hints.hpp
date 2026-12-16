@@ -28,8 +28,8 @@ inline DiscoveryHint discoveryHint(unsigned id) {
  {"Neri the inventor","A spell can be useful outside a fight. Keep unusual talents in the family."},
  {"Tobin the trader","Treats spend a battle turn. Better food helps recruitment, but willingness still matters."},
  {"Tobin the trader","More treats help less each time. A strong team can also impress a wild monster."},
- {"Tobin the trader","I found a recipe for Glazed Meat: two Meat, two Magic dust and two Wood. I have copied it into your recipe book."},
- {"Tobin the trader","Here is my Star Roast recipe: two Glazed Meat, four Magic dust and three Wood. Keep it in your recipe book."},
+ {"Tobin the trader","Reveal 15% of the map to earn the Glazed Meat cookbook page."},
+ {"Tobin the trader","The Star Roast cookbook page rewards explorers who reveal 30% of the map."},
  {"Iona the breeder","Only unrelated adult males and females can become parents."},
  {"Iona the breeder","Time together builds Team Bond. Any companions can become friends."},
  {"Iona the breeder","Breeding strengthens the next generation. Even a humble family can become formidable."},
@@ -51,8 +51,6 @@ inline unsigned claimDiscovery(PlatformProfile& p,hearthwild::State& s,unsigned 
   const auto day=static_cast<std::uint16_t>((s.wallMinute/1440)%65534+1);
   if(p.hintDays[source]==day){
    const unsigned saved=p.dailyHints[source];
-   if(source==5&&saved==22){learnHomeRecipe(p,2);}
-   if(source==5&&saved==23){learnHomeRecipe(p,3);}
    return saved;
   }
   const unsigned seed=static_cast<unsigned>(p.clockNonce)^(day*2654435761u)^(source*2246822519u);
@@ -64,17 +62,9 @@ inline unsigned claimDiscovery(PlatformProfile& p,hearthwild::State& s,unsigned 
   id=base+(seed%pool);
   // Other NPCs keep their own daily knowledge pools.
   for(unsigned i=0;i<pool;++i){const unsigned pick=base+(seed+i)%pool;if(!(p.learnedHints&(1ull<<pick))){id=pick;break;}}
-  if(source==6&&s.breederUnlocked){
-   const unsigned pick=32+seed%hearthwild::kRecipeCount;
-   if(!(p.learnedHints&(1ull<<pick)))id=pick;
-  }
-  if(source==5){if(!homeRecipeKnown(p,2))id=22;else if(!homeRecipeKnown(p,3))id=23;}
   p.hintDays[source]=day;p.dailyHints[source]=id;
- }else id=32+detail%hearthwild::kRecipeCount;
- if(id==22){learnHomeRecipe(p,2);}
- if(id==23){learnHomeRecipe(p,3);}
+ }else id=24+detail%4;
  p.learnedHints|=1ull<<id;
- if(id>=32)s.knownRecipeHints|=1u<<(id-32);
  return id;
 }
 }

@@ -13,7 +13,7 @@ int main(){
  PlatformProfile loaded{};assert(decodePlatformProfile(encoded.data(),encoded.size(),loaded));
  assert(loaded.learnedHints==p.learnedHints&&claimDiscovery(loaded,s,0)==first);
  s.wallMinute+=1440;assert(claimDiscovery(loaded,s,0)==first);
- for(unsigned i=0;i<hearthwild::kRecipeCount;++i)assert(claimDiscovery(loaded,s,8,i)==32+i);
+ for(unsigned i=0;i<hearthwild::kRecipeCount;++i)assert(claimDiscovery(loaded,s,8,i)==24+i%4);
  assert(!std::memcmp(&old.monsters,&s.monsters,sizeof(s.monsters)));
  // Old profile encoding has an all-zero reserved extension and remains readable.
  PlatformProfile legacy{};assert(encodePlatformProfile(legacy,encoded));

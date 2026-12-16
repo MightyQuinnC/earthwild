@@ -15,7 +15,7 @@ int main(){lv_init();auto* d=lv_display_create(368,448);std::vector<unsigned cha
  command(Command::Open,static_cast<int>(Panel::Journal),0);redraw();assert(!dotVisible(header(2))&&readWrites==1&&!std::memcmp(&s,&original,sizeof(s)));
  hw_ui_init(&s,h);redraw();assert(!dotVisible(header(2)));auto elapsed=advanceTime(s,s.wallMinute+1,60);assert(elapsed);hw_ui_result(elapsed);redraw();assert(!dotVisible(header(2)));
  update=true;s.monsters[0].hunger=70;s.monsters[0].playNeed=70;sealState(s);command(Command::Navigate,0,0);redraw();assert(g.panel==Panel::Monster);command(Command::PetMenu,0,0);redraw();assert(dotVisible(header(0))&&!dotVisible(header(2))&&dotVisible(header(3)));assert(dotVisible(at(g.body,5,94))&&dotVisible(at(g.body,173,94)));
- command(Command::CareAction,static_cast<int>(ActionKind::Feed),0);redraw();assert(!dotVisible(at(g.body,5,94))&&dotVisible(at(g.body,173,94))&&dotVisible(header(0)));
+ command(Command::CareAction,static_cast<int>(ActionKind::Feed),0);command(Command::Back,0,0);redraw();assert(!dotVisible(at(g.body,5,94))&&dotVisible(at(g.body,173,94))&&dotVisible(header(0)));
  auto play=act(s,{ActionKind::Play,0});assert(play);hw_ui_result(play);redraw();assert(!dotVisible(header(0))&&!dotVisible(header(2))&&dotVisible(header(3)));
  s.world.inTown=1;g.innRoom=true;s.monsters[0].cleanliness=20;sealState(s);redraw();assert(dotVisible(at(g.body,173,174)));command(Command::CareAction,static_cast<int>(ActionKind::Wash),0);redraw();assert(!dotVisible(header(0))&&!dotVisible(at(g.body,173,174)));
  s.monsters[0].bond=23;sealState(s);redraw();assert(dotVisible(at(g.body,173,94)));play=act(s,{ActionKind::Play,0});assert(play);hw_ui_result(play);redraw();assert(s.monsters[0].bond==25&&!dotVisible(header(0)));

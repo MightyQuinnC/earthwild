@@ -96,6 +96,8 @@ struct UiHooks {
   Result (*acknowledge_birthday)() = nullptr;
   Result (*share_birthday_card)() = nullptr; // Null on devices without PNG export.
   bool (*monster_knocked_out)(EntityId) = nullptr;
+  bool (*bond_time_available)() = nullptr;
+  Result (*complete_bond_time)(const EntityId*, unsigned count) = nullptr;
   unsigned (*pair_compatibility)(EntityId, EntityId) = nullptr;
   ArchiveStatus (*family_related)(EntityId, EntityId, bool &) = nullptr;
   // Read-only UTC-to-local preview. Only date/time fields may be refreshed.

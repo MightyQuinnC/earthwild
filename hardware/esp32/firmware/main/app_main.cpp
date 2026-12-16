@@ -1,4 +1,5 @@
 #include "../runtime/home_supplies.hpp"
+#include "../runtime/daily_bond.hpp"
 #include "../runtime/opening_story.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hw_board.h"
@@ -173,6 +174,7 @@ void applyEvents(const Result& r) {
   if(r.events&Recovered)hw_board_vibrate(80);
 }
 bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false) {
+  if(result&&hw::grantDiscoveryMilestones(candidate,candidateProfile)){result.events|=Changed;durable=true;}
   if(!result||(result.events&Changed)==0) return static_cast<bool>(result);
   std::lock_guard<std::mutex> guard(saveMutex);
   if(!savesEnabled&&!(clockRecovery&&rootStorageAvailable&&platformAvailable&&playerPlatform.healthy())) {result=locked();return false;}
@@ -408,6 +410,7 @@ bool birthdayCard(unsigned year,hw::BirthdayMemory& out) {
 }
 unsigned birthdayYears(std::uint16_t* years,unsigned capacity) {return birthdayAlbum.years(game.gameUuid,years,capacity);}
 Result renamePet(EntityId id,const char* name){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=renameMonster(candidate,id,name);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
+Result completeBondTime(const EntityId* ids,unsigned count){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::completeBondTime(candidate,candidateProfile,ids,count,&familyArchive);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,candidateProfile,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result chestTransfer(unsigned item,unsigned quantity,bool deposit){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::transferHome(candidate,candidateProfile,item,quantity,deposit);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 int claimHint(unsigned source,unsigned detail) {
@@ -664,7 +667,7 @@ extern "C" void app_main() {
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
     hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_answer=[](unsigned phase){return hw::openingAnswer(playerPlatform.profile(),phase);};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
-    hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
+    hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.bond_time_available=[](){return hw::bondTimeAvailable(playerPlatform.profile(),game);};hooks.complete_bond_time=completeBondTime;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&((1ull<<46)-1);};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;
