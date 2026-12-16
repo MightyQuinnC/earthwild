@@ -1,0 +1,22 @@
+{
+  "version": "0.1.68",
+  "source_commit": "0ff65081b7c58ddc5d7322dac9a1973b5ba02116",
+  "site_source_commit": "207be732b28d7c1e187b144ff4344cab4776f8bc",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_297e6f2866088191bd3bcdebd252ca70",
+  "deployment_id": "appgdep_6b222368453481918c3e3818b1b41632",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 68,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.68.bin",
+    "format": 1,
+    "sha256": "2f9d7399d526af43eb38c1e5230a98531faf082f7927a758651cf6cd833a0185",
+    "size": 12627536,
+    "version": "0.1.68"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Full host/save/migration/archive suite; FIFO step replay and power leases; native LVGL stats/care/menu, compatibility, brightness, care/park completion and cancellation, notifications and inn; native watch206 and shared WASM builds",
+  "preservation": "Existing save and monster formats unchanged; no device flashed or reset. Existing monsters, lineage, inventory, settings and progress retained.",
+  "hardware_installation": "Owner OTA installation, physical step accuracy and battery runtime measurement pending"
+}
