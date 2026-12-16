@@ -1,0 +1,24 @@
+{
+  "version": "0.1.71",
+  "source_commit": "1dc0c919dde22af984ea52c7ceff6af602e69232",
+  "guide_commit": "1d7102e",
+  "site_source_commit": "d3843b4d28977e288d953ccf248f91f133c71d16",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_8533032ca9888191b3126a8550a4fce2",
+  "deployment_id": "appgdep_6b222f6dba408191bd6d8b0c0a47e78b",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 71,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.71.bin",
+    "format": 1,
+    "sha256": "7e2cecc2effab0aa59367b83c04ea147ba8203a04a18ef3aee9a9ed8d776865e",
+    "size": 12629872,
+    "version": "0.1.71"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Actual watch-coordinate pointer taps on featured/rear party monsters; Care opens, correct target feeding, mini-game/park entry and B return; KO cannot change lead, chatter or play; Hearth access; care/park, stats/menu and KO portrait regressions; release identity; native watch206 and shared WASM builds",
+  "guide": "Chapter One PDF and validation record refreshed; current controls on pages 2 and 11 rendered and inspected; freshness checker passes",
+  "preservation": "Navigation change only, no save-format or balance changes. Existing monsters, inventory, family history, settings and progress preserved. No device flashed or reset.",
+  "hardware_installation": "Owner OTA installation pending"
+}
