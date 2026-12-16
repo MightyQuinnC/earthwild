@@ -1,0 +1,23 @@
+{
+  "version": "0.1.70",
+  "source_commit": "c9a7474fd2b678fb5a303054b1c7acf6d722842f",
+  "site_source_commit": "cb8d62a49720428d7da4f1e6665257b67cff981e",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_0ca7da978b1081919c8b46866910deef",
+  "deployment_id": "appgdep_6b222bd1d7b481918fd994f4bfd5837a",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 70,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.70.bin",
+    "format": 1,
+    "sha256": "a9d6dac6a24461ca8fbdd95d7749a1b03f9ce972d79166470cc08f10236f01a4",
+    "size": 12629808,
+    "version": "0.1.70"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": "Release identity; actual 410x502 rounded watch title and Device Information rendering, title dismissal without save changes; existing pointer/setup/naming regression; native watch206 and WebAssembly builds",
+  "artwork": "Built-in image_gen edit; new assets/title/earthwild-cover-chapter-1.png and prompt retained beside original cover master. Exported approved 368x448 RGB565 watch bitmap.",
+  "preservation": "Artwork and labeling changes only; existing monsters, settings, inventory, lineage and progress retained. No device flashed or reset.",
+  "hardware_installation": "Owner OTA installation pending"
+}
