@@ -44,6 +44,7 @@ enum class Panel {
   Clock,
   Wifi,
   Updates,
+  CompatibilityList,
   PairChoose,
   Pair,
   Inheritance,
@@ -54,6 +55,7 @@ enum class Panel {
   Items,
   Travel,
   Games,
+  Playtime,
   Berry,
   Memory,
   Diagnostics,
@@ -67,7 +69,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, HomeChest, ChestAmount
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount
 };
 enum class Icon {
   Pet,
@@ -99,7 +101,7 @@ enum class Command {
   LinkOpen, DeveloperNearby,
   Close,
   SelectMonster,
-  CareAction,
+  CareAction, PlaytimeStart,
   BagSelect, BagAction, BagTarget, BagQuantity, BagDiscard,
   Direction,
   Camp,
@@ -107,11 +109,12 @@ enum class Command {
   TownTalk,
   TownInteract,
   TownExit,
-  TownTap, TownObjectTap, RenameStart, RenameSave, RenameKey, InnRest, InnService, FriendGroom, IntroBack,
+  TownTap, TownObjectTap, RenameStart, RenameSave, RenameKey, InnRest, InnService, DisplayAdjust, DisplaySave, DisplaySound, FriendGroom, IntroBack,
   StableService, StableChoose, StableSwapChoose,
   RecipeSelect, CookbookSelect, CookConfirm, ChestMode, ChestSelect, ChestQty, ChestConfirm,
   Party,
   Hibernate,
+  CompatibilityOpen, CompatibilitySelect,
   PairChoose,
   Pair,
   Breed,
@@ -327,6 +330,7 @@ struct Context {
   std::uint32_t journalReadReceipt = 0;
   unsigned journalPage = 0;
   unsigned settingsPage = 0;
+  unsigned brightnessDraft=50,brightnessOriginal=50;bool displaySoundDraft=true;
   unsigned contentPages=1; int contentStride=1; lv_obj_t* pageLabel=nullptr;
   unsigned greetingUntil = 0;
   unsigned reactionUntil = 0;
@@ -342,6 +346,8 @@ struct Context {
   unsigned char guestSpecies = 0, guestStage = 1;
   int gameScore = 0, gameAttempts = 0, berryX = 0, berryY = 0, berryFloor = 180;
   lv_obj_t* berryObject=nullptr;
+  unsigned playtimeAt=0;
+  std::array<EntityId,3> playtimeParty{};
   unsigned gameFrame = 0, gameHideAt = 0;
   int memoryFirst = -1, memorySecond = -1;
   unsigned char memoryCards[8]{0, 1, 2, 3, 0, 1, 2, 3}, memoryMatched = 0;
@@ -379,16 +385,16 @@ const unsigned short glyphs[][16] = {
      0, 0, 0},
     {0, 0, 0x3ff0, 0x2010, 0x2010, 0x2010, 0x2010, 0x219e, 0x20ff, 0x219e, 0x2010, 0x2010, 0x3ff0,
      0, 0, 0},
-    {0, 0, 0x0300, 0x0780, 0x0f80, 0x1fc0, 0x3fe0, 0x7ff0, 0x7ff8, 0x3ffc, 0x1ffc, 0x0ff8, 0x07f0,
-     0, 0, 0},
-    {0, 0, 0x07e0, 0x1ff8, 0x3ffc, 0x7ffe, 0x7ffe, 0x7ffe, 0x7ffe, 0x7ffe, 0x3ffc, 0x1ff8, 0x07e0,
-     0, 0, 0},
+    // Steak: irregular cut with a hollow bone and inner marbling.
+    {0,0x07e0,0x1ff8,0x300c,0x6c06,0x5202,0x5202,0x4c02,0x4006,0x610c,0x3228,0x1c70,0x07c0,0,0,0},
+    // Game controller: D-pad on the left, action buttons on the right.
+    {0,0,0x1ff8,0x2004,0x4002,0x4882,0x5c22,0x4882,0x4012,0x43c2,0x4422,0x4812,0x700e,0,0,0},
     {0, 0x0700, 0x0e00, 0x1c00, 0x3800, 0x3000, 0x7000, 0x7000, 0x7006, 0x700e, 0x381c, 0x3c3c,
      0x1ff8, 0x0ff0, 0x03c0, 0},
     {0, 0, 0x1c38, 0x3e7c, 0x7ffe, 0x7ffe, 0x7ffe, 0x3ffc, 0x1ff8, 0x0ff0, 0x07e0, 0x03c0, 0x0180,
      0, 0, 0},
-    {0, 0x0300, 0x0780, 0x0fc0, 0x1fe0, 0x3ff0, 0x7ff8, 0x7ff8, 0x3ff0, 0x1fe0, 0x0fc0, 0x0780, 0,
-     0, 0, 0},
+    // Bath tub with a faucet and two feet.
+    {0,0x0e00,0x1100,0x1100,0x1000,0x1000,0x7ffe,0x4002,0x4002,0x2004,0x2004,0x1ff8,0x0810,0x0810,0,0},
     {0, 0x0180, 0x0180, 0x03c0, 0x03c0, 0xffff, 0x7ffe, 0x3ffc, 0x1ff8, 0x1ff8, 0x3c3c, 0x381c,
      0x700e, 0x6006, 0, 0},
     {0, 0, 0x0180, 0x03c0, 0x07e0, 0x0ff0, 0x1ff8, 0x3ffc, 0x0180, 0x0180, 0x0180, 0x0180, 0x0180,
@@ -855,6 +861,7 @@ void start_link_session(){
   g.hooks.nearby_enable(true);g.linkSessionActive=g.hooks.nearby_enabled();g.linkStatus=255;g.dirty=true;
 }
 void open(Panel p) {
+  if(p==Panel::Display&&g.panel!=Panel::Display){g.brightnessOriginal=g.hooks.display_brightness?g.hooks.display_brightness():50;g.brightnessDraft=g.brightnessOriginal;g.displaySoundDraft=g.s->settings.soundEnabled;}
   if(g.panel==Panel::Birthday&&p!=Panel::Birthday)return;
   if((p==Panel::HearthFriend||p==Panel::HearthGuide)&&(!g.homeTown||g.homeRoom))return;
   if(p==Panel::Nearby&&!(g.hooks.link_owned&&g.hooks.link_owned())&&!g.developerNearby)return;
@@ -878,6 +885,7 @@ void open(Panel p) {
   g.dirty = true;
 }
 void close() {
+  if(g.panel==Panel::Display&&g.hooks.set_display_brightness)g.hooks.set_display_brightness(g.brightnessOriginal,false);
   if(g.linkSessionActive||g.panel==Panel::Nearby)end_link_session();
   g.stableVisit=false;
   g.historyCount = 0;
@@ -1303,18 +1311,32 @@ void draw_care(lv_obj_t *p) {
   label(p, m->nickname, 110, 7, 210);
   label(p, stage_name(m->stage), 110, 31, 200);
   heart_meter(p, m->bond, 110, 61, 195);
-  icon_button(p, Icon::Food, 5, 100, Command::CareAction, static_cast<int>(ActionKind::Feed), 0,
-              care_notices(*m)&Hungry);
-  icon_button(p, Icon::Play, 105, 100, Command::Open, static_cast<int>(Panel::Games), 0,
-              care_notices(*m)&(WantsPlay|NeedsBond));
-  icon_button(p, Icon::Wash, 205, 100, Command::CareAction, static_cast<int>(ActionKind::Wash), 0,
-              care_notices(*m)&NeedsWash);
-  icon_button(p, Icon::Moon, 5, 154, Command::CareAction,
-              static_cast<int>(m->sleeping ? ActionKind::Wake : ActionKind::Sleep));
-  icon_button(p, Icon::Star, 105, 154, Command::CareAction, static_cast<int>(ActionKind::Train));
-  icon_button(p, Icon::Heart, 205, 154, Command::Open, static_cast<int>(Panel::Monster), 0, care_notices(*m)&PendingSpell);
-  if(at_stable())button(p,"Stable keeper",5,212,284,36,Command::Open,static_cast<int>(Panel::StableKeeper),0,stable_needs_care());
+  auto care_button=[&](Icon icon,const char* caption,int x,int y,Command c,int a,bool attention){
+    auto* o=button(p,"",x,y,148,68,c,a,0,attention);
+    auto* im=lv_image_create(o);lv_image_set_src(im,&icons[static_cast<int>(icon)].d);lv_image_set_scale(im,512);lv_obj_set_pos(im,66,10);
+    auto* name=label(o,caption,4,40,140);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);
+  };
+  care_button(Icon::Food,"Food",5,94,Command::CareAction,static_cast<int>(ActionKind::Feed),care_notices(*m)&Hungry);
+  care_button(Icon::Play,"Play",173,94,Command::Open,static_cast<int>(Panel::Games),care_notices(*m)&(WantsPlay|NeedsBond));
+  care_button(Icon::Pet,"Playtime",5,174,Command::PlaytimeStart,0,false);
+  if(g.innRoom)care_button(Icon::Wash,"Bath",173,174,Command::CareAction,static_cast<int>(ActionKind::Wash),care_notices(*m)&NeedsWash);
+  else label(p,"Bath: visit Pip or an inn",173,180,148);
 
+}
+void draw_playtime(lv_obj_t* p){
+  auto* park=box(p,4,0,320,240,0x8eba70);lv_obj_set_style_radius(park,0,0);lv_obj_set_style_border_width(park,0,0);lv_obj_remove_flag(park,LV_OBJ_FLAG_SCROLLABLE);
+  const auto light=skyLighting(g.s->wallMinute%1440,false,false);
+  lv_obj_set_style_bg_color(park,lv_color_hex(light.sky),0);
+  landscape_picture(park,worldSceneImageFrames[static_cast<unsigned>(Landscape::Meadow)],0,-40,320,light.tint);
+  // Pixel bench, flowers and a clear running lawn.
+  box(park,116,94,64,8,0xa57749);box(park,116,106,64,8,0xa57749);box(park,122,114,5,12,0x674c39);box(park,170,114,5,12,0x674c39);
+  for(unsigned i=0;i<12;++i){int x=8+(i*29)%300,y=212+(i%3)*7;box(park,x,y,3,7,0x4b8150);box(park,x-2,y-2,7,4,i%2?0xf3d5a6:0xe991b0);}
+  auto run=[](lv_obj_t* o,int x,int end,int y,unsigned duration){
+    lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,o);lv_anim_set_values(&a,x,end);lv_anim_set_duration(&a,duration);lv_anim_set_playback_duration(&a,duration);lv_anim_set_repeat_count(&a,LV_ANIM_REPEAT_INFINITE);lv_anim_set_path_cb(&a,lv_anim_path_ease_in_out);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_x(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
+    lv_anim_set_values(&a,y,y-7);lv_anim_set_duration(&a,140);lv_anim_set_playback_duration(&a,140);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
+  };
+  auto* hero=avatar_picture(park,g.playerProfile.avatar,30,92,64);run(hero,30,220,92,1000);
+  unsigned n=0;for(auto id:g.playtimeParty)if(id){for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==id){auto* pet=companion_picture(park,i,80+int(n)*60,125+int(n%2)*25,64);run(pet,80+int(n)*60,20+int(n)*60,125+int(n%2)*25,750+n*170);++n;break;}}
 }
 bool breed_adult(unsigned i){
   if(i>=g.s->monsterCount||!resident_in_party(i))return false;
@@ -1387,25 +1409,22 @@ void draw_monster_heading(lv_obj_t *p) {
   std::snprintf(text, sizeof(text), "%s  Lv %u  Line %u", stage_name(m->stage), m->level, breedingDepth(*m));
   label(p, text, 66, 25, 250);
 }
-void draw_stat_profile(lv_obj_t *p) {
-  const auto *m=selected();if(!m)return;const auto st=stats(*m);char text[144];draw_monster_heading(p);
-  std::snprintf(text, sizeof(text), "HP %u/%u", m->hp, st.hp);
-  stat_bar(p, text, m->hp, 8, 44, st.hp);
-  std::snprintf(text, sizeof(text), "MP %u/%u", m->mp, st.mp);
-  stat_bar(p, text, m->mp, 176, 44, st.mp);
-  std::snprintf(text, sizeof(text), "ATK %u", st.attack);
-  stat_bar(p, text, st.attack, 8, 72);
-  std::snprintf(text, sizeof(text), "DEF %u", st.defense);
-  stat_bar(p, text, st.defense, 176, 72);
-  std::snprintf(text, sizeof(text), "MAG %u", st.magic);
-  stat_bar(p, text, st.magic, 8, 100);
-  std::snprintf(text, sizeof(text), "SPD %u", st.speed);
-  stat_bar(p, text, st.speed, 176, 100);
-  std::snprintf(text, sizeof(text), "Affection %u", m->bond);
-  stat_bar(p, text, m->bond, 8, 128);
-  std::snprintf(text, sizeof(text), "Growth %u", m->growth);
-  stat_bar(p, text, m->growth, 176, 128);
+void profile_bar(lv_obj_t* p,const char* text,unsigned value,int x,int y,int maximum=-1){
+ auto* words=label(p,text,x,y,148);lv_obj_set_style_text_font(words,&lv_font_montserrat_18,0);
+ box(p,x,y+24,148,8,0x3b5152,3);
+ if(maximum>=0)box(p,x,y+24,148*std::min(100,maximum)/100,8,0x708078,3);
+ if(value)box(p,x,y+24,148*std::min(100u,value)/100,8,0xe991b0,3);
 }
+void draw_stat_profile(lv_obj_t* p){
+ const auto* m=selected();if(!m)return;const auto st=stats(*m);char text[64];draw_monster_heading(p);
+ std::snprintf(text,sizeof(text),"HP %u/%u",m->hp,st.hp);profile_bar(p,text,m->hp,8,62,st.hp);
+ std::snprintf(text,sizeof(text),"MP %u/%u",m->mp,st.mp);profile_bar(p,text,m->mp,176,62,st.mp);
+ std::snprintf(text,sizeof(text),"ATK %u",st.attack);profile_bar(p,text,st.attack,8,114);
+ std::snprintf(text,sizeof(text),"DEF %u",st.defense);profile_bar(p,text,st.defense,176,114);
+ std::snprintf(text,sizeof(text),"MAG %u",st.magic);profile_bar(p,text,st.magic,8,166);
+ std::snprintf(text,sizeof(text),"SPD %u",st.speed);profile_bar(p,text,st.speed,176,166);
+}
+
 void draw_passives(lv_obj_t *p, int y) {
   const auto *m = selected();
   if (!m)
@@ -1417,36 +1436,25 @@ void draw_passives(lv_obj_t *p, int y) {
                 m->passiveCount > 1 ? passive_names[m->passives[1] % 4] : "");
   label(p, text, 8, y, 310);
 }
-void draw_team_stats(lv_obj_t *p) {
-  const auto *m=selected();if(!m)return;draw_stat_profile(p);char text[80];
-  std::snprintf(text,sizeof(text),"XP %u",m->xp);label(p,text,8,160,310);draw_passives(p,184);
-  button(p,"Rename",8,212,100,40,Command::RenameStart,g.selected);
-  button(p,"Skills",116,212,100,40,Command::MonsterPage,2,0,m->pendingSpells!=0);
-  button(p,"Family",224,212,100,40,Command::FamilyOpen);
-}
-void care_stat_bar(lv_obj_t* p,const char* text,unsigned value,int x,int y){
- auto* words=label(p,text,x,y,148);lv_obj_set_style_text_font(words,&lv_font_montserrat_18,0);
- box(p,x,y+24,148,8,0x3b5152,3);if(value)box(p,x,y+24,148*std::min(100u,value)/100,8,0xe991b0,3);
+void draw_team_stats(lv_obj_t* p){
+ const auto* m=selected();if(!m)return;draw_stat_profile(p);char text[48];std::snprintf(text,sizeof(text),"XP %u",m->xp);label(p,text,8,210,312);draw_passives(p,232);
 }
 void draw_care_meters(lv_obj_t* p){
  const auto* m=selected();if(!m)return;draw_monster_heading(p);const auto c=careMeters(*m);
- const char* names[]={"Hunger (fed)","Playtime","Talking","Walking","Bath","Affection"};
- const unsigned values[]={c.hunger,c.play,c.talking,c.walking,c.bath,c.affection};
- for(unsigned i=0;i<6;++i){const int x=i%2?176:8,y=62+(i/2)*48;char text[40];std::snprintf(text,sizeof(text),"%s %u",names[i],values[i]);care_stat_bar(p,text,values[i],x,y);}
- button(p,"Compatibility",8,212,160,40,Command::PairChoose,g.selected);
- label(p,"Full = good\nAffection to you",180,214,140,Mint);
+ const char* names[]={"Hunger (fed)","Playtime","Talking","Walking","Bath","Affection"};const unsigned values[]={c.hunger,c.play,c.talking,c.walking,c.bath,c.affection};
+ for(unsigned i=0;i<6;++i){char text[40];std::snprintf(text,sizeof(text),"%s %u",names[i],values[i]);profile_bar(p,text,values[i],i%2?176:8,62+(i/2)*52);}
+ label(p,"Full bars = well cared for",8,218,312,Mint);
 }
-void draw_monster_skills(lv_obj_t* p){
+void draw_monster_menu(lv_obj_t* p){
  const auto* m=selected();if(!m)return;draw_monster_heading(p);
- button(p,"Manage skills",8,52,312,44,Command::Open,static_cast<int>(Panel::Abilities),0,m->pendingSpells!=0);
- if(!m->activeCount){label(p,"Skills arrive as you level up.\nCheck Manage skills for your next one.",8,120,310);return;}
- for(unsigned i=0;i<m->activeCount;++i){const auto spell=m->activeSpells[i];const auto& skill=spellDefinition(spell);auto* card=button(p,"",8+(i%2)*168,106+(i/2)*48,148,44,Command::Open,static_cast<int>(Panel::Abilities));
-  auto* name=label(card,skill.name,4,2,138);lv_label_set_long_mode(name,LV_LABEL_LONG_DOT);
-  char detail[40];std::snprintf(detail,sizeof(detail),"%s %u* MP%u",m->naturalSpells&(1u<<spell)?"Natural":"Inherited",skill.stars,skill.mpCost);auto* line=label(card,detail,4,23,138,Mint);lv_obj_set_style_text_font(line,&lv_font_montserrat_14,0);
- }
+ button(p,"Rename",8,70,148,66,Command::RenameStart,g.selected);
+ button(p,"Family",176,70,148,66,Command::FamilyOpen);
+ button(p,"Skills",8,154,148,66,Command::Open,static_cast<int>(Panel::Abilities),0,m->pendingSpells!=0);
+ button(p,"Compatibility",176,154,148,66,Command::CompatibilityOpen,g.selected);
 }
+
 void draw_monster(lv_obj_t *p) {
- if(g.monsterInfoPage==1)draw_care_meters(p);else if(g.monsterInfoPage==2)draw_monster_skills(p);else draw_team_stats(p);
+ if(g.monsterInfoPage==1)draw_care_meters(p);else if(g.monsterInfoPage==2)draw_monster_menu(p);else draw_team_stats(p);
 }
 const char *bagNames[] = {"Food","Meat","Glazed Meat","Star Roast","Medicine","Ether","Wing","Courtship Gift","Wood","Stone","Dust","Revival seed"};
 const char *bagDetails[] = {"Reduces hunger.","Give to a wild monster during battle, or use as a growth treat.","Glazed meat with a richer aroma. Offer during battle.","A rare, richly cooked roast. Offer during battle.","Restores missing HP to a party monster anywhere.","Restores missing MP to a party monster anywhere.","Travel to a previously visited eligible destination.","Share with an eligible pair at home or camp.","Town rebuilding material.","Town rebuilding material.","Collected crafting material.","Revives a knocked-out party monster with one-third HP."};
@@ -1607,6 +1615,29 @@ void draw_map_info(lv_obj_t *p) {
     else label(entry, "Unknown species", 64, 28, 245, Mint);
   }
 }
+unsigned compatibility_score(unsigned a, unsigned b) {
+  const auto x=g.s->monsters[a].id, y=g.s->monsters[b].id;
+  return g.hooks.pair_compatibility ? g.hooks.pair_compatibility(x,y) : affection(*g.s,x,y);
+}
+void draw_compatibility_list(lv_obj_t* p) {
+  if(g.parentA>=g.s->monsterCount)return;
+  struct Candidate {unsigned index, score;};
+  Candidate choices[kMaxMonsters]; unsigned count=0;
+  for(unsigned i=0;i<g.s->monsterCount;++i) {
+    if(i==g.parentA||g.s->monsters[i].sex==g.s->monsters[g.parentA].sex)continue;
+    const unsigned score=compatibility_score(g.parentA,i);
+    if(score)choices[count++]={i,score};
+  }
+  std::stable_sort(choices,choices+count,[](const Candidate&a,const Candidate&b){return a.score>b.score;});
+  label(p,"* Not ready to breed",8,0,310);
+  if(!count)label(p,"No compatible bonds yet.",8,48,310);
+  for(unsigned n=0;n<count;++n) {
+    const auto& c=choices[n]; const auto& m=g.s->monsters[c.index];
+    char text[96];std::snprintf(text,sizeof(text),"%s%s\nCompatibility %u / 100",m.nickname,breed_pair(g.parentA,c.index)?"":" *",c.score);
+    auto* card=button(p,text,8,32+n*72,310,66,Command::CompatibilitySelect,c.index);
+    (void)card;
+  }
+}
 void draw_pair(lv_obj_t *p) {
   if (g.parentA >= g.s->monsterCount || g.parentB >= g.s->monsterCount)
     return;
@@ -1618,7 +1649,7 @@ void draw_pair(lv_obj_t *p) {
   lv_image_set_src(heart, &icons[static_cast<int>(Icon::Heart)].d);
   lv_image_set_scale(heart, 512);
   lv_obj_set_pos(heart, 156, 44);
-  heart_meter(p, affection(*g.s, a.id, b.id), 28, 125, 272);
+  heart_meter(p, compatibility_score(g.parentA, g.parentB), 28, 125, 272);
   label(p, a.nickname, 8, 105, 130);
   label(p, b.nickname, 198, 105, 130);
   bool kin = false;
@@ -1640,9 +1671,9 @@ void draw_pair(lv_obj_t *p) {
     lv_image_set_rotation(first, -100);
     lv_image_set_rotation(second, 100);
   }
-  if (g.s->breederUnlocked && g.s->world.inTown && currentTown(*g.s) == 2 && !kin && !paired)
+  if (g.s->breederUnlocked && g.s->world.inTown && currentTown(*g.s) == 2 && !kin && !paired && breed_pair(g.parentA,g.parentB))
     button(p, LV_SYMBOL_PLUS, 174, 196, 146, 43, Command::Breed);
-  if ((atHome(*g.s) || g.s->world.camp) && !kin && !paired)
+  if ((atHome(*g.s) || g.s->world.camp) && !kin && !paired && breed_pair(g.parentA,g.parentB))
     button(p, "Gift", 8, 196, 146, 43, Command::Gift);
 }
 void draw_inheritance(lv_obj_t *p) {
@@ -2301,6 +2332,7 @@ void draw_settings(lv_obj_t* p) {
   const char* names[]={"Player name","Today's date","Time / AM / PM","Time zone","Daylight saving","Bedtime","Wake-up time","Sound"};
   for(unsigned row=0;row<4;++row){const unsigned option=g.settingsPage*4+row;const int y=32+row*56;
     if(option==0)button(p,"Wi-Fi",3,y,320,50,Command::Open,static_cast<int>(Panel::Wifi));
+    else if(option==8)button(p,"Brightness & sound",3,y,320,50,Command::Open,static_cast<int>(Panel::Display));
     else if(option<=8)button(p,names[option-1],3,y,320,50,Command::SetupEdit,static_cast<int>(steps[option-1]));
     else if(option==9)button(p,"Updates",3,y,320,50,Command::Open,static_cast<int>(Panel::Updates),0,g.hooks.update_available&&g.hooks.update_available());
     else if(option==10)button(p,"Device information",3,y,320,50,Command::Open,static_cast<int>(Panel::Diagnostics));
@@ -2796,8 +2828,7 @@ bool monster_page_swipe(lv_dir_t direction){
  if(g.panel==Panel::Care&&g.teamPetView){open(Panel::Monster);g.monsterInfoPage=direction==LV_DIR_RIGHT?0:2;g.dirty=true;return true;}
  if(g.panel!=Panel::Monster)return false;
  const int next=int(g.monsterInfoPage)+(direction==LV_DIR_RIGHT?1:-1);
- if((next<0||next>2)&&g.teamPetView){if(g.historyCount&&g.history[g.historyCount-1].panel==Panel::Care)--g.historyCount;g.panel=Panel::Care;g.bodyScroll=0;g.body=nullptr;g.dirty=true;}
- else{g.monsterInfoPage=(next+3)%3;g.bodyScroll=0;g.body=nullptr;g.dirty=true;}return true;
+ g.monsterInfoPage=(next+3)%3;g.bodyScroll=0;g.body=nullptr;g.dirty=true;return true;
 }
 void pet_gesture(lv_event_t *e) {
   if (!g.s || (g.panel!=Panel::Monster&&(!g.teamPetView||g.panel!=Panel::Care)))
@@ -2943,7 +2974,7 @@ void draw_panel() {
     title = "Stable";
     break;
   case Panel::Monster:
-    title = g.monsterInfoPage==0?"Stats 1/3":g.monsterInfoPage==1?"Care 2/3":"Skills 3/3";
+    title = g.monsterInfoPage==0?"Stats 1/3":g.monsterInfoPage==1?"Care 2/3":"Menu 3/3";
     break;
   case Panel::BagActions: title = "Item actions"; break;
   case Panel::BagGive: title = "Give item"; break;
@@ -2955,6 +2986,7 @@ void draw_panel() {
   case Panel::CookRecipe:title="Cooking";break;
   case Panel::Cookbook:title="Cookbook";break;
   case Panel::Inn:title="Mara - Inn";break;
+  case Panel::Display:title="Brightness & sound";break;
   case Panel::HomeChest:title="Storage chest";break;
   case Panel::ChestAmount:title="Move supplies";break;
   case Panel::StableKeeper:title="Stable keeper";break;
@@ -2983,6 +3015,9 @@ void draw_panel() {
     break;
   case Panel::Updates:
     title = "Updates";
+    break;
+  case Panel::CompatibilityList:
+    title = "Compatibility: highest first";
     break;
   case Panel::PairChoose:
     title = g.choosingMate ? "Select a mate" : "Select a monster to breed";
@@ -3018,6 +3053,9 @@ void draw_panel() {
     title = g.travelTown >= 0    ? town_names[g.travelTown]
             : g.travelCell == 40 ? "Home"
                                  : "Checkpoint";
+    break;
+  case Panel::Playtime:
+    title = "Playtime in the park";
     break;
   case Panel::Games:
     title = "Play";
@@ -3069,7 +3107,7 @@ void draw_panel() {
   case Panel::HearthFriend:{
     auto* hello=label(p,"Welcome home! I'll look after the stable.",8,4,312);lv_obj_set_style_text_font(hello,&lv_font_montserrat_18,0);
     button(p,"Guide",4,88,152,64,Command::Open,static_cast<int>(Panel::HearthGuide));
-    button(p,"Groom party",168,88,152,64,Command::FriendGroom);
+    button(p,"Bathe party",168,88,152,64,Command::FriendGroom);
     button(p,"Care",4,164,152,64,Command::PetMenu);
     button(p,"Today's hint",168,164,152,64,Command::DailyHint,0);
     break;
@@ -3093,6 +3131,13 @@ void draw_panel() {
     break;
   case Panel::HomeKitchen:draw_kitchen(p);break;
   case Panel::CookRecipe:draw_cook_recipe(p);break;
+  case Panel::Display:{
+    char value[40];std::snprintf(value,sizeof(value),"Brightness %u%%",g.brightnessDraft);auto* words=label(p,value,8,4,312);lv_obj_set_style_text_font(words,&lv_font_montserrat_24,0);
+    box(p,8,43,312,10,0x3b5152,3);box(p,8,43,312*g.brightnessDraft/100,10,0xe991b0,3);
+    button(p,"-",4,68,154,52,Command::DisplayAdjust,-10);button(p,"+",170,68,154,52,Command::DisplayAdjust,10);
+    button(p,g.displaySoundDraft?"Sound on":"Sound off",4,132,320,44,Command::DisplaySound);
+    button(p,"Save",4,188,320,44,Command::DisplaySave);break;
+  }
   case Panel::Cookbook:draw_cookbook(p);break;
   case Panel::Inn:{
     auto* words=label(p,"Rest for a while?",8,12,312);lv_obj_set_style_text_font(words,&lv_font_montserrat_24,0);
@@ -3161,6 +3206,9 @@ void draw_panel() {
     if (g.hooks.update_available && g.hooks.update_available())
       button(p, LV_SYMBOL_DOWNLOAD, 173, 160, 145, 48, Command::UpdateInstall, 0, 0, true);
     break;
+  case Panel::CompatibilityList:
+    draw_compatibility_list(p);
+    break;
   case Panel::PairChoose:
     draw_roster(p, true);
     break;
@@ -3200,6 +3248,9 @@ void draw_panel() {
       button(p, "Zoom (1 Wing)", 60, 90, 208, 64, Command::Zoom, g.travelCell);
     else
       label(p, "Destination unavailable", 20, 90, 290);
+    break;
+  case Panel::Playtime:
+    draw_playtime(p);
     break;
   case Panel::Games:
     button(p, LV_SYMBOL_CHARGE, 12, 52, 140, 130, Command::GameStart, 0);
@@ -3927,7 +3978,7 @@ void finish_pet_game(Panel destination){
   // Completed boards must never become a Back destination.
   unsigned kept=0;
   for(unsigned i=0;i<g.historyCount;++i){const auto panel=g.history[i].panel;
-    if(panel!=Panel::Berry&&panel!=Panel::Memory&&panel!=Panel::Games&&panel!=destination)g.history[kept++]=g.history[i];
+    if(panel!=Panel::Berry&&panel!=Panel::Memory&&panel!=Panel::Playtime&&panel!=Panel::Games&&panel!=destination)g.history[kept++]=g.history[i];
   }
   g.historyCount=kept;g.gameHideAt=0;g.berryObject=nullptr;
   g.panel=destination;g.bodyScroll=0;g.body=nullptr;g.dirty=true;
@@ -3991,6 +4042,19 @@ void command(Command c, int a, int b) {
   case Command::MonsterPage:open(Panel::Monster);g.monsterInfoPage=std::min(2,std::max(0,a));g.dirty=true;break;
   case Command::RenameStart:
     if(a>=0&&a<g.s->monsterCount&&g.hooks.rename_pet){g.renameId=g.s->monsters[a].id;g.renameDraft[0]=0;g.renameError[0]=0;g.petKeyboardMode=LV_KEYBOARD_MODE_TEXT_LOWER;g.petNameCursor=LV_TEXTAREA_CURSOR_LAST;open(Panel::Rename);}break;
+  case Command::DisplayAdjust:{
+    if(g.panel!=Panel::Display)break;
+    const unsigned value=std::max(10,std::min(100,int(g.brightnessDraft)+a));
+    if(g.hooks.set_display_brightness){const auto result=g.hooks.set_display_brightness(value,false);if(!result){hw_ui_notice("Brightness",result.message);break;}}
+    g.brightnessDraft=value;g.dirty=true;break;
+  }
+  case Command::DisplaySound:if(g.panel==Panel::Display){g.displaySoundDraft=!g.displaySoundDraft;g.dirty=true;}break;
+  case Command::DisplaySave:{
+    if(g.panel!=Panel::Display)break;
+    const auto sound=dispatch({ActionKind::SetSound,static_cast<unsigned short>(g.displaySoundDraft)});if(!sound){hw_ui_notice("Sound",sound.message);break;}
+    if(g.hooks.set_display_brightness){const auto result=g.hooks.set_display_brightness(g.brightnessDraft,true);if(!result){hw_ui_notice("Brightness",result.message);break;}}
+    g.brightnessOriginal=g.brightnessDraft;command(Command::Back,0,0);break;
+  }
   case Command::InnService:{
     if(!g.innRoom||!g.s->world.inTown)break;
     if(a==0)open(Panel::Inn);else if(a==1)open(Panel::HomeKitchen);else if(a==2)open(Panel::HomeChest);else if(a==3)command(Command::PetMenu,0,0);break;
@@ -4027,7 +4091,7 @@ void command(Command c, int a, int b) {
   case Command::Navigate:
     if(party_sleeping()&&a!=3)break;
     close();
-    if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];command(Command::PetMenu, 0, 0);}
+    if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];g.teamPetView=true;open(Panel::Monster);g.monsterInfoPage=0;}
     else open(a == 1 ? Panel::Bag : a == 2 ? Panel::Quests : a == 3 ? Panel::Settings : Panel::Map);
     break;
   case Command::FriendGroom:{
@@ -4090,6 +4154,8 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if(g.panel==Panel::Playtime){finish_pet_game(Panel::Care);break;}
+    if(g.panel==Panel::Display&&g.hooks.set_display_brightness)g.hooks.set_display_brightness(g.brightnessOriginal,false);
     if(g.resetConfirm){close();open(Panel::Settings);break;}
     if(g.panel==Panel::Nearby)end_link_session();
     if(g.wifiTyping){capture_wifi_input();g.wifiTyping=false;g.dirty=true;break;}
@@ -4266,7 +4332,15 @@ void command(Command c, int a, int b) {
   case Command::BagDiscard:
     if(dispatch({ActionKind::DiscardItem,static_cast<unsigned short>(g.bagItem),static_cast<unsigned short>(g.bagQuantity)})){close();open(Panel::Bag);}
     break;
+  case Command::PlaytimeStart:{
+    if(any_battle()||g.s->event.type!=EncounterType::None)break;
+    g.playtimeParty.fill(0);unsigned count=0;
+    for(unsigned slot=0;slot<g.s->partyCount&&count<3;++slot){const auto& m=g.s->monsters[g.s->party[slot]];if(m.hp&&!m.sleeping&&!m.hibernating)g.playtimeParty[count++]=m.id;}
+    if(!count){hw_ui_notice("Playtime","Your companions need to be awake and well enough to play.");break;}
+    g.playtimeAt=lv_tick_get();open(Panel::Playtime);break;
+  }
   case Command::CareAction:
+    if(a==static_cast<int>(ActionKind::Wash)&&!g.innRoom){hw_ui_notice("Bath","Visit Pip in Hearth or use the bath at an inn.");break;}
     if (a == static_cast<int>(ActionKind::Play))
       open(Panel::Games);
     else
@@ -4401,6 +4475,13 @@ void command(Command c, int a, int b) {
     } else
       dispatch({ActionKind::SetHibernation, static_cast<unsigned short>(a),
                 static_cast<unsigned short>(b)});
+    break;
+  case Command::CompatibilityOpen:
+    g.parentA=a;
+    open(Panel::CompatibilityList);
+    break;
+  case Command::CompatibilitySelect:
+    if(a>=0&&static_cast<unsigned>(a)<g.s->monsterCount&&static_cast<unsigned>(a)!=g.parentA&&g.s->monsters[a].sex!=g.s->monsters[g.parentA].sex&&compatibility_score(g.parentA,a)>0){g.parentB=a;open(Panel::Pair);}
     break;
   case Command::PairChoose:
     g.choosingMate = false;
@@ -5070,6 +5151,11 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
+  if(g.panel==Panel::Playtime&&now-g.playtimeAt>=6000){
+    finish_pet_game(Panel::Care);
+    for(auto id:g.playtimeParty)if(id)for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==id){const auto& m=g.s->monsters[i];if(m.hp&&!m.sleeping&&!m.hibernating)dispatch({ActionKind::Play,static_cast<unsigned short>(i)});break;}
+    g.playtimeParty.fill(0);
+  }
   if(g.linkSessionActive&&g.panel!=Panel::Nearby)end_link_session();
   if(g.panel==Panel::Nearby){
     const bool on=g.hooks.nearby_enabled&&g.hooks.nearby_enabled();

@@ -1,4 +1,6 @@
 #include "hw_board.h"
+#include "qmi_fifo.hpp"
+#include "nvs.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -35,7 +37,8 @@ pcf85063a_dev_t rtc{};
 qmi8658_dev_t imu{};
 hw_board_status_t status{};
 std::atomic<bool> screen_awake{true},screen_dimmed{false};
-constexpr int screenBrightness=70,dimBrightness=25;
+std::atomic<unsigned> screenBrightness{50};
+hw::MotionFifo motionFifo;std::atomic<bool> bufferedReady{false};
 std::atomic<uint32_t> dropped{0};
 bool initialized=false;
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
@@ -140,7 +143,9 @@ esp_err_t init_imu(){
     ret=qmi8658_set_accel_range(&imu,QMI8658_ACCEL_RANGE_4G);if(ret!=ESP_OK)return ret;
     ret=qmi8658_set_accel_odr(&imu,QMI8658_ACCEL_ODR_62_5HZ);if(ret!=ESP_OK)return ret;
     qmi8658_set_accel_unit_mps2(&imu,true);
-    // Gyro remains off. This first version polls acceleration while MCU is awake.
+    // Gyro stays off. FIFO retains 62.5-Hz acceleration while the CPU sleeps.
+    const hw::MotionIo io{nullptr,[](void*,uint8_t r,uint8_t* p,size_t n){return read(imu.dev_handle,r,p,n)==ESP_OK;},[](void*,uint8_t r,uint8_t v){return write(imu.dev_handle,r,v)==ESP_OK;},[](void*,unsigned ms){vTaskDelay(pdMS_TO_TICKS(ms));},[](void*)->int64_t{return esp_timer_get_time();}};
+    if(!motionFifo.begin(io))ESP_LOGW(TAG,"FIFO unavailable; retaining live polling and disabling idle light sleep");
     return qmi8658_enable_sensors(&imu,QMI8658_ENABLE_ACCEL);
 }
 bool leap(int year){return year%4==0&&(year%100!=0||year%400==0);}
@@ -179,7 +184,8 @@ extern "C" esp_err_t hw_board_init(void){
     if(status.revision!=2){ESP_LOGE(TAG,"Expected V2 CST820 board; revision check failed");return ESP_ERR_INVALID_STATE;}
 #endif
     if(status.revision==0)return ESP_ERR_NOT_FOUND;
-    ESP_ERROR_CHECK_WITHOUT_ABORT(bsp_display_brightness_set(screenBrightness));
+    nvs_handle_t displayPrefs=0;if(nvs_open("hw_display",NVS_READONLY,&displayPrefs)==ESP_OK){uint8_t saved=0;if(nvs_get_u8(displayPrefs,"brightness",&saved)==ESP_OK&&saved>=10&&saved<=100)screenBrightness=saved;nvs_close(displayPrefs);}
+    ESP_ERROR_CHECK_WITHOUT_ABORT(bsp_display_brightness_set(screenBrightness.load()));
     esp_err_t ret=init_pmu();status.pmu_available=ret==ESP_OK;if(ret!=ESP_OK)ESP_LOGW(TAG,"PMU unavailable: %s",esp_err_to_name(ret));
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
     // Published 2.06 schematic: GPIO18 sinks the motor transistor, ALDO3 is
@@ -211,7 +217,7 @@ extern "C" esp_err_t hw_board_set_screen_awake(bool awake){
     if(!initialized)return ESP_ERR_INVALID_STATE;
     if(!bsp_display_lock(200))return ESP_ERR_TIMEOUT;
     if(awake==screen_awake.load()){bsp_display_unlock();return ESP_OK;}
-    const esp_err_t ret=bsp_display_brightness_set(awake?screenBrightness:0);
+    const esp_err_t ret=bsp_display_brightness_set(awake?screenBrightness.load():0);
     if(ret==ESP_OK){
         if(auto input=bsp_display_get_input_dev())lv_indev_enable(input,awake);
         if(awake)lvgl_port_resume();else lvgl_port_stop();
@@ -224,12 +230,29 @@ extern "C" esp_err_t hw_board_set_screen_dimmed(bool dimmed){
     if(!initialized||!screen_awake.load())return ESP_ERR_INVALID_STATE;
     if(dimmed==screen_dimmed.load())return ESP_OK;
     if(!bsp_display_lock(200))return ESP_ERR_TIMEOUT;
-    const auto ret=bsp_display_brightness_set(dimmed?dimBrightness:screenBrightness);
+    const auto ret=bsp_display_brightness_set(dimmed?std::max(5u,screenBrightness.load()*30/100):screenBrightness.load());
     if(ret==ESP_OK)screen_dimmed=dimmed;
     bsp_display_unlock();return ret;
 }
 extern "C" hw_board_status_t hw_board_status(void){auto result=status;result.display_awake=screen_awake.load();result.dropped_events=dropped.load();return result;}
 extern "C" i2c_master_bus_handle_t hw_board_i2c_handle(void){return bsp_i2c_get_handle();}
+extern "C" unsigned hw_board_get_brightness(void){return screenBrightness.load();}
+extern "C" esp_err_t hw_board_set_brightness(unsigned percent,bool persist){
+ if(percent<10||percent>100)return ESP_ERR_INVALID_ARG;
+ if(persist){nvs_handle_t prefs=0;auto ret=nvs_open("hw_display",NVS_READWRITE,&prefs);if(ret!=ESP_OK)return ret;ret=nvs_set_u8(prefs,"brightness",percent);if(ret==ESP_OK)ret=nvs_commit(prefs);uint8_t confirmed=0;if(ret==ESP_OK)ret=nvs_get_u8(prefs,"brightness",&confirmed);nvs_close(prefs);if(ret!=ESP_OK)return ret;if(confirmed!=percent)return ESP_ERR_INVALID_RESPONSE;}
+ screenBrightness=percent;if(!screen_awake.load())return ESP_OK;
+ return bsp_display_brightness_set(screen_dimmed.load()?std::max(5u,percent*30/100):percent);
+}
+extern "C" bool hw_board_motion_buffered(void){return bufferedReady.load();}
+extern "C" unsigned hw_board_read_motion_batch(hw_accel_sample_t* samples,unsigned capacity){
+ if(!samples||!capacity||!status.imu_available)return 0;
+ if(!motionFifo.enabled()){const auto ret=hw_board_read_accel(samples);bufferedReady=false;return ret==ESP_OK?1:0;}
+ BusLock lock;if(!lock){bufferedReady=false;return 0;}
+ static hw::BufferedAccel raw[64];const unsigned n=motionFifo.drain(raw,std::min(capacity,64u));bufferedReady=motionFifo.healthy();
+ for(unsigned i=0;i<n;++i){const auto& v=raw[i];samples[i]={v.x*9.80665f/8192,v.y*9.80665f/8192,v.z*9.80665f/8192,v.us,static_cast<uint32_t>(v.us/16000),v.gap};}
+ if(!motionFifo.enabled())sample_gap=true;
+ return n;
+}
 extern "C" esp_err_t hw_board_read_accel(hw_accel_sample_t *sample){
     if(!sample)return ESP_ERR_INVALID_ARG;
     if(!status.imu_available)return ESP_ERR_NOT_SUPPORTED;

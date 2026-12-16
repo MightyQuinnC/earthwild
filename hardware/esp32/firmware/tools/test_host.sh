@@ -6,6 +6,8 @@ mkdir -p "$out"
 cd "$root"
 python3 tools/check_release_identity.py
 python3 tests/release_identity_tests.py
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/motion_fifo_tests.cpp runtime/step_detector.cpp -o "$out/motion-fifo-tests"
+"$out/motion-fifo-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror tests/sky_light_tests.cpp -o "$out/sky-light-tests"
 "$out/sky-light-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/inn_recovery_tests.cpp -o "$out/inn-recovery-tests"

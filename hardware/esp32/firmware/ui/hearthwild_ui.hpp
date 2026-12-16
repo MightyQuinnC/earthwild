@@ -58,6 +58,8 @@ struct UiHooks {
   void (*cue)(UiCue, unsigned char species) = nullptr;
   void (*touch_feedback)() = nullptr;
   void (*display_sleep)() = nullptr;
+  unsigned (*display_brightness)() = nullptr;
+  Result (*set_display_brightness)(unsigned percent,bool persist) = nullptr;
   void (*add_test_steps)(unsigned steps) = nullptr;
   bool (*nearby_enabled)() = nullptr;
   bool (*nearby_radio_active)() = nullptr;
@@ -93,6 +95,7 @@ struct UiHooks {
   unsigned (*birthday_years)(std::uint16_t *years, unsigned capacity) = nullptr;
   Result (*acknowledge_birthday)() = nullptr;
   Result (*share_birthday_card)() = nullptr; // Null on devices without PNG export.
+  unsigned (*pair_compatibility)(EntityId, EntityId) = nullptr;
   ArchiveStatus (*family_related)(EntityId, EntityId, bool &) = nullptr;
   // Read-only UTC-to-local preview. Only date/time fields may be refreshed.
   bool (*preview_player_settings)(UiPlayerSettings &draft) = nullptr;

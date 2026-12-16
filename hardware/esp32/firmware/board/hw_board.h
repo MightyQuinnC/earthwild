@@ -43,9 +43,13 @@ void hw_board_gui_unlock(void);
 esp_err_t hw_board_set_screen_awake(bool awake);
 esp_err_t hw_board_set_screen_dimmed(bool dimmed);
 hw_board_status_t hw_board_status(void);
-/* Poll at approximately 20 ms; ESP_ERR_NOT_FOUND means no fresh sample.
- * Screen darkness never stops this adapter or the MCU. No deep sleep is used. */
+/* Live polling fallback. Buffered batch sampling keeps acquisition timing
+ * across automatic MCU light sleep; the accelerometer remains powered. */
 esp_err_t hw_board_read_accel(hw_accel_sample_t *sample);
+unsigned hw_board_read_motion_batch(hw_accel_sample_t *samples,unsigned capacity);
+bool hw_board_motion_buffered(void);
+unsigned hw_board_get_brightness(void);
+esp_err_t hw_board_set_brightness(unsigned percent,bool persist);
 /* Invalid/unset/stopped RTC returns valid=false. Never seeds a fake calendar. */
 esp_err_t hw_board_rtc_read(int64_t *unix_ms, bool *valid);
 esp_err_t hw_board_rtc_set(int64_t unix_ms);

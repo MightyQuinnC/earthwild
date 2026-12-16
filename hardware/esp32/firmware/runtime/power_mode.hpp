@@ -1,8 +1,10 @@
 #pragma once
 namespace hw {
-// Frequency scaling only: no deep/light sleep, so IMU polling and RTC keep going.
+// Automatic light sleep is gated by display/activity locks and a healthy motion FIFO.
 bool power_init();
 void power_set_active(bool);
+void power_set_motion_ready(bool);
+bool power_sleep_supported();
 void power_acquire();
 void power_release();
 struct PowerBoost {PowerBoost(){power_acquire();}~PowerBoost(){power_release();}PowerBoost(const PowerBoost&)=delete;PowerBoost&operator=(const PowerBoost&)=delete;};

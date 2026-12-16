@@ -244,16 +244,20 @@ bool addAccepted(unsigned count) {
 // Only this worker owns the detector; the main loop credits its atomic inbox.
 void sampleMotion(){
  if(powerOffRequested)return;
- hw_accel_sample_t sample{};if(hw_board_read_accel(&sample)!=ESP_OK)return;
- if(sample.discontinuity){detector.reset();shakeWake.reset();}
- if(displayAwake)shakeWake.reset();
- else if(shakeWake.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))screenWakeRequested=true;
- if(detector.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))motionSteps.credit();
+ // Drain every buffered sample with its acquisition time, even if the CPU slept.
+ static hw_accel_sample_t samples[64];
+ for(unsigned batch=0;batch<4;++batch){const unsigned count=hw_board_read_motion_batch(samples,64);if(!count)break;
+  for(unsigned i=0;i<count;++i){const auto& sample=samples[i];if(sample.discontinuity){detector.reset();shakeWake.reset();}
+   if(displayAwake)shakeWake.reset();
+   else if(shakeWake.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))screenWakeRequested=true;
+   if(detector.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))motionSteps.credit();
+  }if(count<64)break;
+ }
 }
 void motionTask(void*){
- auto previous=xTaskGetTickCount();
- for(;;){sampleMotion();vTaskDelayUntil(&previous,pdMS_TO_TICKS(20));}
+ for(;;){sampleMotion();vTaskDelay(pdMS_TO_TICKS(!displayAwake&&hw_board_motion_buffered()?200:20));}
 }
+
 void drainMotion(){const auto count=motionSteps.pending();if(count&&addAccepted(count))motionSteps.accept(count);}
 bool flushSave() {
   if(!savesEnabled) return false;
@@ -632,6 +636,7 @@ extern "C" void app_main() {
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
     hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;hooks.touch_feedback=[](){hw_board_vibrate(25);};
+    hooks.display_brightness=[](){return hw_board_get_brightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){const auto status=hw_board_set_brightness(percent,persist);return status==ESP_OK?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved. Try again.");};
     hooks.display_sleep=[](){setScreen(false);};
     hooks.reset_game=[](){Result r{};const auto updating=hw::network_status().update;
       if(updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Finish the update before resetting.");return r;}
@@ -639,10 +644,11 @@ extern "C" void app_main() {
       savesEnabled=false;factoryResetRequested=true;return r;};
     hooks.build_version=[]()->const char*{return esp_app_get_description()->version;};
     hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};
-    hooks.device_info=[]()->const char*{static char info[160];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\n410 x 502 display\nAutosaves %s",savesEnabled?"ready":"unavailable");return info;};
+    hooks.device_info=[]()->const char*{static char info[224];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\nMotion: %s\nIdle light sleep: %s\nBrightness: %u%%\nAutosaves %s",hw_board_motion_buffered()?"Buffered":"Live fallback",hw::power_sleep_supported()&&hw_board_motion_buffered()?"Ready":"Inhibited",hw_board_get_brightness(),savesEnabled?"ready":"unavailable");return info;};
     hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;hooks.nearby_radio_active=hw_nearby_radio_active;
     hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;
     hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
+    hooks.pair_compatibility=[](EntityId a,EntityId b)->unsigned{return affection(game,a,b,&familyArchive);};
     hooks.family_related=[](EntityId a,EntityId b,bool& kin){return archiveAvailable?familyArchive.related(game.gameUuid,game.archiveHead,a,b,kin):ArchiveStatus::IoError;};
     hooks.stable_cold_page=coldPage;hooks.archive_pet=archivePet;hooks.restore_pet=restorePet;
     hooks.battery_status=[](){hw_board_battery_t b{};UiBattery out{};
@@ -817,7 +823,8 @@ extern "C" void app_main() {
     }
     hw::network_set_idle(!displayAwake);
     const auto powerUpdate=hw::network_status().update;
-    hw::power_set_active(hw::needsPerformance(displayAwake,voiceHeld||voiceFinishDeadline,hw::audio_busy(),powerUpdate==hw::UpdateStage::Checking||powerUpdate==hw::UpdateStage::Downloading||powerUpdate==hw::UpdateStage::Ready));
-    vTaskDelay(pdMS_TO_TICKS(20));
+    hw::power_set_motion_ready(hw_board_motion_buffered());
+    hw::power_set_active(hw::needsPerformance(displayAwake,voiceHeld||voiceFinishDeadline,hw::audio_busy(),linkSession.active()||powerUpdate==hw::UpdateStage::Checking||powerUpdate==hw::UpdateStage::Downloading||powerUpdate==hw::UpdateStage::Ready));
+    vTaskDelay(pdMS_TO_TICKS(displayAwake||voiceHeld||voiceFinishDeadline?20:100));
   }
 }
