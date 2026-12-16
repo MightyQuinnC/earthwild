@@ -1,5 +1,7 @@
 # Earthwild
 
+[Chapter One Strategy Guide (PDF)](docs/strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) - items, cooking, breeding, monsters, spells and story. **Contains spoilers.** [Guide maintenance](docs/strategy-guide/README.md).
+
 Play the phone demo: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.23
 
 ESP32 handheld preview: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/handheld.html?build=0.1.23

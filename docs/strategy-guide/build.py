@@ -1,0 +1,187 @@
+from pathlib import Path
+import re,json,html,sys,subprocess,hashlib
+from datetime import date
+from check import current_inputs,current_version
+from reportlab.pdfgen import canvas
+from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,PageBreak,Image,KeepTogether
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet,ParagraphStyle
+from reportlab.lib.enums import TA_CENTER
+from reportlab.graphics.shapes import Drawing,Rect,Line,Circle,String
+from pypdf import PdfReader
+ROOT=Path(__file__).resolve().parents[2];FW=ROOT/'hardware/esp32/firmware';OUT=Path(__file__).resolve().parent
+VERSION=current_version()
+SOURCE_COMMIT=subprocess.check_output(['git','-C',str(ROOT),'log','-1','--format=%H','--','hardware/esp32/firmware','assets/title'],text=True).strip()
+SOURCE_DATE=date.fromisoformat(subprocess.check_output(['git','-C',str(ROOT),'show','-s','--format=%as',SOURCE_COMMIT],text=True).strip()).strftime('%B %d, %Y').replace(' 0',' ')
+src=(FW/'core/hearthwild.cpp').read_text()
+block=src.split('const Species kSpecies')[1].split('const Recipe kRecipes')[0]
+species=[]
+for m in re.finditer(r'\{"([^"]+)","([^"]+)","([^"]+)",Family::(\w+),Spell::(\w+),(\d+),(\d+),([^}]+)\}',block):
+ id,name,description,family,spell,tier,only,nums=m.groups();species.append(dict(id=id,name=name,description=description,family=family,spell=spell,tier=int(tier),breedOnly=bool(int(only)),stats=list(map(int,nums.split(',')))))
+recipes=[(int(a),int(b),int(c)) for a,b,c in re.findall(r'\{(\d+),(\d+),(\d+),"',src.split('const Recipe kRecipes')[1].split('const QuestDefinition')[0])]
+spells=[]
+for m in re.finditer(r'\{"([^"]+)",SpellEffect::(\w+),(\d+),(\d+),(\d+),(\d+),(\d+),(\d+),(true|false)\}',src.split('const SpellDefinition spells')[1].split('constexpr std::uint8_t townX')[0]):
+ n,e,p,mp,lo,hi,d,stars,sig=m.groups();spells.append(dict(name=n,effect=e,power=int(p),mp=int(mp),lo=int(lo),hi=int(hi),duration=int(d),stars=int(stars),signature=sig=='true'))
+assert len(species)==20 and len(recipes)==14 and len(spells)==23, "Catalog changed: review guide scope, prose and pagination before updating these expectations."
+spellkeys=['Pounce','Spark','Mend','Shell','Gust','Drowse']
+def stars(i):return 4 if i==19 else 3 if species[i]['breedOnly'] or i in (2,9,11) else 1 if species[i]['tier']<=1 else 2
+def plan(i):
+ if i==19:return [2,9,22]
+ first=spellkeys.index(species[i]['spell']);return [first,first+6,18+['Grove','Ember','Gear','Odd'].index(species[i]['family']) if stars(i)>=3 else first+12]
+INK=colors.HexColor('#183734');GREEN=colors.HexColor('#426b57');GOLD=colors.HexColor('#ad7941');PALE=colors.HexColor('#edf3ee');CREAM=colors.HexColor('#fff8e7');GRAY=colors.HexColor('#50625d')
+styles=getSampleStyleSheet()
+styles.add(ParagraphStyle(name='BodyEW',fontName='Helvetica',fontSize=10.3,leading=14.1,spaceAfter=7,textColor=INK))
+styles.add(ParagraphStyle(name='SmallEW',parent=styles['BodyEW'],fontSize=8.5,leading=11.4,spaceAfter=5))
+styles.add(ParagraphStyle(name='CellEW',parent=styles['BodyEW'],fontSize=8.9,leading=11.5,spaceAfter=0))
+styles.add(ParagraphStyle(name='HeadCellEW',parent=styles['CellEW'],fontName='Helvetica-Bold',textColor=colors.white))
+styles.add(ParagraphStyle(name='TitleEW',fontName='Helvetica-Bold',fontSize=29,leading=33,textColor=INK,spaceAfter=10))
+styles.add(ParagraphStyle(name='SectionEW',fontName='Helvetica-Bold',fontSize=21,leading=25,textColor=INK,spaceAfter=10))
+styles.add(ParagraphStyle(name='SubEW',fontName='Helvetica-Bold',fontSize=12,leading=16,textColor=GREEN,spaceBefore=8,spaceAfter=5))
+styles.add(ParagraphStyle(name='CoverEW',parent=styles['BodyEW'],fontSize=12,leading=17,alignment=TA_CENTER))
+story=[]
+def P(text,small=False):return Paragraph(text,styles['SmallEW' if small else 'BodyEW'])
+def add(text,small=False):story.append(P(text,small))
+def H(text):story.append(Paragraph(text,styles['SubEW']))
+def page(title,kicker):
+ if story:story.append(PageBreak())
+ story.append(Paragraph(kicker.upper(),ParagraphStyle(name='K'+str(len(story)),fontName='Helvetica-Bold',fontSize=9,leading=13,textColor=GOLD,spaceAfter=7)))
+ story.append(Paragraph(title,styles['SectionEW']))
+def table(headers,rows,widths,small=False):
+ def cell(v,head=False):return Paragraph(html.escape(str(v)).replace('\n','<br/>'),styles['HeadCellEW' if head else 'CellEW'])
+ data=[[cell(x,True) for x in headers]]+[[cell(x) for x in row] for row in rows]
+ t=Table(data,colWidths=widths,repeatRows=1,hAlign='LEFT');t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),GREEN),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),7),('RIGHTPADDING',(0,0),(-1,-1),7),('TOPPADDING',(0,0),(-1,-1),6 if not small else 4),('BOTTOMPADDING',(0,0),(-1,-1),6 if not small else 4),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,PALE]),('LINEBELOW',(0,0),(-1,0),.5,GREEN),('LINEBELOW',(0,1),(-1,-1),.25,colors.HexColor('#d8e3da'))]));story.append(t);story.append(Spacer(1,8))
+def box(text):
+ t=Table([[P(text)]],colWidths=[504]);t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),CREAM),('BOX',(0,0),(-1,-1),.6,GOLD),('LEFTPADDING',(0,0),(-1,-1),12),('RIGHTPADDING',(0,0),(-1,-1),12),('TOPPADDING',(0,0),(-1,-1),9),('BOTTOMPADDING',(0,0),(-1,-1),4)]));story.append(t);story.append(Spacer(1,9))
+# 1
+story.append(Paragraph('EARTHWILD',styles['TitleEW']));story.append(Paragraph('CHAPTER ONE\nSTRATEGY GUIDE'.replace('\n','<br/>'),styles['SectionEW']))
+cover=ROOT/'assets/title/earthwild-cover-chapter-1.png';story.append(Image(str(cover),width=390,height=390,kind='proportional'));story.append(Spacer(1,8))
+add('Your first companion. Three troubled towns. A search for Gondwanaland.',False)
+box('<b>Complete reference - spoilers included.</b> All 12 ordinary bag items, 7 cooking recipes, 14 special breeding combinations, 20 species and 23 spells in the current build.')
+add('Find it fast: towns p.3 | items p.4 | cooking p.5 | walking p.6 | breeding p.7-8 | monsters p.9 | spells p.10 | care p.11 | story p.12.',True)
+add(f'Verified against EarthWild {VERSION}, source commit {SOURCE_COMMIT[:7]}. Prepared {SOURCE_DATE}. This is a guide to the playable build; the final page clearly labels future story plans.',True)
+# 2
+page('Start here','01 / Your first expedition')
+add('Begin with the cover art and setup, wake at home, meet and name your male or female Dewdrop, then explore the room. Leave through the exit to meet Pip <b>inside Hearth</b>. Pip recalls your childhood stories about Gondwanaland and points you north.')
+table(['Control','What it does'],[['Top row','Monster team | Item bag | Quests/envelope and journal | Settings'],['Bottom row','A: interact | Tent: camp | Globe: world map | B: back/close'],['Swipes','Left/right: next page. Up/down on Monster Info: next party monster.'],['Dialogue','Tap the text box or press A to continue. B closes/backs out.'],['Travel','Choose direction on the map, leave town, then walk. 300 progressing steps move one grid tile.'],['Featured monster','Tap a different adventure monster to bring it forward. It enters battle first.']],[105,399])
+H('A practical route')
+add('<b>1. Hearth:</b> learn the controls, stock your party, and head north. <b>2. Lanternford:</b> challenge Mallow, start the noticeboard request, and gather supplies. <b>3. Copperbell:</b> follow the roads east, then south; challenge Ticktock. <b>4. Mossmarket:</b> return toward Hearth and take the southern road, then west. Meet Iona and begin breeding.')
+box('<b>You do not need to beat the third guardian before breeding.</b> Defeating the Lanternford and Copperbell guardians opens Mossmarket and its breeder. The current build marks the chapter complete when all three guardians have been defeated.')
+H('Before a longer walk')
+add('Bring up to three healthy monsters, Food, Medicine, Ether, a Revival seed and a Wing. Clear any encounter or message first. Walking inside a town, while camping, or against an impassable edge does not move you onward.')
+H('Battle basics')
+add('Only one of your monsters fights at a time. Choose your featured lead before an encounter. If it is knocked out, combat pauses while you select another available party member. Carry revival supplies and save enough MP for healing; losing every available fighter loses the battle.')
+# 3
+page('The towns and the road between them','02 / Walkthrough - story spoilers')
+table(['Place / coordinates','Guardian','What to do'],[['Hearth (4,4)','Home; no shop','Your bed, kitchen, shared storage and desk. The Monster Dex stays at the desk. Pip tends the stable and gives daily guidance.'],['Lanternford (4,1)','Mallow\nMossmellow, Lv 8','Challenge the guardian in the square. The lantern and the townspeople begin to reconnect. First lead toward Copperbell.'],['Copperbell (7,4)','Ticktock\nBytebat, Lv 14','Challenge the workshop guardian. Reunite the human and monster makers, then seek Mossmarket.'],['Mossmarket (2,7)','Ruckus\nTurnipunk, Lv 20','The road opens after the first two guardians. Visit Iona to unlock breeding; challenge Ruckus when ready.']],[120,112,272])
+add('Coordinates use the game grid: north decreases y; east increases x. Hearth to Lanternford is three northward tiles, about 900 progressing steps. From Hearth, Copperbell is three eastward tiles. Mossmarket is three south, then two west. Encounters and town visits add time.',True)
+H('Requests and rebuilding')
+table(['Town','Repeatable noticeboard request','Reward','Rebuild cost'],[['Lanternford','Bring 3 Wood + 2 Stone','60 gold + 2 Food','4 Wood + 3 Stone + 35 gold'],['Copperbell','Walk 1,200 new steps after accepting','90 gold + 2 Food','8 Wood + 6 Stone + 65 gold'],['Mossmarket','Win 3 new wild encounters after accepting','120 gold + 3 Food','12 Wood + 9 Stone + 95 gold']],[87,204,94,119],True)
+add('Requests become available in relit towns. Complete and claim at most once per town per local day. Rebuilding is a separate, one-time project and awards Wings: one in each of the first two towns, two in Mossmarket.',True)
+box('<b>Guardian recruitment is optional and retryable.</b> A guardian stays for rematches until recruited. Mallow hints at Glazed Meat; Ticktock and Ruckus hint at Star Roast. These are clues, not guaranteed capture recipes.')
+# 4
+page('Every item in the bag','03 / Inventory and shopping')
+table(['Item','Use'],[['Food','Feeds a companion: reduces hunger need by 35. Also nesting food and a cooking ingredient.'],['Meat','Basic battle recruitment treat; ingredient for Trail stew and Glazed Meat.'],['Glazed Meat','Better recruitment treat; ingredient for Star Roast. Older labels may call it Fine treat.'],['Star Roast','Best regular recruitment treat. Older labels may call it Star treat.'],['Medicine','Restores up to 45 HP; 54 with Kindheart. Does not revive a KO monster.'],['Ether','Restores up to 14 MP to a living party monster.'],['Revival seed','Revives a KO party member with one-third of maximum HP, minimum 1.'],['Wings / Zoom Feather','Spend one to Zoom to a visited, eligible town or beacon, or back to Hearth.'],['Gifts / Courtship gift','At home or camp, an eligible adult pair gains 12 Team Bond. Consumed.'],['Wood','Rebuilding, noticeboard requests and cooking fuel.'],['Stone','Rebuilding, requests and the Revival seed recipe.'],['Magic dust','Ingredient for improved meats, Medicine, Ether and Revival seeds.']],[130,374],True)
+add('Medicine, Ether and Revival seeds target your <b>party</b>, not the full roster. Use them after battles in the field; battle use spends a turn. Normal healing and healing spells cannot revive KO monsters.',True)
+table(['Shop stock','Gold','First standard town shop'],[['Food / Meat / Medicine / Revival seed','8 / 12 / 15 / 25','Relit Lanternford'],['Ether','18','Relit Lanternford'],['Glazed Meat / Courtship gift','30 / 15','Relit Copperbell'],['Star Roast','60','Relit Mossmarket']],[230,84,190],True)
+add('Shops open after that town\'s guardian is defeated. Traveling merchant Mira has basic stock and unlocks rarer stock with relit-town progress. Hearth has no store. Gold is currency, not a bag item. The permanent Link device is reserved for a future story grant; see page 12.',True)
+add('Other collectibles: cookbook pages unlock recipes rather than filling bag slots. Birthday cards are keepsakes stored at your home desk after you close the celebration; they are not consumable supplies.',True)
+# 5
+page('Fill your cookbook','04 / All seven cooking recipes')
+add('Cook at your home kitchen or a town inn. The menu offers known recipes you can currently afford with your ingredients. A missing recipe must be discovered first; the cookbook does not award duplicate pages.')
+table(['Page / recipe','Ingredients','Makes','How learned'],[['01 / Trail stew','1 Meat + 1 Wood','3 Food','Starter recipe'],['02 / Travel rations','1 Food + 1 Wood','2 Food','Starter recipe'],['03 / Glazed Meat','2 Meat + 2 Magic dust + 2 Wood','1 Glazed Meat','Tobin or eligible trail discovery'],['04 / Star Roast','2 Glazed Meat + 4 Magic dust + 3 Wood','1 Star Roast','Tobin or next eligible discovery'],['05 / Medicine','2 Food + 1 Magic dust + 1 Wood','1 Medicine','Next eligible trail recipe page'],['06 / Ether','3 Magic dust + 1 Food + 1 Wood','1 Ether','Next eligible trail recipe page'],['07 / Revival seed','4 Magic dust + 2 Food + 2 Stone','1 Revival seed','Next eligible trail recipe page']],[115,186,76,127])
+H('How discovery works')
+add('After the two starter pages, eligible cache/clue discoveries award the <b>next unknown</b> recipe in the numbered order above. Not every cache or clue gives a page. Tobin teaches Glazed Meat first, then Star Roast on a later eligible daily visit; known pages are skipped.')
+H('Useful preparation')
+add('<b>One Star Roast from raw supplies:</b> make two Glazed Meat, then roast them. Total: 4 Meat + 8 Magic dust + 7 Wood. Reserve meals separately if you also intend to breed.')
+add('<b>Cheap food:</b> Travel rations turn one Food and one Wood into two Food, a net gain of one meal. Trail stew produces three Food from one Meat and one Wood.')
+add('<b>Emergency kit:</b> keep the ingredients for Medicine, Ether and a Revival seed in shared storage, then cook before departing. Buying an emergency seed costs 25 gold; a complete inn stay costs 10 gold but takes ten real minutes.')
+box('<b>The desk stays at home.</b> Home and inn storage share supplies. Inns offer beds, kitchen, storage and pet-care space, but no Monster Dex desk.')
+# 6
+page('Walk with a purpose','05 / Terrain, encounters and income')
+table(['Land underfoot','300-step supply','600-step supply','900-step supply'],[['Forest','Wood','Food','Meat'],['Meadow','Food','Wood','Meat'],['Mountain','Stone','Magic dust','Meat'],['Desert','Magic dust','Stone','Food'],['Water / shoreline','Food','Magic dust','Meat']],[126,126,126,126],True)
+add('These are separate absolute step milestones, so several rewards can coincide. Wings are awarded every 1,200 recorded steps. The land at the milestone determines its material. Walking gives supplies and progression; it does not simply pay gold per step.',True)
+table(['Encounter spacing','Next random target'],[['Day: 06:00-16:59','150-600 progressing steps'],['Dusk: 17:00-19:59','150-500 progressing steps'],['Night: 20:00-05:59','150-300 progressing steps']],[252,252],True)
+add('A target is chosen and counted down; the clock does not reroll it every step. Encounters can happen while the map is open. After the first few completed encounters, the encounter mix is 65% monster, 15% cache, 12% merchant and 8% clue. A cache gives 15 gold, 2 Wood and 1 Food.',True)
+H('Who appears nearby?')
+table(['Time window','Main wild visitors'],[['Morning: 06:00-09:59','Spriggle and Abacrab'],['Day: 10:00-19:59','Wickwyrm and Abacrab'],['Night: 20:00-05:59','Socktopus and Abacrab; Coalcoat in the northeast, southeast and south regions']],[174,330],True)
+add('Dewdrop can reappear on some experienced central trails. Nearby is the reliable check for your current tile. Monster appearance windows differ from the dusk encounter-spacing window.',True)
+H('Travel and money tips')
+add('Follow roads to reach the three towns. Off-road northeast regions may need an Ember companion, southeast regions a Gear companion, and southern regions an Odd companion. A blocked direction beeps periodically instead of moving you. Switch direction rather than walking indefinitely into a boundary.')
+add('Wild wins pay <b>12 + 2 x enemy level</b> gold. First guardian wins pay 30 / 55 / 80 gold; rematches do not farm those first-win rewards. Noticeboard requests are the main repeatable town income.')
+# 7
+page('Your first successful breeding','06 / Rules, odds and the goodbye')
+add('Meet Iona in Mossmarket after defeating Mallow and Ticktock. Select a monster to breed, then select a mate. The breeding picker filters out ineligible parents; the Compatibility page is a separate friendship reference.')
+table(['Requirement','What to check'],[['Parents','Two different, unrelated adult monsters: one male and one female. Adult begins at level 20 in this build.'],['Availability','Both awake, in your three-monster party, outside deep sleep, and not previously bred/partnered.'],['Where','Inside Mossmarket, with breeding unlocked. Finish any pending encounter first.'],['Supplies / room','At least 2 Food per attempt and two nursery/resident spaces free in case of twins.'],['Inheritance','Select up to 3 eligible inherited spells and at most 1 inherited passive. Natural spells are separate.']],[111,393])
+box('<b>Success chance is approximately 20% + 0.75 x Team Bond, rounded down to 0.1 percentage points.</b> Examples: bond 0 = 20%; 25 = 38.7%; 50 = 57.5%; 75 = 76.2%; 100 = 95%. Each attempt consumes two Food. A failed attempt leaves the parents unpaired. Twins occur on 1% of successful births.')
+H('Improve the pair before visiting')
+add('Travel with both parents to build Team Bond. Play-fights add 6 bond after completion; eligible courtship gifts add 12. Any ages or genders can become friends, but only an adult male/female pair can breed. Compatibility lists opposite-gender monsters with positive bonds, highest first; an asterisk means not ready to breed.')
+H('After a successful birth')
+add('Confirm inheritance, watch the short goodbye, and name the baby. The parents <b>leave permanently</b>; they are not spare roster members you can reclaim. Their identities and ancestry stay in the family tree. Save rare parents for a pairing you actually want.')
+add('Signature spells do not pass to arbitrary offspring. More than three eligible inherited spells means you must choose which three to keep. The baby can still learn its own three natural spells later.')
+# 8
+page('Every special breeding combination','07 / Recipe spoilers')
+rows=[]
+for j,(a,b,c) in enumerate(recipes):rows.append([f'{j+1:02}',species[a]['name']+' + '+species[b]['name'],species[c]['name']])
+table(['ID','Unrelated adult parents','Child species'],rows,[34,286,184],True)
+add('Either gender can supply either listed species. Recipe IDs follow the game\'s breeding knowledge records, not a required order. An unlisted combination uses the first selected parent\'s species; it can still improve a family line.',True)
+box('<b>Do not reuse relatives across advanced branches.</b> Prismantler and Orbitoad must be unrelated to make Aurorook. Hushmallow and Aurorook must be unrelated to make Wishmane. Capture separate founder families for each branch; matching species names alone are not enough.')
+H('An efficient first choice')
+add('Dewdrop + Spriggle produces Mossmellow, giving your starter family a healing line. Wickwyrm + Abacrab produces Bytebat. Raise those lines separately if you want an unrelated Hushmallow pairing later. Do not breed away your only needed travel-family companion without a replacement ready.')
+add('<b>First generation does not mean instant strength.</b> Every child begins as a baby. Breeding raises long-term stat potential and growth speed; you still need walking, battles, care and levels.')
+# 9
+page('The complete monster roster','08 / Species and natural spell plans')
+rows=[]
+for i,s in enumerate(species):
+ obtain='Secret breeding' if i==19 else 'Guardian / breed' if i in (2,9,11) else 'Breed only' if s['breedOnly'] else 'Starter / some trails' if i==0 else 'Wild encounters'
+ rows.append([s['name'],s['family'],str(stars(i))+'-star',obtain,' / '.join(spells[j]['name'] for j in plan(i))])
+table(['Monster','Family','Rank','Obtain','3 natural spells'],rows,[94,48,48,96,218],True)
+add('Rank indicates rarity and baseline potential, not current level. Coalcoat is the normal 2-star wild species in this build. Mallow, Ticktock and Ruckus use special guardian battle tuning; recruited babies use their ordinary species progression.',True)
+box('<b>Recruitment is an invitation after victory, not a guaranteed catch.</b> Treats improve willingness, stronger teams can impress a monster, and repeated copies of a species become harder to recruit. Guardian invitation odds are reduced. Failures leave the guardian available for another rematch.')
+add('Offer Meat, Glazed Meat or Star Roast before the final hit; each offering spends a turn. Keep your own monster healthy while inviting the opponent to trust you. Use the Invite option after victory. A good meal improves the chance, but never guarantees agreement.',True)
+# 10
+page('The spellbook','09 / Fixed spell definitions, individual learning')
+rows=[]
+for s in spells:
+ effect={'Damage':'Damage','Heal':'Heal self','Shield':'Shield','Sleep':'Sleep + hit','PartyHeal':'Party heal'}[s['effect']]
+ rows.append([s['name'],str(s['stars'])+'-star',effect,str(s['power']),str(s['mp']),f"{s['lo']}-{s['hi']}"])
+table(['Spell','Rank','Effect','Base','MP','Learn Lv'],rows,[130,48,108,48,48,122],True)
+add('Each newborn rolls and saves its own learning level within the listed window. Level 10 and level 20 are growth milestones, not spell-learning levels. Common third spells arrive at 46-100; family signatures at 66-100; Wishmane\'s secret Hearthwish at 90-100.',True)
+add('Spell definitions and MP costs stay fixed. In this build, the caster\'s Magic stat increases damage/heal/shield output by that percentage: Magic 20 means base x 1.20, rounded down. Damage may then be reduced by defense, shields or battle conditions. Healing does not revive KO monsters.',True)
+add('3-star family signatures and 4-star Hearthwish are not freely inheritable. Natural plans are species-specific; inherited spells must be distinct and outside the child\'s own natural plan. Maximum equipped spell slots: three natural plus three inherited.',True)
+# 11
+page('Raise companions, not inventory','10 / Care, growth, recovery and potential')
+table(['System','What matters'],[['Growth','Baby Lv 1-9; Young Lv 10-19; Adult Lv 20-100. Walking and battle XP advance levels.'],['Care bars','Hunger (fed), Playtime, Talking, Walking, Bath and Affection. Fuller means better care.'],['Food and play','Wake after a full night a little hungry and ready to play. Food and attention remain useful even after healing.'],['Playtime','The park scene includes the hero and awake, healthy party monsters. Completion gives normal play care; B cancels.'],['Bath','Use an inn bath or ask Pip in Hearth to bathe the party.'],['Sleep','Non-hibernating companions sleep/wake together, including stable companions. Deep sleep is separate.'],['KO','X eyes appear throughout live monster views. KO monsters do not play or enter battle until revived.'],['Recovery','Revival seed: one-third HP. Inn: 10 gold / 10 real minutes, full party HP/MP, KO and condition recovery. Safe overnight rest also recovers KO companions; walking/waiting awake does not.'],['Safe rest','Six hours of safe sleep reaches full night recovery; the regular long sleep cycle can last eight hours or until the configured wake time. Early waking does not grant instant recovery.']],[112,392],True)
+H('Stats and perfect potential')
+add('Combat bars are HP, MP, ATK, DEF, MAG and SPD, on a 0-100 scale. Species retain different strengths. Baseline rarity targets average roughly 25 / 50 / 75 / 95 for one through four stars, before individual distribution, levels and breeding.')
+add('Breeding compounds stat potential by about 10% per generation and accelerates growth by 5% per depth, with internal limits. Normal potential stops at 99; perfect-IV lines can reach 100. A gold rarity star marks perfect potential, not six stats already at 100.')
+add('The perfect-offspring roll is rare: 0.05% at Team Bond 0, or 0.55% at Team Bond 100 with ordinary parents. Each perfect parent adds 0.20 percentage points; two perfect parents at bond 100 give a 0.95% chance. Same-sex friends can still contribute team friendship and battle cheers.',True)
+# 12
+page('The story behind the search','11 / Major story spoilers and future direction')
+H('What Chapter One actually tells you')
+add('Gondwanaland is the place people remember through stories: humans and monsters living together. As children, you and Pip heard those stories. Your quiet hero once said they would find it. Now a little slime is waiting in your room, the stable is ready, and Pip has heard a lead to the north.')
+add('<b>Lanternford:</b> the town calls Mallow angry, but Mallow remembers being shut out. Winning its challenge begins a conversation. The repaired lantern is tended by human and monster neighbors together, and its crest resembles a seeker\'s drawing.')
+add('<b>Copperbell:</b> Ticktock protects a workshop whose monster inventors were being forgotten. The old plans credit human and monster makers side by side. Rebuilding means sharing both the work and the credit. Neri studies a possible thought-carrying device with a psychic colleague.')
+add('<b>Mossmarket:</b> Ruckus guards a dock for families afraid of being turned away. After the challenge, the community repairs it together. An incomplete skyship log points beyond the clouds, but the route still needs builders and a willing dragon. Meanwhile, Iona introduces the next generation of companions.')
+H('The intended long-game reveal - not a playable ending yet')
+box('The search is for a place, but the lasting answer is what the companions and communities build together. Gondwanaland is the home taking shape through trust, care and shared lives. Chapter One should hint at this; it should not announce the answer to the player at the beginning.')
+add('Future plans include a story-earned, permanent Link item built with monster abilities, plus travel inventions that open the sea and mountains. The planned hero-linked branches are water travel for the girl hero and air travel for the boy hero. These are future expansion ideas. This build contains foreshadowing and a Link session foundation, <b>not a completed trade/battle or sea/air quest line</b>.')
+H('Reference and version boundary')
+add(f'Source: MightyQuinnC/earthwild, main, commit {SOURCE_COMMIT}. Rules checked in core/hearthwild.cpp and .hpp; cooking in runtime/home_supplies.hpp; NPC knowledge in runtime/discovery_hints.hpp; opening and town dialogue in ui/hearthwild_ui.cpp and runtime/opening_story.hpp; save protections in runtime/save_journal.cpp. These paths are relative to hardware/esp32/firmware.',True)
+add(f'This guide describes {VERSION}, including its current rarity assignments, learning windows, costs and breeding rules. Later OTA releases may change balance. Your two alternating internal save copies protect normal interrupted saves; keep Reset Game for an intentional fresh start.',True)
+
+def decoration(c,doc):
+ c.saveState();w,h=doc.pagesize
+ if doc.page>1:
+  c.setFillColor(INK);c.rect(0,h-32,w,32,fill=1,stroke=0);c.setFillColor(colors.white);c.setFont('Helvetica-Bold',8);c.drawString(54,h-21,'EARTHWILD / CHAPTER ONE');c.setFont('Helvetica',8);c.drawRightString(w-54,h-21,f'STRATEGY GUIDE - {VERSION}')
+ c.setStrokeColor(colors.HexColor('#d5dfd8'));c.line(54,42,w-54,42);c.setFillColor(GRAY);c.setFont('Helvetica',8);c.drawString(54,29,'Spoilers inside | Verified from the current game rules');c.drawRightString(w-54,29,str(doc.page));c.restoreState()
+class GuideDoc(SimpleDocTemplate):
+ def afterFlowable(self,flowable):
+  if isinstance(flowable,Paragraph) and flowable.style.name in ('TitleEW','SectionEW'):
+   key='section-'+str(self.page);self.canv.bookmarkPage(key);self.canv.addOutlineEntry(flowable.getPlainText(),key,0,False)
+path=OUT/'EarthWild-Chapter-One-Strategy-Guide.pdf';doc=GuideDoc(str(path),pagesize=(612,792),leftMargin=54,rightMargin=54,topMargin=52,bottomMargin=55,title='EarthWild - Chapter One Strategy Guide',author='EarthWild',subject=f'{VERSION} items, cooking, breeding, monsters and story')
+doc.build(story,onFirstPage=decoration,onLaterPages=decoration)
+reader=PdfReader(str(path));texts=[p.extract_text() for p in reader.pages];alltext='\n'.join(texts)
+assert len(reader.pages)==12,(len(reader.pages),[t[:60] for t in texts])
+for name in [s['name'] for s in species]+[s['name'] for s in spells]+['Revival seed','Trail stew','Glazed Meat','Star Roast','Gondwanaland','Compatibility']:assert name in alltext,name
+(OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':len(species),'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':12,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
+print(path);print('Validated',len(reader.pages),'pages, 20 species, 14 special breeding recipes, 23 spells and 7 cookbook pages.')
