@@ -5,13 +5,13 @@
   "spells": 23,
   "cookbook_pages": 7,
   "ordinary_bag_items": 12,
-  "version": "0.1.70",
-  "source_commit": "c9a7474fd2b678fb5a303054b1c7acf6d722842f",
+  "version": "0.1.71",
+  "source_commit": "1dc0c919dde22af984ea52c7ceff6af602e69232",
   "inputs_sha256": {
     "assets/title/earthwild-cover-chapter-1.png": "f61f3191ef6a2e0f0bf4d9e028220455d28d59a6ec7bf1804556596b499e1cee",
-    "docs/strategy-guide/build.py": "f096fd524d2c75315bf857756629488118b442d8a115d4da9a778cb6a3115bfa",
+    "docs/strategy-guide/build.py": "24109210a74bc331eeba03e0933fe0fc49b5522fb9d7397577142509ae3c4067",
     "docs/strategy-guide/check.py": "d56fd9b009c496d1a2c4a0766dfe6f22261e84f9cc49360ad115b68f6dd0ed2d",
-    "hardware/esp32/firmware/CMakeLists.txt": "9f3e8dd77c676c6ae18a58d29deb318d436914f127372d28c019da24c8c93b86",
+    "hardware/esp32/firmware/CMakeLists.txt": "ab4966adf4df92d5afb3dbb12e68e8e71387538244f82ab8e3f1c8bee8b192b7",
     "hardware/esp32/firmware/core/family_archive.cpp": "6a75fd8fa57b1923ea1682035c160c4f20827acc3b66c1b4b3e97c9ede6f7971",
     "hardware/esp32/firmware/core/family_archive.hpp": "37994d44e4fb35cc2d54568223d3f3587d107ba59cebda19157a48bbabde6918",
     "hardware/esp32/firmware/core/hearthwild.cpp": "6aa7254b9b81a589743e533e62a026a36887f382ad8c162c333e7f669294216c",
@@ -36,7 +36,7 @@
     "hardware/esp32/firmware/runtime/link_session.hpp": "48d7f1da2e4f1c439c582aeb93ab37c981ba2e9a7a31923f47efbb2521f8fd2a",
     "hardware/esp32/firmware/runtime/monster_banter.hpp": "fe7d66a896a43ed7919c20851f928bac8ca86dd53174e0fe71f07c24497df3b7",
     "hardware/esp32/firmware/runtime/network.cpp": "3e990cf19c258729c1be701b8ea9a1065990305b82685f2154b442f8b155e567",
-    "hardware/esp32/firmware/runtime/network.hpp": "d9e3f2a2a6695adc8fe846af897137d030e61862ea49e7d9a97775e2d4785346",
+    "hardware/esp32/firmware/runtime/network.hpp": "da8780b922d216830448f80f2496344feba95ed79545fb79c5d513bb66c2de43",
     "hardware/esp32/firmware/runtime/nvs_archive.cpp": "f15193ccc14c6c505bef5a13bfbbe32c9a05f86a7bf4d7cfb2f7ba5bb6508ebf",
     "hardware/esp32/firmware/runtime/nvs_archive.hpp": "fb33d55b5ec987c22d3c1a0e3026a2907ca9d425e628ad2f49d77f1627755e92",
     "hardware/esp32/firmware/runtime/nvs_platform.cpp": "620451a623cf0ce185aff231a6eeb46f79c7aaa80d92d4a758898e449fc5af16",
@@ -68,7 +68,7 @@
     "hardware/esp32/firmware/ui/asset_codec.hpp": "fea537aca3ce375b53412b7e4fdd4545410bbb6069990b51874410ff0f55631e",
     "hardware/esp32/firmware/ui/battle_effects.inc": "f12945cae2a7c2f2a0eec3e7a2dd1d234c0d044f5ca6799a65da3412b263cbcc",
     "hardware/esp32/firmware/ui/companion_motion.hpp": "7c402b59f393c0941a6125ad33124ca1cbe23ec049e1c3d4797b55309c0cfd60",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "bea2462c6e9e458b34eb9e79b7f367c3b1944ffc03385ddc4086068b20cf021c",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "30fa3663d131e7d9a2b7af18130795210411634cf854940ba4dcbc5c74956ace",
     "hardware/esp32/firmware/ui/hearthwild_ui.hpp": "d2e37c5a91950c20016c57bf1b1bd815481c48391a8c2e6120a1b299ba8267f8",
     "hardware/esp32/firmware/ui/sky_light.hpp": "7919529b5ca5ef206585072a9ceeec097308a32525c2b302fa99283e195fe6a6",
     "hardware/esp32/firmware/web/archive-storage.js": "4deae0864afa7ad166d24fb29d6583dd6f246c37339c5c884ecf3c8ee725bfb6",
@@ -80,7 +80,7 @@
     "hardware/esp32/firmware/web/browser_platform.hpp": "00db03f78af77ddacb7b8194a59c45705a44801b636341e5e0d1275e4708767b",
     "hardware/esp32/firmware/web/index.html": "eaa00ee213484c65a4860ef90acb9f3c59f81a5b50e06337768ed290ce19b984",
     "hardware/esp32/firmware/web/phone.html": "f96a0ff7190095b475dfef8285071556e8d448b54e52a683573d5be52c9f375b",
-    "hardware/esp32/firmware/web/wasm_main.cpp": "2b23f1b15fe7f22f515e2c22653369496725f435b0ba1684d726f345583bf24b"
+    "hardware/esp32/firmware/web/wasm_main.cpp": "4a8fdd07b2c29df22f1614a7661c0c692e117f0622bacddbb94faf55e8d6d8c5"
   },
-  "pdf_sha256": "3ab77ea7b3655924c6e370d2101fe5c9e2bc2f3a8fc8c206abc89af646685598"
+  "pdf_sha256": "bc5831449dd3b37c17bddd0f2a26dfbac70362bb113a81bb876fd9ab15e61ad7"
 }
