@@ -1,0 +1,33 @@
+{
+  "version": "0.1.78",
+  "source_commit": "e53e087585a1525ec773bee7bac3407f3b605ac5",
+  "guide_commit": "c70c094ff1ba848aa189e9eec5e93c1b91ed27cb",
+  "site_source_commit": "fc5cce0ef80866c2b3c23bb26925d78fa5fc074b",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_9055455e2d108191a64e6dba4d31d537",
+  "deployment_id": "appgdep_6b23f3d85f4081918ae365a0a37c5ab7",
+  "status": "succeeded",
+  "checks": [
+    "Native watch206 build with central/peripheral GATT and authenticated Secure Connections; version/build78 and signed application package verified",
+    "Shared WASM build; watch UI rendered and inspected at410x502, leading-zero numeric entry, host approval, no-items battle controls, B confirmation and trade review",
+    "Food and Affection fixed coordinate assertions across Care, feeding and Games; existing care, park, dialogue, battle effect, Link lifecycle and power/Wi-Fi UI regressions passed",
+    "Core/catalog/growth/duel/travel, legacy save migrations, journals, platform/profile, ancestry/archive and sidecar regression suite passed",
+    "Two-peer session simulation: host approval, deterministic battles, explicit trade confirmations, 24 message-boundary disconnect/reconnect recoveries with no loss or duplication, repeated cancellation shuts down radio",
+    "Trade passports preserve full ancestry and stable origin identity; return trades retain kinship, committed receipts prevent replay, failed writes lock safely",
+    "Actual network helper tests: plugged connection retained, unplug shuts down, bedtime auto check/install gates and manual battery checks; saved credentials retained",
+    "Normal wild/guardian/arena one-item-plus-attack/spell budget, second-item rejection, reload persistence and next-turn refresh passed",
+    "15-page Chapter One guide regenerated, all pages rendered and reviewed; version, source fingerprints, catalog coverage and PDF checksum passed"
+  ],
+  "preservation": "No factory reset, partition erase or USB flash. Existing State4/Monster128 ABI and schema3 save banks retained; old profiles read by profile7 codec. Trade metadata is separate; family changes publish only with verified game checkpoints.",
+  "hardware_installation": "Owner OTA installation pending; physical two-watch Bluetooth pairing/battle/trade testing not yet observed.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 78,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.78.bin",
+    "format": 1,
+    "sha256": "d3a1a800055917d74686e30e215c12597b69663d0f52cb060ddb6d5f3d94c93d",
+    "size": 13536512,
+    "version": "0.1.78"
+  }
+}
