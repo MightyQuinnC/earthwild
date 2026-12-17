@@ -29,7 +29,9 @@ inline hearthwild::Result linkStory(hearthwild::State& s,PlatformProfile& p,Link
   if(!p.linkDevice||!p.linkLesson||p.linkLesson>=12)return fail(Error::Locked,"Open your Link's How to use lesson first.");
   ++p.linkLesson;break;
  case LinkStoryAction::Replay:
-  if(!p.linkDevice)return fail(Error::Locked,"Build the Link with Neri first.");p.linkLesson=1;break;
+  if(!p.linkDevice)return fail(Error::Locked,"Build the Link with Neri first.");
+  p.linkLesson=1;break;
+ default:return fail(Error::Invalid,"Unknown Link lesson.");
  }
  r.events=Changed;sealState(s);return r;
 }

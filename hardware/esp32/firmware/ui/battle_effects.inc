@@ -16,7 +16,7 @@ void draw_battle_effects(lv_obj_t* stage){
  lv_obj_t* veil=nullptr;
  const auto kind=(g.battleFx&4)?spell_effect(g.battleFxSpell):BattleArt::Strike;
  const unsigned color=kind==BattleArt::Fire?0xffae57:kind==BattleArt::Ice?0xa8e9ff:kind==BattleArt::Heal?0xb5f2b0:kind==BattleArt::Magic?0xcba9ff:0xffe6b8;
- const bool sameEnemy=g.battleFxSpecies==g.s->battle.enemySpecies;
+ const bool sameEnemy=(g.panel==Panel::Nearby||g.battleFxSpecies==g.s->battle.enemySpecies);
  if((g.battleFx&1)&&sameEnemy&&g.enemySprite){
   if(elapsed<260){fx_animate(g.enemySprite,elapsed,260,260-elapsed,[](void* p,int32_t t){lv_obj_set_style_translate_x(static_cast<lv_obj_t*>(p),static_cast<int>(std::sin(t*.095)*8*(260-t)/260),0);});}
   lv_obj_set_style_image_recolor(g.enemySprite,lv_color_hex(0xffffff),0);

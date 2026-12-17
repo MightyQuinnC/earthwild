@@ -1,4 +1,7 @@
 #include "link_story.hpp"
+#include "link_runtime.hpp"
+#include "link_ble.hpp"
+#include <memory>
 #include "../runtime/home_supplies.hpp"
 #include "../runtime/daily_bond.hpp"
 #include "../runtime/opening_story.hpp"
@@ -76,6 +79,8 @@ hw::NvsArchiveBlobStore archiveBlobs;
 FamilyArchive familyArchive(archiveBlobs);
 hw::NvsPlatformStore platformStorage;
 hw::PlayerPlatform playerPlatform(platformStorage);
+hw::LinkTradeStore linkTrades(platformStorage,archiveBlobs);
+std::unique_ptr<hw::LinkRuntime> liveLink;
 hw::BirthdayAlbum birthdayAlbum(platformStorage);
 hw::PlatformProfile candidateProfile{},snapshotProfile{};
 bool platformInitialized=false,platformAvailable=false,rootStorageAvailable=false;
@@ -99,7 +104,7 @@ bool voiceHeld=false;
 hw_voice_result_t pendingVoiceReply{};bool hasPendingVoiceReply=false;
 std::int64_t voiceFinishDeadline=0;
 unsigned char voiceMonster=kNoIndex;
-bool nearbyReady=false;
+bool nearbyReady=false,releaseTrialConfirmed=false,pauseBufferedLinkSteps=false;
 std::atomic<bool> factoryResetRequested{false};
 hw::LinkSession linkSession;
 std::uint64_t linkGreetingDoneMs=0;
@@ -152,6 +157,7 @@ Result synchronizeClock(State& state,hw::PlatformProfile& profile,std::int64_t& 
   return hw::advancePlatformClock(state,profile,raw,actualElapsed());
 }
 bool beginCandidate(Result& clock) {
+  if(liveLink&&(liveLink->active()||linkTrades.pending()))return false;
   candidate=game;candidateProfile=playerPlatform.profile();
   clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
   if(clock){hw::syncDailySteps(candidateProfile,candidate);const auto progression=upgradeProgression(candidate);clock.events|=progression.events;}
@@ -175,14 +181,15 @@ void applyEvents(const Result& r) {
   if(r.events&TrailBlocked)hw_board_vibrate(45);
   if(r.events&Recovered)hw_board_vibrate(80);
 }
-bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false) {
+bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false,bool archiveStaged=false) {
   if(result&&hw::grantDiscoveryMilestones(candidate,candidateProfile)){result.events|=Changed;durable=true;}
   if(!result||(result.events&Changed)==0) return static_cast<bool>(result);
   std::lock_guard<std::mutex> guard(saveMutex);
   if(!savesEnabled&&!(clockRecovery&&rootStorageAvailable&&platformAvailable&&playerPlatform.healthy())) {result=locked();return false;}
   durable=durable||hw::checkpointBoundary(game,candidate,result);
   bool appended=false;
-  const auto staged=hw::stageFamilyDelta(game,candidate,familyArchive,archiveScratch,appended);
+  const auto staged=archiveStaged?validateFamilyState(candidate,familyArchive):hw::stageFamilyDelta(game,candidate,familyArchive,archiveScratch,appended);
+  appended=appended||archiveStaged;
   if(staged!=ArchiveStatus::Ok) {result=familyFailure(staged);return false;}
   if(appended||durable) {
     const bool prepared=playerPlatform.prepare(candidate,journal,candidateProfile,candidateRawSecond);
@@ -202,6 +209,7 @@ bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false
   return true;
 }
 Result dispatch(Action action) {
+  if(!releaseTrialConfirmed&&(action.kind==ActionKind::BattleTreat||action.kind==ActionKind::BattleMedicine||action.kind==ActionKind::BattleEther||action.kind==ActionKind::BattleRevival))return locked();
   if(!savesEnabled) return locked();
   const auto update=hw::network_status().update;
   if(update==hw::UpdateStage::Downloading||update==hw::UpdateStage::Ready) return locked();
@@ -227,6 +235,7 @@ Result breedPair(unsigned char a,unsigned char b,const Inheritance& choices) {
   publishCandidate(r,true);return r;
 }
 Result linkStoryAction(unsigned action){
+ if(!releaseTrialConfirmed)return locked();
  Result clock{};if(!beginCandidate(clock)){Result r{};r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Saving is not ready.");return r;}
  auto r=hw::linkStory(candidate,candidateProfile,static_cast<hw::LinkStoryAction>(action));if(!r)return r;r.events|=clock.events;publishCandidate(r,true);return r;
 }
@@ -245,8 +254,8 @@ bool addAccepted(unsigned count) {
   if(!savesEnabled||!game.settings.setupComplete) return false;
   if(hw_ui_growth_active()) game.interactUntilSecond=game.elapsedSecond+2;
   Result clock{};if(!beginCandidate(clock))return false;
-  auto r=addSteps(candidate,count,&familyArchive,linkSession.active()||hw::openingPending(candidateProfile));if(r)r.events|=clock.events;
-  const bool accepted=publishCandidate(r);hw_ui_result(r);return accepted;
+  auto r=addSteps(candidate,count,&familyArchive,pauseBufferedLinkSteps||linkSession.active()||hw::openingPending(candidateProfile));if(r)r.events|=clock.events;
+  const bool accepted=publishCandidate(r);if(accepted)pauseBufferedLinkSteps=false;hw_ui_result(r);return accepted;
 }
 // Sensor sampling never waits for the GUI, flash transactions or artwork.
 // Only this worker owns the detector; the main loop credits its atomic inbox.
@@ -467,7 +476,47 @@ const char* updateStatus() {
   return updateCaption;
 }
 void installUpdate() {
-  if(!savesEnabled||game.battle.phase!=BattlePhase::None||!hw::network_install_update()) hw::audio_play(hw::Sound::Error);
+  if(!releaseTrialConfirmed||!savesEnabled||(liveLink&&liveLink->active())||linkTrades.pending()||game.battle.phase!=BattlePhase::None||!hw::network_install_update()) hw::audio_play(hw::Sound::Error);
+}
+bool applySavedTrade(){
+ if(!savesEnabled||!linkTrades.healthy())return false;
+ const auto escrow=linkTrades.value();if(escrow.phase==hw::TradePhase::Applied)return true;
+ hw::LinkPassport incoming;if(!linkTrades.incoming(incoming))return false;
+ candidate=game;candidateProfile=playerPlatform.profile();candidateRawSecond=candidateProfile.checkpointRawSecond;
+ if(!hw::applyLinkTrade(candidate,familyArchive,archiveScratch,escrow,incoming))return false;
+ Result result{};result.events=Changed;
+ if(!publishCandidate(result,true,false,true))return false;
+ return linkTrades.applied();
+}
+bool abortSavedTrade(){
+ if(!savesEnabled||linkTrades.value().phase!=hw::TradePhase::Prepared)return false;
+ const auto e=linkTrades.value();TradeReceipt receipt{};const auto prior=familyArchive.tradeReceipt(game.gameUuid,game.archiveHead,e.tx,receipt);
+ if(prior==ArchiveStatus::Ok)return !receipt.incoming&&linkTrades.abort();
+ if(prior!=ArchiveStatus::Missing)return false;
+ candidate=game;candidateProfile=playerPlatform.profile();candidateRawSecond=candidateProfile.checkpointRawSecond;archiveScratch.count=1;archiveScratch.records[0]=ArchiveRecord{};archiveScratch.records[0].kind=ArchiveRecordKind::Trade;archiveScratch.records[0].trade={e.tx,e.outgoing,0};ArchiveRef next{};
+ if(familyArchive.appendBatch(game.gameUuid,game.archiveHead,archiveScratch,next)!=ArchiveStatus::Ok)return false;
+ candidate.archiveHead=next;sealState(candidate);Result r{};r.events=Changed;return publishCandidate(r,true,false,true)&&linkTrades.abort();
+}
+void initializeLink(){
+ if(!linkTrades.load(game.gameUuid)){savesEnabled=false;ESP_LOGE(TAG,"Link trade log needs recovery; game saves retained");return;}
+ hw::LinkIo io;
+ io.start=[](bool host,unsigned code){pauseBufferedLinkSteps=true;if(!nearbyReady)nearbyReady=hw_nearby_init();if(!nearbyReady)return false;const auto& m=game.monsters[game.party[featuredPartySlot(game)]];hw_nearby_set_pet(m.species,m.stage);return hw_link::start(host,code);};
+ io.maxAncestors=[](){return std::min(8192u,unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)/512));};
+ io.stop=[](){hw_link::stop();};io.send=hw_link::send;io.receive=hw_link::receive;io.drained=hw_link::idle;
+ io.connection=[](){auto status=hw_link::status();return status.phase==hw_link::Phase::Connected?1u:status.phase==hw_link::Phase::Failed||status.phase==hw_link::Phase::Disconnected?2u:0u;};
+ io.pending=[](){return linkTrades.pending();};io.escrow=[](){return linkTrades.value();};
+ io.prepare=[](GameUuid peer,GameUuid tx,EntityId id,bool host,const std::vector<std::uint8_t>& bytes){return savesEnabled&&linkTrades.prepare(game.gameUuid,peer,tx,id,host,bytes);};
+ io.commit=[](){return linkTrades.decision();};io.apply=applySavedTrade;io.abort=abortSavedTrade;
+ io.receipt=[](GameUuid tx){TradeReceipt receipt{};auto status=familyArchive.tradeReceipt(game.gameUuid,game.archiveHead,tx,receipt);return status==ArchiveStatus::Ok?unsigned(receipt.incoming?hw::TradePhase::Applied:hw::TradePhase::Aborted):0u;};
+ liveLink=std::make_unique<hw::LinkRuntime>(game,playerPlatform.profile(),familyArchive,std::move(io));
+}
+bool linkAction(unsigned action,unsigned value){
+ if(!liveLink||!savesEnabled||!linkTrades.healthy()||!releaseTrialConfirmed)return false;
+ if(action==unsigned(hw::LinkOp::Host)||action==unsigned(hw::LinkOp::Join)){
+  if(!linkTrades.pending()){Result r{};if(!beginCandidate(r)||!publishCandidate(r,true))return false;}
+  if(action==unsigned(hw::LinkOp::Host))value=esp_random()%1000;
+ }
+ return liveLink->action(static_cast<hw::LinkOp>(action),value,esp_timer_get_time()/1000,(std::uint64_t(esp_random())<<32)|esp_random());
 }
 hw::PetConversation petConversation;
 void nearbyEnable(bool yes) {
@@ -630,6 +679,8 @@ extern "C" void app_main() {
   const auto loaded=loadGame(rtcValid?rtcMs/60000:480,freshGame);
   initJournalReceipt(freshGame);
   initializePlatform();
+  initializeLink();
+  {esp_ota_img_states_t initialOta{};releaseTrialConfirmed=esp_ota_get_state_partition(esp_ota_get_running_partition(),&initialOta)!=ESP_OK||initialOta!=ESP_OTA_IMG_PENDING_VERIFY;}
   const bool audioReady=hw::audio_init();hw::audio_enable(game.settings.soundEnabled);
   const auto voiceInit=hw_voice_init();
   ESP_LOGI(TAG,"Earthwild %s: board=%d saves=%d archive=%d IMU=%d audio=%d voice=%s",esp_app_get_description()->version,hw_board_status().revision,static_cast<int>(savesEnabled.load()),static_cast<int>(archiveAvailable),hw_board_status().imu_available,audioReady,esp_err_to_name(voiceInit));
@@ -647,13 +698,14 @@ extern "C" void app_main() {
     hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;hooks.touch_feedback=[](){hw_board_vibrate(25);};
     hooks.display_brightness=[](){return hw_board_get_brightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){const auto status=hw_board_set_brightness(percent,persist);return status==ESP_OK?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved. Try again.");};
     hooks.display_sleep=[](){setScreen(false);};
-    hooks.reset_game=[](){Result r{};const auto updating=hw::network_status().update;
+    hooks.reset_game=[](){Result r{};if(linkTrades.pending()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Reconnect your Link to resolve the saved trade first.");return r;}const auto updating=hw::network_status().update;
       if(updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Finish the update before resetting.");return r;}
       if(!hw::requestFactoryReset()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Could not confirm reset. Please restart and try again.");return r;}
       savesEnabled=false;factoryResetRequested=true;return r;};
     hooks.build_version=[]()->const char*{return esp_app_get_description()->version;};
     hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};
     hooks.device_info=[]()->const char*{static char info[224];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\nMotion: %s\nIdle light sleep: %s\nBrightness: %u%%\nAutosaves %s",hw_board_motion_buffered()?"Buffered":"Live fallback",hw::power_sleep_supported()&&hw_board_motion_buffered()?"Ready":"Inhibited",hw_board_get_brightness(),savesEnabled?"ready":"unavailable");return info;};
+    hooks.link_view=[]()->const hw::LinkView*{return liveLink?&liveLink->view():nullptr;};hooks.link_action=linkAction;
     hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;hooks.nearby_radio_active=hw_nearby_radio_active;
     hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;
     hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
@@ -718,7 +770,7 @@ extern "C" void app_main() {
           voiceMonster=hw_ui_selected_monster();
           bool nearbyMonster=atHome(game);
           for(unsigned i=0;i<game.partyCount;++i) nearbyMonster=nearbyMonster||game.party[i]==voiceMonster;
-          const bool mayTalk=displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&voiceMonster<game.monsterCount&&!game.monsters[voiceMonster].sleeping&&!game.monsters[voiceMonster].hibernating;
+          const bool mayTalk=!(liveLink&&liveLink->active())&&!linkTrades.pending()&&displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&voiceMonster<game.monsterCount&&!game.monsters[voiceMonster].sleeping&&!game.monsters[voiceMonster].hibernating;
           hw_board_gui_unlock();
           if(!mayTalk){ESP_LOGW(TAG,"Voice rejected: screen=%d setup=%u saved=%d",static_cast<int>(displayAwake.load()),game.settings.setupComplete,static_cast<int>(savesEnabled.load()));continue;}
           ++voiceSession;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceHeld=hw_voice_start(voiceSession);
@@ -784,16 +836,17 @@ extern "C" void app_main() {
         if(lead.species!=advertisedSpecies||lead.stage!=advertisedStage) {
           hw_nearby_set_pet(lead.species,lead.stage);advertisedSpecies=lead.species;advertisedStage=lead.stage;
         }
-        if(networkReady&&!powerOffRequested&&game.settings.setupComplete&&playerPlatform.profile().clockValid)hw::network_tick(game.wallMinute,game.settings.bedMinute,game.settings.wakeMinute,!displayAwake);
+        if(networkReady&&!powerOffRequested&&game.settings.setupComplete&&playerPlatform.profile().clockValid){hw_board_battery_t power{};const bool plugged=hw_board_battery(&power)==ESP_OK&&power.usb_present;const bool safe=releaseTrialConfirmed&&game.battle.phase==BattlePhase::None&&game.event.type==EncounterType::None&&!game.pendingRecruitId&&!hw_ui_growth_active()&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&savesEnabled;hw::network_tick(game.wallMinute,game.settings.bedMinute,game.settings.wakeMinute,!displayAwake,plugged,safe);}
         hw_board_gui_unlock();
       }
       const auto network=hw::network_status();
       if((network.update!=previousUpdate||network.percent!=previousUpdatePercent||std::strcmp(network.detail,previousUpdateDetail))&&hw_board_gui_lock(100)) {hw_ui_refresh();hw_board_gui_unlock();previousUpdate=network.update;previousUpdatePercent=network.percent;std::snprintf(previousUpdateDetail,sizeof(previousUpdateDetail),"%s",network.detail);}
     }
     if(hw_board_gui_lock(20)) {
+      if(liveLink){static unsigned lastLinkRevision=0;liveLink->tick(micros/1000);if(lastLinkRevision!=liveLink->view().revision){lastLinkRevision=liveLink->view().revision;hw_ui_refresh();}}
       hw_ui_tick();const auto updating=hw::network_status().update;
       if(displayAwake&&lv_display_get_default()){
-        const bool busy=voiceHeld||hw_ui_growth_active()||powerOffRequested||updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready;
+        const bool busy=(liveLink&&liveLink->active())||voiceHeld||hw_ui_growth_active()||powerOffRequested||updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready;
         const auto idleMode=hw::screenIdleMode(lv_display_get_inactive_time(lv_display_get_default()),busy);
         if(idleMode==hw::ScreenIdleMode::Sleep)setScreen(false);
         else hw_board_set_screen_dimmed(idleMode==hw::ScreenIdleMode::Dim);
@@ -801,8 +854,8 @@ extern "C" void app_main() {
       hw_board_gui_unlock();
     }
     const auto linkNow=static_cast<std::uint64_t>(micros/1000);
-    if(linkSession.active()&&(linkSession.expired(linkNow)||(linkGreetingDoneMs&&linkNow>=linkGreetingDoneMs)||!hw_nearby_enabled())){nearbyEnable(false);hasGreeting=false;}
-    if(nearbyReady&&linkSession.active()&&displayAwake&&hw_nearby_enabled()) {
+    if(!hw_link::active()&&linkSession.active()&&(linkSession.expired(linkNow)||(linkGreetingDoneMs&&linkNow>=linkGreetingDoneMs)||!hw_nearby_enabled())){nearbyEnable(false);hasGreeting=false;}
+    if(!hw_link::active()&&nearbyReady&&linkSession.active()&&displayAwake&&hw_nearby_enabled()) {
       if(linkSession.phase==hw::LinkSession::Phase::Searching&&!hasGreeting&&hw_nearby_poll(&pendingGreeting)) {hasGreeting=true;greetingAt=micros;}
       if(hasGreeting&&micros-greetingAt>60000000) hasGreeting=false;
       if(hasGreeting&&hw_board_gui_lock(20)) {
@@ -822,19 +875,19 @@ extern "C" void app_main() {
       } else if(!savesEnabled) {powerOffRequested=false;hw::audio_play(hw::Sound::Error);}
       hw_board_gui_unlock();
     }
-    if(hw::network_status().update==hw::UpdateStage::Ready&&!motionSteps.pending()&&flushSave()&&savedRevision==revision&&hw::network_activate_update()) esp_restart();
+    if(!(liveLink&&liveLink->active())&&!linkTrades.pending()&&hw::network_status().update==hw::UpdateStage::Ready&&!motionSteps.pending()&&flushSave()&&savedRevision==revision&&hw::network_activate_update()) esp_restart();
     if(!trialConfirmed&&micros>=30000000) {
       esp_ota_img_states_t otaState{};
       const bool pending=esp_ota_get_state_partition(esp_ota_get_running_partition(),&otaState)==ESP_OK&&otaState==ESP_OTA_IMG_PENDING_VERIFY;
-      if(!pending) trialConfirmed=true;
+      if(!pending) trialConfirmed=releaseTrialConfirmed=true;
       else if(!savesEnabled||!hw_board_status().imu_available||(voiceRequired&&voiceInit!=ESP_OK)) {
         esp_ota_mark_app_invalid_rollback_and_reboot();
-      } else if(savedRevision==revision&&esp_ota_mark_app_valid_cancel_rollback()==ESP_OK) trialConfirmed=true;
+      } else if(savedRevision==revision&&esp_ota_mark_app_valid_cancel_rollback()==ESP_OK) trialConfirmed=releaseTrialConfirmed=true;
     }
     hw::network_set_idle(!displayAwake);
     const auto powerUpdate=hw::network_status().update;
     hw::power_set_motion_ready(hw_board_motion_buffered());
-    hw::power_set_active(hw::needsPerformance(displayAwake,voiceHeld||voiceFinishDeadline,hw::audio_busy(),linkSession.active()||powerUpdate==hw::UpdateStage::Checking||powerUpdate==hw::UpdateStage::Downloading||powerUpdate==hw::UpdateStage::Ready));
+    hw::power_set_active(hw::needsPerformance(displayAwake,voiceHeld||voiceFinishDeadline,hw::audio_busy(),(liveLink&&liveLink->active())||linkSession.active()||powerUpdate==hw::UpdateStage::Checking||powerUpdate==hw::UpdateStage::Downloading||powerUpdate==hw::UpdateStage::Ready));
     vTaskDelay(pdMS_TO_TICKS(displayAwake||voiceHeld||voiceFinishDeadline?20:100));
   }
 }

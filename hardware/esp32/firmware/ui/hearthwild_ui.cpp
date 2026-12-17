@@ -12,6 +12,7 @@
 #include "src/indev/lv_indev_private.h" // Pinned LVGL 9.3 gesture thresholds.
 #include "src/core/lv_obj_event_private.h" // Pinned LVGL 9.3 hit-test payload.
 #include <algorithm>
+#include <cstdlib>
 #include <array>
 #include <cmath>
 #include <cstdio>
@@ -100,6 +101,7 @@ enum class Icon {
   Count
 };
 enum class Command {
+  LinkControl, LinkDigit, LinkScreen,
   BagCategory, LinkQuestAccept, LinkLearnStart, LinkLearnConfirm, LinkBuild, LinkLessonNext, LinkLessonReplay,
   BreedProceed, EggSelect, EggBless, EggBlessAccept, EggHatch, ShrineTap,
   Open,
@@ -297,6 +299,9 @@ struct Context {
   bool birthdayAckAttempted = false, birthdayDismissed = false;
   lv_obj_t *body = nullptr, *mapViewport = nullptr, *headerBar=nullptr, *footerBar=nullptr;
   int bodyScroll = 0, mapScrollX = 0, mapScrollY = 0;
+  unsigned careBeforeFood=101,careBeforePlay=101,careBeforeBond=101;
+  unsigned lastLinkBattleTurn=0;
+  unsigned linkUiPage=0,linkRosterPage=0;char linkCode[4]{};
   bool linkSessionActive=false;unsigned char linkStatus=255;
   Panel panel = Panel::None;
   Panel renderedPanel = Panel::None;
@@ -879,10 +884,12 @@ bool resident_in_party(unsigned index){for(unsigned i=0;i<g.s->partyCount;++i)if
 bool at_stable(){return g.stableVisit&&g.homeTown&&!g.homeRoom&&atHome(*g.s);}
 bool at_desk(){return g.homeRoom&&g.homeTown&&atHome(*g.s)&&std::abs(g.player.x-5)+std::abs(g.player.y-2)<=1;}
 void end_link_session(){
+  if(g.hooks.link_action){g.hooks.link_action(unsigned(hw::LinkOp::End),0);g.linkSessionActive=false;g.dirty=true;return;}
   if((g.linkSessionActive||(g.hooks.nearby_enabled&&g.hooks.nearby_enabled()))&&g.hooks.nearby_enable)g.hooks.nearby_enable(false);
   g.linkSessionActive=false;g.greetingUntil=0;g.dirty=true;
 }
 void start_link_session(){
+  if(g.hooks.link_action){g.linkUiPage=0;g.linkCode[0]=0;g.linkRosterPage=0;g.dirty=true;return;}
   if(g.panel!=Panel::Nearby)return;
   if(!g.hooks.nearby_enable||!g.hooks.nearby_enabled){cue(UiCue::Error);return;}
   g.hooks.nearby_enable(true);g.linkSessionActive=g.hooks.nearby_enabled();g.linkStatus=255;g.dirty=true;
@@ -930,7 +937,8 @@ lv_obj_t *sheet(const char *name) {
   auto *outer = box(g.root, 8, TOP + 6, W - 16, SCENE_H - 12, Ink, 7);
   lv_obj_set_style_border_width(outer, 2, 0);
   lv_obj_set_style_border_color(outer, lv_color_hex(0x7a9a83), 0);
-  auto* caption=label(outer,name,12,10,g.panel==Panel::Dialogue?320:270);
+  const bool carePage=g.panel==Panel::Care||g.panel==Panel::Eating||g.panel==Panel::Games||g.panel==Panel::Berry||g.panel==Panel::Memory||g.panel==Panel::Playtime;
+  auto* caption=label(outer,carePage?"":name,12,10,g.panel==Panel::Dialogue?320:270);
   if(g.panel==Panel::Dialogue){lv_obj_set_style_text_font(caption,&lv_font_montserrat_18,0);lv_label_set_long_mode(caption,LV_LABEL_LONG_DOT);box(outer,12,41,W-48,1,0x7a9a83);}
   if (g.panel == Panel::Monster && g.monsterInfoPage!=2)
     label(outer, "0 - 100", 204, 10, 84, Mint);
@@ -943,7 +951,7 @@ lv_obj_t *sheet(const char *name) {
     lv_obj_center(symbol);
   }
   lv_obj_update_layout(outer);
-  const int gutter=g.panel==Panel::Dialogue?12:8,bodyTop=g.panel==Panel::Dialogue?54:43;
+  const int gutter=g.panel==Panel::Dialogue?12:8,bodyTop=g.panel==Panel::Dialogue?54:(g.panel==Panel::Nearby||carePage)?8:43;
   auto *body = box(outer, gutter, bodyTop, lv_obj_get_content_width(outer) - 2 * gutter,
                    lv_obj_get_content_height(outer) - bodyTop - gutter, Ink);
   lv_obj_add_flag(body, LV_OBJ_FLAG_SCROLLABLE);
@@ -1342,6 +1350,13 @@ void gender_symbol(lv_obj_t* parent,unsigned sex,int x,int y){
  const char* female[]={"001110000","010001000","010001000","010001000","001110000","000100000","011111000","000100000","000100000"};const bool boy=sex==unsigned(Sex::Male);const auto* pixels=boy?male:female;
  for(int yy=0;yy<9;++yy)for(int xx=0;xx<9;++xx)if(pixels[yy][xx]=='1')box(parent,x+xx*2,y+yy*2,2,2,boy?0x8ccfff:0xf3a3c7);
 }
+void care_progress(lv_obj_t* p,const char* name,unsigned value,int x,int y,int w,unsigned before=101){
+ char text[48];std::snprintf(text,sizeof(text),"%s %u",name,value);auto* t=label(p,text,x,y,w);lv_obj_set_style_text_font(t,&lv_font_montserrat_18,0);
+ auto* bar=lv_bar_create(p);lv_obj_set_pos(bar,x,y+24);lv_obj_set_size(bar,w,6);lv_bar_set_range(bar,0,100);lv_obj_set_style_border_width(bar,0,0);lv_obj_set_style_bg_color(bar,lv_color_hex(0x39545d),0);lv_obj_set_style_bg_color(bar,lv_color_hex(0xe394b2),LV_PART_INDICATOR);lv_obj_set_style_anim_duration(bar,600,0);lv_bar_set_value(bar,before>100?value:before,LV_ANIM_OFF);lv_bar_set_value(bar,value,LV_ANIM_ON);
+}
+void care_hud(lv_obj_t* p,const Monster& m,bool play=true){
+ const auto meters=careMeters(m);care_progress(p,"Food",meters.hunger,8,0,148,g.careBeforeFood);care_progress(p,"Affection",meters.affection,176,0,148,g.careBeforeBond);if(play)care_progress(p,"Play",meters.play,8,40,148,g.careBeforePlay);
+}
 void draw_care(lv_obj_t *p) {
   if (!atHome(*g.s)) {
     bool local = false;
@@ -1353,29 +1368,30 @@ void draw_care(lv_obj_t *p) {
   const auto *m = selected();
   if (!m)
     return;
-  track_pet(companion_picture(p, g.selected, 7, 0, 88), g.selected);
-  auto* name=label(p,m->nickname,110,7,176);lv_label_set_long_mode(name,LV_LABEL_LONG_DOT);gender_symbol(p,m->sex,302,8);
-  if(!m->pendingSpells)label(p,m->hp?stage_name(m->stage):"KO - needs revival",110,31,200);
-  heart_meter(p, m->bond, 110, 61, 195);
-  if(m->pendingSpells)button(p,"Learn spell",110,27,195,32,Command::Open,static_cast<int>(Panel::Abilities),0,true);
+  care_hud(p,*m);g.careBeforeFood=g.careBeforePlay=g.careBeforeBond=101;
+  track_pet(companion_picture(p,g.selected,7,78,80),g.selected);
+  auto* name=label(p,m->nickname,110,86,176);lv_label_set_long_mode(name,LV_LABEL_LONG_DOT);gender_symbol(p,m->sex,302,87);
+  if(!m->pendingSpells)label(p,m->hp?stage_name(m->stage):"KO - needs revival",110,112,200);
+  if(m->pendingSpells)button(p,"Learn spell",110,118,195,32,Command::Open,static_cast<int>(Panel::Abilities),0,true);
   auto care_button=[&](Icon icon,const char* caption,int x,int y,Command c,int a,bool attention){
-    auto* o=button(p,"",x,y,148,68,c,a,0,attention);
-    auto* im=lv_image_create(o);lv_image_set_src(im,&icons[static_cast<int>(icon)].d);lv_image_set_scale(im,512);lv_obj_set_pos(im,66,10);
-    auto* name=label(o,caption,4,std::strchr(caption,'\n')?34:40,140);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);return o;
+    auto* o=button(p,"",x,y,148,52,c,a,0,attention);
+    auto* im=lv_image_create(o);lv_image_set_src(im,&icons[static_cast<int>(icon)].d);lv_image_set_scale(im,384);lv_obj_set_pos(im,66,4);
+    auto* name=label(o,caption,4,std::strchr(caption,'\n')?23:31,140);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);return o;
   };
-  care_button(Icon::Food,"Food",5,94,Command::CareAction,static_cast<int>(ActionKind::Feed),care_notices(*m)&Hungry);
-  care_button(Icon::Play,"Games",173,94,Command::Open,static_cast<int>(Panel::Games),care_notices(*m)&(WantsPlay|NeedsBond));
+  care_button(Icon::Food,"Food",5,164,Command::CareAction,static_cast<int>(ActionKind::Feed),care_notices(*m)&Hungry);
+  care_button(Icon::Play,"Games",173,164,Command::Open,static_cast<int>(Panel::Games),care_notices(*m)&(WantsPlay|NeedsBond));
   const bool bondReady=!g.hooks.bond_time_available||g.hooks.bond_time_available();
-  auto* bond=care_button(Icon::Heart,bondReady?"Bond Time":"Bonded today",5,174,Command::PlaytimeStart,0,false);
+  auto* bond=care_button(Icon::Heart,bondReady?"Bond Time":"Bonded today",5,224,Command::PlaytimeStart,0,false);
   if(!bondReady)lv_obj_add_state(bond,LV_STATE_DISABLED);
-  if(g.innRoom)care_button(Icon::Wash,"Bath",173,174,Command::CareAction,static_cast<int>(ActionKind::Wash),care_notices(*m)&NeedsWash);
+  if(g.innRoom)care_button(Icon::Wash,"Bath",173,224,Command::CareAction,static_cast<int>(ActionKind::Wash),care_notices(*m)&NeedsWash);
   else { // Future accessories: flowers/hats/glasses, drag to place, then Accept. Not active yet.
-    auto* soon=care_button(Icon::Accessories,"Accessories\nComing soon",173,174,Command::Open,static_cast<int>(Panel::Care),false);lv_obj_add_state(soon,LV_STATE_DISABLED);
+    auto* soon=care_button(Icon::Accessories,"Accessories\nComing soon",173,224,Command::Open,static_cast<int>(Panel::Care),false);lv_obj_add_state(soon,LV_STATE_DISABLED);
   }
 
 }
 void draw_playtime(lv_obj_t* p){
-  auto* park=box(p,4,0,320,240,0x8eba70);lv_obj_set_style_radius(park,0,0);lv_obj_set_style_border_width(park,0,0);lv_obj_remove_flag(park,LV_OBJ_FLAG_SCROLLABLE);
+  if(selected())care_hud(p,*selected());
+  auto* park=box(p,4,76,320,208,0x8eba70);lv_obj_set_style_radius(park,0,0);lv_obj_set_style_border_width(park,0,0);lv_obj_remove_flag(park,LV_OBJ_FLAG_SCROLLABLE);
   const auto light=skyLighting(g.s->wallMinute%1440,false,false);
   lv_obj_set_style_bg_color(park,lv_color_hex(light.sky),0);
   landscape_picture(park,worldSceneImageFrames[static_cast<unsigned>(Landscape::Meadow)],0,-40,320,light.tint);
@@ -1389,7 +1405,7 @@ void draw_playtime(lv_obj_t* p){
   unsigned indices[3]{},count=0;int xs[3]{},ys[3]{};
   for(auto id:g.playtimeParty)if(id)for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==id&&g.s->monsters[i].hp&&!g.s->monsters[i].sleeping&&!g.s->monsters[i].hibernating){indices[count++]=i;break;}
   g.parkLinkCount=0;
-  for(unsigned n=0;n<count;++n){xs[n]=count==1?128:count==2?(n?212:44):n==0?24:n==1?224:124;ys[n]=count==3?(n==2?150:75):120;auto* pet=companion_picture(park,indices[n],xs[n],ys[n],64);run(pet,xs[n],xs[n]+(n%2?-10:10),ys[n],650+n*150);}
+  for(unsigned n=0;n<count;++n){xs[n]=count==1?128:count==2?(n?212:44):n==0?24:n==1?224:124;ys[n]=count==3?(n==2?116:40):82;auto* pet=companion_picture(park,indices[n],xs[n],ys[n],64);run(pet,xs[n],xs[n]+(n%2?-10:10),ys[n],650+n*150);}
   for(unsigned a=0;a<count;++a)for(unsigned b=a+1;b<count;++b){const auto& x=g.s->monsters[indices[a]];const auto& y=g.s->monsters[indices[b]];if(x.sex==y.sex)continue;const unsigned value=compatibility_score(indices[a],indices[b]);g.parkLinkValues[g.parkLinkCount++]=value;
     auto* link=box(park,(xs[a]+xs[b])/2+32-44,(ys[a]+ys[b])/2+24,88,18,0);lv_obj_set_style_bg_opa(link,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(link,0,0);lv_obj_remove_flag(link,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLLABLE|LV_OBJ_FLAG_CLICKABLE));
     for(unsigned heart=0;heart<5;++heart){auto* empty=lv_image_create(link);lv_image_set_src(empty,&bondHearts[0].d);lv_obj_set_pos(empty,heart*18,0);const unsigned part=value>heart*20?std::min(20u,value-heart*20):0;if(part){auto* clip=box(link,heart*18,0,std::max(1u,16*part/20),16,0);lv_obj_set_style_bg_opa(clip,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(clip,0,0);lv_obj_set_style_radius(clip,0,0);lv_obj_remove_flag(clip,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLLABLE|LV_OBJ_FLAG_CLICKABLE));auto* fill=lv_image_create(clip);lv_image_set_src(fill,&bondHearts[1].d);lv_obj_set_pos(fill,0,0);}}
@@ -1400,13 +1416,15 @@ void draw_playtime(lv_obj_t* p){
 void draw_eating(lv_obj_t* p){
  unsigned index=kNoIndex;for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==g.eatingId){index=i;break;}if(index==kNoIndex)return;
  const auto& m=g.s->monsters[index];const bool active=m.hp&&!m.sleeping&&!m.hibernating;
- auto* name=label(p,m.nickname,8,0,312);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);
- auto* pet=active?picture(p,m.species,m.stage,88,20,144,false,static_cast<int>(g.eatingRefused||g.eatingPhase<2?art::Mood::NotHappy:art::Mood::Happy),true,m.sex):companion_picture(p,index,88,20,144);
- if(active&&!g.eatingRefused&&g.eatingPhase<2){lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,pet);lv_anim_set_values(&a,44,47);lv_anim_set_duration(&a,140);lv_anim_set_playback_duration(&a,140);lv_anim_set_repeat_count(&a,2);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);}
- box(p,112,210,104,12,0xa8c4be,3);box(p,120,207,88,4,Cream,1);
- if(!g.eatingRefused&&g.eatingPhase<2){auto* food=lv_image_create(p);lv_image_set_src(food,&icons[static_cast<unsigned>(Icon::Food)].d);lv_image_set_pivot(food,0,0);lv_image_set_scale(food,g.eatingPhase?384:768);lv_obj_set_pos(food,g.eatingPhase?152:140,g.eatingPhase?185:163);}
+ care_hud(p,m,false);
+ auto* name=label(p,m.nickname,8,44,312);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);
+ auto* pet=active?picture(p,m.species,m.stage,96,76,128,false,static_cast<int>(g.eatingRefused||g.eatingPhase<2?art::Mood::NotHappy:art::Mood::Happy),true,m.sex):companion_picture(p,index,96,76,128);
+ if(active&&!g.eatingRefused&&g.eatingPhase<2){lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,pet);lv_anim_set_values(&a,76,79);lv_anim_set_duration(&a,140);lv_anim_set_playback_duration(&a,140);lv_anim_set_repeat_count(&a,2);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);}
+ box(p,112,236,104,12,0xa8c4be,3);box(p,120,233,88,4,Cream,1);
+ if(!g.eatingRefused&&g.eatingPhase<2){auto* food=lv_image_create(p);lv_image_set_src(food,&icons[static_cast<unsigned>(Icon::Food)].d);lv_image_set_pivot(food,0,0);lv_image_set_scale(food,g.eatingPhase?384:768);lv_obj_set_pos(food,g.eatingPhase?152:140,g.eatingPhase?214:197);}
  char status[64];if(!m.hp)std::snprintf(status,sizeof(status),"Still needs revival");else if(g.eatingRefused)std::snprintf(status,sizeof(status),"Already full - no food used");else if(g.eatingPhase<2)std::snprintf(status,sizeof(status),"Eating...");else std::snprintf(status,sizeof(status),m.hunger?"Fed: %u / 100":"Full! %u / 100",100u-m.hunger);
- auto* result=label(p,status,8,231,312);lv_obj_set_style_text_align(result,LV_TEXT_ALIGN_CENTER,0);
+ auto* result=label(p,status,8,258,312);lv_obj_set_style_text_align(result,LV_TEXT_ALIGN_CENTER,0);
+
 }
 bool breed_adult(unsigned i){
   if(i>=g.s->monsterCount||!resident_in_party(i))return false;
@@ -1756,8 +1774,48 @@ void draw_link_teach(lv_obj_t* p){
  const int teacher=hw::readyMindlinkTeacher(*g.s);if(teacher<0){label(p,"Bring an awake adult Hushmallow with 80 affection.",8,32,312);return;}
  avatar_picture(p,g.playerProfile.avatar,36,8,72);companion_picture(p,teacher,190,0,96);label(p,"A warm thought reaches you. Your companion patiently shows you how to answer.",8,112,312);button(p,"Learn Mindlink",4,184,320,48,Command::LinkLearnConfirm);
 }
+void draw_link_effects(lv_obj_t* p);
+void draw_link_live(lv_obj_t* p){
+ using hw::LinkOp;using hw::LinkPage;
+ const auto* v=g.hooks.link_view?g.hooks.link_view():nullptr;
+ auto action=[&](const char* text,int x,int y,int w,LinkOp op,unsigned value=0){return button(p,text,x,y,w,48,Command::LinkControl,unsigned(op),value);};
+ if(!v){label(p,"Watch-to-watch Link is available on the handheld. This phone preview cannot connect to a watch.",8,18,312);return;}
+ if(g.linkUiPage==90){label(p,"Leave this Link session?",8,12,312);label(p,"A confirmed trade stays saved for recovery.",8,64,312);action("Leave",4,160,156,LinkOp::End);button(p,"Stay",172,160,152,48,Command::LinkScreen,0);return;}
+ const bool idle=v->page==LinkPage::Closed||v->page==LinkPage::Result||v->page==LinkPage::Error;
+ if(idle&&g.linkUiPage==1){
+  char text[32];std::snprintf(text,sizeof(text),"Code: %c %c %c",g.linkCode[0]?g.linkCode[0]:'_',g.linkCode[1]?g.linkCode[1]:'_',g.linkCode[2]?g.linkCode[2]:'_');label(p,text,38,0,280);
+  for(unsigned i=0;i<9;++i){char digit[2]={char('1'+i),0};button(p,digit,4+(i%3)*108,45+(i/3)*52,104,46,Command::LinkDigit,i+1);}
+  button(p,"Clear",4,201,104,46,Command::LinkDigit,10);button(p,"0",112,201,104,46,Command::LinkDigit,0);auto* join=button(p,"Join",220,201,104,46,Command::LinkDigit,11);if(std::strlen(g.linkCode)!=3)lv_obj_add_state(join,LV_STATE_DISABLED);return;
+ }
+ if(idle){label(p,v->page==LinkPage::Closed?"Link":v->detail,8,8,312);action("Create Link",4,110,320,LinkOp::Host);button(p,"Join Link",4,170,320,48,Command::LinkScreen,1);button(p,"How to use",4,230,320,44,Command::Open,static_cast<int>(Panel::LinkHowTo));return;}
+ switch(v->page){
+ case LinkPage::Hosting:{char code[16];std::snprintf(code,sizeof(code),"%03u",v->code);label(p,"Your Link code",8,8,312);auto* n=label(p,code,78,52,240);lv_obj_set_style_text_font(n,&lv_font_montserrat_24,0);label(p,"Your friend chooses Join Link and enters these three numbers.",8,116,312);label(p,"B cancels. Code expires after 2 minutes.",8,224,312,Mint);break;}
+ case LinkPage::Joining:label(p,"Finding your friend...",8,24,312);label(p,"Keep the watches nearby. B cancels.",8,108,312);break;
+ case LinkPage::HostApproval:label(p,v->peer,8,8,312);label(p,"Allow this player to connect?",8,58,312);action("Accept",4,158,156,LinkOp::AcceptPeer);action("Decline",172,158,152,LinkOp::Decline);break;
+ case LinkPage::WaitingApproval:label(p,v->peer,8,8,312);label(p,"Waiting for the host to accept...",8,78,312);break;
+ case LinkPage::Ready:label(p,v->peer,8,8,312);if(v->hosting){action("Battle",4,76,320,LinkOp::InviteBattle);action("Trade",4,138,320,LinkOp::InviteTrade);}else label(p,"Connected! Your friend can invite you to battle or trade.",8,78,312);label(p,"B ends Link and switches Bluetooth off.",8,226,312,Mint);break;
+ case LinkPage::Invitation:label(p,v->detail,8,14,312);if(!v->hosting){action("Accept",4,176,156,LinkOp::AcceptInvite);action("Decline",172,176,152,LinkOp::Decline);}break;
+ case LinkPage::Battle:{const auto& b=v->battle;const auto& mine=b.team[v->side][b.active[v->side]].monster;const auto& enemy=b.team[1-v->side][b.active[1-v->side]].monster;
+  if(b.replacing[v->side]||g.linkUiPage==3){label(p,"Choose your next monster",8,0,312);for(unsigned i=0;i<b.count[v->side];++i){const auto& m=b.team[v->side][i].monster;char text[80];std::snprintf(text,sizeof(text),"%s Lv%u HP%u%s",m.nickname,m.level,m.hp,m.hp?"":" KO");auto* choice=action(text,4,42+i*66,320,LinkOp::Replace,i);picture(choice,m.species,m.stage,6,0,44,false,-1,false,m.sex);if(!m.hp)lv_obj_add_state(choice,LV_STATE_DISABLED);}return;}
+  if(g.linkUiPage==2){char title[48];std::snprintf(title,sizeof(title),"Spells - MP %u",mine.mp);label(p,title,8,0,312);for(unsigned i=0;i<mine.activeCount;++i){const unsigned spell=mine.activeSpells[i];const auto& def=spellDefinition(spell);char text[80];std::snprintf(text,sizeof(text),"%s %u MP",def.name,def.mpCost);auto* cast=action(text,4,38+i*38,320,LinkOp::Spell,spell);lv_obj_set_height(cast,34);if(mine.mp<def.mpCost||b.chosen[v->side])lv_obj_add_state(cast,LV_STATE_DISABLED);}return;}
+  char title[72];std::snprintf(title,sizeof(title),"%s Lv%u HP%u",enemy.nickname,enemy.level,enemy.hp);label(p,title,8,0,312);heart_meter(p,enemy.hp*100/std::max(1u,unsigned(stats(enemy).hp)),8,31,312);g.enemySprite=picture(p,enemy.species,enemy.stage,80,42,154,false,-1,false,enemy.sex);draw_link_effects(p);
+  std::snprintf(title,sizeof(title),"%s HP%u MP%u",mine.nickname,mine.hp,mine.mp);label(p,title,8,200,312);
+  if(b.chosen[v->side]||b.replacing[1-v->side])label(p,"Waiting for your friend...",8,242,312);else{action("Attack",4,234,156,LinkOp::Attack);button(p,"Spells",172,234,152,48,Command::LinkScreen,2);}break;}
+ case LinkPage::TradeSelect:{label(p,v->hasLocalOffer?"Offer sent. Waiting...":"Choose a monster to offer",8,0,312);unsigned ids[kMaxMonsters],count=0;for(unsigned i=0;i<g.s->monsterCount;++i){const auto& m=g.s->monsters[i];if(!isEgg(m)&&!m.bred&&!m.partnerId&&!m.sleeping&&!m.hibernating&&m.hp)ids[count++]=i;}
+  for(unsigned n=g.linkRosterPage*3;n<std::min(count,g.linkRosterPage*3+3);++n){const auto& m=g.s->monsters[ids[n]];char text[64];std::snprintf(text,sizeof(text),"%s %s Lv%u",m.nickname,m.sex==unsigned(Sex::Male)?"M":"F",m.level);auto* row=action(text,4,44+(n%3)*62,320,LinkOp::Offer,ids[n]);companion_picture(row,ids[n],4,0,44);}
+  if(!count)label(p,"No available companions to trade.",8,74,312);
+  if(count>3)button(p,"Next page",4,236,320,44,Command::LinkScreen,10+((g.linkRosterPage+1)*3<count?g.linkRosterPage+1:0));
+  break;}
+ case LinkPage::TradeReview:{if(g.linkUiPage==4){const auto a=stats(v->localOffer),b=stats(v->peerOffer);char t[160];std::snprintf(t,sizeof(t),"Yours / Theirs\nHP %u / %u   MP %u / %u\nATK %u / %u DEF %u / %u\nMAG %u / %u SPD %u / %u",a.hp,b.hp,a.mp,b.mp,a.attack,b.attack,a.defense,b.defense,a.magic,b.magic,a.speed,b.speed);label(p,t,8,8,312);button(p,"Back to exchange",4,224,320,48,Command::LinkScreen,0);break;}
+  label(p,"You give         You get",8,0,312);picture(p,v->localOffer.species,v->localOffer.stage,30,28,100,false,-1,false,v->localOffer.sex);picture(p,v->peerOffer.species,v->peerOffer.stage,195,28,100,false,-1,false,v->peerOffer.sex);char t[80];std::snprintf(t,sizeof(t),"%s %s Lv%u",v->localOffer.nickname,v->localOffer.sex==unsigned(Sex::Male)?"M":"F",v->localOffer.level);label(p,t,8,136,312);std::snprintf(t,sizeof(t),"For %s %s Lv%u",v->peerOffer.nickname,v->peerOffer.sex==unsigned(Sex::Male)?"M":"F",v->peerOffer.level);label(p,t,8,165,312);button(p,"Compare stats",4,202,156,44,Command::LinkScreen,4);auto* yes=action(v->localConfirmed?"Confirmed":"Confirm",172,202,152,LinkOp::ConfirmTrade);if(v->localConfirmed)lv_obj_add_state(yes,LV_STATE_DISABLED);label(p,"Both confirm = final. B cancels before exchange.",8,254,312,Mint);break;}
+ case LinkPage::Recovering:label(p,"Saving the exchange",8,12,312);label(p,v->detail,8,70,312);label(p,"Keep both watches on. B closes for now; reconnect to recover.",8,174,312,Mint);break;
+ default:label(p,v->detail,8,20,312);break;
+ }
+}
 void draw_link_howto(lv_obj_t* p){
- label(p,"Mindlink is your skill. The Link is a permanent device in Bag > Story.",8,16,312);label(p,"PvP: no items. Choose one attack or spell per turn. Both players must confirm trades. B backs out safely.",8,96,312);button(p,"Open my Link",4,184,320,48,Command::LinkOpen);
+ const unsigned page=std::min(3u,g.linkUiPage);
+ const char* lessons[]={"Open Bag > Story > Link. One player taps Create Link. The other taps Join Link and enters the same three numbers.","Keep both watches nearby. The host sees the joining player's name and taps Accept. B ends Link and turns Bluetooth off.","The host chooses Battle; the friend accepts. Your featured monster leads. Choose one attack or spell each turn. No items. Choose a replacement after a knockout.","For Trade, both choose a monster. Compare stats and review the pair. Both must Confirm. Then the exchange is final and saved. If interrupted, reconnect with that same player to finish."};
+ label(p,lessons[page],8,12,312);if(page<3)button(p,"Next",4,196,320,48,Command::LinkScreen,page+1);else button(p,"Try my Link",4,196,320,48,Command::LinkOpen);
 }
 void draw_breed_preview(lv_obj_t* p){
  const auto plan=breedingSpellOptions(*g.s,g.parentA,g.parentB);if(plan.childSpecies>=kSpeciesCount)return;
@@ -2482,6 +2540,7 @@ void draw_quests(lv_obj_t *p) {
   button(p, g.completedQuests ? "Completed *" : "Completed", 112, 0, 102, 40, Command::QuestTab, 1);
   button(p,"Journal",220,0,104,40,Command::Open,static_cast<int>(Panel::Journal),0,journal_attention());
   int y = 52;
+  if(link_quest()&&((link_quest()==4)==g.completedQuests)){button(p,link_quest()==4?"Link project - completed":"The Link project",4,y,320,48,Command::Open,static_cast<int>(Panel::LinkQuest));y+=60;}
   if (g.completedQuests) {
     char text[144];
     for (unsigned town = 0; town < 3; ++town) {
@@ -2872,10 +2931,11 @@ void draw_event(lv_obj_t *p) {
  char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Auto in %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");label(p,timer,8,0,310,Mint);
 }
 void draw_berry(lv_obj_t *p) {
+  if(selected())care_hud(p,*selected());
   for (int i = 0; i < 3; ++i) {
     auto *im = lv_image_create(p);
     lv_image_set_src(im, &icons[static_cast<int>(Icon::Heart)].d);
-    lv_obj_set_pos(im, 124 + i * 28, 2);
+    lv_obj_set_pos(im, 124 + i * 28, 80);
     if (i >= g.gameScore)
       lv_obj_set_style_opa(im, 70, 0);
   }
@@ -2889,12 +2949,13 @@ void draw_berry(lv_obj_t *p) {
   box(p, 119, 235, 90, 10, 0x627d5e, 4);
 }
 void draw_memory(lv_obj_t *p) {
+  if(selected())care_hud(p,*selected());
   const int item[] = {2, 3, 5, 6};
   for (int i = 0; i < 8; ++i) {
-    int x = (i % 4) * 82, y = (i / 4) * 106 + 10;
-    auto *card = button(p, "", x, y, 76, 94, Command::GameCard, i);
+    int x = (i % 4) * 82, y = (i / 4) * 88 + 92;
+    auto *card = button(p, "", x, y, 76, 76, Command::GameCard, i);
     if ((g.memoryMatched & (1u << i)) || i == g.memoryFirst || i == g.memorySecond)
-      tile(card, "care", item[g.memoryCards[i]], 14, 22, 48);
+      tile(card, "care", item[g.memoryCards[i]], 14, 14, 48);
     else {
       auto *im = lv_image_create(card);
       lv_image_set_src(im, &icons[static_cast<int>(Icon::Star)].d);
@@ -3375,9 +3436,10 @@ void draw_panel() {
     draw_playtime(p);
     break;
   case Panel::Games:
-    button(p, LV_SYMBOL_CHARGE, 12, 52, 140, 130, Command::GameStart, 0);
-    tile(p, "care", 3, 58, 81, 48);
-    button(p, LV_SYMBOL_SHUFFLE, 176, 52, 140, 130, Command::GameStart, 1);
+    if(selected())care_hud(p,*selected());
+    button(p, LV_SYMBOL_CHARGE, 12, 100, 140, 146, Command::GameStart, 0);
+    tile(p, "care", 3, 58, 143, 48);
+    button(p, LV_SYMBOL_SHUFFLE, 176, 100, 140, 146, Command::GameStart, 1);
     break;
   case Panel::Berry:
     draw_berry(p);
@@ -3386,6 +3448,7 @@ void draw_panel() {
     draw_memory(p);
     break;
   case Panel::Nearby: {
+    if(g.hooks.link_view){draw_link_live(p);break;}
     const bool owned=g.hooks.link_owned&&g.hooks.link_owned();
     if(!owned&&!g.developerNearby){label(p,"",8,8,310);break;}
     const bool on=g.hooks.nearby_enabled&&g.hooks.nearby_enabled();
@@ -3498,7 +3561,7 @@ void draw_panel() {
     lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
-  const bool paged=g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
+  const bool paged=g.panel!=Panel::Care&&g.panel!=Panel::Nearby&&g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
     g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
     !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
   g.contentPages=1;g.pageLabel=nullptr;
@@ -3586,6 +3649,7 @@ void draw_guardian_story() {
   label(scene,progress,10,SCENE_H-18,340,Mint);
 }
 #include "battle_effects.inc"
+void draw_link_effects(lv_obj_t* p){draw_battle_effects(p);}
 void draw_battle() {
   auto &b = g.s->battle;
   g.actor=activeBattleSlot(*g.s);
@@ -3966,7 +4030,6 @@ void talk() {
     cue(UiCue::Error);
     return;
   }
-  if(t==1&&g.s->world.guardianDefeated[1]&&near(3,2)&&hw::hasBredCompanion(*g.s)){open(Panel::LinkQuest);return;}
   if (near(3, 2)) {
     if (!g.s->world.guardianDefeated[t]) {
       hw_ui_notice(town_names[t], town_story(t));
@@ -4058,6 +4121,7 @@ void interact() {
       }
     } else if (t == 0 && g.s->world.guardianDefeated[0])
       open(Panel::Arena);
+    else if(t==1&&g.s->world.guardianDefeated[1]&&hw::hasBredCompanion(*g.s))open(Panel::LinkQuest);
     else
       hw_ui_notice(t == 1 ? "Neri" : town_names[t],
                    t == 1 ? town_story(t)
@@ -4120,6 +4184,7 @@ void finish_eating(){
 bool feed_scene(unsigned index,Panel destination){
  if(g.panel==Panel::Eating||index>=g.s->monsterCount||any_battle()||g.s->event.type!=EncounterType::None||g.s->pendingRecruitId)return false;
  const auto& m=g.s->monsters[index];const bool refused=!m.sleeping&&!m.hibernating&&!m.hunger;
+ g.careBeforeFood=careMeters(m).hunger;g.careBeforeBond=m.bond;
  if(!refused&&!dispatch({ActionKind::Feed,static_cast<unsigned short>(index)}))return false;
  g.eatingId=m.id;g.eatingAt=lv_tick_get();g.eatingPhase=refused?2:0;g.eatingRefused=refused;g.eatingReturn=destination;g.selected=index;open(Panel::Eating);return true;
 }
@@ -4220,6 +4285,9 @@ void command(Command c, int a, int b) {
     const auto r=openingName?g.hooks.opening_next(3,lv_textarea_get_text(g.petNameInput)):g.hooks.rename_pet(g.renameId,lv_textarea_get_text(g.petNameInput));
     if(r){g.petNameInput=nullptr;if(openingName)close();else command(Command::Back,0,0);cue(UiCue::Happy);}else{std::snprintf(g.renameError,sizeof(g.renameError),"%s",r.message);g.dirty=true;}break;
   }
+  case Command::LinkScreen:if(a>=10){g.linkRosterPage=a-10;g.linkUiPage=0;}else g.linkUiPage=a;g.dirty=true;break;
+  case Command::LinkDigit:{if(a==10)g.linkCode[0]=0;else if(a==11&&std::strlen(g.linkCode)==3){if(g.hooks.link_action&&g.hooks.link_action(unsigned(hw::LinkOp::Join),std::strtoul(g.linkCode,nullptr,10)))g.linkUiPage=0;}else if(a<10&&std::strlen(g.linkCode)<3){const auto len=std::strlen(g.linkCode);g.linkCode[len]='0'+a;g.linkCode[len+1]=0;}g.dirty=true;break;}
+  case Command::LinkControl:if(g.hooks.link_action){if(g.hooks.link_action(a,b)){g.linkUiPage=0;g.dirty=true;}else cue(UiCue::Error);}break;
   case Command::LinkOpen:
     if(g.hooks.link_owned&&g.hooks.link_owned()){open(Panel::Nearby);start_link_session();}
     break;
@@ -4303,6 +4371,7 @@ void command(Command c, int a, int b) {
     if(g.panel==Panel::Playtime){finish_pet_game(Panel::Care);break;}
     if(g.panel==Panel::Display&&g.hooks.set_display_brightness)g.hooks.set_display_brightness(g.brightnessOriginal,false);
     if(g.resetConfirm){close();open(Panel::Settings);break;}
+    if(g.panel==Panel::Nearby&&g.hooks.link_view){const auto* v=g.hooks.link_view();if(g.linkUiPage){g.linkUiPage=0;g.dirty=true;break;}if(v&&v->page==hw::LinkPage::Battle){g.linkUiPage=90;g.dirty=true;break;}end_link_session();close();break;}
     if(g.panel==Panel::Nearby)end_link_session();
     if(g.wifiTyping){capture_wifi_input();g.wifiTyping=false;g.dirty=true;break;}
     if(g.wifiPicking){g.wifiPicking=false;g.dirty=true;break;}
@@ -5204,10 +5273,11 @@ void command(Command c, int a, int b) {
     command(Command::PetMenu,0,0);
     break;
   case Command::GameStart:
+    if(selected()){g.careBeforePlay=careMeters(*selected()).play;g.careBeforeBond=selected()->bond;}
     if(!selected()||!selected()->hp||selected()->sleeping||selected()->hibernating){hw_ui_notice("Play","Your companion needs to be awake and healthy enough to play.");break;}
     g.gameScore = g.gameAttempts = 0;
     g.berryX = 34 + (lv_tick_get() % 220);
-    g.berryY = 29;
+    g.berryY = 104;
     g.gameFrame = lv_tick_get();
     g.memoryFirst = g.memorySecond = -1;
     g.memoryMatched = 0;
@@ -5230,7 +5300,7 @@ void command(Command c, int a, int b) {
       finish_pet_game(Panel::Care);
       cue(UiCue::Happy, g.s->monsters[g.selected].species);
     } else {
-      g.berryY = 29;
+      g.berryY = 104;
       g.berryX = 34 + ((lv_tick_get() + g.gameAttempts * 41) % 220);
       g.dirty = true;
     }
@@ -5344,13 +5414,14 @@ void hw_ui_tick() {
     else for(auto id:g.playtimeParty)if(id)for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==id){const auto& m=g.s->monsters[i];if(m.hp&&!m.sleeping&&!m.hibernating)dispatch({ActionKind::Play,static_cast<unsigned short>(i)});break;}
     g.playtimeParty.fill(0);
   }
-  if(g.linkSessionActive&&g.panel!=Panel::Nearby)end_link_session();
-  if(g.panel==Panel::Nearby){
+  if(!g.hooks.link_view&&g.linkSessionActive&&g.panel!=Panel::Nearby)end_link_session();
+  if(g.panel==Panel::Nearby&&!g.hooks.link_view){
     const bool on=g.hooks.nearby_enabled&&g.hooks.nearby_enabled();
     const unsigned status=(on?1u:0u)|((g.hooks.nearby_radio_active&&g.hooks.nearby_radio_active())?2u:0u);
     if(!on)g.linkSessionActive=false;
     if(status!=g.linkStatus){g.linkStatus=status;g.dirty=true;}
   }
+  if(g.panel==Panel::Nearby&&g.hooks.link_view){const auto* v=g.hooks.link_view();if(v&&v->page==hw::LinkPage::Battle){const auto& b=v->battle;if(b.turn!=g.lastLinkBattleTurn){if(g.lastLinkBattleTurn&&b.turn>1){const auto spell=b.lastSpell[v->side];g.battleFx=(b.lastDamage[v->side]?1:0)|(b.lastDamage[1-v->side]?2:0)|(spell<kSpellCount?4:0);g.battleFxSpell=spell;g.battleFxSpecies=b.team[1-v->side][b.active[1-v->side]].monster.species;g.battleDamage=b.lastDamage[v->side];g.battleFxUntil=now+720;const auto art=spell_effect(spell);cue(spell<kSpellCount?(art==BattleArt::Fire?UiCue::Fire:art==BattleArt::Ice?UiCue::Ice:art==BattleArt::Heal?UiCue::Heal:UiCue::Magic):UiCue::Hit);g.dirty=true;}g.lastLinkBattleTurn=b.turn;}}else g.lastLinkBattleTurn=0;}
   if(g.hooks.battery_status&&now-g.batteryAt>=5000){
     g.batteryAt=now;const auto b=g.hooks.battery_status();
     if(b.available!=g.battery.available||b.charging!=g.battery.charging||b.percent!=g.battery.percent){g.battery=b;if(g.panel==Panel::None&&!g.setupActive)g.dirty=true;}
@@ -5403,10 +5474,10 @@ void hw_ui_tick() {
   }
   if (g.panel == Panel::Berry && !ui_pointer_held() && now - g.gameFrame >= 100) {
     g.gameFrame = now;
-    g.berryY += 9;
+    g.berryY += 5;
     if (g.berryY > g.berryFloor) {
       ++g.gameAttempts;
-      g.berryY = 29;
+      g.berryY = 104;
       g.berryX = 34 + ((now + g.gameAttempts * 41) % 220);
       if (g.gameAttempts >= 6) {
         finish_pet_game(Panel::Games);

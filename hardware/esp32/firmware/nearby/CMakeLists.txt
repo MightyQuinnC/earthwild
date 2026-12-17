@@ -1,4 +1,4 @@
-idf_component_register(SRCS "hw_nearby.cpp" "nearby_protocol.cpp"
+idf_component_register(SRCS "hw_nearby.cpp" "link_ble.cpp" "nearby_protocol.cpp"
   INCLUDE_DIRS "." REQUIRES bt esp_timer nvs_flash)
 target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
 if(CONFIG_HW_NEARBY_BLE AND CONFIG_BT_NIMBLE_SECURITY_ENABLE

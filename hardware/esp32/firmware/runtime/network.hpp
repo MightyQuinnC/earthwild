@@ -17,10 +17,10 @@ bool network_init();
 bool network_connect(const char* ssid,const char* password);
 bool network_reconnect();
 void network_set_idle(bool idle);
-void network_tick(std::uint64_t localMinute,unsigned bedMinute,unsigned wakeMinute,bool displayAsleep);
+void network_tick(std::uint64_t localMinute,unsigned bedMinute,unsigned wakeMinute,bool displayAsleep,bool externalPower=false,bool safeToUpdate=true);
 NetworkStatus network_status();
-bool network_check_update();
-bool network_install_update();
+bool network_check_update(bool automatic=false);
+bool network_install_update(bool automatic=false);
 // Only the game task may call after flushing its latest save successfully.
 bool network_activate_update();
 constexpr std::uint32_t kReleaseBuild=78;

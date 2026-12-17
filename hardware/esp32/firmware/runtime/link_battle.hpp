@@ -21,7 +21,8 @@ inline bool validLinkMonster(const hearthwild::Monster& m){using namespace heart
  return true;
 }
 inline bool startLinkBattle(LinkBattle& b,const hearthwild::Monster* a,unsigned na,const hearthwild::Monster* c,unsigned nc,std::uint32_t seed){
- if(!a||!c||!na||!nc||na>3||nc>3)return false;LinkBattle next{};next.rng=seed?seed:1;
+ if(!a||!c||!na||!nc||na>3||nc>3)return false;
+ LinkBattle next{};next.rng=seed?seed:1;
  for(unsigned side=0;side<2;++side){const auto* source=side?c:a;const unsigned n=side?nc:na;for(unsigned i=0;i<n;++i){const auto& m=source[i];if(!validLinkMonster(m)||!m.hp||m.sleeping||m.hibernating)return false;next.team[side][i].monster=m;auto& copy=next.team[side][i].monster;const auto st=hearthwild::stats(copy);copy.hp=st.hp;copy.mp=st.mp;copy.persistentShield=0;copy.persistentShieldTurns=0;}next.count[side]=n;}
  b=next;return true;
 }

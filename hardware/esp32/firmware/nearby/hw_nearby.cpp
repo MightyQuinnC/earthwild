@@ -1,5 +1,6 @@
 #include "hw_nearby.h"
 #include "sdkconfig.h"
+#include "link_ble.hpp"
 
 #if defined(CONFIG_HW_NEARBY_BLE) && CONFIG_HW_NEARBY_BLE
 #include "nearby_protocol.hpp"
@@ -88,6 +89,7 @@ void advertiseIfNeeded() {
 }
 void scanCycle(ble_npl_event*) {
   if (!synchronized || !wanted()) return;
+  if(hw_link::active()){hearthwild_nearby::Packet packet;portENTER_CRITICAL(&mutex);packet=localPet;portEXIT_CRITICAL(&mutex);hw_link::host_tick(ownAddressType,packet.token,packet.species,packet.stage);ble_npl_callout_reset(&cycle,ble_npl_time_ms_to_ticks32(20));return;}
   advertiseIfNeeded();
   if (!ble_gap_disc_active()) {
     ble_gap_disc_params params{};
@@ -103,11 +105,13 @@ void scanCycle(ble_npl_event*) {
 void applyControl(ble_npl_event*) {
   if (!synchronized) return;
   if (!wanted()) {
+    hw_link::host_stop();
     ble_npl_callout_stop(&cycle);
     if (ble_gap_disc_active()) ble_gap_disc_cancel();
     if (ble_gap_adv_active()) ble_gap_adv_stop();
     return;
   }
+  if(hw_link::active()){scanCycle(nullptr);return;}
   advertiseIfNeeded();
   // A pet repaint must not restart or extend the scan duty cycle.
   if (!ble_npl_callout_is_active(&cycle)) scanCycle(nullptr);
@@ -119,7 +123,7 @@ void onReset(int reason) {
 void onSync() {
   ble_addr_t address{};
   // Session-only non-resolvable address, not the board's persistent public MAC.
-  int rc=ble_hs_id_gen_rnd(1,&address);
+  int rc=ble_hs_id_gen_rnd(hw_link::active()?0:1,&address);
   if (!rc) rc=ble_hs_id_set_rnd(address.val);
   if (rc) {
     ESP_LOGW(kTag,"Private advertising address unavailable (%d)",rc);
@@ -127,6 +131,7 @@ void onSync() {
   }
   ownAddressType=BLE_OWN_ADDR_RANDOM;
   synchronized=true;
+  hw_link::host_synced();
   postControl();
 }
 void hostTask(void*) {
@@ -168,6 +173,7 @@ bool startStack() {
     return cleanupStartFailure();
   }
   calloutReady=true;
+  if(hw_link::active())hw_link::host_init(postControl);
   ble_hs_cfg.reset_cb=onReset;
   ble_hs_cfg.sync_cb=onSync;
   initialized=true;

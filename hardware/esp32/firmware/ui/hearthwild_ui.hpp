@@ -1,5 +1,6 @@
 #pragma once
 #include "family_archive.hpp"
+#include "../runtime/link_view.hpp"
 #include "../runtime/birthday_memory.hpp"
 #include "hearthwild.hpp"
 
@@ -40,6 +41,8 @@ struct UiHooks {
   unsigned (*link_quest_phase)() = nullptr;
   unsigned (*link_lesson)() = nullptr;
   Result (*link_story)(unsigned action) = nullptr;
+  const hw::LinkView* (*link_view)()=nullptr;
+  bool (*link_action)(unsigned action,unsigned value)=nullptr;
   bool (*link_owned)() = nullptr;
   const char* (*device_info)() = nullptr;
   Result (*rename_pet)(EntityId, const char*) = nullptr;

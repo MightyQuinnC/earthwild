@@ -87,4 +87,8 @@ the parent workspace. Keep browser distribution files synchronized from the
 shared native sources before publishing updates.
 
 
-Installed 2.06-inch watch release: **0.1.29** — [maximum volume, paged dialogue and A/B navigation](releases/earthwild-0.1.29-watch-volume.md).
+Watch OTA release: **0.1.78** — [signed firmware downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+
+The permanent Link is built with Neri after a bred adult Hushmallow teaches Mindlink. Create Link displays a three-digit code; Join Link uses a large number pad, and the host accepts the joining player. Friendly battles prohibit items. Trades require both confirmations and retain names, spells, stats and family history, with saved interruption recovery.
+
+Saved Wi-Fi stays connected on external power and turns off after unplugging. Automatic signed updates run while plugged in during bedtime; manual update checks remain available on battery. Food and Affection stay in fixed positions across the care, feeding and game screens.

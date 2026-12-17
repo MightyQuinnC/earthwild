@@ -30,12 +30,16 @@ struct CoupleRecord {
   std::uint16_t reserved=0;
   std::uint32_t separatedAwakeMinutes=0;
 };
-enum class ArchiveRecordKind : std::uint8_t { Birth=1, Couple=2, ColdPet=3 };
+struct FamilyOrigin { EntityId local=0; GameUuid game{}; EntityId birth=0; };
+struct TradeReceipt { GameUuid transaction{}; EntityId outgoing=0,incoming=0; };
+enum class ArchiveRecordKind : std::uint8_t { Birth=1, Couple=2, ColdPet=3, Origin=4, Trade=5 };
 struct ArchiveRecord {
   ArchiveRecordKind kind=ArchiveRecordKind::Birth;
   FamilyNode birth{};
   CoupleRecord couple{};
   PetRecord pet{};
+  FamilyOrigin origin{};
+  TradeReceipt trade{};
 };
 // At most twins plus two cold nursery evictions and a couple in one transaction.
 // The codec rejects oversized batches rather than truncating any record.
@@ -44,6 +48,9 @@ struct ArchiveBatch { std::uint8_t count=0; ArchiveRecord records[kArchiveBatchR
 class FamilyArchive {
 public:
   explicit FamilyArchive(hw::ArchiveBlobStore& store):store_(store){}
+  ArchiveStatus origin(GameUuid, ArchiveRef, EntityId, FamilyOrigin&) const;
+  ArchiveStatus findOrigin(GameUuid, ArchiveRef, GameUuid source,EntityId birth,EntityId& local) const;
+  ArchiveStatus tradeReceipt(GameUuid, ArchiveRef, GameUuid transaction,TradeReceipt&) const;
   ArchiveStatus readBatch(GameUuid, ArchiveRef, ArchiveBatch&, ArchiveRef& previous) const;
   ArchiveStatus appendBatch(GameUuid, ArchiveRef expectedHead, const ArchiveBatch&, ArchiveRef& stagedHead);
   ArchiveStatus getPet(GameUuid, ArchiveRef, EntityId, PetRecord&) const;

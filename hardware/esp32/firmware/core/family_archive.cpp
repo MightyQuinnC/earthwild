@@ -69,6 +69,8 @@ bool validNode(const FamilyNode& n){
 bool sameBirth(const FamilyNode& a,const FamilyNode& b){return a.id==b.id&&a.parentA==b.parentA&&a.parentB==b.parentB&&a.generation==b.generation&&a.species==b.species;}
 bool validRecord(const ArchiveRecord& r){
  switch(r.kind){
+ case ArchiveRecordKind::Origin:return r.origin.local&&r.origin.birth&&(r.origin.game.low||r.origin.game.high);
+ case ArchiveRecordKind::Trade:return (r.trade.transaction.low||r.trade.transaction.high)&&r.trade.outgoing&&r.trade.outgoing!=r.trade.incoming;
  case ArchiveRecordKind::Birth:return validNode(r.birth);
  case ArchiveRecordKind::ColdPet:return validNode(r.pet.family)&&r.pet.format==kArchivePetFormat&&r.pet.monsterBytes==sizeof(Monster)&&r.pet.monsterBytes<=kArchivePetBytes;
  case ArchiveRecordKind::Couple:{const auto& c=r.couple;if(!c.a||!c.b||c.a==c.b||c.childCount>2||c.affection>100||c.reserved)return false;for(unsigned i=0;i<c.childCount;++i)if(c.children[i]<=c.a||c.children[i]<=c.b||(i&&c.children[i]==c.children[0]))return false;for(unsigned i=c.childCount;i<2;++i)if(c.children[i])return false;return true;}
@@ -92,6 +94,8 @@ void encodeRecord(Writer& w,const ArchiveRecord& r){
  w.number(static_cast<unsigned>(r.kind),1);
  if(r.kind==ArchiveRecordKind::Birth){w.number(64,2);w.node(r.birth);}
  else if(r.kind==ArchiveRecordKind::Couple){const auto& c=r.couple;w.number(40,2);w.number(c.a,8);w.number(c.b,8);w.number(c.children[0],8);w.number(c.children[1],8);w.number(c.childCount,1);w.number(c.affection,1);w.number(c.reserved,2);w.number(c.separatedAwakeMinutes,4);}
+ else if(r.kind==ArchiveRecordKind::Origin){w.number(32,2);w.number(r.origin.local,8);w.number(r.origin.game.low,8);w.number(r.origin.game.high,8);w.number(r.origin.birth,8);}
+ else if(r.kind==ArchiveRecordKind::Trade){w.number(32,2);w.number(r.trade.transaction.low,8);w.number(r.trade.transaction.high,8);w.number(r.trade.outgoing,8);w.number(r.trade.incoming,8);}
  else {w.number(68+r.pet.monsterBytes,2);w.node(r.pet.family);w.number(r.pet.format,2);w.number(r.pet.monsterBytes,2);w.data(r.pet.monster,r.pet.monsterBytes);}
 }
 bool decodeRecord(Reader& in,ArchiveRecord& r){
@@ -100,6 +104,8 @@ bool decodeRecord(Reader& in,ArchiveRecord& r){
  if(r.kind==ArchiveRecordKind::Birth){if(count!=64)return false;data.node(r.birth);}
  else if(r.kind==ArchiveRecordKind::Couple){if(count!=40)return false;auto& c=r.couple;c.a=data.number(8);c.b=data.number(8);c.children[0]=data.number(8);c.children[1]=data.number(8);c.childCount=data.number(1);c.affection=data.number(1);c.reserved=data.number(2);c.separatedAwakeMinutes=data.number(4);}
  else if(r.kind==ArchiveRecordKind::ColdPet){data.node(r.pet.family);r.pet.format=data.number(2);r.pet.monsterBytes=data.number(2);if(r.pet.monsterBytes>kArchivePetBytes)return false;data.data(r.pet.monster,r.pet.monsterBytes);}
+ else if(r.kind==ArchiveRecordKind::Origin){if(count!=32)return false;r.origin.local=data.number(8);r.origin.game.low=data.number(8);r.origin.game.high=data.number(8);r.origin.birth=data.number(8);}
+ else if(r.kind==ArchiveRecordKind::Trade){if(count!=32)return false;r.trade.transaction.low=data.number(8);r.trade.transaction.high=data.number(8);r.trade.outgoing=data.number(8);r.trade.incoming=data.number(8);}
  else return false;
  return data.ok&&!data.left&&validRecord(r);
 }
@@ -204,10 +210,28 @@ ArchiveStatus FamilyArchive::listPets(GameUuid uuid,ArchiveRef head,EntityId aft
 ArchiveStatus FamilyArchive::listChildren(GameUuid uuid,ArchiveRef head,EntityId parent,EntityId after,FamilyNode* rows,std::uint8_t capacity,std::uint8_t& count,bool& more)const{if(!parent)return ArchiveStatus::Missing;return page(*this,uuid,head,after,rows,capacity,count,more,[&](const FamilyNode& n){return n.parentA==parent||n.parentB==parent;});}
 ArchiveStatus FamilyArchive::related(GameUuid uuid,ArchiveRef head,EntityId a,EntityId b,bool& output)const{
  if(!a||!b)return ArchiveStatus::Missing;
+ bool hasOrigins=false;
  IdSet aa,bb;if(!aa.insert(a)||!bb.insert(b))return ArchiveStatus::Full;bool shared=false;
- const auto status=walk(*this,uuid,head,[&](const ArchiveRecord& r){if(r.kind!=ArchiveRecordKind::Birth)return ArchiveStatus::Ok;const auto& n=r.birth;const bool first=aa.contains(n.id),second=bb.contains(n.id);if(first&&second)shared=true;if(first){aa.erase(n.id);if(!aa.insert(n.parentA)||!aa.insert(n.parentB))return ArchiveStatus::Full;}if(second){bb.erase(n.id);if(!bb.insert(n.parentA)||!bb.insert(n.parentB))return ArchiveStatus::Full;}return ArchiveStatus::Ok;});
+ const auto status=walk(*this,uuid,head,[&](const ArchiveRecord& r){if(r.kind==ArchiveRecordKind::Origin)hasOrigins=true;if(r.kind!=ArchiveRecordKind::Birth)return ArchiveStatus::Ok;const auto& n=r.birth;const bool first=aa.contains(n.id),second=bb.contains(n.id);if(first&&second)shared=true;if(first){aa.erase(n.id);if(!aa.insert(n.parentA)||!aa.insert(n.parentB))return ArchiveStatus::Full;}if(second){bb.erase(n.id);if(!bb.insert(n.parentA)||!bb.insert(n.parentB))return ArchiveStatus::Full;}return ArchiveStatus::Ok;});
  if(status!=ArchiveStatus::Ok)return status;
  if(!aa.empty()||!bb.empty())return ArchiveStatus::Missing;
+
+ if(!shared&&hasOrigins){
+  std::vector<FamilyOrigin> left,right;
+  auto collect=[&](EntityId root,std::vector<FamilyOrigin>& out){std::vector<EntityId> todo{root},seen;while(!todo.empty()){const auto id=todo.back();todo.pop_back();if(std::find(seen.begin(),seen.end(),id)!=seen.end())continue;seen.push_back(id);FamilyNode node{};auto status=parents(uuid,head,id,node);if(status!=ArchiveStatus::Ok)return status;FamilyOrigin o{};status=origin(uuid,head,id,o);if(status!=ArchiveStatus::Ok)return status;out.push_back(o);if(node.parentA){todo.push_back(node.parentA);todo.push_back(node.parentB);}}return ArchiveStatus::Ok;};
+  auto checked=collect(a,left);if(checked!=ArchiveStatus::Ok)return checked;checked=collect(b,right);if(checked!=ArchiveStatus::Ok)return checked;
+  for(const auto& x:left)for(const auto& y:right)if(x.game.low==y.game.low&&x.game.high==y.game.high&&x.birth==y.birth)shared=true;
+ }
  output=shared;return ArchiveStatus::Ok;
+}
+ArchiveStatus FamilyArchive::origin(GameUuid uuid,ArchiveRef head,EntityId id,FamilyOrigin& out)const{
+ FamilyOrigin found{id,uuid,id};bool hit=false;const auto status=walk(*this,uuid,head,[&](const ArchiveRecord& r){if(r.kind==ArchiveRecordKind::Origin&&r.origin.local==id){if(hit&&(r.origin.game.low!=found.game.low||r.origin.game.high!=found.game.high||r.origin.birth!=found.birth))return ArchiveStatus::Corrupt;found=r.origin;hit=true;}return ArchiveStatus::Ok;});if(status==ArchiveStatus::Ok)out=found;return status;
+}
+ArchiveStatus FamilyArchive::findOrigin(GameUuid uuid,ArchiveRef head,GameUuid source,EntityId birth,EntityId& out)const{
+ EntityId found=source.low==uuid.low&&source.high==uuid.high?birth:0;
+ const auto status=walk(*this,uuid,head,[&](const ArchiveRecord& r){if(r.kind==ArchiveRecordKind::Origin&&r.origin.game.low==source.low&&r.origin.game.high==source.high&&r.origin.birth==birth)found=found?std::min(found,r.origin.local):r.origin.local;return ArchiveStatus::Ok;});if(status!=ArchiveStatus::Ok)return status;if(!found)return ArchiveStatus::Missing;FamilyNode node{};auto checked=parents(uuid,head,found,node);if(checked==ArchiveStatus::Ok)out=found;return checked;
+}
+ArchiveStatus FamilyArchive::tradeReceipt(GameUuid uuid,ArchiveRef head,GameUuid tx,TradeReceipt& out)const{
+ bool found=false;TradeReceipt receipt{};const auto status=walk(*this,uuid,head,[&](const ArchiveRecord& r){if(r.kind==ArchiveRecordKind::Trade&&r.trade.transaction.low==tx.low&&r.trade.transaction.high==tx.high){if(found&&(receipt.outgoing!=r.trade.outgoing||receipt.incoming!=r.trade.incoming))return ArchiveStatus::Corrupt;receipt=r.trade;found=true;}return ArchiveStatus::Ok;});if(status!=ArchiveStatus::Ok)return status;if(!found)return ArchiveStatus::Missing;out=receipt;return ArchiveStatus::Ok;
 }
 } // namespace hearthwild

@@ -118,3 +118,11 @@ clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Irunti
 "$out/player-settings-tests"
 clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Itests/nvs-fakes -Icore runtime/nvs_platform.cpp tests/nvs_platform_tests.cpp -o "$out/nvs-platform-tests"
 "$out/nvs-platform-tests"
+
+for test in battle_turn_budget link_battle link_trade link_multiplayer; do
+ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/archive_transaction.cpp runtime/save_journal.cpp "tests/${test}_tests.cpp" -o "$out/${test}-tests"
+ "$out/${test}-tests"
+done
+
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/platform_clock.cpp runtime/save_journal.cpp tests/link_story_tests.cpp -o "$out/link-story-tests"
+"$out/link-story-tests"

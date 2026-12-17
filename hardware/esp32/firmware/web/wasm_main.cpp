@@ -538,6 +538,7 @@ int main() {
   hooks.display_brightness=[](){return browserBrightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){return setBrowserBrightness(percent,persist)?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved.");};
   hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.78";};hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.78";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
+  hooks.link_view=[]()->const hw::LinkView*{return nullptr;};hooks.link_action=[](unsigned,unsigned){return false;};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};
   setBrowserBrightness(browserBrightness(),false);hw_ui_init(&game,hooks);
   if(!storageOk){if(!browser_can_write())browser_storage_reason(recoveryMessage,sizeof(recoveryMessage));hw_ui_notice("Saved game",recoveryMessage);recoveryNoticePending=false;}
