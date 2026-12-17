@@ -176,6 +176,7 @@ constexpr std::uint32_t kCompanionRulesTag = 0x45574431;
 unsigned featuredPartySlot(const State&);
 unsigned activeBattleSlot(const State&);
 bool needsReplacement(const State&);
+bool battleItemUsed(const State&);
 unsigned revivalCount(const State&);
 constexpr unsigned kInnPrice=10,kInnRestSeconds=600;
 bool innResting(const Monster&);

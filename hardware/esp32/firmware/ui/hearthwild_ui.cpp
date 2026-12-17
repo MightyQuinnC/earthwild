@@ -2814,6 +2814,7 @@ int battle_item_fit(unsigned item,unsigned slot){
   return -1;
 }
 void draw_items(lv_obj_t *p) {
+  if(battleItemUsed(*g.s)){label(p,"Item used this turn. Choose an attack or spell. B returns to battle.",8,12,310);return;}
   const char *names[] = {"Meat", "Glazed Meat", "Star Roast", "Medicine", "Ether", "Revival seed"};
   unsigned values[] = {g.s->inventory.treats[0], g.s->inventory.treats[1], g.s->inventory.treats[2],
                        g.s->inventory.medicine, g.s->inventory.ether, revivalCount(*g.s)};
@@ -3630,7 +3631,8 @@ void draw_battle() {
   } else {
     button(commandBox, "Attack", 8, 8, 164, 52, Command::BattleAttack);
     button(commandBox, "Spells", 180, 8, 164, 52, Command::Open, static_cast<int>(Panel::Spells));
-    button(commandBox, "Items", 8, 72, 164, 52, Command::Open, static_cast<int>(Panel::Items));
+    auto* items=button(commandBox, battleItemUsed(*g.s)?"Item used":"Items", 8, 72, 164, 52, Command::Open, static_cast<int>(Panel::Items));
+    if(battleItemUsed(*g.s))lv_obj_add_state(items,LV_STATE_DISABLED);
     button(commandBox, "Run", 180, 72, 164, 52, Command::BattleRun);
   }
 }
