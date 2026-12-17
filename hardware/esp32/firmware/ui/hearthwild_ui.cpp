@@ -1229,7 +1229,7 @@ void draw_town() {
     box(shrine,16,0,12,4,0xe8d999);box(shrine,10,4,24,4,0x9aa995);box(shrine,4,8,36,4,0xbdc9ae);box(shrine,0,12,44,6,0x70887d);
     box(shrine,6,18,6,26,0xc0cbb1);box(shrine,32,18,6,26,0xc0cbb1);box(shrine,8,18,2,26,0xe8e3bd);box(shrine,32,18,2,26,0xe8e3bd);
     box(shrine,16,20,12,22,0x314c4b);box(shrine,19,26,6,8,0xf3d477);box(shrine,14,36,16,6,0xa7b59d);box(shrine,4,44,36,4,0xbdc9ae);box(shrine,0,48,44,4,0x70887d);
-    town_decoration(shrine);hud_label(g.scene,"Shrine",144,66,80,LV_TEXT_ALIGN_CENTER);
+    town_decoration(shrine);
   }
   for (int i = static_cast<int>(g.s->partyCount) - 1; i >= 0; --i) {
     const auto &m = g.s->monsters[g.s->party[i]];
@@ -4630,7 +4630,7 @@ void command(Command c, int a, int b) {
     if(g.panel!=Panel::BreedPreview||!breed_pair(g.parentA,g.parentB))break;
     g.previewParentA=g.s->monsters[g.parentA].id;g.previewParentB=g.s->monsters[g.parentB].id;open(Panel::Inheritance);break;
   case Command::ShrineTap:
-    if(!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&currentTown(*g.s)==2){g.townFocus=7;path_to({3,1});g.moveNotBefore=lv_tick_get()+100;}break;
+    if(!party_sleeping()&&!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&currentTown(*g.s)==2){g.townFocus=7;path_to({3,1});g.moveNotBefore=lv_tick_get()+100;}break;
   case Command::EggSelect:
     if(a>=0&&static_cast<unsigned>(a)<g.s->monsterCount&&isEgg(g.s->monsters[a])){g.selected=a;open(Panel::Egg);}break;
   case Command::EggBless:
