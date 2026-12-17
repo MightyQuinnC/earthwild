@@ -1,0 +1,29 @@
+{
+  "version": "0.1.75",
+  "source_commit": "73c8cb59ecfbe8d9126f6506fbdba11f78b6be0c",
+  "guide_commit": "ab6ecc1afdb75376939415a0c0c0c4061ea7e6ff",
+  "site_source_commit": "75a6fa93417b08e6be809d5c9334965eb535cddd",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_86bc10fe400c819199ce4e345721cb07",
+  "deployment_id": "appgdep_6b2357b1a9748191a017949f9aa2d97a",
+  "status": "succeeded",
+  "checks": [
+    "Native watch206 and shared WASM builds, release identity75",
+    "Actual LVGL wake test: full opacity from initial and wake frame through 600ms, map scroll retained and unchanged game bytes",
+    "Display refresh submitted while panel remains dark before serialized brightness command; pinned LCD IO drains pending pixel transfers before brightness",
+    "15-second dim / 30-second sleep and idle animation policy tests",
+    "13-page guide regenerated and freshness check passed; changed page rendered and reviewed"
+  ],
+  "live_verification": "Anonymous signed manifest, ECDSA signature, complete app size/SHA256, target/version/build and retained older download URLs",
+  "preservation": "No save format or data changes, resets or hardware flash. Existing monsters, settings, stored brightness and sleep policy retained.",
+  "hardware_installation": "Owner OTA installation and physical sweep verification pending",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 75,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.75.bin",
+    "format": 1,
+    "sha256": "d05687e2968757fa1ce3b333d70e87f85c591621c0929cbd70979d9ce435abf9",
+    "size": 13369200,
+    "version": "0.1.75"
+  }
+}
