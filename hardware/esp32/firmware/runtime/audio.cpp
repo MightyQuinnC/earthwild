@@ -119,6 +119,7 @@ void task(void*) {
         }break;
       }
       case Sound::Error: note(175,90,2600);break;
+      case Sound::Blocked: note(330,110,3200);note(0,35,0);note(196,180,3200);break;
       case Sound::Happy:note(voice,70);note(voice*1.25f,60);note(voice*1.5f,100);break;
       case Sound::Grumpy:note(voice*.65f,110);note(voice*.47f,140);break;
       case Sound::Discovery:note(659,80);note(880,80);note(1319,180);break;

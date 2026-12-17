@@ -5479,7 +5479,7 @@ void hw_ui_result(const Result &r) {
   // Terrain feedback also works with the handheld display asleep. Coalesce
   // batched step credits into one short cue, rather than a burst of old beeps.
   if ((r.events & TrailBlocked) && g.hooks.cue && g.s->settings.soundEnabled)
-    g.hooks.cue(UiCue::Error, 0);
+    g.hooks.cue(UiCue::Blocked, 0);
   if(g.lastEventId&&g.s->event.type==EncounterType::None&&(g.panel==Panel::Event||g.panel==Panel::LarkMap||g.panel==Panel::LarkConfirm||g.panel==Panel::ShopAmount||g.panel==Panel::Shop)){g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}
   if(g.lastEventId&&g.s->event.type==EncounterType::None){g.lastEventId=0;if((r.events&Found)&&r.message[0])hw_ui_notice("On the trail",r.message);}
   g.dirty = g.dirty || model_changed();

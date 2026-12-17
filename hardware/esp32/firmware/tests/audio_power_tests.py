@@ -43,12 +43,14 @@ int esp_codec_dev_open(int id,esp_codec_dev_sample_info_t*f){assert(f->sample_ra
 int esp_codec_dev_close(int id){trace.push_back(id==1?"out-":"in-");if(id==1){assert(!driverIn);driverOut=false;}else driverIn=false;return 0;}
 int esp_codec_dev_set_out_mute(int,bool muted){trace.push_back(muted?"mute":"unmute");assert(driverOut);return 0;}
 int esp_codec_dev_write(int,const short*,unsigned){assert(driverOut&&!driverIn);return 0;}
-void note(float,unsigned,float=2200){assert(driverOut&&!driverIn&&boosts);}
+struct Note{float hz;unsigned ms;float volume;};std::vector<Note> notes;
+void note(float hz,unsigned ms,float volume=2200){assert(driverOut&&!driverIn&&boosts);notes.push_back({hz,ms,volume});}
 void impact(unsigned,bool){assert(driverOut&&!driverIn&&boosts);}
 '''+functions+r'''
 }
 int main(){using namespace hw;
 for(unsigned n=0;n<6;++n){reads=0;try{task(nullptr);}catch(Stop&){}assert(!playing&&!driverOut&&!driverIn&&!outputOpen&&!mutexDepth&&!boosts);audio_set_listening(true);assert(listening&&rxEnabled&&driverOut&&driverIn&&outputOpen);audio_set_listening(true);audio_set_listening(false);assert(!listening&&!rxEnabled&&!driverIn&&!driverOut&&!outputOpen&&!mutexDepth);audio_set_listening(false);}
+notes.clear();queued.sound=Sound::Blocked;reads=0;try{task(nullptr);}catch(Stop&){}assert(notes.size()==3&&notes[0].hz==330&&notes[0].ms==110&&notes[1].hz==0&&notes[1].ms==35&&notes[1].volume==0&&notes[2].hz==196&&notes[2].ms==180&&!playing&&!driverOut&&!outputOpen&&!mutexDepth&&!boosts);
 failOutput=true;assert(!openOutput()&&!driverOut&&!outputOpen);failOutput=false;failInput=true;audio_set_listening(true);assert(!listening&&!rxEnabled&&!captureRequested&&!driverOut&&!outputOpen);failInput=false;audio_set_listening(true);assert(listening&&driverIn);audio_set_listening(false);
 assert(trace.size()>30);puts("PASS actual audio worker and codec lifecycle: repeated sound/PTT resume, idle close, shared TX microphone clock, mute, balanced locks/boosts, cancel/idempotence and microphone-open failure cleanup");
 }
