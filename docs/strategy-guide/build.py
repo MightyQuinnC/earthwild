@@ -215,7 +215,7 @@ class GuideDoc(SimpleDocTemplate):
 path=OUT/'EarthWild-Chapter-One-Strategy-Guide.pdf';doc=GuideDoc(str(path),pagesize=(612,792),leftMargin=54,rightMargin=54,topMargin=52,bottomMargin=55,title='EarthWild - Chapter One Strategy Guide',author='EarthWild',subject=f'{VERSION} items, cooking, breeding, monsters and story')
 doc.build(story,onFirstPage=decoration,onLaterPages=decoration)
 reader=PdfReader(str(path));texts=[p.extract_text() for p in reader.pages];alltext='\n'.join(texts)
-assert len(reader.pages)==14,(len(reader.pages),[t[:60] for t in texts])
+assert len(reader.pages)==15,(len(reader.pages),[t[:60] for t in texts])
 for name in [s['name'] for s in species]+[s['name'] for s in spells]+['Revival seed','Trail stew','Glazed Meat','Star Roast','Gondwanaland','Compatibility']:assert name in alltext,name
 (OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':len(species),'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':12,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
 print(path);print('Validated',len(reader.pages),'pages, 21 species, 15 special breeding recipes, 26 spells and 7 cookbook pages.')
