@@ -1,0 +1,31 @@
+{
+  "version": "0.1.74",
+  "source_commit": "bd1aa74944c90564efc63a086422d0682c1c93ac",
+  "guide_commit": "6e8d420b6f82da5180516ebf9e806ce0ebea74ed",
+  "site_source_commit": "a2e52a69499b82420851840687cb14c11d0022b7",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_913bf3b4fa188191849869fc073d0a7b",
+  "deployment_id": "appgdep_6b2355a3ad488191be7e1ff0e69c678d",
+  "status": "succeeded",
+  "checks": [
+    "Native watch206 and shared WASM builds, consistent version/build74",
+    "Frozen real 0.1.73 State3 import, unchanged monster/lineage/inventory bytes, original-root paired profile recovery, torn and uncertain migration writes",
+    "Full host regressions across both test runs, legacy v1/v2 imports, family archives, paired sidecars, profile and birthday migration",
+    "One species/name; male/female artwork; all 30 growth/mood frames; 3+/4-star natural spells and lower-rarity inheritance exclusion",
+    "Map centers on current location on opening; manual panning survives refresh; reopening recenters; viewing does not mutate saves",
+    "120 UI panel layout states and traveler/shop/notification/KO regressions",
+    "13-page Chapter One guide regenerated, all pages rendered/reviewed and fingerprint check passed"
+  ],
+  "preservation": "State4 imports frozen State3; existing journal bank schema3, NVS namespace, Monster/archive ABI and paired platform profiles retained. Old birthday cards remain readable. No player data edited, reset or hardware flashed.",
+  "hardware_installation": "Owner OTA installation pending",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 74,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.74.bin",
+    "format": 1,
+    "sha256": "b01e6df9e5c8029ff783a8728bb00287d3d9dd8f08638141c67f4ab0d77a9da7",
+    "size": 13369168,
+    "version": "0.1.74"
+  },
+  "live_verification": "Anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
