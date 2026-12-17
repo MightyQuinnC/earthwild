@@ -1,0 +1,8 @@
+{
+  "species": "Nythera",
+  "generator": "OpenAI built-in image_gen",
+  "forms": {"male": "black crystal armor", "female": "pearl-white armor with pink reflections"},
+  "layout": "Three rows: baby, young, adult; five columns: happy, neutral, sad, angry, sleeping",
+  "masters": ["male.png", "female.png"],
+  "conversion": "ui/tools/export_nythera.py performs deterministic transparent PNG to RGB565/A8 RLE conversion"
+}

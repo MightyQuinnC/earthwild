@@ -13,7 +13,7 @@ enum class PlatformLoad { Ready,Legacy,Recovery };
 class PlayerPlatform {
 public:
   explicit PlayerPlatform(PlatformStore& store):store_(store),sidecar_(store){}
-  PlatformLoad load(const hearthwild::State&,const SaveJournal&,const PlatformProfile& legacy);
+  PlatformLoad load(const hearthwild::State&,const SaveJournal&,const PlatformProfile& legacy,const void* originalPayload=nullptr,std::size_t originalSize=0);
   // Synchronize candidate care before this call. State timestamp/head/seal are
   // finalized before SHA identity and sidecar staging. No live profile publish.
   bool prepare(hearthwild::State& candidate,const SaveJournal&,

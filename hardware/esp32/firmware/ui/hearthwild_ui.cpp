@@ -6,6 +6,7 @@
 #include "generated/assets.h"
 #include "generated/mood-assets.h"
 #include "generated/player-assets.h"
+#include "generated/nythera-assets.h"
 #include "lvgl.h"
 #include "src/indev/lv_indev_private.h" // Pinned LVGL 9.3 gesture thresholds.
 #include "src/core/lv_obj_event_private.h" // Pinned LVGL 9.3 hit-test payload.
@@ -672,11 +673,11 @@ void direction_button(lv_obj_t *parent) {
   lv_image_set_src(lv_obj_get_child(target, -1), &directionIcons[g.s->world.direction % 4].d);
 }
 lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int y, int size,
-                  bool silhouette = false, int pose = 0, bool moodFrame = false) {
+                  bool silhouette = false, int pose = 0, bool moodFrame = false,unsigned sex=1) {
   if (species >= kSpeciesCount)
     species = 0;
   auto *image = lv_image_create(parent);
-  lv_image_set_src(image, moodFrame ? art::monster_mood(kSpecies[species].id, stage, static_cast<art::Mood>(pose)) : art::monster(kSpecies[species].id, stage, pose));
+  lv_image_set_src(image, species==20?art::nythera(stage,sex,moodFrame?static_cast<art::Mood>(pose):art::Mood::Happy):moodFrame ? art::monster_mood(kSpecies[species].id, stage, static_cast<art::Mood>(pose)) : art::monster(kSpecies[species].id, stage, pose));
   lv_image_set_antialias(image,false);
   lv_image_set_scale(image, size * 256 / 96);
   lv_obj_set_pos(image, x + (size - 96) / 2, y + (size - 96) / 2);
@@ -700,12 +701,12 @@ art::Mood companion_mood(unsigned index) {
 }
 lv_obj_t* companion_picture(lv_obj_t* p,unsigned index,int x,int y,int size){
  const auto& m=g.s->monsters[index];
- return picture(p,m.species,m.stage,x,y,size,false,static_cast<int>(companion_mood(index)),true);
+ return picture(p,m.species,m.stage,x,y,size,false,static_cast<int>(companion_mood(index)),true,m.sex);
 }
 lv_obj_t* recorded_picture(lv_obj_t* parent,const FamilyNode& record,int x,int y,int size){
  for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==record.id)return companion_picture(parent,i,x,y,size);
  const bool ko=g.hooks.monster_knocked_out&&g.hooks.monster_knocked_out(record.id);
- return picture(parent,record.species,record.stage,x,y,size,false,ko?static_cast<int>(art::Mood::KnockedOut):0,ko);
+ return picture(parent,record.species,record.stage,x,y,size,false,ko?static_cast<int>(art::Mood::KnockedOut):0,ko,record.sex);
 }
 void cue(UiCue c, unsigned char species = 0) {
   if (g.displayAwake && g.hooks.cue && g.s->settings.soundEnabled)
@@ -764,7 +765,7 @@ std::uint32_t journal_receipt() {
     for (unsigned i = 0; i < 4; ++i)
       byte(static_cast<unsigned char>(value >> (i * 8)));
   };
-  if(g.hooks.learned_hints){const auto notes=g.hooks.learned_hints()&((1ull<<46)-1);if(notes)content=true;for(unsigned i=0;i<8;++i)byte(notes>>(i*8));}
+  if(g.hooks.learned_hints){const auto notes=g.hooks.learned_hints()&(((1ull<<46)-1)|(1ull<<49));if(notes)content=true;for(unsigned i=0;i<8;++i)byte(notes>>(i*8));}
   number(g.s->knownRecipeHints);if(g.s->knownRecipeHints)content=true;
   byte(1); // Receipt format version, independent of the game save ABI.
   for (unsigned t = 0; t < 3; ++t) {
@@ -868,6 +869,7 @@ void start_link_session(){
   g.hooks.nearby_enable(true);g.linkSessionActive=g.hooks.nearby_enabled();g.linkStatus=255;g.dirty=true;
 }
 void open(Panel p) {
+  if(p==Panel::Map&&g.panel!=Panel::Map){g.mapViewport=nullptr;g.mapScrollX=std::max(0,std::min(9*g.mapScale-W,int(g.s->world.x)*g.mapScale+g.mapScale/2-W/2));g.mapScrollY=std::max(0,std::min(9*g.mapScale-(SCENE_H-58),int(g.s->world.y)*g.mapScale+g.mapScale/2-(SCENE_H-58)/2));}
   if(p==Panel::Shop&&g.s->event.type==EncounterType::Merchant)dispatch({ActionKind::EngageEvent});
 
   if(p==Panel::Display&&g.panel!=Panel::Display){g.brightnessOriginal=g.hooks.display_brightness?g.hooks.display_brightness():50;g.brightnessDraft=g.brightnessOriginal;g.displaySoundDraft=g.s->settings.soundEnabled;}
@@ -1305,6 +1307,11 @@ void heart_meter(lv_obj_t *p, int value, int x, int y, int w) {
   box(p, x, y, w, 8, 0x3b5152, 3);
   box(p, x, y, std::max(2, w * value / 100), 8, 0xe991b0, 3);
 }
+void gender_symbol(lv_obj_t* parent,unsigned sex,int x,int y){
+ const char* male[]={"000001111","000000011","000000101","011101000","100010000","100010000","100010000","011100000","000000000"};
+ const char* female[]={"001110000","010001000","010001000","010001000","001110000","000100000","011111000","000100000","000100000"};const bool boy=sex==unsigned(Sex::Male);const auto* pixels=boy?male:female;
+ for(int yy=0;yy<9;++yy)for(int xx=0;xx<9;++xx)if(pixels[yy][xx]=='1')box(parent,x+xx*2,y+yy*2,2,2,boy?0x8ccfff:0xf3a3c7);
+}
 void draw_care(lv_obj_t *p) {
   if (!atHome(*g.s)) {
     bool local = false;
@@ -1317,8 +1324,8 @@ void draw_care(lv_obj_t *p) {
   if (!m)
     return;
   track_pet(companion_picture(p, g.selected, 7, 0, 88), g.selected);
-  label(p, m->nickname, 110, 7, 210);
-  label(p, m->hp?stage_name(m->stage):"KO - needs revival", 110, 31, 200);
+  auto* name=label(p,m->nickname,110,7,176);lv_label_set_long_mode(name,LV_LABEL_LONG_DOT);gender_symbol(p,m->sex,302,8);
+  if(!m->pendingSpells)label(p,m->hp?stage_name(m->stage):"KO - needs revival",110,31,200);
   heart_meter(p, m->bond, 110, 61, 195);
   if(m->pendingSpells)button(p,"Learn spell",110,27,195,32,Command::Open,static_cast<int>(Panel::Abilities),0,true);
   auto care_button=[&](Icon icon,const char* caption,int x,int y,Command c,int a,bool attention){
@@ -1364,7 +1371,7 @@ void draw_eating(lv_obj_t* p){
  unsigned index=kNoIndex;for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==g.eatingId){index=i;break;}if(index==kNoIndex)return;
  const auto& m=g.s->monsters[index];const bool active=m.hp&&!m.sleeping&&!m.hibernating;
  auto* name=label(p,m.nickname,8,0,312);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);
- auto* pet=active?picture(p,m.species,m.stage,88,20,144,false,static_cast<int>(g.eatingRefused||g.eatingPhase<2?art::Mood::NotHappy:art::Mood::Happy),true):companion_picture(p,index,88,20,144);
+ auto* pet=active?picture(p,m.species,m.stage,88,20,144,false,static_cast<int>(g.eatingRefused||g.eatingPhase<2?art::Mood::NotHappy:art::Mood::Happy),true,m.sex):companion_picture(p,index,88,20,144);
  if(active&&!g.eatingRefused&&g.eatingPhase<2){lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,pet);lv_anim_set_values(&a,44,47);lv_anim_set_duration(&a,140);lv_anim_set_playback_duration(&a,140);lv_anim_set_repeat_count(&a,2);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);}
  box(p,112,210,104,12,0xa8c4be,3);box(p,120,207,88,4,Cream,1);
  if(!g.eatingRefused&&g.eatingPhase<2){auto* food=lv_image_create(p);lv_image_set_src(food,&icons[static_cast<unsigned>(Icon::Food)].d);lv_image_set_pivot(food,0,0);lv_image_set_scale(food,g.eatingPhase?384:768);lv_obj_set_pos(food,g.eatingPhase?152:140,g.eatingPhase?185:163);}
@@ -1398,7 +1405,7 @@ void draw_roster(lv_obj_t *p, bool choose) {
     const auto &m = g.s->monsters[i];
     int y = row++ * 66;
     auto *b = button(p, "", 0, y, 328, 60, choose ? Command::Pair : Command::SelectMonster, i);
-    picture(b, m.species, m.stage, 3, 2, 56, false, static_cast<int>(companion_mood(i)), true);
+    picture(b, m.species, m.stage, 3, 2, 56, false, static_cast<int>(companion_mood(i)), true,m.sex);
     label(b, m.nickname, 69, 6, 245);
     char text[64];
     std::snprintf(text, sizeof(text), "%s  %s %s", stage_name(m.stage),
@@ -1546,7 +1553,7 @@ void draw_bag_give(lv_obj_t *p) {
   std::stable_sort(choices,choices+count,[](unsigned a,unsigned b){return item_fit(a)>item_fit(b);});
   for(unsigned row=0;row<count;++row){unsigned i=choices[row];const auto& m=g.s->monsters[i];
     auto *entry=button(p,"",4,32+row*64,320,58,Command::BagTarget,i);
-    picture(entry,m.species,m.stage,4,2,52,false,static_cast<int>(companion_mood(i)),true);label(entry,m.nickname,66,18,246);
+    picture(entry,m.species,m.stage,4,2,52,false,static_cast<int>(companion_mood(i)),true,m.sex);label(entry,m.nickname,66,18,246);
   }
   if(!count)label(p,"No eligible companions for this item here.",8,40,310);
 }
@@ -2380,10 +2387,10 @@ void draw_journal(lv_obj_t *p) {
   if(g.journalPage){
     const auto learned=g.hooks.learned_hints?g.hooks.learned_hints():0;
     bool any=false;
-    for(unsigned id=0;id<46;++id){
+    for(unsigned id=0;id<47;++id){
       const bool recipe=id>=32;
       if(recipe!=(g.journalPage==1))continue;
-      if(!(learned&(1ull<<id))&&!(recipe&&(g.s->knownRecipeHints&(1u<<(id-32)))))continue;
+      if(!(learned&(1ull<<(recipe?hw::breedingHintBit(id-32):id)))&&!(recipe&&(g.s->knownRecipeHints&(1u<<(id-32)))))continue;
       const auto h=hw::discoveryHint(id);
       label(p,h.speaker,8,y,305,Mint);y+=28;
       auto* note=label(p,h.text,8,y,305);lv_obj_update_layout(note);
@@ -3521,7 +3528,7 @@ void draw_battle() {
     label(commandBox,"Choose your next companion",10,10,330);
     for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto& m=g.s->monsters[g.s->party[slot]];
       auto* row=button(commandBox,"",8,43+slot*94,334,88,Command::BattleChoose,slot);
-      picture(row,m.species,m.stage,3,6,74,false,static_cast<int>(companion_mood(g.s->party[slot])),true);
+      picture(row,m.species,m.stage,3,6,74,false,static_cast<int>(companion_mood(g.s->party[slot])),true,m.sex);
       char info[96];std::snprintf(info,sizeof(info),"%s\nLv %u  HP %u\n%s",m.nickname,m.level,m.hp,!m.hp?"KO":m.sleeping?"Asleep":"Ready");label(row,info,88,12,236);
       if(!m.hp||m.sleeping||m.hibernating){lv_obj_remove_flag(row,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(row,105,0);}
     }
@@ -3577,7 +3584,7 @@ void draw_welcome(unsigned index) {
     auto* a=companion_picture(g.root,pa,30-static_cast<int>(progress/70),110,110);
     auto* b=companion_picture(g.root,pb,228+progress/70,110,110);
     lv_obj_set_style_opa(a,255-progress*200/6000,0);lv_obj_set_style_opa(b,255-progress*200/6000,0);
-    picture(g.root,m.species,m.stage,136,245,96);
+    picture(g.root,m.species,m.stage,136,245,96,false,0,false,m.sex);
     label(g.root,"Goodbye, little one.\nOur story lives on in you.",55,65,290);
     label(g.root,"Your parents leave for their own adventure.\nTheir family history stays with you.",30,342,310);
     if(elapsed>=6500)g.goodbyeReady=true;
@@ -3748,7 +3755,7 @@ void render() {
   g.petNameInput=nullptr;g.townGuardian=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
-  art::release_mood_cache();
+  art::release_mood_cache();art::release_nythera_cache();
   g.playerNameInput = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;

@@ -57,6 +57,7 @@ constexpr bool voiceRequired=true;
 constexpr bool voiceRequired=false;
 #endif
 State game{},snapshot{};
+std::size_t originalPayloadSize=0;
 EXT_RAM_BSS_ATTR State candidate{};
 alignas(ArchiveBatch) EXT_RAM_BSS_ATTR unsigned char archiveScratchBytes[sizeof(ArchiveBatch)]{};
 ArchiveBatch& archiveScratch=*reinterpret_cast<ArchiveBatch*>(&archiveScratchBytes);
@@ -65,7 +66,7 @@ static_assert(std::is_trivially_destructible<State>::value,"Boot in-place state 
 bool playerSettings(UiPlayerSettings&);
 Result savePlayerSettings(const UiPlayerSettings&,bool);
 hw::NvsStore storage;
-hw::SaveJournal journal(storage,kSaveVersion);
+hw::SaveJournal journal(storage,kSaveBankVersion);
 hw::NvsStore legacyStorage;
 hw::SaveJournal legacyJournal(legacyStorage,1);
 hw::NvsStore previousStorage;
@@ -80,7 +81,7 @@ bool platformInitialized=false,platformAvailable=false,rootStorageAvailable=fals
 std::int64_t rawFallbackSecond=0,rawFallbackStarted=0;
 std::int64_t candidateRawSecond=0,snapshotRawSecond=0,elapsedStarted=0;
 bool archiveAvailable=false;
-static_assert(kSaveVersion==3,"Review save-bank migration for a new format");
+static_assert(kSaveVersion==4 && kSaveBankVersion==3,"Review save-bank migration for a new format");
 hw::StepDetector detector;
 std::atomic<std::uint32_t> revision{0};
 std::atomic<std::uint32_t> savedRevision{0};
@@ -112,9 +113,9 @@ bool validatePayloadVersion(const void* p,std::size_t size,std::uint16_t expecte
   return version==expected&&validateStatePayload(p,size);
 }
 bool validatePayload(const void* p,std::size_t size) {
-  if(!validatePayloadVersion(p,size,kSaveVersion,sizeof(State))) return false;
+  if((size!=13848&&size!=sizeof(State))||!validateStatePayload(p,size))return false;
   if(!archiveAvailable) return true; // Read-only view when the partition is absent.
-  std::memcpy(&candidate,p,sizeof(candidate));
+  if(!importStatePayload(p,size,candidate))return false;
   return hw::verifyFamilyHead(candidate,familyArchive,archiveScratch)==ArchiveStatus::Ok;
 }
 bool validatePreviousPayload(const void* p,std::size_t size) {return validatePayloadVersion(p,size,2,10568);}
@@ -302,7 +303,7 @@ bool initializePlatform() {
   hw_board_rtc_read(&rtcMs,&rtcValid);
   legacy.source=rtcValid?hw::ClockSource::Rtc:hw::ClockSource::Session;
   legacy.clockValid=rtcValid;
-  const auto status=playerPlatform.load(game,journal,legacy);
+  const auto status=playerPlatform.load(game,journal,legacy,originalPayloadSize?&snapshot:nullptr,originalPayloadSize);
   auto& profile=playerPlatform.profile();
   rawFallbackSecond=profile.checkpointRawSecond;rawFallbackStarted=esp_timer_get_time();
   elapsedBase=game.elapsedSecond;elapsedStarted=esp_timer_get_time();
@@ -567,9 +568,9 @@ hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
     const auto imported=importStatePayload(&snapshot,bytes,game);
     if(!imported||!validateState(game)) return LoadStatus::Corrupt;
     if(!archiveAvailable) return LoadStatus::IoError;
-    if(marker==hw::ReadStatus::Error||(marker==hw::ReadStatus::Ok&&readySchema!=kSaveVersion)) return LoadStatus::IoError;
-    if((imported.events&Changed)&&!journal.save(&game,sizeof(game))) return LoadStatus::IoError;
-    if(marker==hw::ReadStatus::Missing&&!storage.writeFormatReady(kSaveVersion)) return LoadStatus::IoError;
+    if(marker==hw::ReadStatus::Error||(marker==hw::ReadStatus::Ok&&readySchema!=kSaveBankVersion)) return LoadStatus::IoError;
+    originalPayloadSize=bytes; // Do not write a migrated root without its paired clock/profile.
+    if(marker==hw::ReadStatus::Missing&&!storage.writeFormatReady(kSaveBankVersion)) return LoadStatus::IoError;
     savesEnabled=true;return current;
   }
   // Once activated, a v3 bank never silently falls back to pre-upgrade progress.
@@ -605,7 +606,7 @@ hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
   if(hw::stageInitialFamily(candidate,familyArchive,archiveScratch)!=ArchiveStatus::Ok||!validateState(candidate)) return LoadStatus::IoError;
   // The archive is durable before the root, and the verified root before the
   // activation marker. Clock/RNG anchors are preserved during migration.
-  if(!journal.save(&candidate,sizeof(candidate))||!storage.writeFormatReady(kSaveVersion)) return LoadStatus::IoError;
+  if(!journal.save(&candidate,sizeof(candidate))||!storage.writeFormatReady(kSaveBankVersion)) return LoadStatus::IoError;
   game=candidate;savesEnabled=true;
   return recovered?LoadStatus::Recovered:freshGame?LoadStatus::Empty:LoadStatus::Loaded;
 }

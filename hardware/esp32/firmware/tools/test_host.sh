@@ -6,6 +6,8 @@ mkdir -p "$out"
 cd "$root"
 python3 tools/check_release_identity.py
 python3 tests/release_identity_tests.py
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/save_journal.cpp runtime/paired_sidecar.cpp runtime/platform_clock.cpp runtime/platform_store.cpp tests/nythera_migration_tests.cpp -o "$out/nythera-migration-tests"
+"$out/nythera-migration-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/away_trail.cpp tests/traveler_shop_tests.cpp -o "$out/traveler-shop-tests"
 "$out/traveler-shop-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/motion_fifo_tests.cpp runtime/step_detector.cpp -o "$out/motion-fifo-tests"

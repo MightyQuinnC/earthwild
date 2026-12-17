@@ -84,7 +84,7 @@ and [passive-scanning example](https://github.com/espressif/esp-idf/blob/v5.5.5/
 
 The complete legacy advertisement is 28 bytes: BLE flags and 128-bit service data
 for UUID `59f18463-c7b2-4b1a-8db0-dcd7e510a6ce`, protocol version 1, species index
-0–19, stage 1–3, and a random 32-bit boot token. That RAM-only token supports
+0–20, stage 1–3, and a random 32-bit boot token. That RAM-only token supports
 self-filtering and deduplication across address changes; it is not a player ID,
 never reaches the UI, and changes on restart. The advertising address is also a
 session-only non-resolvable private address. These unauthenticated broadcasts
@@ -110,7 +110,7 @@ need physical tests. No hardware was flashed or run for this component task.
 sh hardware/esp32/firmware/nearby/test.sh
 ```
 
-Host checks cover all 20 species across all three growth stages (including
+Host checks cover all 21 species across all three growth stages (including
 Wishmane), exact protocol-1 field offsets, every truncated packet length, invalid
 fields, bounded malformed-input fuzzing, two-sighting confirmation, self-filtering,
 cooldown, off/on behavior, protected-cache churn, global spacing, expiry, growth

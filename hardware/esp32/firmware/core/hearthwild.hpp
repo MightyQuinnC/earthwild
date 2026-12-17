@@ -6,9 +6,9 @@
 
 // Portable rules only: no display, radios, filesystem, wall clock, or sensor APIs.
 namespace hearthwild {
-constexpr std::uint16_t kSaveVersion = 3;
-constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 20;
-constexpr std::uint8_t kSpellCount = 23, kNaturalSpellLimit = 3, kInheritedSpellLimit = 3, kMaxActiveSpells = 6;
+constexpr std::uint16_t kSaveVersion = 4;
+constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 21;
+constexpr std::uint8_t kSpellCount = 26, kNaturalSpellLimit = 3, kInheritedSpellLimit = 3, kMaxActiveSpells = 6;
 constexpr std::uint16_t kMaxLineage = 64, kMaxAffection = 96;
 constexpr std::uint8_t kNoIndex = 255;
 constexpr unsigned kNestingFoodCost = 2;
@@ -21,7 +21,7 @@ enum class Sex : std::uint8_t { Female, Male };
 enum class Direction : std::uint8_t { North, East, South, West };
 enum class Spell : std::uint8_t { Pounce, Spark, Mend, Shell, Gust, Drowse,
   Rend, Blaze, Heal, Ward, Gale, Slumber, Ravage, Inferno, Renew, Sanctuary,
-  Tempest, Dreamfall, VerdantGrace, CinderCrown, ClockworkAegis, Moonlullaby, Hearthwish };
+  Tempest, Dreamfall, VerdantGrace, CinderCrown, ClockworkAegis, Moonlullaby, Hearthwish, CrystalFlare, PearlWard, AstralRequiem };
 enum class SpellEffect : std::uint8_t { Damage, Heal, Shield, Sleep, PartyHeal };
 struct SpellDefinition {
   const char* name; SpellEffect effect;
@@ -55,7 +55,7 @@ struct Species {
 };
 struct Recipe { std::uint8_t parentA, parentB, child; const char* hint; };
 extern const Species kSpecies[kSpeciesCount];
-constexpr std::uint8_t kRecipeCount = 14;
+constexpr std::uint8_t kRecipeCount = 15;
 constexpr unsigned kEncounterSteps = 900;
 extern const Recipe kRecipes[kRecipeCount];
 
@@ -167,10 +167,11 @@ struct State {
   std::uint32_t crc;
 };
 static_assert(std::is_trivially_copyable<State>::value, "Save state must be POD");
-static_assert(sizeof(State)==13848 && sizeof(Monster)==128 && sizeof(Battle)==64 && sizeof(Inventory)==28, "State3 ABI must remain unchanged");
-static_assert(offsetof(State,encounterPacing)==13186 && offsetof(State,reports)==13188, "Encounter pacing uses existing State3 padding");
-static_assert(offsetof(State,battle)==13032 && offsetof(State,crc)==13840 && offsetof(Inventory,gold)==24, "Preserve historical save offsets");
+static_assert(sizeof(State)==13864 && sizeof(Monster)==128 && sizeof(Battle)==64 && sizeof(Inventory)==28, "State4 keeps Monster/archive ABI and imports frozen State3");
+static_assert(offsetof(State,encounterPacing)==13194 && offsetof(State,reports)==13196, "Encounter pacing uses existing State3 padding");
+static_assert(offsetof(State,battle)==13040 && offsetof(State,crc)==13856 && offsetof(Inventory,gold)==24, "Preserve historical save offsets");
 static_assert(sizeof(State) < 16384, "Bound native save size");
+constexpr std::uint32_t kSaveBankVersion=3; // Existing alternating journal/sidecar bank stays in place.
 constexpr std::uint32_t kCompanionRulesTag = 0x45574431;
 unsigned featuredPartySlot(const State&);
 unsigned activeBattleSlot(const State&);
@@ -279,6 +280,7 @@ Result normalizeStatCaps(State&);
 // CRC, spell bounds, and graph before translating. No large stack allocation.
 // Import leaves destination unchanged on error; Changed means persist into the
 // version-3 bank. Version-1/2 records remain untouched for firmware rollback.
+bool checkpointPayloadMatches(const void*,std::size_t,const State&);
 bool validateStatePayload(const void*, std::size_t);
 Result importStatePayload(const void*, std::size_t, State& destination);
 } // namespace hearthwild

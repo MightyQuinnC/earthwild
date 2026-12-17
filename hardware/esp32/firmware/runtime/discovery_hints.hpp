@@ -40,7 +40,7 @@ inline DiscoveryHint discoveryHint(unsigned id) {
  {"Orrin the keeper","A monster learns three natural spells and can inherit up to three more."},
 };
  if(id<32)return hints[id];
- if(id<46)return {"Wandering breeder",hearthwild::kRecipes[id-32].hint};
+ if(id<47)return {"Wandering breeder",hearthwild::kRecipes[id-32].hint};
  return {"Traveler","The trail keeps its secrets."};
 }
 // Selection is derived from the local day and saved clock nonce, never the

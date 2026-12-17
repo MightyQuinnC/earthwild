@@ -28,16 +28,18 @@ inline bool validBirthday(const BirthdayMemory& m) {
 }
 inline std::vector<std::uint8_t> encodeBirthday(const BirthdayMemory& m) {
   if(!validBirthday(m))return {};
-  std::vector<std::uint8_t> b(544,0);std::memcpy(b.data(),"HWBC",4);
-  birthdayPut(b,4,1,2);birthdayPut(b,6,m.year,2);birthdayPut(b,8,m.game.low,8);birthdayPut(b,16,m.game.high,8);
+  std::vector<std::uint8_t> b(568,0);std::memcpy(b.data(),"HWBC",4);
+  birthdayPut(b,4,2,2);birthdayPut(b,6,m.year,2);birthdayPut(b,8,m.game.low,8);birthdayPut(b,16,m.game.high,8);
   b[24]=m.avatar;std::memcpy(b.data()+28,m.playerName,20);
-  for(unsigned i=0;i<60;++i)birthdayPut(b,48+i*8,m.counts[i],8);
-  birthdayPut(b,528,m.total,8);birthdayPut(b,540,crc32(b.data(),540),4);return b;
+  for(unsigned i=0;i<63;++i)birthdayPut(b,48+i*8,m.counts[i],8);
+  birthdayPut(b,552,m.total,8);birthdayPut(b,564,crc32(b.data(),564),4);return b;
 }
 inline bool decodeBirthday(const std::vector<std::uint8_t>& b,BirthdayMemory& out) {
-  if(b.size()!=544||std::memcmp(b.data(),"HWBC",4)||birthdayGet(b,4,2)!=1||birthdayGet(b,540,4)!=crc32(b.data(),540))return false;
+  if(b.size()<8||std::memcmp(b.data(),"HWBC",4))return false;
+  const auto version=birthdayGet(b,4,2);const unsigned count=version==1?60:63,totalAt=48+count*8,crcAt=totalAt+12;
+  if((version!=1&&version!=2)||b.size()!=crcAt+4||birthdayGet(b,crcAt,4)!=crc32(b.data(),crcAt))return false;
   BirthdayMemory m{};m.year=birthdayGet(b,6,2);m.game={birthdayGet(b,8,8),birthdayGet(b,16,8)};m.avatar=b[24];
-  std::memcpy(m.playerName,b.data()+28,20);for(unsigned i=0;i<60;++i)m.counts[i]=birthdayGet(b,48+i*8,8);m.total=birthdayGet(b,528,8);
+  std::memcpy(m.playerName,b.data()+28,20);for(unsigned i=0;i<count;++i)m.counts[i]=birthdayGet(b,48+i*8,8);m.total=birthdayGet(b,totalAt,8);
   if(!validBirthday(m))return false;
   out=m;return true;
 }

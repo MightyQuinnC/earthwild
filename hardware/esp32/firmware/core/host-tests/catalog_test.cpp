@@ -23,7 +23,7 @@ unsigned founder(State& s,unsigned species,Sex sex){
 }
 }
 int main(){
-  check(kRecipeCount==14);
+  check(kRecipeCount==15);
   bool accessible[kSpeciesCount]{},families[4]{};accessible[0]=true;
   bool foundDewdrop=false;
   auto s=createGame(42,720);

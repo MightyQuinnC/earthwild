@@ -104,8 +104,9 @@ EM_JS(void, screen_state, (int awake), {if(globalThis.earthwildScreen)globalThis
 
 namespace {
 using namespace hearthwild;
-static_assert(kSaveVersion==3,"Review browser save banks for a new format");
+static_assert(kSaveVersion==4 && kSaveBankVersion==3,"Review browser save banks for a new format");
 State game{},candidate{},loadedPayload{};
+std::size_t originalPayloadSize=0;
 ArchiveBatch archiveScratch{};
 hw::BrowserArchiveBlobStore archiveBlobs;
 FamilyArchive familyArchive(archiveBlobs);
@@ -130,7 +131,7 @@ struct BrowserStore : hw::RecordStore {
     return format==3&&write_record(n,bytes.data(),bytes.size())!=0;
   }
 } storage,previousStorage(2),legacyStorage(1);
-hw::SaveJournal saves(storage,kSaveVersion),previousSaves(previousStorage,2),legacySaves(legacyStorage,1);
+hw::SaveJournal saves(storage,kSaveBankVersion),previousSaves(previousStorage,2),legacySaves(legacyStorage,1);
 std::vector<unsigned char> pixels(368*448*4),buffer(368*448*4);
 bool pressed=false,pressLatched=false,powerAwake=true,visible=true;
 int pointerX=0,pointerY=0;
@@ -168,9 +169,9 @@ bool validVersion(const void* data,std::size_t size,unsigned expected) {
   return version==expected&&validateStatePayload(data,size);
 }
 bool validCurrent(const void* data,std::size_t size) {
-  if(size!=sizeof(State)||!validVersion(data,size,kSaveVersion))return false;
+  if((size!=13848&&size!=sizeof(State))||!validateStatePayload(data,size))return false;
   if(!archiveAvailable)return true; // A preserved read-only recovery view.
-  std::memcpy(&candidate,data,sizeof(candidate));
+  if(!importStatePayload(data,size,candidate))return false;
   return hw::verifyFamilyHead(candidate,familyArchive,archiveScratch)==ArchiveStatus::Ok;
 }
 bool validPrevious(const void* p,std::size_t n){return n==10568&&validVersion(p,n,2);}
@@ -210,7 +211,7 @@ bool loadBase(bool& fresh,bool& currentRoot,bool& normalized) {
   if(loadedRecord(current)) {
     const auto imported=importStatePayload(&loadedPayload,size,game);
     if(!imported||!validateState(game)||!archiveAvailable||activated<0)return false;
-    normalized=imported.events&Changed;currentRoot=true;rootAvailable=true;return true;
+    originalPayloadSize=size;normalized=imported.events&Changed;currentRoot=true;rootAvailable=true;return true;
   }
   if(activated!=0||current==hw::LoadStatus::IoError)return false;
   const int previousActivated=read_bank_ready(2);
@@ -287,7 +288,7 @@ void loadGame() {
   std::int64_t raw=0;if(!rawNow(raw))return;
   const auto seed=legacySeed(game,raw);
   // SHA identity authenticates the exact journal payload before normalization.
-  const auto status=playerPlatform.load(currentRoot?loadedPayload:game,saves,seed);
+  const auto status=playerPlatform.load(game,saves,seed,currentRoot?&loadedPayload:nullptr,currentRoot?originalPayloadSize:0);
   platformInitialized=true;
   if(status==hw::PlatformLoad::Recovery){failStorage("Your player settings or clock need recovery. The latest game is preserved.");return;}
   if(!browser_can_write())return;
@@ -501,7 +502,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.73\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.74\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -530,7 +531,7 @@ int main() {
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
   hooks.display_brightness=[](){return browserBrightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){return setBrowserBrightness(percent,persist)?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved.");};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.73";};hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.73";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.74";};hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.74";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};
   setBrowserBrightness(browserBrightness(),false);hw_ui_init(&game,hooks);

@@ -1,0 +1,272 @@
+[
+  {
+    "sex": "female",
+    "stage": 1,
+    "mood": 0,
+    "scale": 0.27672955974842767,
+    "baseline": 92,
+    "bytes": 9517,
+    "sha256": "69ab52125f62030952a1ee03dd7ba6287a2a26e77bc4c24163339c4dccceca43"
+  },
+  {
+    "sex": "female",
+    "stage": 1,
+    "mood": 1,
+    "scale": 0.27672955974842767,
+    "baseline": 92,
+    "bytes": 9402,
+    "sha256": "1af735b187382cb935c058581a63e13dcec9857299fc44567e36e1686df391da"
+  },
+  {
+    "sex": "female",
+    "stage": 1,
+    "mood": 2,
+    "scale": 0.27672955974842767,
+    "baseline": 92,
+    "bytes": 8224,
+    "sha256": "60e2374e42d5d1ed05732ed972d96589fb6f28cfe9ef19e6783b18a82b78aa5e"
+  },
+  {
+    "sex": "female",
+    "stage": 1,
+    "mood": 3,
+    "scale": 0.27672955974842767,
+    "baseline": 92,
+    "bytes": 9753,
+    "sha256": "8c76dcceff54d8744227cca5ad6a5bd79cc7ba18ff507dc7db5ca37e3ccf2599"
+  },
+  {
+    "sex": "female",
+    "stage": 1,
+    "mood": 4,
+    "scale": 0.27672955974842767,
+    "baseline": 92,
+    "bytes": 7895,
+    "sha256": "7ef08b1b8caf17ccc7a3af9c23c6ec0b0c3b9a169aff346a55cb98e3500642ec"
+  },
+  {
+    "sex": "female",
+    "stage": 2,
+    "mood": 0,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 11977,
+    "sha256": "72fba6769c006e84b12d7758d9c3ab8be8b02cc139cf5e4eaa052235c79ddd84"
+  },
+  {
+    "sex": "female",
+    "stage": 2,
+    "mood": 1,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 11872,
+    "sha256": "600e26835171dd086f10d31ff5ec2565046ba8f267af761ef2ab9a377cc7688d"
+  },
+  {
+    "sex": "female",
+    "stage": 2,
+    "mood": 2,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 11669,
+    "sha256": "e33b6f615b2b202fa480d86ad9e98f21a60b80b57a4da55a9cead9539da2d94b"
+  },
+  {
+    "sex": "female",
+    "stage": 2,
+    "mood": 3,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 11935,
+    "sha256": "a9c99c16767a90387e0841a204bf6e5a496a77a40741610b81fe1f4536d5727e"
+  },
+  {
+    "sex": "female",
+    "stage": 2,
+    "mood": 4,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 9022,
+    "sha256": "bdf1e791e7ce67bf3f610195d1d8ebb25f76df25f897b967a8663c8860c9f9aa"
+  },
+  {
+    "sex": "female",
+    "stage": 3,
+    "mood": 0,
+    "scale": 0.277602523659306,
+    "baseline": 92,
+    "bytes": 15267,
+    "sha256": "3b4c8e82800d92a6947b5f7c056807546115bf03b0912cac6012c31d4c49acc4"
+  },
+  {
+    "sex": "female",
+    "stage": 3,
+    "mood": 1,
+    "scale": 0.277602523659306,
+    "baseline": 92,
+    "bytes": 15423,
+    "sha256": "915676e8159e6989f4c2757d605c99cdd7edf36f65a83d94fad493654bf5d18c"
+  },
+  {
+    "sex": "female",
+    "stage": 3,
+    "mood": 2,
+    "scale": 0.277602523659306,
+    "baseline": 92,
+    "bytes": 15135,
+    "sha256": "dc24e2c1d715e1dbe36fac999f8a4e7089290434db4f87f8e28e25ac0e884575"
+  },
+  {
+    "sex": "female",
+    "stage": 3,
+    "mood": 3,
+    "scale": 0.277602523659306,
+    "baseline": 92,
+    "bytes": 15643,
+    "sha256": "e9c413bc61fa14a3923eac097a0a3cc04f3eb1d4677865da9962427cc0d4e7f5"
+  },
+  {
+    "sex": "female",
+    "stage": 3,
+    "mood": 4,
+    "scale": 0.277602523659306,
+    "baseline": 92,
+    "bytes": 14956,
+    "sha256": "c2d2665badfec70e5fc82f73791e438052aa72dcd039ccd1f5720bce57a8508f"
+  },
+  {
+    "sex": "male",
+    "stage": 1,
+    "mood": 0,
+    "scale": 0.26506024096385544,
+    "baseline": 92,
+    "bytes": 9442,
+    "sha256": "0360289440617ad679d670ce11ae01d7d878372db1331e41b77a0361111746a6"
+  },
+  {
+    "sex": "male",
+    "stage": 1,
+    "mood": 1,
+    "scale": 0.26506024096385544,
+    "baseline": 92,
+    "bytes": 9676,
+    "sha256": "015274c1db4512debd0a17e261c7b6a9aadd4dc2e60381f389db7e57aa584470"
+  },
+  {
+    "sex": "male",
+    "stage": 1,
+    "mood": 2,
+    "scale": 0.26506024096385544,
+    "baseline": 92,
+    "bytes": 9034,
+    "sha256": "0a7606f5d9065e67895d8f212901d87b702db7bdfe35e42aeeede3b15543b947"
+  },
+  {
+    "sex": "male",
+    "stage": 1,
+    "mood": 3,
+    "scale": 0.26506024096385544,
+    "baseline": 92,
+    "bytes": 10001,
+    "sha256": "64bdf6e8832e6a84c3ca26d940c80348b07a851fdb2e69491efd3db38b14e8c4"
+  },
+  {
+    "sex": "male",
+    "stage": 1,
+    "mood": 4,
+    "scale": 0.26506024096385544,
+    "baseline": 92,
+    "bytes": 8689,
+    "sha256": "95829a2a99ec0fe48ab4a1f5405b85e3aa7dd44ede3b9cdfd66b22bb0459ec84"
+  },
+  {
+    "sex": "male",
+    "stage": 2,
+    "mood": 0,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 12269,
+    "sha256": "d1180546bb7f4afaa420d1ea05999728f42d44ea6ce63233a3c1fd8fb9a18775"
+  },
+  {
+    "sex": "male",
+    "stage": 2,
+    "mood": 1,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 12070,
+    "sha256": "53c5ca84b50fc212c472c4087eb194fcb9bb3c9f8a0cb8f19e15ce7fd93851f9"
+  },
+  {
+    "sex": "male",
+    "stage": 2,
+    "mood": 2,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 11210,
+    "sha256": "c367f35eabcb8e02eac9c30182828d3797e73609a11307cbb2902eecb91e5646"
+  },
+  {
+    "sex": "male",
+    "stage": 2,
+    "mood": 3,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 12162,
+    "sha256": "706a02998165039ccc59e849e88d43d0a649923f7368ea8b535e5a523f030744"
+  },
+  {
+    "sex": "male",
+    "stage": 2,
+    "mood": 4,
+    "scale": 0.2573099415204678,
+    "baseline": 92,
+    "bytes": 10418,
+    "sha256": "5aa0f76d973108985951c010945ee560c382b5148b1306fe51126a5d11c49fb1"
+  },
+  {
+    "sex": "male",
+    "stage": 3,
+    "mood": 0,
+    "scale": 0.25806451612903225,
+    "baseline": 92,
+    "bytes": 17101,
+    "sha256": "b0de7c4d10b312b519187ce6a5e029bbc944152d4f89350d4821d65ad9983abc"
+  },
+  {
+    "sex": "male",
+    "stage": 3,
+    "mood": 1,
+    "scale": 0.25806451612903225,
+    "baseline": 92,
+    "bytes": 16980,
+    "sha256": "18b97ca4bd08de08d1e1fd8b2a0149bffb63683b8be25886e558397cb33fefaa"
+  },
+  {
+    "sex": "male",
+    "stage": 3,
+    "mood": 2,
+    "scale": 0.25806451612903225,
+    "baseline": 92,
+    "bytes": 16817,
+    "sha256": "0379e41d3cc7ddb54fb0796f83c09aa9d6bdb6f287f3e696d6ea23ed2f1fee67"
+  },
+  {
+    "sex": "male",
+    "stage": 3,
+    "mood": 3,
+    "scale": 0.25806451612903225,
+    "baseline": 92,
+    "bytes": 16815,
+    "sha256": "6bd819dfb19cac4576eace14fed07e0a135213cc223a6612bb39bb33d2b1260d"
+  },
+  {
+    "sex": "male",
+    "stage": 3,
+    "mood": 4,
+    "scale": 0.25806451612903225,
+    "baseline": 92,
+    "bytes": 12992,
+    "sha256": "134249561a2bf5bec6ac96078f351c562d7deab7cd43a1ec7f1290d97102ce72"
+  }
+]

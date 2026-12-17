@@ -1,6 +1,7 @@
 #include "hearthwild.hpp"
 #include "legacy_v1.hpp"
 #include "legacy_v2.hpp"
+#include "legacy_v3.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -35,7 +36,8 @@ const Species kSpecies[kSpeciesCount] = {
  {"HY04","Prismantler","A luminous stag with stained-glass jelly antlers.",Family::Grove,Spell::Gust,4,1,87,34,20,21,25,20,220},
  {"HY05","Orbitoad","A moon-round toad juggling tiny pebble moons.",Family::Odd,Spell::Drowse,4,1,90,34,20,20,25,17,220},
  {"HY06","Aurorook","An aurora-feathered guardian with a kindly glowing crown.",Family::Ember,Spell::Spark,5,1,98,38,23,23,29,22,180},
- {"HY07","Wishmane","A shy unicorn whose horn remembers a reunited world.",Family::Grove,Spell::Mend,6,1,96,40,18,22,30,24,1}
+ {"HY07","Wishmane","A shy unicorn whose horn remembers a reunited world.",Family::Grove,Spell::Mend,6,1,96,40,18,22,30,24,1},
+ {"HY08","Nythera","A secret crystal dragon with a midnight or pearly white sheen.",Family::Ember,Spell::CrystalFlare,6,1,100,44,28,27,32,24,1}
 };
 const Recipe kRecipes[kRecipeCount] = {
  {1,2,3,"A leaf hood and a moss-fleece friend make a gentle bell."},
@@ -51,7 +53,8 @@ const Recipe kRecipes[kRecipeCount] = {
  {0,1,2,"A little jelly heart and a leaf-hooded friend dream of mossy fleece."},
  {5,8,9,"A candle flame and counting claws give a clever bat its wings."},
  {6,10,11,"A charcoal cub and eight mismatched socks awaken a rebellious root."},
- {15,18,19,"A hush of dusk and an unrelated aurora may remember a unicorn wish."}
+ {15,18,19,"A hush of dusk and an unrelated aurora may remember a unicorn wish."},
+ {19,18,20,"An ancient wish and an unrelated aurora may awaken crystal wings."}
 };
 const QuestDefinition kQuests[3] = {
  {"Light for the search", "Bring three wood and two stone for a lantern guiding seekers of Gondwanaland.", 5, 60, 2},
@@ -72,7 +75,8 @@ const char* const kTrailLore[kRecipeCount] = {
  "Lanternford remembers a guide whose first companion was a little slime.",
  "Copperbell's old signal case has room for a crystal. Its tuning notes are missing.",
  "A dockside account tells of a guardian sheltering families that others turned away.",
- "A torn page shows a horn reflected in a sky no map can place."
+ "A torn page shows a horn reflected in a sky no map can place.",
+ "A crystal scale catches the light; the old keeper saved a place for its story."
 };
 namespace {
 unsigned careReserve(std::uint16_t clock){return clock&0x8000?std::min(100u,unsigned(clock>>8)&127u):50u;}
@@ -121,7 +125,10 @@ const SpellDefinition spells[kSpellCount]={
  {"Cinder Crown",SpellEffect::Damage,96,24,66,100,0,3,true},
  {"Clockwork Aegis",SpellEffect::Shield,66,20,66,100,2,3,true},
  {"Moonlullaby",SpellEffect::Sleep,40,22,66,100,1,3,true},
- {"Hearthwish",SpellEffect::PartyHeal,100,40,90,100,0,4,true}
+ {"Hearthwish",SpellEffect::PartyHeal,100,40,90,100,0,4,true},
+ {"Crystal Flare",SpellEffect::Damage,105,26,21,39,0,3,false},
+ {"Pearl Ward",SpellEffect::Shield,75,22,41,65,2,3,false},
+ {"Astral Requiem",SpellEffect::Damage,140,40,90,100,0,4,true}
 };
 constexpr std::uint32_t kMagic=0x48575431u;
 constexpr std::uint8_t townX[3]={4,7,2},townY[3]={1,4,7};
@@ -134,7 +141,7 @@ bool busy(const State& s){return s.battle.phase==BattlePhase::Waiting||s.battle.
 template<class M> bool hasPassive(const M& m,Passive p){for(unsigned i=0;i<m.passiveCount;i++)if(m.passives[i]==static_cast<unsigned>(p))return true;return false;}
 bool knows(const Monster& m,unsigned spell){for(unsigned i=0;i<m.activeCount;i++)if(m.activeSpells[i]==spell)return true;return false;}
 template<class S> int findMonster(const S& s,EntityId id){for(unsigned i=0;i<s.monsterCount;i++)if(s.monsters[i].id==id)return static_cast<int>(i);return -1;}
-bool inParty(const State& s,unsigned idx){for(unsigned i=0;i<s.partyCount;i++)if(s.party[i]==idx)return true;return false;}
+template<class S>bool inParty(const S& s,unsigned idx){for(unsigned i=0;i<s.partyCount;i++)if(s.party[i]==idx)return true;return false;}
 void reveal(State& s){const int x=s.world.x,y=s.world.y;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)if((i==0||j==0)&&x+i>=0&&x+i<9&&y+j>=0&&y+j<9)s.world.revealed[(y+j)*9+x+i]=1;s.world.visited[y*9+x]=1;}
 bool road(unsigned x,unsigned y){return x==4||y==4||(y==1&&x>=4&&x<=7)||(y==7&&x>=2&&x<=7)||(x==1&&y>=2&&y<=5);}
 bool asleep(const Settings& s,std::uint64_t minute){const auto n=minute%1440;return s.bedMinute>s.wakeMinute?(n>=s.bedMinute||n<s.wakeMinute):(n>=s.bedMinute&&n<s.wakeMinute);}
@@ -197,6 +204,7 @@ void plannedLegacyNaturalSpells(unsigned species,std::uint8_t out[kNaturalSpellL
 void plannedNaturalSpells(unsigned species,std::uint8_t out[kNaturalSpellLimit]) {
  for(unsigned i=0;i<kNaturalSpellLimit;++i)out[i]=kNoIndex;
  if(species>=kSpeciesCount)return;
+ if(species==20){out[0]=23;out[1]=24;out[2]=25;return;}
  if(species==19){out[0]=static_cast<unsigned>(Spell::Mend);out[1]=static_cast<unsigned>(Spell::Ward);out[2]=static_cast<unsigned>(Spell::Hearthwish);return;}
  out[0]=static_cast<unsigned>(kSpecies[species].spell);out[1]=out[0]+6;
  out[2]=speciesStars(species)>=3?18+static_cast<unsigned>(kSpecies[species].family):out[0]+12;
@@ -502,15 +510,15 @@ const SpellDefinition& spellDefinition(std::uint8_t spell){static const SpellDef
 void naturalSpellPlan(std::uint8_t species,std::uint8_t out[kNaturalSpellLimit]){plannedNaturalSpells(species,out);}
 SpellMask naturalSpellMask(std::uint8_t species){std::uint8_t plan[kNaturalSpellLimit];plannedNaturalSpells(species,plan);SpellMask mask=0;for(const auto spell:plan)if(spell<kSpellCount)mask|=1u<<spell;return mask;}
 SpellMask naturalHistoryMask(const Monster& m){return m.naturalHistory;}
-std::uint8_t speciesStars(std::uint8_t species){if(species>=kSpeciesCount)return 0;if(species==19)return 4;if(kSpecies[species].breedOnly||species==2||species==9||species==11)return 3;return kSpecies[species].tier<=1?1:2;}
+std::uint8_t speciesStars(std::uint8_t species){if(species>=kSpeciesCount)return 0;if(species>=19)return 4;if(kSpecies[species].breedOnly||species==2||species==9||species==11)return 3;return kSpecies[species].tier<=1?1:2;}
 std::uint8_t wildEncounterWeight(std::uint8_t species){const auto stars=speciesStars(species);return stars==1?6:stars==2?2:0;}
-bool speciesVisibleInCatalog(const State& s,std::uint8_t species){return species<kSpeciesCount&&(species!=19||s.catalog[19]||(s.knownRecipeHints&(1u<<13)));}
+bool speciesVisibleInCatalog(const State& s,std::uint8_t species){return species<kSpeciesCount&&(species<19||s.catalog[species]||(s.knownRecipeHints&(1u<<(species==19?13:14))));}
 SpellPlan breedingSpellOptions(const State& s,std::uint8_t a,std::uint8_t b){
  SpellPlan result{};if(a>=s.monsterCount||b>=s.monsterCount||a==b)return result;
  const auto& x=s.monsters[a];const auto& y=s.monsters[b];result.childSpecies=x.species;
  for(const auto& recipe:kRecipes)if((recipe.parentA==x.species&&recipe.parentB==y.species)||(recipe.parentA==y.species&&recipe.parentB==x.species))result.childSpecies=recipe.child;
  plannedNaturalSpells(result.childSpecies,result.naturalSpells);
- result.inheritedMask=(activeSpellMask(x)|activeSpellMask(y))&~naturalSpellMask(result.childSpecies);for(unsigned spell=0;spell<kSpellCount;++spell)if(spells[spell].signature)result.inheritedMask&=~(1u<<spell);
+ result.inheritedMask=(activeSpellMask(x)|activeSpellMask(y))&~naturalSpellMask(result.childSpecies);for(unsigned spell=0;spell<kSpellCount;++spell)if(spells[spell].signature||(result.childSpecies==20&&spells[spell].stars<3))result.inheritedMask&=~(1u<<spell);
  result.needsSelection=bitCount(result.inheritedMask)>kInheritedSpellLimit;return result;
 }
 State createGame(std::uint32_t seed,std::uint64_t minute){State s{};s.magic=kMagic;s.version=kSaveVersion;s.bytes=sizeof(State);s.rng=seed?seed:1;s.nextBattleId=1;s.nextMonsterId=1;s.gameUuid={0x4557543300000000ull|s.rng,(minute<<16)^s.rng^0x9e3779b97f4a7c15ull};s.wallMinute=std::min<std::uint64_t>(1000000000000ull,minute);s.settings={22*60,6*60,1,1};s.world.x=4;s.world.y=4;s.world.direction=0;s.inventory.food=6;s.inventory.gifts=2;s.inventory.treats[0]=4;s.inventory.treats[1]=1;s.inventory.medicine=3;s.inventory.ether=2;s.inventory.feathers=1;s.inventory.gold=60;s.encounterTickets=1;makeMonster(s,0,static_cast<Sex>(random(s)%2));s.party[0]=0;s.partyCount=1;reveal(s);for(auto& m:s.monsters)if(m.id){m.sleeping=asleep(s.settings,minute);m.sleepStartHp=m.hp;m.sleepStartMp=m.mp;}enableCompanionRules(s);sealState(s);return s;}
@@ -984,11 +992,12 @@ void sealState(State& s){s.magic=kMagic;s.version=kSaveVersion;s.bytes=sizeof(St
 namespace {
 template<class S> bool validateStateImpl(const S& s,bool legacyCaps){
  constexpr bool legacySpells=std::is_same<S,legacy_v1::State>::value;
- constexpr bool legacyLayout=!std::is_same<S,State>::value;
- constexpr unsigned spellCount=legacySpells?6:kSpellCount,spellLimit=legacySpells?4:kMaxActiveSpells;
- constexpr unsigned levelLimit=legacySpells?30:kMaxLevel,recipeCount=legacySpells?13:kRecipeCount;
+ constexpr bool old3=std::is_same<S,legacy_v3::State>::value;
+ constexpr bool legacyLayout=!std::is_same<S,State>::value&&!old3;
+ constexpr unsigned spellCount=legacySpells?6:old3?23:kSpellCount,spellLimit=legacySpells?4:kMaxActiveSpells;
+ constexpr unsigned levelLimit=legacySpells?30:kMaxLevel,recipeCount=legacySpells?13:old3?14:kRecipeCount;
  constexpr unsigned spellMask=(1u<<spellCount)-1;
- if(s.magic!=kMagic||s.version!=(legacySpells?1:legacyLayout?2:kSaveVersion)||s.bytes!=sizeof(S)||
+ if(s.magic!=kMagic||s.version!=(legacySpells?1:legacyLayout?2:old3?3:kSaveVersion)||s.bytes!=sizeof(S)||
     !s.rng||!s.monsterCount||s.monsterCount>sizeof(s.monsters)/sizeof(s.monsters[0])||
     s.lineageCount<s.monsterCount||s.lineageCount>sizeof(s.lineage)/sizeof(s.lineage[0])||
     s.affectionCount>sizeof(s.affection)/sizeof(s.affection[0])||!s.partyCount||s.partyCount>3||
@@ -1009,6 +1018,7 @@ template<class S> bool validateStateImpl(const S& s,bool legacyCaps){
   const bool oldBand=plan[n]<6?(learn>=3&&learn<=15):plan[n]<12?(learn>=16&&learn<=45):false;
   if((learn<def.minLearnLevel||learn>def.maxLearnLevel)&&!oldBand)return false;
   if(plan[n]>=6&&(m.naturalHistory&(1u<<plan[n]))&&m.level<m.naturalLearnLevels[n])return false;}
+  if(m.species==20)for(unsigned spell=0;spell<kSpellCount;++spell)if((m.spellHistory&(1u<<spell))&&spells[spell].stars<3)return false;
   unsigned signatures=0;for(unsigned spell=0;spell<kSpellCount;++spell)if(spells[spell].signature){const SpellMask bit=1u<<spell;if((m.spellHistory&bit)&&(!(m.naturalHistory&bit)||!(naturalSpellMask(m.species)&bit)))return false;if(active&bit)++signatures;}if(signatures>1)return false;
  }
  }
@@ -1089,7 +1099,7 @@ Result normalizeStatCaps(State& s) {
 namespace {
 // Two bounded BSS buffers are intentionally boot-only/non-reentrant: ESP32 main
 // task stacks must not hold a ~10 KiB state plus another legacy state.
-union LegacyDecodeScratch { legacy_v1::State v1; legacy_v2::State v2; };
+union LegacyDecodeScratch { legacy_v1::State v1; legacy_v2::State v2; legacy_v3::State v3; };
 struct BootDecodeScratch { LegacyDecodeScratch old; State current; };
 HW_BOOT_SCRATCH_ATTR BootDecodeScratch bootDecode{};
 static_assert(sizeof(legacy_v1::State)==9536&&sizeof(legacy_v1::Monster)==96,"Original version1 layout stays frozen");
@@ -1100,10 +1110,18 @@ bool authenticatePayload(const void* payload,std::size_t size,std::uint16_t& ver
  std::memcpy(&version,static_cast<const std::uint8_t*>(payload)+offsetof(State,version),sizeof(version));
  if(version==1&&size==sizeof(legacy_v1::State)){std::memcpy(&bootDecode.old.v1,payload,size);return validateStateImpl(bootDecode.old.v1,true);}
  if(version==2&&size==sizeof(legacy_v2::State)){std::memcpy(&bootDecode.old.v2,payload,size);return validateStateImpl(bootDecode.old.v2,false);}
+ if(version==3&&size==sizeof(legacy_v3::State)){std::memcpy(&bootDecode.old.v3,payload,size);return validateStateImpl(bootDecode.old.v3,false);}
  if(version==kSaveVersion&&size==sizeof(State)){std::memcpy(&bootDecode.current,payload,size);return validateState(bootDecode.current);}
  return false;
 }
 template<class T,class U>void copySavedField(T& to,const U& from){static_assert(sizeof(T)==sizeof(U),"Explicit migration needed for changed saved fields");std::memcpy(&to,&from,sizeof(to));}
+bool migrateState3(const legacy_v3::State& old,State& current){
+ std::memset(&current,0,sizeof(current));
+#define COPY3(field) copySavedField(current.field,old.field)
+ COPY3(rng);COPY3(nextBattleId);COPY3(wallMinute);COPY3(elapsedSecond);COPY3(totalSteps);COPY3(interactUntilSecond);COPY3(completedEncounters);COPY3(wildVictories);COPY3(encounterTickets);COPY3(settings);COPY3(world);COPY3(inventory);COPY3(monsters);COPY3(lineage);COPY3(affection);COPY3(lineageCount);COPY3(affectionCount);COPY3(nextMonsterId);COPY3(monsterCount);COPY3(party);COPY3(partyCount);COPY3(breederUnlocked);COPY3(sleepy);COPY3(featuredSlot);COPY3(companionRulesTag);COPY3(battle);COPY3(event);COPY3(quests);COPY3(knownRecipeHints);COPY3(encounterPacing);COPY3(reports);COPY3(reportCount);COPY3(pendingRecruitId);COPY3(savedWallSecond);COPY3(gameUuid);COPY3(archiveHead);
+#undef COPY3
+ std::memcpy(current.catalog,old.catalog,sizeof(old.catalog));std::memcpy(current.ownedSpecies,old.ownedSpecies,sizeof(old.ownedSpecies));sealState(current);return validateState(current);
+}
 template<class Old>bool migrateLegacy(const Old& old,State& current){
  constexpr bool v1=std::is_same<Old,legacy_v1::State>::value;
  std::memset(&current,0,sizeof(current));
@@ -1136,11 +1154,16 @@ template<class Old>bool migrateLegacy(const Old& old,State& current){
  clampStatCaps(current);sealState(current);return validateState(current);
 }
 }
+bool checkpointPayloadMatches(const void* payload,std::size_t size,const State& state){
+ std::uint16_t version=0;if(!authenticatePayload(payload,size,version))return false;
+ const auto matches=[&](const auto& saved){return saved.gameUuid.low==state.gameUuid.low&&saved.gameUuid.high==state.gameUuid.high&&saved.wallMinute==state.wallMinute&&saved.elapsedSecond==state.elapsedSecond;};
+ return version==3?matches(bootDecode.old.v3):version==kSaveVersion?matches(bootDecode.current):false;
+}
 bool validateStatePayload(const void* payload,std::size_t size){std::uint16_t version=0;return authenticatePayload(payload,size,version);}
 Result importStatePayload(const void* payload,std::size_t size,State& destination){
  std::uint16_t version=0;if(!authenticatePayload(payload,size,version))return result(Error::Invalid,"Saved game needs recovery.");
  if(version==kSaveVersion){destination=bootDecode.current;return result();}
- const bool valid=version==1?migrateLegacy(bootDecode.old.v1,bootDecode.current):migrateLegacy(bootDecode.old.v2,bootDecode.current);
+ const bool valid=version==3?migrateState3(bootDecode.old.v3,bootDecode.current):version==1?migrateLegacy(bootDecode.old.v1,bootDecode.current):migrateLegacy(bootDecode.old.v2,bootDecode.current);
  if(!valid)return result(Error::Invalid,"Saved game needs recovery.");
  destination=bootDecode.current;return result(Error::None,"",Changed);
 }

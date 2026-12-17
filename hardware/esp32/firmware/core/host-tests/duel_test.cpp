@@ -1,4 +1,5 @@
 #include "hearthwild.hpp"
+#include "legacy_v3.hpp"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -6,8 +7,8 @@ using namespace hearthwild;
 State team(){auto s=createGame(17,720);for(unsigned i=1;i<3;++i){s.monsters[i]=s.monsters[0];s.monsters[i].id=s.monsters[i].lineageId=++s.nextMonsterId-1;s.lineage[i]={s.monsters[i].id,0,0,1};}s.monsterCount=s.partyCount=s.lineageCount=3;s.party[0]=0;s.party[1]=1;s.party[2]=2;s.ownedSpecies[0]=3;sealState(s);assert(validateState(s));return s;}
 void ok(State& s,Action a){const auto r=act(s,a);if(!r)std::fprintf(stderr,"action %u: %s\n",unsigned(a.kind),r.message);assert(r);if(!validateState(s))std::fprintf(stderr,"invalid action %u phase%u round%u bench%u hp%u max%u flags%u\n",unsigned(a.kind),unsigned(s.battle.phase),s.battle.round,s.battle.benchCount,s.battle.enemyHp,s.battle.enemyMaxHp,s.battle.reserved[1]);assert(validateState(s));}
 int main(){
- State old{};auto* oldFile=std::fopen("tests/fixtures/state-v3-earthwild-0.1.18.bin","rb");assert(oldFile);assert(std::fread(&old,1,sizeof(old),oldFile)==sizeof(old));std::fclose(oldFile);
- State retained{};assert(importStatePayload(&old,sizeof(old),retained));assert(!std::memcmp(&old,&retained,sizeof(old))&&retained.monsterCount==3&&retained.inventory.gold==345&&retained.totalSteps==12345&&retained.battle.commandMask==1);
+ legacy_v3::State old{};auto* oldFile=std::fopen("tests/fixtures/state-v3-earthwild-0.1.18.bin","rb");assert(oldFile);assert(std::fread(&old,1,sizeof(old),oldFile)==sizeof(old));std::fclose(oldFile);
+ State retained{};assert(importStatePayload(&old,sizeof(old),retained));assert(!std::memcmp(old.monsters,retained.monsters,sizeof(old.monsters))&&retained.monsterCount==3&&retained.inventory.gold==345&&retained.totalSteps==12345&&retained.battle.commandMask==1);
  ok(retained,{ActionKind::Attack,0});assert(retained.monsterCount==3&&retained.totalSteps==12345&&retained.inventory.gold==345&&retained.battle.reserved[1]==0xd1);
  auto s=team();ok(s,{ActionKind::SelectFeatured,1});State loaded{};assert(importStatePayload(&s,sizeof(s),loaded));assert(featuredPartySlot(loaded)==1&&!std::memcmp(&s,&loaded,sizeof(s)));
  ok(s,{ActionKind::StartEncounter});assert(activeBattleSlot(s)==1);const auto bench0=s.monsters[0],bench2=s.monsters[2];const auto before=s;assert(!act(s,{ActionKind::Attack,0})&&!std::memcmp(&s,&before,sizeof(s)));

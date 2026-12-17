@@ -30,12 +30,14 @@ bool writeMarker(PlatformStore& store,const char* key,hearthwild::GameUuid game,
  return store.readValue(key,verify)==ReadStatus::Ok&&verify==bytes;
 }
 }
-PlatformLoad PlayerPlatform::load(const hearthwild::State& state,const SaveJournal& journal,const PlatformProfile& legacy){
+PlatformLoad PlayerPlatform::load(const hearthwild::State& state,const SaveJournal& journal,const PlatformProfile& legacy,const void* originalPayload,std::size_t originalSize){
  healthy_=true;recovering_=false;hasStaged_=false;profile_=legacy;
- if(!journalMatches(state,journal)){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}
+ auto root=identity(state,journal.sequence());bool matches=journalMatches(state,journal);
+ if(originalPayload){if(!hearthwild::checkpointPayloadMatches(originalPayload,originalSize,state)){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}root.payloadDigest=payloadDigest(originalPayload,originalSize);JournalRootIdentity roots[2]{};const auto count=journal.retainedRoots(roots);matches=false;for(unsigned i=0;i<count;++i)matches|=roots[i].sequence==journal.sequence()&&roots[i].payloadDigest==root.payloadDigest;}
+ if(!matches){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}
  Marker ready{},initializing{};const auto readyRead=marker(store_,"clock_ready",ready),initRead=marker(store_,"rtc_pending",initializing);
  if(readyRead==ReadStatus::Error||initRead==ReadStatus::Error||(readyRead==ReadStatus::Ok&&(!ready.active||!sameGame(ready.game,state.gameUuid)))||(initRead==ReadStatus::Ok&&initializing.active&&!sameGame(initializing.game,state.gameUuid))){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}
- std::vector<std::uint8_t> bytes;const auto status=sidecar_.load(identity(state,journal.sequence()),bytes,validatePlatformPayload);
+ std::vector<std::uint8_t> bytes;const auto status=sidecar_.load(root,bytes,validatePlatformPayload);
  if(status==SidecarStatus::Loaded){
   PlatformProfile decoded{};
   if(!decodePlatformProfile(bytes.data(),bytes.size(),decoded)||!platformProfileMatchesState(decoded,state)){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}
