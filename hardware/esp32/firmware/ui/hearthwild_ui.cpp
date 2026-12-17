@@ -1026,7 +1026,7 @@ void draw_world() {
  char steps[40];std::snprintf(steps,sizeof(steps),"Steps %llu",static_cast<unsigned long long>(g.hooks.daily_steps?g.hooks.daily_steps():g.s->totalSteps));
  hud_label(g.scene,steps,8,SCENE_H-45,168);
  const int cell=g.s->world.y*9+g.s->world.x;
- if(g.previousWorldTile!=cell){if(g.previousWorldTile>=0)g.walkingUntil=lv_tick_get()+1600;g.previousWorldTile=cell;lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,g.scene);lv_anim_set_values(&a,130,255);lv_anim_set_duration(&a,550);lv_anim_set_exec_cb(&a,[](void* p,int32_t v){lv_obj_set_style_opa(static_cast<lv_obj_t*>(p),v,0);});lv_anim_start(&a);}
+ if(g.previousWorldTile!=cell){if(g.previousWorldTile>=0)g.walkingUntil=lv_tick_get()+1600;g.previousWorldTile=cell;}
 }
 void draw_camp(){scenery(g.scene,SCENE_H,true);draw_companions(true);}
 bool party_sleeping(){
@@ -5467,6 +5467,8 @@ void hw_ui_set_display_awake(bool awake) {
   } else {
     g.lastPetFrame = g.gameFrame = g.lastWalk = lv_tick_get();
     g.dirty = true;
+    // Prepare the current scene while AMOLED brightness is still zero.
+    if(g.s&&g.root)render();
   }
 }
 bool hw_ui_growth_active() { return g.displayAwake && g.growthUntil != 0; }

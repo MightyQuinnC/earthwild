@@ -217,6 +217,15 @@ extern "C" esp_err_t hw_board_set_screen_awake(bool awake){
     if(!initialized)return ESP_ERR_INVALID_STATE;
     if(!bsp_display_lock(200))return ESP_ERR_TIMEOUT;
     if(awake==screen_awake.load()){bsp_display_unlock();return ESP_OK;}
+    if(awake){
+        // Keep the panel dark until the complete new frame has been submitted.
+        // The BSP brightness command uses the same serialized LCD IO, so it
+        // follows pending pixel transfers rather than exposing a striped redraw.
+        if(auto display=lv_display_get_default()){
+            lv_obj_invalidate(lv_display_get_screen_active(display));
+            lv_refr_now(display);
+        }
+    }
     const esp_err_t ret=bsp_display_brightness_set(awake?screenBrightness.load():0);
     if(ret==ESP_OK){
         if(auto input=bsp_display_get_input_dev())lv_indev_enable(input,awake);
