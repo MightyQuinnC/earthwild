@@ -1,3 +1,4 @@
+#include "baby_fixture.hpp"
 #include "../ui/hearthwild_ui.cpp"
 #include <cassert>
 #include <cstring>
@@ -9,7 +10,7 @@ lv_obj_t* header(unsigned i){return lv_obj_get_child(g.headerBar,i);}
 lv_obj_t* at(lv_obj_t* p,int x,int y){for(unsigned i=0;i<lv_obj_get_child_count(p);++i){auto* o=lv_obj_get_child(p,i);if(lv_obj_get_x(o)==x&&lv_obj_get_y(o)==y)return o;}assert(false);return nullptr;}
 void redraw(){render();lv_obj_update_layout(g.root);}
 int main(){lv_init();auto* d=lv_display_create(368,448);std::vector<unsigned char> pixels(368*448*4);lv_display_set_flush_cb(d,[](lv_display_t* d,const lv_area_t*,unsigned char*){lv_display_flush_ready(d);});lv_display_set_buffers(d,pixels.data(),nullptr,pixels.size(),LV_DISPLAY_RENDER_MODE_FULL);
- auto s=createGame(17,720);s.settings.setupComplete=1;s.reportCount=1;std::snprintf(s.reports[0].text,80,"A visitor left a message.");s.reports[0].outcome=5;s.reports[0].battleId=9;sealState(s);
+ auto s=createBabyFixture(17,720);s.settings.setupComplete=1;s.reportCount=1;std::snprintf(s.reports[0].text,80,"A visitor left a message.");s.reports[0].outcome=5;s.reports[0].battleId=9;sealState(s);
  UiHooks h{};h.journal_read_receipt=[](){return receipt;};h.journal_mark_read=[](unsigned value){receipt=value;++readWrites;};h.update_available=[](){return update;};h.install_update=[](){update=false;};
  hw_ui_init(&s,h);redraw();assert(dotVisible(header(2))&&!dotVisible(header(0)));const auto original=s;
  command(Command::Open,static_cast<int>(Panel::Journal),0);redraw();assert(!dotVisible(header(2))&&readWrites==1&&!std::memcmp(&s,&original,sizeof(s)));

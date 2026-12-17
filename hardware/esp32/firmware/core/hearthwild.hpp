@@ -39,7 +39,7 @@ enum class ActionKind : std::uint8_t {
   BattleEther, Run, Recruit, DeclineRecruit, BuyFood, BuyTreat, BuyMedicine,
   RestoreTown, SetSleepSchedule, SetSound, SetCamp, PetTap, Zoom, ChooseCommands,
   CourtshipGift, BuyGift, Sleep, Wake, InteractEvent, Arena, AcceptQuest, ClaimQuest,
-  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent
+  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent, BlessEgg, HatchEgg
 };
 enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   NeedTown, Locked, Capacity, NotAdult, Related, AlreadyPaired, NeedAffection,
@@ -184,6 +184,9 @@ struct Stats { std::uint16_t hp, mp, attack, defense, magic, speed; };
 // Tagged grade byte extends the existing POD without moving any saved fields.
 bool perfectIVs(const Monster&);
 unsigned breedingDepth(const Monster&);
+// Tagged nursery state uses existing condition storage; Monster/save/archive ABI stays fixed.
+bool isEgg(const Monster&);
+bool eggBlessingUsed(const Monster&);
 unsigned magicPower(const Monster&,unsigned base);
 struct Result;
 Result upgradeProgression(State&);

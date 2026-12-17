@@ -1,3 +1,4 @@
+#include "baby_fixture.hpp"
 #include <algorithm>
 
 #include "../core/hearthwild.hpp"
@@ -7,7 +8,7 @@
 #include <cstring>
 #include <cstdio>
 using namespace hearthwild;
-static State ready(){auto s=createGame(17,720);s.world.x=3;s.world.y=4;s.world.revealed[39]=s.world.visited[39]=1;s.completedEncounters=3;s.settings.setupComplete=1;sealState(s);return s;}
+static State ready(){auto s=createBabyFixture(17,720);s.world.x=3;s.world.y=4;s.world.revealed[39]=s.world.visited[39]=1;s.completedEncounters=3;s.settings.setupComplete=1;sealState(s);return s;}
 static void event(State& s,unsigned who){s.event={EncounterType::Clue,s.nextBattleId++,static_cast<unsigned char>(who)};s.interactUntilSecond=s.elapsedSecond+15;sealState(s);}
 static unsigned rng(unsigned v){v^=v<<13;v^=v>>17;v^=v<<5;return v;}
 int main(){

@@ -1,9 +1,10 @@
+#include "../../tests/baby_fixture.hpp"
 #include "hearthwild.hpp"
 #include <cassert>
 #include <cstring>
 #include <cstdio>
 using namespace hearthwild;
-State ready(){auto s=createGame(17,720);s.settings.setupComplete=1;s.world.camp=s.world.inTown=0;s.battle={};s.event={};s.interactUntilSecond=0;for(unsigned c=0;c<81;++c)s.world.revealed[c]=s.world.visited[c]=1;return s;}
+State ready(){auto s=createBabyFixture(17,720);s.settings.setupComplete=1;s.world.camp=s.world.inTown=0;s.battle={};s.event={};s.interactUntilSecond=0;for(unsigned c=0;c<81;++c)s.world.revealed[c]=s.world.visited[c]=1;return s;}
 int main(){
  for(unsigned town=0;town<3;++town){auto s=ready();const unsigned x[]={4,7,2},y[]={1,4,7};s.world.x=x[town];s.world.y=y[town];s.world.guardianDefeated[0]=s.world.guardianDefeated[1]=1;s.world.camp=1;s.world.townDiscovered[0]=s.world.townDiscovered[1]=1;sealState(s);assert(act(s,{ActionKind::EnterTown}));assert(!s.world.camp&&s.world.inTown);s.world.camp=1;sealState(s);assert(act(s,{ActionKind::LeaveTown}));assert(!s.world.inTown&&!s.world.camp);assert(act(s,{ActionKind::SetDirection,static_cast<unsigned short>(town==0?2:town==1?3:1)}));assert(addSteps(s,300));assert(s.world.x!=x[town]||s.world.y!=y[town]);assert(validateState(s));}
  auto s=ready();s.world.x=4;s.world.y=0;s.world.direction=0;sealState(s);const auto gold=s.inventory.gold;assert(!(addSteps(s,14).events&TrailBlocked));assert(addSteps(s,1).events&TrailBlocked);assert(!(addSteps(s,14).events&TrailBlocked));sealState(s);auto reload=s;assert(validateState(reload));assert(addSteps(reload,1).events&TrailBlocked);assert(addSteps(s,1200).events&TrailBlocked);assert(s.world.x==4&&s.world.y==0&&s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None&&s.inventory.gold==gold);assert(act(s,{ActionKind::SetDirection,2}));assert(!s.world.stepRemainder);assert(!(addSteps(s,299).events&TrailBlocked));assert(s.world.y==0);s.battle={};s.event={};sealState(s);assert(addSteps(s,1));assert(s.world.y==1);

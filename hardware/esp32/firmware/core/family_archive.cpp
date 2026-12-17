@@ -65,7 +65,8 @@ bool validNode(const FamilyNode& n){
  if(!n.parentA)return n.generation==1;
  return n.parentA<n.id&&n.parentB<n.id&&n.parentA!=n.parentB&&n.generation>1;
 }
-bool sameBirth(const FamilyNode& a,const FamilyNode& b){return a.id==b.id&&a.parentA==b.parentA&&a.parentB==b.parentB&&a.generation==b.generation&&a.species==b.species&&a.sex==b.sex;}
+// Gender can change through an egg blessing; identity, species and ancestry cannot.
+bool sameBirth(const FamilyNode& a,const FamilyNode& b){return a.id==b.id&&a.parentA==b.parentA&&a.parentB==b.parentB&&a.generation==b.generation&&a.species==b.species;}
 bool validRecord(const ArchiveRecord& r){
  switch(r.kind){
  case ArchiveRecordKind::Birth:return validNode(r.birth);

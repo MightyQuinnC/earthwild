@@ -1,3 +1,4 @@
+#include "../../tests/baby_fixture.hpp"
 #include <initializer_list>
 
 #include "hearthwild.hpp"
@@ -9,7 +10,7 @@ namespace {
 unsigned checks=0;
 void check(bool value){++checks;assert(value);}
 State nursery(){
-  auto s=createGame(1,720);s.settings.setupComplete=1;s.world.x=2;s.world.y=7;s.world.inTown=1;
+  auto s=createBabyFixture(1,720);s.settings.setupComplete=1;s.world.x=2;s.world.y=7;s.world.inTown=1;
   for(int i=0;i<3;++i)s.world.townDiscovered[i]=1;
   s.world.guardianDefeated[0]=s.world.guardianDefeated[1]=1;s.world.visited[65]=s.world.revealed[65]=1;s.breederUnlocked=1;
   s.inventory.food=100;return s;
@@ -26,7 +27,7 @@ int main(){
   check(kRecipeCount==15);
   bool accessible[kSpeciesCount]{},families[4]{};accessible[0]=true;
   bool foundDewdrop=false;
-  auto s=createGame(42,720);
+  auto s=createBabyFixture(42,720);
   for(unsigned phase=0;phase<2;++phase){
     if(phase){s.monsters[0].stage=2;s.monsters[0].growth=40;s.monsters[0].bond=80;s.completedEncounters=3;}
     for(unsigned hour: {8u,14u,22u})for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){s.wallMinute=hour*60;

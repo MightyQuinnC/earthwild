@@ -1,3 +1,4 @@
+#include "../../tests/baby_fixture.hpp"
 #include "hearthwild.hpp"
 #include "legacy_v2.hpp"
 #include "../../runtime/archive_blobs.hpp"
@@ -26,28 +27,28 @@ ArchiveStatus commit(FamilyArchive& archive,const State* before,State& candidate
 }
 void home(State& s){s.world.x=4;s.world.y=4;s.world.inTown=0;s.world.camp=1;sealState(s);}
 void nursery(State& s){s.world.x=2;s.world.y=7;s.world.inTown=1;s.world.camp=0;s.world.visited[65]=s.world.revealed[65]=1;s.world.guardianDefeated[0]=s.world.guardianDefeated[1]=1;s.world.townDiscovered[0]=s.world.townDiscovered[1]=s.world.townDiscovered[2]=1;s.breederUnlocked=1;sealState(s);}
-void adult(Monster& m){m.stage=3;m.growth=100;m.level=1;m.growthShownStage=3;m.sleeping=0;m.hp=stats(m).hp;m.mp=stats(m).mp;}
+void adult(Monster& m){if(isEgg(m)){m.hibernating=0;m.conditionTag=0;m.persistentShield=0;m.persistentShieldTurns=0;}m.stage=3;m.growth=100;m.level=1;m.growthShownStage=3;m.sleeping=0;m.hp=stats(m).hp;m.mp=stats(m).mp;}
 unsigned founder(State& s,unsigned species,Sex sex){
  const unsigned i=s.monsterCount++;auto& m=s.monsters[i];m={};m.id=s.nextMonsterId++;m.lineageId=m.id;m.species=species;m.sex=static_cast<unsigned>(sex);m.level=1;m.bond=80;m.cleanliness=100;std::snprintf(m.nickname,sizeof(m.nickname),"%s",kSpecies[species].name);std::uint8_t plan[3];naturalSpellPlan(species,plan);for(unsigned n=0;n<3;++n)m.naturalLearnLevels[n]=spellDefinition(plan[n]).minLearnLevel;adult(m);s.lineage[s.lineageCount++]={m.id,0,0,1};++s.ownedSpecies[species];s.catalog[species]=1;sealState(s);return i;
 }
 std::uint32_t roll(std::uint32_t x){x^=x<<13;x^=x>>17;x^=x<<5;return x?x:1;}
 void testLegacyV2(){
  std::string path=__FILE__;path.resize(path.find_last_of("/\\")+1);path+="../../tests/fixtures/state-v2-earthwild-0.1.7.bin";auto* f=std::fopen(path.c_str(),"rb");check(f!=nullptr,"released v2 fixture exists");legacy_v2::State old{};check(std::fread(&old,sizeof(old),1,f)==1,"read exact released v2 bytes");std::fclose(f);const auto original=old;
- check(validateStatePayload(&old,sizeof(old)),"released v2 CRC and graph authenticate");auto current=createGame();const auto r=importStatePayload(&old,sizeof(old),current);check(bool(r)&&(r.events&Changed)&&current.version==4&&validateState(current),"released v2 imports to strict v3");check(std::memcmp(&old,&original,sizeof(old))==0,"v2 rollback source remains immutable");check(current.monsters[0].hp==1&&current.monsters[0].mp==4&&current.rng==old.rng&&current.monsterCount==3,"v2 import preserves wounded HP MP RNG and roster");check(current.monsters[0].partnerId==2&&current.monsters[2].lineageId==3&&current.lineage[2].parentA==1&&current.lineage[2].parentB==2&&current.lineage[2].generation==2,"v2 true parents and generation survive");
+ check(validateStatePayload(&old,sizeof(old)),"released v2 CRC and graph authenticate");auto current=createBabyFixture();const auto r=importStatePayload(&old,sizeof(old),current);check(bool(r)&&(r.events&Changed)&&current.version==4&&validateState(current),"released v2 imports to strict v3");check(std::memcmp(&old,&original,sizeof(old))==0,"v2 rollback source remains immutable");check(current.monsters[0].hp==1&&current.monsters[0].mp==4&&current.rng==old.rng&&current.monsterCount==3,"v2 import preserves wounded HP MP RNG and roster");check(current.monsters[0].partnerId==2&&current.monsters[2].lineageId==3&&current.lineage[2].parentA==1&&current.lineage[2].parentB==2&&current.lineage[2].generation==2,"v2 true parents and generation survive");
  MemoryStore storage;FamilyArchive archive(storage);check(commit(archive,nullptr,current)==ArchiveStatus::Ok,"v2 initial archive batches commit");FamilyNode child{},parent{};check(familyNode(current,3,child,&archive)==ArchiveStatus::Ok&&child.generation==2,"v2 resident child ancestry query");check(archive.parents(current.gameUuid,current.archiveHead,1,parent)==ArchiveStatus::Ok&&parent.partnerId==2,"v2 retained lifelong pair visible in archive");
  auto damaged=original;damaged.inventory.gold++;const auto untouched=current;check(!importStatePayload(&damaged,sizeof(damaged),current)&&std::memcmp(&current,&untouched,sizeof(current))==0,"damaged v2 import leaves live v3 unchanged");
 }
 void testFamilyValidation(){
- MemoryStore storage;FamilyArchive archive(storage);auto s=createGame(17,720);founder(s,1,Sex::Male);check(validateFamilyState(s,archive)==ArchiveStatus::Missing,"headless state requires initial archive bootstrap");check(commit(archive,nullptr,s)==ArchiveStatus::Ok,"family validation accepts genuine bootstrap");
+ MemoryStore storage;FamilyArchive archive(storage);auto s=createBabyFixture(17,720);founder(s,1,Sex::Male);check(validateFamilyState(s,archive)==ArchiveStatus::Missing,"headless state requires initial archive bootstrap");check(commit(archive,nullptr,s)==ArchiveStatus::Ok,"family validation accepts genuine bootstrap");
  const auto reads=storage.reads;check(validateFamilyState(s,archive)==ArchiveStatus::Ok&&storage.reads==reads+storage.blobs.size(),"validation reads each committed batch once independent of resident count");
  auto renamed=s;std::snprintf(renamed.monsters[0].nickname,20,"New nickname");adult(renamed.monsters[0]);sealState(renamed);check(validateFamilyState(renamed,archive)==ArchiveStatus::Ok,"warm nickname age stats can differ from birth snapshot");
  auto wrong=s;wrong.gameUuid.high^=1;sealState(wrong);check(validateFamilyState(wrong,archive)==ArchiveStatus::Corrupt,"UUID mismatch rejects exact prefix");wrong=s;wrong.archiveHead.checksum^=1;sealState(wrong);check(validateFamilyState(wrong,archive)==ArchiveStatus::Corrupt,"wrong head CRC rejects exact prefix");
  wrong=s;wrong.monsters[1].id=wrong.monsters[1].lineageId=wrong.nextMonsterId++;wrong.lineage[1].id=wrong.monsters[1].id;sealState(wrong);check(validateState(wrong)&&validateFamilyState(wrong,archive)==ArchiveStatus::Corrupt,"missing resident birth fails despite valid warm CRC");
- wrong=s;wrong.monsters[1].sex^=1;sealState(wrong);check(validateState(wrong)&&validateFamilyState(wrong,archive)==ArchiveStatus::Corrupt,"canonical resident sex cannot drift");wrong=s;wrong.ownedSpecies[1]++;sealState(wrong);check(validateState(wrong)&&validateFamilyState(wrong,archive)==ArchiveStatus::Corrupt,"invented cold ownership count rejects");
+ wrong=s;wrong.monsters[1].sex^=1;sealState(wrong);check(validateState(wrong)&&validateFamilyState(wrong,archive)==ArchiveStatus::Ok,"gender may change through blessing without rewriting immutable identity and ancestry");wrong=s;wrong.ownedSpecies[1]++;sealState(wrong);check(validateState(wrong)&&validateFamilyState(wrong,archive)==ArchiveStatus::Corrupt,"invented cold ownership count rejects");
  storage.broken=true;check(validateFamilyState(s,archive)==ArchiveStatus::IoError,"family validation preserves lookup failure status");
 }
 void testColdAndBondTransactions(){
- MemoryStore storage;FamilyArchive archive(storage);auto s=createGame(42,720);adult(s.monsters[0]);for(unsigned n=0;n<15;++n)founder(s,1,n%2?Sex::Female:Sex::Male);
+ MemoryStore storage;FamilyArchive archive(storage);auto s=createBabyFixture(42,720);adult(s.monsters[0]);for(unsigned n=0;n<15;++n)founder(s,1,n%2?Sex::Female:Sex::Male);
  for(unsigned a=0;a<s.monsterCount&&s.affectionCount<kMaxAffection;++a)for(unsigned b=a+1;b<s.monsterCount&&s.affectionCount<kMaxAffection;++b)s.affection[s.affectionCount++]={s.monsters[a].id,s.monsters[b].id,67,0,0};
  sealState(s);check(validateState(s)&&commit(archive,nullptr,s)==ArchiveStatus::Ok,"full96 warm bond cache bootstraps without gameplay cap");
  auto before=s;s.affection[0].value=73;sealState(s);const auto unchangedHead=s.archiveHead;check(commit(archive,&before,s)==ArchiveStatus::Ok&&s.archiveHead.sequence==unchangedHead.sequence,"ordinary warm affection change uses State journal only");
@@ -57,14 +58,14 @@ void testColdAndBondTransactions(){
  storage.broken=true;home(s);const auto untouched=s;check(act(s,{ActionKind::CourtshipGift,static_cast<std::uint16_t>(a),static_cast<std::uint16_t>(b)},&archive).error==Error::ArchiveUnavailable&&std::memcmp(&s,&untouched,sizeof(s))==0,"failed archive lookup spends no gifts RNG or affection");
 }
 void testGenerations(){
- MemoryStore storage;FamilyArchive archive(storage);auto s=createGame(1,720);adult(s.monsters[0]);s.nextMonsterId=70000;sealState(s);check(commit(archive,nullptr,s)==ArchiveStatus::Ok,"bootstrap initial founder");const EntityId root=s.monsters[0].id;EntityId deepParent=0,deepChild=0;
+ MemoryStore storage;FamilyArchive archive(storage);auto s=createBabyFixture(1,720);adult(s.monsters[0]);s.nextMonsterId=70000;sealState(s);check(commit(archive,nullptr,s)==ArchiveStatus::Ok,"bootstrap initial founder");const EntityId root=s.monsters[0].id;EntityId deepParent=0,deepChild=0;
  for(unsigned generation=2;generation<=207;++generation){
   auto before=s;const auto other=founder(s,1,s.monsters[0].sex?Sex::Female:Sex::Male);check(commit(archive,&before,s)==ArchiveStatus::Ok,"append unrelated high64 founder");adult(s.monsters[0]);nursery(s);s.party[0]=0;s.party[1]=static_cast<std::uint8_t>(other);s.partyCount=2;s.inventory.food=100;
   s.affectionCount=1;s.affection[0]={std::min(s.monsters[0].id,s.monsters[other].id),std::max(s.monsters[0].id,s.monsters[other].id),100,0,0};
   for(std::uint32_t seed=1;;++seed)if(roll(seed)%1000<950&&roll(roll(seed))%100!=0){s.rng=seed;break;}
   sealState(s);before=s;const auto born=breed(s,0,static_cast<std::uint8_t>(other),Inheritance{{0,0,0},0,{0},0,true},&archive);check(bool(born)&&born.quantity==1,"real public breeding produces next generation");check(s.monsterCount==3&&s.lineage[2].generation==generation&&(s.monsters[2].grade&0x80)&&breedingDepth(s.monsters[2])<=63,"true generation grows beyond capped stat grade");check(commit(archive,&before,s)==ArchiveStatus::Ok&&validateState(s),"birth couple and canonical ancestry committed");
   deepParent=s.monsters[0].id;deepChild=s.monsters[2].id;
-  home(s);s.party[0]=2;s.partyCount=1;s.monsters[0].hibernating=s.monsters[1].hibernating=1;sealState(s);
+  home(s);adult(s.monsters[2]);s.party[0]=2;s.partyCount=1;s.monsters[0].hibernating=s.monsters[1].hibernating=1;sealState(s);
   before=s;check(bool(coldArchive(s,1)),"archive retained second parent");check(commit(archive,&before,s)==ArchiveStatus::Ok,"cold second parent durably appended");before=s;check(bool(coldArchive(s,0)),"archive retained first parent");check(commit(archive,&before,s)==ArchiveStatus::Ok&&s.monsterCount==1&&s.party[0]==0&&validateState(s),"resident cache recycled without deleting collection");
  }
  check(deepChild>65535&&s.lineage[0].generation==207,"64bit IDs and >192 true generations supported");std::uint64_t owned=0;for(auto n:s.ownedSpecies)owned+=n;check(owned==413&&s.monsterCount==1,"cold parents remain owned beyond64 resident limit");

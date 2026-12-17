@@ -71,7 +71,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm
 };
 enum class Icon {
   Pet,
@@ -99,6 +99,7 @@ enum class Icon {
   Count
 };
 enum class Command {
+  BreedProceed, EggSelect, EggBless, EggBlessAccept, EggHatch,
   Open,
   LinkOpen, DeveloperNearby,
   Close,
@@ -248,6 +249,7 @@ struct Context {
   unsigned char petIndices[3]{}, petCount = 0;
   unsigned petScales[3]{};
   unsigned featureTransitionUntil=0,previousFeaturedSlot=0,sceneFadeUntil=0,walkingUntil=0;
+  EntityId previewParentA=0,previewParentB=0;
   int previousWorldTile=-1;
   unsigned battleFxUntil=0,battleHurtAt=0,battleVictoryAt=0;
   unsigned developerTapAt=0,developerTapCount=0;bool developerNearby=false;
@@ -699,8 +701,15 @@ art::Mood companion_mood(unsigned index) {
   if(m.hunger>=60||m.playNeed>=60||m.cleanliness<=25||m.bond<45)return art::Mood::NotHappy;
   return art::Mood::Happy;
 }
+lv_obj_t* egg_picture(lv_obj_t* parent,int x,int y,int size){
+ auto* image=box(parent,x,y,size,size,0);lv_obj_set_style_bg_opa(image,LV_OPA_TRANSP,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
+ const int unit=std::max(1,size/16);const char* rows[]={"      XXXX      ","     XCCCCX     ","    XCCCCCCX    ","    XCCMMCCX    ","   XCCCMMCCCX   ","   XCCCCCCCCX   ","  XCCCCCCCCCCX  ","  XCCMMCCCCCCX  "," XCCCMMCCCCCCCX "," XCCCCCCCCMMCCX "," XCCCCCCCCMMCCX "," XCCCCCCCCCCCCX ","  XCCCCCCCCCCX  ","   XCCCCCCCCX   ","    XXXXXXXX    "};
+ for(int row=0;row<15;++row)for(int col=0;col<16;++col){char pixel=rows[row][col];if(pixel!=' ')box(image,col*unit,row*unit,unit,unit,pixel=='X'?0x5a6757:pixel=='M'?0x83b799:0xf9e8bb);}
+ return image;
+}
 lv_obj_t* companion_picture(lv_obj_t* p,unsigned index,int x,int y,int size){
  const auto& m=g.s->monsters[index];
+ if(isEgg(m))return egg_picture(p,x,y,size);
  return picture(p,m.species,m.stage,x,y,size,false,static_cast<int>(companion_mood(index)),true,m.sex);
 }
 lv_obj_t* recorded_picture(lv_obj_t* parent,const FamilyNode& record,int x,int y,int size){
@@ -1285,14 +1294,15 @@ void draw_chest_amount(lv_obj_t* p){
 void draw_stable_keeper(lv_obj_t* p){
   tile(p,"town",10,6,0,56);auto* greeting=label(p,"How can I help?",78,12,242);lv_obj_set_style_text_font(greeting,&lv_font_montserrat_18,0);
   const char* options[]={"Pick up","Drop off","Deep sleep","Wake up"};
-  for(unsigned i=0;i<4;++i)button(p,options[i],4+(i%2)*164,80+(i/2)*58,156,50,Command::StableService,i);
-  button(p,"Monster roster",4,194,320,38,Command::Open,static_cast<int>(Panel::Roster),0,stable_needs_care());
+  for(unsigned i=0;i<4;++i)button(p,options[i],4+(i%2)*164,62+(i/2)*56,156,50,Command::StableService,i);
+  button(p,"Egg nursery",4,174,156,50,Command::Open,static_cast<int>(Panel::Eggs));
+  button(p,"Monster roster",168,174,156,50,Command::Open,static_cast<int>(Panel::Roster),0,stable_needs_care());
 }
 void draw_stable_select(lv_obj_t* p){
   unsigned count=0;
   for(unsigned i=0;i<g.s->monsterCount;++i){const auto& m=g.s->monsters[i];const bool party=resident_in_party(i);
     const bool eligible=g.stableService==0?!party&&!m.hibernating:g.stableService==1?party:g.stableService==2?!party&&!m.hibernating:bool(m.hibernating);
-    if(!eligible){continue;}
+    if(!eligible||isEgg(m)){continue;}
     auto* row=button(p,"",4,count++*66,320,60,Command::StableChoose,i);
     companion_picture(row,i,3,2,54);label(row,m.nickname,70,7,236);char details[64];std::snprintf(details,sizeof(details),"Lv %u  HP %u/%u",m.level,m.hp,stats(m).hp);label(row,details,70,31,236);
   }
@@ -1405,7 +1415,7 @@ void draw_roster(lv_obj_t *p, bool choose) {
     const auto &m = g.s->monsters[i];
     int y = row++ * 66;
     auto *b = button(p, "", 0, y, 328, 60, choose ? Command::Pair : Command::SelectMonster, i);
-    picture(b, m.species, m.stage, 3, 2, 56, false, static_cast<int>(companion_mood(i)), true,m.sex);
+    companion_picture(b,i,3,2,56);
     label(b, m.nickname, 69, 6, 245);
     char text[64];
     std::snprintf(text, sizeof(text), "%s  %s %s", stage_name(m.stage),
@@ -1493,7 +1503,9 @@ void draw_monster_menu(lv_obj_t* p){
  button(p,"Compatibility",176,154,148,66,Command::CompatibilityOpen,g.selected);
 }
 
+void draw_egg(lv_obj_t* p);
 void draw_monster(lv_obj_t *p) {
+ if(selected()&&isEgg(*selected())){draw_egg(p);return;}
  if(g.monsterInfoPage==1)draw_care_meters(p);else if(g.monsterInfoPage==2)draw_monster_menu(p);else draw_team_stats(p);
 }
 const char *bagNames[] = {"Food","Meat","Glazed Meat","Star Roast","Medicine","Ether","Wing","Courtship Gift","Wood","Stone","Dust","Revival seed"};
@@ -1715,6 +1727,27 @@ void draw_pair(lv_obj_t *p) {
     button(p, LV_SYMBOL_PLUS, 174, 196, 146, 43, Command::Breed);
   if ((atHome(*g.s) || g.s->world.camp) && !kin && !paired && breed_pair(g.parentA,g.parentB))
     button(p, "Gift", 8, 196, 146, 43, Command::Gift);
+}
+void draw_breed_preview(lv_obj_t* p){
+ const auto plan=breedingSpellOptions(*g.s,g.parentA,g.parentB);if(plan.childSpecies>=kSpeciesCount)return;
+ egg_picture(p,132,0,64);label(p,kSpecies[plan.childSpecies].name,8,72,312);
+ label(p,g.s->catalog[plan.childSpecies]?"Previously collected":"New to your Dex!",8,102,312,Mint);
+ label(p,"2 Food per attempt. Parents leave only when an egg is laid.",8,134,312);
+ button(p,"Continue",4,182,320,48,Command::BreedProceed);
+}
+void draw_eggs(lv_obj_t* p){
+ unsigned row=0;for(unsigned i=0;i<g.s->monsterCount;++i){const auto& egg=g.s->monsters[i];if(!isEgg(egg))continue;
+  auto* card=button(p,"",4,row++*72,320,66,Command::EggSelect,i);egg_picture(card,4,6,48);label(card,kSpecies[egg.species].name,64,5,226);label(card,eggBlessingUsed(egg)?"Blessing used":"Blessing available",64,33,226,Mint);
+ }
+ if(!row)label(p,"No eggs in your nursery yet.",8,24,312);
+}
+void draw_egg(lv_obj_t* p){
+ if(g.selected>=g.s->monsterCount||!isEgg(g.s->monsters[g.selected]))return;
+ const auto& egg=g.s->monsters[g.selected];
+ egg_picture(p,132,0,64);label(p,kSpecies[egg.species].name,8,72,260);gender_symbol(p,egg.sex,300,74);
+ label(p,eggBlessingUsed(egg)?"One blessing used.\nThe egg is ready to hatch.":"One blessing: 50% chance to change gender. Visit the Mossmarket breeder before hatching.",8,106,312);
+ auto* bless=button(p,"Bless egg",4,176,156,52,Command::EggBless);if(eggBlessingUsed(egg)||currentTown(*g.s)!=2||!g.s->world.inTown){lv_obj_remove_flag(bless,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_state(bless,LV_STATE_DISABLED);}
+ button(p,"Hatch egg",168,176,156,52,Command::EggHatch);
 }
 void draw_inheritance(lv_obj_t *p) {
   if (g.parentA >= g.s->monsterCount || g.parentB >= g.s->monsterCount)
@@ -3052,6 +3085,10 @@ void draw_panel() {
   case Panel::Pair:
     title = "Compatibility";
     break;
+  case Panel::BreedPreview:title="Offspring preview";break;
+  case Panel::Eggs:title="Egg nursery";break;
+  case Panel::Egg:title="Your egg";break;
+  case Panel::EggBlessConfirm:title="One blessing only";break;
   case Panel::Inheritance:
     title = "Inheritance: 3 + 1";
     break;
@@ -3246,6 +3283,12 @@ void draw_panel() {
   case Panel::Pair:
     draw_pair(p);
     break;
+  case Panel::BreedPreview:draw_breed_preview(p);break;
+  case Panel::Eggs:draw_eggs(p);break;
+  case Panel::Egg:draw_egg(p);break;
+  case Panel::EggBlessConfirm:
+    label(p,"Try to change this egg's gender?\n50% chance. Success or failure uses its only attempt.",8,16,312);
+    button(p,"Try blessing",4,170,320,60,Command::EggBlessAccept);break;
   case Panel::Inheritance:
     draw_inheritance(p);
     break;
@@ -3348,7 +3391,7 @@ void draw_panel() {
     auto* controls=label(p,g.noticeMore?"Tap / A: Next   B: Close":"B: Close",8,height-26,width,Mint);lv_obj_set_style_text_font(controls,&lv_font_montserrat_18,0);
     if(!g.noticeMore){
       if(challenge)button(p,g.s->world.guardianDefeated[town]?"Rematch guardian":"Challenge guardian",8,height-98,width,56,Command::Challenge);
-      else if(breeder)button(p,"Choose parents",8,height-98,width,56,Command::PairChoose,g.selected);
+      else if(breeder){button(p,"Choose parents",8,height-98,width/2-4,56,Command::PairChoose,g.selected);button(p,"Egg nursery",12+width/2,height-98,width/2-4,56,Command::Open,static_cast<int>(Panel::Eggs));}
     }
     break;
   }
@@ -3584,11 +3627,11 @@ void draw_welcome(unsigned index) {
     auto* a=companion_picture(g.root,pa,30-static_cast<int>(progress/70),110,110);
     auto* b=companion_picture(g.root,pb,228+progress/70,110,110);
     lv_obj_set_style_opa(a,255-progress*200/6000,0);lv_obj_set_style_opa(b,255-progress*200/6000,0);
-    picture(g.root,m.species,m.stage,136,245,96,false,0,false,m.sex);
+    if(isEgg(m))egg_picture(g.root,136,245,96);else picture(g.root,m.species,m.stage,136,245,96,false,0,false,m.sex);
     label(g.root,"Goodbye, little one.\nOur story lives on in you.",55,65,290);
     label(g.root,"Your parents leave for their own adventure.\nTheir family history stays with you.",30,342,310);
     if(elapsed>=6500)g.goodbyeReady=true;
-    if(g.goodbyeReady){button(g.root,"Name",8,395,168,42,Command::RenameStart,index);button(g.root,"Goodbye",192,395,168,42,Command::AckRecruit);}
+    if(g.goodbyeReady){if(!isEgg(m))button(g.root,"Name",8,395,168,42,Command::RenameStart,index);button(g.root,"Goodbye",isEgg(m)?8:192,395,isEgg(m)?352:168,42,Command::AckRecruit);}
     return;
   }
   g.selected = index;
@@ -4142,6 +4185,7 @@ void command(Command c, int a, int b) {
   case Command::Navigate:
     if(party_sleeping()&&a!=3)break;
     close();
+    if(a==0&&!g.s->partyCount){open(Panel::Eggs);break;}
     if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];for(unsigned slot=0;slot<g.s->partyCount;++slot)if(care_notices(g.s->monsters[g.s->party[slot]])){g.selected=g.s->party[slot];break;}g.teamPetView=true;open(Panel::Monster);g.monsterInfoPage=g.s->monsters[g.selected].pendingSpells?2:0;}
     else open(a == 1 ? Panel::Bag : a == 2 ? Panel::Quests : a == 3 ? Panel::Settings : Panel::Map);
     break;
@@ -4561,8 +4605,22 @@ void command(Command c, int a, int b) {
     break;
   case Command::Breed:
     g.spellMask = g.passiveMask = 0;
-    open(Panel::Inheritance);
+    g.previewParentA=g.previewParentB=0;open(Panel::BreedPreview);
     break;
+  case Command::BreedProceed:
+    if(g.panel!=Panel::BreedPreview||!breed_pair(g.parentA,g.parentB))break;
+    g.previewParentA=g.s->monsters[g.parentA].id;g.previewParentB=g.s->monsters[g.parentB].id;open(Panel::Inheritance);break;
+  case Command::EggSelect:
+    if(a>=0&&static_cast<unsigned>(a)<g.s->monsterCount&&isEgg(g.s->monsters[a])){g.selected=a;open(Panel::Egg);}break;
+  case Command::EggBless:
+    if(g.panel==Panel::Egg)open(Panel::EggBlessConfirm);
+    break;
+  case Command::EggBlessAccept:{
+    if(g.panel!=Panel::EggBlessConfirm)break;
+    const auto r=dispatch({ActionKind::BlessEgg,g.selected});close();open(Panel::Egg);hw_ui_notice("Egg blessing",r.message);break;
+  }
+  case Command::EggHatch:
+    if(g.panel==Panel::Egg){const auto r=dispatch({ActionKind::HatchEgg,g.selected});if(r)close();else hw_ui_notice("Egg nursery",r.message);}break;
   case Command::Gift:
     dispatch({ActionKind::CourtshipGift, g.parentA, g.parentB});
     break;
@@ -4580,6 +4638,7 @@ void command(Command c, int a, int b) {
     g.dirty = true;
     break;
   case Command::BreedConfirm: {
+    if(g.panel!=Panel::Inheritance||g.parentA>=g.s->monsterCount||g.parentB>=g.s->monsterCount||g.previewParentA!=g.s->monsters[g.parentA].id||g.previewParentB!=g.s->monsters[g.parentB].id){cue(UiCue::Error);break;}
     Inheritance inherit{};
     inherit.confirmed = true;
     for (unsigned i = 0; i < kSpellCount; ++i)
@@ -4591,9 +4650,10 @@ void command(Command c, int a, int b) {
     auto r = g.hooks.breed ? g.hooks.breed(g.parentA, g.parentB, inherit)
                            : breed(*g.s, g.parentA, g.parentB, inherit);
     hw_ui_result(r);
-    if (r)
+    if (r) {
       close();
-    else
+      if(!(r.events&Born))hw_ui_notice("Breeding",r.message);
+    } else
       cue(UiCue::Error);
     break;
   }
@@ -5055,11 +5115,13 @@ void command(Command c, int a, int b) {
     if(r&&guardian&&!(r.events&Recruited))hw_ui_notice("The guardian",guardianFoodClue(town));
     break;
   }
-  case Command::AckRecruit:
+  case Command::AckRecruit:{
+    const bool egg=g.s->pendingRecruitId&&pending_recruit()>=0&&isEgg(g.s->monsters[pending_recruit()]);
     dispatch({ActionKind::AckRecruit});
     g.selected = g.s->partyCount ? g.s->party[0] : 0;
-    close();
+    close();if(egg)open(Panel::Eggs);
     break;
+  }
   case Command::Decline:{
     const bool guardian=g.s->battle.guardian&&g.s->battle.phase==BattlePhase::Won;const unsigned town=g.s->battle.guardianIndex;
     const auto r=dispatch({ActionKind::DeclineRecruit});close();

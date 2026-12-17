@@ -1,10 +1,11 @@
+#include "../../tests/baby_fixture.hpp"
 #include "hearthwild.hpp"
 #include "legacy_v3.hpp"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
 using namespace hearthwild;
-State team(){auto s=createGame(17,720);for(unsigned i=1;i<3;++i){s.monsters[i]=s.monsters[0];s.monsters[i].id=s.monsters[i].lineageId=++s.nextMonsterId-1;s.lineage[i]={s.monsters[i].id,0,0,1};}s.monsterCount=s.partyCount=s.lineageCount=3;s.party[0]=0;s.party[1]=1;s.party[2]=2;s.ownedSpecies[0]=3;sealState(s);assert(validateState(s));return s;}
+State team(){auto s=createBabyFixture(17,720);for(unsigned i=1;i<3;++i){s.monsters[i]=s.monsters[0];s.monsters[i].id=s.monsters[i].lineageId=++s.nextMonsterId-1;s.lineage[i]={s.monsters[i].id,0,0,1};}s.monsterCount=s.partyCount=s.lineageCount=3;s.party[0]=0;s.party[1]=1;s.party[2]=2;s.ownedSpecies[0]=3;sealState(s);assert(validateState(s));return s;}
 void ok(State& s,Action a){const auto r=act(s,a);if(!r)std::fprintf(stderr,"action %u: %s\n",unsigned(a.kind),r.message);assert(r);if(!validateState(s))std::fprintf(stderr,"invalid action %u phase%u round%u bench%u hp%u max%u flags%u\n",unsigned(a.kind),unsigned(s.battle.phase),s.battle.round,s.battle.benchCount,s.battle.enemyHp,s.battle.enemyMaxHp,s.battle.reserved[1]);assert(validateState(s));}
 int main(){
  legacy_v3::State old{};auto* oldFile=std::fopen("tests/fixtures/state-v3-earthwild-0.1.18.bin","rb");assert(oldFile);assert(std::fread(&old,1,sizeof(old),oldFile)==sizeof(old));std::fclose(oldFile);

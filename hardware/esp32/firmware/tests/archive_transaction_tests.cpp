@@ -265,7 +265,7 @@ void testNewBirthGoodbye() {
   bool appended=false;check(hw::stageFamilyDelta(original,candidate,archive,scratch,appended)==ArchiveStatus::Ok,"birth commits valid baby ancestry before farewell");
   checkpoint=candidate;check(bool(act(candidate,{ActionKind::AckRecruit},&archive)),"new birth goodbye acknowledged");
   check(hw::stageFamilyDelta(checkpoint,candidate,archive,scratch,appended)==ArchiveStatus::Ok,"new departure ancestry commits");
-  check(candidate.monsterCount==r.quantity&&candidate.partyCount==r.quantity&&!candidate.pendingRecruitId&&validateFamilyState(candidate,archive)==ArchiveStatus::Ok,"single/twins survive with playable party and permanent valid parents");
+  check(candidate.monsterCount==r.quantity&&candidate.partyCount==0&&!candidate.pendingRecruitId&&validateFamilyState(candidate,archive)==ArchiveStatus::Ok,"single/twin eggs survive in the nursery with permanent valid parents; hatch creates the next party");
   if(r.quantity==2)twins=true;else single=true;
  }
  check(single&&twins&&failed,"single birth twins and failed breeding all exercised");

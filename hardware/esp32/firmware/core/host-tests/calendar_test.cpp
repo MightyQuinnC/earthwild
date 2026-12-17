@@ -1,3 +1,4 @@
+#include "../../tests/baby_fixture.hpp"
 #include "hearthwild.hpp"
 #include <cstdio>
 #include <cstdlib>
@@ -9,8 +10,8 @@ constexpr std::uint64_t day=100*1440;
 void check(bool value,const char* message){++checks;if(!value){std::fprintf(stderr,"FAIL calendar: %s\n",message);std::exit(1);}}
 Result step(State& s,std::uint64_t local){const auto r=advanceCalendarMinute(s,s.wallMinute,local,s.elapsedSecond+60);check(bool(r)&&validateState(s),"one real-minute mapped clock step stays valid");return r;}
 void forward(State& s,unsigned minutes){for(unsigned n=0;n<minutes;++n)step(s,s.wallMinute+1);}
-State awake(std::uint64_t local){auto s=createGame(17,local);s.settings.bedMinute=22*60;s.settings.wakeMinute=23*60;s.monsters[0].sleeping=0;s.monsters[0].earlySleep=0;s.monsters[0].wakeLockedUntilMinute=0;sealState(s);return s;}
-State asleepAt(std::uint64_t local,unsigned bed=22*60+30,unsigned wake=6*60){auto s=createGame(19,local);s.settings.bedMinute=bed;s.settings.wakeMinute=wake;auto& m=s.monsters[0];m.sleeping=1;m.earlySleep=0;m.sleepMinutes=0;m.hp=m.mp=m.sleepStartHp=m.sleepStartMp=0;m.wakeLockedUntilMinute=0;sealState(s);return s;}
+State awake(std::uint64_t local){auto s=createBabyFixture(17,local);s.settings.bedMinute=22*60;s.settings.wakeMinute=23*60;s.monsters[0].sleeping=0;s.monsters[0].earlySleep=0;s.monsters[0].wakeLockedUntilMinute=0;sealState(s);return s;}
+State asleepAt(std::uint64_t local,unsigned bed=22*60+30,unsigned wake=6*60){auto s=createBabyFixture(19,local);s.settings.bedMinute=bed;s.settings.wakeMinute=wake;auto& m=s.monsters[0];m.sleeping=1;m.earlySleep=0;m.sleepMinutes=0;m.hp=m.mp=m.sleepStartHp=m.sleepStartMp=0;m.wakeLockedUntilMinute=0;sealState(s);return s;}
 void testClockLabels(){
  auto spring=awake(day+119);auto& m=spring.monsters[0];m.awakeHungerMinutes=29;m.awakePlayMinutes=44;const auto hunger=m.hunger,play=m.playNeed;sealState(spring);step(spring,day+180);check(m.hunger==hunger+1&&m.playNeed==play+1&&(m.awakeHungerMinutes&255u)==0&&(m.awakePlayMinutes&255u)==0,"spring gap grants one care minute not61");
  auto fall=awake(day+119);step(fall,day+60);forward(fall,119);check(fall.elapsedSecond==7200&&fall.wallMinute==day+179&&(fall.monsters[0].awakeHungerMinutes&255u)==0&&fall.monsters[0].hunger==24,"repeated autumn labels accrue120 real care minutes without freeze");
