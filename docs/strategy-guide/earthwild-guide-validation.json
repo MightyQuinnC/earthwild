@@ -6,11 +6,11 @@
   "cookbook_pages": 7,
   "ordinary_bag_items": 12,
   "version": "0.1.73",
-  "source_commit": "babc8ea59c5c03405c5c58e5c5371b883618c1aa",
+  "source_commit": "bb02fe1631f1cfd6fe1c9fcfb4861e77c01e9a4f",
   "inputs_sha256": {
     "assets/title/earthwild-cover-chapter-1.png": "f61f3191ef6a2e0f0bf4d9e028220455d28d59a6ec7bf1804556596b499e1cee",
     "assets/travelers/trail-travelers.png": "f000029494273840262a9bbb78276e9de0f68237996c22620388c26427a15c06",
-    "docs/strategy-guide/build.py": "67e9299ef6b5af3129c5ca5322ae6bdac108f2be19d7646b2765aedbd3e5b0a0",
+    "docs/strategy-guide/build.py": "20a5c2d1d60d2d94813db70add127a054f54a330ff683363fd6505ac5971373f",
     "docs/strategy-guide/check.py": "c1ffa74482453952981506a3e38d848273b0c53f437769a5106fc301c0312781",
     "hardware/esp32/firmware/CMakeLists.txt": "dac29f8670d680756161d7dc8a29285216f5f51011f7cdaecd4d6c7951aca6b3",
     "hardware/esp32/firmware/core/family_archive.cpp": "6a75fd8fa57b1923ea1682035c160c4f20827acc3b66c1b4b3e97c9ede6f7971",
@@ -71,7 +71,7 @@
     "hardware/esp32/firmware/ui/battle_effects.inc": "f12945cae2a7c2f2a0eec3e7a2dd1d234c0d044f5ca6799a65da3412b263cbcc",
     "hardware/esp32/firmware/ui/companion_motion.hpp": "7c402b59f393c0941a6125ad33124ca1cbe23ec049e1c3d4797b55309c0cfd60",
     "hardware/esp32/firmware/ui/generated/travelers.inc": "cd7d407e4e5d94244410b825e52e2e43f67e0cb98ed625b082f446873186dd39",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "bd2be27b3d9f415dab966b34342c9292066809107c423d3d187f0645526eeddf",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "fe0cb24c770eaade393d5a22a11fadfc30f11b57f7ce86fb79b25d8350c66d0d",
     "hardware/esp32/firmware/ui/hearthwild_ui.hpp": "d6dbc8ca875425d92357194179c16ccef61f66d60913a530489709b7443ba890",
     "hardware/esp32/firmware/ui/sky_light.hpp": "7919529b5ca5ef206585072a9ceeec097308a32525c2b302fa99283e195fe6a6",
     "hardware/esp32/firmware/ui/tools/export_travelers.py": "efc088e87e5d35acd02c07d9f47aae927433d168e5740db819303f88a9af659a",
@@ -86,5 +86,5 @@
     "hardware/esp32/firmware/web/phone.html": "f96a0ff7190095b475dfef8285071556e8d448b54e52a683573d5be52c9f375b",
     "hardware/esp32/firmware/web/wasm_main.cpp": "3b09bfb07a211c27bfb8f1e87e8c1e40260be32aee9c1457f3274fa71c8e51fe"
   },
-  "pdf_sha256": "29e9bf75f9af5f8e77b23078d2e4421826ea70f9afeca87c04e1ea99d858bf5b"
+  "pdf_sha256": "f43c55ae7940b7f8359c0a6015ec6cf1d1a74e09e6cad75e7e88be613cca6b60"
 }
