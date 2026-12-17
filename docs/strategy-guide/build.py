@@ -22,10 +22,11 @@ recipes=[(int(a),int(b),int(c)) for a,b,c in re.findall(r'\{(\d+),(\d+),(\d+),"'
 spells=[]
 for m in re.finditer(r'\{"([^"]+)",SpellEffect::(\w+),(\d+),(\d+),(\d+),(\d+),(\d+),(\d+),(true|false)\}',src.split('const SpellDefinition spells')[1].split('constexpr std::uint8_t townX')[0]):
  n,e,p,mp,lo,hi,d,stars,sig=m.groups();spells.append(dict(name=n,effect=e,power=int(p),mp=int(mp),lo=int(lo),hi=int(hi),duration=int(d),stars=int(stars),signature=sig=='true'))
-assert len(species)==20 and len(recipes)==14 and len(spells)==23, "Catalog changed: review guide scope, prose and pagination before updating these expectations."
+assert len(species)==21 and len(recipes)==15 and len(spells)==26, "Catalog changed: review guide scope, prose and pagination before updating these expectations."
 spellkeys=['Pounce','Spark','Mend','Shell','Gust','Drowse']
-def stars(i):return 4 if i==19 else 3 if species[i]['breedOnly'] or i in (2,9,11) else 1 if species[i]['tier']<=1 else 2
+def stars(i):return 4 if i>=19 else 3 if species[i]['breedOnly'] or i in (2,9,11) else 1 if species[i]['tier']<=1 else 2
 def plan(i):
+ if i==20:return [23,24,25]
  if i==19:return [2,9,22]
  first=spellkeys.index(species[i]['spell']);return [first,first+6,18+['Grove','Ember','Gear','Odd'].index(species[i]['family']) if stars(i)>=3 else first+12]
 INK=colors.HexColor('#183734');GREEN=colors.HexColor('#426b57');GOLD=colors.HexColor('#ad7941');PALE=colors.HexColor('#edf3ee');CREAM=colors.HexColor('#fff8e7');GRAY=colors.HexColor('#50625d')
@@ -49,20 +50,20 @@ def page(title,kicker):
 def table(headers,rows,widths,small=False):
  def cell(v,head=False):return Paragraph(html.escape(str(v)).replace('\n','<br/>'),styles['HeadCellEW' if head else 'CellEW'])
  data=[[cell(x,True) for x in headers]]+[[cell(x) for x in row] for row in rows]
- t=Table(data,colWidths=widths,repeatRows=1,hAlign='LEFT');t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),GREEN),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),7),('RIGHTPADDING',(0,0),(-1,-1),7),('TOPPADDING',(0,0),(-1,-1),6 if not small else 4),('BOTTOMPADDING',(0,0),(-1,-1),6 if not small else 4),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,PALE]),('LINEBELOW',(0,0),(-1,0),.5,GREEN),('LINEBELOW',(0,1),(-1,-1),.25,colors.HexColor('#d8e3da'))]));story.append(t);story.append(Spacer(1,8))
+ t=Table(data,colWidths=widths,repeatRows=1,hAlign='LEFT');t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),GREEN),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),7),('RIGHTPADDING',(0,0),(-1,-1),7),('TOPPADDING',(0,0),(-1,-1),6 if not small else (3 if len(rows)>24 else 4)),('BOTTOMPADDING',(0,0),(-1,-1),6 if not small else (3 if len(rows)>24 else 4)),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,PALE]),('LINEBELOW',(0,0),(-1,0),.5,GREEN),('LINEBELOW',(0,1),(-1,-1),.25,colors.HexColor('#d8e3da'))]));story.append(t);story.append(Spacer(1,8))
 def box(text):
  t=Table([[P(text)]],colWidths=[504]);t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),CREAM),('BOX',(0,0),(-1,-1),.6,GOLD),('LEFTPADDING',(0,0),(-1,-1),12),('RIGHTPADDING',(0,0),(-1,-1),12),('TOPPADDING',(0,0),(-1,-1),9),('BOTTOMPADDING',(0,0),(-1,-1),4)]));story.append(t);story.append(Spacer(1,9))
 # 1
 story.append(Paragraph('EARTHWILD',styles['TitleEW']));story.append(Paragraph('CHAPTER ONE\nSTRATEGY GUIDE'.replace('\n','<br/>'),styles['SectionEW']))
 cover=ROOT/'assets/title/earthwild-cover-chapter-1.png';story.append(Image(str(cover),width=390,height=390,kind='proportional'));story.append(Spacer(1,8))
 add('Your first companion. Three troubled towns. A search for Gondwanaland.',False)
-box('<b>Complete reference - spoilers included.</b> All 12 ordinary bag items, 7 cooking recipes, 14 special breeding combinations, 20 species and 23 spells in the current build.')
+box('<b>Complete reference - spoilers included.</b> All 12 ordinary bag items, 7 cooking recipes, 15 special breeding combinations, 21 species and 26 spells in the current build.')
 add('Find it fast: towns p.3 | items p.4 | cooking p.5 | walking p.6 | travelers p.7 | breeding p.8-9 | monsters p.10 | spells p.11 | care p.12 | story p.13.',True)
 add(f'Verified against EarthWild {VERSION}, source commit {SOURCE_COMMIT[:7]}. Prepared {SOURCE_DATE}. This is a guide to the playable build; the final page clearly labels future story plans.',True)
 # 2
 page('Start here','01 / Your first expedition')
 add('Begin with the cover art and setup, wake at home, meet and name your male or female Dewdrop, then explore the room. Leave through the exit to meet Pip <b>inside Hearth</b>. Pip recalls your childhood stories about Gondwanaland and points you north.')
-table(['Control','What it does'],[['Top row','Monster team | Item bag | Quests/envelope and journal | Settings'],['Bottom row','A: interact | Tent: camp | Globe: world map | B: back/close'],['Swipes','Left/right: next page. Up/down on Monster Info: next party monster.'],['Dialogue','Tap the text box or press A to continue. B closes/backs out.'],['Travel','Choose direction on the map, leave town, then walk. 300 progressing steps move one grid tile.'],['Featured monster','Tap any party monster to open Care: Food, Games (mini-games) and Bond Time. Tapping a different healthy adventure monster also makes it the featured battle lead. B returns to the adventure.']],[105,399])
+table(['Control','What it does'],[['Top row','Monster team | Item bag | Quests/envelope and journal | Settings'],['Bottom row','A: interact | Tent: camp | Globe: world map | B: back/close'],['Swipes','Left/right: next page. Up/down on Monster Info: next party monster.'],['Dialogue','Tap the text box or press A to continue. B closes/backs out.'],['Travel','The map opens at your location; swipe to explore without snapping back. Choose direction, leave town, then walk. 300 progressing steps move one grid tile.'],['Featured monster','Tap any party monster to open Care: Food, Games (mini-games) and Bond Time. Tapping a different healthy adventure monster also makes it the featured battle lead. B returns to the adventure.']],[105,399])
 add('Red dots mark unread journal content or an actionable need. Read the journal to clear its dot. Active quests alone do not keep it lit. Battle submenus hide Run and keep a separate B button; map controls have their own strip. The team dot only refers to current party monsters; tap the marked portrait for Care, or open the marked Skills button for a pending spell.',True)
 H('A practical route')
 add('<b>1. Hearth:</b> learn the controls, stock your party, and head north. <b>2. Lanternford:</b> challenge Mallow, start the noticeboard request, and gather supplies. <b>3. Copperbell:</b> follow the roads east, then south; challenge Ticktock. <b>4. Mossmarket:</b> return toward Hearth and take the southern road, then west. Meet Iona and begin breeding.')
@@ -130,11 +131,11 @@ add('Signature spells do not pass to arbitrary offspring. More than three eligib
 # 8
 page('Every special breeding combination','08 / Recipe spoilers')
 rows=[]
-dex_order=[10,11,12,0,2,3,4,5,6,1,7,8,9,13]
-for j,(a,b,c) in enumerate(recipes):rows.append([f'{j+1:02}',species[a]['name']+' + '+species[b]['name'],species[c]['name'],str(dex_order.index(j)+2)])
+dex_order=[10,11,12,0,2,3,4,5,6,1,7,8,9,13,14]
+for j,(a,b,c) in enumerate(recipes):rows.append([f'{j+1:02}',species[a]['name']+' + '+species[b]['name'],species[c]['name'],str(20 if j==14 else dex_order.index(j)+2)])
 table(['ID','Unrelated adult parents','Child species','Dex'],rows,[30,250,180,44],True)
-add('Either gender can supply either listed species. The Dex column is the number of unique collected species needed to unlock that recipe page (2 through 15). Duplicate monsters do not count. Existing knowledge is preserved. Recipes work even before their page is unlocked. An unlisted combination uses the first selected parent\'s species; it can still improve a family line.',True)
-box('<b>Do not reuse relatives across advanced branches.</b> Prismantler and Orbitoad must be unrelated to make Aurorook. Hushmallow and Aurorook must be unrelated to make Wishmane. Capture separate founder families for each branch; matching species names alone are not enough.')
+add('Either gender can supply either listed species. The Dex column is the number of unique collected species needed to unlock that recipe page (2 through 15 for the first 14 pages; Nythera requires 20). Duplicate monsters do not count. Existing knowledge is preserved. Recipes work even before their page is unlocked. An unlisted combination uses the first selected parent\'s species; it can still improve a family line.',True)
+box('<b>Do not reuse relatives across advanced branches.</b> Prismantler and Orbitoad must be unrelated to make Aurorook. Hushmallow and Aurorook must be unrelated to make Wishmane. Wishmane and another unrelated Aurorook make Nythera. Capture separate founder families for each branch; matching species names alone are not enough.')
 H('An efficient first choice')
 add('Dewdrop + Spriggle produces Mossmellow, giving your starter family a healing line. Wickwyrm + Abacrab produces Bytebat. Raise those lines separately if you want an unrelated Hushmallow pairing later. Do not breed away your only needed travel-family companion without a replacement ready.')
 add('<b>First generation does not mean instant strength.</b> Every child begins as a baby. Breeding raises long-term stat potential and growth speed; you still need walking, battles, care and levels.')
@@ -142,10 +143,10 @@ add('<b>First generation does not mean instant strength.</b> Every child begins 
 page('The complete monster roster','09 / Species and natural spell plans')
 rows=[]
 for i,s in enumerate(species):
- obtain='Secret breeding' if i==19 else 'Guardian / breed' if i in (2,9,11) else 'Breed only' if s['breedOnly'] else 'Starter / some trails' if i==0 else 'Wild encounters'
+ obtain='Secret breeding' if i>=19 else 'Guardian / breed' if i in (2,9,11) else 'Breed only' if s['breedOnly'] else 'Starter / some trails' if i==0 else 'Wild encounters'
  rows.append([s['name'],s['family'],str(stars(i))+'-star',obtain,' / '.join(spells[j]['name'] for j in plan(i))])
 table(['Monster','Family','Rank','Obtain','3 natural spells'],rows,[94,48,48,96,218],True)
-add('Rank indicates rarity and baseline potential, not current level. Coalcoat is the normal 2-star wild species in this build. Mallow, Ticktock and Ruckus use special guardian battle tuning; recruited babies use their ordinary species progression.',True)
+add('Nythera is one secret four-star species: males wear black crystal armor and females pearl-white armor with pink reflections. The gender symbol distinguishes them; their species name and baseline strength are the same. Rank indicates rarity and baseline potential, not current level. Coalcoat is the normal 2-star wild species in this build. Mallow, Ticktock and Ruckus use special guardian battle tuning; recruited babies use their ordinary species progression.',True)
 box('<b>Recruitment is an invitation after victory, not a guaranteed catch.</b> Treats improve willingness, stronger teams can impress a monster, and repeated copies of a species become harder to recruit. Guardian invitation odds are reduced. Failures leave the guardian available for another rematch.')
 add('Offer Meat, Glazed Meat or Star Roast before the final hit; each offering spends a turn. Keep your own monster healthy while inviting the opponent to trust you. Use the Invite option after victory. A good meal improves the chance, but never guarantees agreement.',True)
 # 10
@@ -155,9 +156,9 @@ for s in spells:
  effect={'Damage':'Damage','Heal':'Heal self','Shield':'Shield','Sleep':'Sleep + hit','PartyHeal':'Party heal'}[s['effect']]
  rows.append([s['name'],str(s['stars'])+'-star',effect,str(s['power']),str(s['mp']),f"{s['lo']}-{s['hi']}"])
 table(['Spell','Rank','Effect','Base','MP','Learn Lv'],rows,[130,48,108,48,48,122],True)
-add('Each newborn rolls and saves its own learning level within the listed window. Level 10 and level 20 are growth milestones, not spell-learning levels. Common third spells arrive at 46-100; family signatures at 66-100; Wishmane\'s secret Hearthwish at 90-100.',True)
+add('Each newborn rolls and saves its own learning level within the listed window. Level 10 and level 20 are growth milestones, not spell-learning levels. Common third spells arrive at 46-100; family signatures at 66-100; Wishmane\'s secret Hearthwish and Nythera\'s Astral Requiem arrive at 90-100.',True)
 add('Spell definitions and MP costs stay fixed. In this build, the caster\'s Magic stat increases damage/heal/shield output by that percentage: Magic 20 means base x 1.20, rounded down. Damage may then be reduced by defense, shields or battle conditions. Healing does not revive KO monsters.',True)
-add('3-star family signatures and 4-star Hearthwish are not freely inheritable. Natural plans are species-specific; inherited spells must be distinct and outside the child\'s own natural plan. Maximum equipped spell slots: three natural plus three inherited.',True)
+add('3-star family signatures and 4-star Hearthwish/Astral Requiem are not freely inheritable. Nythera learns Crystal Flare, Pearl Ward and Astral Requiem; all are at least 3-star. Its inherited spells must also be at least 3-star. Natural plans are species-specific; inherited spells must be distinct and outside the child\'s own natural plan. Maximum equipped spell slots: three natural plus three inherited.',True)
 # 11
 page('Raise companions, not inventory','11 / Care, growth, recovery and potential')
 table(['System','What matters'],[['Growth','Baby Lv 1-9; Young Lv 10-19; Adult Lv 20-100. Walking and battle XP advance levels.'],['Care bars','Hunger (fed), Playtime, Talking, Walking, Bath and Affection. Fuller means better care.'],['Food and Games','Food opens an eating scene, ending with a happy full expression. Already-full companions refuse without spending food. B skips the scene without feeding twice. Games opens mini-games. After full-night sleep, companions wake a little hungry and ready to play.'],['Bond Time','Tap a monster, then Bond Time: awake, healthy monsters run together without the hero. Completion adds 6 Team Bond to every pair and normal play care. Opposite-gender pairs show empty/filled hearts matching their bond. Any age or gender can become friends. Once per normal morning wake cycle; midnight, naps and restart do not reset it. B cancels before completion without using the day.'],['Bath / future accessories','Use an inn bath or ask Pip in Hearth. Elsewhere the fourth Care slot shows Accessories / Coming soon. Flowers, hats, glasses and drag-to-place with Accept are planned, not playable.'],['Sleep','Non-hibernating companions sleep/wake together, including stable companions. Deep sleep is separate.'],['KO','No X-eye overlays. HP 0 / KO status identifies knocked-out monsters. They cannot play or enter battle until revived.'],['Recovery','Revival seed: one-third HP. Inn: 10 gold / 10 real minutes, full party HP/MP, KO and condition recovery. Safe overnight rest also recovers KO companions; walking/waiting awake does not.'],['Safe rest','Six hours of safe sleep reaches full night recovery; the regular long sleep cycle can last eight hours or until the configured wake time. Early waking does not grant instant recovery.']],[112,392],True)
@@ -194,4 +195,4 @@ reader=PdfReader(str(path));texts=[p.extract_text() for p in reader.pages];allte
 assert len(reader.pages)==13,(len(reader.pages),[t[:60] for t in texts])
 for name in [s['name'] for s in species]+[s['name'] for s in spells]+['Revival seed','Trail stew','Glazed Meat','Star Roast','Gondwanaland','Compatibility']:assert name in alltext,name
 (OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':len(species),'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':12,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
-print(path);print('Validated',len(reader.pages),'pages, 20 species, 14 special breeding recipes, 23 spells and 7 cookbook pages.')
+print(path);print('Validated',len(reader.pages),'pages, 21 species, 15 special breeding recipes, 26 spells and 7 cookbook pages.')
