@@ -110,7 +110,7 @@ H('Who appears nearby?')
 table(['Time window','Main wild visitors'],[['Morning: 06:00-09:59','Spriggle and Abacrab'],['Day: 10:00-19:59','Wickwyrm and Abacrab'],['Night: 20:00-05:59','Socktopus and Abacrab; Coalcoat in the northeast, southeast and south regions']],[174,330],True)
 add('Dewdrop can reappear on some experienced central trails. Nearby is the reliable check for your current tile. Monster appearance windows differ from the dusk encounter-spacing window.',True)
 H('Travel and money tips')
-add('Follow roads to reach the three towns. Off-road northeast regions may need an Ember companion, southeast regions a Gear companion, and southern regions an Odd companion. A blocked direction beeps periodically instead of moving you. Switch direction rather than walking indefinitely into a boundary.')
+add('Follow roads to reach the three towns. Off-road northeast regions may need an Ember companion, southeast regions a Gear companion, and southern regions an Odd companion. Blocked travel plays a descending two-buzz declined sound about every 15 blocked steps instead of moving you. Switch direction rather than walking indefinitely into a boundary.')
 add('Wild wins pay <b>12 + 2 x enemy level</b> gold. First guardian wins pay 30 / 55 / 80 gold; rematches do not farm those first-win rewards. Noticeboard requests are the main repeatable town income.')
 # Travelers
 page('People on the road','06 / Rewards, not clues')
