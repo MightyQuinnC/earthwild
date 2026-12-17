@@ -58,11 +58,11 @@ story.append(Paragraph('EARTHWILD',styles['TitleEW']));story.append(Paragraph('C
 cover=ROOT/'assets/title/earthwild-cover-chapter-1.png';story.append(Image(str(cover),width=390,height=390,kind='proportional'));story.append(Spacer(1,8))
 add('Your first companion. Three troubled towns. A search for Gondwanaland.',False)
 box('<b>Complete reference - spoilers included.</b> All 12 ordinary bag items, 7 cooking recipes, 15 special breeding combinations, 21 species and 26 spells in the current build.')
-add('Find it fast: towns p.3 | items p.4 | cooking p.5 | walking p.6 | travelers p.7 | breeding p.8-9 | monsters p.10 | spells p.11 | care p.12 | story p.13.',True)
+add('Find it fast: towns p.3 | items p.4 | cooking p.5 | walking p.6 | travelers p.7 | breeding and eggs p.8-10 | monsters p.11 | spells p.12 | care p.13 | story p.14.',True)
 add(f'Verified against EarthWild {VERSION}, source commit {SOURCE_COMMIT[:7]}. Prepared {SOURCE_DATE}. This is a guide to the playable build; the final page clearly labels future story plans.',True)
 # 2
 page('Start here','01 / Your first expedition')
-add('Begin with the cover art and setup, wake at home, meet and name your male or female Dewdrop, then explore the room. Leave through the exit to meet Pip <b>inside Hearth</b>. Pip recalls your childhood stories about Gondwanaland and points you north.')
+add('Begin with the cover art and setup, wake at home, meet and name your adult level-30 male or female Dewdrop, then explore the room. Leave through the exit to meet Pip <b>inside Hearth</b>. Pip recalls your childhood stories about Gondwanaland and points you north.')
 table(['Control','What it does'],[['Top row','Monster team | Item bag | Quests/envelope and journal | Settings'],['Bottom row','A: interact | Tent: camp | Globe: world map | B: back/close'],['Swipes','Left/right: next page. Up/down on Monster Info: next party monster.'],['Dialogue','Tap the text box or press A to continue. B closes/backs out.'],['Travel','The map opens at your location; swipe to explore without snapping back. Choose direction, leave town, then walk. 300 progressing steps move one grid tile.'],['Featured monster','Tap any party monster to open Care: Food, Games (mini-games) and Bond Time. Tapping a different healthy adventure monster also makes it the featured battle lead. B returns to the adventure.']],[105,399])
 add('Red dots mark unread journal content or an actionable need. Read the journal to clear its dot. Active quests alone do not keep it lit. Battle submenus hide Run and keep a separate B button; map controls have their own strip. The team dot only refers to current party monsters; tap the marked portrait for Care, or open the marked Skills button for a pending spell.',True)
 H('A practical route')
@@ -127,10 +127,19 @@ box('<b>Success chance is approximately 20% + 0.75 x Team Bond, rounded down to 
 H('Improve the pair before visiting')
 add('Travel with both parents to build Team Bond. Play-fights add 6 bond after completion; eligible courtship gifts add 12. Any ages or genders can become friends, but only an adult male/female pair can breed. Compatibility lists opposite-gender monsters with positive bonds, highest first; an asterisk means not ready to breed.')
 H('After a successful birth')
-add('Confirm inheritance, watch the short goodbye, and name the baby. The parents <b>leave permanently</b>; they are not spare roster members you can reclaim. Their identities and ancestry stay in the family tree. Save rare parents for a pairing you actually want.')
-add('Signature spells do not pass to arbitrary offspring. More than three eligible inherited spells means you must choose which three to keep. The baby can still learn its own three natural spells later.')
+add('Confirm inheritance and, if an egg is laid, watch the short goodbye. The egg goes to the nursery; hatch and name it when you are ready. The parents <b>leave permanently</b>; they are not spare roster members you can reclaim. Their identities and ancestry stay in the family tree. Save rare parents for a pairing you actually want.')
+add('The offspring preview names the species and shows New to your Dex or Previously collected. B backs out before spending Food or changing either parent. Continue opens inheritance; the final confirmation spends 2 Food for the attempt. Signature spells do not pass to arbitrary offspring. More than three eligible inherited spells means you must choose which three to keep. The baby can still learn its own three natural spells later.')
+# Eggs
+page('Egg nursery and daily shrine prayers','08 / Before your companion hatches')
+add('Breeding produces an egg, or rare twin eggs. Eggs retain their species, family lineage, inherited spells and stat potential. They cannot battle, train, play, eat or enter deep-sleep storage. They remain safe in the nursery until you choose to hatch them; there is no automatic hatch timer.')
+table(['Step','What to do'],[['Find your eggs','After the parents’ goodbye, the nursery opens. You can return through the stable keeper’s Egg nursery button in Hearth, or the breeder’s Egg nursery button in Mossmarket. If your parents were your entire team, the Monster button opens the nursery so you can hatch a new companion.'],['Check gender','Select an egg to see its gender symbol. You may hatch it as it is, without trying a blessing.'],['Optional blessing','Take an unhatched egg to the small shrine at the north-center of Mossmarket. Tap the shrine and walk to it, choose an egg, then Pray. Prayers cost no gold, items or supplies. B cancels before the attempt.'],['50% chance','Success switches male to female or female to male. Failure leaves the gender unchanged. Each egg gets one attempt per local day. If there is no luck today, return tomorrow. Saving/reloading or correcting the clock does not refresh today’s attempt. Species, spells and stat potential stay the same. Twins each have their own daily attempt.'],['Hatch when ready','At Hearth or the Mossmarket breeder, tap Hatch egg. A baby level-1 companion emerges and joins your party if space is available. Name it on the welcome screen. A hatched monster cannot receive an egg blessing.']],[112,392])
+box('<b>Existing saves stay yours.</b> Your current monsters keep their levels and condition. Only newly started games receive the adult level-30 Dewdrop. Existing babies do not become adults during this update.')
+add('Perfect-IV eggs have a golden shell and gentle sparkles in the nursery, egg details and goodbye scene. Ordinary eggs keep their cream-and-green appearance. The preview is an ordinary egg because the perfect-IV roll happens only after successful breeding.')
+H('Meeting wild companions')
+add('Ordinary wild monsters that accept your invitation join as adults at a random level from 20 to 40, with HP, MP and combat stats for that species and level. They already know natural spells whose saved learning levels they have passed. Town guardians keep their special recruitment rules.')
+add('Early wild battles are gentler than the adult companion you may recruit. Local terrain still sets the baseline opponent, with its level capped against the weakest living, awake party member’s combat potential. The first ten wild victories use a lower cap. Guardians and Arena battles retain their separate tuning. Encounter spacing and time-of-day species pools are unchanged.')
 # 8
-page('Every special breeding combination','08 / Recipe spoilers')
+page('Every special breeding combination','09 / Recipe spoilers')
 rows=[]
 dex_order=[10,11,12,0,2,3,4,5,6,1,7,8,9,13,14]
 for j,(a,b,c) in enumerate(recipes):rows.append([f'{j+1:02}',species[a]['name']+' + '+species[b]['name'],species[c]['name'],str(20 if j==14 else dex_order.index(j)+2)])
@@ -139,9 +148,9 @@ add('Either gender can supply either listed species. The Dex column is the numbe
 box('<b>Do not reuse relatives across advanced branches.</b> Prismantler and Orbitoad must be unrelated to make Aurorook. Hushmallow and Aurorook must be unrelated to make Wishmane. Wishmane and another unrelated Aurorook make Nythera. Capture separate founder families for each branch; matching species names alone are not enough.')
 H('An efficient first choice')
 add('Dewdrop + Spriggle produces Mossmellow, giving your starter family a healing line. Wickwyrm + Abacrab produces Bytebat. Raise those lines separately if you want an unrelated Hushmallow pairing later. Do not breed away your only needed travel-family companion without a replacement ready.')
-add('<b>First generation does not mean instant strength.</b> Every child begins as a baby. Breeding raises long-term stat potential and growth speed; you still need walking, battles, care and levels.')
+add('<b>First generation does not mean instant strength.</b> Every child hatches from its egg as a baby. Breeding raises long-term stat potential and growth speed; you still need walking, battles, care and levels.')
 # 9
-page('The complete monster roster','09 / Species and natural spell plans')
+page('The complete monster roster','10 / Species and natural spell plans')
 rows=[]
 for i,s in enumerate(species):
  obtain='Secret breeding' if i>=19 else 'Guardian / breed' if i in (2,9,11) else 'Breed only' if s['breedOnly'] else 'Starter / some trails' if i==0 else 'Wild encounters'
@@ -151,7 +160,7 @@ add('Nythera is one secret four-star species: males wear black crystal armor and
 box('<b>Recruitment is an invitation after victory, not a guaranteed catch.</b> Treats improve willingness, stronger teams can impress a monster, and repeated copies of a species become harder to recruit. Guardian invitation odds are reduced. Failures leave the guardian available for another rematch.')
 add('Offer Meat, Glazed Meat or Star Roast before the final hit; each offering spends a turn. Keep your own monster healthy while inviting the opponent to trust you. Use the Invite option after victory. A good meal improves the chance, but never guarantees agreement.',True)
 # 10
-page('The spellbook','10 / Fixed spell definitions, individual learning')
+page('The spellbook','11 / Fixed spell definitions, individual learning')
 rows=[]
 for s in spells:
  effect={'Damage':'Damage','Heal':'Heal self','Shield':'Shield','Sleep':'Sleep + hit','PartyHeal':'Party heal'}[s['effect']]
@@ -161,14 +170,14 @@ add('Each newborn rolls and saves its own learning level within the listed windo
 add('Spell definitions and MP costs stay fixed. In this build, the caster\'s Magic stat increases damage/heal/shield output by that percentage: Magic 20 means base x 1.20, rounded down. Damage may then be reduced by defense, shields or battle conditions. Healing does not revive KO monsters.',True)
 add('3-star family signatures and 4-star Hearthwish/Astral Requiem are not freely inheritable. Nythera learns Crystal Flare, Pearl Ward and Astral Requiem; all are at least 3-star. Its inherited spells must also be at least 3-star. Natural plans are species-specific; inherited spells must be distinct and outside the child\'s own natural plan. Maximum equipped spell slots: three natural plus three inherited.',True)
 # 11
-page('Raise companions, not inventory','11 / Care, growth, recovery and potential')
+page('Raise companions, not inventory','12 / Care, growth, recovery and potential')
 table(['System','What matters'],[['Growth','Baby Lv 1-9; Young Lv 10-19; Adult Lv 20-100. Walking and battle XP advance levels.'],['Care bars','Hunger (fed), Playtime, Talking, Walking, Bath and Affection. Fuller means better care.'],['Food and Games','Food opens an eating scene, ending with a happy full expression. Already-full companions refuse without spending food. B skips the scene without feeding twice. Games opens mini-games. After full-night sleep, companions wake a little hungry and ready to play.'],['Bond Time','Tap a monster, then Bond Time: awake, healthy monsters run together without the hero. Completion adds 6 Team Bond to every pair and normal play care. Opposite-gender pairs show empty/filled hearts matching their bond. Any age or gender can become friends. Once per normal morning wake cycle; midnight, naps and restart do not reset it. B cancels before completion without using the day.'],['Bath / future accessories','Use an inn bath or ask Pip in Hearth. Elsewhere the fourth Care slot shows Accessories / Coming soon. Flowers, hats, glasses and drag-to-place with Accept are planned, not playable.'],['Sleep','Non-hibernating companions sleep/wake together, including stable companions. Deep sleep is separate.'],['KO','No X-eye overlays. HP 0 / KO status identifies knocked-out monsters. They cannot play or enter battle until revived.'],['Recovery','Revival seed: one-third HP. Inn: 10 gold / 10 real minutes, full party HP/MP, KO and condition recovery. Safe overnight rest also recovers KO companions; walking/waiting awake does not.'],['Safe rest','Six hours of safe sleep reaches full night recovery; the regular long sleep cycle can last eight hours or until the configured wake time. Early waking does not grant instant recovery.']],[112,392],True)
 H('Stats and perfect potential')
 add('Combat bars are HP, MP, ATK, DEF, MAG and SPD, on a 0-100 scale. Species retain different strengths. Baseline rarity targets average roughly 25 / 50 / 75 / 95 for one through four stars, before individual distribution, levels and breeding.')
 add('Breeding compounds stat potential by about 10% per generation and accelerates growth by 5% per depth, with internal limits. Normal potential stops at 99; perfect-IV lines can reach 100. A gold rarity star marks perfect potential, not six stats already at 100.')
 add('The perfect-offspring roll is rare: 0.05% at Team Bond 0, or 0.55% at Team Bond 100 with ordinary parents. Each perfect parent adds 0.20 percentage points; two perfect parents at bond 100 give a 0.95% chance. Same-sex friends can still contribute team friendship and battle cheers.',True)
 # 12
-page('The story behind the search','12 / Major story spoilers and future direction')
+page('The story behind the search','13 / Major story spoilers and future direction')
 H('What Chapter One actually tells you')
 add('Gondwanaland is the place people remember through stories: humans and monsters living together. As children, you and Pip heard those stories. Your quiet hero once said they would find it. Now a little slime is waiting in your room, the stable is ready, and Pip has heard a lead to the north.')
 add('<b>Lanternford:</b> the town calls Mallow angry, but Mallow remembers being shut out. Winning its challenge begins a conversation. The repaired lantern is tended by human and monster neighbors together, and its crest resembles a seeker\'s drawing.')
@@ -193,7 +202,7 @@ class GuideDoc(SimpleDocTemplate):
 path=OUT/'EarthWild-Chapter-One-Strategy-Guide.pdf';doc=GuideDoc(str(path),pagesize=(612,792),leftMargin=54,rightMargin=54,topMargin=52,bottomMargin=55,title='EarthWild - Chapter One Strategy Guide',author='EarthWild',subject=f'{VERSION} items, cooking, breeding, monsters and story')
 doc.build(story,onFirstPage=decoration,onLaterPages=decoration)
 reader=PdfReader(str(path));texts=[p.extract_text() for p in reader.pages];alltext='\n'.join(texts)
-assert len(reader.pages)==13,(len(reader.pages),[t[:60] for t in texts])
+assert len(reader.pages)==14,(len(reader.pages),[t[:60] for t in texts])
 for name in [s['name'] for s in species]+[s['name'] for s in spells]+['Revival seed','Trail stew','Glazed Meat','Star Roast','Gondwanaland','Compatibility']:assert name in alltext,name
 (OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':len(species),'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':12,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
 print(path);print('Validated',len(reader.pages),'pages, 21 species, 15 special breeding recipes, 26 spells and 7 cookbook pages.')
