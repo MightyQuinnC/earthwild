@@ -1,0 +1,32 @@
+{
+  "version": "0.1.76",
+  "source_commit": "5ca75e8a6401cc713327c37938863bb18904ae27",
+  "guide_commit": "05e856838341baaa9874be20414f34f8b9f63e3b",
+  "site_source_commit": "fe7b7cbecc5b16cf6a2225cbdc5f685e216668f2",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_53769feca23c8191a1403ad774805c06",
+  "deployment_id": "appgdep_6b236c0b38a88191b3b0c58ef62cc233",
+  "status": "succeeded",
+  "checks": [
+    "Native watch206 and shared WASM builds, consistent version/build76",
+    "New adult level30 starter; existing baby save import byte preservation; wild adult20-40 recruitment with HP/MP/learned spells; weak-party early encounters",
+    "Egg birth, single/twins and permanent archived parent departure; zero-party nursery remains usable; no care/training while incubating; hatching into a playable party",
+    "Free 50% shrine prayers: unchanged inventory on success/failure, one attempt per egg per local day, reload and clock-correction guards, next-day retry; immutable identity and ancestry retained while gender is mutable",
+    "Watch-size LVGL offspring new/known preview, B cancellation before spending, inheritance consent, shrine tap/path/automatic opening, prayer confirmation/cancel, hatch and golden perfect-IV egg with three animated sparkles",
+    "120 existing UI panel audit and traveler/shop/notification/KO regressions",
+    "Core/catalog/207-generation lineage/calendar/growth/duel/travel regression suites; frozen saves, interrupted journal credit, archive transactions, paired sidecars and player profile tests",
+    "14-page Chapter One PDF regenerated; all pages reviewed after pagination changed, final nursery/prayer page reviewed and source fingerprint check passed"
+  ],
+  "preservation": "State remains13864 bytes and Monster/archive128 bytes. Existing monsters keep their levels, condition, stats, spells and ancestry. Current journal bank/profile/settings retained. Only new games get the adult30 starter. No reset or hardware flash.",
+  "hardware_installation": "Owner OTA installation pending",
+  "live_verification": "Anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained earlier app URLs",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 76,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.76.bin",
+    "format": 1,
+    "sha256": "63b7c63bd595a65248c08f7537e4c1e61756aec3444458b7d70f69977d814d8e",
+    "size": 13375520,
+    "version": "0.1.76"
+  }
+}
