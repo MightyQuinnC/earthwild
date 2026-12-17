@@ -7,7 +7,7 @@
   "emsdk_commit": "5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd",
   "emscripten_upstream_commit": "0c579737e35d4ae5609d3984dbda51ac113f7dff",
   "lvgl_version": "9.3.0",
-  "source_sha256": "b1a9fc47385ae57bb753855f17fa29534a593b48cb110edc6ee1a9e720af920d",
+  "source_sha256": "751ff6bbd54720bcc13b9a0c9f2417f654756068253f8cd945612e6aad7c504a",
   "source_files": 436,
   "initial_memory_bytes": 33554432,
   "maximum_memory_bytes": 67108864,
@@ -21,23 +21,23 @@
   "artifacts": {
     "earthwild.js": {
       "bytes": 53370,
-      "sha256": "e81022fe12e96ef846d97b806e8700e262f5ad8b9ced50f9ffa0b18b97c8cba4"
+      "sha256": "fb3dbf01aa6e5bdf5237a36fedf389ee1dc94991a3adf35ef9798e5115ae9d98"
     },
     "earthwild.wasm": {
-      "bytes": 7860520,
-      "sha256": "11fa3b163ed5b70532b2439e3fdaa93adf6761ce3aac40cc09dd627f93ce7c3e"
+      "bytes": 7860556,
+      "sha256": "fd3941c2c7df2a968f4c0e5d04e4fde486f784e2dc9ac166b83d3b83e4d9ee11"
     },
     "index.html": {
       "bytes": 13238,
-      "sha256": "504ad12bd4235ac644779b1ae0801bbd3d378002160cea7b2fa75a349aba1541"
+      "sha256": "68edc3cd55f39cb17a048d9c65a0515ca72c201dcdd2e073c84768c68d3c8d43"
     },
     "handheld.html": {
       "bytes": 13238,
-      "sha256": "504ad12bd4235ac644779b1ae0801bbd3d378002160cea7b2fa75a349aba1541"
+      "sha256": "68edc3cd55f39cb17a048d9c65a0515ca72c201dcdd2e073c84768c68d3c8d43"
     },
     "play.html": {
       "bytes": 18083,
-      "sha256": "9c73e02785110aa5fcc914cb26b0717af7149b4f972f160a125db58d232c616f"
+      "sha256": "656da0e8df39cb1379a10fbed53b6bf0689575d4bf3b2a930ab5a02a630c93a5"
     },
     "phone.webmanifest": {
       "bytes": 493,

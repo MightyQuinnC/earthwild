@@ -671,35 +671,6 @@ void direction_button(lv_obj_t *parent) {
                              static_cast<int>(Panel::Directions));
   lv_image_set_src(lv_obj_get_child(target, -1), &directionIcons[g.s->world.direction % 4].d);
 }
-// Face anchors in the approved 96px sleeping portraits, one pair per growth stage.
-// X eyes are drawn in the sprite's coordinate space and keep its silhouette/scale.
-struct KoEyes {unsigned char left,right,y;};
-constexpr KoEyes koEyes[kSpeciesCount][3]={
- {{33,62,54},{32,63,55},{31,64,58}},{{42,63,64},{50,69,53},{48,68,56}},
- {{43,65,64},{50,67,54},{50,68,49}},{{39,61,62},{46,63,55},{47,65,50}},
- {{42,60,52},{36,50,48},{36,46,38}},{{30,48,62},{34,48,47},{36,48,37}},
- {{34,47,58},{31,44,51},{24,35,42}},{{42,62,50},{46,66,41},{49,68,37}},
- {{32,64,51},{34,63,55},{36,59,58}},{{36,63,60},{44,56,53},{43,56,59}},
- {{35,64,52},{37,61,43},{38,61,41}},{{34,61,62},{41,64,53},{47,65,56}},
- {{34,64,63},{35,59,57},{36,59,60}},{{55,66,51},{57,67,37},{59,68,30}},
- {{57,80,57},{62,79,52},{43,58,63}},{{50,64,55},{55,67,45},{52,64,37}},
- {{45,66,50},{63,73,43},{64,73,34}},{{41,64,51},{43,62,40},{42,62,50}},
- {{44,66,53},{50,59,33},{50,60,42}},{{35,55,53},{39,52,38},{35,46,39}}
-};
-void draw_ko_eyes(lv_event_t* event){
- auto* image=static_cast<lv_obj_t*>(lv_event_get_target(event));
- const auto& face=*static_cast<const KoEyes*>(lv_event_get_user_data(event));
- lv_area_t area;lv_obj_get_coords(image,&area);const int size=96*lv_image_get_scale_x(image)/256;
- const int stroke=std::max(1,(size+95)/96),radius=std::max(2,4*size/96);
- for(unsigned eye:{face.left,face.right})for(unsigned outline=0;outline<2;++outline)for(int direction:{-1,1}){
-  const int x=area.x1+48+(int(eye)-48)*size/96,y=area.y1+48+(int(face.y)-48)*size/96;
-  lv_draw_line_dsc_t line;lv_draw_line_dsc_init(&line);line.color=lv_color_hex(outline?0x302622:Cream);line.width=outline?stroke:stroke+2;line.p1={static_cast<lv_value_precise_t>(x-radius),static_cast<lv_value_precise_t>(y-direction*radius)};line.p2={static_cast<lv_value_precise_t>(x+radius),static_cast<lv_value_precise_t>(y+direction*radius)};
-  lv_draw_line(lv_event_get_layer(event),&line);
- }
-}
-void ko_eyes(lv_obj_t* image,unsigned species,int stage,int){
- lv_obj_add_event_cb(image,draw_ko_eyes,LV_EVENT_DRAW_MAIN_END,const_cast<KoEyes*>(&koEyes[species][std::max(1,std::min(3,stage))-1]));
-}
 lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int y, int size,
                   bool silhouette = false, int pose = 0, bool moodFrame = false) {
   if (species >= kSpeciesCount)
@@ -713,7 +684,6 @@ lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int
     lv_obj_set_style_image_recolor(image, lv_color_hex(0x536161), 0);
     lv_obj_set_style_image_recolor_opa(image, LV_OPA_COVER, 0);
   }
-  if(moodFrame&&pose==static_cast<int>(art::Mood::KnockedOut))ko_eyes(image,species,stage,size);
   return image;
 }
 // Expressions are real per-species artwork, never floating text or body distortion.
@@ -1348,7 +1318,7 @@ void draw_care(lv_obj_t *p) {
     return;
   track_pet(companion_picture(p, g.selected, 7, 0, 88), g.selected);
   label(p, m->nickname, 110, 7, 210);
-  label(p, stage_name(m->stage), 110, 31, 200);
+  label(p, m->hp?stage_name(m->stage):"KO - needs revival", 110, 31, 200);
   heart_meter(p, m->bond, 110, 61, 195);
   if(m->pendingSpells)button(p,"Learn spell",110,27,195,32,Command::Open,static_cast<int>(Panel::Abilities),0,true);
   auto care_button=[&](Icon icon,const char* caption,int x,int y,Command c,int a,bool attention){
@@ -1469,7 +1439,7 @@ void draw_monster_heading(lv_obj_t *p) {
   const auto *symbol=male?malePixels:femalePixels;
   for(int yy=0;yy<9;++yy) for(int xx=0;xx<9;++xx)
     if(symbol[yy][xx]=='1') box(p,sexX+xx*2,2+yy*2,2,2,male?0x8ccfff:0xf3a3c7);
-  std::snprintf(text, sizeof(text), "%s  Lv %u  Line %u", stage_name(m->stage), m->level, breedingDepth(*m));
+  std::snprintf(text, sizeof(text), "%s  Lv %u  Line %u%s", stage_name(m->stage), m->level, breedingDepth(*m),m->hp?"":"  KO");
   label(p, text, 66, 25, 250);
 }
 void profile_bar(lv_obj_t* p,const char* text,unsigned value,int x,int y,int maximum=-1){
