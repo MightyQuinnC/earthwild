@@ -1,0 +1,29 @@
+{
+  "version": "0.1.77",
+  "source_commit": "d510826399bafdf8bce5edd08997433204d04d56",
+  "guide_commit": "df91521e11578936e0cee962f54045027cf1bd19",
+  "site_source_commit": "be3fcd4d386bb0ca889f8d2c97cb669767709c44",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_6131c92f13948191a5329ff277462dbb",
+  "deployment_id": "appgdep_6b2370ff8cd48191808e558dc58c95d7",
+  "status": "succeeded",
+  "checks": [
+    "Native watch206 and shared WASM builds; consistent version/build77",
+    "Actual audio worker emits330Hz110ms, silent35ms,196Hz180ms and closes codec/releases power lease",
+    "Actual UI/core blocked-travel warning every15 steps, no per-step spam, asleep-screen feedback and sound-off respect, position/save retention, matching native/UI cue IDs",
+    "Core/catalog/lineage/calendar/growth/duel/travel regressions passed including blocked edges, terrain gates, batch/reload, turn reset and pauses",
+    "14-page guide refreshed; changed terrain/travel page rendered and reviewed; source fingerprint/version/PDF checksum passed"
+  ],
+  "preservation": "No game rules, save format, monster data or settings changes; no reset or hardware flash. Existing 45ms blocked-warning vibration retained.",
+  "hardware_installation": "Owner OTA installation pending",
+  "live_verification": "Anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained earlier app URLs",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 77,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.77.bin",
+    "format": 1,
+    "sha256": "0e56f41fbfa3cf4d9d88a9f2d91fdb95482e1d9df1d6efcfee562c1ccf1adc16",
+    "size": 13375568,
+    "version": "0.1.77"
+  }
+}
