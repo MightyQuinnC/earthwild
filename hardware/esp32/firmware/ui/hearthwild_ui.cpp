@@ -71,7 +71,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine
 };
 enum class Icon {
   Pet,
@@ -99,7 +99,7 @@ enum class Icon {
   Count
 };
 enum class Command {
-  BreedProceed, EggSelect, EggBless, EggBlessAccept, EggHatch,
+  BreedProceed, EggSelect, EggBless, EggBlessAccept, EggHatch, ShrineTap,
   Open,
   LinkOpen, DeveloperNearby,
   Close,
@@ -701,15 +701,22 @@ art::Mood companion_mood(unsigned index) {
   if(m.hunger>=60||m.playNeed>=60||m.cleanliness<=25||m.bond<45)return art::Mood::NotHappy;
   return art::Mood::Happy;
 }
-lv_obj_t* egg_picture(lv_obj_t* parent,int x,int y,int size){
+lv_obj_t* egg_picture(lv_obj_t* parent,int x,int y,int size,bool perfect=false){
  auto* image=box(parent,x,y,size,size,0);lv_obj_set_style_bg_opa(image,LV_OPA_TRANSP,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
  const int unit=std::max(1,size/16);const char* rows[]={"      XXXX      ","     XCCCCX     ","    XCCCCCCX    ","    XCCMMCCX    ","   XCCCMMCCCX   ","   XCCCCCCCCX   ","  XCCCCCCCCCCX  ","  XCCMMCCCCCCX  "," XCCCMMCCCCCCCX "," XCCCCCCCCMMCCX "," XCCCCCCCCMMCCX "," XCCCCCCCCCCCCX ","  XCCCCCCCCCCX  ","   XCCCCCCCCX   ","    XXXXXXXX    "};
- for(int row=0;row<15;++row)for(int col=0;col<16;++col){char pixel=rows[row][col];if(pixel!=' ')box(image,col*unit,row*unit,unit,unit,pixel=='X'?0x5a6757:pixel=='M'?0x83b799:0xf9e8bb);}
+ for(int row=0;row<15;++row)for(int col=0;col<16;++col){char pixel=rows[row][col];if(pixel!=' ')box(image,col*unit,row*unit,unit,unit,pixel=='X'?(perfect?0x9c6822:0x5a6757):pixel=='M'?(perfect?0xfff6bd:0x83b799):(perfect?0xf4c748:0xf9e8bb));}
+ if(perfect){
+  for(unsigned n=0;n<3;++n){const int sx=(n==0?1:n==1?12:13)*unit,sy=(n==0?3:n==1?1:12)*unit;
+   auto* sparkle=box(image,sx,sy,3*unit,3*unit,0);lv_obj_set_style_bg_opa(sparkle,LV_OPA_TRANSP,0);lv_obj_remove_flag(sparkle,LV_OBJ_FLAG_CLICKABLE);
+   box(sparkle,unit,0,unit,3*unit,0xfff8ce);box(sparkle,0,unit,3*unit,unit,0xfff8ce);
+   lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,sparkle);lv_anim_set_values(&a,100,255);lv_anim_set_duration(&a,500+n*120);lv_anim_set_playback_duration(&a,500);lv_anim_set_delay(&a,n*170);lv_anim_set_repeat_count(&a,LV_ANIM_REPEAT_INFINITE);lv_anim_set_exec_cb(&a,[](void* object,int32_t value){lv_obj_set_style_opa(static_cast<lv_obj_t*>(object),value,0);});lv_anim_start(&a);
+  }
+ }
  return image;
 }
 lv_obj_t* companion_picture(lv_obj_t* p,unsigned index,int x,int y,int size){
  const auto& m=g.s->monsters[index];
- if(isEgg(m))return egg_picture(p,x,y,size);
+ if(isEgg(m))return egg_picture(p,x,y,size,perfectIVs(m));
  return picture(p,m.species,m.stage,x,y,size,false,static_cast<int>(companion_mood(index)),true,m.sex);
 }
 lv_obj_t* recorded_picture(lv_obj_t* parent,const FamilyNode& record,int x,int y,int size){
@@ -1091,6 +1098,7 @@ void draw_sleep_scene(){
   button(g.scene,innLeft?"Leave rest early":"Wake party",72,g.innRoom?190:260,224,48,Command::WakeParty);
 }
 bool town_blocked(int x, int y) {
+  if(!g.homeTown&&!g.homeRoom&&!g.innRoom&&currentTown(*g.s)==2&&x==3&&y==0)return true;
   if(g.homeRoom){
     if(x<0||x>6||y<0||y>6)return true;
     if(y==6&&x==3)return false;
@@ -1138,6 +1146,7 @@ void path_to(Position dest) {
     g.path[g.pathCount++] = reverse[i];
   g.lastWalk = lv_tick_get();g.moveNotBefore=0;
 }
+bool at_egg_shrine(){return !g.homeTown&&!g.homeRoom&&!g.innRoom&&g.s->world.inTown&&currentTown(*g.s)==2&&std::abs(g.player.x-3)+std::abs(g.player.y)<=1;}
 bool near(int x, int y) { return std::abs(g.player.x - x) + std::abs(g.player.y - y) <= 1; }
 void npc_bubble(lv_obj_t* parent,bool quest){
   const unsigned paper=quest?0xf39abc:0xfff8e5,border=0x172c32;
@@ -1214,6 +1223,13 @@ void draw_town() {
   if(!g.homeTown&&!guardianRecruited(*g.s,t)){
     auto* guardian=box(g.scene,118,132,44,56,0);lv_obj_set_style_bg_opa(guardian,LV_OPA_TRANSP,0);lv_obj_add_flag(guardian,LV_OBJ_FLAG_OVERFLOW_VISIBLE);lv_obj_add_flag(guardian,LV_OBJ_FLAG_CLICKABLE);bind(guardian,Command::TownObjectTap,6);g.townGuardian=guardian;
     picture(guardian,guardianSpecies(t),3,-6,-10,56);town_decoration(guardian);
+  }
+  if(!g.homeTown&&t==2){
+    auto* shrine=box(g.scene,162,12,44,52,0);lv_obj_set_style_bg_opa(shrine,LV_OPA_TRANSP,0);lv_obj_add_flag(shrine,LV_OBJ_FLAG_CLICKABLE);bind(shrine,Command::ShrineTap);
+    box(shrine,16,0,12,4,0xe8d999);box(shrine,10,4,24,4,0x9aa995);box(shrine,4,8,36,4,0xbdc9ae);box(shrine,0,12,44,6,0x70887d);
+    box(shrine,6,18,6,26,0xc0cbb1);box(shrine,32,18,6,26,0xc0cbb1);box(shrine,8,18,2,26,0xe8e3bd);box(shrine,32,18,2,26,0xe8e3bd);
+    box(shrine,16,20,12,22,0x314c4b);box(shrine,19,26,6,8,0xf3d477);box(shrine,14,36,16,6,0xa7b59d);box(shrine,4,44,36,4,0xbdc9ae);box(shrine,0,48,44,4,0x70887d);
+    town_decoration(shrine);hud_label(g.scene,"Shrine",144,66,80,LV_TEXT_ALIGN_CENTER);
   }
   for (int i = static_cast<int>(g.s->partyCount) - 1; i >= 0; --i) {
     const auto &m = g.s->monsters[g.s->party[i]];
@@ -1735,18 +1751,18 @@ void draw_breed_preview(lv_obj_t* p){
  label(p,"2 Food per attempt. Parents leave only when an egg is laid.",8,134,312);
  button(p,"Continue",4,182,320,48,Command::BreedProceed);
 }
-void draw_eggs(lv_obj_t* p){
+void draw_eggs(lv_obj_t* p,int offset=0){
  unsigned row=0;for(unsigned i=0;i<g.s->monsterCount;++i){const auto& egg=g.s->monsters[i];if(!isEgg(egg))continue;
-  auto* card=button(p,"",4,row++*72,320,66,Command::EggSelect,i);egg_picture(card,4,6,48);label(card,kSpecies[egg.species].name,64,5,226);label(card,eggBlessingUsed(egg)?"Blessing used":"Blessing available",64,33,226,Mint);
+  auto* card=button(p,"",4,offset+row++*72,320,66,Command::EggSelect,i);egg_picture(card,4,6,48,perfectIVs(egg));label(card,kSpecies[egg.species].name,64,5,226);label(card,eggBlessingAvailable(*g.s,egg)?"Blessing available":"Come back tomorrow",64,33,226,Mint);
  }
- if(!row)label(p,"No eggs in your nursery yet.",8,24,312);
+ if(!row)label(p,"No eggs in your nursery yet.",8,offset+24,312);
 }
 void draw_egg(lv_obj_t* p){
  if(g.selected>=g.s->monsterCount||!isEgg(g.s->monsters[g.selected]))return;
  const auto& egg=g.s->monsters[g.selected];
- egg_picture(p,132,0,64);label(p,kSpecies[egg.species].name,8,72,260);gender_symbol(p,egg.sex,300,74);
- label(p,eggBlessingUsed(egg)?"One blessing used.\nThe egg is ready to hatch.":"One blessing: 50% chance to change gender. Visit the Mossmarket breeder before hatching.",8,106,312);
- auto* bless=button(p,"Bless egg",4,176,156,52,Command::EggBless);if(eggBlessingUsed(egg)||currentTown(*g.s)!=2||!g.s->world.inTown){lv_obj_remove_flag(bless,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_state(bless,LV_STATE_DISABLED);}
+ egg_picture(p,132,0,64,perfectIVs(egg));label(p,kSpecies[egg.species].name,8,72,260);gender_symbol(p,egg.sex,300,74);
+ label(p,!eggBlessingAvailable(*g.s,egg)?"Today's attempt is used.\nCome back tomorrow, or hatch now.":"Daily blessing: 50% chance to change gender. One free prayer per egg per day at the Mossmarket shrine.",8,106,312);
+ auto* bless=button(p,"Pray",4,176,156,52,Command::EggBless);if(!eggBlessingAvailable(*g.s,egg)||!at_egg_shrine()){lv_obj_remove_flag(bless,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_state(bless,LV_STATE_DISABLED);}
  button(p,"Hatch egg",168,176,156,52,Command::EggHatch);
 }
 void draw_inheritance(lv_obj_t *p) {
@@ -3086,9 +3102,10 @@ void draw_panel() {
     title = "Compatibility";
     break;
   case Panel::BreedPreview:title="Offspring preview";break;
+  case Panel::Shrine:title="Prayer shrine";break;
   case Panel::Eggs:title="Egg nursery";break;
   case Panel::Egg:title="Your egg";break;
-  case Panel::EggBlessConfirm:title="One blessing only";break;
+  case Panel::EggBlessConfirm:title="Today's egg blessing";break;
   case Panel::Inheritance:
     title = "Inheritance: 3 + 1";
     break;
@@ -3284,11 +3301,12 @@ void draw_panel() {
     draw_pair(p);
     break;
   case Panel::BreedPreview:draw_breed_preview(p);break;
+  case Panel::Shrine:label(p,"Free prayers. One try per egg per day. Choose an egg.",8,0,312);draw_eggs(p,56);break;
   case Panel::Eggs:draw_eggs(p);break;
   case Panel::Egg:draw_egg(p);break;
   case Panel::EggBlessConfirm:
-    label(p,"Try to change this egg's gender?\n50% chance. Success or failure uses its only attempt.",8,16,312);
-    button(p,"Try blessing",4,170,320,60,Command::EggBlessAccept);break;
+    label(p,"Try to change this egg's gender?\n50% chance. One attempt today; try again tomorrow.",8,16,312);
+    button(p,"Pray - free",4,170,320,60,Command::EggBlessAccept);break;
   case Panel::Inheritance:
     draw_inheritance(p);
     break;
@@ -3627,7 +3645,7 @@ void draw_welcome(unsigned index) {
     auto* a=companion_picture(g.root,pa,30-static_cast<int>(progress/70),110,110);
     auto* b=companion_picture(g.root,pb,228+progress/70,110,110);
     lv_obj_set_style_opa(a,255-progress*200/6000,0);lv_obj_set_style_opa(b,255-progress*200/6000,0);
-    if(isEgg(m))egg_picture(g.root,136,245,96);else picture(g.root,m.species,m.stage,136,245,96,false,0,false,m.sex);
+    if(isEgg(m))egg_picture(g.root,136,245,96,perfectIVs(m));else picture(g.root,m.species,m.stage,136,245,96,false,0,false,m.sex);
     label(g.root,"Goodbye, little one.\nOur story lives on in you.",55,65,290);
     label(g.root,"Your parents leave for their own adventure.\nTheir family history stays with you.",30,342,310);
     if(elapsed>=6500)g.goodbyeReady=true;
@@ -3952,6 +3970,7 @@ void talk() {
   g.dirty = true;
 }
 void interact() {
+  if(at_egg_shrine()&&(g.townFocus==7||g.townFocus<0)){g.townFocus=-1;open(Panel::Shrine);return;}
   if(g.innRoom){open(Panel::Inn);return;}
   if(g.pathCursor<g.pathCount){cue(UiCue::Error);return;}
   if(!g.homeRoom&&g.townFocus>=4&&g.townFocus<6){
@@ -4610,13 +4629,15 @@ void command(Command c, int a, int b) {
   case Command::BreedProceed:
     if(g.panel!=Panel::BreedPreview||!breed_pair(g.parentA,g.parentB))break;
     g.previewParentA=g.s->monsters[g.parentA].id;g.previewParentB=g.s->monsters[g.parentB].id;open(Panel::Inheritance);break;
+  case Command::ShrineTap:
+    if(!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&currentTown(*g.s)==2){g.townFocus=7;path_to({3,1});g.moveNotBefore=lv_tick_get()+100;}break;
   case Command::EggSelect:
     if(a>=0&&static_cast<unsigned>(a)<g.s->monsterCount&&isEgg(g.s->monsters[a])){g.selected=a;open(Panel::Egg);}break;
   case Command::EggBless:
-    if(g.panel==Panel::Egg)open(Panel::EggBlessConfirm);
+    if(g.panel==Panel::Egg&&at_egg_shrine())open(Panel::EggBlessConfirm);
     break;
   case Command::EggBlessAccept:{
-    if(g.panel!=Panel::EggBlessConfirm)break;
+    if(g.panel!=Panel::EggBlessConfirm||!at_egg_shrine())break;
     const auto r=dispatch({ActionKind::BlessEgg,g.selected});close();open(Panel::Egg);hw_ui_notice("Egg blessing",r.message);break;
   }
   case Command::EggHatch:
@@ -5404,6 +5425,7 @@ void hw_ui_tick() {
       slide_object(g.townAvatar,36+g.player.x*44,14+g.player.y*44);
       for(unsigned i=0;i<g.s->partyCount;++i)slide_object(g.townFollowers[i],30+g.followers[i].x*44,12+g.followers[i].y*44);
     }else g.dirty=true;
+    if(g.pathCursor==g.pathCount&&g.townFocus==7&&at_egg_shrine())interact();
   }
   if(g.innTimerLabel){const unsigned left=innSecondsRemaining(*g.s);char text[48];std::snprintf(text,sizeof(text),"Inn rest %u:%02u",left/60,left%60);if(std::strcmp(lv_label_get_text(g.innTimerLabel),text))lv_label_set_text(g.innTimerLabel,text);}
   bool changed = model_changed();

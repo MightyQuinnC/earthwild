@@ -187,6 +187,7 @@ unsigned breedingDepth(const Monster&);
 // Tagged nursery state uses existing condition storage; Monster/save/archive ABI stays fixed.
 bool isEgg(const Monster&);
 bool eggBlessingUsed(const Monster&);
+bool eggBlessingAvailable(const State&,const Monster&);
 unsigned magicPower(const Monster&,unsigned base);
 struct Result;
 Result upgradeProgression(State&);

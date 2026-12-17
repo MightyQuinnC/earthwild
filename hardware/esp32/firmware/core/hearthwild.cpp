@@ -388,6 +388,7 @@ void finishResult(State& s,Result& r){if(r.error==Error::None){enableCompanionRu
 
 bool isEgg(const Monster& m){return m.conditionTag==0xe6&&m.persistentShield==0xe661;}
 bool eggBlessingUsed(const Monster& m){return isEgg(m)&&m.persistentShieldTurns==1;}
+bool eggBlessingAvailable(const State& s,const Monster& m){return isEgg(m)&&(!eggBlessingUsed(m)||s.wallMinute/1440>m.careDay);}
 bool perfectIVs(const Monster& m){return (m.grade&0xc0)==0xc0;}
 unsigned breedingDepth(const Monster& m){return m.grade&0x80?m.grade&63:std::min(10u,unsigned(m.grade));}
 unsigned magicPower(const Monster& m,unsigned base){return base*(100+stats(m).magic)/100;}
@@ -856,13 +857,13 @@ Result act(State& s,Action a,const FamilyArchive* archive){
   if(busy(s)||s.event.type!=EncounterType::None||s.pendingRecruitId)return fail(Error::Busy,"Finish the current encounter first.");
   auto& egg=s.monsters[a.a];
   if(a.kind==ActionKind::BlessEgg){
-   if(!s.breederUnlocked||!s.world.inTown||currentTown(s)!=2)return fail(Error::NeedTown,"Bring the egg to the breeder in Mossmarket.");
-   if(eggBlessingUsed(egg))return fail(Error::Locked,"This egg has already received its one blessing.");
-   egg.persistentShieldTurns=1;const bool changed=random(s)%2==0;if(changed)egg.sex^=1;
-   r=result(Error::None,changed?"The blessing worked! The egg's gender changed.":"The blessing did not take. Its gender is unchanged; the attempt is used.");
+   if(!s.breederUnlocked||!s.world.inTown||currentTown(s)!=2)return fail(Error::NeedTown,"Bring the egg to the prayer shrine in Mossmarket.");
+   if(!eggBlessingAvailable(s,egg))return fail(Error::Locked,"Already tried today. Come back tomorrow.");
+   egg.persistentShieldTurns=1;egg.careDay=static_cast<std::uint32_t>(s.wallMinute/1440);const bool changed=random(s)%2==0;if(changed)egg.sex^=1;
+   r=result(Error::None,changed?"The blessing worked! The egg's gender changed. You may return tomorrow.":"No luck today. Its gender is unchanged. Come back tomorrow.");
   }else{
    if(!atHome(s)&&!(s.world.inTown&&currentTown(s)==2&&s.breederUnlocked))return fail(Error::NeedTown,"Hatch eggs at your stable or the Mossmarket breeder.");
-   egg.conditionTag=0;egg.persistentShield=0;egg.persistentShieldTurns=0;egg.hibernating=0;
+   egg.conditionTag=0;egg.persistentShield=0;egg.persistentShieldTurns=0;egg.hibernating=0;egg.careDay=static_cast<std::uint32_t>(s.wallMinute/1440);
    if(s.partyCount<kPartySize)s.party[s.partyCount++]=a.a;
    s.pendingRecruitId=egg.id;r=result(Error::None,"Your egg hatched! Welcome your new companion.",Recruited);r.monsterId=egg.id;
   }
