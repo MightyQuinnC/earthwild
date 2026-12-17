@@ -1,3 +1,4 @@
+#include "link_story.hpp"
 #include "../runtime/home_supplies.hpp"
 #include "../runtime/daily_bond.hpp"
 #include "../runtime/opening_story.hpp"
@@ -224,6 +225,10 @@ Result breedPair(unsigned char a,unsigned char b,const Inheritance& choices) {
   auto r=breed(candidate,a,b,choices,&familyArchive);
   if(r)r.events|=clock.events;else {publishCandidate(clock);return r;}
   publishCandidate(r,true);return r;
+}
+Result linkStoryAction(unsigned action){
+ Result clock{};if(!beginCandidate(clock)){Result r{};r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Saving is not ready.");return r;}
+ auto r=hw::linkStory(candidate,candidateProfile,static_cast<hw::LinkStoryAction>(action));if(!r)return r;r.events|=clock.events;publishCandidate(r,true);return r;
 }
 void setScreen(bool awake) {
   hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;
@@ -647,7 +652,7 @@ extern "C" void app_main() {
       if(!hw::requestFactoryReset()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Could not confirm reset. Please restart and try again.");return r;}
       savesEnabled=false;factoryResetRequested=true;return r;};
     hooks.build_version=[]()->const char*{return esp_app_get_description()->version;};
-    hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};
+    hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};
     hooks.device_info=[]()->const char*{static char info[224];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\nMotion: %s\nIdle light sleep: %s\nBrightness: %u%%\nAutosaves %s",hw_board_motion_buffered()?"Buffered":"Live fallback",hw::power_sleep_supported()&&hw_board_motion_buffered()?"Ready":"Inhibited",hw_board_get_brightness(),savesEnabled?"ready":"unavailable");return info;};
     hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;hooks.nearby_radio_active=hw_nearby_radio_active;
     hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;

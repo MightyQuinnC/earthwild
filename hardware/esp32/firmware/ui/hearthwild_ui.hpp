@@ -37,6 +37,9 @@ struct UiHooks {
   bool (*recipe_known)(unsigned recipe) = nullptr;
   Result (*reset_game)() = nullptr;
   const char* (*build_version)() = nullptr;
+  unsigned (*link_quest_phase)() = nullptr;
+  unsigned (*link_lesson)() = nullptr;
+  Result (*link_story)(unsigned action) = nullptr;
   bool (*link_owned)() = nullptr;
   const char* (*device_info)() = nullptr;
   Result (*rename_pet)(EntityId, const char*) = nullptr;
