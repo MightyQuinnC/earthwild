@@ -36,14 +36,14 @@ void testEventsArenaQuests(){
   for(std::uint32_t seed=1;seed<10000;seed++)if(xorshift(seed)%100>=lo&&xorshift(seed)%100<hi){s.rng=seed;break;}
   sealState(s);const auto gold=s.inventory.gold;if(kind==3){s.event={EncounterType::Clue,1,0};sealState(s);}else good(s,{ActionKind::StartEncounter});
   check(static_cast<unsigned>(s.event.type)==kind&&s.battle.phase==BattlePhase::None,"random noncombat encounter type");
-  check(bool(advanceTime(s,s.wallMinute,60)),"time advances during noncombat event");
+  check(bool(advanceTime(s,s.wallMinute,5)),"time advances during noncombat event before timeout");
   check(s.inventory.gold==gold,"waiting merchant/cache never auto-spends or auto-grants");
   check(act(s,{ActionKind::SetDirection,1}).error==Error::Busy,"event requires explicit choice");
   if(kind==1)good(s,{ActionKind::BuyFood});
   good(s,{ActionKind::InteractEvent});
   check(s.event.type==EncounterType::None&&s.reportCount==1,"event creates a saved return report");
   const auto finished=s;check(!act(s,{ActionKind::InteractEvent})&&std::memcmp(&s,&finished,sizeof(s))==0,"event reward cannot be replayed");
-  if(kind==3)check(s.knownRecipeHints==0,"legacy clue resolves as lore without random recipe grants");
+  if(kind==3)check(s.knownRecipeHints==0,"traveler rewards never grant random recipe clues");
  }
  auto arena=createGame();adult(arena.monsters[0]);arena.world.guardianDefeated[0]=1;place(arena,4,1,true);
  const auto gold=arena.inventory.gold;const auto tickets=arena.encounterTickets;good(arena,{ActionKind::Arena});

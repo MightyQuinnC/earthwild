@@ -7,6 +7,7 @@ inline bool checkpointBoundary(const hearthwild::State& before,const hearthwild:
   return before.world.x!=after.world.x || before.world.y!=after.world.y ||
     before.world.inTown!=after.world.inTown || before.world.camp!=after.world.camp ||
     before.battle.phase!=after.battle.phase ||
+    before.event.type!=after.event.type || before.event.id!=after.event.id ||
     (result.events & ~(Changed|TrailBlocked))!=0;
 }
 inline bool checkpointAction(hearthwild::ActionKind action) {

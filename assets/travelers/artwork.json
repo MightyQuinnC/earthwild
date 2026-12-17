@@ -1,0 +1,12 @@
+{
+  "tool": "built-in image_gen",
+  "use": "Production transparent five-cell traveler sprite strip, converted with nearest-neighbor resampling by hardware/esp32/firmware/ui/tools/export_travelers.py",
+  "characters": [
+    "Mira: adult Asian dancer, black updo, crimson/black/gold outfit and fan",
+    "Tansy: curly-haired mapmaker with glasses and map",
+    "Bram: mustached trail cook with bandanna and pot",
+    "Lark: silver-haired seeker with plum cape and lantern",
+    "Wizzle: stooped ancient mysterious wizard with long beard and crystal staff"
+  ],
+  "prompt": "Create a production game sprite strip from the five approved EarthWild character designs. Transparent background with real alpha, no text or ground. Five equal-width cells with isolated full-body characters, generous gaps and no crossing cell boundaries. Preserve the approved identities, outfits, colors and proportions. Front/three-quarter poses, crisp strongly pixelated fantasy RPG sprite art suitable for 100-pixel portraits. No smooth painted linework."
+}

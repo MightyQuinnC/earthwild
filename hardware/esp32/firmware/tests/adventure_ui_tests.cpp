@@ -19,7 +19,7 @@ int main(){
  for(unsigned i=0;i<30;++i){lv_tick_inc(20);hw_ui_tick();lv_timer_handler();}render();lv_refr_now(d);
  auto capture=[&](const char* path){render();lv_refr_now(d);auto*f=std::fopen(path,"wb");assert(f);std::fwrite(framebuffer.data(),1,framebuffer.size(),f);std::fclose(f);};
  capture("/tmp/earthwild119-team.bgra");
- auto* header=lv_obj_get_child(g.root,0);lv_area_t headerBounds;lv_obj_get_coords(header,&headerBounds);
+ auto* header=g.headerBar;lv_area_t headerBounds;lv_obj_get_coords(header,&headerBounds);
 
  assert(headerBounds.y1==0&&lv_obj_get_scroll_y(header)==0&&lv_obj_get_scroll_y(g.root)==0);
  g.panel=Panel::Map;render();assert(g.mapViewport);const auto oldScale=g.mapScale;command(Command::MapScale,8,0);render();assert(g.mapScale==oldScale+8);const auto mapState=s;render();assert(!std::memcmp(&s,&mapState,sizeof(s)));capture("/tmp/earthwild119-map.bgra");

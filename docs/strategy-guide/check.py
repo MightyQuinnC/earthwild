@@ -18,7 +18,9 @@ def current_version():
 def current_inputs():
     fw = ROOT / 'hardware/esp32/firmware'
     paths = [fw / 'CMakeLists.txt', HERE / 'build.py', HERE / 'check.py',
-             ROOT / 'assets/title/earthwild-cover-chapter-1.png']
+             ROOT / 'assets/title/earthwild-cover-chapter-1.png',
+             ROOT / 'assets/travelers/trail-travelers.png',
+             fw / 'ui/tools/export_travelers.py', fw / 'ui/generated/travelers.inc']
     for directory in ['core', 'runtime', 'ui', 'web']:
         paths.extend(p for p in (fw / directory).iterdir()
                      if p.is_file() and p.suffix in ('.cpp', '.hpp', '.h', '.inc', '.html', '.js'))

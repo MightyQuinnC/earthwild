@@ -21,6 +21,7 @@ namespace hearthwild {
 namespace {
 #include "generated/home-room.inc"
 #include "generated/inn-art.inc"
+#include "generated/travelers.inc"
 #include "generated/title-cover.inc"
 #include "generated/homeExteriorImage.inc"
 #include "generated/campSceneImage.inc"
@@ -69,7 +70,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow
 };
 enum class Icon {
   Pet,
@@ -131,7 +132,7 @@ enum class Command {
   UpdateCheck,
   UpdateInstall,
   Sound,
-  ShopBuy,
+  ShopBuy, ShopQuantity, ShopConfirm, TravelerAccept, LarkPick, LarkConfirm,
   Challenge,
   Restore,
   VisitBreeder,
@@ -288,7 +289,7 @@ struct Context {
   Panel birthdayReturn = Panel::Settings;
   lv_obj_t *birthdayViewport = nullptr, *birthdayCanvas = nullptr, *birthdayShareButton = nullptr;
   bool birthdayAckAttempted = false, birthdayDismissed = false;
-  lv_obj_t *body = nullptr, *mapViewport = nullptr;
+  lv_obj_t *body = nullptr, *mapViewport = nullptr, *headerBar=nullptr, *footerBar=nullptr;
   int bodyScroll = 0, mapScrollX = 0, mapScrollY = 0;
   bool linkSessionActive=false;unsigned char linkStatus=255;
   Panel panel = Panel::None;
@@ -304,6 +305,7 @@ struct Context {
   unsigned char passiveMask = 0, actor = 0;
   unsigned char pendingItem = 3;
   unsigned bagItem = 0, bagQuantity = 1;
+  unsigned shopItem=0,shopQuantity=1,larkDestination=0,travelerAt=0;
   unsigned char pendingSpell = 0;
   EntityId goodbyeId=0; unsigned goodbyeStart=0;
   bool titleDismissed=true;
@@ -765,14 +767,16 @@ int pending_recruit() {
 enum CareNotice : unsigned { Hungry=1, WantsPlay=2, NeedsWash=4, NeedsBond=8, PendingSpell=16 };
 unsigned care_notices(const Monster& m){
  if(m.hibernating)return 0;
+ if(!m.hp||m.sleeping)return m.pendingSpells?PendingSpell:0;
+ bool party=false;for(unsigned slot=0;slot<g.s->partyCount;++slot)party|=&g.s->monsters[g.s->party[slot]]==&m;
  return (m.hunger>=60?Hungry:0u)|(m.playNeed>=60?WantsPlay:0u)|
-        (m.cleanliness<=25?NeedsWash:0u)|(m.bond<25?NeedsBond:0u)|(m.pendingSpells?PendingSpell:0u);
+        (m.cleanliness<=25&&g.innRoom&&party?NeedsWash:0u)|(m.bond<25&&m.playsToday<3?NeedsBond:0u)|(m.pendingSpells?PendingSpell:0u);
 }
 bool stable_needs_care() {
  for(unsigned i=0;i<g.s->monsterCount;++i)if(care_notices(g.s->monsters[i]))return true;
  return false;
 }
-bool needs_care() {return stable_needs_care();}
+bool needs_care() {for(unsigned i=0;i<g.s->partyCount;++i)if(care_notices(g.s->monsters[g.s->party[i]]))return true;return false;}
 void track_pet(lv_obj_t *image, unsigned index) {
   if (g.petCount < 3) {
     g.petScales[g.petCount]=lv_image_get_scale_x(image);
@@ -790,7 +794,7 @@ std::uint32_t journal_receipt() {
     for (unsigned i = 0; i < 4; ++i)
       byte(static_cast<unsigned char>(value >> (i * 8)));
   };
-  if(g.hooks.learned_hints){const auto notes=g.hooks.learned_hints();if(notes)content=true;for(unsigned i=0;i<8;++i)byte(notes>>(i*8));}
+  if(g.hooks.learned_hints){const auto notes=g.hooks.learned_hints()&((1ull<<46)-1);if(notes)content=true;for(unsigned i=0;i<8;++i)byte(notes>>(i*8));}
   number(g.s->knownRecipeHints);if(g.s->knownRecipeHints)content=true;
   byte(1); // Receipt format version, independent of the game save ABI.
   for (unsigned t = 0; t < 3; ++t) {
@@ -841,18 +845,7 @@ bool quest_attention(int town) {
   const auto &q = g.s->quests[town];
   return q.accepted || questRepeatAvailable(*g.s, town);
 }
-bool quest_log_attention() {
-  if(journal_attention())return true;
-  for (unsigned town = 0; town < 3; ++town) {
-    if (!g.s->world.townDiscovered[town])
-      continue;
-    const auto &q = g.s->quests[town];
-    if (!g.s->world.guardianDefeated[town] || !g.s->world.townRestored[town] || q.accepted ||
-        questRepeatAvailable(*g.s, town))
-      return true;
-  }
-  return false;
-}
+bool quest_log_attention() {return journal_attention();}
 const char *town_names[] = {"Lanternford", "Copperbell", "Mossmarket"};
 // Existing town milestones change what neighbors have learned; no new quest
 // flags, inventions, travel routes, or save mutations are introduced by dialogue.
@@ -905,6 +898,8 @@ void start_link_session(){
   g.hooks.nearby_enable(true);g.linkSessionActive=g.hooks.nearby_enabled();g.linkStatus=255;g.dirty=true;
 }
 void open(Panel p) {
+  if(p==Panel::Shop&&g.s->event.type==EncounterType::Merchant)dispatch({ActionKind::EngageEvent});
+
   if(p==Panel::Display&&g.panel!=Panel::Display){g.brightnessOriginal=g.hooks.display_brightness?g.hooks.display_brightness():50;g.brightnessDraft=g.brightnessOriginal;g.displaySoundDraft=g.s->settings.soundEnabled;}
   if(g.panel==Panel::Birthday&&p!=Panel::Birthday)return;
   if((p==Panel::HearthFriend||p==Panel::HearthGuide)&&(!g.homeTown||g.homeRoom))return;
@@ -967,7 +962,7 @@ lv_obj_t *sheet(const char *name) {
 }
 bool party_sleeping();
 void draw_bars() {
-  auto *top = box(g.root, 0, 0, W, TOP, Ink);
+  auto *top = box(g.root, 0, 0, W, TOP, Ink);g.headerBar=top;
   icon_button(top, Icon::Pet, 5, 4, Command::Navigate, 0, 0, needs_care());
   icon_button(top, Icon::Bag, 97, 4, Command::Navigate, 1, 0, bag_attention());
   icon_button(top, Icon::Quests, 189, 4, Command::Navigate, 2, 0, quest_log_attention());
@@ -984,7 +979,7 @@ void draw_bars() {
     }
   }
   if(party_sleeping())for(unsigned i=0;i<3;++i)lv_obj_add_state(lv_obj_get_child(top,i),LV_STATE_DISABLED);
-  auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, Ink);
+  auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, Ink);g.footerBar=bottom;
   auto *action = icon_button(bottom, Icon::ActionA, 5, 7, Command::Interact);
   auto *tent = icon_button(bottom, Icon::Tent, 97, 7, Command::Camp, !g.s->world.camp);
   icon_button(bottom, Icon::Map, 189, 7, Command::Navigate, 4);
@@ -1355,6 +1350,7 @@ void draw_care(lv_obj_t *p) {
   label(p, m->nickname, 110, 7, 210);
   label(p, stage_name(m->stage), 110, 31, 200);
   heart_meter(p, m->bond, 110, 61, 195);
+  if(m->pendingSpells)button(p,"Learn spell",110,27,195,32,Command::Open,static_cast<int>(Panel::Abilities),0,true);
   auto care_button=[&](Icon icon,const char* caption,int x,int y,Command c,int a,bool attention){
     auto* o=button(p,"",x,y,148,68,c,a,0,attention);
     auto* im=lv_image_create(o);lv_image_set_src(im,&icons[static_cast<int>(icon)].d);lv_image_set_scale(im,512);lv_obj_set_pos(im,66,10);
@@ -1459,7 +1455,7 @@ void draw_monster_heading(lv_obj_t *p) {
   if (!m)
     return;
   char text[144];
-  companion_picture(p, g.selected, 4, 0, 48);
+  auto* portrait=companion_picture(p, g.selected, 4, 0, 48);lv_obj_add_flag(portrait,LV_OBJ_FLAG_CLICKABLE);bind(portrait,Command::PetMenu,g.selected);if(care_notices(*m)&~PendingSpell)dot(portrait,38,2);
   auto *name = label(p, m->nickname, 66, 1, 166);
   lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
   const int nameWidth = lv_text_get_width(m->nickname, std::strlen(m->nickname),
@@ -1610,7 +1606,7 @@ void draw_book(lv_obj_t *p) {
   }
 }
 void draw_map(lv_obj_t *p) {
-  auto *viewport = box(p, 0, 0, W, SCENE_H, 0x263b40);
+  auto *viewport = box(p, 0, 0, W, SCENE_H-58, 0x263b40);
   lv_obj_add_flag(viewport, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scrollbar_mode(viewport, LV_SCROLLBAR_MODE_OFF);
   lv_obj_set_scroll_dir(viewport, LV_DIR_ALL);
@@ -2481,7 +2477,7 @@ void draw_quests(lv_obj_t *p) {
       auto *card = box(p, 4, y, 320, 78, 0x2b4545, 4);
       label(card, "Relight the Hearth", 10, 8, 286);
       label(card, "Win a fair guardian challenge.", 10, 36, 296);
-      dot(card, 306, 10);
+
       y += 88;
     } else if (!g.s->world.townRestored[town]) {
       const unsigned wood = 4 + 4 * town, stone = 3 + 3 * town, gold = 35 + 30 * town;
@@ -2494,7 +2490,7 @@ void draw_quests(lv_obj_t *p) {
       label(card, text, 10, 36, 296);
       label(card, ready ? "Ready: return to the town." : "Gather supplies, then return.", 10, 90,
             296);
-      dot(card, 306, 10);
+
       y += 132;
     }
     const auto &q = g.s->quests[town];
@@ -2516,7 +2512,7 @@ void draw_quests(lv_obj_t *p) {
       else
         std::snprintf(text, sizeof(text), "In progress");
       label(card, text, 10, 122, 296);
-      dot(card, 306, 10);
+
       y += 166;
     } else if (g.s->world.guardianDefeated[town]) {
       const bool available = questRepeatAvailable(*g.s, town);
@@ -2524,8 +2520,6 @@ void draw_quests(lv_obj_t *p) {
       label(card, available ? "A town request awaits" : "More requests tomorrow", 10, 8, 286);
       label(card, available ? "Visit the town noticeboard." : "Your neighbors thank you.", 10, 36,
             296);
-      if (available)
-        dot(card, 306, 10);
       y += 88;
     }
     y += 8;
@@ -2534,19 +2528,25 @@ void draw_quests(lv_obj_t *p) {
     label(p, "Seek Gondwanaland.\nFollow the trail and listen in towns.", 10, y, 304);
 }
 void draw_shop(lv_obj_t *p) {
-  char text[48];
-  int row = 0;
-  if (g.homeTown || g.s->world.inTown || g.s->event.type == EncounterType::Merchant)
-    for (unsigned item = 0; item < static_cast<unsigned>(ShopItem::Count); ++item) {
-      const auto offer = shopOffer(*g.s, static_cast<ShopItem>(item));
-      if (!offer.available)
-        continue;
-      std::snprintf(text, sizeof(text), "%s  %u G", offer.name, offer.price);
-      button(p, text, 4, row++ * 42, 320, 37, Command::ShopBuy, item);
-    }
-  if (!row)
-    label(p, "Visit a town shop.", 10, 10, 304);
+  char text[100];std::snprintf(text,sizeof(text),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));large_text(label(p,text,8,0,312));int row=0;
+  for(unsigned item=0;item<unsigned(ShopItem::Count);++item){const auto offer=shopOffer(*g.s,ShopItem(item));if(!offer.available)continue;
+    auto* card=button(p,"",4,34+row++*62,320,56,Command::ShopBuy,item);large_text(label(card,offer.name,10,2,300));std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,shopOwned(*g.s,ShopItem(item)));label(card,text,10,30,300,Mint);
+  }
+  if(!row)large_text(label(p,"Visit a town shop.",8,42,304));
 }
+void draw_shop_amount(lv_obj_t* p){
+ const auto item=ShopItem(g.shopItem);const auto offer=shopOffer(*g.s,item);const auto limit=shopBuyLimit(*g.s,item);g.shopQuantity=limit?std::min(g.shopQuantity,limit):1;char text[100];
+ large_text(label(p,offer.name,8,0,312));std::snprintf(text,sizeof(text),"Gold %lu   Have %u",static_cast<unsigned long>(g.s->inventory.gold),shopOwned(*g.s,item));large_text(label(p,text,8,30,312));
+ std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);auto* count=label(p,text,8,63,312);lv_obj_set_style_text_font(count,&lv_font_montserrat_24,0);
+ button(p,"-",4,99,100,48,Command::ShopQuantity,-1);button(p,"+",114,99,100,48,Command::ShopQuantity,1);button(p,"Max",224,99,100,48,Command::ShopQuantity,0);
+ std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);large_text(label(p,text,8,153,312));
+ auto* buy=button(p,limit?"Buy":"Not enough gold / space",4,188,320,48,Command::ShopConfirm);if(!limit)lv_obj_add_state(buy,LV_STATE_DISABLED);
+}
+void draw_lark_map(lv_obj_t* p){
+ label(p,"Choose a square. X = cannot travel",4,0,320,Mint);
+ for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){const unsigned cell=y*9+x;const bool can=canEnterTile(*g.s,x,y);auto* tileButton=button(p,can?"":"X",60+x*23,24+y*23,22,22,Command::LarkPick,cell);const auto land=trailLand(x,y);const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54};lv_obj_set_style_bg_color(tileButton,lv_color_hex(g.s->world.revealed[cell]?colors[unsigned(land)]:0x273c40),0);if(!can)lv_obj_set_style_text_color(tileButton,lv_color_hex(0xf4a59a),0);if(x==g.s->world.x&&y==g.s->world.y)lv_obj_set_style_border_color(tileButton,lv_color_hex(Cream),0);}
+}
+void draw_lark_confirm(lv_obj_t* p){char text[120];std::snprintf(text,sizeof(text),"Travel to square %u, %u?",g.larkDestination%9,g.larkDestination/9);large_text(label(p,text,8,24,310));label(p,g.s->world.revealed[g.larkDestination]?"A revealed destination.":"An unexplored destination.",8,72,310,Mint);button(p,"Travel with Lark",4,132,320,66,Command::LarkConfirm);label(p,"B: Choose another square",8,210,310,Mint);}
 void draw_family_tree(lv_obj_t *p) {
   lv_obj_remove_flag(p, LV_OBJ_FLAG_SCROLLABLE);
   g.familyIdCount = 0;
@@ -2823,31 +2823,11 @@ void draw_quest(lv_obj_t *p) {
 
 }
 void draw_event(lv_obj_t *p) {
-  switch (g.s->event.type) {
-  case EncounterType::Merchant:
-    tile(p, "town", 9, 125, 8, 80);
-    label(p,
-          "Mira: Every map points to a different Gondwanaland. Perhaps the next town "
-          "knows more. Shall we compare supplies?",
-          12, 96, 300);
-    button(p, "Shop", 12, 170, 140, 60, Command::Open, static_cast<int>(Panel::Shop));
-    button(p, LV_SYMBOL_RIGHT, 176, 170, 140, 60, Command::InteractEvent);
-    break;
-  case EncounterType::Clue: {
-    const unsigned clue = g.s->event.detail % kRecipeCount;
-    char text[448];
-    std::snprintf(text, sizeof(text), "%s", kTrailLore[clue]);
-    label(p, text, 12, 8, 300);
-    button(p, LV_SYMBOL_OK, 88, 212, 152, 48, Command::InteractEvent);
-    break;
-  }
-  case EncounterType::Cache:
-    tile(p, "care", 10, 126, 24, 76);
-    button(p, LV_SYMBOL_DOWNLOAD, 88, 146, 152, 64, Command::InteractEvent);
-    break;
-  default:
-    break;
-  }
+ if(g.s->event.type==EncounterType::None)return;
+ const bool merchant=g.s->event.type==EncounterType::Merchant,traveler=g.s->event.type==EncounterType::Clue;
+ if(traveler||merchant){const unsigned who=traveler?g.s->event.detail%5:1;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,0,24);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);large_text(label(p,merchant?"Traveling supplier":travelerName(who),120,28,200));label(p,merchant?"Fresh supplies for the road. Take a look?":travelerOffer(who),120,78,200);button(p,merchant?"Shop":who==3?"Choose destination":"Accept",4,188,320,48,merchant?Command::Open:Command::TravelerAccept,merchant?int(Panel::Shop):0);}
+ else{tile(p,"care",10,126,24,76);large_text(label(p,"A roadside supply cache",8,110,310));button(p,"Collect",4,188,320,48,Command::InteractEvent);}
+ char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Auto in %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");label(p,timer,8,0,310,Mint);
 }
 void draw_berry(lv_obj_t *p) {
   for (int i = 0; i < 3; ++i) {
@@ -3098,6 +3078,10 @@ void draw_panel() {
   case Panel::Inheritance:
     title = "Inheritance: 3 + 1";
     break;
+  case Panel::ShopAmount:title="Buy supplies";break;
+  case Panel::TravelerShow:title="A blessing for the road";break;
+  case Panel::LarkMap:title="Lark - Choose destination";break;
+  case Panel::LarkConfirm:title="Lark - Travel";break;
   case Panel::Shop:
     title = "Shop";
     break;
@@ -3146,7 +3130,7 @@ void draw_panel() {
     break;
   case Panel::Event:
     title = g.s->event.type == EncounterType::Merchant ? "A wandering merchant"
-            : g.s->event.type == EncounterType::Clue   ? "An old breeder's note"
+            : g.s->event.type == EncounterType::Clue   ? "A trail traveler"
                                                        : "A tucked-away cache";
     break;
   case Panel::Quest:
@@ -3288,6 +3272,10 @@ void draw_panel() {
   case Panel::Inheritance:
     draw_inheritance(p);
     break;
+  case Panel::TravelerShow:{const unsigned who=g.s->event.detail%5;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,108,20);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);lv_anim_t anim;lv_anim_init(&anim);lv_anim_set_var(&anim,image);lv_anim_set_values(&anim,who==0?96:108,who==0?120:111);lv_anim_set_duration(&anim,who==0?260:600);lv_anim_set_playback_duration(&anim,who==0?260:600);lv_anim_set_repeat_count(&anim,who==0?5:2);lv_anim_set_exec_cb(&anim,[](void*p,int32_t x){lv_obj_set_x(static_cast<lv_obj_t*>(p),x);});lv_anim_start(&anim);large_text(label(p,who==0?"Mira dances for your party":"Wizzle raises his staff...",8,195,312));break;}
+  case Panel::ShopAmount:draw_shop_amount(p);break;
+  case Panel::LarkMap:draw_lark_map(p);break;
+  case Panel::LarkConfirm:draw_lark_confirm(p);break;
   case Panel::Shop:
     draw_shop(p);
     break;
@@ -3449,7 +3437,7 @@ void draw_panel() {
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
   const bool paged=g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Wifi&&
-    g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
+    g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
     !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
   g.contentPages=1;g.pageLabel=nullptr;
   if(paged){paginate_content(p);
@@ -3552,6 +3540,7 @@ void draw_battle() {
   combat_status(8,own.nickname,own.level,own.hp,stats(own).hp,own.mp,!own.hp?"KO":b.shields[g.actor]?"Shield":own.sleeping?"Asleep":"Ready");
   combat_status(188,kSpecies[b.enemySpecies].name,b.enemyLevel,b.enemyHp,b.enemyMaxHp,b.enemyMp,b.enemyDrowsy?"Drowsy":b.enemyControlImmune?"Resist":"Ready");
   draw_battle_effects(stage);
+  if(g.panel!=Panel::None)return; // Submenus own the input surface; never leave Run underneath B.
   auto *commandBox = box(g.root, 8, 305, 352, 135, Ink, 4);
   lv_obj_set_style_border_width(commandBox, 2, 0);
   lv_obj_set_style_border_color(commandBox, lv_color_hex(Cream), 0);
@@ -3859,10 +3848,11 @@ void render() {
       draw_world();
   }
   draw_panel();
-  if(any_battle()&&(g.panel==Panel::Items||g.panel==Panel::Spells||g.panel==Panel::Targets)){
+  if(any_battle()&&g.panel!=Panel::None){
     auto* back=icon_button(g.root,Icon::BackB,281,BOTTOM+4,Command::Back);
     if(g.edgeLayout){lv_obj_set_pos(back,276,BOTTOM+4);lv_obj_set_size(back,80,52);curve_corner_button(back,3);for(unsigned i=0;i<lv_obj_get_child_count(back);++i){auto* child=lv_obj_get_child(back,i);if(lv_obj_get_width(child)>10)lv_obj_center(child);}}
   }
+  if(!any_battle()){if(g.headerBar)lv_obj_move_foreground(g.headerBar);if(g.footerBar)lv_obj_move_foreground(g.footerBar);}
   // Keep the exploration HUD above the scene without moving its touch targets.
   if (!any_battle() && g.panel == Panel::None) {
     char timeText[24], goldText[32];
@@ -4024,7 +4014,7 @@ bool model_changed() {
                  size = offsetof(State, crc);
   if (std::memcmp(a, b, start) || std::memcmp(a + end, b + end, size - end))
     return true;
-  return g.s->battle.phase == BattlePhase::Waiting &&
+  return (g.s->battle.phase == BattlePhase::Waiting||(g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond)) &&
          g.s->elapsedSecond != g.observed.elapsedSecond;
 }
 void restore_archived_pet(EntityId id) {
@@ -4175,7 +4165,7 @@ void command(Command c, int a, int b) {
   case Command::Navigate:
     if(party_sleeping()&&a!=3)break;
     close();
-    if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];g.teamPetView=true;open(Panel::Monster);g.monsterInfoPage=0;}
+    if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];for(unsigned slot=0;slot<g.s->partyCount;++slot)if(care_notices(g.s->monsters[g.s->party[slot]])){g.selected=g.s->party[slot];break;}g.teamPetView=true;open(Panel::Monster);g.monsterInfoPage=g.s->monsters[g.selected].pendingSpells?2:0;}
     else open(a == 1 ? Panel::Bag : a == 2 ? Panel::Quests : a == 3 ? Panel::Settings : Panel::Map);
     break;
   case Command::FriendGroom:{
@@ -4227,6 +4217,7 @@ void command(Command c, int a, int b) {
     } else if (g.panel == Panel::Dialogue) { /* B owns closing dialogue. */ }
     else if (g.panel == Panel::Event) {
       if (g.s->event.type == EncounterType::Merchant) open(Panel::Shop);
+      else if(g.s->event.type==EncounterType::Clue)command(Command::TravelerAccept,0,0);
       else command(Command::InteractEvent, 0, 0);
     } else if (g.panel == Panel::None) {
       if(party_sleeping()){command(Command::WakeParty,0,0);break;}
@@ -4238,6 +4229,9 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if(g.panel==Panel::TravelerShow){command(Command::InteractEvent,0,0);break;}
+    if(g.panel==Panel::LarkMap){dispatch({ActionKind::EngageEvent,1});g.panel=Panel::Event;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;break;}
+    if(g.panel==Panel::Shop&&g.s->event.type==EncounterType::Merchant){dispatch({ActionKind::EngageEvent,1});g.panel=Panel::Event;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;break;}
     if(g.panel==Panel::Eating){finish_eating();break;}
     if(g.panel==Panel::Playtime){finish_pet_game(Panel::Care);break;}
     if(g.panel==Panel::Display&&g.hooks.set_display_brightness)g.hooks.set_display_brightness(g.brightnessOriginal,false);
@@ -4255,9 +4249,7 @@ void command(Command c, int a, int b) {
     if (g.restConfirm) { close(); break; }
     if (g.panel != Panel::None) {
       if (g.panel == Panel::Event) {
-        // Back leaves the event pending; A reopens it without spending or claiming.
-        g.dismissedEventId = g.s->event.id;
-        close();
+        dispatch({ActionKind::SkipEvent});close();
         break;
       }
       if (g.historyCount) {
@@ -4989,14 +4981,18 @@ void command(Command c, int a, int b) {
     if(g.hooks.nearby_enabled&&g.hooks.nearby_enabled())end_link_session();else start_link_session();
     break;
   case Command::ShopBuy:
-    dispatch({a == 0   ? ActionKind::BuyFood
-              : a == 4 ? ActionKind::BuyMedicine
-              : a == 5 ? ActionKind::BuyEther
-              : a == 7 ? ActionKind::BuyRevival
-              : a == 6 ? ActionKind::BuyGift
-                       : ActionKind::BuyTreat,
-              static_cast<unsigned short>(a ? std::max(0, a - 1) : 0)});
-    break;
+    if(a<0||a>=int(ShopItem::Count)||!shopOffer(*g.s,ShopItem(a)).available)break;
+    g.shopItem=a;g.shopQuantity=1;open(Panel::ShopAmount);break;
+  case Command::ShopQuantity:{const auto limit=shopBuyLimit(*g.s,ShopItem(g.shopItem));if(!limit)break;g.shopQuantity=a==0?limit:std::min(limit,unsigned(std::max(1,int(g.shopQuantity)+a)));g.body=nullptr;g.dirty=true;break;}
+  case Command::ShopConfirm:{if(g.panel!=Panel::ShopAmount||!shopBuyLimit(*g.s,ShopItem(g.shopItem)))break;const unsigned item=g.shopItem;const auto action=item==0?ActionKind::BuyFood:item==4?ActionKind::BuyMedicine:item==5?ActionKind::BuyEther:item==6?ActionKind::BuyGift:item==7?ActionKind::BuyRevival:ActionKind::BuyTreat;
+    const auto r=dispatch({action,static_cast<unsigned short>(item>=1&&item<=3?item-1:0),static_cast<unsigned short>(g.shopQuantity)});if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::Discovery);}else hw_ui_notice("Shop",r.message);break;}
+  case Command::TravelerAccept:
+    if(g.s->event.type!=EncounterType::Clue)break;
+    if(g.s->event.detail%5==3){if(dispatch({ActionKind::EngageEvent}))open(Panel::LarkMap);}else if(g.s->event.detail%5==0||g.s->event.detail%5==4){if(dispatch({ActionKind::EngageEvent})){g.travelerAt=lv_tick_get();open(Panel::TravelerShow);}}else command(Command::InteractEvent,0,0);break;
+  case Command::LarkPick:
+    if(g.panel!=Panel::LarkMap||a<0||a>=81)break;
+    if(!canEnterTile(*g.s,a%9,a/9)||unsigned(a)==g.s->world.y*9+g.s->world.x){cue(UiCue::Error);break;}g.larkDestination=a;open(Panel::LarkConfirm);break;
+  case Command::LarkConfirm:{if(g.panel!=Panel::LarkConfirm)break;const auto r=dispatch({ActionKind::LarkTravel,static_cast<unsigned short>(g.larkDestination)});if(r){g.homeTown=g.homeRoom=g.innRoom=false;g.town=-1;close();hw_ui_notice("Lark",r.message);}else hw_ui_notice("Lark",r.message);break;}
   case Command::LearnSpell:
     g.pendingSpell = a;
     if (const auto *m = selected()) {
@@ -5018,7 +5014,7 @@ void command(Command c, int a, int b) {
     break;
   case Command::InteractEvent:{
     const auto r=dispatch({ActionKind::InteractEvent});close();
-    if(r&&std::strstr(r.message,"You found a recipe:"))hw_ui_notice("A recipe!",r.message);
+    if(r)hw_ui_notice("On the trail",r.message);
     break;
   }
   case Command::AcceptQuest:
@@ -5065,6 +5061,7 @@ void command(Command c, int a, int b) {
     close();
     break;
   case Command::BattleRun:
+    if(g.panel!=Panel::None)break;
     dispatch({ActionKind::Run});
     close();
     break;
@@ -5243,6 +5240,7 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
+  if(g.panel==Panel::TravelerShow&&now-g.travelerAt>=3000)command(Command::InteractEvent,0,0);
   if(g.panel==Panel::Eating){const unsigned elapsed=now-g.eatingAt;if(elapsed>=(g.eatingRefused?2200u:3200u))finish_eating();else {const unsigned phase=g.eatingRefused?2:std::min(2u,elapsed/800);if(phase!=g.eatingPhase){g.eatingPhase=phase;g.dirty=true;}}}
   if(g.panel==Panel::Playtime&&now-g.playtimeAt>=6000){
     finish_pet_game(Panel::Care);
@@ -5421,6 +5419,8 @@ void hw_ui_result(const Result &r) {
   // batched step credits into one short cue, rather than a burst of old beeps.
   if ((r.events & TrailBlocked) && g.hooks.cue && g.s->settings.soundEnabled)
     g.hooks.cue(UiCue::Error, 0);
+  if(g.lastEventId&&g.s->event.type==EncounterType::None&&(g.panel==Panel::Event||g.panel==Panel::LarkMap||g.panel==Panel::LarkConfirm||g.panel==Panel::ShopAmount||g.panel==Panel::Shop)){g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}
+  if(g.lastEventId&&g.s->event.type==EncounterType::None){g.lastEventId=0;if((r.events&Found)&&r.message[0])hw_ui_notice("On the trail",r.message);}
   g.dirty = g.dirty || model_changed();
   if((r.events&Encounter)&&g.linkSessionActive)end_link_session();
   if ((r.events & Encounter) && g.panel!=Panel::Birthday)

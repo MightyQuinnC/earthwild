@@ -39,7 +39,7 @@ enum class ActionKind : std::uint8_t {
   BattleEther, Run, Recruit, DeclineRecruit, BuyFood, BuyTreat, BuyMedicine,
   RestoreTown, SetSleepSchedule, SetSound, SetCamp, PetTap, Zoom, ChooseCommands,
   CourtshipGift, BuyGift, Sleep, Wake, InteractEvent, Arena, AcceptQuest, ClaimQuest,
-  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime
+  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent
 };
 enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   NeedTown, Locked, Capacity, NotAdult, Related, AlreadyPaired, NeedAffection,
@@ -250,6 +250,10 @@ int currentTown(const State&);
 // Query current physical home/town shop or explicit wandering merchant stock.
 // Names/prices are stable; unavailable items cannot be bought through act().
 ShopOffer shopOffer(const State&, ShopItem);
+unsigned shopOwned(const State&,ShopItem);
+unsigned shopBuyLimit(const State&,ShopItem);
+const char* travelerName(unsigned);
+const char* travelerOffer(unsigned);
 enum class TrailLand { Meadow, Forest, Mountain, Desert, Water, Town };
 TrailLand trailLand(unsigned x,unsigned y);
 bool canEnterTile(const State&, std::uint8_t x, std::uint8_t y);
