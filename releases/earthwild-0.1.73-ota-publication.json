@@ -1,0 +1,33 @@
+{
+  "version": "0.1.73",
+  "source_commit": "bb02fe1631f1cfd6fe1c9fcfb4861e77c01e9a4f",
+  "guide_commit": "a12c5bff5b69b729851f4c27811eedf38bd97cf8",
+  "site_source_commit": "b7892ed8dfedaf3d12c319154eb3eafe35d93422",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_e8a7d00277e8819197f42a57bc5fed59",
+  "deployment_id": "appgdep_6b234e37588c8191aed14eeee0ee143c",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 73,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.73.bin",
+    "format": 1,
+    "sha256": "778297fdd193e3c32bb024538ca7778d1c061d9e93db1a393eeda01fd3ca7771",
+    "size": 12998176,
+    "version": "0.1.73"
+  },
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs",
+  "checks": [
+    "Native watch206 and shared WASM builds; release identity",
+    "Full host regression suite with frozen legacy saves, interrupted journal writes, archive transactions and paired profile recovery",
+    "Exact 65/10/12/13 encounter weighting; Wizzle 1%; deadlines and skipped reward forfeiture; exactly-once accepted rewards",
+    "Healthy HP/MP refill from walking, battle and wizard levels; KO remains KO; level 100 and growth boundaries",
+    "Lark terrain guards, pause, confirmation, arrival and no replay; atomic bulk shop cost/capacity and B cancellation",
+    "120 panel/pagination/setup/battle layout states: zero visible control overlaps; no underlying Run behind battle submenu B; separated map marker viewport",
+    "Watch-size LVGL traveler, shop, Lark, notification, adventure, town exit, eating, Bond Time and KO regressions; rendered screenshots reviewed",
+    "No X-eye draw overlays on live/family/cold portraits; KO status and restrictions retained",
+    "13-page illustrated Chapter One PDF regenerated, all pages reviewed after pagination changes, final KO page re-rendered, freshness checker passed"
+  ],
+  "preservation": "State remains 13848 bytes; no player resets, save edits or hardware flashes. Existing monsters, family history, inventory, settings and progress retained. Event completion now checkpoints skipped offers too.",
+  "hardware_installation": "Owner OTA installation pending"
+}
