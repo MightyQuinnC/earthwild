@@ -1,3 +1,4 @@
+#include "../runtime/link_story.hpp"
 #include "companion_motion.hpp"
 #include "sky_light.hpp"
 #include "../runtime/home_supplies.hpp"
@@ -71,7 +72,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo
 };
 enum class Icon {
   Pet,
@@ -99,6 +100,7 @@ enum class Icon {
   Count
 };
 enum class Command {
+  BagCategory, LinkQuestAccept, LinkLearnStart, LinkLearnConfirm, LinkBuild, LinkLessonNext, LinkLessonReplay,
   BreedProceed, EggSelect, EggBless, EggBlessAccept, EggHatch, ShrineTap,
   Open,
   LinkOpen, DeveloperNearby,
@@ -250,6 +252,7 @@ struct Context {
   unsigned petScales[3]{};
   unsigned featureTransitionUntil=0,previousFeaturedSlot=0,sceneFadeUntil=0,walkingUntil=0;
   EntityId previewParentA=0,previewParentB=0;
+  unsigned bagCategory=0;
   int previousWorldTile=-1;
   unsigned battleFxUntil=0,battleHurtAt=0,battleVictoryAt=0;
   unsigned developerTapAt=0,developerTapCount=0;bool developerNearby=false;
@@ -885,6 +888,7 @@ void start_link_session(){
   g.hooks.nearby_enable(true);g.linkSessionActive=g.hooks.nearby_enabled();g.linkStatus=255;g.dirty=true;
 }
 void open(Panel p) {
+  if(p==Panel::Bag&&g.panel!=Panel::Bag)g.bagCategory=0;
   if(p==Panel::Map&&g.panel!=Panel::Map){g.mapViewport=nullptr;g.mapScrollX=std::max(0,std::min(9*g.mapScale-W,int(g.s->world.x)*g.mapScale+g.mapScale/2-W/2));g.mapScrollY=std::max(0,std::min(9*g.mapScale-(SCENE_H-58),int(g.s->world.y)*g.mapScale+g.mapScale/2-(SCENE_H-58)/2));}
   if(p==Panel::Shop&&g.s->event.type==EncounterType::Merchant)dispatch({ActionKind::EngageEvent});
 
@@ -1532,22 +1536,18 @@ unsigned bag_count(unsigned i) {
   return i < 12 ? counts[i] : 0;
 }
 void draw_bag(lv_obj_t *p) {
-  char text[80];
-  std::snprintf(text,sizeof(text),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));
-  label(p,text,8,3,310);
-  int y=30;
-  if(g.hooks.link_owned&&g.hooks.link_owned()){button(p,"Link",4,y,320,48,Command::LinkOpen);y+=54;}
-  for(unsigned i=0;i<12;++i) {
-    if(!bag_count(i)) continue;
-    auto *entry=button(p,"",4,y,320,44,Command::BagSelect,i);
-    label(entry,bagNames[i],10,10,220);
-    std::snprintf(text,sizeof(text),"x%u",bag_count(i));
-    auto *count=label(entry,text,232,10,78);
-    lv_obj_set_style_text_align(count,LV_TEXT_ALIGN_RIGHT,0);
-    y+=50;
-  }
-  if(y==30) label(p,"Your bag is empty.",8,y,310);
+ const char* categories[]={"Story","Food","Meds","Ingredients","Coming Soon"};char header[80];std::snprintf(header,sizeof(header),"%s  %u/5    Gold %lu",categories[g.bagCategory],g.bagCategory+1,static_cast<unsigned long>(g.s->inventory.gold));label(p,header,8,0,312);
+ if(g.bagCategory==0){
+  if(g.hooks.link_owned&&g.hooks.link_owned()){button(p,"Link - permanent key item",4,40,320,64,Command::LinkOpen);label(p,"Mindlink learned. Cannot be trashed, sold or consumed.",8,120,312,Mint);}
+  else label(p,"Story items will appear here as your journey unfolds.",8,44,312);
+  return;
+ }
+ if(g.bagCategory==4){label(p,"Coming Soon",8,64,312,Mint);label(p,"More item categories are on the way.",8,104,312);return;}
+ static const unsigned groups[]={1,1,1,1,2,2,3,3,3,3,3,2};unsigned row=0;
+ for(unsigned i=0;i<12;++i){if(groups[i]!=g.bagCategory||!bag_count(i))continue;auto* card=button(p,"",4+(row%2)*164,34+(row/2)*66,156,60,Command::BagSelect,i);label(card,bagNames[i],8,3,140);char count[24];std::snprintf(count,sizeof(count),"x%u",bag_count(i));label(card,count,8,36,140,Mint);++row;}
+ if(!row)label(p,"Nothing in this category yet.",8,56,312);
 }
+
 void draw_bag_action(lv_obj_t *p) {
   char text[80];
   std::snprintf(text,sizeof(text),"%s   x%u",bagNames[g.bagItem],bag_count(g.bagItem));
@@ -1743,6 +1743,21 @@ void draw_pair(lv_obj_t *p) {
     button(p, LV_SYMBOL_PLUS, 174, 196, 146, 43, Command::Breed);
   if ((atHome(*g.s) || g.s->world.camp) && !kin && !paired && breed_pair(g.parentA,g.parentB))
     button(p, "Gift", 8, 196, 146, 43, Command::Gift);
+}
+unsigned link_quest(){return g.hooks.link_quest_phase?g.hooks.link_quest_phase():0;}
+void draw_link_quest(lv_obj_t* p){
+ const unsigned phase=link_quest();label(p,"Neri's workshop",8,0,312,Mint);
+ if(!phase){label(p,"A machine can carry a signal. But a thought needs someone who knows how to listen. Will you help me finish the Link?",8,36,312);button(p,"Help Neri",4,172,320,52,Command::LinkQuestAccept);}
+ else if(phase<3){label(p,"Raise an adult Hushmallow from breeding. Bring it in your party with 80 affection, awake and healthy. It can teach you Mindlink.",8,34,312);auto* teach=button(p,"Learn from my monster",4,172,320,52,Command::LinkLearnStart);if(hw::readyMindlinkTeacher(*g.s)<0)lv_obj_add_state(teach,LV_STATE_DISABLED);}
+ else if(phase==3){label(p,"You learned Mindlink! Neri can build the device with 3 Wood, 2 Stone and 1 Magic dust.",8,36,312);button(p,"Build the Link",4,172,320,52,Command::LinkBuild);}
+ else{label(p,"Your Link is ready. Your companion taught you the skill; you keep it even when it leaves your party.",8,36,312);button(p,"How to use my Link",4,172,320,52,Command::LinkLessonReplay);}
+}
+void draw_link_teach(lv_obj_t* p){
+ const int teacher=hw::readyMindlinkTeacher(*g.s);if(teacher<0){label(p,"Bring an awake adult Hushmallow with 80 affection.",8,32,312);return;}
+ avatar_picture(p,g.playerProfile.avatar,36,8,72);companion_picture(p,teacher,190,0,96);label(p,"A warm thought reaches you. Your companion patiently shows you how to answer.",8,112,312);button(p,"Learn Mindlink",4,184,320,48,Command::LinkLearnConfirm);
+}
+void draw_link_howto(lv_obj_t* p){
+ label(p,"Mindlink is your skill. The Link is a permanent device in Bag > Story.",8,16,312);label(p,"PvP: no items. Choose one attack or spell per turn. Both players must confirm trades. B backs out safely.",8,96,312);button(p,"Open my Link",4,184,320,48,Command::LinkOpen);
 }
 void draw_breed_preview(lv_obj_t* p){
  const auto plan=breedingSpellOptions(*g.s,g.parentA,g.parentB);if(plan.childSpecies>=kSpeciesCount)return;
@@ -2814,7 +2829,7 @@ int battle_item_fit(unsigned item,unsigned slot){
   return -1;
 }
 void draw_items(lv_obj_t *p) {
-  if(battleItemUsed(*g.s)){label(p,"Item used this turn. Choose an attack or spell. B returns to battle.",8,12,310);return;}
+  if(battleItemUsed(*g.s)){label(p,"One item already used. B returns to Attack or Spells.",8,16,310);return;}
   const char *names[] = {"Meat", "Glazed Meat", "Star Roast", "Medicine", "Ether", "Revival seed"};
   unsigned values[] = {g.s->inventory.treats[0], g.s->inventory.treats[1], g.s->inventory.treats[2],
                        g.s->inventory.medicine, g.s->inventory.ether, revivalCount(*g.s)};
@@ -2924,6 +2939,7 @@ void pet_gesture(lv_event_t *e) {
   else if(g.teamPetView)cycle_party_monster(direction);
 }
 bool content_swipe(lv_dir_t dir){
+  if(g.panel==Panel::Bag&&(dir==LV_DIR_LEFT||dir==LV_DIR_RIGHT)){g.bagCategory=(g.bagCategory+(dir==LV_DIR_LEFT?1:4))%5;g.bodyScroll=0;g.dirty=true;return true;}
   if((dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT)||g.contentPages<2)return false;
   const unsigned page=std::min(g.contentPages-1,unsigned(std::max(0,g.bodyScroll)/g.contentStride));
   const unsigned next=(page+(dir==LV_DIR_LEFT?1:g.contentPages-1))%g.contentPages;
@@ -3103,6 +3119,9 @@ void draw_panel() {
     title = "Compatibility";
     break;
   case Panel::BreedPreview:title="Offspring preview";break;
+  case Panel::LinkQuest:title="The Link project";break;
+  case Panel::LinkTeach:title="Your monster teaches you";break;
+  case Panel::LinkHowTo:title="Link - How to use";break;
   case Panel::Shrine:title="Prayer shrine";break;
   case Panel::Eggs:title="Egg nursery";break;
   case Panel::Egg:title="Your egg";break;
@@ -3302,6 +3321,9 @@ void draw_panel() {
     draw_pair(p);
     break;
   case Panel::BreedPreview:draw_breed_preview(p);break;
+  case Panel::LinkQuest:draw_link_quest(p);break;
+  case Panel::LinkTeach:draw_link_teach(p);break;
+  case Panel::LinkHowTo:draw_link_howto(p);break;
   case Panel::Shrine:label(p,"Free prayers. One try per egg per day. Choose an egg.",8,0,312);draw_eggs(p,56);break;
   case Panel::Eggs:draw_eggs(p);break;
   case Panel::Egg:draw_egg(p);break;
@@ -3374,6 +3396,7 @@ void draw_panel() {
     label(p,on?(greeting?"Companion found!":"Searching for a nearby Link..."):radio?"Shutting down Bluetooth...":"Session ended. Bluetooth off.",8,102,310);
     if(on&&greeting){picture(p,g.guestSpecies,g.guestStage,120,132,80);}
     else if(on)label(p,"B cancels. Search ends after 2 minutes.",8,156,310,Mint);
+    label(p,"PvP: no items. One attack or spell per turn.",8,222,310,Mint);
     break;
   }
   case Panel::Diagnostics: {
@@ -3475,10 +3498,11 @@ void draw_panel() {
     lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
-  const bool paged=g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Wifi&&
+  const bool paged=g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
     g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
     !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
   g.contentPages=1;g.pageLabel=nullptr;
+  if(g.panel==Panel::Bag){auto* outer=lv_obj_get_parent(p);lv_obj_remove_flag(outer,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_add_event_cb(outer,content_gesture,LV_EVENT_GESTURE,nullptr);}
   if(paged){paginate_content(p);
     if(g.panel!=Panel::Journal&&g.panel!=Panel::HearthGuide){lv_obj_add_flag(p,LV_OBJ_FLAG_CLICKABLE);bind(p,Command::TextNext);}
     if(g.panel!=Panel::Journal&&g.panel!=Panel::Quests){auto* outer=lv_obj_get_parent(p);lv_obj_remove_flag(outer,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_add_event_cb(outer,content_gesture,LV_EVENT_GESTURE,nullptr);}
@@ -3631,7 +3655,7 @@ void draw_battle() {
   } else {
     button(commandBox, "Attack", 8, 8, 164, 52, Command::BattleAttack);
     button(commandBox, "Spells", 180, 8, 164, 52, Command::Open, static_cast<int>(Panel::Spells));
-    auto* items=button(commandBox, battleItemUsed(*g.s)?"Item used":"Items", 8, 72, 164, 52, Command::Open, static_cast<int>(Panel::Items));
+    auto* items=button(commandBox, "Items", 8, 72, 164, 52, Command::Open, static_cast<int>(Panel::Items));
     if(battleItemUsed(*g.s))lv_obj_add_state(items,LV_STATE_DISABLED);
     button(commandBox, "Run", 180, 72, 164, 52, Command::BattleRun);
   }
@@ -3942,6 +3966,7 @@ void talk() {
     cue(UiCue::Error);
     return;
   }
+  if(t==1&&g.s->world.guardianDefeated[1]&&near(3,2)&&hw::hasBredCompanion(*g.s)){open(Panel::LinkQuest);return;}
   if (near(3, 2)) {
     if (!g.s->world.guardianDefeated[t]) {
       hw_ui_notice(town_names[t], town_story(t));
@@ -4631,6 +4656,15 @@ void command(Command c, int a, int b) {
   case Command::BreedProceed:
     if(g.panel!=Panel::BreedPreview||!breed_pair(g.parentA,g.parentB))break;
     g.previewParentA=g.s->monsters[g.parentA].id;g.previewParentB=g.s->monsters[g.parentB].id;open(Panel::Inheritance);break;
+  case Command::BagCategory:g.bagCategory=unsigned(a)%5;g.bodyScroll=0;g.dirty=true;break;
+  case Command::LinkQuestAccept:case Command::LinkLearnConfirm:case Command::LinkBuild:case Command::LinkLessonReplay:{
+    if(!g.hooks.link_story)break;
+    const unsigned action=c==Command::LinkQuestAccept?0:c==Command::LinkLearnConfirm?1:c==Command::LinkBuild?2:4;
+    const auto result=g.hooks.link_story(action);if(!result){hw_ui_notice("Link project",result.message);break;}
+    open(c==Command::LinkBuild||c==Command::LinkLessonReplay?Panel::LinkHowTo:Panel::LinkQuest);if(result.message[0])hw_ui_notice(c==Command::LinkLearnConfirm?"Mindlink learned":"Neri",result.message);break;
+  }
+  case Command::LinkLearnStart:if(hw::readyMindlinkTeacher(*g.s)>=0)open(Panel::LinkTeach);break;
+  case Command::LinkLessonNext:if(g.hooks.link_story)g.hooks.link_story(3);g.dirty=true;break;
   case Command::ShrineTap:
     if(!party_sleeping()&&!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&currentTown(*g.s)==2){g.townFocus=7;path_to({3,1});g.moveNotBefore=lv_tick_get()+100;}break;
   case Command::EggSelect:

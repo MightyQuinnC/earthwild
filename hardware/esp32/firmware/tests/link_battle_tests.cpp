@@ -1,0 +1,8 @@
+#include "../runtime/link_battle.hpp"
+#include <cassert>
+#include <cstring>
+#include <cstdio>
+using namespace hw;using namespace hearthwild;
+int main(){auto s=createGame(5,720),t=createGame(8,720);const auto original=s;LinkBattle host{},guest{};assert(startLinkBattle(host,s.monsters,1,t.monsters,1,17));guest=host;assert(!submitLinkCommand(host,0,{LinkMove(4),0,1}));assert(!submitLinkCommand(host,0,{LinkMove::Attack,0,0}));for(unsigned round=0;round<200&&!host.ended;++round){for(unsigned side=0;side<2;++side){LinkCommand c{LinkMove::Attack,0,host.turn};assert(submitLinkCommand(host,side,c)&&submitLinkCommand(guest,side,c));auto before=host;assert(!submitLinkCommand(host,side,c)&&!std::memcmp(&before,&host,sizeof(host)));}assert(resolveLinkTurn(host)&&resolveLinkTurn(guest)&&!std::memcmp(&host,&guest,sizeof(host)));}assert(host.ended&&!std::memcmp(&original,&s,sizeof(s)));
+ auto two=s;two.monsters[1]=two.monsters[0];LinkBattle b{};assert(startLinkBattle(b,two.monsters,2,t.monsters,1,3));b.team[0][0].monster.hp=1;b.team[1][0].monster.grade=0xff;b.team[1][0].monster.level=100;assert(submitLinkCommand(b,0,{LinkMove::Attack,0,1})&&submitLinkCommand(b,1,{LinkMove::Attack,0,1}));assert(resolveLinkTurn(b)&&b.replacing[0]&&!b.ended);assert(!submitLinkCommand(b,1,{LinkMove::Attack,0,b.turn}));assert(!replaceLinkMonster(b,0,0,b.turn)&&replaceLinkMonster(b,0,1,b.turn));assert(submitLinkCommand(b,0,{LinkMove::Surrender,0,b.turn})&&submitLinkCommand(b,1,{LinkMove::Attack,0,b.turn})&&resolveLinkTurn(b)&&b.ended&&b.winner==1);
+ puts("PASS PvP deterministic paired turns, one attack/spell per side, no item command, duplicate/stale rejection, manual KO replacement and no changes to real monsters");}

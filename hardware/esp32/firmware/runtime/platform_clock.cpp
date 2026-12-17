@@ -116,6 +116,7 @@ bool normalizePlayerName(const char* input,char (&out)[20]){
  std::memset(out,0,20);std::memcpy(out,input+begin,end-begin);return true;
 }
 bool validPlatformProfile(const PlatformProfile& p){
+ if(p.linkQuest>4||p.linkLesson>12||(p.linkQuest>=3&&!p.mindlink)||(p.linkQuest==4&&!p.linkDevice))return false;
  if(p.lastBondCycle>1000000000000ull/1440+2)return false;
  for(auto count:p.chestItems)if(count>60000)return false;
  if(p.timeZone>=timeZoneCount()||p.automaticDst>1||p.avatar>1||p.configured>1||p.clockValid>1||static_cast<unsigned>(p.source)<1||static_cast<unsigned>(p.source)>3)return false;
@@ -132,7 +133,7 @@ bool validPlatformProfile(const PlatformProfile& p){
 bool encodePlatformProfile(const PlatformProfile& p,std::vector<std::uint8_t>& out){
  if(!validPlatformProfile(p))return false;
  out.assign(kPlatformProfileBytes,0);auto* d=out.data();
- put(d,0x31505745,4);put(d+4,p.lastBondCycle?6:p.linkDevice?5:4,2);put(d+6,kPlatformProfileBytes,2);
+ put(d,0x31505745,4);put(d+4,(p.linkQuest||p.linkLesson||p.mindlink)?7:p.lastBondCycle?6:p.linkDevice?5:4,2);put(d+6,kPlatformProfileBytes,2);
  d[8]=p.timeZone;d[9]=p.automaticDst;d[10]=p.birthdayMonth;d[11]=p.birthdayDay;d[12]=p.setupMonth;d[13]=p.setupDay;d[14]=p.avatar;d[15]=p.configured;d[16]=static_cast<std::uint8_t>(p.source);d[17]=p.clockValid;
  std::memcpy(d+18,p.playerName,20);std::memcpy(d+38,p.birthdayYears,13);
  put(d+51,p.lastBondCycle,4);
@@ -142,15 +143,15 @@ bool encodePlatformProfile(const PlatformProfile& p,std::vector<std::uint8_t>& o
  for(unsigned i=0;i<8;++i){put(d+120+i*2,p.hintDays[i],2);d[136+i]=p.dailyHints[i];}
  put(d+144,p.stepDay,8);put(d+152,p.stepDayBaseline,8);d[160]=p.stepCounterReady;
  for(unsigned i=0;i<12;++i)put(d+161+i*2,p.chestItems[i],2);
- d[185]=p.linkDevice?1:0;
+ d[185]=p.linkDevice?1:0;d[186]=p.linkQuest;d[187]=p.mindlink?1:0;d[55]=p.linkLesson;
  put(d+188,crc32(d,188),4);return true;
 }
 bool decodePlatformProfile(const void* ptr,std::size_t size,PlatformProfile& out){
  if(!ptr||size!=kPlatformProfileBytes)return false;
  const auto* d=static_cast<const std::uint8_t*>(ptr);
- if(get(d,4)!=0x31505745||(get(d+4,2)<1||get(d+4,2)>6)||get(d+6,2)!=size||get(d+188,4)!=crc32(d,188))return false;
- for(unsigned i=get(d+4,2)>=6?55:51;i<56;++i)if(d[i])return false;
- for(unsigned i=get(d+4,2)==1?112:get(d+4,2)==2?144:get(d+4,2)==3?161:get(d+4,2)==4?185:186;i<188;++i)if(d[i])return false;
+ if(get(d,4)!=0x31505745||(get(d+4,2)<1||get(d+4,2)>7)||get(d+6,2)!=size||get(d+188,4)!=crc32(d,188))return false;
+ for(unsigned i=get(d+4,2)>=7?56:get(d+4,2)>=6?55:51;i<56;++i)if(d[i])return false;
+ for(unsigned i=get(d+4,2)==1?112:get(d+4,2)==2?144:get(d+4,2)==3?161:get(d+4,2)==4?185:get(d+4,2)>=7?188:186;i<188;++i)if(d[i])return false;
  PlatformProfile p{};if(get(d+4,2)>=6)p.lastBondCycle=get(d+51,4);p.timeZone=d[8];p.automaticDst=d[9];p.birthdayMonth=d[10];p.birthdayDay=d[11];p.setupMonth=d[12];p.setupDay=d[13];p.avatar=d[14];p.configured=d[15];p.source=static_cast<ClockSource>(d[16]);p.clockValid=d[17];
  std::memcpy(p.playerName,d+18,20);std::memcpy(p.birthdayYears,d+38,13);p.rawToUtcSecond=static_cast<std::int64_t>(get(d+56,8));p.checkpointRawSecond=get(d+64,8);p.checkpointUtcSecond=get(d+72,8);p.processedUtcMinute=get(d+80,8);p.checkpointElapsedSecond=get(d+88,8);p.checkpointLocalMinute=get(d+96,8);
  p.clockNonce=get(d+104,8);
@@ -158,6 +159,7 @@ bool decodePlatformProfile(const void* ptr,std::size_t size,PlatformProfile& out
  if(get(d+4,2)>=3){p.stepDay=get(d+144,8);p.stepDayBaseline=get(d+152,8);if(d[160]>1)return false;p.stepCounterReady=d[160];}
  if(get(d+4,2)>=4)for(unsigned i=0;i<12;++i)p.chestItems[i]=get(d+161+i*2,2);
  if(get(d+4,2)>=5){if(d[185]>1)return false;p.linkDevice=d[185];}
+ if(get(d+4,2)>=7){if(d[187]>1)return false;p.linkQuest=d[186];p.mindlink=d[187];p.linkLesson=d[55];}
  if(!validPlatformProfile(p))return false;
  out=p;return true;
 }
