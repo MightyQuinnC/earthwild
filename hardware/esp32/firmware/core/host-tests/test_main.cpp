@@ -166,9 +166,9 @@ void testAllSpeciesChain(){
  const auto freshDew=addMonster(s,0,Sex::Female),freshLeaf=addMonster(s,1,Sex::Male),freshWick=addMonster(s,5,Sex::Female),freshCrab=addMonster(s,8,Sex::Male);
  const auto freshMoss=seededBirth(s,freshDew,freshLeaf,2,0),freshBat=seededBirth(s,freshWick,freshCrab,9,1),freshHush=seededBirth(s,freshMoss,freshBat,15,1);const auto wish=seededBirth(s,aurora,freshHush,19,0);
  const auto d3=addMonster(s,0,Sex::Female),w3=addMonster(s,5,Sex::Male),c3=addMonster(s,8,Sex::Female),so3=addMonster(s,10,Sex::Male),m3=addMonster(s,2,Sex::Female),b3=addMonster(s,9,Sex::Male),t3=addMonster(s,11,Sex::Male);
- const auto l3=seededBirth(s,d3,w3,13,0),f3=seededBirth(s,c3,so3,14,1),h3=seededBirth(s,m3,b3,15,0);const auto p3=seededBirth(s,l3,f3,16,0),o3=seededBirth(s,h3,t3,17,1),a3=seededBirth(s,p3,o3,18,1);seededBirth(s,wish,a3,20,0);
- for(unsigned i=0;i<kSpeciesCount;i++)check(s.catalog[i],"all21 species fit one feasible family collection");
- check(s.monsterCount==46&&s.monsterCount<kMaxMonsters,"complete catalog requires fewer than64 permanent family slots");
+ const auto l3=seededBirth(s,d3,w3,13,0),f3=seededBirth(s,c3,so3,14,1),h3=seededBirth(s,m3,b3,15,0);const auto p3=seededBirth(s,l3,f3,16,0),o3=seededBirth(s,h3,t3,17,1),a3=seededBirth(s,p3,o3,18,1);adult(s.monsters[wish]);adult(s.monsters[a3]);readyPair(s,wish,a3);sealState(s);const auto before=s;check(breed(s,wish,a3,Inheritance{}).error==Error::Locked&&!std::memcmp(&before,&s,sizeof(s)),"Nythera local recipe is Link-only and spends nothing");Monster egg{};check(makeLinkEgg(egg,s.monsters[wish],s.monsters[a3],0,17,0,s.wallMinute)&&egg.species==20&&isEgg(egg),"Nythera Link egg uses the same unrelated recipe");
+ for(unsigned i=0;i<20;i++)check(s.catalog[i],"all20 local species fit one feasible family collection");
+ check(s.monsterCount==45&&s.monsterCount<kMaxMonsters,"complete catalog requires fewer than64 permanent family slots");
 }
 void settleCampaign(State& s){
  if(s.event.type!=EncounterType::None){if(s.event.type==EncounterType::Merchant){while(s.inventory.food<12&&s.inventory.gold>=8)good(s,{ActionKind::BuyFood});while(s.inventory.medicine<8&&s.inventory.gold>=15)good(s,{ActionKind::BuyMedicine});}good(s,{ActionKind::InteractEvent});return;}

@@ -1,3 +1,4 @@
+#include "../runtime/link_breeding.hpp"
 #include "../runtime/town_districts.hpp"
 #include "../runtime/town_dialogue.hpp"
 #include "../runtime/link_story.hpp"
@@ -1465,9 +1466,9 @@ bool breed_adult(unsigned i){
   if(i>=g.s->monsterCount||!resident_in_party(i))return false;
   const auto& m=g.s->monsters[i];return m.stage==3&&!m.hibernating&&!m.sleeping&&!m.bred&&!m.partnerId;
 }
-bool breed_pair(unsigned a,unsigned b){
+bool breed_pair(unsigned a,unsigned b,bool local=true){
   if(a==b||!breed_adult(a)||!breed_adult(b))return false;
-  const auto& x=g.s->monsters[a];const auto& y=g.s->monsters[b];if(x.sex==y.sex)return false;
+  const auto& x=g.s->monsters[a];const auto& y=g.s->monsters[b];if(x.sex==y.sex||(local&&breedingSpellOptions(x,y).childSpecies==20))return false;
   bool kin=true;
   if(g.s->archiveHead.sequence)return g.hooks.family_related&&g.hooks.family_related(x.id,y.id,kin)==ArchiveStatus::Ok&&!kin;
   return !related(*g.s,x.id,y.id);
@@ -1802,8 +1803,9 @@ void draw_pair(lv_obj_t *p) {
   }
   if (g.s->breederUnlocked && g.s->world.inTown && currentTown(*g.s) == 2 && !kin && !paired && breed_pair(g.parentA,g.parentB))
     button(p, LV_SYMBOL_PLUS, 174, 196, 146, 43, Command::Breed);
-  if ((atHome(*g.s) || g.s->world.camp) && !kin && !paired && breed_pair(g.parentA,g.parentB))
+  if ((atHome(*g.s) || g.s->world.camp) && !kin && !paired && breed_pair(g.parentA,g.parentB,false))
     button(p, "Gift", 8, 196, 146, 43, Command::Gift);
+  if(breedingSpellOptions(a,b).childSpecies==20)label(p,"Nythera: use Link > Breed with a friend.",8,252,312);
 }
 unsigned link_quest(){return g.hooks.link_quest_phase?g.hooks.link_quest_phase():0;}
 void draw_link_quest(lv_obj_t* p){
@@ -1823,7 +1825,7 @@ void draw_link_live(lv_obj_t* p){
  const auto* v=g.hooks.link_view?g.hooks.link_view():nullptr;
  auto action=[&](const char* text,int x,int y,int w,LinkOp op,unsigned value=0){return button(p,text,x,y,w,48,Command::LinkControl,unsigned(op),value);};
  if(!v){label(p,"Watch-to-watch Link is available on the handheld. This phone preview cannot connect to a watch.",8,18,312);return;}
- if(g.linkUiPage==90){label(p,"Leave this Link session?",8,12,312);label(p,"A confirmed trade stays saved for recovery.",8,64,312);action("Leave",4,160,156,LinkOp::End);button(p,"Stay",172,160,152,48,Command::LinkScreen,0);return;}
+ if(g.linkUiPage==90){label(p,"Leave this Link session?",8,12,312);label(p,"A confirmed trade or breeding stays saved for recovery.",8,64,312);action("Leave",4,160,156,LinkOp::End);button(p,"Stay",172,160,152,48,Command::LinkScreen,0);return;}
  const bool idle=v->page==LinkPage::Closed||v->page==LinkPage::Result||v->page==LinkPage::Error;
  if(idle&&g.linkUiPage==1){
   char text[32];std::snprintf(text,sizeof(text),"Code: %c %c %c",g.linkCode[0]?g.linkCode[0]:'_',g.linkCode[1]?g.linkCode[1]:'_',g.linkCode[2]?g.linkCode[2]:'_');label(p,text,38,0,280);
@@ -1836,7 +1838,7 @@ void draw_link_live(lv_obj_t* p){
  case LinkPage::Joining:label(p,"Finding your friend...",8,24,312);label(p,"Keep the watches nearby. B cancels.",8,108,312);break;
  case LinkPage::HostApproval:label(p,v->peer,8,8,312);label(p,"Allow this player to connect?",8,58,312);action("Accept",4,158,156,LinkOp::AcceptPeer);action("Decline",172,158,152,LinkOp::Decline);break;
  case LinkPage::WaitingApproval:label(p,v->peer,8,8,312);label(p,"Waiting for the host to accept...",8,78,312);break;
- case LinkPage::Ready:label(p,v->peer,8,8,312);if(v->hosting){action("Battle",4,76,320,LinkOp::InviteBattle);action("Trade",4,138,320,LinkOp::InviteTrade);}else label(p,"Connected! Your friend can invite you to battle or trade.",8,78,312);label(p,"B ends Link and switches Bluetooth off.",8,226,312,Mint);break;
+ case LinkPage::Ready:label(p,v->peer,8,8,312);if(v->hosting){action("Battle",4,76,320,LinkOp::InviteBattle);action("Trade",4,138,320,LinkOp::InviteTrade);action("Breed",4,198,320,LinkOp::InviteBreed);}else label(p,"Connected! Your friend can invite you to battle, trade or breed.",8,78,312);label(p,"B ends Link and switches Bluetooth off.",8,262,312,Mint);break;
  case LinkPage::Invitation:label(p,v->detail,8,14,312);if(!v->hosting){action("Accept",4,176,156,LinkOp::AcceptInvite);action("Decline",172,176,152,LinkOp::Decline);}break;
  case LinkPage::Battle:{const auto& b=v->battle;const auto& mine=b.team[v->side][b.active[v->side]].monster;const auto& enemy=b.team[1-v->side][b.active[1-v->side]].monster;
   if(b.replacing[v->side]||g.linkUiPage==3){label(p,"Choose your next monster",8,0,312);for(unsigned i=0;i<b.count[v->side];++i){const auto& m=b.team[v->side][i].monster;char text[80];std::snprintf(text,sizeof(text),"%s Lv%u HP%u%s",m.nickname,m.level,m.hp,m.hp?"":" KO");auto* choice=action(text,4,42+i*66,320,LinkOp::Replace,i);picture(choice,m.species,m.stage,6,0,44,false,-1,false,m.sex);if(!m.hp)lv_obj_add_state(choice,LV_STATE_DISABLED);}return;}
@@ -1844,21 +1846,44 @@ void draw_link_live(lv_obj_t* p){
   char title[72];std::snprintf(title,sizeof(title),"%s Lv%u HP%u",enemy.nickname,enemy.level,enemy.hp);label(p,title,8,0,312);heart_meter(p,enemy.hp*100/std::max(1u,unsigned(stats(enemy).hp)),8,31,312);g.enemySprite=picture(p,enemy.species,enemy.stage,80,42,154,false,-1,false,enemy.sex);draw_link_effects(p);
   std::snprintf(title,sizeof(title),"%s HP%u MP%u",mine.nickname,mine.hp,mine.mp);label(p,title,8,200,312);
   if(b.chosen[v->side]||b.replacing[1-v->side])label(p,"Waiting for your friend...",8,242,312);else{action("Attack",4,234,156,LinkOp::Attack);button(p,"Spells",172,234,152,48,Command::LinkScreen,2);}break;}
- case LinkPage::TradeSelect:{label(p,v->hasLocalOffer?"Offer sent. Waiting...":"Choose a monster to offer",8,0,312);unsigned ids[kMaxMonsters],count=0;for(unsigned i=0;i<g.s->monsterCount;++i){const auto& m=g.s->monsters[i];if(!isEgg(m)&&!m.bred&&!m.partnerId&&!m.sleeping&&!m.hibernating&&m.hp)ids[count++]=i;}
+ case LinkPage::TradeSelect:{label(p,v->breeding?"Choose your adult parent":v->hasLocalOffer?"Offer sent. Waiting...":"Choose a monster to offer",8,0,312);unsigned ids[kMaxMonsters],count=0;for(unsigned i=0;i<g.s->monsterCount;++i){const auto& m=g.s->monsters[i];if(v->breeding?(hw::linkBreedEligible(*g.s,i)&&(!v->hasPeerOffer||m.sex!=v->peerOffer.sex)):!isEgg(m)&&!m.bred&&!m.partnerId&&!m.sleeping&&!m.hibernating&&m.hp)ids[count++]=i;}
   for(unsigned n=g.linkRosterPage*3;n<std::min(count,g.linkRosterPage*3+3);++n){const auto& m=g.s->monsters[ids[n]];char text[64];std::snprintf(text,sizeof(text),"%s %s Lv%u",m.nickname,m.sex==unsigned(Sex::Male)?"M":"F",m.level);auto* row=action(text,4,44+(n%3)*62,320,LinkOp::Offer,ids[n]);companion_picture(row,ids[n],4,0,44);}
-  if(!count)label(p,"No available companions to trade.",8,74,312);
+  if(!count)label(p,v->breeding?"Bring an awake adult in your team and 1 Food. Keep a backup fighter, or use a home/nursery.":"No available companions to trade.",8,74,312);
   if(count>3)button(p,"Next page",4,236,320,44,Command::LinkScreen,10+((g.linkRosterPage+1)*3<count?g.linkRosterPage+1:0));
   break;}
- case LinkPage::TradeReview:{if(g.linkUiPage==4){const auto a=stats(v->localOffer),b=stats(v->peerOffer);char t[160];std::snprintf(t,sizeof(t),"Yours / Theirs\nHP %u / %u   MP %u / %u\nATK %u / %u DEF %u / %u\nMAG %u / %u SPD %u / %u",a.hp,b.hp,a.mp,b.mp,a.attack,b.attack,a.defense,b.defense,a.magic,b.magic,a.speed,b.speed);label(p,t,8,8,312);button(p,"Back to exchange",4,224,320,48,Command::LinkScreen,0);break;}
+ case LinkPage::TradeReview:{
+  if(v->breeding){
+    if(g.linkUiPage==5){
+      unsigned ids[kSpellCount],count=0,selected=0;for(unsigned spell=0;spell<kSpellCount;++spell){if(v->availableInherited&(1u<<spell))ids[count++]=spell;if(v->inherited&(1u<<spell))++selected;}
+      char title[48];std::snprintf(title,sizeof(title),"Your egg: %u / 3 spells",selected);label(p,title,8,0,312);
+      if(g.linkRosterPage*3>=count)g.linkRosterPage=0;
+      for(unsigned n=g.linkRosterPage*3;n<std::min(count,g.linkRosterPage*3+3);++n){const auto spell=ids[n];char text[80];std::snprintf(text,sizeof(text),"%s %s",v->inherited&(1u<<spell)?"+":"-",spellDefinition(spell).name);auto* choice=action(text,4,42+(n%3)*54,320,LinkOp::SelectInherited,spell);if(v->localConfirmed)lv_obj_add_state(choice,LV_STATE_DISABLED);}
+      if(!count)label(p,"No inheritable spells from these parents. Your egg still learns its three natural spells.",8,48,312);
+      if(count>3)button(p,"Next page",4,220,156,44,Command::LinkScreen,100+((g.linkRosterPage+1)*3<count?g.linkRosterPage+1:0));
+      auto* done=action("Done",172,220,152,LinkOp::ReviewInherited);lv_obj_set_height(done,44);break;
+    }
+    label(p,"Your parent",8,0,132);label(p,"Their parent",176,0,130);gender_symbol(p,v->localOffer.sex,140,2);gender_symbol(p,v->peerOffer.sex,306,2);
+    picture(p,v->localOffer.species,3,34,28,76,false,-1,false,v->localOffer.sex);picture(p,v->peerOffer.species,3,202,28,76,false,-1,false,v->peerOffer.sex);
+    auto* ownName=label(p,v->localOffer.nickname,8,104,152);lv_obj_set_height(ownName,22);lv_label_set_long_mode(ownName,LV_LABEL_LONG_DOT);
+    auto* peerName=label(p,v->peerOffer.nickname,176,104,152);lv_obj_set_height(peerName,22);lv_label_set_long_mode(peerName,LV_LABEL_LONG_DOT);
+    if(!v->breedValid){label(p,v->detail,8,140,312);action("Change parent",4,232,320,LinkOp::ChangeOffer);break;}
+    char result[80];std::snprintf(result,sizeof(result),"%s egg%s",v->childSpecies<kSpeciesCount?kSpecies[v->childSpecies].name:"Unknown",v->childSpecies<kSpeciesCount&&g.s->catalog[v->childSpecies]?" (Known)":" (New)");label(p,result,8,130,312);
+    label(p,v->breedValid?"Two eggs: one each. Parents leave forever. 1 Food each.":v->detail,8,160,312);
+    button(p,"Choose spells",4,192,156,44,Command::LinkScreen,5);
+    auto* confirm=action(v->localConfirmed?"Confirmed":"Confirm",172,192,152,LinkOp::ConfirmTrade);lv_obj_set_height(confirm,44);if(!v->breedValid||v->localConfirmed||(v->needsSpellChoice&&!v->spellsReviewed))lv_obj_add_state(confirm,LV_STATE_DISABLED);
+    auto* change=action("Change parent",4,242,320,LinkOp::ChangeOffer);lv_obj_set_height(change,38);if(v->localConfirmed)lv_obj_add_state(change,LV_STATE_DISABLED);
+    break;
+  }
+  if(g.linkUiPage==4){const auto a=stats(v->localOffer),b=stats(v->peerOffer);char t[160];std::snprintf(t,sizeof(t),"Yours / Theirs\nHP %u / %u   MP %u / %u\nATK %u / %u DEF %u / %u\nMAG %u / %u SPD %u / %u",a.hp,b.hp,a.mp,b.mp,a.attack,b.attack,a.defense,b.defense,a.magic,b.magic,a.speed,b.speed);label(p,t,8,8,312);button(p,"Back to exchange",4,224,320,48,Command::LinkScreen,0);break;}
   label(p,"You give         You get",8,0,312);picture(p,v->localOffer.species,v->localOffer.stage,30,28,100,false,-1,false,v->localOffer.sex);picture(p,v->peerOffer.species,v->peerOffer.stage,195,28,100,false,-1,false,v->peerOffer.sex);char t[80];std::snprintf(t,sizeof(t),"%s %s Lv%u",v->localOffer.nickname,v->localOffer.sex==unsigned(Sex::Male)?"M":"F",v->localOffer.level);label(p,t,8,136,312);std::snprintf(t,sizeof(t),"For %s %s Lv%u",v->peerOffer.nickname,v->peerOffer.sex==unsigned(Sex::Male)?"M":"F",v->peerOffer.level);label(p,t,8,165,312);button(p,"Compare stats",4,202,156,44,Command::LinkScreen,4);auto* yes=action(v->localConfirmed?"Confirmed":"Confirm",172,202,152,LinkOp::ConfirmTrade);if(v->localConfirmed)lv_obj_add_state(yes,LV_STATE_DISABLED);label(p,"Both confirm = final. B cancels before exchange.",8,254,312,Mint);break;}
  case LinkPage::Recovering:label(p,"Saving the exchange",8,12,312);label(p,v->detail,8,70,312);label(p,"Keep both watches on. B closes for now; reconnect to recover.",8,174,312,Mint);break;
  default:label(p,v->detail,8,20,312);break;
  }
 }
 void draw_link_howto(lv_obj_t* p){
- const unsigned page=std::min(3u,g.linkUiPage);
- const char* lessons[]={"Open Bag > Story > Link. One player taps Create Link. The other taps Join Link and enters the same three numbers.","Keep both watches nearby. The host sees the joining player's name and taps Accept. B ends Link and turns Bluetooth off.","The host chooses Battle; the friend accepts. Your featured monster leads. Choose one attack or spell each turn. No items. Choose a replacement after a knockout.","For Trade, both choose a monster. Compare stats and review the pair. Both must Confirm. Then the exchange is final and saved. If interrupted, reconnect with that same player to finish."};
- label(p,lessons[page],8,12,312);if(page<3)button(p,"Next",4,196,320,48,Command::LinkScreen,page+1);else button(p,"Try my Link",4,196,320,48,Command::LinkOpen);
+ const unsigned page=std::min(4u,g.linkUiPage);
+ const char* lessons[]={"Open Bag > Story > Link. One player taps Create Link. The other taps Join Link and enters the same three numbers.","Keep both watches nearby. The host sees the joining player's name and taps Accept. B ends Link and turns Bluetooth off.","The host chooses Battle; the friend accepts. Your featured monster leads. Choose one attack or spell each turn. No items. Choose a replacement after a knockout.","For Trade, both choose a monster. Compare stats and review the pair. Both must Confirm. Then the exchange is final and saved. If interrupted, reconnect with that same player to finish.","For Breed, each player offers one unrelated adult of opposite gender. Bring 1 Food each. Review the species, choose up to three inherited spells, then both confirm. Parents leave forever; one egg is saved on each watch. Nythera needs Wishmane + Aurorook here."};
+ label(p,lessons[page],8,12,312);if(page<4)button(p,"Next",4,196,320,48,Command::LinkScreen,page+1);else button(p,"Try my Link",4,196,320,48,Command::LinkOpen);
 }
 void draw_breed_preview(lv_obj_t* p){
  const auto plan=breedingSpellOptions(*g.s,g.parentA,g.parentB);if(plan.childSpecies>=kSpeciesCount)return;
@@ -3768,12 +3793,13 @@ void draw_welcome(unsigned index) {
   const auto &m = g.s->monsters[index];
   const auto &lineage=g.s->lineage[index];int pa=-1,pb=-1;
   for(unsigned i=0;i<g.s->monsterCount;++i){if(g.s->monsters[i].id==lineage.parentA)pa=i;if(g.s->monsters[i].id==lineage.parentB)pb=i;}
-  if(pa>=0&&pb>=0&&g.s->monsters[pa].bred&&g.s->monsters[pb].bred){
+  FamilyNode archivedA{},archivedB{};const bool archivedParents=isEgg(m)&&pa<0&&pb<0&&g.hooks.family_node&&g.hooks.family_node(lineage.parentA,archivedA)==ArchiveStatus::Ok&&g.hooks.family_node(lineage.parentB,archivedB)==ArchiveStatus::Ok;
+  if((pa>=0&&pb>=0&&g.s->monsters[pa].bred&&g.s->monsters[pb].bred)||archivedParents){
     if(g.goodbyeId!=m.id){g.goodbyeId=m.id;g.goodbyeStart=lv_tick_get();g.goodbyeReady=false;}
     const unsigned elapsed=lv_tick_get()-g.goodbyeStart,progress=std::min(6000u,elapsed);
     box(g.root,0,0,W,H,Ink);label(g.root,"A new beginning",100,30,250);
-    auto* a=companion_picture(g.root,pa,30-static_cast<int>(progress/70),110,110);
-    auto* b=companion_picture(g.root,pb,228+progress/70,110,110);
+    auto* a=pa>=0?companion_picture(g.root,pa,30-static_cast<int>(progress/70),110,110):picture(g.root,archivedA.species,archivedA.stage,30-static_cast<int>(progress/70),110,110,false,-1,false,archivedA.sex);
+    auto* b=pb>=0?companion_picture(g.root,pb,228+progress/70,110,110):picture(g.root,archivedB.species,archivedB.stage,228+progress/70,110,110,false,-1,false,archivedB.sex);
     lv_obj_set_style_opa(a,255-progress*200/6000,0);lv_obj_set_style_opa(b,255-progress*200/6000,0);
     if(isEgg(m))egg_picture(g.root,136,245,96,perfectIVs(m));else picture(g.root,m.species,m.stage,136,245,96,false,0,false,m.sex);
     label(g.root,"Goodbye, little one.\nOur story lives on in you.",55,65,290);
@@ -4352,9 +4378,9 @@ void command(Command c, int a, int b) {
     const auto r=openingName?g.hooks.opening_next(3,lv_textarea_get_text(g.petNameInput)):g.hooks.rename_pet(g.renameId,lv_textarea_get_text(g.petNameInput));
     if(r){g.petNameInput=nullptr;if(openingName)close();else command(Command::Back,0,0);cue(UiCue::Happy);}else{std::snprintf(g.renameError,sizeof(g.renameError),"%s",r.message);g.dirty=true;}break;
   }
-  case Command::LinkScreen:if(a>=10){g.linkRosterPage=a-10;g.linkUiPage=0;}else g.linkUiPage=a;g.dirty=true;break;
+  case Command::LinkScreen:if(a>=100){g.linkRosterPage=a-100;g.linkUiPage=5;}else if(a>=10){g.linkRosterPage=a-10;g.linkUiPage=0;}else{g.linkUiPage=a;if(a==5)g.linkRosterPage=0;}g.dirty=true;break;
   case Command::LinkDigit:{if(a==10)g.linkCode[0]=0;else if(a==11&&std::strlen(g.linkCode)==3){if(g.hooks.link_action&&g.hooks.link_action(unsigned(hw::LinkOp::Join),std::strtoul(g.linkCode,nullptr,10)))g.linkUiPage=0;}else if(a<10&&std::strlen(g.linkCode)<3){const auto len=std::strlen(g.linkCode);g.linkCode[len]='0'+a;g.linkCode[len+1]=0;}g.dirty=true;break;}
-  case Command::LinkControl:if(g.hooks.link_action){if(g.hooks.link_action(a,b)){g.linkUiPage=0;g.dirty=true;}else cue(UiCue::Error);}break;
+  case Command::LinkControl:if(g.hooks.link_action){if(g.hooks.link_action(a,b)){g.linkUiPage=a==unsigned(hw::LinkOp::SelectInherited)?5:0;if(a==unsigned(hw::LinkOp::ChangeOffer))g.linkRosterPage=0;g.dirty=true;}else cue(UiCue::Error);}break;
   case Command::LinkOpen:
     if(g.hooks.link_owned&&g.hooks.link_owned()){open(Panel::Nearby);start_link_session();}
     break;

@@ -218,7 +218,9 @@ SpellMask naturalHistoryMask(const Monster&);
 std::uint8_t speciesStars(std::uint8_t species);
 std::uint8_t wildEncounterWeight(std::uint8_t species);
 bool speciesVisibleInCatalog(const State&, std::uint8_t species);
+SpellPlan breedingSpellOptions(const Monster&, const Monster&);
 SpellPlan breedingSpellOptions(const State&, std::uint8_t parentA, std::uint8_t parentB);
+bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute);
 State createGame(std::uint32_t seed=742801, std::uint64_t wallMinute=480);
 Result act(State&, Action, const FamilyArchive* archive=nullptr);
 Result breed(State&, std::uint8_t parentA, std::uint8_t parentB,

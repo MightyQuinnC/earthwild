@@ -43,24 +43,39 @@ inline bool storePassport(ArchiveBlobStore& store,const std::vector<std::uint8_t
 inline bool loadPassport(ArchiveBlobStore& store,ArchiveRef ref,std::vector<std::uint8_t>& out){std::vector<std::uint8_t> result;std::size_t cursor=0;bool first=true;while(ref.sequence){std::vector<std::uint8_t> bytes;if(store.read(ref.sequence,bytes)!=BlobStatus::Ok||bytes.size()<29||bytes.size()>4096)return false;LinkReader r{bytes.data(),bytes.size()};if(r.n(4)!=0x31544c45)return false;ArchiveRef previous{r.n(8),static_cast<std::uint32_t>(r.n(4)),0};const auto offset=r.n(4),total=r.n(4);const auto count=bytes.size()-28;const auto crc=crc32(bytes.data(),bytes.size()-4);if(crc!=ref.checksum||previous.sequence>=ref.sequence||!total||total>1024*1024||offset>total||count>total-offset)return false;if(first){result.resize(total);cursor=total;first=false;}if(total!=result.size()||offset+count!=cursor)return false;std::memcpy(result.data()+offset,r.p,count);cursor=offset;ref=previous;}if(first||cursor)return false;
  out=std::move(result);return true;}
 enum class TradePhase:std::uint8_t{None,Prepared,Commit,Applied,Aborted};
-struct TradeEscrow{std::uint64_t revision=0;GameUuid game{},peer{},tx{};EntityId outgoing=0;ArchiveRef passport{};TradePhase phase=TradePhase::None;bool coordinator=false;};
+struct TradeEscrow{std::uint64_t revision=0;GameUuid game{},peer{},tx{};EntityId outgoing=0;ArchiveRef passport{};TradePhase phase=TradePhase::None;bool coordinator=false;bool breeding=false;SpellMask inherited=0;};
 class LinkTradeStore{
  PlatformStore& store_;ArchiveBlobStore& blobs_;TradeEscrow value_{};bool healthy_=true;
- static std::vector<std::uint8_t> encode(const TradeEscrow& e){LinkWriter w;w.n(0x32454c45,4);w.n(e.revision,8);w.uuid(e.game);w.uuid(e.peer);w.uuid(e.tx);w.n(e.outgoing,8);w.n(e.passport.sequence,8);w.n(e.passport.checksum,4);w.n(unsigned(e.phase),1);w.n(e.coordinator,1);w.n(crc32(w.b.data(),w.b.size()),4);return w.b;}
- static bool decode(const std::vector<std::uint8_t>& b,TradeEscrow& e){if(b.size()!=86||crc32(b.data(),82)!=(std::uint32_t(b[82])|(std::uint32_t(b[83])<<8)|(std::uint32_t(b[84])<<16)|(std::uint32_t(b[85])<<24)))return false;LinkReader r{b.data(),b.size()};if(r.n(4)!=0x32454c45)return false;e.revision=r.n(8);e.game=r.uuid();e.peer=r.uuid();e.tx=r.uuid();e.outgoing=r.n(8);e.passport.sequence=r.n(8);e.passport.checksum=r.n(4);auto phase=r.n(1),role=r.n(1);if(!e.revision||phase>4||role>1)return false;e.phase=TradePhase(phase);e.coordinator=role;return !phase||(e.outgoing&&e.passport.sequence&&(e.tx.low||e.tx.high));}
+ static std::vector<std::uint8_t> encode(const TradeEscrow& e){LinkWriter w;w.n(e.breeding?0x33454c45:0x32454c45,4);w.n(e.revision,8);w.uuid(e.game);w.uuid(e.peer);w.uuid(e.tx);w.n(e.outgoing,8);w.n(e.passport.sequence,8);w.n(e.passport.checksum,4);w.n(unsigned(e.phase),1);w.n(e.coordinator,1);if(e.breeding){w.n(1,1);w.n(e.inherited,4);}w.n(crc32(w.b.data(),w.b.size()),4);return w.b;}
+ static bool decode(const std::vector<std::uint8_t>& b,TradeEscrow& e){
+  if(b.size()!=86&&b.size()!=91)return false;
+  LinkReader tail{b.data()+b.size()-4,4};if(crc32(b.data(),b.size()-4)!=tail.n(4))return false;
+  LinkReader r{b.data(),b.size()-4};const auto magic=r.n(4);if(magic!=(b.size()==91?0x33454c45:0x32454c45))return false;
+  e={};e.revision=r.n(8);e.game=r.uuid();e.peer=r.uuid();e.tx=r.uuid();e.outgoing=r.n(8);e.passport.sequence=r.n(8);e.passport.checksum=r.n(4);auto phase=r.n(1),role=r.n(1);
+  if(b.size()==91){if(r.n(1)!=1)return false;e.breeding=true;e.inherited=r.n(4);}
+  if(!r.ok||r.left||!e.revision||phase>4||role>1)return false;
+  e.phase=TradePhase(phase);e.coordinator=role;return !phase||(e.outgoing&&e.passport.sequence&&(e.tx.low||e.tx.high));
+ }
 public:
  LinkTradeStore(PlatformStore& store,ArchiveBlobStore& blobs):store_(store),blobs_(blobs){}
  bool load(GameUuid game){TradeEscrow latest{};bool any=false;for(const auto* key:{"link_a","link_b"}){std::vector<std::uint8_t> b;auto status=store_.readValue(key,b);if(status==ReadStatus::Missing)continue;if(status!=ReadStatus::Ok){healthy_=false;return false;}TradeEscrow e;if(!decode(b,e)){healthy_=false;return false;}if(!any||e.revision>latest.revision){latest=e;any=true;}}if(any&&sameId(game,latest.game))value_=latest;else{value_={};value_.revision=latest.revision;value_.game=game;}return true;}
  bool healthy()const{return healthy_;}bool pending()const{return value_.phase==TradePhase::Prepared||value_.phase==TradePhase::Commit;}const TradeEscrow& value()const{return value_;}
  bool save(TradeEscrow e){if(!healthy_)return false;e.revision=value_.revision+1;const auto bytes=encode(e);if(!store_.writeValue(e.revision&1?"link_a":"link_b",bytes)){healthy_=false;return false;}value_=e;return true;}
- bool prepare(GameUuid game,GameUuid peer,GameUuid tx,EntityId outgoing,bool coordinator,const std::vector<std::uint8_t>& passport){if(pending())return sameId(value_.tx,tx)&&sameId(value_.peer,peer)&&value_.outgoing==outgoing;LinkPassport p;if(!decodePassport(passport,p))return false;TradeEscrow e;e.game=game;e.peer=peer;e.tx=tx;e.outgoing=outgoing;e.coordinator=coordinator;e.phase=TradePhase::Prepared;if(!storePassport(blobs_,passport,e.passport))return false;return save(e);}
+ bool prepare(GameUuid game,GameUuid peer,GameUuid tx,EntityId outgoing,bool coordinator,const std::vector<std::uint8_t>& passport){if(pending())return !value_.breeding&&sameId(value_.tx,tx)&&sameId(value_.peer,peer)&&value_.outgoing==outgoing;LinkPassport p;if(!decodePassport(passport,p))return false;TradeEscrow e;e.game=game;e.peer=peer;e.tx=tx;e.outgoing=outgoing;e.coordinator=coordinator;e.phase=TradePhase::Prepared;if(!storePassport(blobs_,passport,e.passport))return false;return save(e);}
+ bool prepareBreeding(GameUuid game,GameUuid peer,GameUuid tx,EntityId outgoing,bool coordinator,const std::vector<std::uint8_t>& passport,SpellMask inherited){
+  if(pending())return value_.breeding&&sameId(value_.tx,tx)&&sameId(value_.peer,peer)&&value_.outgoing==outgoing&&value_.inherited==inherited;
+  LinkPassport p;if(!decodePassport(passport,p)||p.monster.stage!=3)return false;
+  TradeEscrow e;e.game=game;e.peer=peer;e.tx=tx;e.outgoing=outgoing;e.coordinator=coordinator;e.phase=TradePhase::Prepared;e.breeding=true;e.inherited=inherited;
+  if(!storePassport(blobs_,passport,e.passport))return false;
+  return save(e);
+ }
  bool decision(){if(value_.phase!=TradePhase::Prepared)return value_.phase==TradePhase::Commit||value_.phase==TradePhase::Applied;auto e=value_;e.phase=TradePhase::Commit;return save(e);}
  bool abort(){if(value_.phase!=TradePhase::Prepared)return value_.phase==TradePhase::Aborted;auto e=value_;e.phase=TradePhase::Aborted;return save(e);}
  bool applied(){auto e=value_;e.phase=TradePhase::Applied;return save(e);}
  bool incoming(LinkPassport& p){std::vector<std::uint8_t> bytes;return loadPassport(blobs_,value_.passport,bytes)&&decodePassport(bytes,p);}
 };
 inline bool applyLinkTrade(State& s,FamilyArchive& archive,ArchiveBatch& scratch,const TradeEscrow& escrow,const LinkPassport& p){
- if(!sameId(s.gameUuid,escrow.game)||escrow.phase!=TradePhase::Commit)return false;
+ if(escrow.breeding||!sameId(s.gameUuid,escrow.game)||escrow.phase!=TradePhase::Commit)return false;
  TradeReceipt receipt{};auto prior=archive.tradeReceipt(s.gameUuid,s.archiveHead,escrow.tx,receipt);if(prior==ArchiveStatus::Ok)return receipt.incoming&&receipt.outgoing==escrow.outgoing;if(prior!=ArchiveStatus::Missing)return false;
  unsigned index=0;while(index<s.monsterCount&&s.monsters[index].id!=escrow.outgoing)++index;if(!tradeEligible(s,index))return false;
  auto head=s.archiveHead;auto append=[&](ArchiveRecord record){scratch.count=1;scratch.records[0]=record;ArchiveRef next{};if(archive.appendBatch(s.gameUuid,head,scratch,next)!=ArchiveStatus::Ok)return false;head=next;return true;};

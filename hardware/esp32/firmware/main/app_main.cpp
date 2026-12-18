@@ -483,7 +483,7 @@ bool applySavedTrade(){
  const auto escrow=linkTrades.value();if(escrow.phase==hw::TradePhase::Applied)return true;
  hw::LinkPassport incoming;if(!linkTrades.incoming(incoming))return false;
  candidate=game;candidateProfile=playerPlatform.profile();candidateRawSecond=candidateProfile.checkpointRawSecond;
- if(!hw::applyLinkTrade(candidate,familyArchive,archiveScratch,escrow,incoming))return false;
+ if(!(escrow.breeding?hw::applyLinkBreeding(candidate,familyArchive,archiveScratch,escrow,incoming):hw::applyLinkTrade(candidate,familyArchive,archiveScratch,escrow,incoming)))return false;
  Result result{};result.events=Changed;
  if(!publishCandidate(result,true,false,true))return false;
  return linkTrades.applied();
@@ -500,12 +500,13 @@ bool abortSavedTrade(){
 void initializeLink(){
  if(!linkTrades.load(game.gameUuid)){savesEnabled=false;ESP_LOGE(TAG,"Link trade log needs recovery; game saves retained");return;}
  hw::LinkIo io;
- io.start=[](bool host,unsigned code){pauseBufferedLinkSteps=true;if(!nearbyReady)nearbyReady=hw_nearby_init();if(!nearbyReady)return false;const auto& m=game.monsters[game.party[featuredPartySlot(game)]];hw_nearby_set_pet(m.species,m.stage);return hw_link::start(host,code);};
+ io.start=[](bool host,unsigned code){pauseBufferedLinkSteps=true;if(!nearbyReady)nearbyReady=hw_nearby_init();if(!nearbyReady)return false;const auto& m=game.monsters[game.partyCount?game.party[featuredPartySlot(game)]:0];hw_nearby_set_pet(m.species,m.stage);return hw_link::start(host,code);};
  io.maxAncestors=[](){return std::min(8192u,unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)/512));};
  io.stop=[](){hw_link::stop();};io.send=hw_link::send;io.receive=hw_link::receive;io.drained=hw_link::idle;
  io.connection=[](){auto status=hw_link::status();return status.phase==hw_link::Phase::Connected?1u:status.phase==hw_link::Phase::Failed||status.phase==hw_link::Phase::Disconnected?2u:0u;};
  io.pending=[](){return linkTrades.pending();};io.escrow=[](){return linkTrades.value();};
  io.prepare=[](GameUuid peer,GameUuid tx,EntityId id,bool host,const std::vector<std::uint8_t>& bytes){return savesEnabled&&linkTrades.prepare(game.gameUuid,peer,tx,id,host,bytes);};
+ io.prepareBreed=[](GameUuid peer,GameUuid tx,EntityId id,bool host,const std::vector<std::uint8_t>& bytes,SpellMask inherited){unsigned index=0;while(index<game.monsterCount&&game.monsters[index].id!=id)++index;return savesEnabled&&hw::linkBreedEligible(game,index)&&linkTrades.prepareBreeding(game.gameUuid,peer,tx,id,host,bytes,inherited);};
  io.commit=[](){return linkTrades.decision();};io.apply=applySavedTrade;io.abort=abortSavedTrade;
  io.receipt=[](GameUuid tx){TradeReceipt receipt{};auto status=familyArchive.tradeReceipt(game.gameUuid,game.archiveHead,tx,receipt);return status==ArchiveStatus::Ok?unsigned(receipt.incoming?hw::TradePhase::Applied:hw::TradePhase::Aborted):0u;};
  liveLink=std::make_unique<hw::LinkRuntime>(game,playerPlatform.profile(),familyArchive,std::move(io));

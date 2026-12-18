@@ -54,7 +54,7 @@ const Recipe kRecipes[kRecipeCount] = {
  {5,8,9,"A candle flame and counting claws give a clever bat its wings."},
  {6,10,11,"A charcoal cub and eight mismatched socks awaken a rebellious root."},
  {15,18,19,"A hush of dusk and an unrelated aurora may remember a unicorn wish."},
- {19,18,20,"An ancient wish and an unrelated aurora may awaken crystal wings."}
+ {19,18,20,"An ancient wish and an unrelated aurora, raised by different travelers, awaken crystal wings through the Link."}
 };
 const QuestDefinition kQuests[3] = {
  {"Light for the search", "Bring three wood and two stone for a lantern guiding seekers of Gondwanaland.", 5, 60, 2},
@@ -539,19 +539,40 @@ SpellMask naturalHistoryMask(const Monster& m){return m.naturalHistory;}
 std::uint8_t speciesStars(std::uint8_t species){if(species>=kSpeciesCount)return 0;if(species>=19)return 4;if(kSpecies[species].breedOnly||species==2||species==9||species==11)return 3;return kSpecies[species].tier<=1?1:2;}
 std::uint8_t wildEncounterWeight(std::uint8_t species){const auto stars=speciesStars(species);return stars==1?6:stars==2?2:0;}
 bool speciesVisibleInCatalog(const State& s,std::uint8_t species){return species<kSpeciesCount&&(species<19||s.catalog[species]||(s.knownRecipeHints&(1u<<(species==19?13:14))));}
-SpellPlan breedingSpellOptions(const State& s,std::uint8_t a,std::uint8_t b){
- SpellPlan result{};if(a>=s.monsterCount||b>=s.monsterCount||a==b)return result;
- const auto& x=s.monsters[a];const auto& y=s.monsters[b];result.childSpecies=x.species;
+SpellPlan breedingSpellOptions(const Monster& x,const Monster& y){
+ SpellPlan result{};result.childSpecies=x.species;
  for(const auto& recipe:kRecipes)if((recipe.parentA==x.species&&recipe.parentB==y.species)||(recipe.parentA==y.species&&recipe.parentB==x.species))result.childSpecies=recipe.child;
  plannedNaturalSpells(result.childSpecies,result.naturalSpells);
  result.inheritedMask=(activeSpellMask(x)|activeSpellMask(y))&~naturalSpellMask(result.childSpecies);for(unsigned spell=0;spell<kSpellCount;++spell)if(spells[spell].signature||(result.childSpecies==20&&spells[spell].stars<3))result.inheritedMask&=~(1u<<spell);
  result.needsSelection=bitCount(result.inheritedMask)>kInheritedSpellLimit;return result;
+}
+SpellPlan breedingSpellOptions(const State& s,std::uint8_t a,std::uint8_t b){
+ if(a>=s.monsterCount||b>=s.monsterCount||a==b)return {};
+ return breedingSpellOptions(s.monsters[a],s.monsters[b]);
+}
+bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute){
+ if(host.species>=kSpeciesCount||guest.species>=kSpeciesCount||ordinal>1)return false;
+ const auto plan=breedingSpellOptions(host,guest);
+ if((inherited&~plan.inheritedMask)||bitCount(inherited)>kInheritedSpellLimit)return false;
+ if(plan.childSpecies==20&&!((host.species==19&&guest.species==18)||(host.species==18&&guest.species==19)))return false;
+ std::uint32_t rng=static_cast<std::uint32_t>(seed^(seed>>32)^(0x9e3779b9u*(ordinal+1)));
+ Monster m{};m.id=m.lineageId=ordinal+1;m.species=plan.childSpecies;m.sex=mixedRandom(rng)%2;m.stage=m.growthShownStage=1;m.level=1;
+ const unsigned depth=std::min(63u,1+std::max(breedingDepth(host),breedingDepth(guest)));
+ const unsigned chance=5+(perfectIVs(host)?20:0)+(perfectIVs(guest)?20:0);
+ m.grade=0x80|depth|(mixedRandom(rng)%10000<chance?0x40:0);m.bond=60;m.hunger=m.playNeed=20;m.cleanliness=80;
+ setCareReserve(m.awakeHungerMinutes,50);setCareReserve(m.awakePlayMinutes,50);assignLearnSchedule(m,mixedRandom(rng));m.careDay=static_cast<std::uint32_t>(wallMinute/1440);
+ m.passiveCount=1;m.passives[0]=static_cast<unsigned>(kSpecies[m.species].family)%4;
+ const auto& local=ordinal?guest:host;if(local.passiveCount&&!hasPassive(m,static_cast<Passive>(local.passives[0])))m.passives[m.passiveCount++]=local.passives[0];
+ for(unsigned spell=0;spell<kSpellCount;++spell)if(inherited&(1u<<spell)){m.activeSpells[m.activeCount++]=spell;m.spellHistory|=1u<<spell;}
+ std::snprintf(m.nickname,sizeof(m.nickname),"%s",kSpecies[m.species].name);m.hibernating=1;m.conditionTag=0xe6;m.persistentShield=0xe661;
+ const auto st=stats(m);m.hp=m.sleepStartHp=st.hp;m.mp=m.sleepStartMp=st.mp;out=m;return true;
 }
 State createGame(std::uint32_t seed,std::uint64_t minute){State s{};s.magic=kMagic;s.version=kSaveVersion;s.bytes=sizeof(State);s.rng=seed?seed:1;s.nextBattleId=1;s.nextMonsterId=1;s.gameUuid={0x4557543300000000ull|s.rng,(minute<<16)^s.rng^0x9e3779b97f4a7c15ull};s.wallMinute=std::min<std::uint64_t>(1000000000000ull,minute);s.settings={22*60,6*60,1,1};s.world.x=4;s.world.y=4;s.world.direction=0;s.inventory.food=6;s.inventory.gifts=2;s.inventory.treats[0]=4;s.inventory.treats[1]=1;s.inventory.medicine=3;s.inventory.ether=2;s.inventory.feathers=1;s.inventory.gold=60;s.encounterTickets=1;setAdultLevel(makeMonster(s,0,static_cast<Sex>(random(s)%2)),30);s.party[0]=0;s.partyCount=1;reveal(s);for(auto& m:s.monsters)if(m.id){m.sleeping=asleep(s.settings,minute);m.sleepStartHp=m.hp;m.sleepStartMp=m.mp;}enableCompanionRules(s);sealState(s);return s;}
 
 Result breed(State& s,std::uint8_t a,std::uint8_t b,const Inheritance& choices,const FamilyArchive* archive){
  auto r=breedingCheck(s,a,b,archive);if(!r)return r;
  const auto x=s.monsters[a],y=s.monsters[b];const auto plan=breedingSpellOptions(s,a,b);
+ if(plan.childSpecies==20)return result(Error::Locked,"Nythera requires Wishmane + Aurorook through Link breeding with another player.");
  Inheritance selected=choices;
  if(!selected.confirmed){
   if(selected.spellCount||selected.passiveCount)return result(Error::NeedSpellChoice,"Confirm the spells and passive to inherit.");
