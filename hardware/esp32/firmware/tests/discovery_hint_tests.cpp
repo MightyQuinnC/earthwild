@@ -1,4 +1,5 @@
 #include "../runtime/discovery_hints.hpp"
+#include "../runtime/town_dialogue.hpp"
 #include <cassert>
 #include <cstring>
 #include <cstdio>
@@ -15,6 +16,8 @@ int main(){
  s.wallMinute+=1440;assert(claimDiscovery(loaded,s,0)==first);
  for(unsigned i=0;i<hearthwild::kRecipeCount;++i)assert(claimDiscovery(loaded,s,8,i)==24+i%4);
  assert(!std::memcmp(&old.monsters,&s.monsters,sizeof(s.monsters)));
+ // Each resident has a distinct arc reacting to the existing town milestones.
+ for(unsigned source=2;source<=7;++source){const unsigned town=source<=3?0:source<=5?1:2;auto story=s;story.world.guardianDefeated[town]=story.world.townRestored[town]=0;const auto* before=townConversation(story,source);story.world.guardianDefeated[town]=1;const auto* listening=townConversation(story,source);story.world.townRestored[town]=1;const auto* restored=townConversation(story,source);assert(std::strcmp(before,listening)&&std::strcmp(listening,restored));}
  // Old profile encoding has an all-zero reserved extension and remains readable.
  PlatformProfile legacy{};assert(encodePlatformProfile(legacy,encoded));
  encoded[4]=1;

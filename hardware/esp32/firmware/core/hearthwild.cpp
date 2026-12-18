@@ -452,6 +452,7 @@ bool innResting(const Monster& m){return m.sleeping&&(m.wakeLockedUntilMinute&~k
 unsigned innSecondsRemaining(const State& s){unsigned left=0;for(unsigned i=0;i<s.partyCount;++i){const auto& m=s.monsters[s.party[i]];if(innResting(m)){const auto end=m.wakeLockedUntilMinute&kInnDeadlineMask;left=std::max(left,unsigned(std::min<std::uint64_t>(kInnRestSeconds,end>s.elapsedSecond?end-s.elapsedSecond:0)));}}return left;}
 unsigned revivalCount(const State& s){return s.companionRulesTag==kCompanionRulesTag?s.inventory.revivals:0;}
 std::uint8_t tileHabitat(std::uint8_t x,std::uint8_t y){return x>=6?(y<=3?1:2):y>=6?3:0;}
+bool isTrailRoad(unsigned x,unsigned y){return x<9&&y<9&&road(x,y);}
 TrailLand trailLand(unsigned x,unsigned y){
  if((x==4&&(y==1||y==4))||(x==7&&y==4)||(x==2&&y==7))return TrailLand::Town;
  if((x==7&&y==7)||(x==8&&y>=4))return TrailLand::Water;
@@ -487,7 +488,19 @@ bool guardianRecruited(const State& s,unsigned town){return town<3&&(s.world.gua
 bool guardianRematch(const State& s){return s.battle.guardian&&(s.world.guardianState&0xf0)==0xa0&&(s.world.guardianState&8);}
 std::uint8_t guardianSpecies(unsigned town){return town<3?guardians[town]:kNoIndex;}
 static_assert(offsetof(World,guardianState)==5&&offsetof(World,stepRemainder)==6&&sizeof(World)==342,"Guardian flags must reuse old padding");
-bool canEnterTile(const State& s,std::uint8_t x,std::uint8_t y){if(x>8||y>8)return false;if(x==2&&y==7&&(!s.world.guardianDefeated[0]||!s.world.guardianDefeated[1]))return false;if(road(x,y)||(x==1&&y==2)||(x==7&&y==7))return true;const unsigned family=tileHabitat(x,y);if(family==0&&(x+y)%3)return true;for(unsigned i=0;i<s.partyCount;i++)if(static_cast<unsigned>(kSpecies[s.monsters[s.party[i]].species].family)==family)return true;return false;}
+bool canEnterTile(const State& s,std::uint8_t x,std::uint8_t y){
+ if(x>8||y>8)return false;
+ if(x==2&&y==7&&(!s.world.guardianDefeated[0]||!s.world.guardianDefeated[1]))return false;
+ if(road(x,y)||(x==1&&y==2)||(x==7&&y==7))return true;
+ // Navigation follows the visible terrain, not the encounter-species pool.
+ // Ordinary meadow/forest squares must not become hidden party-family gates.
+ const auto land=trailLand(x,y);
+ if(land==TrailLand::Meadow||land==TrailLand::Forest||land==TrailLand::Town)return true;
+ const auto required=land==TrailLand::Desert?Family::Ember:Family::Gear;
+ for(unsigned i=0;i<s.partyCount;++i)
+  if(kSpecies[s.monsters[s.party[i]].species].family==required)return true;
+ return false;
+}
 std::uint8_t nearbySpecies(const State& s,std::uint8_t out[3]){
  const unsigned hour=s.wallMinute%1440/60,period=hour>=6&&hour<10?0:hour>=10&&hour<20?1:2;
  static constexpr std::uint8_t pools[4][3][3]={

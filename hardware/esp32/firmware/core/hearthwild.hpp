@@ -262,6 +262,7 @@ const char* travelerName(unsigned);
 const char* travelerOffer(unsigned);
 enum class TrailLand { Meadow, Forest, Mountain, Desert, Water, Town };
 TrailLand trailLand(unsigned x,unsigned y);
+bool isTrailRoad(unsigned x,unsigned y);
 bool canEnterTile(const State&, std::uint8_t x, std::uint8_t y);
 bool canPitchCamp(const State&);
 std::uint8_t tileHabitat(std::uint8_t x, std::uint8_t y);

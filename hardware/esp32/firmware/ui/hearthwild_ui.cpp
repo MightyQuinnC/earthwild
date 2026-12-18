@@ -1,3 +1,4 @@
+#include "../runtime/town_dialogue.hpp"
 #include "../runtime/link_story.hpp"
 #include "companion_motion.hpp"
 #include "sky_light.hpp"
@@ -865,9 +866,8 @@ const char *town_story(unsigned town) {
   static const char *together[] = {
       "Mallow and our volunteers tend the lantern together. Its crest matches a traveler's sketch "
       "of Gondwanaland. Copperbell's makers may recognize it. I'm glad you keep coming back.",
-      "I'm Neri. My psychic colleague and I are sketching Wildlink: instruments that could carry "
-      "an addressed thought. It's only an idea. These plans still need tools, patient partners, "
-      "and more listening.",
+      "Both makers' names are back above the workshop door. Neri has work on the bench again. "
+      "Ask about the instruments when you have a companion from a new family.",
       "The dock is ours to share now. A skyship log follows seekers of Gondwanaland beyond these "
       "clouds. Its route is incomplete. The plans still need builders, and a willing dragon "
       "who understands the wind."};
@@ -1109,6 +1109,21 @@ void draw_sleep_scene(){
   else hud_label(g.scene,"Resting",100,32,168,LV_TEXT_ALIGN_CENTER);
   button(g.scene,innLeft?"Leave rest early":"Wake party",72,g.innRoom?190:260,224,48,Command::WakeParty);
 }
+Position guardian_position(int town){
+ static const Position places[]={{3,0},{0,3},{6,3}};
+ return places[town>=0&&town<3?town:0];
+}
+const char* guardian_greeting(int town){
+ static const char* before[]={
+ "They barred the gate while I was out fetching lantern oil. Now they call me the thing waiting in the dark. Come closer. Let me see who stands beside you.",
+ "You may enter the workshop when you can tell a partner from a tool. Words are easy. Show me how you stand by your companions.",
+ "Those families behind me crossed half the marsh for a home. Nobody crosses this dock to drive them out. If you've come to help, show me you can protect someone."};
+ static const char* after[]={
+ "Fern brought the oil herself. Spilled half of it; I said nothing. Have your companions learned any new tricks?",
+ "Neri put my teacher's name back. Crooked lettering. Perfectly legible. Shall we test that team of yours again?",
+ "The little ones have beds now. I still check the dock at night. Another match? Best keep our paws warm."};
+ return g.s->world.guardianDefeated[town]?after[town]:before[town];
+}
 bool town_blocked(int x, int y) {
   if(!g.homeTown&&!g.homeRoom&&!g.innRoom&&currentTown(*g.s)==2&&x==3&&y==0)return true;
   if(g.homeRoom){
@@ -1118,7 +1133,7 @@ bool town_blocked(int x, int y) {
   }
   if(g.homeTown)return x<0||x>6||y<0||y>6||((x<=1||x>=5)&&y>=5)||(x==2&&y==4);
   return x < 0 || x > 6 || y < 0 || y > 6 || ((x <= 1 || x >= 5) && (y <= 1 || y >= 5)) ||
-         (g.homeTown?(x==2&&y==4):(x==3&&(y==2||y==4))) || (!g.homeTown && x==2 && y==3 && currentTown(*g.s)>=0 && !guardianRecruited(*g.s,currentTown(*g.s)));
+         (g.homeTown?(x==2&&y==4):(x==3&&(y==2||y==4))) || (!g.homeTown && currentTown(*g.s)>=0 && x==guardian_position(currentTown(*g.s)).x && y==guardian_position(currentTown(*g.s)).y && !guardianRecruited(*g.s,currentTown(*g.s)));
 }
 void path_to(Position dest) {
   g.pathCount = g.pathCursor = 0;
@@ -1233,7 +1248,8 @@ void draw_town() {
     npc_bubble(group,quest);town_decoration(group);
   }
   if(!g.homeTown&&!guardianRecruited(*g.s,t)){
-    auto* guardian=box(g.scene,118,132,44,56,0);lv_obj_set_style_bg_opa(guardian,LV_OPA_TRANSP,0);lv_obj_add_flag(guardian,LV_OBJ_FLAG_OVERFLOW_VISIBLE);lv_obj_add_flag(guardian,LV_OBJ_FLAG_CLICKABLE);bind(guardian,Command::TownObjectTap,6);g.townGuardian=guardian;
+    const auto guardAt=guardian_position(t);
+    auto* guardian=box(g.scene,30+guardAt.x*44,12+guardAt.y*44,44,56,0);lv_obj_set_style_bg_opa(guardian,LV_OPA_TRANSP,0);lv_obj_add_flag(guardian,LV_OBJ_FLAG_OVERFLOW_VISIBLE);lv_obj_add_flag(guardian,LV_OBJ_FLAG_CLICKABLE);bind(guardian,Command::TownObjectTap,6);g.townGuardian=guardian;
     picture(guardian,guardianSpecies(t),3,-6,-10,56);town_decoration(guardian);
   }
   if(!g.homeTown&&t==2){
@@ -1640,8 +1656,16 @@ void draw_map(lv_obj_t *p) {
     for (int x = 0; x < 9; ++x) {
       if (!g.s->world.revealed[y * 9 + x])
         continue;
-      const unsigned colors[]={0x617555,0x95704c,0x657a7b,0x786788};
-      box(canvas,x*g.mapScale+1,y*g.mapScale+1,g.mapScale-2,g.mapScale-2,colors[tileHabitat(x,y)%4]);
+      const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54};
+      box(canvas,x*g.mapScale+1,y*g.mapScale+1,g.mapScale-2,g.mapScale-2,colors[unsigned(trailLand(x,y))]);
+      if(isTrailRoad(x,y)){
+        const int cx=x*g.mapScale+g.mapScale/2,cy=y*g.mapScale+g.mapScale/2,half=g.mapScale/2;
+        box(canvas,cx-2,cy-2,4,4,0xc1b080);
+        if(x>0&&isTrailRoad(x-1,y))box(canvas,cx-half,cy-1,half,2,0xc1b080);
+        if(x<8&&isTrailRoad(x+1,y))box(canvas,cx,cy-1,half+1,2,0xc1b080);
+        if(y>0&&isTrailRoad(x,y-1))box(canvas,cx-1,cy-half,2,half,0xc1b080);
+        if(y<8&&isTrailRoad(x,y+1))box(canvas,cx-1,cy,2,half+1,0xc1b080);
+      }
     }
   const auto townMarker=[&](int cell,Command command,int target){
     auto* marker=button(canvas,"",(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,command,target);
@@ -3487,7 +3511,7 @@ void draw_panel() {
     lv_obj_add_flag(p,LV_OBJ_FLAG_CLICKABLE);bind(p,Command::TextNext);
     lv_obj_update_layout(p);lv_obj_remove_flag(p,LV_OBJ_FLAG_SCROLLABLE);
     const int town=currentTown(*g.s),height=lv_obj_get_content_height(p),width=lv_obj_get_content_width(p)-16;
-    const bool challenge=town>=0&&g.s->world.inTown&&!g.homeTown&&near(2,3)&&!guardianRecruited(*g.s,town);
+    const bool challenge=town>=0&&g.s->world.inTown&&!g.homeTown&&near(guardian_position(currentTown(*g.s)).x,guardian_position(currentTown(*g.s)).y)&&!guardianRecruited(*g.s,town);
     const bool breeder=town==2&&g.s->world.inTown&&near(3,2)&&g.s->breederUnlocked;
     const int reserve=challenge||breeder?102:42;g.bodyScroll=0;lv_obj_scroll_to_y(p,0,LV_ANIM_OFF);
     auto* text=label(p,dialogue_page(g.noticeText,g.noticeStart,width,std::max(28,height-reserve),g.noticeNext),8,0,width);
@@ -4018,7 +4042,9 @@ bool npc_hint(unsigned source){
   if(!g.hooks.claim_hint)return false;
   const int id=g.hooks.claim_hint(source,0);
   if(id<0){cue(UiCue::Error);return true;}
-  const auto h=hw::discoveryHint(id);hw_ui_notice(h.speaker,h.text);return true;
+  const auto h=hw::discoveryHint(id);
+  char conversation[768];std::snprintf(conversation,sizeof(conversation),"%s\n\n%s",hw::townConversation(*g.s,source),h.text);
+  hw_ui_notice(h.speaker,conversation);return true;
 }
 void talk() {
   if (g.homeTown) {
@@ -4032,8 +4058,8 @@ void talk() {
   }
   if (near(3, 2)) {
     if (!g.s->world.guardianDefeated[t]) {
-      hw_ui_notice(town_names[t], town_story(t));
-      // A second deliberate interaction at the guardian square starts the fight.
+      const unsigned source=2+t*2;
+      hw_ui_notice(hw::discoveryHint(source*4).speaker,hw::townConversation(*g.s,source));
     } else if (t == 2 && !g.s->breederUnlocked) {
       auto r = dispatch({ActionKind::VisitBreeder});
       if (r)
@@ -4050,9 +4076,7 @@ void talk() {
     }
   } else if (near(3, 4)) {
     if (!g.s->world.guardianDefeated[t])
-      hw_ui_notice(town_names[t], "Our neighbors have heard too many frightening stories about "
-                                  "each other. Meet the guardian by the square. A Monster Master "
-                                  "can protect a friend without making an enemy of everyone else.");
+      hw_ui_notice(t == 0 ? "Mara" : t == 1 ? "Tobin" : "Orrin",hw::townConversation(*g.s,t == 0 ? 3 : t == 1 ? 5 : 7));
     else
       open(Panel::Quest);
   } else
@@ -4068,9 +4092,9 @@ void interact() {
     if(adjacent){talk();return;}
   }
   const int guardianTown=currentTown(*g.s);
-  if(!g.homeRoom&&!g.homeTown&&guardianTown>=0&&g.s->world.inTown&&near(2,3)&&!guardianRecruited(*g.s,guardianTown)){
+  if(!g.homeRoom&&!g.homeTown&&guardianTown>=0&&g.s->world.inTown&&near(guardian_position(currentTown(*g.s)).x,guardian_position(currentTown(*g.s)).y)&&!guardianRecruited(*g.s,guardianTown)){
     static const char* names[]={"Mallow","Ticktock","Ruckus"};
-    hw_ui_notice(names[guardianTown],g.s->world.guardianDefeated[guardianTown]?"Another friendly match? Show me how your companions have grown. You can offer treats and invite me again afterward.":town_story(guardianTown));return;
+    hw_ui_notice(names[guardianTown],guardian_greeting(guardianTown));return;
   }
   if(g.homeRoom){
     if(opening_active()&&opening_phase()==4&&g.player.x==3&&g.player.y==6){leave_opening_room();return;}
@@ -4580,7 +4604,7 @@ void command(Command c, int a, int b) {
     break;
   case Command::TownObjectTap:{
     if(party_sleeping()||a<0||a>6||(g.homeTown&&(a<2||a==5))){break;}g.townFocus=a;
-    if(a==6){if(g.townGuardian){town_reaction(6);path_to({2,4});g.moveNotBefore=lv_tick_get()+180;}break;}
+    if(a==6){if(g.townGuardian){town_reaction(6);const auto pos=guardian_position(currentTown(*g.s));path_to({pos.x==0?1:pos.x==6?5:pos.x,pos.y==0?1:pos.y});g.moveNotBefore=lv_tick_get()+180;}break;}
     if(g.homeTown&&a==4){town_reaction(4);path_to({3,4});g.moveNotBefore=lv_tick_get()+180;break;}
     const Position destinations[]={{1,2},{5,2},{1,4},{5,4},{4,2},{4,4}};
     town_reaction(a);path_to(destinations[a]);g.moveNotBefore=lv_tick_get()+180;break;
