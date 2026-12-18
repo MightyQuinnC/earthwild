@@ -1097,7 +1097,7 @@ void draw_sleep_scene(){
   button(g.scene,innLeft?"Leave rest early":"Wake party",72,g.innRoom?190:260,224,48,Command::WakeParty);
 }
 Position guardian_position(int town){
- static const Position places[]={{3,1},{0,3},{6,3}};
+ static const Position places[]={{2,1},{0,3},{6,3}};
  return places[town>=0&&town<3?town:0];
 }
 const char* guardian_greeting(int town){
@@ -4588,7 +4588,7 @@ void command(Command c, int a, int b) {
     break;
   case Command::TownObjectTap:{
     if(party_sleeping()||a<0||a>6||(g.homeTown&&(a<2||a==5))){break;}g.townFocus=a;
-    if(a==6){if(g.townGuardian){town_reaction(6);const auto pos=guardian_position(currentTown(*g.s));path_to({pos.x==0?1:pos.x==6?5:2,pos.y});g.moveNotBefore=lv_tick_get()+180;}break;}
+    if(a==6){if(g.townGuardian){town_reaction(6);const auto pos=guardian_position(currentTown(*g.s));path_to({pos.x==0?1:pos.x==6?5:2,pos.x==2?2:pos.y});g.moveNotBefore=lv_tick_get()+180;}break;}
     if(g.homeTown&&a==4){town_reaction(4);path_to({3,4});g.moveNotBefore=lv_tick_get()+180;break;}
     const Position destinations[]={{1,2},{5,2},{1,4},{5,4},{4,2},{4,4}};
     town_reaction(a);path_to(destinations[a]);g.moveNotBefore=lv_tick_get()+180;break;
