@@ -1610,9 +1610,9 @@ void draw_bond_gifts(lv_obj_t* p,bool link){
  g.giftForLink=link;label(p,"Choose a Bond Gift",8,0,312);
  button(p,"No gift",4,30,320,44,Command::GiftSelect,0);
  unsigned row=0;for(unsigned tier=1;tier<=4;++tier){const auto have=gift_count(tier);if(!have)continue;
-  auto* card=button(p,"",4+(row%2)*164,82+(row/2)*74,156,66,Command::GiftSelect,tier);label(card,hw::bondGiftName(tier),6,2,144);char details[64];const auto bonus=bondGiftBonus(tier);std::snprintf(details,sizeof(details),"%u-star +%u.%02u%% x%u",tier,bonus/100,bonus%100,have);label(card,details,6,42,144,Mint);++row;
+  auto* card=button(p,"",4+(row%2)*164,82+(row/2)*74,156,66,Command::GiftSelect,tier);label(card,hw::bondGiftName(tier),6,2,144);char details[64];const auto bonus=bondGiftBonus(tier);std::snprintf(details,sizeof(details),"%u-star +%u.%02u%%",tier,bonus/100,bonus%100);label(card,details,6,24,144,Mint);std::snprintf(details,sizeof(details),"Owned %u",have);label(card,details,6,44,144,Mint);++row;
  }
- label(p,link?"Either player's gift improves both eggs. No perfect-IV guarantee.":"Used only if eggs are laid. No perfect-IV guarantee.",8,236,312,Mint);
+ label(p,"Chance only. No guarantee.",8,224,312,Mint);
 }
 ShopOffer ui_shop_offer(unsigned item){return item>=102&&item<=104?hw::bondGiftOffer(*g.s,item-100):item<unsigned(ShopItem::Count)?shopOffer(*g.s,ShopItem(item)):ShopOffer{"",0,false};}
 unsigned ui_shop_owned(unsigned item){return item>=102&&item<=104?gift_count(item-100):item<unsigned(ShopItem::Count)?shopOwned(*g.s,ShopItem(item)):0;}
@@ -3672,7 +3672,7 @@ void draw_panel() {
     lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
-  const bool paged=g.panel!=Panel::Care&&g.panel!=Panel::Nearby&&g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
+  const bool paged=g.panel!=Panel::Care&&g.panel!=Panel::BreedingGifts&&g.panel!=Panel::Nearby&&g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
     g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
     !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
   g.contentPages=1;g.pageLabel=nullptr;
