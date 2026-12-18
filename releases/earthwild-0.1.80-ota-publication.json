@@ -1,0 +1,30 @@
+{
+  "version": "0.1.80",
+  "source_commit": "683a9754f202f129f0ca84651b87dc25e3594fec",
+  "github_commit": "55d14c42cd9fa3c158cc16c44b07b23c10cc2ad3",
+  "site_source_commit": "ce6a96e49105d9b31156bce39f4194094e10555a",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_bd33439cd01c81918eb91f046441e547",
+  "deployment_id": "appgdep_6b255c3b55c88191a85ff08be30bca1b",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 80,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.80.bin",
+    "format": 1,
+    "sha256": "04769a9b5c31abe8d7c99697f82284e5ccc029ef83754c507e5fddeb9f8b9869",
+    "size": 13547424,
+    "version": "0.1.80"
+  },
+  "checks": [
+    "Watch206 native application and shared WASM builds passed; existing 13MiB app slot retained",
+    "Full host suite passed: legacy save/profile migration, archives, paired sidecars, combat budget, travel, camping, power/Wi-Fi, Link battle/trade interruption and exact-once recovery",
+    "410x502 LVGL integration tests passed for all three towns: actual door taps and paths, separate human/monster scene loads, B return, guardian isolation, named party reactions, reciprocal distrust and peaceful mixed visitors",
+    "Town navigation and NPC dialogue leave game State byte-for-byte unchanged; already-liberated saves show peace immediately; shrine and reboot tested",
+    "Guardian rematches and recruited disappearance, centered NPC bubbles and blocked travel sound regressions passed",
+    "15-page guide regenerated; version/fingerprints/checksum passed; affected walkthrough and story pages rendered and inspected"
+  ],
+  "preservation": "State4/Monster128 and schema3 save banks, inventory, ancestry, player settings and Wi-Fi unchanged. No player data read, erased, reset or USB flashed; original sprite and sound assets retained. District selection is transient UI navigation, with existing world town flags retained.",
+  "hardware_installation": "Owner OTA installation and physical watch play test pending.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
