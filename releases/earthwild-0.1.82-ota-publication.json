@@ -1,0 +1,31 @@
+{
+  "version": "0.1.82",
+  "source_commit": "8218d359cb80dd34144a520a819fdd7182ae7457",
+  "github_commit": "503841ca50bab89e8e15a2b236c7391ccf43bc7f",
+  "site_source_commit": "197845c729d6179aaaa15b1a0f3b69211be313a4",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_b3c2a124a3d08191bbbe22c5abd4eab6",
+  "deployment_id": "appgdep_6b259888b6088191ada87c741cd131cf",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 82,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.82.bin",
+    "format": 1,
+    "sha256": "7681151b8870eaa5352026c0e02968df0985ebf2391d1b2b6e8db01e1351dabe",
+    "size": 13572288,
+    "version": "0.1.82"
+  },
+  "checks": [
+    "Native watch206 and WASM builds passed; existing 13MiB OTA partitions unchanged, app fits without reducing graphics or sound",
+    "Full host regression suite passed including old saves/profiles, paired sidecars, archives, care, combat, travel, camping, power and Wi-Fi",
+    "Profile v8 optional rare gifts: old192-byte import and 200-byte round-trip; every byte corruption and truncated record rejected; State4/Monster128 ABI unchanged",
+    "Bond Gifts are breeding-only with increasing non-guaranteed perfect-IV bonuses; Link bonuses symmetric between owners",
+    "32 Link breeding interruption/reboot cases and 24 trade interruption cases passed; selected gifts charged once after successful commit, canceled attempts retain gifts",
+    "410x502 actual LVGL UI tests: monotonic Food over forced redraws, successful Talk progress to actual target, fixed care-bar positions, gift choices and all six Hearth resident taps/paths; rendering does not mutate saves",
+    "16-page Chapter One guide regenerated, freshness/checksum passed, changed pages rendered and inspected; private source/browser/guide pushed"
+  ],
+  "preservation": "No reset, erase or USB flash. Existing monsters, saves, family history, settings and Wi-Fi retained. Existing gifts become basic tier without changing counts. Rare gifts use an optional paired-profile extension. Existing pending older breeding escrows retain their original odds. Only deliberately confirmed breeding parents depart.",
+  "hardware_installation": "Watch OTA installation and physical two-watch test pending; software builds, UI simulation and transaction recovery tests passed. Both watches require 0.1.82 for new Link breeding gifts.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
