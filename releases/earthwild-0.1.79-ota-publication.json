@@ -1,0 +1,30 @@
+{
+  "version": "0.1.79",
+  "source_commit": "b0d2d0ca0c30f5ab2824ee2d74f447b572671c33",
+  "github_commit": "37f3d7f4cd22e08c08b7481374e6c449cf35099a",
+  "site_source_commit": "395717fe6259ccac10ea508a04a9df9c05515944",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_c8abf65704f881919456f51568cb4fb4",
+  "deployment_id": "appgdep_6b254e7daa948191af2139d68429cfee",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 79,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.79.bin",
+    "format": 1,
+    "sha256": "276f70ba9b6d750f622a5eeab4c3e6369881d615cc1b4f3ab843e27413a295a8",
+    "size": 13540912,
+    "version": "0.1.79"
+  },
+  "checks": [
+    "Native watch206 and shared WASM builds passed; application fits existing OTA slot",
+    "Full host suite including old save/profile migrations, archive integrity, travel, camps, combat, Link trade interruption and shutdown tests passed",
+    "All ordinary meadow/forest squares traversable with any family; Zoom clears camp/progress and allows departure; specialist terrain, world boundaries and third-town gate retained",
+    "410x502 UI: all three guardian tap targets and adjacent paths, distinct dialogue, no resident/guardian overlap; blocked cue cadence and sound-off behavior passed",
+    "Resident dialogue changes with guardian and restoration milestones; daily hint persistence tests passed",
+    "15-page guide regenerated and fingerprint/version/checksum validated; changed pages rendered and inspected"
+  ],
+  "preservation": "State4 13864 bytes, Monster128 and save-bank schema3 unchanged. No player data accessed, reset or USB flash. Existing assets and sound retained.",
+  "hardware_installation": "Owner OTA installation and physical walking test pending.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
