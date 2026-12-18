@@ -847,30 +847,17 @@ const char *town_names[] = {"Lanternford", "Copperbell", "Mossmarket"};
 // flags, inventions, travel routes, or save mutations are introduced by dialogue.
 const char *town_story(unsigned town) {
   static const char *before[] = {
-      "Some say monsters always leave. Mallow remembers us shutting the gates first. It waits by "
-      "the broken lantern. A fair challenge in the square may get us listening to each other.",
-      "Ticktock guards our old workshop. Some claim humans built it alone, but the plans name "
-      "monster makers too. It fears its partners will be forgotten. A fair challenge may get us "
-      "talking.",
-      "Ruckus guards the dock for families afraid of being turned away. Travelers say the route "
-      "beyond leads to Gondwanaland. Its challenge asks whether your team protects one another."};
+      "Mallow used to win every lantern-festival match. It still calls itself champion. Fern says someone ought to give it a proper challenge. Look north, by the lantern.",
+      "Ticktock kept the workshop running when the makers left. Now it checks everyone's work, including Neri's. You'll find our self-appointed master on the west side.",
+      "Ruckus made its name guarding the dock. These days every delivery becomes a strength contest. Iona could use a little peace. Try the east side; you'll hear it first."};
   static const char *listening[] = {
-      "Mallow thought we had forgotten it. We mistook its watch for anger. The lantern shines "
-      "again, but our homes still need work. Bring supplies; human and monster neighbors will "
-      "rebuild together.",
-      "Ticktock has let us back into the workshop. The old plans name human and monster inventors "
-      "side by side. We still need supplies. We can begin by sharing the work, and the credit.",
-      "Ruckus has heard us out. The dock is open, but the broken beams need work. New arrivals and "
-      "old neighbors will repair them together. The skyship log may hold another lead to "
-      "Gondwanaland."};
+      "Mallow finally met its match. It insists the lantern ceremony needs a rematch next year. Fern has already started planning; first we need to repair the town.",
+      "Ticktock admitted your team was adequate. From Ticktock, that's practically applause. Neri needs supplies to reopen the workshop with room for everyone.",
+      "Ruckus is telling everyone about your match. The dock needs repairs before its next grand event. Iona has persuaded it to carry beams instead of challengers."};
   static const char *together[] = {
-      "Mallow and our volunteers tend the lantern together. Its crest matches a traveler's sketch "
-      "of Gondwanaland. Copperbell's makers may recognize it. I'm glad you keep coming back.",
-      "Both makers' names are back above the workshop door. Neri has work on the bench again. "
-      "Ask about the instruments when you have a companion from a new family.",
-      "The dock is ours to share now. A skyship log follows seekers of Gondwanaland beyond these "
-      "clouds. Its route is incomplete. The plans still need builders, and a willing dragon "
-      "who understands the wind."};
+      "Fern runs the lantern festival again. Mallow introduces itself as founding champion. An old festival sketch shows a matching lantern in Gondwanaland; Copperbell may know more.",
+      "The workshop is busy again. Ticktock signs its work in enormous letters; Neri signs beside them. Ask Neri about the instruments when you have a companion from a new family.",
+      "The dock is open and Ruckus has an audience again. Orrin found an old skyship log among the cargo. Its route beyond the clouds is incomplete, but the name Gondwanaland is clear."};
   return !g.s->world.guardianDefeated[town] ? before[town]
          : !g.s->world.townRestored[town]   ? listening[town]
                                             : together[town];
@@ -1115,13 +1102,13 @@ Position guardian_position(int town){
 }
 const char* guardian_greeting(int town){
  static const char* before[]={
- "They barred the gate while I was out fetching lantern oil. Now they call me the thing waiting in the dark. Come closer. Let me see who stands beside you.",
- "You may enter the workshop when you can tell a partner from a tool. Words are easy. Show me how you stand by your companions.",
- "Those families behind me crossed half the marsh for a home. Nobody crosses this dock to drive them out. If you've come to help, show me you can protect someone."};
+ "You brought that little team to challenge me? Wonderful. I was getting bored. The lantern-festival champion accepts!",
+ "Try not to damage anything. I finished repairing the last visitor's mistakes. If you want my workshop open, demonstrate some competence.",
+ "Finally! Someone who looks harder to knock over than a barrel! Come on, give the dock a show. I'll try not to laugh if you fall over."};
  static const char* after[]={
- "Fern brought the oil herself. Spilled half of it; I said nothing. Have your companions learned any new tricks?",
- "Neri put my teacher's name back. Crooked lettering. Perfectly legible. Shall we test that team of yours again?",
- "The little ones have beds now. I still check the dock at night. Another match? Best keep our paws warm."};
+ "A champion studies the opposition. I've studied you quite enough. Ready for my glorious comeback?",
+ "I've revised my assessment of your team. A second trial should tell us whether the first result was an anomaly.",
+ "There's my favorite challenger! I told everyone you'd be back. No pressure, but I've promised them a spectacular match."};
  return g.s->world.guardianDefeated[town]?after[town]:before[town];
 }
 bool town_blocked(int x, int y) {
@@ -3614,26 +3601,23 @@ void draw_guardian_story() {
   }
   const unsigned t = b.guardianIndex, page = g.guardianStoryPage;
   static const char *guardianLines[3][3] = {
-    {"Why do you defend them? When the darkness came, they shut their gates on us.",
-     "I kept watch because I feared being abandoned again.",
-     "Then let us light the lantern together. No one should be left outside."},
-    {"They erased our names from the workshop. Why should I trust another human?",
-     "We built those machines together. I only wanted them to remember.",
-     "Let the bell ring again, for every hand that helped build it."},
-    {"I guard this dock for families nobody else would shelter.",
-     "If I open the gates, how do I know they will be safe?",
-     "Then we will keep the beacon lit for everyone who needs a home."}
+    {"Well! That was almost worthy of my festival days. Almost.",
+     "They used to cheer when I won. Somewhere along the way, I stopped letting anyone else have a turn.",
+     "Light the lantern. Tell Fern the festival is back. And tell her I'm entering."},
+    {"Unexpected. Your companions coordinated without a single written instruction.",
+     "I kept this workshop alive alone. I assumed that made everyone else unnecessary. An imprecise conclusion, apparently.",
+     "Neri may have the other bench. I'll supervise. Occasionally. Bring the supplies and we'll reopen."},
+    {"HA! Now THAT was a match! Did everyone see that last move?",
+     "I started these contests to keep trouble off the dock. Then I started enjoying the applause. Perhaps a little too much.",
+     "Help us mend the dock. Next time, we invite the whole town. You're on my team if we try the barrel race!"}
   };
   static const char *heroLines[3][2] = {
-    {"I cannot undo what happened. But we can choose not to repeat it.",
-     "Come with me. Let us show them what humans and monsters can do together."},
-    {"Those names belong in the plans. Your work matters.",
-     "We can rebuild the workshop together, and share the credit."},
-    {"No family should have to earn the right to be safe.",
-     "Let us ask the people to help. We can make room for everyone."}
+    {"Your companion raises its head. Mallow straightens up and returns the look.","You offer a hand. Mallow makes a great show of accepting it."},
+    {"You glance from Ticktock to the empty workbench.","You pull a second stool up to the bench. Ticktock moves it half an inch, then nods."},
+    {"Your companions crowd around Ruckus, still buzzing from the match.","You point to the damaged beams. Ruckus hoists one with an enormous grin."}
   };
   const char *guardianNames[]={"Mallow","Ticktock","Ruckus"};
-  const char *restored[]={"Together, the lantern shines again.","Together, the workshop bell rings again.","Together, the dock beacon shines again."};
+  const char *restored[]={"Fern rings the festival bell. Mallow takes a bow before anyone starts clapping.","Neri opens the workshop shutters. Ticktock immediately adjusts them. Work begins.","Ruckus shoulders another beam. This time, the dock cheers for the builders."};
   box(g.root, 0, 0, W, H, Ink);
   // Keep the familiar header/footer geometry. Navigation is locked until the
   // story is complete; only the normal A position advances the dialogue.
@@ -3661,7 +3645,7 @@ void draw_guardian_story() {
   }
   auto *dialogue=box(scene,8,146,W-16,164,Ink,5);lv_obj_add_flag(dialogue,LV_OBJ_FLAG_CLICKABLE);bind(dialogue,Command::TextNext);
   const bool boss=page==0||page==2||page==4;
-  const char *speaker=page==5?town_names[t]:boss?guardianNames[t]:g.playerProfile.playerName;
+  const char *speaker=page==5?town_names[t]:boss?guardianNames[t]:"";
   const char *line=page==5?restored[t]:boss?guardianLines[t][page/2]:heroLines[t][page/2];
   label(dialogue,speaker,10,7,330,0xffd67a);
   auto* story=label(dialogue,dialogue_page(line,g.storyStart,330,112,g.storyNext),10,34,330);
