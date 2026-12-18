@@ -58,7 +58,7 @@ story.append(Paragraph('EARTHWILD',styles['TitleEW']));story.append(Paragraph('C
 cover=ROOT/'assets/title/earthwild-cover-chapter-1.png';story.append(Image(str(cover),width=390,height=390,kind='proportional'));story.append(Spacer(1,8))
 add('Your first companion. Three troubled towns. A search for Gondwanaland.',False)
 box('<b>Complete reference - spoilers included.</b> All 12 ordinary bag items, 7 cooking recipes, 15 special breeding combinations, 21 species and 26 spells in the current build.')
-add('Find it fast: towns p.3 | items p.4 | cooking p.5 | walking p.6 | travelers p.7 | breeding and eggs p.8-10 | monsters p.11 | spells p.12 | care p.13 | Link p.14 | story p.15.',True)
+add('Find it fast: towns p.3 | items p.4 | cooking p.5 | walking p.6 | travelers p.7 | breeding and eggs p.8-10 | monsters p.11 | spells p.12 | care p.13 | Link p.14-15 | story p.16.',True)
 add(f'Verified against EarthWild {VERSION}, source commit {SOURCE_COMMIT[:7]}. Prepared {SOURCE_DATE}. This is a guide to the playable build; the final page clearly labels future story plans.',True)
 # 2
 page('Start here','01 / Your first expedition')
@@ -143,10 +143,10 @@ add('Early wild battles are gentler than the adult companion you may recruit. Lo
 page('Every special breeding combination','09 / Recipe spoilers')
 rows=[]
 dex_order=[10,11,12,0,2,3,4,5,6,1,7,8,9,13,14]
-for j,(a,b,c) in enumerate(recipes):rows.append([f'{j+1:02}',species[a]['name']+' + '+species[b]['name'],species[c]['name'],str(20 if j==14 else dex_order.index(j)+2)])
+for j,(a,b,c) in enumerate(recipes):rows.append([f'{j+1:02}',species[a]['name']+' + '+species[b]['name'],species[c]['name']+(' (Link only)' if c==20 else ''),str(20 if j==14 else dex_order.index(j)+2)])
 table(['ID','Unrelated adult parents','Child species','Dex'],rows,[30,250,180,44],True)
-add('Either gender can supply either listed species. The Dex column is the number of unique collected species needed to unlock that recipe page (2 through 15 for the first 14 pages; Nythera requires 20). Duplicate monsters do not count. Existing knowledge is preserved. Recipes work even before their page is unlocked. An unlisted combination uses the first selected parent\'s species; it can still improve a family line.',True)
-box('<b>Do not reuse relatives across advanced branches.</b> Prismantler and Orbitoad must be unrelated to make Aurorook. Hushmallow and Aurorook must be unrelated to make Wishmane. Wishmane and another unrelated Aurorook make Nythera. Capture separate founder families for each branch; matching species names alone are not enough.')
+add('Either gender can supply either listed species. The Dex column is the number of unique collected species needed to unlock that recipe page (2 through 15 for the first 14 pages; Nythera requires 20). Duplicate monsters do not count. Existing knowledge is preserved. Recipes work before their page is unlocked, but Nythera can only be bred through Link with another player. An unlisted combination uses the first selected parent\'s species; it can still improve a family line.',True)
+box('<b>Do not reuse relatives across advanced branches.</b> Prismantler and Orbitoad must be unrelated to make Aurorook. Hushmallow and Aurorook must be unrelated to make Wishmane. Wishmane and another unrelated Aurorook make Nythera only when the two parents belong to different players using Link breeding. Capture separate founder families for each branch; matching species names alone are not enough.')
 H('An efficient first choice')
 add('Dewdrop + Spriggle produces Mossmellow, giving your starter family a healing line. Wickwyrm + Abacrab produces Bytebat. Raise those lines separately if you want an unrelated Hushmallow pairing later. Do not breed away your only needed travel-family companion without a replacement ready.')
 add('<b>First generation does not mean instant strength.</b> Every child hatches from its egg as a baby. Breeding raises long-term stat potential and growth speed; you still need walking, battles, care and levels.')
@@ -154,7 +154,7 @@ add('<b>First generation does not mean instant strength.</b> Every child hatches
 page('The complete monster roster','10 / Species and natural spell plans')
 rows=[]
 for i,s in enumerate(species):
- obtain='Secret breeding' if i>=19 else 'Guardian / breed' if i in (2,9,11) else 'Breed only' if s['breedOnly'] else 'Starter / some trails' if i==0 else 'Wild encounters'
+ obtain='Link breeding' if i==20 else 'Secret breeding' if i>=19 else 'Guardian / breed' if i in (2,9,11) else 'Breed only' if s['breedOnly'] else 'Starter / some trails' if i==0 else 'Wild encounters'
  rows.append([s['name'],s['family'],str(stars(i))+'-star',obtain,' / '.join(spells[j]['name'] for j in plan(i))])
 table(['Monster','Family','Rank','Obtain','3 natural spells'],rows,[94,48,48,96,218],True)
 add('Nythera is one secret four-star species: males wear black crystal armor and females pearl-white armor with pink reflections. The gender symbol distinguishes them; their species name and baseline strength are the same. Rank indicates rarity and baseline potential, not current level. Coalcoat is the normal 2-star wild species in this build. Mallow, Ticktock and Ruckus use special guardian battle tuning; recruited babies use their ordinary species progression.',True)
@@ -181,7 +181,7 @@ add('The perfect-offspring roll is rare: 0.05% at Team Bond 0, or 0.55% at Team 
 page('Build and use your Link','13 / Monster-taught technology')
 H('Earn Mindlink and build the device')
 add('After your first bred companion, visit Neri in Copperbell. Raise a Hushmallow (Mossmellow + Bytebat) to adulthood, bring it awake in your party, and reach 80 affection. It teaches your hero Mindlink, a world skill that does not consume a combat spell slot. Return to Neri with 3 Wood, 2 Stone and 1 Magic dust to build the Link.')
-add('Link stays in Bag > Story permanently. It cannot be discarded, consumed, sold or traded. Open How to use for a four-page lesson using the real Create Link, Join Link, battle and trade controls.')
+add('Link stays in Bag > Story permanently. It cannot be discarded, consumed, sold or traded. Open How to use for a five-page lesson using the real Create Link, Join Link, battle, trade and breeding controls.')
 H('Connect two watches')
 add('One player selects Create Link and shares the displayed three-digit code, including leading zeros such as 007. The friend selects Join Link and enters it on the number pad. The host checks the joining player name and accepts. Codes expire after two minutes; each new session generates a new code. Both watches need compatible game versions. The phone preview does not pretend to connect over Bluetooth.')
 H('Friendly battles: no items')
@@ -191,7 +191,19 @@ add('The host invites Trade. Each player offers an eligible monster, reviews bot
 add('Once both confirmations begin the saved exchange, keep both watches on. Interrupted exchanges reconnect with the same player to finish once, or cancel safely if no commit decision was made. Pending exchanges temporarily lock gameplay to protect the offered monster. B can close the connection for later recovery. Bluetooth shuts down after completion, cancellation or timeout; it never starts itself at boot.',True)
 H('Charging, bedtime and safe updates')
 add('Saved Wi-Fi connects automatically and stays available while the power cable is attached, even at full battery. Unplugging ends idle Wi-Fi. Manual update checks and installs remain available on battery and close Wi-Fi afterward. While plugged in and the display sleeps during your configured bedtime, one automatic signed-update check runs per night and installs an available release when gameplay is safe. Removing the cable cancels an automatic download safely; the current game remains installed. Saves are confirmed before an update restarts the watch.',True)
-page('The story behind the search','14 / Major story spoilers and future direction')
+page('Two players, two eggs','14 / Link breeding and the secret dragon')
+H('One parent from each player')
+add('Connect both watches using the Link, let the host choose Breed, and accept the invitation. Each player selects one awake, healthy, unpaired adult from their own party. Meet the Mossmarket breeder first and bring one Food per player. Parents must be opposite genders and unrelated, even if they came from different saves.')
+add('If the selected parent is your last available fighter, use Link breeding at Hearth or the Mossmarket nursery so you can hatch the egg without being stranded. Elsewhere, keep another awake, living party companion. The parent list only offers eligible companions.',True)
+H('Review before committing')
+add('The review shows both parents, their genders, the egg species, and whether you already know that species. Each owner independently chooses up to three inherited spells for their own egg. If more than three are available, review the spell page and press Done before Confirm is enabled. Natural spells and signature restrictions follow the ordinary breeding rules; Nythera inherits only eligible spells rated three stars or higher.')
+box('<b>Both Confirm is final.</b> Both selected parents leave permanently. Exactly two eggs are produced: one saved on each watch. This Link nesting is guaranteed after confirmation; it has no failed-nesting roll or extra-twin roll. Each player spends one Food. Other monsters, inventory and progress stay with their owners.')
+H('Family history and safe recovery')
+add('The eggs keep both parents and their complete ancestry. They are siblings across saves, not unrelated duplicates. Each egg independently rolls gender, its normal spell-learning schedule and perfect potential. Unlisted Link pairings use the host parent species as the fallback. Perfect eggs use the golden shell and sparkles. The goodbye scene includes both parents, and the usual nursery and daily shrine blessing still apply.')
+add('Keep both watches on until completion. A committed interruption reconnects with the same player to finish once; an uncommitted interrupted attempt can cancel safely with both parents retained. Saved receipts prevent duplicate eggs and repeated Food charges. Bluetooth shuts down after completion or cancellation.',True)
+H('Nythera: Link only')
+add('<b>Wishmane + an unrelated Aurorook, one owned by each player, produces a Nythera egg for each player.</b> The ordinary breeder cannot produce Nythera, and no other Link combination can produce it. Existing Nytheras remain yours and can still be traded. Male black-crystal and female pearl-white forms remain the same species.')
+page('The story behind the search','15 / Major story spoilers and future direction')
 H('What Chapter One actually tells you')
 add('Before reconciliation, humans and monsters occupy separate halves of each town. Humans regard monsters as lesser creatures; some monsters regard humans as clumsy inferiors. Your mixed party attracts objections on both sides. Lighting the town lantern begins visible cooperation, not the revelation of Gondwanaland.',True)
 add('Gondwanaland is the place people remember through stories: humans and monsters living together. As children, you and Pip heard those stories. Your quiet hero once said they would find it. Now a little slime is waiting in your room, the stable is ready, and Pip has heard a lead to the north.')
@@ -217,7 +229,7 @@ class GuideDoc(SimpleDocTemplate):
 path=OUT/'EarthWild-Chapter-One-Strategy-Guide.pdf';doc=GuideDoc(str(path),pagesize=(612,792),leftMargin=54,rightMargin=54,topMargin=52,bottomMargin=55,title='EarthWild - Chapter One Strategy Guide',author='EarthWild',subject=f'{VERSION} items, cooking, breeding, monsters and story')
 doc.build(story,onFirstPage=decoration,onLaterPages=decoration)
 reader=PdfReader(str(path));texts=[p.extract_text() for p in reader.pages];alltext='\n'.join(texts)
-assert len(reader.pages)==15,(len(reader.pages),[t[:60] for t in texts])
+assert len(reader.pages)==16,(len(reader.pages),[t[:60] for t in texts])
 for name in [s['name'] for s in species]+[s['name'] for s in spells]+['Revival seed','Trail stew','Glazed Meat','Star Roast','Gondwanaland','Compatibility']:assert name in alltext,name
 (OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':len(species),'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':12,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
 print(path);print('Validated',len(reader.pages),'pages, 21 species, 15 special breeding recipes, 26 spells and 7 cookbook pages.')
