@@ -30,5 +30,6 @@ int main(){
   if(town==2){command(Command::ShrineTap,0,0);walk();assert(g.panel==Panel::Shrine);command(Command::Back,0,0);render();}
   hw_ui_init(&s,{});render();assert(!g.monsterDistrict&&g.districtVisitor&&validateState(s));assert(!std::memcmp(&peaceful,&s,sizeof(s)));
  }
+ {auto s=createGame(17,720);s.settings.setupComplete=1;s.monsters[0].growthShownStage=s.monsters[0].stage;for(unsigned t=0;t<3;++t)s.world.guardianDefeated[t]=1;sealState(s);const auto saved=s;hw_ui_init(&s,{});g.homeTown=true;g.homeRoom=false;g.player={3,6};render();for(unsigned id=0;id<6;++id)assert(g.hearthResidents[id]);shot(d,pixels,3,"hearth-residents");for(unsigned id=0;id<6;++id){command(Command::HearthResidentTap,id,0);walk();assert(g.panel==Panel::Dialogue&&std::strstr(g.noticeTitle,hw::hearthResidentName(id)));command(Command::Back,0,0);render();}assert(!std::memcmp(&s,&saved,sizeof(s)));}
  puts("PASS all three human/monster district doors and path transitions, B return, separated bosses, named companion reactions, reciprocal distrust, peaceful mixed visitors, shrine, restart and byte-exact save preservation");
 }

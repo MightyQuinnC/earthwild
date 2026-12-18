@@ -1,3 +1,4 @@
+#include "../runtime/breeding_gifts.hpp"
 #include "link_story.hpp"
 #include "link_runtime.hpp"
 #include "link_ble.hpp"
@@ -225,12 +226,17 @@ Result dispatch(Action action) {
   hw::audio_enable(game.settings.soundEnabled);
   return r;
 }
+Result buyBreedingGift(unsigned tier,unsigned quantity){
+ Result clock{};if(!beginCandidate(clock))return locked();
+ auto r=hw::buyBondGift(candidate,candidateProfile,tier,quantity);if(!r)return r;
+ r.events|=clock.events;publishCandidate(r,true);return r;
+}
 Result breedPair(unsigned char a,unsigned char b,const Inheritance& choices) {
   if(!savesEnabled) return locked();
   const auto update=hw::network_status().update;
   if(update==hw::UpdateStage::Downloading||update==hw::UpdateStage::Ready) return locked();
   Result clock{};if(!beginCandidate(clock))return locked();
-  auto r=breed(candidate,a,b,choices,&familyArchive);
+  auto r=hw::breedWithGift(candidate,candidateProfile,a,b,choices,&familyArchive);
   if(r)r.events|=clock.events;else {publishCandidate(clock);return r;}
   publishCandidate(r,true);return r;
 }
@@ -483,7 +489,7 @@ bool applySavedTrade(){
  const auto escrow=linkTrades.value();if(escrow.phase==hw::TradePhase::Applied)return true;
  hw::LinkPassport incoming;if(!linkTrades.incoming(incoming))return false;
  candidate=game;candidateProfile=playerPlatform.profile();candidateRawSecond=candidateProfile.checkpointRawSecond;
- if(!(escrow.breeding?hw::applyLinkBreeding(candidate,familyArchive,archiveScratch,escrow,incoming):hw::applyLinkTrade(candidate,familyArchive,archiveScratch,escrow,incoming)))return false;
+ if(!(escrow.breeding?hw::applyLinkBreeding(candidate,familyArchive,archiveScratch,escrow,incoming,&candidateProfile):hw::applyLinkTrade(candidate,familyArchive,archiveScratch,escrow,incoming)))return false;
  Result result{};result.events=Changed;
  if(!publishCandidate(result,true,false,true))return false;
  return linkTrades.applied();
@@ -506,7 +512,7 @@ void initializeLink(){
  io.connection=[](){auto status=hw_link::status();return status.phase==hw_link::Phase::Connected?1u:status.phase==hw_link::Phase::Failed||status.phase==hw_link::Phase::Disconnected?2u:0u;};
  io.pending=[](){return linkTrades.pending();};io.escrow=[](){return linkTrades.value();};
  io.prepare=[](GameUuid peer,GameUuid tx,EntityId id,bool host,const std::vector<std::uint8_t>& bytes){return savesEnabled&&linkTrades.prepare(game.gameUuid,peer,tx,id,host,bytes);};
- io.prepareBreed=[](GameUuid peer,GameUuid tx,EntityId id,bool host,const std::vector<std::uint8_t>& bytes,SpellMask inherited){unsigned index=0;while(index<game.monsterCount&&game.monsters[index].id!=id)++index;return savesEnabled&&hw::linkBreedEligible(game,index)&&linkTrades.prepareBreeding(game.gameUuid,peer,tx,id,host,bytes,inherited);};
+ io.prepareBreed=[](GameUuid peer,GameUuid tx,EntityId id,bool host,const std::vector<std::uint8_t>& bytes,SpellMask inherited,unsigned giftTier,unsigned peerGiftTier){unsigned index=0;while(index<game.monsterCount&&game.monsters[index].id!=id)++index;return savesEnabled&&hw::linkBreedEligible(game,index)&&(!giftTier||hw::bondGiftCount(game,playerPlatform.profile(),giftTier))&&linkTrades.prepareBreeding(game.gameUuid,peer,tx,id,host,bytes,inherited,giftTier,peerGiftTier);};
  io.commit=[](){return linkTrades.decision();};io.apply=applySavedTrade;io.abort=abortSavedTrade;
  io.receipt=[](GameUuid tx){TradeReceipt receipt{};auto status=familyArchive.tradeReceipt(game.gameUuid,game.archiveHead,tx,receipt);return status==ArchiveStatus::Ok?unsigned(receipt.incoming?hw::TradePhase::Applied:hw::TradePhase::Aborted):0u;};
  liveLink=std::make_unique<hw::LinkRuntime>(game,playerPlatform.profile(),familyArchive,std::move(io));
@@ -726,7 +732,7 @@ extern "C" void app_main() {
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
     hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_answer=[](unsigned phase){return hw::openingAnswer(playerPlatform.profile(),phase);};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
-    hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.bond_time_available=[](){return hw::bondTimeAvailable(playerPlatform.profile(),game);};hooks.complete_bond_time=completeBondTime;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
+    hooks.bond_gift_count=[](unsigned tier){return hw::bondGiftCount(game,playerPlatform.profile(),tier);};hooks.buy_bond_gift=buyBreedingGift;hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.bond_time_available=[](){return hw::bondTimeAvailable(playerPlatform.profile(),game);};hooks.complete_bond_time=completeBondTime;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&((1ull<<46)-1);};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;
@@ -803,7 +809,7 @@ extern "C" void app_main() {
       if(spoken.session_id==voiceSession){
         if(spoken.recognized&&voiceMonster<game.monsterCount){
           const auto reply=petConversation.ask(game.monsters[voiceMonster],spoken.intent_id,actualElapsed());
-          dispatch({ActionKind::TalkCare,voiceMonster});
+          const auto beforeTalk=careMeters(game.monsters[voiceMonster]);const auto talked=dispatch({ActionKind::TalkCare,voiceMonster});if(talked)hw_ui_talk_progress(voiceMonster,beforeTalk.talking,beforeTalk.affection);
           const auto& m=game.monsters[voiceMonster];
           ESP_LOGI(TAG,"Pet reply: species=%u mood=%u",m.species,static_cast<unsigned>(reply.mood));
           hw_ui_pet_reaction(static_cast<UiPetExpression>(reply.mood),voiceMonster);

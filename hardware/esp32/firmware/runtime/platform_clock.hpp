@@ -49,6 +49,7 @@ struct PlatformProfile {
   bool linkDevice=false; // Permanent, non-discardable Link key item.
   std::uint8_t linkQuest=0,linkLesson=0;
   bool mindlink=false;
+  std::uint16_t rareBondGifts[3]{}; // 2/3/4-star bag stock; basic gifts keep their original State counter.
 };
 constexpr std::size_t kPlatformProfileBytes=192;
 inline void syncDailySteps(PlatformProfile& p,const hearthwild::State& s){

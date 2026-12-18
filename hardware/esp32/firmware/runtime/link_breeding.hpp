@@ -1,5 +1,6 @@
 #pragma once
 #include "link_trade.hpp"
+#include "breeding_gifts.hpp"
 #include <tuple>
 namespace hw {
 inline bool linkBreedEligible(const State& s,unsigned i){
@@ -21,18 +22,19 @@ inline const char* linkBreedPairReason(const LinkPassport& host,const LinkPasspo
  if(plan.childSpecies==20&&!((a.species==19&&b.species==18)||(a.species==18&&b.species==19)))return "Nythera requires Wishmane + an unrelated Aurorook.";
  return nullptr;
 }
-inline bool applyLinkBreeding(State& s,FamilyArchive& archive,ArchiveBatch& scratch,const TradeEscrow& escrow,const LinkPassport& peer){
+inline bool applyLinkBreeding(State& s,FamilyArchive& archive,ArchiveBatch& scratch,const TradeEscrow& escrow,const LinkPassport& peer,PlatformProfile* profile=nullptr){
  if(!escrow.breeding||!sameId(s.gameUuid,escrow.game)||escrow.phase!=TradePhase::Commit)return false;
  TradeReceipt receipt{};const auto prior=archive.tradeReceipt(s.gameUuid,s.archiveHead,escrow.tx,receipt);
  if(prior==ArchiveStatus::Ok)return receipt.incoming&&receipt.outgoing==escrow.outgoing;
  if(prior!=ArchiveStatus::Missing)return false;
  unsigned index=0;while(index<s.monsterCount&&s.monsters[index].id!=escrow.outgoing)++index;
  if(!linkBreedEligible(s,index))return false;
+ if(escrow.enhanced&&escrow.giftTier&&((escrow.giftTier==1&&!s.inventory.gifts)||(escrow.giftTier>=2&&(!profile||!profile->rareBondGifts[escrow.giftTier-2]))))return false;
  LinkPassport local;if(!exportPassport(s,archive,index,local))return false;
  const auto& host=escrow.coordinator?local:peer;const auto& guest=escrow.coordinator?peer:local;
  if(linkBreedPairReason(host,guest))return false;
  const auto plan=breedingSpellOptions(host.monster,guest.monster);
- Monster egg{};if(!makeLinkEgg(egg,host.monster,guest.monster,escrow.inherited,escrow.tx.low^(escrow.tx.high*0x9e3779b97f4a7c15ull),escrow.coordinator?0:1,s.wallMinute))return false;
+ Monster egg{};if(!makeLinkEgg(egg,host.monster,guest.monster,escrow.inherited,escrow.tx.low^(escrow.tx.high*0x9e3779b97f4a7c15ull),escrow.coordinator?0:1,s.wallMinute,escrow.giftTier,escrow.peerGiftTier,escrow.enhanced))return false;
  auto head=s.archiveHead;
  auto append=[&](ArchiveRecord record){scratch.count=1;scratch.records[0]=record;ArchiveRef next{};if(archive.appendBatch(s.gameUuid,head,scratch,next)!=ArchiveStatus::Ok)return false;head=next;return true;};
  std::map<EntityId,EntityId> ids;
@@ -57,7 +59,7 @@ inline bool applyLinkBreeding(State& s,FamilyArchive& archive,ArchiveBatch& scra
  const unsigned last=s.monsterCount-1;
  for(unsigned j=index;j<last;++j){s.monsters[j]=s.monsters[j+1];s.lineage[j]=s.lineage[j+1];}
  for(unsigned j=0;j<s.partyCount;){if(s.party[j]==index){for(unsigned k=j+1;k<s.partyCount;++k)s.party[k-1]=s.party[k];s.party[--s.partyCount]=0;}else{if(s.party[j]>index)--s.party[j];++j;}}
- s.featuredSlot=0;s.monsters[last]=egg;s.lineage[last]={egg.id,pa,pb,generation};--s.ownedSpecies[outgoing.species];++s.ownedSpecies[plan.childSpecies];s.catalog[plan.childSpecies]=1;--s.inventory.food;s.pendingRecruitId=egg.id;
+ s.featuredSlot=0;s.monsters[last]=egg;s.lineage[last]={egg.id,pa,pb,generation};--s.ownedSpecies[outgoing.species];++s.ownedSpecies[plan.childSpecies];s.catalog[plan.childSpecies]=1;--s.inventory.food;if(escrow.enhanced&&escrow.giftTier){if(escrow.giftTier==1)--s.inventory.gifts;else --profile->rareBondGifts[escrow.giftTier-2];}s.pendingRecruitId=egg.id;
  for(unsigned j=0;j<s.affectionCount;){if(s.affection[j].a==outgoing.id||s.affection[j].b==outgoing.id){for(unsigned k=j+1;k<s.affectionCount;++k)s.affection[k]=s.affection[k+1];s.affection[--s.affectionCount]={};}else ++j;}
  ArchiveRecord done{};done.kind=ArchiveRecordKind::Trade;done.trade={escrow.tx,outgoing.id,egg.id};if(!append(done))return false;
  s.archiveHead=head;sealState(s);return validateState(s)&&validateFamilyState(s,archive)==ArchiveStatus::Ok;

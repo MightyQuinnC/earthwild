@@ -206,6 +206,7 @@ struct Result {
 struct Inheritance {
   std::uint8_t spells[kInheritedSpellLimit], spellCount, passives[1], passiveCount;
   bool confirmed = false;
+  std::uint8_t giftTier=0; // Optional single pre-breeding Bond Gift; not persisted in State.
 };
 struct SpellPlan {
   std::uint8_t childSpecies = kNoIndex, naturalSpells[kNaturalSpellLimit]{};
@@ -220,7 +221,9 @@ std::uint8_t wildEncounterWeight(std::uint8_t species);
 bool speciesVisibleInCatalog(const State&, std::uint8_t species);
 SpellPlan breedingSpellOptions(const Monster&, const Monster&);
 SpellPlan breedingSpellOptions(const State&, std::uint8_t parentA, std::uint8_t parentB);
-bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute);
+unsigned bondGiftBonus(unsigned tier);
+unsigned perfectBreedChance(const Monster&,const Monster&,unsigned teamBond,unsigned giftTier=0,bool link=false,unsigned peerGiftTier=0);
+bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute,unsigned giftTier=0,unsigned peerGiftTier=0,bool enhanced=false);
 State createGame(std::uint32_t seed=742801, std::uint64_t wallMinute=480);
 Result act(State&, Action, const FamilyArchive* archive=nullptr);
 Result breed(State&, std::uint8_t parentA, std::uint8_t parentB,

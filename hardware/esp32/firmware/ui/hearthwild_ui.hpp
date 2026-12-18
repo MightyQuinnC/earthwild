@@ -53,6 +53,8 @@ struct UiHooks {
   std::uint64_t (*learned_hints)() = nullptr;
   int (*claim_hint)(unsigned source, unsigned detail) = nullptr;
   Result (*dispatch)(Action) = nullptr;
+  unsigned (*bond_gift_count)(unsigned tier) = nullptr;
+  Result (*buy_bond_gift)(unsigned tier,unsigned quantity) = nullptr;
   Result (*breed)(unsigned char, unsigned char, const Inheritance &) = nullptr;
   void (*set_clock)(unsigned short hour, unsigned short minute) = nullptr;
   void (*wifi_connect)(const char *ssid, const char *password) = nullptr;
@@ -132,3 +134,5 @@ bool hw_ui_birthday_size(std::uint32_t &width, std::uint32_t &height);
 bool hw_ui_birthday_render_tile(std::uint32_t offsetY);
 void hw_ui_birthday_export_end();
 } // namespace hearthwild
+
+namespace hearthwild { void hw_ui_talk_progress(unsigned char index,unsigned previousTalk,unsigned previousAffection); }

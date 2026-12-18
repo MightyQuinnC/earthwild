@@ -420,7 +420,7 @@ bool canPitchCamp(const State& s) {
 }
 
 ShopOffer shopOffer(const State& s, ShopItem item) {
- static constexpr const char* names[]={"Food","Meat","Glazed Meat","Star Roast","Medicine","Ether","Courtship gift","Revival seed"};
+ static constexpr const char* names[]={"Food","Meat","Glazed Meat","Star Roast","Medicine","Ether","Bond Gift","Revival seed"};
  static constexpr std::uint16_t prices[]={8,12,30,60,15,18,15,25};
  static constexpr unsigned requiredTier[]={0,0,2,3,0,1,2,0};
  const auto index=static_cast<unsigned>(item);
@@ -550,7 +550,13 @@ SpellPlan breedingSpellOptions(const State& s,std::uint8_t a,std::uint8_t b){
  if(a>=s.monsterCount||b>=s.monsterCount||a==b)return {};
  return breedingSpellOptions(s.monsters[a],s.monsters[b]);
 }
-bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute){
+unsigned bondGiftBonus(unsigned tier){static constexpr unsigned bonuses[]={0,25,75,150,300};return tier<=4?bonuses[tier]:0;}
+unsigned perfectBreedChance(const Monster& a,const Monster& b,unsigned teamBond,unsigned giftTier,bool link,unsigned peerGiftTier){
+ const unsigned bond=link?0:std::min(100u,teamBond);
+ return 5+bond*bond/200+(perfectIVs(a)?20:0)+(perfectIVs(b)?20:0)+(link?25:0)+bondGiftBonus(giftTier)+(link?bondGiftBonus(peerGiftTier):0);
+}
+bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute,unsigned giftTier,unsigned peerGiftTier,bool enhanced){
+ if(giftTier>4||peerGiftTier>4)return false;
  if(host.species>=kSpeciesCount||guest.species>=kSpeciesCount||ordinal>1)return false;
  const auto plan=breedingSpellOptions(host,guest);
  if((inherited&~plan.inheritedMask)||bitCount(inherited)>kInheritedSpellLimit)return false;
@@ -558,7 +564,7 @@ bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask
  std::uint32_t rng=static_cast<std::uint32_t>(seed^(seed>>32)^(0x9e3779b9u*(ordinal+1)));
  Monster m{};m.id=m.lineageId=ordinal+1;m.species=plan.childSpecies;m.sex=mixedRandom(rng)%2;m.stage=m.growthShownStage=1;m.level=1;
  const unsigned depth=std::min(63u,1+std::max(breedingDepth(host),breedingDepth(guest)));
- const unsigned chance=5+(perfectIVs(host)?20:0)+(perfectIVs(guest)?20:0);
+ const unsigned chance=enhanced?perfectBreedChance(host,guest,0,giftTier,true,peerGiftTier):5+(perfectIVs(host)?20:0)+(perfectIVs(guest)?20:0);
  m.grade=0x80|depth|(mixedRandom(rng)%10000<chance?0x40:0);m.bond=60;m.hunger=m.playNeed=20;m.cleanliness=80;
  setCareReserve(m.awakeHungerMinutes,50);setCareReserve(m.awakePlayMinutes,50);assignLearnSchedule(m,mixedRandom(rng));m.careDay=static_cast<std::uint32_t>(wallMinute/1440);
  m.passiveCount=1;m.passives[0]=static_cast<unsigned>(kSpecies[m.species].family)%4;
@@ -571,6 +577,8 @@ State createGame(std::uint32_t seed,std::uint64_t minute){State s{};s.magic=kMag
 
 Result breed(State& s,std::uint8_t a,std::uint8_t b,const Inheritance& choices,const FamilyArchive* archive){
  auto r=breedingCheck(s,a,b,archive);if(!r)return r;
+ if(choices.giftTier>4)return result(Error::Invalid,"Choose a valid Bond Gift rarity.");
+ if(choices.giftTier==1&&!s.inventory.gifts)return result(Error::NeedItem,"Bring a Bond Gift or choose no gift.");
  const auto x=s.monsters[a],y=s.monsters[b];const auto plan=breedingSpellOptions(s,a,b);
  if(plan.childSpecies==20)return result(Error::Locked,"Nythera requires Wishmane + Aurorook through Link breeding with another player.");
  Inheritance selected=choices;
@@ -589,9 +597,10 @@ Result breed(State& s,std::uint8_t a,std::uint8_t b,const Inheritance& choices,c
  s.inventory.food-=kNestingFoodCost;
  if(random(s)%1000>=fertility){r=result(Error::None,"A quiet nesting visit. No egg this time; your companions remain unpaired.",Changed);finishResult(s,r);return r;}
  const bool twins=random(s)%100==0;const unsigned count=twins?2:1;
+ if(choices.giftTier==1)--s.inventory.gifts;
  for(unsigned i=0;i<count;++i){
   auto& baby=makeMonster(s,child,static_cast<Sex>(random(s)%2),x.lineageId,y.lineageId);const unsigned depth=std::min(63u,1+std::max(breedingDepth(x),breedingDepth(y)));
-  const unsigned team=affection(s,x.id,y.id,archive),chance=5+team*team/200+(perfectIVs(x)?20:0)+(perfectIVs(y)?20:0);
+  const unsigned team=affection(s,x.id,y.id,archive),chance=perfectBreedChance(x,y,team,choices.giftTier);
   baby.grade=0x80|depth|(random(s)%10000<chance?0x40:0);
   for(unsigned j=0;j<selected.spellCount;++j){baby.activeSpells[baby.activeCount++]=selected.spells[j];baby.spellHistory|=1u<<selected.spells[j];}
   for(unsigned j=0;j<selected.passiveCount;++j)if(!hasPassive(baby,static_cast<Passive>(selected.passives[j]))&&baby.passiveCount<2)baby.passives[baby.passiveCount++]=selected.passives[j];
@@ -863,6 +872,7 @@ Result act(State& s,Action a,const FamilyArchive* archive){
  case ActionKind::UseMedicine:case ActionKind::UseEther:{if(a.a>=s.monsterCount)return fail(Error::Invalid,"Choose a companion.");if(!inParty(s,a.a))return fail(Error::NoParty,"Choose a companion in your party.");auto& m=s.monsters[a.a];if(m.hibernating)return fail(Error::Sleeping,"Wake this companion from hibernation first.");if(!m.hp)return fail(Error::NoTarget,"Use a revival seed for a knocked-out companion.");const auto st=stats(m);if(a.kind==ActionKind::UseMedicine){if(!s.inventory.medicine)return fail(Error::NeedItem,"Buy medicine at a shop.");if(!m.hp)return fail(Error::NoTarget,"Use a revival seed or a full rest for a knocked-out monster.");if(m.hp>=st.hp)return fail(Error::Invalid,"This companion is already healthy.");--s.inventory.medicine;m.hp=std::min<unsigned>(st.hp,m.hp+medicineHealing(m));}else{if(!s.inventory.ether)return fail(Error::NeedItem,"No ether remains.");if(m.mp>=st.mp)return fail(Error::Invalid,"This companion already has full magic.");--s.inventory.ether;m.mp=std::min<unsigned>(st.mp,m.mp+14);}break;}
  case ActionKind::SetDirection:if(a.a>3)return fail(Error::Invalid,"Choose a compass direction.");if(s.world.direction!=a.a)s.world.stepRemainder=0;s.world.direction=a.a;break;
  case ActionKind::DiscardItem:{
+  if(a.a==7)return fail(Error::Locked,"Bond Gifts are only consumed during breeding.");
   if(s.event.type!=EncounterType::None||s.pendingRecruitId)return fail(Error::Busy,"Finish the encounter first.");
   auto& v=s.inventory;
   std::uint16_t* items[]={&v.food,&v.treats[0],&v.treats[1],&v.treats[2],&v.medicine,&v.ether,&v.feathers,&v.gifts,&v.wood,&v.stone,&v.dust,&v.revivals};
@@ -943,7 +953,7 @@ Result act(State& s,Action a,const FamilyArchive* archive){
  if(a.c==1){s.interactUntilSecond=s.elapsedSecond+9;break;}
  if(!s.interactUntilSecond||s.elapsedSecond+1<s.interactUntilSecond)return fail(Error::Busy,"Let the play fight finish first.");
  auto* friendship=pair(s,x.id,y.id,true,archive);if(!friendship)return fail(Error::ArchiveUnavailable,"Friendship record unavailable.");friendship->value=std::min(100u,unsigned(friendship->value)+6);friendship->separatedAwakeMinutes=0;s.interactUntilSecond=0;++x.playsToday;++y.playsToday;x.bond=std::min(100u,unsigned(x.bond)+1);y.bond=std::min(100u,unsigned(y.bond)+1);x.playNeed=x.playNeed>10?x.playNeed-10:0;y.playNeed=y.playNeed>10?y.playNeed-10:0;break;}
- case ActionKind::CourtshipGift:{if(a.a>=s.monsterCount||a.b>=s.monsterCount||a.a==a.b)return fail(Error::Invalid,"Choose two companions.");if(!atHome(s)&&!s.world.camp)return fail(Error::NeedHome,"Share a gift at home or camp.");const auto& x=s.monsters[a.a];const auto& y=s.monsters[a.b];if(x.stage!=3||y.stage!=3)return fail(Error::NotAdult,"Courtship is for Adults.");if(x.sex==y.sex)return fail(Error::SameSex,"Choose a male and female.");if(s.archiveHead.sequence){bool relation=true;if(!archive||archive->related(s.gameUuid,s.archiveHead,x.id,y.id,relation)!=ArchiveStatus::Ok)return fail(Error::ArchiveUnavailable,"Family records are unavailable. Nothing was spent.");if(relation)return fail(Error::Related,"Choose unrelated companions.");}else if(related(s,x.id,y.id,archive))return fail(Error::Related,"Choose unrelated companions.");if(x.bred||y.bred)return fail(Error::AlreadyPaired,"These companions have already chosen partners.");if(x.hibernating||y.hibernating||x.sleeping||y.sleeping)return fail(Error::Sleeping,"Let both companions wake first.");if(!s.inventory.gifts)return fail(Error::NeedItem,"Buy a courtship gift at a shop.");auto* p=pair(s,x.id,y.id,true,archive);if(!p)return fail(Error::ArchiveUnavailable,"Friendship records are unavailable. Nothing was spent.");--s.inventory.gifts;p->value=std::min<unsigned>(100,p->value+12);r=result(Error::None,"A shared gift warmed their friendship.");break;}
+ case ActionKind::CourtshipGift:return fail(Error::Locked,"Bond Gifts are used only just before breeding; they do not increase Team Bond.");
  case ActionKind::LearnSpell: {
   if(a.a>=s.monsterCount||a.b>=kSpellCount)return fail(Error::Invalid,"Choose a learned spell.");
   auto& m=s.monsters[a.a];const SpellMask bit=1u<<a.b;
