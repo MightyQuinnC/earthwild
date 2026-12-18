@@ -1,0 +1,32 @@
+{
+  "version": "0.1.81",
+  "source_commit": "a2c9a8f3bbe5e5b543766d1a25ba04639d4d6087",
+  "github_commit": "dba37b2342b0b54c2bd63a82eb44d8dcaa7ce042",
+  "site_source_commit": "2b46782a2b6c53e95f4e0385d1c04ca57016e8b4",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_bf0ed3d0cf048191988b462b3a0ba86b",
+  "deployment_id": "appgdep_6b256657b6488191a481f42964ae211f",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 81,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.81.bin",
+    "format": 1,
+    "sha256": "698309665dae2caa58a7d07d9d5430c06efc6e8813f820e4b2b3900d5b37443e",
+    "size": 13561184,
+    "version": "0.1.81"
+  },
+  "checks": [
+    "Native watch206 and shared WASM builds passed; 13MiB OTA partitions unchanged, application leaves 70304 bytes free",
+    "Full host regression suite passed including legacy saves and profiles, family archives, paired sidecars, care/growth, combat, travel, camping and power/Wi-Fi",
+    "Two-peer Link breeding simulation: ordinary recipes, spell selection, Wishmane+Aurorook Nythera, 32 message-boundary interruption/reboot recoveries, one egg per owner, one Food charge and permanent parent departure",
+    "Sibling eggs preserve shared global parent origins across saves; after hatching, shared ancestry is detected and further sibling breeding rejected",
+    "Duplicate application receipts do not create additional eggs or charge food; old 86-byte trade metadata remains readable beside 91-byte breeding metadata",
+    "Existing battle and trade protocol tests passed, including 24 trade interruption cases, confirmation identity and radio shutdown",
+    "410x502 UI reviewed: Breed menu, adult selection, explicit genders/parents/egg species, permanent-goodbye warning, paginated inheritance choice, invalid-family refusal, golden egg and archived-parent goodbye completion",
+    "16-page Chapter One guide regenerated; source/version/checksum checks passed; every page rendered and visually inspected"
+  ],
+  "preservation": "State4/Monster128 and save-bank schema3 retained. Existing Nytheras, other monsters, inventory, settings, Wi-Fi and family history remain compatible. No reset, erase or USB flash. Only deliberately confirmed Link parents depart. New optional breeding escrow extends the existing dual-key Link sidecar; gameplay and OTA activation remain blocked during pending transactions.",
+  "hardware_installation": "Owner OTA installation and physical two-watch breeding test pending; software transport and recovery tests passed.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
