@@ -1,3 +1,4 @@
+#include "../runtime/town_districts.hpp"
 #include "../runtime/town_dialogue.hpp"
 #include "../runtime/link_story.hpp"
 #include "companion_motion.hpp"
@@ -116,7 +117,7 @@ enum class Command {
   Enter,
   TownTalk,
   TownInteract,
-  TownExit,
+  TownExit, DistrictDoor, TownVisitorTap,
   TownTap, TownObjectTap, RenameStart, RenameSave, RenameKey, InnRest, InnService, DisplayAdjust, DisplaySave, DisplaySound, FriendGroom, IntroBack,
   StableService, StableChoose, StableSwapChoose,
   RecipeSelect, CookbookSelect, CookConfirm, ChestMode, ChestSelect, ChestQty, ChestConfirm,
@@ -331,6 +332,8 @@ struct Context {
   bool noticeMore=false,storyMore=false;
   int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 40;
   int town = -1, travelTown = 0;
+  bool monsterDistrict=false, districtTransition=false;
+  lv_obj_t* districtDoor=nullptr;lv_obj_t* districtVisitor=nullptr;
   int travelCell = 40;
   lv_obj_t* townGuardian=nullptr;
   Position player{3, 6}, followers[3]{{3, 6}, {2, 6}, {1, 6}};
@@ -847,9 +850,9 @@ const char *town_names[] = {"Lanternford", "Copperbell", "Mossmarket"};
 // flags, inventions, travel routes, or save mutations are introduced by dialogue.
 const char *town_story(unsigned town) {
   static const char *before[] = {
-      "Mallow used to win every lantern-festival match. It still calls itself champion. Fern says someone ought to give it a proper challenge. Look north, by the lantern.",
-      "Ticktock kept the workshop running when the makers left. Now it checks everyone's work, including Neri's. You'll find our self-appointed master on the west side.",
-      "Ruckus made its name guarding the dock. These days every delivery becomes a strength contest. Iona could use a little peace. Try the east side; you'll hear it first."};
+      "Mallow used to win every lantern-festival match. It still calls itself champion. Fern says someone ought to give it a proper challenge. Take the east passage to Festival Grove.",
+      "Ticktock kept the workshop running when the makers left. Now it checks everyone's work, including Neri's. You'll find our self-appointed master beyond the east passage, in Makers' Yard.",
+      "Ruckus made its name guarding the dock. These days every delivery becomes a strength contest. Iona could use a little peace. Take the east passage to the waterfront; you'll hear it first."};
   static const char *listening[] = {
       "Mallow finally met its match. It insists the lantern ceremony needs a rematch next year. Fern has already started planning; first we need to repair the town.",
       "Ticktock admitted your team was adequate. From Ticktock, that's practically applause. Neri needs supplies to reopen the workshop with room for everyone.",
@@ -1097,7 +1100,7 @@ void draw_sleep_scene(){
   button(g.scene,innLeft?"Leave rest early":"Wake party",72,g.innRoom?190:260,224,48,Command::WakeParty);
 }
 Position guardian_position(int town){
- static const Position places[]={{2,1},{0,3},{6,3}};
+ static const Position places[]={{2,1},{4,1},{4,5}};
  return places[town>=0&&town<3?town:0];
 }
 const char* guardian_greeting(int town){
@@ -1112,15 +1115,18 @@ const char* guardian_greeting(int town){
  return g.s->world.guardianDefeated[town]?after[town]:before[town];
 }
 bool town_blocked(int x, int y) {
-  if(!g.homeTown&&!g.homeRoom&&!g.innRoom&&currentTown(*g.s)==2&&x==3&&y==0)return true;
+  if(!g.monsterDistrict&&!g.homeTown&&!g.homeRoom&&!g.innRoom&&currentTown(*g.s)==2&&x==3&&y==0)return true;
   if(g.homeRoom){
     if(x<0||x>6||y<0||y>6)return true;
     if(y==6&&x==3)return false;
     return x==0||x==6||y==0||y==6||((x==1||x==5)&&y<=2)||(x==3&&y==1)||((x==1||x==5)&&y==4);
   }
   if(g.homeTown)return x<0||x>6||y<0||y>6||((x<=1||x>=5)&&y>=5)||(x==2&&y==4);
+  const int town=currentTown(*g.s);
+  if(town>=0&&hw::townAtPeace(*g.s,town)&&y==3&&x==(g.monsterDistrict?5:1))return true;
+  if(y==3&&x==(g.monsterDistrict?0:6))return true; // Passage hit area, approached from the street.
   return x < 0 || x > 6 || y < 0 || y > 6 || ((x <= 1 || x >= 5) && (y <= 1 || y >= 5)) ||
-         (g.homeTown?(x==2&&y==4):(x==3&&(y==2||y==4))) || (!g.homeTown && currentTown(*g.s)>=0 && x==guardian_position(currentTown(*g.s)).x && y==guardian_position(currentTown(*g.s)).y && !guardianRecruited(*g.s,currentTown(*g.s)));
+         (g.homeTown?(x==2&&y==4):(x==3&&(y==2||y==4))) || (g.monsterDistrict && !g.homeTown && currentTown(*g.s)>=0 && x==guardian_position(currentTown(*g.s)).x && y==guardian_position(currentTown(*g.s)).y && !guardianRecruited(*g.s,currentTown(*g.s)));
 }
 void path_to(Position dest) {
   g.pathCount = g.pathCursor = 0;
@@ -1160,7 +1166,7 @@ void path_to(Position dest) {
     g.path[g.pathCount++] = reverse[i];
   g.lastWalk = lv_tick_get();g.moveNotBefore=0;
 }
-bool at_egg_shrine(){return !g.homeTown&&!g.homeRoom&&!g.innRoom&&g.s->world.inTown&&currentTown(*g.s)==2&&std::abs(g.player.x-3)+std::abs(g.player.y)<=1;}
+bool at_egg_shrine(){return !g.monsterDistrict&&!g.homeTown&&!g.homeRoom&&!g.innRoom&&g.s->world.inTown&&currentTown(*g.s)==2&&std::abs(g.player.x-3)+std::abs(g.player.y)<=1;}
 bool near(int x, int y) { return std::abs(g.player.x - x) + std::abs(g.player.y - y) <= 1; }
 void npc_bubble(lv_obj_t* parent,bool quest){
   const unsigned paper=quest?0xf39abc:0xfff8e5,border=0x172c32;
@@ -1175,13 +1181,15 @@ void draw_town() {
   int t = currentTown(*g.s);
   if (t < 0)
     t = 0;
-  const int sceneTown = g.homeTown ? -2 : t;
+  if(g.homeTown||(g.town>=0&&g.town%10!=t))g.monsterDistrict=false;
+  const int sceneTown = g.homeTown ? -2 : t+(g.monsterDistrict?10:0);
   if (g.town != sceneTown) {
     g.town = sceneTown;
-    g.player = {3, 6};
-    g.followers[0] = {2, 6};
-    g.followers[1] = {2, 5};
-    g.followers[2] = {3, 5};
+    if(!g.districtTransition){
+      g.player = g.monsterDistrict?Position{1,3}:Position{3,6};
+      g.followers[0] = {2, 6};g.followers[1] = {2, 5};g.followers[2] = {3, 5};
+    }
+    g.districtTransition=false;
     g.pathCount = 0;g.townFocus=-1;
   }
   bool lit = g.homeTown || g.s->world.guardianDefeated[t];
@@ -1195,7 +1203,7 @@ void draw_town() {
     }
   const Position buildings[]={{30,12},{250,12},{30,232},{250,232}};
   for(unsigned i=0;i<4;++i){
-    if(g.homeTown&&i<2)continue;
+    if(g.monsterDistrict||(g.homeTown&&i<2))continue;
     const auto at=buildings[i];auto* group=box(g.scene,at.x,at.y,88,88,0);lv_obj_set_style_bg_opa(group,LV_OPA_TRANSP,0);
     lv_obj_add_flag(group,LV_OBJ_FLAG_CLICKABLE);bind(group,Command::TownObjectTap,i);g.townObjects[i]=group;
     if(i==1&&!g.homeTown){auto* inn=lv_image_create(group);lv_image_set_src(inn,&innExteriorImage);lv_obj_remove_flag(inn,LV_OBJ_FLAG_CLICKABLE);if(!lit){lv_obj_set_style_image_recolor(inn,lv_color_hex(0x304052),0);lv_obj_set_style_image_recolor_opa(inn,LV_OPA_40,0);}}
@@ -1218,6 +1226,14 @@ void draw_town() {
       for(unsigned n=0;n<lv_obj_get_child_count(group);++n){auto* child=lv_obj_get_child(group,n);lv_obj_set_pos(child,lv_obj_get_x(child)-250,lv_obj_get_y(child)-232);}
     }
   }
+  if(g.monsterDistrict){
+    // Reuse detailed pixel assets: groves, a makers' yard and waterfront shelters.
+    for(unsigned i=0;i<4;++i){const auto at=buildings[i];tile(g.scene,"town",lit?2:1,at.x,at.y,88);}
+    const unsigned accent=t==0?0x66854e:t==1?0x9d8554:0x467f91;
+    for(unsigned i=0;i<5;++i){box(g.scene,38+i*11,116,7,7,accent);box(g.scene,274+i*11,218,7,7,accent);}
+    if(t==1){for(unsigned i=0;i<3;++i){box(g.scene,40+i*22,224,18,8,0x99764d);box(g.scene,46+i*22,218,6,6,0xc2ab74);}}
+    if(t==2){box(g.scene,32,294,304,22,0x37677d);for(unsigned i=0;i<10;++i)box(g.scene,38+i*30,302,20,2,0x76acb4);}
+  }
   for(unsigned i=0;i<4;++i)if(g.townObjects[i])town_decoration(g.townObjects[i]);
   if(g.homeTown&&!opening_cinematic())hud_label(g.scene,"Stable",30,246,88,LV_TEXT_ALIGN_CENTER);
   for (int y = 0; y < 7; ++y)
@@ -1230,21 +1246,37 @@ void draw_town() {
       }
   for(unsigned i=0;i<(g.homeTown?1u:2u);++i){
     const int y=g.homeTown?4:i?4:2,x=g.homeTown?2:3;auto* group=box(g.scene,30+x*44,12+y*44-24,44,68,0);lv_obj_set_style_bg_opa(group,LV_OPA_TRANSP,0);lv_obj_remove_flag(group,LV_OBJ_FLAG_SCROLLABLE);lv_obj_add_flag(group,LV_OBJ_FLAG_OVERFLOW_VISIBLE);lv_obj_add_flag(group,LV_OBJ_FLAG_CLICKABLE);
-    g.townObjects[4+i]=group;bind(group,Command::TownObjectTap,4+i);tile(group,"town",g.homeTown?10:9+i,0,24,44);
-    const bool quest=!g.homeTown&&(i?(!g.s->world.townRestored[t]||quest_attention(t)):!g.s->world.guardianDefeated[t]);
+    g.townObjects[4+i]=group;bind(group,Command::TownObjectTap,4+i);if(g.monsterDistrict)picture(group,hw::monsterResidentSpecies(t,i),3,0,24,44);
+    else tile(group,"town",g.homeTown?10:9+i,0,24,44);
+    const bool quest=g.monsterDistrict?(!lit&&i==0):!g.homeTown&&(i?(!g.s->world.townRestored[t]||quest_attention(t)):!g.s->world.guardianDefeated[t]);
     npc_bubble(group,quest);town_decoration(group);
   }
-  if(!g.homeTown&&!guardianRecruited(*g.s,t)){
+  if(g.monsterDistrict&&!g.homeTown&&!guardianRecruited(*g.s,t)){
     const auto guardAt=guardian_position(t);
     auto* guardian=box(g.scene,30+guardAt.x*44,12+guardAt.y*44,44,56,0);lv_obj_set_style_bg_opa(guardian,LV_OPA_TRANSP,0);lv_obj_add_flag(guardian,LV_OBJ_FLAG_OVERFLOW_VISIBLE);lv_obj_add_flag(guardian,LV_OBJ_FLAG_CLICKABLE);bind(guardian,Command::TownObjectTap,6);g.townGuardian=guardian;
     picture(guardian,guardianSpecies(t),3,-6,-10,56);town_decoration(guardian);
   }
-  if(!g.homeTown&&t==2){
+  if(!g.monsterDistrict&&!g.homeTown&&t==2){
     auto* shrine=box(g.scene,162,12,44,52,0);lv_obj_set_style_bg_opa(shrine,LV_OPA_TRANSP,0);lv_obj_add_flag(shrine,LV_OBJ_FLAG_CLICKABLE);bind(shrine,Command::ShrineTap);
     box(shrine,16,0,12,4,0xe8d999);box(shrine,10,4,24,4,0x9aa995);box(shrine,4,8,36,4,0xbdc9ae);box(shrine,0,12,44,6,0x70887d);
     box(shrine,6,18,6,26,0xc0cbb1);box(shrine,32,18,6,26,0xc0cbb1);box(shrine,8,18,2,26,0xe8e3bd);box(shrine,32,18,2,26,0xe8e3bd);
     box(shrine,16,20,12,22,0x314c4b);box(shrine,19,26,6,8,0xf3d477);box(shrine,14,36,16,6,0xa7b59d);box(shrine,4,44,36,4,0xbdc9ae);box(shrine,0,48,44,4,0x70887d);
     town_decoration(shrine);
+  }
+  if(!g.homeTown){
+    const int doorX=g.monsterDistrict?30:294;
+    auto* door=box(g.scene,doorX,140,44,52,0x43565a,2);g.districtDoor=door;
+    lv_obj_add_flag(door,LV_OBJ_FLAG_CLICKABLE);bind(door,Command::DistrictDoor);
+    box(door,5,5,34,43,0x172d31);box(door,9,9,26,35,lit?0x8fae7c:0x826743);
+    if(!lit){box(door,10,12,5,28,0x4b4539);box(door,27,12,5,28,0x4b4539);box(door,10,23,22,4,0xc6ac73);}
+    else{box(door,9,9,5,35,0xc3a572);box(door,30,9,5,35,0xc3a572);}
+    auto* name=hud_label(g.scene,hw::districtName(t,g.monsterDistrict),t==2&&!g.monsterDistrict?34:68,29,t==2&&!g.monsterDistrict?124:232,LV_TEXT_ALIGN_CENTER);lv_obj_set_style_text_font(name,&lv_font_montserrat_18,0);
+    hud_label(g.scene,g.monsterDistrict?"Town":"Passage",g.monsterDistrict?24:274,117,76,LV_TEXT_ALIGN_CENTER);
+    if(hw::townAtPeace(*g.s,t)){
+      const int x=g.monsterDistrict?5:1;
+      auto* visitor=box(g.scene,30+x*44,144,44,44,0);g.districtVisitor=visitor;lv_obj_set_style_bg_opa(visitor,LV_OPA_TRANSP,0);lv_obj_add_flag(visitor,LV_OBJ_FLAG_CLICKABLE);bind(visitor,Command::TownVisitorTap);
+      if(g.monsterDistrict)tile(visitor,"town",9,0,0,44);else picture(visitor,hw::monsterResidentSpecies(t,0),3,0,0,44);
+    }
   }
   for (int i = static_cast<int>(g.s->partyCount) - 1; i >= 0; --i) {
     const auto &m = g.s->monsters[g.s->party[i]];
@@ -3498,8 +3530,8 @@ void draw_panel() {
     lv_obj_add_flag(p,LV_OBJ_FLAG_CLICKABLE);bind(p,Command::TextNext);
     lv_obj_update_layout(p);lv_obj_remove_flag(p,LV_OBJ_FLAG_SCROLLABLE);
     const int town=currentTown(*g.s),height=lv_obj_get_content_height(p),width=lv_obj_get_content_width(p)-16;
-    const bool challenge=town>=0&&g.s->world.inTown&&!g.homeTown&&near(guardian_position(currentTown(*g.s)).x,guardian_position(currentTown(*g.s)).y)&&!guardianRecruited(*g.s,town);
-    const bool breeder=town==2&&g.s->world.inTown&&near(3,2)&&g.s->breederUnlocked;
+    const bool challenge=g.monsterDistrict&&g.townFocus==6&&town>=0&&g.s->world.inTown&&!g.homeTown&&near(guardian_position(currentTown(*g.s)).x,guardian_position(currentTown(*g.s)).y)&&!guardianRecruited(*g.s,town);
+    const bool breeder=!g.monsterDistrict&&town==2&&g.s->world.inTown&&near(3,2)&&g.s->breederUnlocked;
     const int reserve=challenge||breeder?102:42;g.bodyScroll=0;lv_obj_scroll_to_y(p,0,LV_ANIM_OFF);
     auto* text=label(p,dialogue_page(g.noticeText,g.noticeStart,width,std::max(28,height-reserve),g.noticeNext),8,0,width);
     lv_obj_set_style_text_font(text,dialogue_font(),0);lv_obj_set_style_text_line_space(text,4,0);
@@ -3894,6 +3926,7 @@ void render() {
   g.dirty = false;
   layout_watch_canvas();g.voiceOverlayLabel=nullptr;g.innTimerLabel=nullptr;
   if(!g.s->world.inTown)g.innRoom=false;
+  if(!g.s->world.inTown)g.monsterDistrict=false;
   if (!atHome(*g.s)){g.homeTown=false;g.homeRoom=false;g.stableVisit=false;}
   g.bindingCount = 0;
   g.observed = *g.s;
@@ -3911,7 +3944,7 @@ void render() {
     std::snprintf(g.setupDraft.playerName, sizeof(g.setupDraft.playerName), "%s",
                   lv_textarea_get_text(g.playerNameInput));
   if(g.petNameInput){std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",lv_textarea_get_text(g.petNameInput));g.petNameCursor=lv_textarea_get_cursor_pos(g.petNameInput);}
-  g.petNameInput=nullptr;g.townGuardian=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
+  g.petNameInput=nullptr;g.townGuardian=nullptr;g.districtDoor=g.districtVisitor=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
   art::release_mood_cache();art::release_nythera_cache();
@@ -4022,12 +4055,29 @@ void render() {
   g.observed = *g.s;
   g.observedValid = true;
 }
+void resident_notice(int town,unsigned resident,bool monsters){
+  if(town<0||town>2)return;
+  const bool peace=hw::townAtPeace(*g.s,town);
+  const unsigned source=2+town*2+resident%2;
+  const char* name=monsters?hw::monsterResidentName(town,resident):hw::discoveryHint(source*4).speaker;
+  const char* story=monsters?hw::monsterDistrictStory(town,resident,peace):hw::townConversation(*g.s,source);
+  const char* companion=g.s->partyCount?g.s->monsters[g.s->party[featuredPartySlot(*g.s)]].nickname:"";
+  char words[900];
+  std::snprintf(words,sizeof(words),"%s%s%s%s\n\n%s",!monsters&&*companion?companion:"",!monsters&&*companion?"? ":"",g.s->partyCount?hw::residentReaction(town,monsters,peace,resident):"A traveler? You came alone.","",story);
+  hw_ui_notice(name,words);
+}
+void change_district(){
+  if(g.homeTown||g.homeRoom||g.innRoom||!g.s->world.inTown||currentTown(*g.s)<0||party_sleeping())return;
+  g.monsterDistrict=!g.monsterDistrict;g.districtTransition=true;g.pathCount=g.pathCursor=0;g.townFocus=-1;g.town=-1;
+  g.player=g.monsterDistrict?Position{1,3}:Position{5,3};
+  g.followers[0]={g.monsterDistrict?2:4,3};g.followers[1]={g.monsterDistrict?2:4,4};g.followers[2]={g.monsterDistrict?2:4,5};close();g.dirty=true;
+}
 bool npc_hint(unsigned source){
   if(!g.hooks.claim_hint)return false;
   const int id=g.hooks.claim_hint(source,0);
   if(id<0){cue(UiCue::Error);return true;}
   const auto h=hw::discoveryHint(id);
-  char conversation[768];std::snprintf(conversation,sizeof(conversation),"%s\n\n%s",hw::townConversation(*g.s,source),h.text);
+  char conversation[768];std::snprintf(conversation,sizeof(conversation),"%s\n\n%s\n\n%s",source>=2?hw::residentReaction((source-2)/2,false,hw::townAtPeace(*g.s,(source-2)/2),source%2):"",hw::townConversation(*g.s,source),h.text);
   hw_ui_notice(h.speaker,conversation);return true;
 }
 void talk() {
@@ -4040,10 +4090,13 @@ void talk() {
     cue(UiCue::Error);
     return;
   }
+  if(g.monsterDistrict){
+    if(near(3,2))resident_notice(t,0,true);else if(near(3,4))resident_notice(t,1,true);else cue(UiCue::Error);
+    return;
+  }
   if (near(3, 2)) {
     if (!g.s->world.guardianDefeated[t]) {
-      const unsigned source=2+t*2;
-      hw_ui_notice(hw::discoveryHint(source*4).speaker,hw::townConversation(*g.s,source));
+      resident_notice(t,0,false);
     } else if (t == 2 && !g.s->breederUnlocked) {
       auto r = dispatch({ActionKind::VisitBreeder});
       if (r)
@@ -4060,7 +4113,7 @@ void talk() {
     }
   } else if (near(3, 4)) {
     if (!g.s->world.guardianDefeated[t])
-      hw_ui_notice(t == 0 ? "Mara" : t == 1 ? "Tobin" : "Orrin",hw::townConversation(*g.s,t == 0 ? 3 : t == 1 ? 5 : 7));
+      resident_notice(t,1,false);
     else
       open(Panel::Quest);
   } else
@@ -4070,15 +4123,20 @@ void talk() {
 void interact() {
   if(at_egg_shrine()&&(g.townFocus==7||g.townFocus<0)){g.townFocus=-1;open(Panel::Shrine);return;}
   if(g.innRoom){open(Panel::Inn);return;}
+  if(!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&g.townFocus==10&&near(g.monsterDistrict?0:6,3)){change_district();return;}
+  if(!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&g.townFocus==11&&near(g.monsterDistrict?5:1,3)){
+    const int t=currentTown(*g.s);const bool human=g.monsterDistrict;
+    hw_ui_notice(human?(t==0?"Fern":t==1?"Neri":"Iona"):hw::monsterResidentName(t,0),human?"I used to stop at the passage. Now I come through to visit. Your companions are welcome on either side, too.":"I came through to see the town for myself. Your human can walk with us. You'd better come too!");return;
+  }
   if(g.pathCursor<g.pathCount){cue(UiCue::Error);return;}
   if(!g.homeRoom&&g.townFocus>=4&&g.townFocus<6){
     const bool adjacent=g.homeTown?g.townFocus==4&&near(2,4):near(3,g.townFocus==4?2:4);
     if(adjacent){talk();return;}
   }
   const int guardianTown=currentTown(*g.s);
-  if(!g.homeRoom&&!g.homeTown&&guardianTown>=0&&g.s->world.inTown&&near(guardian_position(currentTown(*g.s)).x,guardian_position(currentTown(*g.s)).y)&&!guardianRecruited(*g.s,guardianTown)){
+  if(g.monsterDistrict&&!g.homeRoom&&!g.homeTown&&guardianTown>=0&&g.s->world.inTown&&near(guardian_position(currentTown(*g.s)).x,guardian_position(currentTown(*g.s)).y)&&!guardianRecruited(*g.s,guardianTown)){
     static const char* names[]={"Mallow","Ticktock","Ruckus"};
-    hw_ui_notice(names[guardianTown],guardian_greeting(guardianTown));return;
+    g.townFocus=6;hw_ui_notice(names[guardianTown],guardian_greeting(guardianTown));return;
   }
   if(g.homeRoom){
     if(opening_active()&&opening_phase()==4&&g.player.x==3&&g.player.y==6){leave_opening_room();return;}
@@ -4103,6 +4161,7 @@ void interact() {
   int t = currentTown(*g.s);
   if (t < 0)
     return;
+  if(g.monsterDistrict){talk();return;}
   if (near(1, 2)) {
     if (g.s->world.guardianDefeated[t])
       open(Panel::Shop);
@@ -4407,6 +4466,7 @@ void command(Command c, int a, int b) {
         g.dirty = true;
       } else close();
     } else if(party_sleeping()){break;}
+    else if(g.monsterDistrict){change_district();}
     else if(g.innRoom){g.innRoom=false;g.player=g.houseReturn;g.pathCount=g.pathCursor=0;g.dirty=true;}
     else if(g.homeRoom){
       g.homeRoom=false;g.player=g.houseReturn;g.followers[0]={4,4};g.followers[1]={4,3};g.followers[2]={5,3};g.pathCount=g.pathCursor=0;g.town=-2;g.dirty=true;
@@ -4584,13 +4644,22 @@ void command(Command c, int a, int b) {
     } else if (dispatch({ActionKind::SetCamp, 0})) close();
     break;
   case Command::Enter:
-    if (dispatch({ActionKind::EnterTown})) { g.town = -1; close(); }
+    if (dispatch({ActionKind::EnterTown})) { g.monsterDistrict=false;g.town = -1; close(); }
     break;
+  case Command::DistrictDoor:
+    if(g.homeTown||g.homeRoom||g.innRoom||!g.s->world.inTown||party_sleeping())break;
+    g.townFocus=10;if(near(g.monsterDistrict?0:6,3)){change_district();break;}
+    path_to({g.monsterDistrict?1:5,3});break;
+  case Command::TownVisitorTap:
+    if(!g.s->world.inTown||g.homeTown||!hw::townAtPeace(*g.s,currentTown(*g.s)))break;
+    g.townFocus=11;if(near(g.monsterDistrict?5:1,3)){interact();break;}
+    path_to({g.monsterDistrict?4:2,3});break;
   case Command::TownObjectTap:{
     if(party_sleeping()||a<0||a>6||(g.homeTown&&(a<2||a==5))){break;}g.townFocus=a;
-    if(a==6){if(g.townGuardian){town_reaction(6);const auto pos=guardian_position(currentTown(*g.s));path_to({pos.x==0?1:pos.x==6?5:2,pos.x==2?2:pos.y});g.moveNotBefore=lv_tick_get()+180;}break;}
+    if(a==6){if(g.monsterDistrict&&g.townGuardian){town_reaction(6);const auto pos=guardian_position(currentTown(*g.s));path_to({pos.x,pos.y==1?2:4});g.moveNotBefore=lv_tick_get()+180;}break;}
     if(g.homeTown&&a==4){town_reaction(4);path_to({3,4});g.moveNotBefore=lv_tick_get()+180;break;}
     const Position destinations[]={{1,2},{5,2},{1,4},{5,4},{4,2},{4,4}};
+    if(g.monsterDistrict&&a<4){g.townFocus=-1;break;}
     town_reaction(a);path_to(destinations[a]);g.moveNotBefore=lv_tick_get()+180;break;
   }
   case Command::TownTap:
@@ -4653,12 +4722,14 @@ void command(Command c, int a, int b) {
     dispatch({ActionKind::RestoreTown});
     break;
   case Command::Challenge:
+    if(!g.monsterDistrict||currentTown(*g.s)<0||!near(guardian_position(currentTown(*g.s)).x,guardian_position(currentTown(*g.s)).y)){cue(UiCue::Error);break;}
     if (dispatch({ActionKind::ChallengeGuardian})) close();
     break;
   case Command::TownInteract:
     interact();
     break;
   case Command::TownExit:
+    if(g.monsterDistrict){change_district();break;}
     if (near(3, 6)) {
       if (dispatch({ActionKind::LeaveTown})) {
         g.homeTown = false;
@@ -5540,7 +5611,7 @@ void hw_ui_tick() {
       slide_object(g.townAvatar,36+g.player.x*44,14+g.player.y*44);
       for(unsigned i=0;i<g.s->partyCount;++i)slide_object(g.townFollowers[i],30+g.followers[i].x*44,12+g.followers[i].y*44);
     }else g.dirty=true;
-    if(g.pathCursor==g.pathCount&&g.townFocus==7&&at_egg_shrine())interact();
+    if(g.pathCursor==g.pathCount&&((g.townFocus==7&&at_egg_shrine())||g.townFocus==10||g.townFocus==11))interact();
   }
   if(g.innTimerLabel){const unsigned left=innSecondsRemaining(*g.s);char text[48];std::snprintf(text,sizeof(text),"Inn rest %u:%02u",left/60,left%60);if(std::strcmp(lv_label_get_text(g.innTimerLabel),text))lv_label_set_text(g.innTimerLabel,text);}
   bool changed = model_changed();
