@@ -2661,9 +2661,10 @@ void draw_journal(lv_obj_t *p) {
   }
 }
 void draw_quests(lv_obj_t *p) {
-  button(p, g.completedQuests ? "Active" : "Active *", 4, 0, 102, 40, Command::QuestTab, 0);
-  button(p, g.completedQuests ? "Completed *" : "Completed", 112, 0, 102, 40, Command::QuestTab, 1);
+  button(p, "Active", 4, 0, 102, 40, Command::QuestTab, 0);
+  button(p, "Completed", 112, 0, 102, 40, Command::QuestTab, 1);
   button(p,"Journal",220,0,104,40,Command::Open,static_cast<int>(Panel::Journal),0,journal_attention());
+  box(p,g.completedQuests?112:4,42,102,3,Mint);
   int y = 52;
   if(link_quest()&&((link_quest()==4)==g.completedQuests)){button(p,link_quest()==4?"Link project - completed":"The Link project",4,y,320,48,Command::Open,static_cast<int>(Panel::LinkQuest));y+=60;}
   if (g.completedQuests) {
@@ -3040,10 +3041,11 @@ void draw_quest(lv_obj_t *p) {
   std::snprintf(n, sizeof(n), "%u / %u     %u G", questProgress(*g.s, t), def.target,
                 def.goldReward);
   label(p, n, 8, 117, 310);
+  label(p,q.accepted?(questProgress(*g.s,t)>=def.target?"Ready to claim":"In progress"):questRepeatAvailable(*g.s,t)?"Not started":"Reward claimed. More tomorrow.",8,150,310,Mint);
   if (!q.accepted && questRepeatAvailable(*g.s, t))
-    button(p, LV_SYMBOL_PLUS, 12, 183, 140, 48, Command::AcceptQuest, t, 0, true);
+    button(p, "Accept request", 12, 183, 304, 48, Command::AcceptQuest, t, 0, true);
   if (q.accepted && questProgress(*g.s, t) >= def.target)
-    button(p, LV_SYMBOL_OK, 176, 183, 140, 48, Command::ClaimQuest, t, 0, true);
+    button(p, "Claim reward", 12, 183, 304, 48, Command::ClaimQuest, t, 0, true);
   if (g.s->world.guardianDefeated[t] && !g.s->world.townRestored[t])
     button(p, "Rebuild town", 12, 243, 304, 44, Command::Restore);
   button(p,"Talk",12,300,304,44,Command::DailyHint,3+t*2);
@@ -5365,9 +5367,11 @@ void command(Command c, int a, int b) {
   case Command::AcceptQuest:
     dispatch({ActionKind::AcceptQuest, static_cast<unsigned short>(a)});
     break;
-  case Command::ClaimQuest:
-    dispatch({ActionKind::ClaimQuest, static_cast<unsigned short>(a)});
+  case Command::ClaimQuest:{
+    const auto claimed=dispatch({ActionKind::ClaimQuest,static_cast<unsigned short>(a)});
+    if(claimed&&a>=0&&a<3){char message[96];std::snprintf(message,sizeof(message),"Received %u gold and %u Food.",kQuests[a].goldReward,kQuests[a].foodReward);hw_ui_notice("Reward claimed",message);}
     break;
+  }
   case Command::Arena:
     dispatch({ActionKind::Arena});
     close();
