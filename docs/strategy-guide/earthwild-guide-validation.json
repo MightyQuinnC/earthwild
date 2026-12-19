@@ -5,14 +5,14 @@
   "spells": 26,
   "cookbook_pages": 7,
   "ordinary_bag_items": 15,
-  "version": "0.1.83",
-  "source_commit": "d1cc31abf3fdde304456a9f3618e73c2b7468d68",
+  "version": "0.1.84",
+  "source_commit": "689c7b26d749343990e84ae30dbbb4c8afa0f0dd",
   "inputs_sha256": {
     "assets/title/earthwild-cover-chapter-1.png": "f61f3191ef6a2e0f0bf4d9e028220455d28d59a6ec7bf1804556596b499e1cee",
     "assets/travelers/trail-travelers.png": "f000029494273840262a9bbb78276e9de0f68237996c22620388c26427a15c06",
-    "docs/strategy-guide/build.py": "7372b5148e700aa22e6be4727d809a8e5af6332287b85e1ab029a14941125adb",
+    "docs/strategy-guide/build.py": "53423f7fccaa8298d4fd42e46e0f3228ccb2501cf386d8dbbcfb8fe9601f08e1",
     "docs/strategy-guide/check.py": "2461136b8094885184404bc2784ec536d655d575ec4275d5ad02b15188e21f0f",
-    "hardware/esp32/firmware/CMakeLists.txt": "7ef00dadb49a2edd7f3b8044d41083e7f8b3b70dcb9770705533eff6959ecbeb",
+    "hardware/esp32/firmware/CMakeLists.txt": "8ae92871bfaea7ed77ce7e8241cfb280099e6d18298b105b9f6121916a68f9f9",
     "hardware/esp32/firmware/art/nythera/artwork.json": "7040e93f9f9050f910d289e693c47083da0ff7d6845246314cba763774c83d7d",
     "hardware/esp32/firmware/art/nythera/conversion-manifest.json": "2f7d1d4f3fd8e37c1af94756c9f0c1574de7771bcf6e4076d011da34e117950d",
     "hardware/esp32/firmware/art/nythera/female.png": "db646b72ab688f350b710a42601e56fd261a88e15a5717554bbb96f6189f690d",
@@ -51,7 +51,7 @@
     "hardware/esp32/firmware/runtime/link_view.hpp": "bc38d3e4efb37f2ef27155778ffb54404c4ad4882af18013a5197b9990c982ff",
     "hardware/esp32/firmware/runtime/monster_banter.hpp": "fe7d66a896a43ed7919c20851f928bac8ca86dd53174e0fe71f07c24497df3b7",
     "hardware/esp32/firmware/runtime/network.cpp": "9191aff46e0ea38efb1654bdee4765d4213b86ac5a43d72a5e58b67a7791a44f",
-    "hardware/esp32/firmware/runtime/network.hpp": "dde8d5c8ef086cf1b6ea143b173881dc77c1b93ee55762ffabd0815723354ea8",
+    "hardware/esp32/firmware/runtime/network.hpp": "a9cd462ba69730ecc7a31f88c2268c0444e45cc7578039ff4d45b490ad8bb7c1",
     "hardware/esp32/firmware/runtime/nvs_archive.cpp": "f15193ccc14c6c505bef5a13bfbbe32c9a05f86a7bf4d7cfb2f7ba5bb6508ebf",
     "hardware/esp32/firmware/runtime/nvs_archive.hpp": "fb33d55b5ec987c22d3c1a0e3026a2907ca9d425e628ad2f49d77f1627755e92",
     "hardware/esp32/firmware/runtime/nvs_platform.cpp": "620451a623cf0ce185aff231a6eeb46f79c7aaa80d92d4a758898e449fc5af16",
@@ -89,7 +89,7 @@
     "hardware/esp32/firmware/ui/generated/nythera-assets.cpp": "a339b8f444ed6a28ca6ebe983492651284e86a54e25cf513f509f64e53678a07",
     "hardware/esp32/firmware/ui/generated/nythera-assets.h": "04ecb0bb2f04696f79277b200707816515f8b13d3c9f7648315bc7d1b6af4bcb",
     "hardware/esp32/firmware/ui/generated/travelers.inc": "cd7d407e4e5d94244410b825e52e2e43f67e0cb98ed625b082f446873186dd39",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "ab8807296c6617bb90e0905b652ce08e9f215490d15d6391b7fe7ffa361668c7",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "e53fe251ae65b143c9a272b8fe3a6273acd18485c00f8812dca243eea9eef192",
     "hardware/esp32/firmware/ui/hearthwild_ui.hpp": "1e3c5b820da3cb23695c47cda23d37475476177397bc232ba9c98cb7c18ead57",
     "hardware/esp32/firmware/ui/sky_light.hpp": "7919529b5ca5ef206585072a9ceeec097308a32525c2b302fa99283e195fe6a6",
     "hardware/esp32/firmware/ui/tools/export_nythera.py": "d2c35f39d55d5a416dd1e556bd07b751b42d9b0872d97151ecf29607583f7c9e",
@@ -103,7 +103,7 @@
     "hardware/esp32/firmware/web/browser_platform.hpp": "00db03f78af77ddacb7b8194a59c45705a44801b636341e5e0d1275e4708767b",
     "hardware/esp32/firmware/web/index.html": "422b9364c4289b3ed1008b0387567342e285c39a6fd09f7e5978197c7ad99202",
     "hardware/esp32/firmware/web/phone.html": "b63bf5836f3ff348d57b024fb903a64c8cb7400b4f4223f07a6d9e97c32ff939",
-    "hardware/esp32/firmware/web/wasm_main.cpp": "e3a20da647ed8628d9479ea86e623823ae1994df5ae7017c13be812db37609b3"
+    "hardware/esp32/firmware/web/wasm_main.cpp": "99b42c67cb7460387d5fcef0efcc72dc5b468e48a77611cc8864840a43af81dd"
   },
-  "pdf_sha256": "9f3b74bf2ba2d62410a9c4a8956deb28e520bde0b9aaa564cc9e25f9db44f350"
+  "pdf_sha256": "3ba2e800395bd32382d9a34a7b719cfa766189797818ca9f0324da1409ab0406"
 }
