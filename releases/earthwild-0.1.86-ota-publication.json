@@ -1,0 +1,29 @@
+{
+  "version": "0.1.86",
+  "source_commit": "5c0c6b8bf525172b8e439f4fb84d3fd30604f96b",
+  "github_commit": "7112e5f74038a343250e887c07137be422c391d6",
+  "site_source_commit": "27f55712cb21dcb41fa21730535ded7ca0c94b1c",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_a9c47beb25c481918bb1fc4684815eba",
+  "deployment_id": "appgdep_6b26c6bdba488191aaf4267f13828ae8",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 86,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.86.bin",
+    "format": 1,
+    "sha256": "88dd2a2ec37d7caf51c1d781166a9b885d2540fa8017546512f156193936b0e0",
+    "size": 13580304,
+    "version": "0.1.86"
+  },
+  "checks": [
+    "Full core and host regression suites passed; Watch206 native and shared WASM builds passed",
+    "Forced sleep 30 minutes after bedtime, grace warning, suspended combat, no sleeping steps and bed75/outdoor0 care tests passed; naps and inn recovery retained",
+    "Overnight deep-sleep eligibility, RTC/charger probe decisions, DST wake mapping and trusted-clock recheck after final save passed",
+    "Radio quiescence and actual LVGL early-bed/camp tests passed",
+    "State/Monster/inventory ABI, save banks and profile formats unchanged; existing save compatibility suites passed",
+    "16-page strategy guide rebuilt, validation passed and affected care page rendered and inspected"
+  ],
+  "preservation": "No erase, reset or USB install. Existing monsters, saves, inventory, ancestry, affection, Team Bond, settings and Wi-Fi retained. Full-night wake care is 75 in a proper bed and 0 outdoors.",
+  "hardware_installation": "Owner OTA installation and physical overnight current-drain, PWR wake and charger-maintenance testing pending. No battery-runtime claim established.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
