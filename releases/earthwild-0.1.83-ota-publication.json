@@ -1,0 +1,30 @@
+{
+  "version": "0.1.83",
+  "source_commit": "d1cc31abf3fdde304456a9f3618e73c2b7468d68",
+  "github_commit": "2d67401f448e3ee7f397094e409ca6ac855ca927",
+  "site_source_commit": "9410ade0f92b15088b2bca6cb648807d6d83d408",
+  "site": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_3552dba3f2b88191bed6ff60203f7ccf",
+  "deployment_id": "appgdep_6b2611fe47f48191a593116245209959",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 83,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.83.bin",
+    "format": 1,
+    "sha256": "39a389e8f83361cb9dec269fa2abd9abaad11bcaa41b08c9516d27a712840828",
+    "size": 13572256,
+    "version": "0.1.83"
+  },
+  "checks": [
+    "Watch206 and WASM builds passed; consistent release identity 0.1.83/build83; unchanged OTA partitions and no reduced artwork/sound",
+    "410x502 actual LVGL: five category buttons fit one screen; category-filtered full-width quantity lists; longer ingredient list swipes; empty/locked Story; B hierarchy; feeding and medicine return to same category",
+    "Eating/Bond Time and Link ownership/session lifecycle UI regression tests passed; viewing/navigation preserve save bytes",
+    "Existing pixel star artwork reused beside bag item names and details; stars1-4 are visual rarity metadata, not changes to effects or drop rates",
+    "16-page guide regenerated; freshness/version/checksum pass; changed inventory page rendered and visually inspected",
+    "Private source, browser build and guide pushed to GitHub"
+  ],
+  "preservation": "No save, inventory, monster or archive schema change. Existing quantities, monsters, ancestry, settings and Wi-Fi retained; no reset, erase or USB flash. Link wire compatibility remains the 0.1.82 protocol.",
+  "hardware_installation": "Owner OTA installation and physical-watch tap test pending. Native builds and actual LVGL software UI tests passed.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
