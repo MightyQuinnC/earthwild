@@ -911,7 +911,7 @@ extern "C" void app_main() {
         const auto update=hw::network_status();
         const bool networkBusy=update.update==hw::UpdateStage::Checking||update.update==hw::UpdateStage::Downloading||update.update==hw::UpdateStage::Ready;
         const bool safe=releaseTrialConfirmed&&savesEnabled&&remaining&&playerPlatform.profile().clockValid&&playerPlatform.profile().source==hw::ClockSource::Rtc&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&!networkBusy&&!voiceHeld&&!hw::audio_busy();
-        if(safe&&flushSave()&&nightRest&&savedRevision==revision&&hw::network_prepare_deep_sleep()){
+        if(safe&&flushSave()&&nightRest&&playerPlatform.profile().clockValid&&playerPlatform.profile().source==hw::ClockSource::Rtc&&savedRevision==revision&&hw::network_prepare_deep_sleep()){
           nearbyEnable(false);hw::audio_enable(false);
           const auto sleepResult=hw_board_overnight_sleep(hw::overnightRemainingMapped(game,candidateRawSecond,[](std::int64_t raw){const auto& profile=playerPlatform.profile();const auto utc=raw+profile.rawToUtcSecond;return std::uint64_t(utc/60+hw::utcOffsetMinutes(profile.timeZone,profile.automaticDst,utc));}),powerKnown&&power.usb_present);
           ESP_LOGW(TAG,"Overnight deep sleep did not start: %s",esp_err_to_name(sleepResult));
