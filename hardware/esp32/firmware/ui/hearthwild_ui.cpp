@@ -1273,13 +1273,15 @@ void draw_town() {
   }
   if(!g.homeTown){
     const int doorX=g.monsterDistrict?30:294;
-    auto* door=box(g.scene,doorX,140,44,52,0x43565a,2);g.districtDoor=door;
-    lv_obj_add_flag(door,LV_OBJ_FLAG_CLICKABLE);bind(door,Command::DistrictDoor);
+    auto* passage=box(g.scene,doorX-16,110,76,94,0);g.districtDoor=passage;
+    lv_obj_set_style_bg_opa(passage,LV_OPA_TRANSP,0);lv_obj_add_flag(passage,LV_OBJ_FLAG_CLICKABLE);bind(passage,Command::DistrictDoor);
+    auto* door=box(passage,16,30,44,52,0x43565a,2);
     box(door,5,5,34,43,0x172d31);box(door,9,9,26,35,lit?0x8fae7c:0x826743);
     if(!lit){box(door,10,12,5,28,0x4b4539);box(door,27,12,5,28,0x4b4539);box(door,10,23,22,4,0xc6ac73);}
     else{box(door,9,9,5,35,0xc3a572);box(door,30,9,5,35,0xc3a572);}
     auto* name=hud_label(g.scene,hw::districtName(t,g.monsterDistrict),t==2&&!g.monsterDistrict?34:68,29,t==2&&!g.monsterDistrict?124:232,LV_TEXT_ALIGN_CENTER);lv_obj_set_style_text_font(name,&lv_font_montserrat_18,0);
-    hud_label(g.scene,g.monsterDistrict?"Town":"Passage",g.monsterDistrict?24:274,117,76,LV_TEXT_ALIGN_CENTER);
+    hud_label(passage,g.monsterDistrict?"Town":"Passage",0,7,76,LV_TEXT_ALIGN_CENTER);
+    town_decoration(passage);
     if(hw::townAtPeace(*g.s,t)){
       const int x=g.monsterDistrict?5:1;
       auto* visitor=box(g.scene,30+x*44,144,44,44,0);g.districtVisitor=visitor;lv_obj_set_style_bg_opa(visitor,LV_OPA_TRANSP,0);lv_obj_add_flag(visitor,LV_OBJ_FLAG_CLICKABLE);bind(visitor,Command::TownVisitorTap);
@@ -1301,6 +1303,7 @@ void draw_town() {
     bind(hit, Command::PetTap, g.s->party[i]);
   }
   g.townAvatar=avatar_picture(g.scene, g.playerProfile.avatar, 36 + g.player.x * 44, 14 + g.player.y * 44, 32);
+  if(g.districtDoor)lv_obj_move_foreground(g.districtDoor);
   for(unsigned i=4;i<6;++i)if(g.townObjects[i])lv_obj_move_foreground(g.townObjects[i]);
 }
 void draw_inn_room(){

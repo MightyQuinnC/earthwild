@@ -23,5 +23,5 @@ bool network_check_update(bool automatic=false);
 bool network_install_update(bool automatic=false);
 // Only the game task may call after flushing its latest save successfully.
 bool network_activate_update();
-constexpr std::uint32_t kReleaseBuild=83;
+constexpr std::uint32_t kReleaseBuild=84;
 }
