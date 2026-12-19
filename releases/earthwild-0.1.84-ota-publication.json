@@ -1,0 +1,26 @@
+{
+  "version": "0.1.84",
+  "source_commit": "689c7b26d749343990e84ae30dbbb4c8afa0f0dd",
+  "github_commit": "ac6fec49b0daf71eb526e983b38d8ee6bb37fbd2",
+  "site_source_commit": "1116f97e09987b99ed0388fd2ff66429f854fe0d",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_fcf413d2d00c81918791f6a57a68f171",
+  "deployment_id": "appgdep_6b26155447cc8191876ff9eac4d5cae3",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 84,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.84.bin",
+    "format": 1,
+    "sha256": "6da17c47c9c4a9565858953ab3e8be6f7e8e1de03b9f5a8554b916c8ea6c6379",
+    "size": 13572720,
+    "version": "0.1.84"
+  },
+  "checks": [
+    "Watch206 and WASM builds passed, unchanged save/archive/profile ABI",
+    "Actual LVGL pointer presses on doorway artwork and labels across all three towns; return passage and overlapping companion selection passed; rendered views preserve save bytes",
+    "Three town quests: Accept request/In progress/Ready to claim/Claim reward/Reward claimed; receipt gives exact gold and Food once, repeated claim rejected",
+    "16-page guide regenerated, freshness/version/checksum pass; changed town page and quest screens inspected"
+  ],
+  "hardware_installation": "Owner OTA installation and physical watch test pending.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
