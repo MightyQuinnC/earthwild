@@ -45,7 +45,7 @@ enum class Panel {
   Care,
   Roster,
   Monster,
-  Bag,
+  Bag, BagItems,
   Book,
   Map,
   Directions,
@@ -1624,23 +1624,37 @@ unsigned bag_count(unsigned i) {
   const unsigned counts[] = {v.food,v.treats[0],v.treats[1],v.treats[2],v.medicine,v.ether,v.feathers,v.gifts,v.wood,v.stone,v.dust,revivalCount(*g.s)};
   return i < 12 ? counts[i] : i<15?gift_count(i-10):0;
 }
-void draw_bag(lv_obj_t *p) {
- const char* categories[]={"Story","Food","Meds","Ingredients","Coming Soon"};char header[80];std::snprintf(header,sizeof(header),"%s  %u/5    Gold %lu",categories[g.bagCategory],g.bagCategory+1,static_cast<unsigned long>(g.s->inventory.gold));label(p,header,8,0,312);
+// Item rarity is presentation metadata; inventory and save IDs stay unchanged.
+constexpr unsigned bagStars[]={1,1,2,3,2,2,2,1,1,1,2,3,2,3,4};
+void item_name(lv_obj_t* p,const char* name,unsigned stars,int x,int y){
+ auto* text=label(p,name,x,y,230);lv_obj_set_width(text,LV_SIZE_CONTENT);lv_obj_update_layout(text);
+ star_badges(p,stars,x+lv_obj_get_width(text)+6,y+4,12);
+}
+const char* bagCategories[]={"Story","Food","Meds","Ingredients","Coming Soon"};
+void draw_bag(lv_obj_t* p){
+ for(unsigned category=0;category<5;++category)
+  button(p,bagCategories[category],4,category*50,320,44,Command::BagCategory,category);
+}
+void draw_bag_items(lv_obj_t *p) {
+ char header[48];std::snprintf(header,sizeof(header),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));label(p,header,8,0,312);
  if(g.bagCategory==0){
-  if(g.hooks.link_owned&&g.hooks.link_owned()){button(p,"Link - permanent key item",4,40,320,64,Command::LinkOpen);label(p,"Mindlink learned. Cannot be trashed, sold or consumed.",8,120,312,Mint);}
-  else label(p,"Story items will appear here as your journey unfolds.",8,44,312);
+  if(g.hooks.link_owned&&g.hooks.link_owned()){auto* link=button(p,"",4,34,320,54,Command::LinkOpen);item_name(link,"Link",4,8,16);label(p,"Permanent story item",8,104,312,Mint);}
+  else label(p,"No story items yet.",8,44,312);
   return;
  }
- if(g.bagCategory==4){label(p,"Coming Soon",8,64,312,Mint);label(p,"More item categories are on the way.",8,104,312);return;}
+ if(g.bagCategory==4){label(p,"More items are on the way.",8,44,312,Mint);return;}
  static const unsigned groups[]={1,1,1,1,2,2,3,3,3,3,3,2,3,3,3};unsigned row=0;
- for(unsigned i=0;i<15;++i){if(groups[i]!=g.bagCategory||!bag_count(i))continue;auto* card=button(p,"",4+(row%2)*164,34+(row/2)*66,156,60,Command::BagSelect,i);label(card,bagNames[i],8,3,140);char count[24];std::snprintf(count,sizeof(count),"x%u",bag_count(i));label(card,count,8,36,140,Mint);++row;}
- if(!row)label(p,"Nothing in this category yet.",8,56,312);
+ for(unsigned i=0;i<15;++i){if(groups[i]!=g.bagCategory||!bag_count(i))continue;
+  auto* card=button(p,"",4,34+row*54,320,48,Command::BagSelect,i);item_name(card,bagNames[i],bagStars[i],8,12);char count[24];std::snprintf(count,sizeof(count),"x%u",bag_count(i));auto* amount=label(card,count,238,12,70,Mint);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_RIGHT,0);++row;
+ }
+ if(!row)label(p,"Nothing in this category yet.",8,44,312,Mint);
 }
 
 void draw_bag_action(lv_obj_t *p) {
   char text[80];
-  std::snprintf(text,sizeof(text),"%s   x%u",bagNames[g.bagItem],bag_count(g.bagItem));
-  label(p,text,8,4,310);
+  item_name(p,bagNames[g.bagItem],bagStars[g.bagItem],8,4);
+  std::snprintf(text,sizeof(text),"x%u",bag_count(g.bagItem));
+  auto* amount=label(p,text,248,4,64);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_RIGHT,0);
   label(p,bagDetails[g.bagItem],8,36,310);
   if(g.bagItem==7||g.bagItem>=12){label(p,"Select this gift just before breeding.",8,112,304,Mint);return;}
   if(g.bagItem==0||g.bagItem==1||g.bagItem==4||g.bagItem==5||g.bagItem==11)
@@ -3109,7 +3123,6 @@ void pet_gesture(lv_event_t *e) {
   else if(g.teamPetView)cycle_party_monster(direction);
 }
 bool content_swipe(lv_dir_t dir){
-  if(g.panel==Panel::Bag&&(dir==LV_DIR_LEFT||dir==LV_DIR_RIGHT)){g.bagCategory=(g.bagCategory+(dir==LV_DIR_LEFT?1:4))%5;g.bodyScroll=0;g.dirty=true;return true;}
   if((dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT)||g.contentPages<2)return false;
   const unsigned page=std::min(g.contentPages-1,unsigned(std::max(0,g.bodyScroll)/g.contentStride));
   const unsigned next=(page+(dir==LV_DIR_LEFT?1:g.contentPages-1))%g.contentPages;
@@ -3242,6 +3255,7 @@ void draw_panel() {
   case Panel::BagActions: title = "Item actions"; break;
   case Panel::BagGive: title = "Give item"; break;
   case Panel::BagDelete: title = "Discard item"; break;
+  case Panel::BagItems:title=bagCategories[g.bagCategory];break;
   case Panel::Bag:
     title = "Item Bag";
     break;
@@ -3436,6 +3450,7 @@ void draw_panel() {
   case Panel::BagActions: draw_bag_action(p); break;
   case Panel::BagGive: draw_bag_give(p); break;
   case Panel::BagDelete: draw_bag_delete(p); break;
+  case Panel::BagItems:draw_bag_items(p);break;
   case Panel::Bag:
     draw_bag(p);
     break;
@@ -3676,9 +3691,8 @@ void draw_panel() {
     g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
     !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
   g.contentPages=1;g.pageLabel=nullptr;
-  if(g.panel==Panel::Bag){auto* outer=lv_obj_get_parent(p);lv_obj_remove_flag(outer,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_add_event_cb(outer,content_gesture,LV_EVENT_GESTURE,nullptr);}
   if(paged){paginate_content(p);
-    if(g.panel!=Panel::Journal&&g.panel!=Panel::HearthGuide){lv_obj_add_flag(p,LV_OBJ_FLAG_CLICKABLE);bind(p,Command::TextNext);}
+    if(g.panel!=Panel::Journal&&g.panel!=Panel::HearthGuide&&g.panel!=Panel::BagItems){lv_obj_add_flag(p,LV_OBJ_FLAG_CLICKABLE);bind(p,Command::TextNext);}
     if(g.panel!=Panel::Journal&&g.panel!=Panel::Quests){auto* outer=lv_obj_get_parent(p);lv_obj_remove_flag(outer,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_add_event_cb(outer,content_gesture,LV_EVENT_GESTURE,nullptr);}
   }
   lv_obj_update_layout(p);
@@ -4314,7 +4328,7 @@ void finish_pet_game(Panel destination){
   // Completed boards must never become a Back destination.
   unsigned kept=0;
   for(unsigned i=0;i<g.historyCount;++i){const auto panel=g.history[i].panel;
-    if(panel!=Panel::Eating&&panel!=Panel::Berry&&panel!=Panel::Memory&&panel!=Panel::Playtime&&panel!=Panel::Games&&panel!=destination)g.history[kept++]=g.history[i];
+    if(panel!=Panel::BagActions&&panel!=Panel::BagGive&&panel!=Panel::BagDelete&&panel!=Panel::Eating&&panel!=Panel::Berry&&panel!=Panel::Memory&&panel!=Panel::Playtime&&panel!=Panel::Games&&panel!=destination)g.history[kept++]=g.history[i];
   }
   if(g.carePreview&&selected()){const auto shown=displayed_care(*selected());g.carePreview=false;g.careTween.begin(selected()->id,lv_tick_get(),400,shown,care_values(*selected()));}
   g.historyCount=kept;g.gameHideAt=0;g.berryObject=nullptr;
@@ -4322,7 +4336,7 @@ void finish_pet_game(Panel destination){
 }
 void finish_eating(){
  const auto destination=g.eatingReturn;
- if(destination==Panel::Bag){unsigned kept=0;for(unsigned i=0;i<g.historyCount;++i)if(g.history[i].panel!=Panel::BagActions&&g.history[i].panel!=Panel::BagGive)g.history[kept++]=g.history[i];g.historyCount=kept;}
+ if(destination==Panel::BagItems){unsigned kept=0;for(unsigned i=0;i<g.historyCount;++i)if(g.history[i].panel!=Panel::BagActions&&g.history[i].panel!=Panel::BagGive)g.history[kept++]=g.history[i];g.historyCount=kept;}
  finish_pet_game(destination);g.eatingId=0;
 }
 bool feed_scene(unsigned index,Panel destination){
@@ -4682,9 +4696,9 @@ void command(Command c, int a, int b) {
     for(unsigned j=0;j<g.s->partyCount;++j) inParty|=g.s->party[j]==a;
     if(a<0||a>=g.s->monsterCount||!inParty||item_fit(a)<0) {cue(UiCue::Error);break;}
     const auto kind=g.bagItem==11?ActionKind::UseRevival:g.bagItem==0?ActionKind::Feed:g.bagItem==1?ActionKind::GrowthTreat:g.bagItem==4?ActionKind::UseMedicine:ActionKind::UseEther;
-    if(kind==ActionKind::Feed){feed_scene(a,Panel::Bag);break;}
+    if(kind==ActionKind::Feed){feed_scene(a,Panel::BagItems);break;}
     const auto result=dispatch({kind,static_cast<unsigned short>(a)});
-    if(result) {close();open(Panel::Bag);}
+    if(result) {finish_pet_game(Panel::BagItems);}
     else hw_ui_notice("Item",result.message);
     break;
   }
@@ -4695,7 +4709,7 @@ void command(Command c, int a, int b) {
     g.dirty=true;
     break;
   case Command::BagDiscard:
-    if(dispatch({ActionKind::DiscardItem,static_cast<unsigned short>(g.bagItem),static_cast<unsigned short>(g.bagQuantity)})){close();open(Panel::Bag);}
+    if(dispatch({ActionKind::DiscardItem,static_cast<unsigned short>(g.bagItem),static_cast<unsigned short>(g.bagQuantity)})){finish_pet_game(Panel::BagItems);}
     break;
   case Command::PlaytimeStart:{
     if(g.hooks.bond_time_available&&!g.hooks.bond_time_available()){hw_ui_notice("Bond Time","Come back at the next normal morning wake-up.");break;}
@@ -4892,7 +4906,7 @@ void command(Command c, int a, int b) {
   case Command::BreedProceed:
     if(g.panel!=Panel::BreedPreview||!breed_pair(g.parentA,g.parentB))break;
     g.previewParentA=g.s->monsters[g.parentA].id;g.previewParentB=g.s->monsters[g.parentB].id;open(Panel::Inheritance);break;
-  case Command::BagCategory:g.bagCategory=unsigned(a)%5;g.bodyScroll=0;g.dirty=true;break;
+  case Command::BagCategory:if(g.panel==Panel::Bag&&a>=0&&a<5){g.bagCategory=a;open(Panel::BagItems);}break;
   case Command::LinkQuestAccept:case Command::LinkLearnConfirm:case Command::LinkBuild:case Command::LinkLessonReplay:{
     if(!g.hooks.link_story)break;
     const unsigned action=c==Command::LinkQuestAccept?0:c==Command::LinkLearnConfirm?1:c==Command::LinkBuild?2:4;
