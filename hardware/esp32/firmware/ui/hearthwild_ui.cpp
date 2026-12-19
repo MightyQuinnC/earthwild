@@ -2642,9 +2642,10 @@ void draw_journal(lv_obj_t *p) {
       if(hw::isBreedingHint(id)!=(g.journalPage==1))continue;
       if(!(learned&(1ull<<(recipe?hw::breedingHintBit(id-32):id)))&&!(recipe&&(g.s->knownRecipeHints&(1u<<(id-32)))))continue;
       const auto h=hw::discoveryHint(id);
-      label(p,recipe?"Discovered pairing":h.speaker,8,y,305,Mint);y+=28;
-      auto* note=label(p,h.text,8,y,305);lv_obj_update_layout(note);
-      y+=lv_obj_get_height(note)+26;any=true;
+      auto* entry=box(p,4,y,320,1,Ink);lv_obj_set_style_bg_opa(entry,LV_OPA_TRANSP,0);lv_obj_remove_flag(entry,LV_OBJ_FLAG_CLICKABLE);
+      label(entry,recipe?"Discovered pairing":h.speaker,4,0,305,Mint);
+      auto* note=label(entry,h.text,4,28,305);lv_obj_update_layout(note);
+      const int height=28+lv_obj_get_height(note)+16;lv_obj_set_height(entry,height);y+=height+10;any=true;
     }
     if(!any)label(p,g.journalPage==1?"Breeding advice and pairing clues are saved here automatically as you discover them.":"Meet people to collect useful advice.",8,y,305);
     return;
