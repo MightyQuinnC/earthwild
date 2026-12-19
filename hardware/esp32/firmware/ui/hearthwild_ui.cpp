@@ -107,7 +107,7 @@ enum class Icon {
 };
 enum class Command {
   LinkControl, LinkDigit, LinkScreen, GiftSelect, GiftOpen, HearthResidentTap,
-  BagCategory, LinkQuestAccept, LinkLearnStart, LinkLearnConfirm, LinkBuild, LinkLessonNext, LinkLessonReplay,
+  JournalChapter, BagCategory, LinkQuestAccept, LinkLearnStart, LinkLearnConfirm, LinkBuild, LinkLessonNext, LinkLessonReplay,
   BreedProceed, EggSelect, EggBless, EggBlessAccept, EggHatch, ShrineTap,
   Open,
   LinkOpen, DeveloperNearby,
@@ -2629,29 +2629,32 @@ void draw_settings(lv_obj_t* p) {
 void draw_journal(lv_obj_t *p) {
   lv_obj_add_flag(p,LV_OBJ_FLAG_CLICKABLE);bind(p,Command::TextNext);
   static const char* pages[]={"Adventure Log  1/3","Breeding Notes  2/3","Gameplay Tips  3/3"};
-  label(p,pages[g.journalPage],8,0,305,Mint);
-  int y = 38;
+  const char* chapters[]={"Log","Breeding","Tips"};
+  for(unsigned chapter=0;chapter<3;++chapter)button(p,chapters[chapter],4+chapter*108,0,104,40,Command::JournalChapter,chapter);
+  box(p,4+g.journalPage*108,42,104,3,Mint);
+  label(p,pages[g.journalPage],8,52,305,Mint);
+  int y = 90;
   if(g.journalPage){
     const auto learned=g.hooks.learned_hints?g.hooks.learned_hints():0;
     bool any=false;
     for(unsigned id=0;id<47;++id){
       const bool recipe=id>=32;
-      if(recipe!=(g.journalPage==1))continue;
+      if(hw::isBreedingHint(id)!=(g.journalPage==1))continue;
       if(!(learned&(1ull<<(recipe?hw::breedingHintBit(id-32):id)))&&!(recipe&&(g.s->knownRecipeHints&(1u<<(id-32)))))continue;
       const auto h=hw::discoveryHint(id);
-      label(p,h.speaker,8,y,305,Mint);y+=28;
+      label(p,recipe?"Discovered pairing":h.speaker,8,y,305,Mint);y+=28;
       auto* note=label(p,h.text,8,y,305);lv_obj_update_layout(note);
       y+=lv_obj_get_height(note)+26;any=true;
     }
-    if(!any)label(p,"Meet people and explore to collect clues.",8,y,305);
+    if(!any)label(p,g.journalPage==1?"Breeding advice and pairing clues are saved here automatically as you discover them.":"Meet people to collect useful advice.",8,y,305);
     return;
   }
   char text[128];
   for (int t = 0; t < 3; ++t) {
     if (!g.s->world.townDiscovered[t])
       continue;
-    std::snprintf(text, sizeof(text), "%s  %s", town_names[t],
-                  g.s->world.townRestored[t] ? LV_SYMBOL_OK : LV_SYMBOL_WARNING);
+    std::snprintf(text, sizeof(text), "%s: %s", town_names[t],
+                  g.s->world.townRestored[t]?"Rebuilt":g.s->world.guardianDefeated[t]?"Lantern lit":"Not yet relit");
     label(p, text, 8, y, 305);
     y += 34;
   }
@@ -4172,6 +4175,7 @@ bool npc_hint(unsigned source){
   if(id<0){cue(UiCue::Error);return true;}
   const auto h=hw::discoveryHint(id);
   char conversation[768];std::snprintf(conversation,sizeof(conversation),"%s\n\n%s\n\n%s",source>=2?hw::residentReaction((source-2)/2,false,hw::townAtPeace(*g.s,(source-2)/2),source%2):"",hw::townConversation(*g.s,source),h.text);
+  if(hw::isBreedingHint(id)){const auto used=std::strlen(conversation);std::snprintf(conversation+used,sizeof(conversation)-used,"\n\nSaved to Journal: Breeding Notes.");}
   hw_ui_notice(h.speaker,conversation);return true;
 }
 void talk() {
@@ -4911,6 +4915,7 @@ void command(Command c, int a, int b) {
   case Command::BreedProceed:
     if(g.panel!=Panel::BreedPreview||!breed_pair(g.parentA,g.parentB))break;
     g.previewParentA=g.s->monsters[g.parentA].id;g.previewParentB=g.s->monsters[g.parentB].id;open(Panel::Inheritance);break;
+  case Command::JournalChapter:if(g.panel==Panel::Journal&&a>=0&&a<3){g.journalPage=a;g.bodyScroll=0;g.body=nullptr;g.dirty=true;}break;
   case Command::BagCategory:if(g.panel==Panel::Bag&&a>=0&&a<5){g.bagCategory=a;open(Panel::BagItems);}break;
   case Command::LinkQuestAccept:case Command::LinkLearnConfirm:case Command::LinkBuild:case Command::LinkLessonReplay:{
     if(!g.hooks.link_story)break;

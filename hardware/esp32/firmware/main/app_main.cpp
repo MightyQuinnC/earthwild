@@ -734,7 +734,7 @@ extern "C" void app_main() {
     hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_answer=[](unsigned phase){return hw::openingAnswer(playerPlatform.profile(),phase);};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
     hooks.bond_gift_count=[](unsigned tier){return hw::bondGiftCount(game,playerPlatform.profile(),tier);};hooks.buy_bond_gift=buyBreedingGift;hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.bond_time_available=[](){return hw::bondTimeAvailable(playerPlatform.profile(),game);};hooks.complete_bond_time=completeBondTime;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
-    hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&((1ull<<46)-1);};hooks.claim_hint=claimHint;
+    hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&(((1ull<<46)-1)|(1ull<<49));};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;
     hw_ui_init(&game,hooks);
     ESP_LOGI(TAG,"Earthwild UI ready: setupComplete=%u",static_cast<unsigned>(game.settings.setupComplete));

@@ -3,6 +3,7 @@
 #include "hearthwild.hpp"
 #include "home_supplies.hpp"
 namespace hw {
+inline bool isBreedingHint(unsigned id){return id==19||(id>=24&&id<47);}
 struct DiscoveryHint { const char* speaker; const char* text; };
 inline DiscoveryHint discoveryHint(unsigned id) {
  static const DiscoveryHint hints[]={
