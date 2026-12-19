@@ -144,7 +144,8 @@ template<class S> int findMonster(const S& s,EntityId id){for(unsigned i=0;i<s.m
 template<class S>bool inParty(const S& s,unsigned idx){for(unsigned i=0;i<s.partyCount;i++)if(s.party[i]==idx)return true;return false;}
 void reveal(State& s){const int x=s.world.x,y=s.world.y;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)if((i==0||j==0)&&x+i>=0&&x+i<9&&y+j>=0&&y+j<9)s.world.revealed[(y+j)*9+x+i]=1;s.world.visited[y*9+x]=1;}
 bool road(unsigned x,unsigned y){return x==4||y==4||(y==1&&x>=4&&x<=7)||(y==7&&x>=2&&x<=7)||(x==1&&y>=2&&y<=5);}
-bool asleep(const Settings& s,std::uint64_t minute){const auto n=minute%1440;return s.bedMinute>s.wakeMinute?(n>=s.bedMinute||n<s.wakeMinute):(n>=s.bedMinute&&n<s.wakeMinute);}
+bool asleep(const Settings& s,std::uint64_t minute){const auto n=minute%1440;const auto bed=(s.bedMinute+30u)%1440u;return bed>s.wakeMinute?(n>=bed||n<s.wakeMinute):(n>=bed&&n<s.wakeMinute);}
+bool bedtimeGrace(const Settings& s,std::uint64_t minute){return (minute%1440+1440-s.bedMinute)%1440<30;}
 template<class M> Stats calculatedStats(const M& m,bool capped) {
  if(m.grade&0x80){
    const auto& p=kSpecies[m.species<kSpeciesCount?m.species:0];
@@ -447,7 +448,7 @@ unsigned featuredPartySlot(const State& s){return s.companionRulesTag==kCompanio
 unsigned activeBattleSlot(const State& s){return (s.battle.reserved[1]==0xd1||s.battle.reserved[1]==0xd2)&&s.battle.reserved[0]<s.partyCount?s.battle.reserved[0]:featuredPartySlot(s);}
 bool battleItemUsed(const State& s){return (s.battle.commandMask&0x80)!=0;}
 bool needsReplacement(const State& s){return s.battle.reserved[1]==0xd2||((s.battle.phase==BattlePhase::Waiting||s.battle.phase==BattlePhase::Manual)&&s.partyCount&&(!s.monsters[s.party[activeBattleSlot(s)]].hp||s.monsters[s.party[activeBattleSlot(s)]].sleeping));}
-namespace { constexpr std::uint64_t kInnTag=0xe700000000000000ull,kInnDeadlineMask=0x00ffffffffffffffull; }
+namespace { constexpr std::uint64_t kInnTag=0xe700000000000000ull,kBedSleepTag=0xe800000000000000ull,kOutdoorSleepTag=0xe900000000000000ull,kInnDeadlineMask=0x00ffffffffffffffull; }
 bool innResting(const Monster& m){return m.sleeping&&(m.wakeLockedUntilMinute&~kInnDeadlineMask)==kInnTag;}
 unsigned innSecondsRemaining(const State& s){unsigned left=0;for(unsigned i=0;i<s.partyCount;++i){const auto& m=s.monsters[s.party[i]];if(innResting(m)){const auto end=m.wakeLockedUntilMinute&kInnDeadlineMask;left=std::max(left,unsigned(std::min<std::uint64_t>(kInnRestSeconds,end>s.elapsedSecond?end-s.elapsedSecond:0)));}}return left;}
 unsigned revivalCount(const State& s){return s.companionRulesTag==kCompanionRulesTag?s.inventory.revivals:0;}
@@ -619,7 +620,7 @@ unsigned nextEncounterSteps(State& s){
 }
 }
 
-Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pauseTravel){if(s.archiveHead.sequence){for(unsigned i=0;i<s.partyCount;++i)for(unsigned j=i+1;j<s.partyCount;++j){CoupleRecord bond{};const auto status=lookupBond(s,s.monsters[s.party[i]].id,s.monsters[s.party[j]].id,archive,bond);if(status!=ArchiveStatus::Ok&&status!=ArchiveStatus::Missing)return result(Error::ArchiveUnavailable,"Friendship records are unavailable. Steps were not consumed.");}}if(!n||n>2000000||s.totalSteps>1000000000000ull-n)return result(Error::Invalid,"Invalid new step credit.");Result r=result(Error::None,"Your walking brought supplies.",Changed);const auto before=s.totalSteps;s.totalSteps+=n;s.encounterTickets=std::min<std::uint64_t>(60,s.encounterTickets+s.totalSteps/kEncounterSteps-before/kEncounterSteps);
+Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pauseTravel){if(n&&n<=2000000&&s.partyCount&&!partyAwake(s))return result(Error::None,"Your companions are sleeping. Steps and travel are paused.");if(s.archiveHead.sequence){for(unsigned i=0;i<s.partyCount;++i)for(unsigned j=i+1;j<s.partyCount;++j){CoupleRecord bond{};const auto status=lookupBond(s,s.monsters[s.party[i]].id,s.monsters[s.party[j]].id,archive,bond);if(status!=ArchiveStatus::Ok&&status!=ArchiveStatus::Missing)return result(Error::ArchiveUnavailable,"Friendship records are unavailable. Steps were not consumed.");}}if(!n||n>2000000||s.totalSteps>1000000000000ull-n)return result(Error::Invalid,"Invalid new step credit.");Result r=result(Error::None,"Your walking brought supplies.",Changed);const auto before=s.totalSteps;s.totalSteps+=n;s.encounterTickets=std::min<std::uint64_t>(60,s.encounterTickets+s.totalSteps/kEncounterSteps-before/kEncounterSteps);
  const unsigned activity=s.totalSteps/30-before/30;
  if(activity)for(unsigned slot=0;slot<s.partyCount;++slot){auto& m=s.monsters[s.party[slot]];if(!m.sleeping&&!m.hibernating&&m.hp)setCareReserve(m.awakePlayMinutes,careReserve(m.awakePlayMinutes)+activity);}
  unsigned progressed=0;std::uint32_t travelEvents=0;
@@ -665,7 +666,7 @@ Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pause
 
 namespace {
 std::uint64_t nextBedtime(const Settings& settings,std::uint64_t local,bool strictlyAfter=true){
- const auto now=local%1440;return local-now+settings.bedMinute+((settings.bedMinute<now||(strictlyAfter&&settings.bedMinute==now))?1440:0);
+ const auto now=local%1440;const auto bed=(settings.bedMinute+30u)%1440u;return local-now+bed+((bed<now||(strictlyAfter&&bed==now))?1440:0);
 }
 bool crossedLocalTime(std::uint64_t before,std::uint64_t after,unsigned minuteOfDay){
  if(after<=before)return false;
@@ -681,7 +682,7 @@ void recoverSleepMinute(Monster& m,bool safe){
  if(progress==360){m.persistentShield=0;m.persistentShieldTurns=0;m.conditionTag=0xa5;}
 }
 void calendarWake(State& s,Monster& m,std::uint64_t local,Result& r){
- if(m.sleeping&&m.sleepMinutes>=360){m.hunger=std::min(100u,unsigned(m.hunger)+15);m.playNeed=std::min(100u,unsigned(m.playNeed)+20);}
+ if(m.sleeping&&m.sleepMinutes>=360){const bool bed=m.wakeLockedUntilMinute==kBedSleepTag||(m.wakeLockedUntilMinute!=kOutdoorSleepTag&&atHome(s)&&!s.world.camp);const unsigned care=bed?75:0;m.hunger=m.playNeed=100-care;m.cleanliness=care;setCareReserve(m.awakeHungerMinutes,care);setCareReserve(m.awakePlayMinutes,care);}
  m.sleeping=0;m.earlySleep=0;m.wakeLockedUntilMinute=nextBedtime(s.settings,local);r.events|=SleepingChanged;
 }
 void synchronizeCompanionSleep(State& s,std::uint64_t local,Result& r){
@@ -718,7 +719,8 @@ void finishWalkingEvent(State& s,Result& r,bool accepted=true){
  addReport(s,r.message,5);s.reports[0].battleId=event.id;++s.completedEncounters;s.event={};s.interactUntilSecond=0;
 }
 void resolveTimeDeadline(State& s,Result& r){
- if(s.event.type!=EncounterType::None&&s.interactUntilSecond&&s.elapsedSecond>=s.interactUntilSecond)finishWalkingEvent(s,r,false);
+ if(!partyAwake(s)&&s.battle.phase==BattlePhase::Waiting)s.battle.phase=BattlePhase::Manual;
+ if(partyAwake(s)&&s.event.type!=EncounterType::None&&s.interactUntilSecond&&s.elapsedSecond>=s.interactUntilSecond)finishWalkingEvent(s,r,false);
  finishInnRest(s,s.elapsedSecond,s.wallMinute,r);
  synchronizeCompanionSleep(s,s.wallMinute,r);
  if(s.battle.phase==BattlePhase::Waiting&&s.elapsedSecond>=s.battle.autoAtSecond&&partyAwake(s)){
@@ -738,15 +740,14 @@ Result advanceCalendarMinute(State& s,std::uint64_t before,std::uint64_t local,s
  awakeMinute(s);
  const bool wakeBoundary=crossedLocalTime(before,local,s.settings.wakeMinute);
  const bool scheduledSleep=asleep(s.settings,local);
- const auto untilBed=(s.settings.bedMinute+1440-local%1440)%1440;
- s.sleepy=!scheduledSleep&&untilBed<=30;
+ s.sleepy=!scheduledSleep&&bedtimeGrace(s.settings,local);
  const auto day=local/1440;
  for(unsigned i=0;i<s.monsterCount;++i){auto& m=s.monsters[i];if(m.hibernating||innResting(m))continue;
   // A repeated calendar date cannot grant another set of daily bonuses.
   if(day>m.careDay){m.careDay=static_cast<std::uint32_t>(day);m.mealsToday=m.playsToday=m.treatsToday=m.arenaToday=0;}
   if(m.sleeping){recoverSleepMinute(m,atHome(s)||s.world.camp||s.world.inTown);if(m.sleepMinutes>=480||wakeBoundary)calendarWake(s,m,local,r);}
   if(!m.sleeping&&scheduledSleep&&local>=m.wakeLockedUntilMinute){
-   m.sleeping=1;m.earlySleep=0;m.sleepMinutes=0;m.sleepStartHp=m.hp;m.sleepStartMp=m.mp;
+   m.sleeping=1;m.earlySleep=0;m.sleepMinutes=0;m.sleepStartHp=m.hp;m.sleepStartMp=m.mp;m.wakeLockedUntilMinute=kOutdoorSleepTag;
    if(inParty(s,i)&&!atHome(s)&&!s.world.camp&&!s.world.inTown)m.bond=m.bond>3?m.bond-3:0;
    r.events|=SleepingChanged;
   }
@@ -757,9 +758,9 @@ Result rebaseCalendar(State& s,std::uint64_t local,std::uint64_t second){
  if(local>1000000000000ull||second<s.elapsedSecond||second>1000000000000000ull)return result(Error::Invalid,"Clock correction needs explicit recovery.");
  const auto dayDelta=static_cast<std::int64_t>(local/1440)-static_cast<std::int64_t>(s.wallMinute/1440);
  const auto relabelDay=[&](std::uint32_t day){const auto shifted=static_cast<std::int64_t>(day)+dayDelta;return static_cast<std::uint32_t>(std::max<std::int64_t>(0,std::min<std::int64_t>(std::numeric_limits<std::uint32_t>::max(),shifted)));};
- for(unsigned i=0;i<s.monsterCount;++i){auto& m=s.monsters[i];m.careDay=relabelDay(m.careDay);if(!innResting(m))m.wakeLockedUntilMinute=m.wakeLockedUntilMinute>s.wallMinute?nextBedtime(s.settings,local,false):0;}
+ for(unsigned i=0;i<s.monsterCount;++i){auto& m=s.monsters[i];m.careDay=relabelDay(m.careDay);if(!innResting(m)&&m.wakeLockedUntilMinute!=kBedSleepTag&&m.wakeLockedUntilMinute!=kOutdoorSleepTag)m.wakeLockedUntilMinute=m.wakeLockedUntilMinute>s.wallMinute?nextBedtime(s.settings,local,false):0;}
  for(auto& quest:s.quests)if(quest.completions)quest.lastClaimDay=relabelDay(quest.lastClaimDay);
- s.wallMinute=local;s.elapsedSecond=second;const auto untilBed=(s.settings.bedMinute+1440-local%1440)%1440;s.sleepy=!asleep(s.settings,local)&&untilBed<=30;
+ s.wallMinute=local;s.elapsedSecond=second;s.sleepy=!asleep(s.settings,local)&&bedtimeGrace(s.settings,local);
  auto r=result(Error::None,"Clock updated.",Changed);finishResult(s,r);return r;
 }
 
@@ -771,8 +772,7 @@ Result advanceTime(State& s, std::uint64_t minute, std::uint64_t second) {
   Result r = result(Error::None, "Time synchronized.", Changed);
   for (std::uint64_t t = s.wallMinute + 1; t <= minute; ++t) {
     const bool scheduledSleep = asleep(s.settings, t);
-    const auto untilBed = (s.settings.bedMinute + 1440 - t % 1440) % 1440;
-    s.sleepy = !scheduledSleep && untilBed <= 30;
+    s.sleepy = !scheduledSleep && bedtimeGrace(s.settings,t);
     bool anyoneAwake = false;
     for (unsigned i = 0; i < s.monsterCount; ++i) {
       auto& m = s.monsters[i];
@@ -782,13 +782,15 @@ Result advanceTime(State& s, std::uint64_t minute, std::uint64_t second) {
         m.mealsToday = m.playsToday = m.treatsToday = m.arenaToday = 0;
       }
       if(m.sleeping&&m.earlySleep&&t%1440==s.settings.wakeMinute){recoverSleepMinute(m,atHome(s)||s.world.camp||s.world.inTown);calendarWake(s,m,t,r);}
-      const bool wantsSleep = (scheduledSleep || m.earlySleep) && t >= m.wakeLockedUntilMinute;
+      const bool taggedSleep=m.sleeping&&(m.wakeLockedUntilMinute==kBedSleepTag||m.wakeLockedUntilMinute==kOutdoorSleepTag);
+      const bool wantsSleep = (scheduledSleep || m.earlySleep) && (taggedSleep||t >= m.wakeLockedUntilMinute);
       if (wantsSleep) {
         if (!m.sleeping) {
           m.sleeping = 1;
           m.sleepMinutes = 0;
           m.sleepStartHp = m.hp;
           m.sleepStartMp = m.mp;
+          m.wakeLockedUntilMinute=kOutdoorSleepTag;
           if (inParty(s, i) && !atHome(s) && !s.world.camp && !s.world.inTown) m.bond = m.bond > 3 ? m.bond - 3 : 0;
           r.events |= SleepingChanged;
         }
@@ -862,7 +864,7 @@ Result act(State& s,Action a,const FamilyArchive* archive){
   for(unsigned i=0;i<s.partyCount;++i){auto& m=s.monsters[s.party[i]];m.sleeping=1;m.earlySleep=1;m.sleepMinutes=0;m.sleepStartHp=m.hp;m.sleepStartMp=m.mp;m.wakeLockedUntilMinute=kInnTag|(s.elapsedSecond+kInnRestSeconds);}
   r.events|=SleepingChanged;std::snprintf(r.message,sizeof(r.message),"Resting for 10 minutes. Your whole party will recover, including KO companions.");break;
  }
- case ActionKind::Feed:case ActionKind::Play:case ActionKind::Wash:case ActionKind::Rest:case ActionKind::Sleep:case ActionKind::Wake:case ActionKind::Train:case ActionKind::GrowthTreat:{if(a.a>=s.monsterCount)return fail(Error::Invalid,"Choose a companion.");auto& m=s.monsters[a.a];if(a.kind==ActionKind::Wake){if(m.hibernating||!m.sleeping)return fail(Error::Sleeping,"This companion is not sleeping.");for(unsigned i=0;i<s.monsterCount;++i){auto& pet=s.monsters[i];if(!pet.hibernating&&pet.sleeping)calendarWake(s,pet,s.wallMinute,r);}break;}if(!inParty(s,a.a)&&!atHome(s))return fail(Error::NeedHome,"Visit the home stable to tend this companion.");if(m.hibernating||m.sleeping)return fail(Error::Sleeping,"This companion is resting.");if(a.kind==ActionKind::Feed){if(!s.inventory.food)return fail(Error::NeedItem,"Buy a meal at a lit town.");if(m.hunger==0)return fail(Error::Invalid,"Your companion is already full.");--s.inventory.food;m.hunger=m.hunger>35?m.hunger-35:0;if(m.mealsToday<3){grow(m,6,r);m.bond=std::min<unsigned>(100,m.bond+3);}m.mealsToday=std::min<unsigned>(255,m.mealsToday+1);}else if(a.kind==ActionKind::Play){if(!m.hp)return fail(Error::Invalid,"Revive this companion before playing.");m.playNeed=m.playNeed>35?m.playNeed-35:0;m.hunger=std::min<unsigned>(100,m.hunger+5);if(m.playsToday<3){grow(m,8,r);m.bond=std::min<unsigned>(100,m.bond+2);}m.playsToday=std::min<unsigned>(255,m.playsToday+1);}else if(a.kind==ActionKind::Wash){if(m.cleanliness>=100)return fail(Error::Invalid,"Already squeaky clean.");m.cleanliness=std::min<unsigned>(100,m.cleanliness+30);m.bond=std::min<unsigned>(100,m.bond+1);}else if(a.kind==ActionKind::Rest||a.kind==ActionKind::Sleep){const auto rest=[&](Monster& pet){if(pet.hibernating||pet.sleeping)return;if(!atHome(s)&&!s.world.camp&&!s.world.inTown)pet.bond=pet.bond>3?pet.bond-3:0;pet.wakeLockedUntilMinute=0;pet.sleeping=1;pet.earlySleep=1;pet.sleepMinutes=0;pet.sleepStartHp=pet.hp;pet.sleepStartMp=pet.mp;};for(unsigned i=0;i<s.monsterCount;++i)rest(s.monsters[i]);r.events|=SleepingChanged;}else if(a.kind==ActionKind::GrowthTreat){if(!s.inventory.treats[0])return fail(Error::NeedItem,"No little treats remain.");if(m.treatsToday>=2)return fail(Error::Locked,"Two growth treats is enough today.");--s.inventory.treats[0];++m.treatsToday;m.bond=std::min(100u,unsigned(m.bond)+2);grow(m,0,r);}else{if(m.playsToday>=3)return fail(Error::Locked,"Rest after today's training.");++m.playsToday;m.bond=std::min(100u,unsigned(m.bond)+2);levelUp(m,0);grow(m,0,r);}break;}
+ case ActionKind::Feed:case ActionKind::Play:case ActionKind::Wash:case ActionKind::Rest:case ActionKind::Sleep:case ActionKind::Wake:case ActionKind::Train:case ActionKind::GrowthTreat:{if(a.a>=s.monsterCount)return fail(Error::Invalid,"Choose a companion.");auto& m=s.monsters[a.a];if(a.kind==ActionKind::Wake){if(m.hibernating||!m.sleeping)return fail(Error::Sleeping,"This companion is not sleeping.");for(unsigned i=0;i<s.monsterCount;++i){auto& pet=s.monsters[i];if(!pet.hibernating&&pet.sleeping)calendarWake(s,pet,s.wallMinute,r);}break;}if(!inParty(s,a.a)&&!atHome(s))return fail(Error::NeedHome,"Visit the home stable to tend this companion.");if(m.hibernating||m.sleeping)return fail(Error::Sleeping,"This companion is resting.");if(a.kind==ActionKind::Feed){if(!s.inventory.food)return fail(Error::NeedItem,"Buy a meal at a lit town.");if(m.hunger==0)return fail(Error::Invalid,"Your companion is already full.");--s.inventory.food;m.hunger=m.hunger>35?m.hunger-35:0;if(m.mealsToday<3){grow(m,6,r);m.bond=std::min<unsigned>(100,m.bond+3);}m.mealsToday=std::min<unsigned>(255,m.mealsToday+1);}else if(a.kind==ActionKind::Play){if(!m.hp)return fail(Error::Invalid,"Revive this companion before playing.");m.playNeed=m.playNeed>35?m.playNeed-35:0;m.hunger=std::min<unsigned>(100,m.hunger+5);if(m.playsToday<3){grow(m,8,r);m.bond=std::min<unsigned>(100,m.bond+2);}m.playsToday=std::min<unsigned>(255,m.playsToday+1);}else if(a.kind==ActionKind::Wash){if(m.cleanliness>=100)return fail(Error::Invalid,"Already squeaky clean.");m.cleanliness=std::min<unsigned>(100,m.cleanliness+30);m.bond=std::min<unsigned>(100,m.bond+1);}else if(a.kind==ActionKind::Rest||a.kind==ActionKind::Sleep){const auto rest=[&](Monster& pet){if(pet.hibernating||pet.sleeping)return;if(!atHome(s)&&!s.world.camp&&!s.world.inTown)pet.bond=pet.bond>3?pet.bond-3:0;pet.wakeLockedUntilMinute=a.b==1&&(atHome(s)||s.world.inTown)?kBedSleepTag:kOutdoorSleepTag;pet.sleeping=1;pet.earlySleep=1;pet.sleepMinutes=0;pet.sleepStartHp=pet.hp;pet.sleepStartMp=pet.mp;};for(unsigned i=0;i<s.monsterCount;++i)rest(s.monsters[i]);r.events|=SleepingChanged;}else if(a.kind==ActionKind::GrowthTreat){if(!s.inventory.treats[0])return fail(Error::NeedItem,"No little treats remain.");if(m.treatsToday>=2)return fail(Error::Locked,"Two growth treats is enough today.");--s.inventory.treats[0];++m.treatsToday;m.bond=std::min(100u,unsigned(m.bond)+2);grow(m,0,r);}else{if(m.playsToday>=3)return fail(Error::Locked,"Rest after today's training.");++m.playsToday;m.bond=std::min(100u,unsigned(m.bond)+2);levelUp(m,0);grow(m,0,r);}break;}
  case ActionKind::UseRevival:{
  if(a.a>=s.monsterCount||!inParty(s,a.a))return fail(Error::NoTarget,"Choose a knocked-out party companion.");
  auto& m=s.monsters[a.a];if(m.hp||m.hibernating)return fail(Error::NoTarget,"This companion does not need revival.");

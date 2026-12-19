@@ -37,6 +37,12 @@ typedef struct {
 /* Starts the official BSP's LVGL/touch worker and a bounded input queue.
  * Game state and persistence remain exclusively owned by the application task. */
 esp_err_t hw_board_init(void);
+/* Must run before normal board/UI init. Timer wakes poll only RTC/charger. */
+void hw_board_overnight_boot(void);
+bool hw_board_overnight_user_wake(void);
+esp_err_t hw_board_motion_pause(bool paused);
+/* Caller must have committed the sleep checkpoint and stopped radio/audio work. */
+esp_err_t hw_board_overnight_sleep(unsigned seconds,bool plugged);
 bool hw_board_poll_event(hw_board_event_t *event, uint32_t timeout_ms);
 bool hw_board_gui_lock(uint32_t timeout_ms);
 void hw_board_gui_unlock(void);

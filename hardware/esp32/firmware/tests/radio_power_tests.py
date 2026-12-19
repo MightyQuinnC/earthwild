@@ -17,6 +17,7 @@ using hw::WifiRetry;using hw::wifiConnectBudgetMs;using hw::automaticUpdateNight
 std::atomic<bool> externalPower{false},autoJob{false},autoPending{false},autoInstallAllowed{false},stagedAutomatic{false};
 std::uint64_t lastAutoNight=~std::uint64_t(0),chargeRetryAt=0;
 bool network_check_update(bool automatic=false);bool network_install_update(bool automatic=false);
+int reconnectTimer=1;void esp_timer_stop(int){}
 using nvs_handle_t=int;constexpr int NVS_READWRITE=1;
 int nvs_open(const char*,int,int*){return -1;}void nvs_set_u64(int,const char*,std::uint64_t){}void nvs_commit(int){}void nvs_close(int){}
 #define portENTER_CRITICAL(...) ((void)0)
@@ -28,11 +29,11 @@ int nvs_open(const char*,int,int*){return -1;}void nvs_set_u64(int,const char*,s
 #define xTaskCreateWithCaps(...) launchMock()
 #define xTaskCreate(...) launchMock()
 constexpr int ESP_OK=0,ESP_ERR_WIFI_NOT_STARTED=2,WIFI_PS_MIN_MODEM=1,WIFI_PS_MAX_MODEM=2,pdPASS=1;
-enum class UpdateStage {Idle,Checking,Available,Failed};
+enum class UpdateStage {Idle,Checking,Available,Failed,Downloading,Ready};
 struct NetworkStatus{bool connected=false,configured=true,radioActive=false;UpdateStage update=UpdateStage::Available;}status;
 struct Scan{bool scanning=false,failed=false;unsigned revision=0;}scanStatus;
 std::atomic<bool> radioReady{false},idleRadio{false},worker{false},scanning{false};
-std::atomic<int> appliedRadioMode{-1};std::atomic<std::int64_t> setupDeadline{0};bool sntpReady=false;
+std::atomic<int> appliedRadioMode{-1};std::atomic<std::int64_t> setupDeadline{0};bool sntpReady=false,restAutoChecked=false;
 WifiRetry retry;int mode=0,modeCalls=0,connectCalls=0,launches=0,scanStops=0;bool failStop=false,failLaunch=false,failPower=false;
 std::int64_t clockUs=0,connectAt=-1;std::vector<int> shutdown;
 int esp_wifi_set_ps(int value){++modeCalls;if(failPower)return -1;mode=value;return ESP_OK;}
@@ -47,7 +48,7 @@ int launchMock(){++launches;return failLaunch?0:pdPASS;}
 NetworkStatus network_status(){if(connectAt>=0&&clockUs/1000>=connectAt)status.connected=true;return status;}
 void stage(UpdateStage next,const char*){status.update=next;}
 bool startRadio(){radioReady=true;sntpReady=true;status.radioActive=true;return true;}
-'''+ '\n'.join(take(x)for x in ['void applyRadioPower()', 'bool stopRadio()', 'void finishWorker()', 'bool claimWorker()', 'bool connectSaved()', 'void reconnect(void*)', 'void network_set_idle(bool idle)', 'bool network_check_update(bool automatic)', 'bool network_install_update(bool automatic)', 'void network_tick('])+r'''
+'''+ '\n'.join(take(x)for x in ['void applyRadioPower()', 'bool stopRadio()', 'void finishWorker()', 'bool claimWorker()', 'bool connectSaved()', 'void reconnect(void*)', 'void network_set_idle(bool idle)', 'bool network_check_update(bool automatic)', 'bool network_install_update(bool automatic)', 'void network_tick(', 'bool network_prepare_deep_sleep()']).replace('bool overnightRest){','bool overnightRest=false){')+r'''
 int main(){
  network_set_idle(true);assert(!modeCalls);radioReady=true;network_set_idle(false);assert(mode==WIFI_PS_MIN_MODEM);network_set_idle(true);assert(mode==WIFI_PS_MAX_MODEM);const auto before=modeCalls;network_set_idle(true);assert(modeCalls==before);
  worker=true;status.connected=status.radioActive=true;sntpReady=true;finishWorker();assert(!worker&&!radioReady&&!status.connected&&!status.radioActive&&status.configured&&status.update==UpdateStage::Available);assert((shutdown==std::vector<int>{1,2,3}));const auto count=shutdown.size();stopRadio();assert(shutdown.size()==count);
@@ -59,6 +60,7 @@ int main(){
  status.configured=false;assert(!network_check_update()&&!worker);status.configured=true;scanning=true;assert(!network_check_update()&&!worker);scanning=false;
  externalPower=true;worker=true;radioReady=true;status.connected=status.radioActive=true;finishWorker();assert(!worker&&radioReady&&status.connected);externalPower=false;reconnect(nullptr);assert(!radioReady);
  status.configured=true;status.update=UpdateStage::Idle;clockUs=0;chargeRetryAt=0;network_tick(20000*1440ull+840,1320,360,false,true,true);assert(worker&&externalPower&&!autoJob);finishWorker();status.connected=true;radioReady=true;status.radioActive=true;network_tick(20000*1440ull+1320,1320,360,true,true,true);assert(worker&&autoJob&&autoPending&&lastAutoNight==20000);finishWorker();status.update=UpdateStage::Available;network_tick(20000*1440ull+1321,1320,360,true,true,true);assert(worker&&autoJob&&!autoPending);network_tick(20000*1440ull+1322,1320,360,true,false,true);finishWorker();assert(!radioReady&&!externalPower);assert(network_check_update(false)&&worker&&!autoJob);finishWorker();
+ worker=true;assert(!network_prepare_deep_sleep());worker=false;status.update=UpdateStage::Downloading;assert(!network_prepare_deep_sleep());status.update=UpdateStage::Idle;radioReady=true;assert(network_prepare_deep_sleep()&&!radioReady&&!worker);
  puts("PASS charger connection retained, unplug shuts down, bedtime auto check/install gates, manual battery checks, actual session radio shutdown/idempotence/retry, saved credentials and offer retained; offline manual check/install launch; bounded 30-second connection, setup timeout/hung scan cleanup and no shutdown during worker");
 }
 '''

@@ -1,6 +1,10 @@
 #include "hw_board.h"
 #include "qmi_fifo.hpp"
+#include "night_probe.hpp"
 #include "nvs.h"
+#include "esp_sleep.h"
+#include "esp_attr.h"
+#include "driver/rtc_io.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -36,7 +40,12 @@ i2c_master_dev_handle_t pmu=nullptr;
 pcf85063a_dev_t rtc{};
 qmi8658_dev_t imu{};
 hw_board_status_t status{};
-std::atomic<bool> screen_awake{true},screen_dimmed{false};
+std::atomic<bool> screen_awake{false},screen_dimmed{false};
+std::atomic<bool> motionPaused{false};
+struct NightContext{uint32_t magic;int64_t untilRaw,serviceAfter;};
+RTC_DATA_ATTR NightContext nightContext{};
+constexpr uint32_t NIGHT_MAGIC=0x45574e31;
+bool nightUserWake=false;
 std::atomic<unsigned> screenBrightness{50};
 hw::MotionFifo motionFifo;std::atomic<bool> bufferedReady{false};
 std::atomic<uint32_t> dropped{0};
@@ -185,7 +194,7 @@ extern "C" esp_err_t hw_board_init(void){
 #endif
     if(status.revision==0)return ESP_ERR_NOT_FOUND;
     nvs_handle_t displayPrefs=0;if(nvs_open("hw_display",NVS_READONLY,&displayPrefs)==ESP_OK){uint8_t saved=0;if(nvs_get_u8(displayPrefs,"brightness",&saved)==ESP_OK&&saved>=10&&saved<=100)screenBrightness=saved;nvs_close(displayPrefs);}
-    ESP_ERROR_CHECK_WITHOUT_ABORT(bsp_display_brightness_set(screenBrightness.load()));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(bsp_display_brightness_set(0));
     esp_err_t ret=init_pmu();status.pmu_available=ret==ESP_OK;if(ret!=ESP_OK)ESP_LOGW(TAG,"PMU unavailable: %s",esp_err_to_name(ret));
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
     // Published 2.06 schematic: GPIO18 sinks the motor transistor, ALDO3 is
@@ -216,7 +225,7 @@ extern "C" void hw_board_gui_unlock(void){bsp_display_unlock();}
 extern "C" esp_err_t hw_board_set_screen_awake(bool awake){
     if(!initialized)return ESP_ERR_INVALID_STATE;
     if(!bsp_display_lock(200))return ESP_ERR_TIMEOUT;
-    if(awake==screen_awake.load()){bsp_display_unlock();return ESP_OK;}
+
     if(awake){
         // Keep the panel dark until the complete new frame has been submitted.
         // The BSP brightness command uses the same serialized LCD IO, so it
@@ -254,7 +263,7 @@ extern "C" esp_err_t hw_board_set_brightness(unsigned percent,bool persist){
 }
 extern "C" bool hw_board_motion_buffered(void){return bufferedReady.load();}
 extern "C" unsigned hw_board_read_motion_batch(hw_accel_sample_t* samples,unsigned capacity){
- if(!samples||!capacity||!status.imu_available)return 0;
+ if(motionPaused||!samples||!capacity||!status.imu_available)return 0;
  if(!motionFifo.enabled()){const auto ret=hw_board_read_accel(samples);bufferedReady=false;return ret==ESP_OK?1:0;}
  BusLock lock;if(!lock){bufferedReady=false;return 0;}
  static hw::BufferedAccel raw[64];const unsigned n=motionFifo.drain(raw,std::min(capacity,64u));bufferedReady=motionFifo.healthy();
@@ -264,7 +273,7 @@ extern "C" unsigned hw_board_read_motion_batch(hw_accel_sample_t* samples,unsign
 }
 extern "C" esp_err_t hw_board_read_accel(hw_accel_sample_t *sample){
     if(!sample)return ESP_ERR_INVALID_ARG;
-    if(!status.imu_available)return ESP_ERR_NOT_SUPPORTED;
+    if(!status.imu_available||motionPaused)return ESP_ERR_NOT_SUPPORTED;
     BusLock lock;if(!lock){sample_gap=true;return ESP_ERR_TIMEOUT;}
     bool ready=false;esp_err_t ret=qmi8658_is_data_ready(&imu,&ready);
     if(ret!=ESP_OK){sample_gap=true;return ret;}if(!ready)return ESP_ERR_NOT_FOUND;
@@ -330,5 +339,60 @@ extern "C" esp_err_t hw_board_vibrate(unsigned duration_ms){
  return ESP_OK;
 #else
  (void)duration_ms;return ESP_ERR_NOT_SUPPORTED;
+#endif
+}
+
+extern "C" bool hw_board_overnight_user_wake(void){return nightUserWake;}
+extern "C" esp_err_t hw_board_motion_pause(bool paused){
+ if(!status.imu_available)return ESP_ERR_NOT_SUPPORTED;
+ BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
+ if(motionPaused==paused)return ESP_OK;
+ if(!paused){const hw::MotionIo io{nullptr,[](void*,uint8_t r,uint8_t* p,size_t n){return read(imu.dev_handle,r,p,n)==ESP_OK;},[](void*,uint8_t r,uint8_t v){return write(imu.dev_handle,r,v)==ESP_OK;},[](void*,unsigned ms){vTaskDelay(pdMS_TO_TICKS(ms));},[](void*)->int64_t{return esp_timer_get_time();}};motionFifo.begin(io);}
+ const auto result=qmi8658_enable_sensors(&imu,paused?0:QMI8658_ENABLE_ACCEL);
+ if(result==ESP_OK){if(paused)motionFifo.stop();motionPaused=paused;bufferedReady=false;sample_gap=true;last_sample_us=0;}return result;
+}
+extern "C" esp_err_t hw_board_overnight_sleep(unsigned seconds,bool plugged){
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+ if(!seconds||!status.rtc_available)return ESP_ERR_INVALID_STATE;
+ int64_t ms=0;bool valid=false;if(hw_board_rtc_read(&ms,&valid)!=ESP_OK||!valid)return ESP_ERR_INVALID_STATE;
+ // Published schematic: PWR pulls PWRON low, releasing its inverter; SYS_OUT
+ // on RTC-capable GPIO10 goes high. Never use the non-RTC PMIC IRQ net.
+ rtc_gpio_init(GPIO_NUM_10);rtc_gpio_set_direction(GPIO_NUM_10,RTC_GPIO_MODE_INPUT_ONLY);
+ if(rtc_gpio_get_level(GPIO_NUM_10))return ESP_ERR_INVALID_STATE;
+ auto err=esp_sleep_enable_ext0_wakeup(GPIO_NUM_10,1);if(err!=ESP_OK)return err;
+ err=esp_sleep_enable_timer_wakeup(uint64_t(std::min(seconds,300u))*1000000);if(err!=ESP_OK)return err;
+ if(hw_board_set_screen_awake(false)!=ESP_OK)return ESP_FAIL;
+ if(hw_board_motion_pause(true)!=ESP_OK)return ESP_FAIL;
+ motor_until=0;gpio_set_level(MOTOR_PIN,0);gpio_set_level(BSP_POWER_AMP_IO,0);
+ nightContext={NIGHT_MAGIC,ms/1000+seconds,plugged?ms/1000+seconds:ms/1000};
+ ESP_LOGI(TAG,"Overnight deep sleep: %u seconds to wake, charger probe <=300s",seconds);
+ esp_deep_sleep_start();return ESP_FAIL;
+#else
+ (void)seconds;(void)plugged;return ESP_ERR_NOT_SUPPORTED;
+#endif
+}
+extern "C" void hw_board_overnight_boot(void){
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+ const auto cause=esp_sleep_get_wakeup_cause();
+ if(nightContext.magic!=NIGHT_MAGIC)return;
+ if(cause==ESP_SLEEP_WAKEUP_EXT0){nightUserWake=true;nightContext.magic=0;rtc_gpio_deinit(GPIO_NUM_10);return;}
+ if(cause!=ESP_SLEEP_WAKEUP_TIMER){nightContext.magic=0;return;}
+ // No screen, IMU, audio, game, filesystem or Wi-Fi startup for battery probes.
+ if(bsp_i2c_init()!=ESP_OK){nightContext.magic=0;return;}
+ bus_mutex=xSemaphoreCreateMutex();bool attached=false;int64_t ms=0;bool valid=false;uint8_t flags[2]{};
+ if(bus_mutex&&attach(PCF85063A_ADDRESS,&rtc.dev_handle)==ESP_OK){status.rtc_available=true;attached=true;hw_board_rtc_read(&ms,&valid);}
+ i2c_master_dev_handle_t probe=nullptr;const bool powerOk=attach(PMU_ADDRESS,&probe)==ESP_OK&&read(probe,0x00,flags,2)==ESP_OK;
+ const bool plugged=powerOk&&(flags[0]&0x20)&&!(flags[1]&0x08);
+ if(probe)i2c_master_bus_rm_device(probe);
+ if(attached)i2c_master_bus_rm_device(rtc.dev_handle);
+ rtc.dev_handle=nullptr;status.rtc_available=false;if(bus_mutex){vSemaphoreDelete(bus_mutex);bus_mutex=nullptr;}
+ const auto decision=hw::nightProbe(ms/1000,nightContext.untilRaw,valid,plugged,nightContext.serviceAfter);
+ if(decision==hw::NightProbeAction::Resume){nightContext.magic=0;return;}
+ if(decision==hw::NightProbeAction::ChargerService)return;
+ // Failed charger read is retried at the next bounded timer wake, not treated
+ // as a reason to run the game all night. PWR can always wake the CPU.
+ esp_sleep_enable_ext0_wakeup(GPIO_NUM_10,1);
+ esp_sleep_enable_timer_wakeup(uint64_t(std::min<int64_t>(300,nightContext.untilRaw-ms/1000))*1000000);
+ esp_deep_sleep_start();
 #endif
 }

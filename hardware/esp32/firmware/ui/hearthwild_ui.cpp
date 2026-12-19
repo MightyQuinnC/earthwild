@@ -240,7 +240,7 @@ struct Context {
   bool observedValid = false, dirty = true;
   bool displayAwake = true;
   bool resetConfirm = false;
-  bool restConfirm = false, overnightRest = false;
+  bool restConfirm = false, overnightRest = false, bedtimeNoticed=false;
   unsigned restFadeAt = 0;
   unsigned guardianStoryId = 0, guardianStoryPage = 0;
   bool teamPetView = false, petPressMoved = false;
@@ -4245,7 +4245,7 @@ void interact() {
     else if(g.player.x==4&&g.player.y==4)command(Command::PetMenu,0,0);
     else if(near(5,2))open(Panel::Desk);
     else if(near(1,2)){
-      for(unsigned i=0;i<g.s->partyCount;++i){const auto index=g.s->party[i];if(!g.s->monsters[index].sleeping){auto result=dispatch({ActionKind::Rest,index});if(!result){hw_ui_notice("Bedtime",result.message);return;}}}
+      for(unsigned i=0;i<g.s->partyCount;++i){const auto index=g.s->party[i];if(!g.s->monsters[index].sleeping){auto result=dispatch({ActionKind::Rest,index,1});if(!result){hw_ui_notice("Bedtime",result.message);return;}}}
       g.dirty=true;
     }else cue(UiCue::Error);
     return;
@@ -5592,6 +5592,9 @@ void hw_ui_tick() {
   if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady)g.dirty=true;
   if (!g.s || !g.displayAwake)
     return;
+  if(!g.s->sleepy)g.bedtimeNoticed=false;
+  if(g.s->sleepy&&!party_sleeping()&&!g.bedtimeNoticed&&g.s->settings.setupComplete&&!g.setupActive&&g.titleDismissed&&g.panel==Panel::None&&!opening_active()){g.bedtimeNoticed=true;char words[128];const auto elapsed=(g.s->wallMinute%1440+1440-g.s->settings.bedMinute)%1440;std::snprintf(words,sizeof(words),"You have %u minutes to reach your bed. Then your companions will sleep wherever you are.",unsigned(elapsed<30?30-elapsed:0));hw_ui_notice("Bedtime",words);}
+
   if(!g.titleDismissed){if(g.dirty)render();return;}
   if(opening_cinematic()&&!g.setupActive){if((g.dirty||g.openingRendered!=opening_phase())&&!ui_pointer_held())render();return;}
   if (g.petGestureLatched && g.petGestureInput &&

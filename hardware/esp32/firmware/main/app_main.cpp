@@ -1,5 +1,6 @@
 #include "../runtime/breeding_gifts.hpp"
 #include "link_story.hpp"
+#include "overnight_sleep.hpp"
 #include "link_runtime.hpp"
 #include "link_ble.hpp"
 #include <memory>
@@ -94,7 +95,8 @@ std::atomic<std::uint32_t> revision{0};
 std::atomic<std::uint32_t> savedRevision{0};
 std::atomic<bool> urgent{false},displayAwake{true};
 std::atomic<bool> screenWakeRequested{false};
-std::atomic<bool> powerOffRequested{false};
+std::atomic<bool> powerOffRequested{false},nightRest{false};
+std::int64_t nightInteractionUntil=0;
 hw::StepInbox motionSteps;
 hw::ShakeWake shakeWake;
 std::atomic<bool> savesEnabled{false};
@@ -174,6 +176,7 @@ Result familyFailure(ArchiveStatus status) {
 }
 void applyEvents(const Result& r) {
   if(r.events&Changed) changed();
+  if(nightRest)return;
   if(r.events&(Encounter|Found|Grew|Born|Recruited|TownLit|ChapterComplete|Victory|Defeat|Recovered))screenWakeRequested=true;
   if((r.events&Encounter)&&awakeParty()) {
     hw_board_vibrate(140);
@@ -205,7 +208,7 @@ bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false
   }
   else playerPlatform.profile()=candidateProfile;
   const bool arrived=(game.world.x!=candidate.world.x||game.world.y!=candidate.world.y)&&(atHome(candidate)||currentTown(candidate)>=0);
-  game=candidate;applyEvents(result);if(arrived)screenWakeRequested=true;
+  game=candidate;nightRest=hw::overnightRest(game);applyEvents(result);if(arrived)screenWakeRequested=true;
   if(appended||durable) {savedRevision=revision.load();urgent=false;}
   return true;
 }
@@ -256,7 +259,7 @@ void setScreen(bool awake) {
   // Screen sleep does not trigger a special save; gameplay owns checkpoints.
 }
 bool addAccepted(unsigned count) {
-  if(!count) return true;
+  if(!count||nightRest) return true;
   if(!savesEnabled||!game.settings.setupComplete) return false;
   if(hw_ui_growth_active()) game.interactUntilSecond=game.elapsedSecond+2;
   Result clock{};if(!beginCandidate(clock))return false;
@@ -266,7 +269,7 @@ bool addAccepted(unsigned count) {
 // Sensor sampling never waits for the GUI, flash transactions or artwork.
 // Only this worker owns the detector; the main loop credits its atomic inbox.
 void sampleMotion(){
- if(powerOffRequested)return;
+ if(powerOffRequested||nightRest){detector.reset();shakeWake.reset();return;}
  // Drain every buffered sample with its acquisition time, even if the CPU slept.
  static hw_accel_sample_t samples[64];
  for(unsigned batch=0;batch<4;++batch){const unsigned count=hw_board_read_motion_batch(samples,64);if(!count)break;
@@ -288,7 +291,7 @@ bool flushSave() {
   if(!hw_board_gui_lock(500)) return false;
   const auto priorMinute=game.wallMinute;Result clock{};
   if(!beginCandidate(clock)) {hw_board_gui_unlock();return false;}
-  game=candidate;playerPlatform.profile()=candidateProfile;
+  game=candidate;playerPlatform.profile()=candidateProfile;nightRest=hw::overnightRest(game);
   if(game.wallMinute!=priorMinute||(clock.events&~Changed)) {applyEvents(clock);hw_ui_result(clock);}
   snapshot=game;snapshotProfile=playerPlatform.profile();snapshotRawSecond=candidateRawSecond;
   candidateRevision=revision.load();hw_board_gui_unlock();
@@ -674,6 +677,7 @@ hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
 }
 
 extern "C" void app_main() {
+  hw_board_overnight_boot();
   hw::power_init();
   (void)std::time(nullptr); // Initialize the small libc clock lock before radio/model allocations.
   const auto nvsStatus=nvs_flash_init();
@@ -686,6 +690,8 @@ extern "C" void app_main() {
   const auto loaded=loadGame(rtcValid?rtcMs/60000:480,freshGame);
   initJournalReceipt(freshGame);
   initializePlatform();
+  nightRest=hw::overnightRest(game);
+  if(hw_board_overnight_user_wake())nightInteractionUntil=esp_timer_get_time()+90000000;
   initializeLink();
   {esp_ota_img_states_t initialOta{};releaseTrialConfirmed=esp_ota_get_state_partition(esp_ota_get_running_partition(),&initialOta)!=ESP_OK||initialOta!=ESP_OTA_IMG_PENDING_VERIFY;}
   const bool audioReady=hw::audio_init();hw::audio_enable(game.settings.soundEnabled);
@@ -738,12 +744,13 @@ extern "C" void app_main() {
     hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;
     hw_ui_init(&game,hooks);
     ESP_LOGI(TAG,"Earthwild UI ready: setupComplete=%u",static_cast<unsigned>(game.settings.setupComplete));
-    hw_board_vibrate(90); // One bounded ready pulse on the watch.
+    setScreen(!nightRest||hw_board_overnight_user_wake());
+    if(!nightRest)hw_board_vibrate(90); // No overnight maintenance startup pulse.
     if(!savesEnabled) hw_ui_notice("Save recovery","Your saved game could not be loaded safely. It has been preserved. Do not erase the device.");
     else if(loaded==hw::LoadStatus::Recovered) hw_ui_notice("Recovered","Your previous complete autosave was recovered.");
     hw_board_gui_unlock();
   }
-  std::int64_t lastTick=0,lastSave=0,lastSaveAttempt=0;bool trialConfirmed=false;
+  std::int64_t lastTick=0,lastSave=0,lastSaveAttempt=0,nightStarted=0;bool trialConfirmed=false;bool motionPausedForNight=false;
   const bool motionTaskStarted=xTaskCreate(motionTask,"hw_motion",3072,nullptr,5,nullptr)==pdPASS;
   if(!motionTaskStarted)ESP_LOGE(TAG,"Motion task unavailable; using main-loop fallback");
   hw_nearby_greeting_t pendingGreeting{};bool hasGreeting=false;
@@ -754,15 +761,17 @@ extern "C" void app_main() {
   for(;;) {
     if(factoryResetRequested)esp_restart();
     const auto micros=esp_timer_get_time();
+    if(nightRest!=motionPausedForNight&&hw_board_motion_pause(nightRest)==ESP_OK)motionPausedForNight=nightRest.load();
     if(!motionTaskStarted)sampleMotion();
     if(motionSteps.pending()&&hw_board_gui_lock(50)) {
       drainMotion();hw_board_gui_unlock();
     }
-    if(!powerOffRequested&&screenWakeRequested&&hw_board_gui_lock(20)){screenWakeRequested=false;if(!displayAwake)setScreen(true);else if(lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());hw_board_gui_unlock();}
+    if(!powerOffRequested&&!nightRest&&screenWakeRequested&&hw_board_gui_lock(20)){screenWakeRequested=false;if(!displayAwake)setScreen(true);else if(lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());hw_board_gui_unlock();}
     hw_board_event_t input{};
     while(hw_board_poll_event(&input,0)) {
       if(powerOffRequested)continue;
       if(hw_board_gui_lock(20)){if(lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());hw_board_gui_unlock();}
+      if(nightRest)nightInteractionUntil=micros+90000000;
       if(input.type==HW_BOARD_PWR_SHORT) {
         hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
@@ -831,7 +840,7 @@ extern "C" void app_main() {
           if(beginCandidate(clock)) {
             // Preserve subminute timing without writing flash every second.
             if(candidate.wallMinute!=previousMinute||(clock.events&~Changed))publishCandidate(clock);
-            else {game=candidate;playerPlatform.profile()=candidateProfile;}
+            else {game=candidate;playerPlatform.profile()=candidateProfile;nightRest=hw::overnightRest(game);}
             hw_ui_result(clock);
             if(!displayAwake) {
               candidate=game;candidateProfile=playerPlatform.profile();
@@ -843,7 +852,7 @@ extern "C" void app_main() {
         if(lead.species!=advertisedSpecies||lead.stage!=advertisedStage) {
           hw_nearby_set_pet(lead.species,lead.stage);advertisedSpecies=lead.species;advertisedStage=lead.stage;
         }
-        if(networkReady&&!powerOffRequested&&game.settings.setupComplete&&playerPlatform.profile().clockValid){hw_board_battery_t power{};const bool plugged=hw_board_battery(&power)==ESP_OK&&power.usb_present;const bool safe=releaseTrialConfirmed&&game.battle.phase==BattlePhase::None&&game.event.type==EncounterType::None&&!game.pendingRecruitId&&!hw_ui_growth_active()&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&savesEnabled;hw::network_tick(game.wallMinute,game.settings.bedMinute,game.settings.wakeMinute,!displayAwake,plugged,safe);}
+        if(networkReady&&!powerOffRequested&&game.settings.setupComplete&&playerPlatform.profile().clockValid){hw_board_battery_t power{};const bool plugged=hw_board_battery(&power)==ESP_OK&&power.usb_present;const bool safe=releaseTrialConfirmed&&game.battle.phase==BattlePhase::None&&game.event.type==EncounterType::None&&!game.pendingRecruitId&&!hw_ui_growth_active()&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&savesEnabled;hw::network_tick(game.wallMinute,game.settings.bedMinute,game.settings.wakeMinute,!displayAwake,plugged,safe,nightRest);}
         hw_board_gui_unlock();
       }
       const auto network=hw::network_status();
@@ -891,6 +900,26 @@ extern "C" void app_main() {
         esp_ota_mark_app_invalid_rollback_and_reboot();
       } else if(savedRevision==revision&&esp_ota_mark_app_valid_cancel_rollback()==ESP_OK) trialConfirmed=releaseTrialConfirmed=true;
     }
+    if(nightRest&&!powerOffRequested){
+      if(!nightStarted)nightStarted=micros;
+      if(micros-nightStarted>=8000000&&micros>=nightInteractionUntil&&hw_board_gui_lock(100)){
+        if(displayAwake)setScreen(false);
+        // Deep sleep can only follow an already confirmed gameplay checkpoint.
+        const auto remaining=hw::overnightRemaining(game);hw_board_battery_t power{};
+        const bool powerKnown=hw_board_battery(&power)==ESP_OK;
+        if(networkReady&&powerKnown)hw::network_tick(game.wallMinute,game.settings.bedMinute,game.settings.wakeMinute,true,power.usb_present,game.battle.phase==BattlePhase::None&&game.event.type==EncounterType::None&&!game.pendingRecruitId&&releaseTrialConfirmed&&savesEnabled&&!(liveLink&&liveLink->active())&&!linkTrades.pending(),true);
+        const auto update=hw::network_status();
+        const bool networkBusy=update.update==hw::UpdateStage::Checking||update.update==hw::UpdateStage::Downloading||update.update==hw::UpdateStage::Ready;
+        const bool safe=releaseTrialConfirmed&&savesEnabled&&remaining&&playerPlatform.profile().clockValid&&playerPlatform.profile().source==hw::ClockSource::Rtc&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&!networkBusy&&!voiceHeld&&!hw::audio_busy();
+        if(safe&&flushSave()&&nightRest&&savedRevision==revision&&hw::network_prepare_deep_sleep()){
+          nearbyEnable(false);hw::audio_enable(false);
+          const auto sleepResult=hw_board_overnight_sleep(hw::overnightRemainingMapped(game,candidateRawSecond,[](std::int64_t raw){const auto& profile=playerPlatform.profile();const auto utc=raw+profile.rawToUtcSecond;return std::uint64_t(utc/60+hw::utcOffsetMinutes(profile.timeZone,profile.automaticDst,utc));}),powerKnown&&power.usb_present);
+          ESP_LOGW(TAG,"Overnight deep sleep did not start: %s",esp_err_to_name(sleepResult));
+          nightInteractionUntil=micros+60000000;
+        }
+        hw_board_gui_unlock();
+      }
+    }else nightStarted=0;
     hw::network_set_idle(!displayAwake);
     const auto powerUpdate=hw::network_status().update;
     hw::power_set_motion_ready(hw_board_motion_buffered());

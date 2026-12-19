@@ -49,7 +49,7 @@ WifiRetry retry;
 std::atomic<bool> radioReady{false},idleRadio{false};
 std::atomic<int> appliedRadioMode{-1};
 std::atomic<std::int64_t> setupDeadline{0};
-bool sntpReady=false;
+bool sntpReady=false,restAutoChecked=false;
 std::uint64_t lastAutoNight=~std::uint64_t(0);
 void applyRadioPower(){
  if(!radioReady||worker)return;
@@ -297,19 +297,21 @@ bool network_init() {
 bool network_reconnect() {
  return network_check_update();
 }
-void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,bool plugged,bool safeToUpdate){
+void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,bool plugged,bool safeToUpdate,bool overnightRest){
  const bool unplugged=externalPower.exchange(plugged)&&!plugged;
  const unsigned duration=(wake+1440-bed)%1440,offset=(local%1440+1440-bed)%1440;
- const bool bedtime=asleep&&duration&&offset<duration;
+ const bool bedtime=asleep&&(overnightRest||(duration&&offset<duration));
  autoInstallAllowed=plugged&&bedtime&&safeToUpdate;
  if(unplugged&&!worker&&!scanning)stopRadio();
  if(!network_status().configured||worker||scanning)return;
  const auto current=network_status().update;
  if(autoPending&&current==UpdateStage::Available&&autoInstallAllowed){if(network_install_update(true))autoPending=false;return;}
  std::uint64_t night=0;
- if(autoInstallAllowed&&automaticUpdateNight(local,bed,wake,asleep,lastAutoNight,night)){
+ const auto restNight=local/1440+(local%1440<wake?0:1);
+ const bool nightDue=overnightRest?(night=restNight,lastAutoNight!=restNight||(!restAutoChecked&&current==UpdateStage::Idle)):automaticUpdateNight(local,bed,wake,asleep,lastAutoNight,night);
+ if(autoInstallAllowed&&nightDue){
   autoPending=true;
-  if(network_check_update(true)){lastAutoNight=night;nvs_handle_t memory;if(nvs_open("hw_net",NVS_READWRITE,&memory)==ESP_OK){nvs_set_u64(memory,"last_night",lastAutoNight);nvs_commit(memory);nvs_close(memory);}}else autoPending=false;
+  if(network_check_update(true)){restAutoChecked=overnightRest;lastAutoNight=night;nvs_handle_t memory;if(nvs_open("hw_net",NVS_READWRITE,&memory)==ESP_OK){nvs_set_u64(memory,"last_night",lastAutoNight);nvs_commit(memory);nvs_close(memory);}}else autoPending=false;
   return;
  }
  const auto now=std::uint64_t(esp_timer_get_time()/1000);
@@ -352,5 +354,13 @@ bool network_install_update(bool automatic) {
 }
 bool network_activate_update() {
   return (!stagedAutomatic||autoInstallAllowed)&&network_status().update==UpdateStage::Ready&&staged&&esp_ota_set_boot_partition(staged)==ESP_OK;
+}
+}
+
+namespace hw {
+bool network_prepare_deep_sleep(){
+ if(!claimWorker())return false;
+ const auto update=network_status().update;if(update==UpdateStage::Checking||update==UpdateStage::Downloading||update==UpdateStage::Ready){worker=false;return false;}
+ externalPower=false;if(reconnectTimer)esp_timer_stop(reconnectTimer);const bool stopped=stopRadio();worker=false;return stopped;
 }
 }

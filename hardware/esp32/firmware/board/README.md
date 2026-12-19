@@ -14,7 +14,7 @@ detected revision differs from that selected expectation. The automatic build
 accepts either. No physical panel test has been performed.
 
 After 15 seconds without input the awake AMOLED dims from 70% to 25%;
-touch activity restores 70%. At 60 seconds it sleeps unless an update download,
+touch activity restores 70%. At 30 seconds it sleeps unless an update download,
 held voice input or growth animation is active.
 
 `hw_board_set_screen_awake(false)` sets AMOLED brightness to zero and disables
@@ -102,3 +102,21 @@ Reference: official Waveshare `ESP32-S3-Touch-AMOLED-2.06` repository at
 A factory dump may contain private settings; it stays outside the repository.
 
 The verified 0.1.25 watch build uses the documented local QSPI/DMA patch in `vendor/waveshare__esp32_s3_touch_amoled_2_06/EARTHWILD-PATCH.md`; startup reached UI ready and the owner confirmed the screen and button haptics. See the release receipt for validation limits.
+
+## Overnight deep sleep (0.1.86)
+All sleeping party companions, except timed inn naps, stop motion credits. After
+an 8-second scene and a confirmed save, the MCU enters deep sleep with IMU,
+audio, screen and radios stopped. Daytime screen-off remains step tracking.
+PWR wake uses the published SYS_OUT inverter on RTC GPIO10 (high when pressed),
+not the PMIC IRQ net. PWR provides a 90-second inspection window without waking
+companions; shake/touch do not wake overnight. An RTC timer wakes at morning.
+A <=5-minute timer probe initializes only I2C, reads the RTC and charger, then
+immediately sleeps again on battery. A plugged-in probe may load the app for
+one automatic check/install, then return to deep sleep. Sleep never interrupts
+an active OTA, pending Link transaction, failed save or untrusted RTC.
+Hardware reference: https://files.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06/ESP32-S3-Touch-AMOLED-2.06.pdf
+
+Bedtime has a 30-minute grace period. Forced sleep also pauses an active battle
+without resolving turns; it resumes manually after waking. The sleep marker
+uses existing wake-lock storage (no State/Monster size change): proper home-bed
+rest wakes care at75, outdoor/camp rest at0. Affection is unchanged.
