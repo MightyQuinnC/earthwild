@@ -1,0 +1,29 @@
+{
+  "version": "0.1.85",
+  "source_commit": "395d5bdc02aebb3c56d2ecb81068d8df5b26bddb",
+  "github_commit": "6a41b14926a3311e2efb5552d6d338b0500cba0d",
+  "site_source_commit": "49fc0c01d69e2ff55b9b462956c1026478592d4c",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_f58cb566212881919dcb962646e31ec7",
+  "deployment_id": "appgdep_6b26167b80748191a2e0782c4d5c8a9f",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 85,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.85.bin",
+    "format": 1,
+    "sha256": "8b802c9af8d55b99daf5e72f79208abe9ca2938d39b31014857a5a6b65767541",
+    "size": 13573344,
+    "version": "0.1.85"
+  },
+  "checks": [
+    "Watch206 and WASM builds passed, release identity 0.1.85/build85 consistent; save/archive/profile ABI unchanged",
+    "Journal UI: direct Log/Breeding/Tips buttons; Iona advice and learned pairings saved/grouped in Breeding Notes; repeated NPC hints retain one bit/entry, source notes remain together across pages",
+    "Learned notes round-trip through existing profile codec; unknown pairing hidden; already learned secret pairing at bit49 correctly exposed alongside legacy State recipe flags",
+    "Daily NPC discovery regression passed: NPC ownership, no rerolls, new-day hints, restart persistence and old profiles/monsters preserved",
+    "Passage and quest fixes from 0.1.84 retained; town log uses explicit Rebuilt/Lantern lit/Not yet relit statuses instead of unexplained symbols",
+    "16-page guide regenerated, source/version/checksum passed; changed control page and journal layout rendered and inspected"
+  ],
+  "preservation": "No erase, reset or USB install; existing monsters, saves, inventory, discovered clues, ancestry, settings and Wi-Fi retained. Knowledge is regrouped for viewing without unlocking unknown recipes.",
+  "hardware_installation": "Owner OTA installation and physical watch test pending; native/shared UI tests passed.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
