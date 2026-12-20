@@ -870,10 +870,9 @@ int main() {
     tap(74, 108);
     tick(65);
     assert(s.inventory.food == food && s.totalSteps == steps);
-    tap(46, 418);
     tap(174, 120);
     assert(s.inventory.food == food + 1 && s.inventory.gold == 92 && s.totalSteps == steps);
-    std::puts("PASS: tapping a shop walks there; Interact is required to enter; town movement "
+    std::puts("PASS: tapping a shop walks there and automatically opens it; town movement "
               "grants no steps");
   }
   {

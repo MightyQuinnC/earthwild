@@ -182,7 +182,6 @@ void applyEvents(const Result& r) {
     hw_board_vibrate(140);
     if(game.settings.soundEnabled)hw::audio_play(hw::Sound::Encounter);
   }
-  if(r.events&TrailBlocked)hw_board_vibrate(45);
   if(r.events&Recovered)hw_board_vibrate(80);
 }
 bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false,bool archiveStaged=false) {

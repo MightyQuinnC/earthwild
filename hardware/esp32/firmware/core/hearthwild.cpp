@@ -628,13 +628,14 @@ Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pause
  if(travelling){
   unsigned remaining=n;const int dx[4]={0,1,0,-1},dy[4]={-1,0,1,0};
   while(remaining){
-   const int x=s.world.x+dx[s.world.direction],y=s.world.y+dy[s.world.direction];
-   if(x<0||x>8||y<0||y>8||!canEnterTile(s,x,y)){
-    trailSupplies(s,before+n-remaining,remaining);
-    const unsigned attempted=s.world.stepRemainder+remaining;
-    if(attempted>=15)travelEvents|=TrailBlocked;
-    s.world.stepRemainder=attempted%15;break;
+   // Quiet clockwise detour. Keep earned tile progress and count each step
+   // once; a fully enclosed tile must not spin or generate an alarm loop.
+   unsigned turns=0;
+   while(turns<4&&!canEnterTile(s,s.world.x+dx[s.world.direction],s.world.y+dy[s.world.direction])){
+    s.world.direction=(s.world.direction+1)%4;++turns;
    }
+   if(turns==4){trailSupplies(s,before+n-remaining,remaining);break;}
+   const int x=s.world.x+dx[s.world.direction],y=s.world.y+dy[s.world.direction];
    const unsigned needed=300-s.world.stepRemainder;
    trailSupplies(s,before+n-remaining,std::min(remaining,needed));
    if(remaining<needed){progressed+=remaining;s.world.stepRemainder+=remaining;break;}
