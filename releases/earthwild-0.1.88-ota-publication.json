@@ -1,0 +1,30 @@
+{
+  "version": "0.1.88",
+  "source_commit": "69b49aec00bc39ee3447358779afb658739809da",
+  "github_commit": "b59ebf67286fbb4f29a04dd9f1d0684641892861",
+  "site_source_commit": "c3b690f6b1fe3dc0a6b9dccce98f737597cf3676",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_be604f4284708191935a0f2bb339b700",
+  "deployment_id": "appgdep_6b284f6632c88191b39a464e20380fd6",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 88,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.88.bin",
+    "format": 1,
+    "sha256": "08b5a74fc4fa42ca882a743e7e10286bf0917bda750a02770c01d32a9b06f708",
+    "size": 13582496,
+    "version": "0.1.88"
+  },
+  "checks": [
+    "Full host suite passed, including core/save/archive/platform, paired Link interruptions, overnight sleep, motion FIFO, radio and audio lifecycle; native Watch206 and shared WASM builds passed",
+    "Actual board touch IRQ/read wrappers exercised: asleep IRQ coalesces without LVGL/I2C reads, waking press/hold/release swallowed, next tap delivered, awake original IRQ preserved; pure gate tests pass",
+    "Browser phone-shell tap wake consumes the entire waking gesture; existing pointer, multi-touch, cancellation, visibility, capture and speech regressions pass",
+    "All species/stages/moods produce audible bounded voices, zero phrase edges and near-zero DC; peak 2757 and maximum adjacent jump 1740, no hard square-wave or per-sample libm chatter",
+    "Actual audio lifecycle tests cover muted voice startup, silent DMA-ring tail, interrupted phrase fade, codec close, microphone TX clock, repeated capture/playback and failures; chatter backlog guarded while playing",
+    "Level-up note renderer, sine table and complete melody code compared identical to 0.1.87; nine-note pitches/durations/amplitude also asserted in lifecycle harness",
+    "16-page strategy guide regenerated, version/fingerprints/checksum passed; affected page2 rendered and inspected"
+  ],
+  "preservation": "No erase, reset or USB install. Monsters, saves, inventory, ancestry, settings and Wi-Fi formats unchanged; ordinary daytime step tracking and overnight CPU deep sleep retained.",
+  "hardware_installation": "Owner OTA installation, physical tap wake and speaker listening test pending. GPIO38 cannot wake overnight deep sleep; PWR remains required there. No measured battery runtime or physically pop-free sound claim.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
