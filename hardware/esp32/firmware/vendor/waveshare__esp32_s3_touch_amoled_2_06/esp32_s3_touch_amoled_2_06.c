@@ -644,6 +644,8 @@ lv_display_t *bsp_display_start_with_config(const bsp_display_cfg_t *cfg)
     return disp;
 }
 
+esp_lcd_touch_handle_t bsp_display_get_touch_handle(void) { return tp; }
+
 lv_indev_t *bsp_display_get_input_dev(void)
 {
     return disp_indev;

@@ -6,6 +6,11 @@ mkdir -p "$out"
 cd "$root"
 python3 tools/check_release_identity.py
 python3 tests/release_identity_tests.py
+python3 tests/touch_wake_driver_tests.py
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror tests/touch_wake_tests.cpp -o "$out/touch-wake-tests"
+"$out/touch-wake-tests"
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore tests/monster_voice_tests.cpp core/hearthwild.cpp core/family_archive.cpp -o "$out/monster-voice-tests"
+"$out/monster-voice-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/overnight_sleep_tests.cpp -o "$out/overnight-sleep-tests"
 "$out/overnight-sleep-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime core/hearthwild.cpp core/family_archive.cpp runtime/platform_clock.cpp runtime/save_journal.cpp tests/bond_gift_tests.cpp -o "$out/bond-gift-tests"

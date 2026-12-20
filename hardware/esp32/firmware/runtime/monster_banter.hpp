@@ -1,39 +1,39 @@
 #pragma once
 #include "pet_conversation.hpp"
-#include <cmath>
+#include "pcm_wave.hpp"
+#include <algorithm>
 namespace hw {
-// Small streaming synthesizer: species-specific pitch/timbre, voiced syllables,
-// little pauses and changing inflection. No words, recordings or audio assets.
+// Streaming, bounded nonverbal voices. Smooth syllable edges and interpolated
+// harmonics replace hard square waves and audio-rate amplitude chopping.
 struct MonsterBanter {
  static constexpr unsigned rate=16000;
  unsigned species,stage,variation;PetMood mood;
- unsigned milliseconds()const{return mood==PetMood::NotHappy?430: mood==PetMood::Angry?650:mood==PetMood::Sleeping?900:850;}
+ unsigned milliseconds()const{return mood==PetMood::NotHappy?430:mood==PetMood::Angry?650:mood==PetMood::Sleeping?900:850;}
  unsigned samples()const{return milliseconds()*rate/1000;}
- float pitch()const{
-   const float family[]={540,210,370,650};
-   return (family[static_cast<unsigned>(hearthwild::kSpecies[species%hearthwild::kSpeciesCount].family)]+(species*37%127))*(stage<=1?1.15f:stage==2?1.f:.87f);
- }
+ float pitch()const{return float(pitchHz());}
+ unsigned pitchHz()const{const unsigned family[]={540,210,370,650};return (family[static_cast<unsigned>(hearthwild::kSpecies[species%hearthwild::kSpeciesCount].family)]+species*37%127)*(stage<=1?115:stage==2?100:87)/100;}
  std::int16_t sample(unsigned n)const{
-   if(n>=samples())return 0;
-   constexpr float pi=3.14159265359f;
-   const float t=float(n)/rate;
-   const unsigned family=static_cast<unsigned>(hearthwild::kSpecies[species%hearthwild::kSpeciesCount].family);
-   const float syllable=mood==PetMood::Angry?.11f:mood==PetMood::Sleeping?.26f:.15f+(variation%3)*.012f;
-   const unsigned word=unsigned(t/syllable);
-   const float u=std::fmod(t,syllable)/syllable;
-   if(u>.82f)return 0;
-   const float env=std::sin(pi*u/.82f)*std::min(1.f,float(samples()-n)/300.f);
-   const float direction=mood==PetMood::Happy?1.f:mood==PetMood::Sad||mood==PetMood::Sleeping?-.5f:-1.f;
-   const float attitude=mood==PetMood::Angry?.7f:mood==PetMood::Sad?.8f:mood==PetMood::Sleeping?.55f:1.f;
-   const float identity=1.f+float((word*7+variation*3+species)%5)*.045f;
-   const float phase=2*pi*pitch()*attitude*identity*syllable*(u+direction*.14f*u*u);
-   const float vibrato=.12f*std::sin(2*pi*(family==0?17.f:9.f)*t);
-   float voice=std::sin(phase+vibrato)+.25f*std::sin(phase*2)+.12f*std::sin(phase*3);
-   if(family==1)voice+=.19f*std::sin(phase*.5f); // Low dragon/ember rumble.
-   if(family==2)voice=.65f*voice+.18f*(std::sin(phase*2)>0?1.f:-1.f); // Little mechanical chatter.
-   if(family==3)voice+=.12f*std::sin(phase*4); // Goofy bright squeaks.
-   const float syllables=.70f+.30f*std::sin(2*pi*(650.f+(word%3)*280.f)*t);
-   return static_cast<std::int16_t>(voice*env*syllables*(mood==PetMood::Angry?2400.f:1900.f));
+  if(n>=samples())return 0;
+  const unsigned family=static_cast<unsigned>(hearthwild::kSpecies[species%hearthwild::kSpeciesCount].family);
+  const unsigned syllable=mood==PetMood::Angry?1760:mood==PetMood::Sleeping?4160:2400+(variation%3)*192;
+  const unsigned word=n/syllable,at=n%syllable,voiced=syllable*82/100;
+  if(at>=voiced)return 0;
+  const unsigned attitude=mood==PetMood::Angry?70:mood==PetMood::Sad?80:mood==PetMood::Sleeping?55:100;
+  const unsigned hz=pitchHz()*attitude*(100+((word*7+variation*3+species)%5)*4)/10000;
+  std::int64_t phase16=std::int64_t(hz)*at*65536/rate;
+  const auto glide=phase16*at/(voiced*7);
+  phase16+=mood==PetMood::Happy?glide:mood==PetMood::Sad||mood==PetMood::Sleeping?-glide/2:-glide;
+  const std::int64_t phaseWide=phase16*65536+pcm::wave(std::uint32_t(std::uint64_t(n)*(family==0?17:9)*(1ull<<32)/rate))*2048;
+  const auto phase=std::uint32_t(phaseWide);
+  int voice=pcm::wave(phase)+pcm::wave(phase*2u)/5+pcm::wave(phase*3u)/10;
+  if(family==1)voice+=pcm::wave(std::uint32_t(phaseWide/2))/7;
+  if(family==2)voice+=pcm::wave(phase*2u)/8;
+  if(family==3)voice+=pcm::wave(phase*4u)/12;
+  unsigned envelope=std::min(1024u,std::min(at*1024/288,std::min((voiced-1-at)*1024/480,(samples()-1-n)*1024/480)));
+  envelope=std::uint64_t(envelope)*envelope*(3072-2*envelope)/(1024*1024);
+  const int vowel=900+pcm::wave(std::uint32_t(std::uint64_t(n)*(2+word%3)*(1ull<<32)/rate))*124/32768;
+  const int amplitude=mood==PetMood::Angry?2400:1900;
+  return std::int16_t(std::int64_t(voice)*envelope*vowel*amplitude/(32768ll*1024*1024));
  }
 };
 }

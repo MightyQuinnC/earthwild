@@ -33,6 +33,16 @@ function fixture(speech=true){
  return {scope,document,e:id=>elements.get(id),intents,close,calls,sessions};
 }
 {
+ const f=fixture();f.scope.Module.onRuntimeInitialized();f.e('sleep').onclick();assert.equal(f.e('sleep').textContent,'Wake');
+ const before=f.calls.filter(v=>v[0]==='pointer').length;
+ f.e('game').fire('pointerdown',{pointerId:77,clientX:102,clientY:132});
+ f.e('game').fire('pointermove',{pointerId:77,clientX:140,clientY:180});
+ f.e('game').fire('pointerup',{pointerId:77,clientX:140,clientY:180});
+ assert.equal(f.e('sleep').textContent,'Sleep');assert.equal(f.calls.filter(v=>v[0]==='pointer').length,before,'wake tap cannot press or swipe through');
+ f.e('game').fire('pointerdown',{pointerId:78,clientX:102,clientY:132});f.e('game').fire('pointerup',{pointerId:78,clientX:102,clientY:132});assert.equal(f.calls.filter(v=>v[0]==='pointer').length,before+2);
+}
+
+{
  const f=fixture();assert(f.document.script.src.includes('/earthwild.js?build=@@EARTHWILD_BUILD@@'));
  assert(!f.sessions.length);assert.equal(f.e('screen').style.width,'340px');
  f.scope.Module.onRuntimeInitialized();assert.equal(f.e('loading').hidden,true);

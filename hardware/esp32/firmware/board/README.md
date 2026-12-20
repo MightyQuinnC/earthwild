@@ -120,3 +120,22 @@ Bedtime has a 30-minute grace period. Forced sleep also pauses an active battle
 without resolving turns; it resumes manually after waking. The sleep marker
 uses existing wake-lock storage (no State/Monster size change): proper home-bed
 rest wakes care at75, outdoor/camp rest at0. Affection is unchanged.
+
+## Tap wake and smoother companion voices (0.1.88)
+
+Normal dark-screen sleep can wake on the existing GPIO38 touch interrupt. The
+board wraps the LVGL callback without replacing its context. The ISR only latches
+a wake request; there is no new touch I2C polling loop while asleep. GPIO light
+sleep wake is armed while the display is dark. The first held touch is read in
+timer mode and suppressed until release, then the usual event-driven input resumes.
+It cannot select a hidden button. PWR and shake wake retain their existing behavior.
+GPIO38 is not RTC-capable on ESP32-S3, so overnight CPU deep sleep still needs PWR
+(or its scheduled RTC/charger wake); it is not replaced with light sleep.
+
+Monster voices use interpolated sine harmonics and smooth syllable edges, with no
+per-sample transcendental math, hard square-wave chatter or audio-rate chopping.
+Banter alone gets muted zero pre-roll and a full DMA-ring silent tail before codec
+shutdown. Interrupted banter fades to zero. The 100% output-volume setting and
+level-up melody/timings are unchanged; audio still closes when idle. Rapid taps do
+not queue chatter behind a currently playing sound. Host waveform/lifecycle checks
+cannot prove the physical speaker is pop-free: an on-watch listening test is needed.

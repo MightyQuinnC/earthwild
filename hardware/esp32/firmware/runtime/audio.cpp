@@ -33,7 +33,7 @@ std::uint32_t currentGeneration=0;
 std::atomic<bool> captureRequested{false};
 bool rxEnabled=false,outputOpen=false;
 bool initialized=false,attempted=false;
-static const std::int16_t toneTable[256]={0,804,1608,2410,3212,4011,4808,5602,6393,7179,7962,8739,9512,10278,11039,11793,12539,13279,14010,14732,15446,16151,16846,17530,18204,18868,19519,20159,20787,21403,22005,22594,23170,23731,24279,24811,25329,25832,26319,26790,27245,27683,28105,28510,28898,29268,29621,29956,30273,30571,30852,31113,31356,31580,31785,31971,32137,32285,32412,32521,32609,32678,32728,32757,32767,32757,32728,32678,32609,32521,32412,32285,32137,31971,31785,31580,31356,31113,30852,30571,30273,29956,29621,29268,28898,28510,28105,27683,27245,26790,26319,25832,25329,24811,24279,23731,23170,22594,22005,21403,20787,20159,19519,18868,18204,17530,16846,16151,15446,14732,14010,13279,12539,11793,11039,10278,9512,8739,7962,7179,6393,5602,4808,4011,3212,2410,1608,804,0,-804,-1608,-2410,-3212,-4011,-4808,-5602,-6393,-7179,-7962,-8739,-9512,-10278,-11039,-11793,-12539,-13279,-14010,-14732,-15446,-16151,-16846,-17530,-18204,-18868,-19519,-20159,-20787,-21403,-22005,-22594,-23170,-23731,-24279,-24811,-25329,-25832,-26319,-26790,-27245,-27683,-28105,-28510,-28898,-29268,-29621,-29956,-30273,-30571,-30852,-31113,-31356,-31580,-31785,-31971,-32137,-32285,-32412,-32521,-32609,-32678,-32728,-32757,-32767,-32757,-32728,-32678,-32609,-32521,-32412,-32285,-32137,-31971,-31785,-31580,-31356,-31113,-30852,-30571,-30273,-29956,-29621,-29268,-28898,-28510,-28105,-27683,-27245,-26790,-26319,-25832,-25329,-24811,-24279,-23731,-23170,-22594,-22005,-21403,-20787,-20159,-19519,-18868,-18204,-17530,-16846,-16151,-15446,-14732,-14010,-13279,-12539,-11793,-11039,-10278,-9512,-8739,-7962,-7179,-6393,-5602,-4808,-4011,-3212,-2410,-1608,-804};
+constexpr auto& toneTable=pcm::sine;
 bool combatSound(Sound s){return s==Sound::Hit||s==Sound::Hurt||s==Sound::Fire||s==Sound::Magic||s==Sound::Ice||s==Sound::Heal;}
 struct Cue {Sound sound;unsigned species;unsigned stage=2;PetMood mood=PetMood::Happy;unsigned variation=0;};
 void releaseChannel(i2s_chan_handle_t& channel) {
@@ -90,13 +90,40 @@ void impact(unsigned duration,bool hurt){
   }
 }
 esp_codec_dev_sample_info_t audioFormat(){esp_codec_dev_sample_info_t f{};f.bits_per_sample=16;f.channel=1;f.sample_rate=16000;f.mclk_multiple=256;return f;}
-bool openOutput(){
- if(outputOpen)return true;
+bool openOutput(bool muted=false){
+ if(outputOpen){if(muted)esp_codec_dev_set_out_mute(codec,true);return true;}
  auto format=audioFormat();
  if(esp_codec_dev_open(codec,&format)!=ESP_CODEC_DEV_OK){esp_codec_dev_close(codec);return false;}
- outputOpen=true;esp_codec_dev_set_out_mute(codec,false);return true;
+ outputOpen=true;esp_codec_dev_set_out_mute(codec,muted);return true;
 }
 void closeOutput(){if(outputOpen){esp_codec_dev_close(codec);outputOpen=false;}}
+// One full DMA ring plus one descriptor pushes earlier samples through the
+// speaker before mute/power-down. Runs only in the audio worker, never the UI.
+bool voiceSilence(){
+ std::int16_t zeros[240]{};
+ for(unsigned i=0;i<7;++i)if(esp_codec_dev_write(codec,zeros,sizeof(zeros))!=ESP_CODEC_DEV_OK)return false;
+ return true;
+}
+void playBanter(const Cue& cue){
+ if(!voiceSilence())return;
+ esp_codec_dev_set_out_mute(codec,false);
+ MonsterBanter talk{cue.species,cue.stage,cue.variation,cue.mood};
+ std::int16_t pcm[256],last=0;bool ok=true;
+ for(unsigned n=0;n<talk.samples();n+=256){
+  if(!enabled||listening||generation.load()!=currentGeneration)break;
+  const unsigned count=std::min(256u,talk.samples()-n);
+  for(unsigned i=0;i<count;++i)pcm[i]=talk.sample(n+i);
+  if(esp_codec_dev_write(codec,pcm,count*sizeof(pcm[0]))!=ESP_CODEC_DEV_OK){ok=false;break;}
+  last=pcm[count-1];
+ }
+ if(ok){
+  // A canceled phrase also ends at zero instead of snapping mid-wave.
+  if(last){for(unsigned i=0;i<128;++i)pcm[i]=std::int32_t(last)*(127-int(i))/128;ok=esp_codec_dev_write(codec,pcm,128*sizeof(pcm[0]))==ESP_CODEC_DEV_OK;}
+  if(ok)voiceSilence();
+ }
+ esp_codec_dev_set_out_mute(codec,true);
+}
+
 void task(void*) {
   Cue cue{};
   for(;;) {
@@ -104,20 +131,11 @@ void task(void*) {
     if(!enabled || listening) continue;
     hw::PowerBoost performance;
     xSemaphoreTake(captureMutex,portMAX_DELAY);
-    if(!enabled||listening||!openOutput()){xSemaphoreGive(captureMutex);continue;}
+    if(!enabled||listening||!openOutput(cue.sound==Sound::Banter)){xSemaphoreGive(captureMutex);continue;}
     playing=true;currentGeneration=generation.load();
     const float voice=420.0f+(cue.species*83u)%620;
     switch(cue.sound) {
-      case Sound::Banter:{
-        MonsterBanter talk{cue.species,cue.stage,cue.variation,cue.mood};
-        std::int16_t pcm[256];
-        for(unsigned n=0;n<talk.samples();n+=256){
-          if(!enabled||listening||generation.load()!=currentGeneration)break;
-          const unsigned count=std::min(256u,talk.samples()-n);
-          for(unsigned i=0;i<count;++i)pcm[i]=talk.sample(n+i);
-          if(esp_codec_dev_write(codec,pcm,count*sizeof(pcm[0]))!=ESP_CODEC_DEV_OK)break;
-        }break;
-      }
+      case Sound::Banter:playBanter(cue);break;
       case Sound::Error: note(175,90,2600);break;
       case Sound::Blocked: note(330,110,3200);note(0,35,0);note(196,180,3200);break;
       case Sound::Happy:note(voice,70);note(voice*1.25f,60);note(voice*1.5f,100);break;
@@ -146,7 +164,7 @@ bool audio_init() {
   if(attempted) return initialized;
   attempted=true;
   i2s_chan_config_t channels=I2S_CHANNEL_DEFAULT_CONFIG(static_cast<i2s_port_t>(CONFIG_BSP_I2S_NUM),I2S_ROLE_MASTER);
-  channels.auto_clear=true;
+  channels.auto_clear=true;channels.dma_desc_num=6;channels.dma_frame_num=240;
   if(i2s_new_channel(&channels,&txChannel,&rxChannel)!=ESP_OK) return initFailed();
   i2s_std_config_t cfg{};
   cfg.clk_cfg=I2S_STD_CLK_DEFAULT_CONFIG(16000);
@@ -209,7 +227,7 @@ bool audio_init() {
 }
 void audio_enable(bool yes) { enabled=yes;if(!yes&&queue)xQueueReset(queue); }
 void audio_play(Sound sound,unsigned species) { if(enabled&&queue&&!listening){if(combatSound(sound)){++generation;xQueueReset(queue);}Cue cue{sound,species};xQueueSend(queue,&cue,0);} }
-void audio_banter(unsigned species,unsigned stage,PetMood mood,unsigned variation){if(enabled&&queue&&!listening){Cue cue{Sound::Banter,species,stage,mood,variation};xQueueSend(queue,&cue,0);}}
+void audio_banter(unsigned species,unsigned stage,PetMood mood,unsigned variation){if(enabled&&queue&&!listening&&!playing){Cue cue{Sound::Banter,species,stage,mood,variation};xQueueSend(queue,&cue,0);}}
 void audio_stop() {++generation;if(queue)xQueueReset(queue);}
 void audio_set_listening(bool yes) {
   captureRequested=yes;listening=yes&&initialized;
@@ -221,7 +239,7 @@ void audio_set_listening(bool yes) {
   const bool want=captureRequested.load();
   if(want&&!rxEnabled) {
     // Keep TX/MCLK alive while the watch's separate ES7210 is recording.
-    bool ok=openOutput();
+    bool ok=openOutput(true);
     if(ok)esp_codec_dev_set_out_mute(codec,true);
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
     auto format=audioFormat();

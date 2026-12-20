@@ -25,6 +25,7 @@
 <script>
 (function(){
 'use strict';
+var wakingPointer=null;
 var ready=false,awake=true,capturingBirthday=false,audio=null,voices=[],recognition=null,held=false,spoken='',speechEnded=false,pressAt=0;
 var canvas=document.getElementById('game'),note=document.getElementById('notice');
 function say(message){note.textContent=message;}
@@ -47,7 +48,7 @@ window.earthwildSound=function(cue,species){
 };
 window.Module={locateFile:function(path){return '/'+path+'?build=@@EARTHWILD_BUILD@@';},onRuntimeInitialized:function(){ready=true;document.getElementById('loading').style.display='none';document.querySelectorAll('button').forEach(function(b){b.disabled=false;});say('Ready to play.');},onAbort:function(){document.getElementById('loading-text').textContent='Could not load. Please refresh to try again.';}};
 function move(e,down){if(!ready||!awake||capturingBirthday)return;e.preventDefault();var b=canvas.getBoundingClientRect();Module._earthwild_pointer(Math.round((e.clientX-b.left)*368/b.width),Math.round((e.clientY-b.top)*448/b.height),down?1:0);}
-canvas.addEventListener('pointerdown',function(e){unlock();canvas.setPointerCapture(e.pointerId);move(e,true);});canvas.addEventListener('pointermove',function(e){if(e.buttons)move(e,true);});canvas.addEventListener('pointerup',function(e){move(e,false);});canvas.addEventListener('pointercancel',function(){if(ready)Module._earthwild_pointer(0,0,-1);});
+canvas.addEventListener('pointerdown',function(e){if(!ready||capturingBirthday)return;unlock();canvas.setPointerCapture(e.pointerId);if(!awake){wakingPointer=e.pointerId;Module._earthwild_power();return;}move(e,true);});canvas.addEventListener('pointermove',function(e){if(wakingPointer!==e.pointerId&&e.buttons)move(e,true);});canvas.addEventListener('pointerup',function(e){if(wakingPointer===e.pointerId){wakingPointer=null;return;}move(e,false);});canvas.addEventListener('pointercancel',function(){wakingPointer=null;if(ready)Module._earthwild_pointer(0,0,-1);});
 document.getElementById('walk300').onclick=function(){if(!ready||capturingBirthday)return;unlock();Module._earthwild_test_steps(300);say('300 test steps added.');};document.getElementById('walk1200').onclick=function(){if(!ready||capturingBirthday)return;unlock();Module._earthwild_test_steps(1200);say('1,200 test steps added.');};
 var power=document.getElementById('power');power.addEventListener('pointerdown',function(e){if(!ready||capturingBirthday)return;unlock();pressAt=performance.now();power.setPointerCapture(e.pointerId);});power.addEventListener('pointerup',function(){if(!ready||capturingBirthday)return;cancelTalk();Module._earthwild_power();say(performance.now()-pressAt>1200?'Screen off. Hold PWR powers off the real device.':awake?'Screen awake.':'Screen asleep; your game is still saved.');});
 function intent(text){text=text.toLowerCase();if(/\b(walk|walking)\b/.test(text))return 1;if(/\b(hungry|food|eat)\b/.test(text))return 2;if(/\b(play|playing)\b/.test(text))return 3;if(/\b(wash|bath|clean)\b/.test(text))return 4;if(/\b(rest|sleep|bed)\b/.test(text))return 5;if(/\b(good|praise|great)\b/.test(text))return 6;return 0;}

@@ -1,6 +1,7 @@
 #include "hw_board.h"
 #include "qmi_fifo.hpp"
 #include "night_probe.hpp"
+#include "touch_wake.hpp"
 #include "nvs.h"
 #include "esp_sleep.h"
 #include "esp_attr.h"
@@ -41,7 +42,22 @@ pcf85063a_dev_t rtc{};
 qmi8658_dev_t imu{};
 hw_board_status_t status{};
 std::atomic<bool> screen_awake{false},screen_dimmed{false};
-std::atomic<bool> motionPaused{false};
+std::atomic<bool> motionPaused{false},touchWakePending{false};
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+esp_lcd_touch_interrupt_callback_t originalTouchInterrupt=nullptr;
+lv_indev_read_cb_t originalTouchRead=nullptr;
+hw::TouchWakeGate touchWakeGate;
+void touchInterrupt(esp_lcd_touch_handle_t touch){
+ if(!screen_awake.load()){touchWakePending.store(true);return;}
+ if(originalTouchInterrupt)originalTouchInterrupt(touch);
+}
+void touchRead(lv_indev_t* input,lv_indev_data_t* data){
+ if(originalTouchRead)originalTouchRead(input,data);
+ const bool pressed=data->state==LV_INDEV_STATE_PRESSED;
+ if(touchWakeGate.suppress(pressed))data->state=LV_INDEV_STATE_RELEASED;
+ if(!touchWakeGate.waiting)lv_indev_set_mode(input,LV_INDEV_MODE_EVENT);
+}
+#endif
 struct NightContext{uint32_t magic;int64_t untilRaw,serviceAfter;};
 RTC_DATA_ATTR NightContext nightContext{};
 constexpr uint32_t NIGHT_MAGIC=0x45574e31;
@@ -185,6 +201,18 @@ extern "C" esp_err_t hw_board_init(void){
 #else
     if(!bsp_display_start())return ESP_FAIL;
 #endif
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+    if(bsp_display_lock(200)){
+      auto* input=bsp_display_get_input_dev();auto* touch=bsp_display_get_touch_handle();
+      if(input&&touch){
+        originalTouchRead=lv_indev_get_read_cb(input);lv_indev_set_read_cb(input,touchRead);
+        originalTouchInterrupt=touch->config.interrupt_callback;
+        if(esp_lcd_touch_register_interrupt_callback(touch,touchInterrupt)!=ESP_OK)ESP_LOGW(TAG,"Tap wake IRQ unavailable");
+        if(esp_sleep_enable_gpio_wakeup()!=ESP_OK)ESP_LOGW(TAG,"Touch light-sleep wake unavailable");
+      }
+      bsp_display_unlock();
+    }
+#endif
     const auto bus=bsp_i2c_get_handle();
     status.revision=i2c_master_probe(bus,0x15,I2C_TIMEOUT_MS)==ESP_OK?2:i2c_master_probe(bus,0x38,I2C_TIMEOUT_MS)==ESP_OK?1:0;
 #if CONFIG_HEARTHWILD_BOARD_V1
@@ -219,7 +247,11 @@ extern "C" esp_err_t hw_board_init(void){
     ESP_LOGI(TAG,"Board ready: revision=%d PMU=%d RTC=%d IMU=%d",status.revision,status.pmu_available,status.rtc_available,status.imu_available);
     return ESP_OK;
 }
-extern "C" bool hw_board_poll_event(hw_board_event_t *event,uint32_t timeout_ms){return initialized&&event&&xQueueReceive(events,event,pdMS_TO_TICKS(timeout_ms))==pdTRUE;}
+extern "C" bool hw_board_poll_event(hw_board_event_t *event,uint32_t timeout_ms){
+ if(!initialized||!event)return false;
+ if(touchWakePending.exchange(false)&&!screen_awake.load()){*event={HW_BOARD_TOUCH_WAKE,esp_timer_get_time()};return true;}
+ return xQueueReceive(events,event,pdMS_TO_TICKS(timeout_ms))==pdTRUE;
+}
 extern "C" bool hw_board_gui_lock(uint32_t timeout_ms){return initialized&&bsp_display_lock(timeout_ms);}
 extern "C" void hw_board_gui_unlock(void){bsp_display_unlock();}
 extern "C" esp_err_t hw_board_set_screen_awake(bool awake){
@@ -237,7 +269,16 @@ extern "C" esp_err_t hw_board_set_screen_awake(bool awake){
     }
     const esp_err_t ret=bsp_display_brightness_set(awake?screenBrightness.load():0);
     if(ret==ESP_OK){
-        if(auto input=bsp_display_get_input_dev())lv_indev_enable(input,awake);
+        if(auto input=bsp_display_get_input_dev()){
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+          if(awake&&!screen_awake.load()){touchWakeGate.arm();lv_indev_set_mode(input,LV_INDEV_MODE_TIMER);lv_indev_reset(input,nullptr);}
+#endif
+          lv_indev_enable(input,awake);
+        }
+#if CONFIG_HEARTHWILD_BOARD_WATCH_206
+        if(awake)gpio_wakeup_disable(BSP_LCD_TOUCH_INT);
+        else gpio_wakeup_enable(BSP_LCD_TOUCH_INT,GPIO_INTR_LOW_LEVEL);
+#endif
         if(awake)lvgl_port_resume();else lvgl_port_stop();
         screen_awake.store(awake);screen_dimmed=false;
     }

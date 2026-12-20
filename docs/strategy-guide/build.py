@@ -68,7 +68,7 @@ add('Red dots mark unread notes or actionable needs. Journal buttons open Log, B
 H('A practical route')
 add('<b>1. Hearth:</b> learn the controls, stock your party, and head north. <b>2. Lanternford:</b> challenge Mallow, start the noticeboard request, and gather supplies. <b>3. Copperbell:</b> follow the roads east, then south; challenge Ticktock. <b>4. Mossmarket:</b> return toward Hearth and take the southern road, then west. Meet Iona and begin breeding.')
 box('<b>You do not need to beat the third guardian before breeding.</b> Defeating the Lanternford and Copperbell guardians opens Mossmarket and its breeder. The current build marks the chapter complete when all three guardians have been defeated.')
-add('Waking the watch shows the completed scene immediately at your saved brightness, without a dark-to-light scene fade. The 15-second dim and 30-second screen sleep settings remain in effect.',True)
+add('Tap the dark screen to wake; the waking tap selects nothing. PWR wakes overnight deep sleep (touch cannot). The scene appears at saved brightness. The 15-second dim and 30-second screen sleep remain.',True)
 H('Before a longer walk')
 add('Bring up to three healthy monsters, Food, Medicine, Ether, a Revival seed and a Wing. Clear any encounter or message first. Walking inside a town or while camping does not move you onward. At a blocked edge, travel quietly turns right to the next accessible heading.')
 H('Battle basics')

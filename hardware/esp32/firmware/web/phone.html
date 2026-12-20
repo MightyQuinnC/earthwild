@@ -22,7 +22,7 @@
 <div class="screen" id="screen">
 <canvas id="game" width="368" height="448" tabindex="0" aria-label="Earthwild game touchscreen"></canvas>
 <div class="loading" id="loading"><strong>EARTHWILD - CHAPTER 1</strong><span id="loading-text">Waking your little world…</span><progress aria-label="Loading Earthwild"></progress></div>
-<div class="asleep" id="asleep" hidden><span>Your screen is resting</span><small>Tap Wake to return.</small></div>
+<div class="asleep" id="asleep" hidden><span>Your screen is resting</span><small>Tap the screen or Wake to return.</small></div>
 </div>
 </section>
 <nav class="toolbar" aria-label="Phone controls"><button id="sleep" disabled>Sleep</button><button id="talk" disabled aria-haspopup="dialog" aria-controls="phrases">Talk</button><button id="more" disabled aria-haspopup="dialog" aria-controls="options">More</button></nav>
@@ -76,11 +76,11 @@ window.earthwildSound=function(cue,species){
 };
 window.Module={locateFile:function(path){return '/'+path+'?build=@@EARTHWILD_BUILD@@';},onRuntimeInitialized:function(){ready=true;document.getElementById('loading').hidden=true;controls();say('Ready to play. Progress autosaves.');fit();},onAbort:function(){ready=false;controls();cancelPointer();cancelTalk();stopAudio();document.getElementById('loading').hidden=false;document.getElementById('loading-text').textContent='Could not load. Refresh to try again.';say('The game could not start. Your saved progress is preserved.',true);}};
 function move(e,down){if(!ready||!awake||capturingBirthday)return;e.preventDefault();var b=canvas.getBoundingClientRect();if(b.width&&b.height)Module._earthwild_pointer(Math.round((e.clientX-b.left)*368/b.width),Math.round((e.clientY-b.top)*448/b.height),down?1:0);}
-canvas.addEventListener('pointerdown',function(e){if(!ready||!awake||capturingBirthday||activePointer!==null)return;unlock();activePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch(_){}move(e,true);});
+canvas.addEventListener('pointerdown',function(e){if(!ready||capturingBirthday||activePointer!==null)return;unlock();if(!awake){Module._earthwild_power();say("Screen awake.");return;}activePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch(_){}move(e,true);});
 canvas.addEventListener('pointermove',function(e){if(activePointer===e.pointerId)move(e,true);});
 canvas.addEventListener('pointerup',function(e){if(activePointer!==e.pointerId)return;move(e,false);activePointer=null;try{canvas.releasePointerCapture(e.pointerId);}catch(_){} });
 canvas.addEventListener('pointercancel',function(e){if(activePointer===e.pointerId)cancelPointer();});canvas.addEventListener('lostpointercapture',function(e){if(activePointer===e.pointerId)cancelPointer();});window.addEventListener('pointerup',function(e){if(activePointer===e.pointerId)cancelPointer();});
-sleep.onclick=function(){if(!ready||capturingBirthday)return;unlock();cancelPointer();cancelTalk();closeSheet('phrases');Module._earthwild_power();say(awake?'Screen awake.':'Screen asleep. Tap Wake to return.');};
+sleep.onclick=function(){if(!ready||capturingBirthday)return;unlock();cancelPointer();cancelTalk();closeSheet('phrases');Module._earthwild_power();say(awake?'Screen awake.':'Screen asleep. Tap the screen or Wake to return.');};
 talk.onclick=function(){if(ready&&awake&&!capturingBirthday)openSheet('phrases');};more.onclick=function(){if(ready&&!capturingBirthday)openSheet('options');};
 document.querySelectorAll('[data-close]').forEach(function(button){button.onclick=function(){closeSheet(button.dataset.close);};});
 ['phrases','options'].forEach(function(id){var sheet=document.getElementById(id);sheet.addEventListener('close',function(){if(id==='phrases')cancelTalk();(id==='phrases'?talk:more).focus();});sheet.addEventListener('cancel',cancelTalk);});

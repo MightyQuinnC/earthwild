@@ -771,7 +771,9 @@ extern "C" void app_main() {
       if(powerOffRequested)continue;
       if(hw_board_gui_lock(20)){if(lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());hw_board_gui_unlock();}
       if(nightRest)nightInteractionUntil=micros+90000000;
-      if(input.type==HW_BOARD_PWR_SHORT) {
+      if(input.type==HW_BOARD_TOUCH_WAKE){
+        if(!displayAwake&&hw_board_gui_lock(200)){setScreen(true);hw_board_gui_unlock();}
+      } else if(input.type==HW_BOARD_PWR_SHORT) {
         hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
       } else if(input.type==HW_BOARD_PWR_LONG) {
