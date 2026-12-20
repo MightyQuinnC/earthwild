@@ -1,0 +1,3 @@
+-r ../strategy-guide/requirements.txt
+Pillow>=10,<13
+pypdfium2>=4,<6

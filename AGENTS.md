@@ -9,3 +9,13 @@ The owner requires the Chapter One PDF strategy guide to remain current when the
 - Separate playable content from future story plans. Keep spoiler warnings. Do not describe planned features as already playable.
 - Before pushing a game update or publishing OTA, regenerate the PDF and its validation record, run `python3 docs/strategy-guide/check.py`, and render/inspect the affected pages. Inspect every page after pagination or layout changes. Follow the PDF skill when available.
 - Commit the refreshed guide and source with the update. Preserve all current monsters and saves; producing the guide must never alter player data.
+
+## Keep the one-page quick start current
+
+The owner requires the printable quick start to stay current with future game changes too.
+
+- Keep `docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf` at this stable path and linked from the main README. It must remain exactly one US Letter page (8.5 x 11 inches) with real current-game screenshots.
+- Review the manually written controls, setup, walking, care, charging and side-button instructions whenever the game or release version changes. Derive the version from the firmware; never leave an old label.
+- Keep the owner's editorial choices: no explanation of automatic turn-right behavior; include charging before a long walk/outing; clearly label PWR short press sleep/wake, long press power down, and TALK/BOOT hold to speak then release. Distinguish normal tap wake from overnight deep sleep requiring PWR.
+- Before pushing game updates or publishing OTA, refresh screenshots with `python3 docs/quick-start/capture.py`, rebuild with `python3 docs/quick-start/build.py`, and run `python3 docs/quick-start/check.py`. See its README for dependencies and LVGL options. The checker rejects stale game sources, screenshots, version and PDF checksums; it does not replace prose review.
+- Render and visually inspect the complete single page before committing. Commit the PDF, sources, screenshots and validation records alongside game changes. Use only synthetic screenshot fixtures; never open, reset or change player saves to make the guide.

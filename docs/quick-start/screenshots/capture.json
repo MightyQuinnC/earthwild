@@ -1,0 +1,14 @@
+{
+  "version": "0.1.88",
+  "game_sha256": "522b5292f79086021d53eeb3b4feeb29b35f847fb26e244651f1048d4afe5199",
+  "size_pixels": [
+    410,
+    502
+  ],
+  "fixture": "Synthetic current-game UI; no player files, hardware or game saves accessed.",
+  "images_sha256": {
+    "adventure": "9c4d015ada85c2b9ea4c9f68c2926dbb27d0d91f6ff9dc6dde14cf55e7a37a00",
+    "map": "15e63166e81560cde685fe87393615f67d50f2c9d50f6f063a6f9bc521e5e4b9",
+    "stats": "ceeb3fffb29fe9bb735b718c7860d41d15f8dd2a63ce7edc1a1ca3ca24e6b36c"
+  }
+}
