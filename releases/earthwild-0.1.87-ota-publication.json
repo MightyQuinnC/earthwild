@@ -1,0 +1,30 @@
+{
+  "version": "0.1.87",
+  "source_commit": "32cf504afcf4b2d8e0c396923cd019ce6e341cfc",
+  "github_commit": "db1fbe34357b30b2a68062ba6cf680a34f016f20",
+  "site_source_commit": "f2df3417f0a394e3278f4565f0c2aba5da74f31e",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_fc09d01623fc81918f91e7b0c98aa413",
+  "deployment_id": "appgdep_6b284d3e577081918ade9f58e2687f26",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 87,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.87.bin",
+    "format": 1,
+    "sha256": "44251d4224a384febee6ccc60f81fe3361d3d27b028e08fd5ae93ff20d7474c4",
+    "size": 13580352,
+    "version": "0.1.87"
+  },
+  "checks": [
+    "Full host suite passed including core/save/archive/platform/Link/radio/audio/power/overnight regressions; native Watch206 and shared WASM builds passed",
+    "All 81 tile positions by four directions checked for bounded silent clockwise detour; partial tile credit, batched steps, encounters, zoom and reload retained",
+    "119 rendered panel/page states: zero ordinary-button overlap, width or minimum target-size issues; inset header/footer icons and dots pass conservative physical corner-mask checks",
+    "Town-arrival UI checks pass for all three towns, both districts, NPCs/guardians/inn/Pip/home/furniture, final animation delay, B/gate auto-exit and retarget cancellation",
+    "Naming/save/cancel, smooth town motion, inn furniture input/haptics/swipes, brightness, bag, dialogue pagination, monster pages, compatibility and scenery regressions passed; obsolete fixtures updated for automatic arrival/group sleep/need-first selection",
+    "16-page guide regenerated and freshness/checksum validation passed; changed pages 2/3/6 and actual control screenshots rendered and visually inspected"
+  ],
+  "audit": "docs/audits/0.1.87-controls-and-power.md",
+  "preservation": "No erase, reset or USB install. State/Monster/inventory ABI, save banks and profiles unchanged; monsters, ancestry, inventory, settings and Wi-Fi preserved.",
+  "hardware_installation": "Owner OTA installation, physical touch comfort and measured battery-runtime testing pending. Existing sleep/radio policy regression checks passed; no unmeasured runtime claim.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
