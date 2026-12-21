@@ -139,3 +139,15 @@ shutdown. Interrupted banter fades to zero. The 100% output-volume setting and
 level-up melody/timings are unchanged; audio still closes when idle. Rapid taps do
 not queue chatter behind a currently playing sound. Host waveform/lifecycle checks
 cannot prove the physical speaker is pop-free: an on-watch listening test is needed.
+
+
+## Original title tune (0.1.89)
+
+The cover plays the original 25-second bell theme "A Trail of Stars" once per
+application start while visible, awake and sound-enabled. It uses small streaming
+note data rather than a recording. Continue, screen sleep, mute or speech capture
+cancels playback with a fade and codec shutdown. The title is not an idle-policy
+exception: the existing 15-second dim / 30-second screen-off rule remains; music
+never loops, resets inactivity, or plays during dark overnight maintenance. Level-up
+notes and the 0.1.88 companion voices are unchanged. Browser audio obeys autoplay
+restrictions and requires an already unlocked AudioContext.

@@ -38,6 +38,8 @@ def browser_assets(firmware):
     result = {"assets/" + name: asset_root / name
               for name in ["icon.svg", "icon-192.png", "icon-512.png"]}
     result["birthday-export.js"] = firmware / "web/birthday-export.js"
+    if (firmware / "web/title-song.js").exists():
+        result["title-song.js"] = firmware / "web/title-song.js"
     return result
 
 

@@ -2,12 +2,12 @@
   "schema": 1,
   "brand": "Earthwild",
   "implementation": "handheld-cpp-lvgl",
-  "project_version": "0.1.88",
+  "project_version": "0.1.89",
   "emscripten_version": "7.0.5",
   "emsdk_commit": "5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd",
   "emscripten_upstream_commit": "0c579737e35d4ae5609d3984dbda51ac113f7dff",
   "lvgl_version": "9.3.0",
-  "source_sha256": "2f2ff45dead9bd622ef86479ebaa503f73e91008c7579e095461f4eb830ebceb",
+  "source_sha256": "c84d3cb6cef3dddc75268e8dcef512381dbdca89e9c8b1dd778c8360269dcecc",
   "source_files": 437,
   "initial_memory_bytes": 33554432,
   "maximum_memory_bytes": 67108864,
@@ -24,20 +24,20 @@
       "sha256": "5c3b0c36ff150228a0c429afca68d1d2c63fee5cdfcde4d185818b188cb0e5cc"
     },
     "earthwild.wasm": {
-      "bytes": 8298989,
-      "sha256": "c0d3d6b6c92fff2d1a88631740c86eb3f8b504716eba2b4371edaa20de241b89"
+      "bytes": 8299126,
+      "sha256": "5fe74845125e3d5a930b85d8cabbc9699e28c2e741101eed8b92e64d8bc4d61f"
     },
     "index.html": {
-      "bytes": 13540,
-      "sha256": "c8510b43dc2e603fe6af1b3d0238b0a83f1a7111c3a5874ad2be490bab208314"
+      "bytes": 13710,
+      "sha256": "567b2ed19c2a8cb6e653f26347076aa94e44502354ddd4cb53eb8e8c93851319"
     },
     "handheld.html": {
-      "bytes": 13540,
-      "sha256": "c8510b43dc2e603fe6af1b3d0238b0a83f1a7111c3a5874ad2be490bab208314"
+      "bytes": 13710,
+      "sha256": "567b2ed19c2a8cb6e653f26347076aa94e44502354ddd4cb53eb8e8c93851319"
     },
     "play.html": {
-      "bytes": 18233,
-      "sha256": "919e077eb00dcdde422757030aa20892a0cfe7ae6e38c5a80c108e3c1143053c"
+      "bytes": 18403,
+      "sha256": "984940e5dd8f38b616edc1885ba49b069840dd085a5f1c3db121ad46a1792919"
     },
     "phone.webmanifest": {
       "bytes": 493,
@@ -58,6 +58,10 @@
     "birthday-export.js": {
       "bytes": 6598,
       "sha256": "1b1130c182b129cd8cd01deb9550f5e565a931d56f6b4469875d203c63e6ab71"
+    },
+    "title-song.js": {
+      "bytes": 2850,
+      "sha256": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b"
     }
   }
 }

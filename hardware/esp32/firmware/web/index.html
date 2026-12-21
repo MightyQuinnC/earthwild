@@ -21,6 +21,7 @@
 <section class="test" aria-label="Browser walking overrides"><p>WALKING OVERRIDE · TEST CONTROLS</p><button id="walk300" disabled>+300 steps</button><button id="walk1200" disabled>+1,200 steps</button></section>
 <p id="notice" role="status" aria-live="polite"></p>
 <p class="note">Browser preview of the ESP32 game · Autosaves<br>Use the walking overrides to test travel.<br>Real sensors and Bluetooth run on the handheld.</p>
+<script src="/title-song.js?build=@@EARTHWILD_BUILD@@"></script>
 <script src="/birthday-export.js?build=@@EARTHWILD_BUILD@@"></script>
 <script>
 (function(){
@@ -34,7 +35,7 @@ function stopAudio(){voices.forEach(function(v){try{v.stop();}catch(e){}});voice
 window.earthwildBirthdayCapture=function(active){capturingBirthday=!!active;if(active)cancelTalk();canvas.style.pointerEvents=active?'none':'';['power','boot','walk300','walk1200'].forEach(function(id){document.getElementById(id).disabled=!ready||capturingBirthday||(id!=='power'&&!awake);});};
 window.earthwildScreen=function(yes){awake=yes;document.getElementById('asleep').style.display=yes?'none':'flex';if(!yes){stopAudio();cancelTalk();}};
 window.earthwildSound=function(cue,species){
- if(cue===6){stopAudio();return;}if(!audio||audio.state!=='running')return;
+ if(cue===6){stopAudio();return;}if(cue===19){if(!document.hidden&&window.earthwildTitleSong)window.earthwildTitleSong(audio,voices);return;}if(!audio||audio.state!=='running')return;
  var pitch=420+(species*83)%620,notes=cue===0?[[175,.09]]:cue===1?[[pitch,.07],[pitch*1.25,.06],[pitch*1.5,.10]]:cue===2?[[pitch*.65,.11],[pitch*.47,.14]]:cue===3?[[659,.08],[880,.08],[1319,.18]]:cue===4?[[523,.54],[659,.54],[784,.54],[1047,.54],[988,.54],[880,.54],[784,.54],[1047,.54],[1319,1.4]]:[[523,.06],[659,.06],[784,.1]];
  var effects={18:[[330,.11],[0,.035],[196,.18]],7:[[190,.035],[95,.07]],8:[[130,.035],[240,.035],[360,.035],[480,.035],[650,.07]],9:[[440,.055],[660,.055],[990,.075],[1320,.10]],10:[[1760,.045],[1320,.055],[2093,.09]],11:[[523,.07],[659,.07],[1047,.13]],12:[[150,.06],[70,.09]]};
  if(effects[cue])notes=effects[cue];

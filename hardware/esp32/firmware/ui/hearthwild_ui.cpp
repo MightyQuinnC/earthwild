@@ -328,7 +328,7 @@ struct Context {
   unsigned shopItem=0,shopQuantity=1,larkDestination=0,travelerAt=0;
   unsigned char pendingSpell = 0;
   EntityId goodbyeId=0; unsigned goodbyeStart=0;
-  bool titleDismissed=true;
+  bool titleDismissed=true,titleMusicStarted=false;
   unsigned openingRendered=0,openingAt=0,openingStart=0,openingNext=0;bool openingMore=false,openingChoices=false;char openingError[112]{};
   unsigned introPage=0;
   bool introShown = false, listening = false, noticeOpen = false, voiceNotice = false;
@@ -4364,7 +4364,7 @@ bool feed_scene(unsigned index,Panel destination){
 }
 void command(Command c, int a, int b) {
   if(!g.titleDismissed){
-    if(c==Command::TitleContinue||c==Command::Interact||c==Command::TextNext){g.titleDismissed=true;if(!g.s->settings.setupComplete){g.introShown=true;begin_setup();}g.dirty=true;}
+    if(c==Command::TitleContinue||c==Command::Interact||c==Command::TextNext){if(g.titleMusicStarted)cue(UiCue::Stop);g.titleDismissed=true;if(!g.s->settings.setupComplete){g.introShown=true;begin_setup();}g.dirty=true;}
     return;
   }
   if(c==Command::TitleContinue)return;
@@ -5602,7 +5602,7 @@ void hw_ui_tick() {
   if(!g.s->sleepy)g.bedtimeNoticed=false;
   if(g.s->sleepy&&!party_sleeping()&&!g.bedtimeNoticed&&g.s->settings.setupComplete&&!g.setupActive&&g.titleDismissed&&g.panel==Panel::None&&!opening_active()){g.bedtimeNoticed=true;char words[128];const auto elapsed=(g.s->wallMinute%1440+1440-g.s->settings.bedMinute)%1440;std::snprintf(words,sizeof(words),"You have %u minutes to reach your bed. Then your companions will sleep wherever you are.",unsigned(elapsed<30?30-elapsed:0));hw_ui_notice("Bedtime",words);}
 
-  if(!g.titleDismissed){if(g.dirty)render();return;}
+  if(!g.titleDismissed){if(!g.titleMusicStarted&&g.s->settings.soundEnabled&&g.hooks.cue){g.titleMusicStarted=true;cue(UiCue::Title);}if(g.dirty)render();return;}
   if(opening_cinematic()&&!g.setupActive){if((g.dirty||g.openingRendered!=opening_phase())&&!ui_pointer_held())render();return;}
   if (g.petGestureLatched && g.petGestureInput &&
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)

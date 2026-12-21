@@ -7,6 +7,8 @@ cd "$root"
 python3 tools/check_release_identity.py
 python3 tests/release_identity_tests.py
 python3 tests/touch_wake_driver_tests.py
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/title_song_tests.cpp -o "$out/title-song-tests"
+"$out/title-song-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror tests/touch_wake_tests.cpp -o "$out/touch-wake-tests"
 "$out/touch-wake-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore tests/monster_voice_tests.cpp core/hearthwild.cpp core/family_archive.cpp -o "$out/monster-voice-tests"
@@ -95,6 +97,7 @@ if [[ -n "$browser_node" ]]; then
   "$browser_node" tests/browser_archive_tests.mjs
   "$browser_node" tests/phone_shell_tests.mjs
   "$browser_node" tests/battle_sound_tests.mjs
+  "$browser_node" tests/title_song_browser_tests.mjs
   "$browser_node" tests/birthday_export_tests.mjs
 else
   printf 'Browser archive tests require Node; set EARTHWILD_NODE to run them.\n'
