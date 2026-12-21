@@ -1,0 +1,26 @@
+{
+  "version": "0.1.89",
+  "source_commit": "ef45630ad8813539f30b9206922ecd4d46366202",
+  "github_commit": "310719b25dc3d0029c021c5c1023b09b867a5a2c",
+  "site_source_commit": "0e9179c6d6ef98c8f45e8292529d1fe88a0138d5",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_6fb1034c5ed4819180351469f4582127",
+  "deployment_id": "appgdep_6b28bf109fa88191bc7f94206bc49d4d",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 89,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.89.bin",
+    "format": 1,
+    "sha256": "38f88f9ae215aaa42943432dc5409d4c4b3fa9f459c77cdbec6563cf619298f7",
+    "size": 13585200,
+    "version": "0.1.89"
+  },
+  "checks": [
+    "Full host regression passed; final 25-second song waveform, worker lifecycle, title UI and browser score/autoplay/cancellation checks passed",
+    "Native Watch206 and shared WASM built; final song score confirmed in actual firmware",
+    "Both guides regenerated, freshness checks passed and affected pages visually inspected"
+  ],
+  "preservation": "No save/settings/schema changes. USB wrote inactive app1 and OTA selector only; no player data partitions erased.",
+  "hardware_installation": "Boot log confirms App version 0.1.89, board peripherals, game UI ready and display asleep. Speaker listening confirmation pending.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}

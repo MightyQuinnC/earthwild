@@ -1,0 +1,26 @@
+{
+  "version": "0.1.90",
+  "source_commit": "8db34007783fc806d2bc3fcf4ef8929dbbe0a6d4",
+  "site_source_commit": "c7e5188b1ecc61b970a8f303284e9e48e2a0cafd",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_db18881bff948191ae5a7d3ca73f84f3",
+  "deployment_id": "appgdep_6b28c0b295f08191a4e78c6d3b9966ea",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 90,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.90.bin",
+    "format": 1,
+    "sha256": "6b6b15af4735a6de3a3d5c32886031637c3c8097cd27f6d25c685eccf0ebe524",
+    "size": 13585376,
+    "version": "0.1.90"
+  },
+  "checks": [
+    "Title UI checks full physical screen coverage, tap dismissal/restored normal layout, one-shot music, mute, display wake and 30-second inactivity sleep; rendered 410x502 cover visually inspected",
+    "Rounded corner targets/notification safety and opening-story regressions passed without save mutation",
+    "Native Watch206 and shared WASM built with consistent app/browser/build identity",
+    "Both guides regenerated and checked; strategy page2 and complete one-page quick start rendered and visually inspected"
+  ],
+  "preservation": "USB update wrote only verified inactive ota_0 app and OTA selector. Partition table matched existing layout; NVS, game_save, family_archive and prior app1 left intact. No save/schema/reset changes.",
+  "hardware_installation": "Application hash verified; boot log confirms version 0.1.90, board initialization and Earthwild UI ready. Physical screen appearance and speaker listening require owner confirmation.",
+  "live_verification": "anonymous HTTPS manifest, ECDSA signature, target/version/build, complete app size/SHA256, release page and retained prior app URLs"
+}
