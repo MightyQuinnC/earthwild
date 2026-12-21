@@ -332,7 +332,7 @@ struct Context {
   unsigned openingRendered=0,openingAt=0,openingStart=0,openingNext=0;bool openingMore=false,openingChoices=false;char openingError[112]{};
   unsigned introPage=0;
   bool introShown = false, listening = false, noticeOpen = false, voiceNotice = false;
-  bool edgeLayout=false,canvasConfigured=false;
+  bool edgeLayout=false,coverLayout=false,canvasConfigured=false;
   char voiceOverlay[120]{};unsigned voiceOverlayUntil=0;lv_obj_t* voiceOverlayLabel=nullptr;
   char noticeTitle[40]{}, noticeText[1024]{}, dialoguePageText[1024]{};
   unsigned noticeStart=0,noticeNext=0,storyStart=0,storyNext=0;
@@ -3995,11 +3995,15 @@ void layout_watch_canvas(){
   if(pw!=410||ph!=502)return;
   const bool edge=g.s->settings.setupComplete&&!g.setupActive&&g.panel!=Panel::Birthday&&g.panel!=Panel::Wifi&&g.panel!=Panel::Rename&&!(opening_active()&&opening_phase()==3)&&
     !g.growthUntil&&pending_recruit()<0&&(!any_battle()||guardian_story_pending());
-  if(g.canvasConfigured&&edge==g.edgeLayout)return;
-  g.edgeLayout=edge;g.canvasConfigured=true;const int inset=edge?0:24;
-  const int scale=std::min((pw-2*inset)*256/W,(ph-2*inset)*256/H);
+  const bool cover=!g.titleDismissed;
+  if(g.canvasConfigured&&edge==g.edgeLayout&&cover==g.coverLayout)return;
+  g.edgeLayout=edge;g.coverLayout=cover;g.canvasConfigured=true;const int inset=edge?0:24;
+  // Only the cover bleeds to the physical screen edge. Round up and crop its
+  // tiny aspect-ratio excess instead of letterboxing it inside setup margins.
+  const int scale=cover?std::max((pw*256+W-1)/W,(ph*256+H-1)/H):
+    std::min((pw-2*inset)*256/W,(ph-2*inset)*256/H);
   lv_obj_set_style_transform_scale(g.root,scale,0);lv_obj_set_pos(g.root,(pw-W*scale/256)/2,(ph-H*scale/256)/2);
-  lv_obj_set_style_radius(g.root,edge?52:0,0);lv_obj_set_style_clip_corner(g.root,edge,0);
+  lv_obj_set_style_radius(g.root,edge&&!cover?52:0,0);lv_obj_set_style_clip_corner(g.root,edge&&!cover,0);
 }
 void draw_battery_hud(){
   g.batteryLabel=nullptr;
