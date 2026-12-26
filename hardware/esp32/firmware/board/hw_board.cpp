@@ -1,5 +1,6 @@
 #include "hw_board.h"
 #include "qmi_fifo.hpp"
+#include "motion_recovery.hpp"
 #include "night_probe.hpp"
 #include "touch_wake.hpp"
 #include "nvs.h"
@@ -63,7 +64,9 @@ RTC_DATA_ATTR NightContext nightContext{};
 constexpr uint32_t NIGHT_MAGIC=0x45574e31;
 bool nightUserWake=false;
 std::atomic<unsigned> screenBrightness{50};
-hw::MotionFifo motionFifo;std::atomic<bool> bufferedReady{false};
+hw::MotionFifo motionFifo;hw::LiveAccel liveAccel;hw::MotionRecovery motionRecovery;
+std::atomic<bool> bufferedReady{false},motionAvailable{false};
+std::atomic<int64_t> motionLastSample{0};
 std::atomic<uint32_t> dropped{0};
 bool initialized=false;
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
@@ -71,10 +74,6 @@ constexpr gpio_num_t MOTOR_PIN=GPIO_NUM_18;
 std::atomic<int64_t> motor_until{0};
 bool motor_ready=false;
 #endif
-int64_t last_sample_us=0;
-uint32_t last_sensor_timestamp=0;
-bool sample_gap=true;
-
 class BusLock {
 public:
     BusLock():locked(bus_mutex&&xSemaphoreTake(bus_mutex,pdMS_TO_TICKS(200))==pdTRUE){}
@@ -158,7 +157,11 @@ esp_err_t init_pmu(){
     if(read(pmu,0x22,&poweroff,1)==ESP_OK&&read(pmu,0x27,&timing,1)==ESP_OK)ESP_LOGI(TAG,"Preserved PMU power config: 22=%02x 27=%02x",poweroff,timing);
     return ret;
 }
+hw::MotionIo motion_io(){return {nullptr,[](void*,uint8_t r,uint8_t* p,size_t n){return read(imu.dev_handle,r,p,n)==ESP_OK;},[](void*,uint8_t r,uint8_t v){return write(imu.dev_handle,r,v)==ESP_OK;},[](void*,unsigned ms){vTaskDelay(pdMS_TO_TICKS(ms));},[](void*)->int64_t{return esp_timer_get_time();}};}
 esp_err_t init_imu(){
+    // Reuse the bus without leaking a handle after a partial startup failure.
+    if(imu.dev_handle){i2c_master_bus_rm_device(imu.dev_handle);imu.dev_handle=nullptr;}
+    liveAccel.reset();
     const auto bus=bsp_i2c_get_handle();
     uint8_t address=0;
     for(const uint8_t candidate:{uint8_t(QMI8658_ADDRESS_HIGH),uint8_t(QMI8658_ADDRESS_LOW)})if(i2c_master_probe(bus,candidate,I2C_TIMEOUT_MS)==ESP_OK){address=candidate;break;}
@@ -239,7 +242,7 @@ extern "C" esp_err_t hw_board_init(void){
     // a 1970 year offset. Preserve existing bytes; only our explicit set trusts them.
     rtc.bus_handle=bus;ret=attach(PCF85063A_ADDRESS,&rtc.dev_handle);status.rtc_available=ret==ESP_OK;
     if(ret!=ESP_OK)ESP_LOGW(TAG,"RTC unavailable: %s",esp_err_to_name(ret));
-    ret=init_imu();status.imu_available=ret==ESP_OK;if(ret!=ESP_OK)ESP_LOGW(TAG,"IMU unavailable; steps disabled: %s",esp_err_to_name(ret));
+    ret=init_imu();status.imu_available=ret==ESP_OK;motionAvailable=status.imu_available;motionRecovery.started(esp_timer_get_time());if(ret!=ESP_OK)ESP_LOGW(TAG,"IMU unavailable; steps disabled: %s",esp_err_to_name(ret));
     gpio_config_t input{};input.pin_bit_mask=1ULL<<BOOT_PIN;input.mode=GPIO_MODE_INPUT;input.pull_up_en=GPIO_PULLUP_ENABLE;
     ret=gpio_config(&input);if(ret!=ESP_OK)return ret;
     initialized=true;
@@ -293,7 +296,7 @@ extern "C" esp_err_t hw_board_set_screen_dimmed(bool dimmed){
     if(ret==ESP_OK)screen_dimmed=dimmed;
     bsp_display_unlock();return ret;
 }
-extern "C" hw_board_status_t hw_board_status(void){auto result=status;result.display_awake=screen_awake.load();result.dropped_events=dropped.load();return result;}
+extern "C" hw_board_status_t hw_board_status(void){auto result=status;result.imu_available=motionAvailable.load();result.display_awake=screen_awake.load();result.dropped_events=dropped.load();return result;}
 extern "C" i2c_master_bus_handle_t hw_board_i2c_handle(void){return bsp_i2c_get_handle();}
 extern "C" unsigned hw_board_get_brightness(void){return screenBrightness.load();}
 extern "C" esp_err_t hw_board_set_brightness(unsigned percent,bool persist){
@@ -303,28 +306,38 @@ extern "C" esp_err_t hw_board_set_brightness(unsigned percent,bool persist){
  return bsp_display_brightness_set(screen_dimmed.load()?std::max(5u,percent*30/100):percent);
 }
 extern "C" bool hw_board_motion_buffered(void){return bufferedReady.load();}
+extern "C" const char* hw_board_motion_state(void){
+ if(motionPaused)return "Paused for sleep";
+ if(!motionAvailable)return "Sensor unavailable";
+ const auto at=motionLastSample.load();if(!at||esp_timer_get_time()-at>5000000)return "Waiting / retrying";
+ return bufferedReady?"Buffered / receiving":"Live / receiving";
+}
 extern "C" unsigned hw_board_read_motion_batch(hw_accel_sample_t* samples,unsigned capacity){
- if(motionPaused||!samples||!capacity||!status.imu_available)return 0;
- if(!motionFifo.enabled()){const auto ret=hw_board_read_accel(samples);bufferedReady=false;return ret==ESP_OK?1:0;}
+ if(motionPaused||!samples||!capacity)return 0;
  BusLock lock;if(!lock){bufferedReady=false;return 0;}
- static hw::BufferedAccel raw[64];const unsigned n=motionFifo.drain(raw,std::min(capacity,64u));bufferedReady=motionFifo.healthy();
+ const auto now=esp_timer_get_time();
+ if(motionRecovery.due(now,motionPaused)){
+  motionRecovery.attempted(now);bufferedReady=false;
+  if(motionAvailable)motionFifo.stop();
+  const auto ret=init_imu();motionAvailable=ret==ESP_OK;
+  ESP_LOGW(TAG,"Motion recovery: %s",esp_err_to_name(ret));
+ }
+ if(!motionAvailable)return 0;
+ static hw::BufferedAccel raw[64];unsigned n=0;
+ if(motionFifo.enabled())n=motionFifo.drain(raw,std::min(capacity,64u));
+ // Switch immediately to acceleration-only polling after a FIFO failure.
+ if(!motionFifo.enabled()){bufferedReady=false;if(liveAccel.sample(motion_io(),raw[0]))n=1;}
+ else bufferedReady=motionFifo.healthy();
  for(unsigned i=0;i<n;++i){const auto& v=raw[i];samples[i]={v.x*9.80665f/8192,v.y*9.80665f/8192,v.z*9.80665f/8192,v.us,static_cast<uint32_t>(v.us/16000),v.gap};}
- if(!motionFifo.enabled())sample_gap=true;
+ if(n){motionRecovery.received(now);motionLastSample=now;}
  return n;
 }
 extern "C" esp_err_t hw_board_read_accel(hw_accel_sample_t *sample){
-    if(!sample)return ESP_ERR_INVALID_ARG;
-    if(!status.imu_available||motionPaused)return ESP_ERR_NOT_SUPPORTED;
-    BusLock lock;if(!lock){sample_gap=true;return ESP_ERR_TIMEOUT;}
-    bool ready=false;esp_err_t ret=qmi8658_is_data_ready(&imu,&ready);
-    if(ret!=ESP_OK){sample_gap=true;return ret;}if(!ready)return ESP_ERR_NOT_FOUND;
-    qmi8658_data_t data{};ret=qmi8658_read_sensor_data(&imu,&data);
-    if(ret!=ESP_OK){sample_gap=true;return ret;}
-    if(!std::isfinite(data.accelX)||!std::isfinite(data.accelY)||!std::isfinite(data.accelZ)){sample_gap=true;return ESP_ERR_INVALID_RESPONSE;}
-    if(last_sample_us&&data.timestamp==last_sensor_timestamp)return ESP_ERR_NOT_FOUND;
-    const int64_t now=esp_timer_get_time();
-    *sample={data.accelX,data.accelY,data.accelZ,now,data.timestamp,sample_gap||(last_sample_us&&now-last_sample_us>100000)};
-    sample_gap=false;last_sample_us=now;last_sensor_timestamp=data.timestamp;return ESP_OK;
+ if(!sample)return ESP_ERR_INVALID_ARG;
+ if(!motionAvailable||motionPaused)return ESP_ERR_NOT_SUPPORTED;
+ BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
+ hw::BufferedAccel raw{};if(!liveAccel.sample(motion_io(),raw))return ESP_ERR_NOT_FOUND;
+ *sample={raw.x*9.80665f/8192,raw.y*9.80665f/8192,raw.z*9.80665f/8192,raw.us,static_cast<uint32_t>(raw.us/16000),raw.gap};return ESP_OK;
 }
 extern "C" esp_err_t hw_board_rtc_read(int64_t *unix_ms,bool *valid){
     if(!unix_ms||!valid)return ESP_ERR_INVALID_ARG;
@@ -385,12 +398,12 @@ extern "C" esp_err_t hw_board_vibrate(unsigned duration_ms){
 
 extern "C" bool hw_board_overnight_user_wake(void){return nightUserWake;}
 extern "C" esp_err_t hw_board_motion_pause(bool paused){
- if(!status.imu_available)return ESP_ERR_NOT_SUPPORTED;
+ if(!motionAvailable)return ESP_ERR_NOT_SUPPORTED;
  BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
  if(motionPaused==paused)return ESP_OK;
  if(!paused){const hw::MotionIo io{nullptr,[](void*,uint8_t r,uint8_t* p,size_t n){return read(imu.dev_handle,r,p,n)==ESP_OK;},[](void*,uint8_t r,uint8_t v){return write(imu.dev_handle,r,v)==ESP_OK;},[](void*,unsigned ms){vTaskDelay(pdMS_TO_TICKS(ms));},[](void*)->int64_t{return esp_timer_get_time();}};motionFifo.begin(io);}
  const auto result=qmi8658_enable_sensors(&imu,paused?0:QMI8658_ENABLE_ACCEL);
- if(result==ESP_OK){if(paused)motionFifo.stop();motionPaused=paused;bufferedReady=false;sample_gap=true;last_sample_us=0;}return result;
+ if(result==ESP_OK){if(paused)motionFifo.stop();motionPaused=paused;bufferedReady=false;liveAccel.reset();motionRecovery.started(esp_timer_get_time());motionLastSample=0;}return result;
 }
 extern "C" esp_err_t hw_board_overnight_sleep(unsigned seconds,bool plugged){
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206

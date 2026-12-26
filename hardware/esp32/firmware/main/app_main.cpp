@@ -716,7 +716,7 @@ extern "C" void app_main() {
       savesEnabled=false;factoryResetRequested=true;return r;};
     hooks.build_version=[]()->const char*{return esp_app_get_description()->version;};
     hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};
-    hooks.device_info=[]()->const char*{static char info[224];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\nMotion: %s\nIdle light sleep: %s\nBrightness: %u%%\nAutosaves %s",hw_board_motion_buffered()?"Buffered":"Live fallback",hw::power_sleep_supported()&&hw_board_motion_buffered()?"Ready":"Inhibited",hw_board_get_brightness(),savesEnabled?"ready":"unavailable");return info;};
+    hooks.device_info=[]()->const char*{static char info[224];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\nMotion: %s\nIdle light sleep: %s\nBrightness: %u%%\nAutosaves %s",hw_board_motion_state(),hw::power_sleep_supported()&&hw_board_motion_buffered()?"Ready":"Inhibited",hw_board_get_brightness(),savesEnabled?"ready":"unavailable");return info;};
     hooks.link_view=[]()->const hw::LinkView*{return liveLink?&liveLink->view():nullptr;};hooks.link_action=linkAction;
     hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;hooks.nearby_radio_active=hw_nearby_radio_active;
     hooks.journal_read_receipt=journalReadReceipt;hooks.journal_mark_read=journalMarkRead;

@@ -55,6 +55,7 @@ hw_board_status_t hw_board_status(void);
 esp_err_t hw_board_read_accel(hw_accel_sample_t *sample);
 unsigned hw_board_read_motion_batch(hw_accel_sample_t *samples,unsigned capacity);
 bool hw_board_motion_buffered(void);
+const char* hw_board_motion_state(void);
 unsigned hw_board_get_brightness(void);
 esp_err_t hw_board_set_brightness(unsigned percent,bool persist);
 /* Invalid/unset/stopped RTC returns valid=false. Never seeds a fake calendar. */
