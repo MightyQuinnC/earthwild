@@ -1,0 +1,26 @@
+{
+  "version": "0.1.91",
+  "source_commit": "34d20d8ebf7b7340c4abc5add406b8f8d65b9fb4",
+  "site_source_commit": "e8902eedcb585ce7823aad2efd4f1e0c34977f1d",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_bd7ed1c8dc648191bc90651ff82271dc",
+  "deployment_id": "appgdep_6b30503a3c4c819188e0412f5d403647",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 91,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.91.bin",
+    "format": 1,
+    "sha256": "4da60c3922d35920b51957285a0b9727957aa1bc1fa153a93ceeb3422dce6fb2",
+    "size": 13585328,
+    "version": "0.1.91"
+  },
+  "checks": [
+    "Full host test suite passed including core, platform, saves, archive, motion FIFO, power sleep, radio, audio and paired Link tests",
+    "New acceleration-only live register sampler counts synthetic120-second walking stream; tests cover missing/stalled retry timing, no retry for healthy stillness, paused sleep, read failures, invalid acceleration, duplicate/wrapped timestamps",
+    "Native Watch206 final build and shared WASM build passed; consistent0.1.91 app/browser/OTA identity; signed app fits existing slot",
+    "Both guides rebuilt and freshness checked; affected strategy page2 and complete Letter quick start rendered and visually inspected"
+  ],
+  "preservation": "No USB operations, no reset, no save/settings/schema/partition changes. Sensor diagnostics and retries do not write player data. Prior0.1.90 remains available.",
+  "hardware_installation": "Owner OTA installation and affected-watch walking test pending. Actual sensor fault has not been diagnosed on hardware; this patch repairs recovery gaps and provides motion reception diagnostics, not a confirmed hardware repair.",
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.90 retained"
+}
