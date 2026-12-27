@@ -303,6 +303,7 @@ struct Context {
   Panel birthdayReturn = Panel::Settings;
   lv_obj_t *birthdayViewport = nullptr, *birthdayCanvas = nullptr, *birthdayShareButton = nullptr;
   bool birthdayAckAttempted = false, birthdayDismissed = false;
+  lv_obj_t *eventTimerLabel=nullptr;
   lv_obj_t *body = nullptr, *mapViewport = nullptr, *headerBar=nullptr, *footerBar=nullptr;
   int bodyScroll = 0, mapScrollX = 0, mapScrollY = 0;
   unsigned careBeforeFood=101,careBeforePlay=101,careBeforeBond=101;
@@ -539,14 +540,15 @@ void pet_press_guard(lv_event_t *e) {
   if (lv_event_get_code(e) == LV_EVENT_PRESSED) {
     g.petPressOrigin = point;
     g.petPressMoved = false;
-  } else if (std::abs(point.x - g.petPressOrigin.x) > 12 ||
-             std::abs(point.y - g.petPressOrigin.y) > 12)
+  } else if (std::abs(point.x - g.petPressOrigin.x) > 18 ||
+             std::abs(point.y - g.petPressOrigin.y) > 18)
     g.petPressMoved = true;
 }
 void bind(lv_obj_t *obj, Command c, int a = 0, int b = 0,
           lv_event_code_t eventCode = LV_EVENT_CLICKED) {
   if (g.bindingCount >= g.bindings.size())
     return;
+  lv_obj_add_flag(obj,LV_OBJ_FLAG_CLICKABLE);
   auto *p = &g.bindings[g.bindingCount++];
   *p = {c, a, b};
   lv_obj_add_event_cb(obj, event, eventCode, p);
@@ -560,7 +562,8 @@ lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, unsigned color, int 
   lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
   lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
   lv_obj_set_style_radius(o, radius, 0);
-  lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);
+  // Decorative panels, bars and notification dots must not steal button taps.
+  lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);lv_obj_remove_flag(o,LV_OBJ_FLAG_CLICKABLE);
   return o;
 }
 lv_obj_t *label(lv_obj_t *parent, const char *text, int x, int y, int width,
@@ -593,7 +596,7 @@ lv_obj_t *button(lv_obj_t *p, const char *text, int x, int y, int w, int h, Comm
                  int b = 0, bool attention = false) {
   auto *o = box(p, x, y, w, h, 0x314d4c, 5);
   lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_ext_click_area(o,2);
+  lv_obj_set_ext_click_area(o,w>=44&&h>=36?4:0);
   lv_obj_set_style_border_color(o, lv_color_hex(0x72927a), 0);
   lv_obj_set_style_border_width(o, 1, 0);
   lv_obj_set_style_bg_color(o, lv_color_hex(0x557760), LV_STATE_PRESSED);
@@ -953,8 +956,9 @@ lv_obj_t *sheet(const char *name) {
   const int gutter=g.panel==Panel::Dialogue?12:8,bodyTop=g.panel==Panel::Dialogue?54:(g.panel==Panel::Nearby||carePage)?8:43;
   auto *body = box(outer, gutter, bodyTop, lv_obj_get_content_width(outer) - 2 * gutter,
                    lv_obj_get_content_height(outer) - bodyTop - gutter, Ink);
-  lv_obj_add_flag(body, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_scroll_dir(body, LV_DIR_VER);
+  // Fixed sheets page by gesture; only explicit map/list viewports can pan.
+  lv_obj_add_flag(body, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_scroll_dir(body, LV_DIR_NONE);
   lv_obj_set_scrollbar_mode(body, LV_SCROLLBAR_MODE_OFF);
   g.body = body;
   return body;
@@ -2181,7 +2185,7 @@ void draw_wifi(lv_obj_t *p) {
     g.wifiScan=g.hooks.wifi_scan_status();
     button(p,g.wifiScan.scanning?"Scanning...":"Scan again",0,0,158,52,Command::WifiScan);
     button(p,"Type name",166,0,158,52,Command::WifiManual);
-    auto* list=box(p,0,60,328,250,Ink);
+    auto* list=box(p,0,60,328,250,Ink);lv_obj_add_flag(list,LV_OBJ_FLAG_CLICKABLE);
     lv_obj_remove_flag(list,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(list,LV_DIR_NONE);
     lv_obj_remove_flag(list,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_add_event_cb(list,wifi_gesture,LV_EVENT_GESTURE,nullptr);
     const unsigned pages=std::max(1u,(g.wifiScan.count+2u)/3u);g.wifiPage=std::min(g.wifiPage,pages-1);
@@ -2779,8 +2783,10 @@ void draw_shop_amount(lv_obj_t* p){
  auto* buy=button(p,limit?"Buy":"Not enough gold / space",4,188,320,48,Command::ShopConfirm);if(!limit)lv_obj_add_state(buy,LV_STATE_DISABLED);
 }
 void draw_lark_map(lv_obj_t* p){
- label(p,"Choose a square. X = cannot travel",4,0,320,Mint);
- for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){const unsigned cell=y*9+x;const bool can=canEnterTile(*g.s,x,y);auto* tileButton=button(p,can?"":"X",60+x*23,24+y*23,22,22,Command::LarkPick,cell);const auto land=trailLand(x,y);const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54};lv_obj_set_style_bg_color(tileButton,lv_color_hex(g.s->world.revealed[cell]?colors[unsigned(land)]:0x273c40),0);if(!can)lv_obj_set_style_text_color(tileButton,lv_color_hex(0xf4a59a),0);if(x==g.s->world.x&&y==g.s->world.y)lv_obj_set_style_border_color(tileButton,lv_color_hex(Cream),0);}
+ label(p,"Drag map. X = cannot travel",4,0,320,Mint);
+ auto* viewport=box(p,4,28,320,212,Dark);lv_obj_add_flag(viewport,LV_OBJ_FLAG_SCROLLABLE);lv_obj_add_flag(viewport,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_scroll_dir(viewport,LV_DIR_ALL);lv_obj_set_scrollbar_mode(viewport,LV_SCROLLBAR_MODE_OFF);
+ for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){const unsigned cell=y*9+x;const bool can=canEnterTile(*g.s,x,y);auto* tileButton=button(viewport,can?"":"X",x*48,y*48,44,44,Command::LarkPick,cell);lv_obj_set_ext_click_area(tileButton,0);const auto land=trailLand(x,y);const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54};lv_obj_set_style_bg_color(tileButton,lv_color_hex(g.s->world.revealed[cell]?colors[unsigned(land)]:0x273c40),0);if(!can)lv_obj_set_style_text_color(tileButton,lv_color_hex(0xf4a59a),0);if(x==g.s->world.x&&y==g.s->world.y){lv_obj_set_style_border_color(tileButton,lv_color_hex(Cream),0);lv_obj_set_style_border_width(tileButton,3,0);}}
+ lv_obj_update_layout(viewport);lv_obj_scroll_to(viewport,std::max(0,int(g.s->world.x)*48-138),std::max(0,int(g.s->world.y)*48-84),LV_ANIM_OFF);
 }
 void draw_lark_confirm(lv_obj_t* p){char text[120];std::snprintf(text,sizeof(text),"Travel to square %u, %u?",g.larkDestination%9,g.larkDestination/9);large_text(label(p,text,8,24,310));label(p,g.s->world.revealed[g.larkDestination]?"A revealed destination.":"An unexplored destination.",8,72,310,Mint);button(p,"Travel with Lark",4,132,320,66,Command::LarkConfirm);label(p,"B: Choose another square",8,210,310,Mint);}
 void draw_family_tree(lv_obj_t *p) {
@@ -3063,9 +3069,9 @@ void draw_quest(lv_obj_t *p) {
 void draw_event(lv_obj_t *p) {
  if(g.s->event.type==EncounterType::None)return;
  const bool merchant=g.s->event.type==EncounterType::Merchant,traveler=g.s->event.type==EncounterType::Clue;
- if(traveler||merchant){const unsigned who=traveler?g.s->event.detail%5:1;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,0,24);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);large_text(label(p,merchant?"Traveling supplier":travelerName(who),120,28,200));label(p,merchant?"Fresh supplies for the road. Take a look?":travelerOffer(who),120,78,200);button(p,merchant?"Shop":who==3?"Choose destination":"Accept",4,188,320,48,merchant?Command::Open:Command::TravelerAccept,merchant?int(Panel::Shop):0);}
- else{tile(p,"care",10,126,24,76);large_text(label(p,"A roadside supply cache",8,110,310));button(p,"Collect",4,188,320,48,Command::InteractEvent);}
- char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Auto in %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");label(p,timer,8,0,310,Mint);
+ if(traveler||merchant){const unsigned who=traveler?g.s->event.detail%5:1;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,0,24);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);large_text(label(p,merchant?"Traveling supplier":travelerName(who),120,28,200));label(p,merchant?"Fresh supplies for the road. Take a look?":travelerOffer(who),120,78,200);button(p,merchant?"Shop":who==3?"Choose destination":"Accept",4,180,320,64,merchant?Command::Open:Command::TravelerAccept,merchant?int(Panel::Shop):0);}
+ else{tile(p,"care",10,126,24,76);large_text(label(p,"A roadside supply cache",8,110,310));button(p,"Collect",4,180,320,64,Command::InteractEvent);}
+ char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Auto in %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");g.eventTimerLabel=label(p,timer,8,0,310,Mint);
 }
 void draw_berry(lv_obj_t *p) {
   if(selected())care_hud(p,*selected());
@@ -4025,7 +4031,7 @@ void render() {
     return;
   g.batteryLabel=nullptr;
   g.dirty = false;
-  layout_watch_canvas();g.voiceOverlayLabel=nullptr;g.innTimerLabel=nullptr;
+  layout_watch_canvas();g.voiceOverlayLabel=nullptr;g.innTimerLabel=nullptr;g.eventTimerLabel=nullptr;
   if(!g.s->world.inTown)g.innRoom=false;
   if(!g.s->world.inTown)g.monsterDistrict=false;
   if (!atHome(*g.s)){g.homeTown=false;g.homeRoom=false;g.stableVisit=false;}
@@ -4320,7 +4326,7 @@ bool model_changed() {
                  size = offsetof(State, crc);
   if (std::memcmp(a, b, start) || std::memcmp(a + end, b + end, size - end))
     return true;
-  return (g.s->battle.phase == BattlePhase::Waiting||(g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond)) &&
+  return (g.s->battle.phase == BattlePhase::Waiting) &&
          g.s->elapsedSecond != g.observed.elapsedSecond;
 }
 void restore_archived_pet(EntityId id) {
@@ -5547,7 +5553,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   static_assert(std::is_trivially_destructible<Context>::value, "Review context resource cleanup before changing initialization.");
   ::new (static_cast<void *>(&g)) Context{}; // No large stack temporary on the MCU.
   g.s = state;
-  for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){if(auto* timer=lv_indev_get_read_timer(input))lv_timer_set_period(timer,10);lv_indev_set_scroll_limit(input,8);input->gesture_limit=24;input->gesture_min_velocity=2;}
+  for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){if(auto* timer=lv_indev_get_read_timer(input))lv_timer_set_period(timer,10);lv_indev_set_scroll_limit(input,12);input->gesture_limit=24;input->gesture_min_velocity=2;}
   if(state&&state->world.inTown&&innSecondsRemaining(*state)){g.innRoom=true;g.houseReturn={5,3};}
   if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
@@ -5751,6 +5757,7 @@ void hw_ui_tick() {
   }
   if(g.talkUntil&&now>=g.talkUntil){g.talkUntil=0;g.dirty=true;}
   if(g.innTimerLabel){const unsigned left=innSecondsRemaining(*g.s);char text[48];std::snprintf(text,sizeof(text),"Inn rest %u:%02u",left/60,left%60);if(std::strcmp(lv_label_get_text(g.innTimerLabel),text))lv_label_set_text(g.innTimerLabel,text);}
+  if(g.eventTimerLabel){char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Auto in %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");if(std::strcmp(lv_label_get_text(g.eventTimerLabel),timer))lv_label_set_text(g.eventTimerLabel,timer);}
   bool changed = model_changed();
   if (changed && !g.setupActive && g.panel != Panel::Wifi && g.panel != Panel::Clock)
     g.dirty = true;

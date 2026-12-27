@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Actual LVGL pointer and all-panel geometry tests. Run docs/quick-start/capture.py first to prepare pinned LVGL objects; uses synthetic state only. Optional arguments select other *_ui_tests."""
+from pathlib import Path
+import hashlib,subprocess,sys
+fw=Path(__file__).resolve().parents[2];root=fw.parents[2];lvgl=fw/'managed_components/lvgl__lvgl';config=fw/'ui/tools/lv_conf.h';cache=root/'docs/quick-start/.capture-cache/objects'
+headers=hashlib.sha256(config.read_bytes()+b''.join(p.read_bytes() for p in sorted((lvgl/'src').rglob('*.h')))).digest()
+objs=[]
+for src in sorted((lvgl/'src').rglob('*.c')):
+ key=hashlib.sha256(str(src).encode()+src.read_bytes()+headers).hexdigest()[:16];obj=cache/(src.stem+'-'+key+'.o');assert obj.exists(),obj;objs.append(str(obj))
+for name in (sys.argv[1:] or ['touch_controls_ui_tests','touch_layout_audit_ui_tests']):
+ cmd=['clang++','-std=c++17','-O1','-DLV_CONF_INCLUDE_SIMPLE','-I'+str(config.parent),'-I'+str(fw/'ui'),'-I'+str(fw/'core'),'-I'+str(lvgl),str(fw/'tests'/f'{name}.cpp')]+[str(fw/p) for p in ['core/hearthwild.cpp','core/family_archive.cpp','runtime/archive_blobs.cpp','runtime/save_journal.cpp','runtime/platform_clock.cpp','ui/generated/assets.cpp','ui/generated/mood-assets.cpp','ui/generated/player-assets.cpp','ui/generated/nythera-assets.cpp']]+objs+['-o',str(root/'docs/quick-start/.capture-cache'/name)]
+ subprocess.run(cmd,check=True);subprocess.run([str(root/'docs/quick-start/.capture-cache'/name)],check=True)
