@@ -1,0 +1,28 @@
+{
+  "version": "0.1.92",
+  "source_commit": "bc9b0f662bc254b0dfad91b87858c2711d9123b5",
+  "site_source_commit": "1f5c928897cd81170a52da27fad6ea8237b6b3b4",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_2634ae1fef0c8191acf314df6407f40d",
+  "deployment_id": "appgdep_6b30a19fc764819199e8318710fd7995",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 92,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.92.bin",
+    "format": 1,
+    "sha256": "a181dfe5a4276c759ed3638ba1bf050c2ebf76f0e3513c55688c805a4f96b42e",
+    "size": 13585568,
+    "version": "0.1.92"
+  },
+  "checks": [
+    "Real LVGL pointer tests pass: Lark accept with finger drift, enlarged destination selection, B return, drag cancels selection, decorative overlays pass taps, exact-once haptics, Settings swipe, stable countdown objects and unchanged State",
+    "Layout audit across73 panel types plus available additional pages:587 visible actions, zero clipped or overlapping button rectangles; partially visible targets in explicitly pannable map viewports are intentionally excluded from clipping failures",
+    "UI regressions pass for traveler/shop, inn services, monster info/care, bag, battle feedback, actual keyboard input, Wi-Fi, family navigation and rounded corner control/notice safety",
+    "Full host suite passed including saves, profile/sidecars/archive, motion, power, audio, radio and interrupted two-peer Link tests",
+    "Native Watch206 and shared WASM built with consistent app/browser/build identity; signed app fits current OTA slot",
+    "Both guides regenerated and freshness checked; affected strategy pages2 and7 and complete one-page quick start visually inspected; traveler screen inspected at410x502"
+  ],
+  "preservation": "No USB flash or reset; no player save/settings/core/schema/partition changes. Existing encounter timeout, skipped reward behavior, travel restrictions and confirmation retained. Prior0.1.90 and0.1.91 downloads retained.",
+  "hardware_installation": "Owner OTA installation and physical touch usability confirmation pending. Tests use synthetic state and actual LVGL pointer input; no real player files opened.",
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.90 retained"
+}
