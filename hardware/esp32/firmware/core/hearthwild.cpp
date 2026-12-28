@@ -450,6 +450,16 @@ bool battleItemUsed(const State& s){return (s.battle.commandMask&0x80)!=0;}
 bool needsReplacement(const State& s){return s.battle.reserved[1]==0xd2||((s.battle.phase==BattlePhase::Waiting||s.battle.phase==BattlePhase::Manual)&&s.partyCount&&(!s.monsters[s.party[activeBattleSlot(s)]].hp||s.monsters[s.party[activeBattleSlot(s)]].sleeping));}
 namespace { constexpr std::uint64_t kInnTag=0xe700000000000000ull,kBedSleepTag=0xe800000000000000ull,kOutdoorSleepTag=0xe900000000000000ull,kInnDeadlineMask=0x00ffffffffffffffull; }
 bool innResting(const Monster& m){return m.sleeping&&(m.wakeLockedUntilMinute&~kInnDeadlineMask)==kInnTag;}
+bool innShortRestAvailable(const State& s){
+ const unsigned sinceWake=(s.wallMinute%1440+1440-s.settings.wakeMinute)%1440;
+ const unsigned awakeWindow=(s.settings.bedMinute+1440-s.settings.wakeMinute)%1440;
+ return sinceWake<awakeWindow&&awakeWindow-sinceWake>10;
+}
+bool innOvernightResting(const State& s){
+ if(!s.world.inTown||currentTown(s)<0)return false;
+ for(unsigned slot=0;slot<s.partyCount;++slot){const auto& m=s.monsters[s.party[slot]];if(m.sleeping&&m.wakeLockedUntilMinute==kBedSleepTag)return true;}
+ return false;
+}
 unsigned innSecondsRemaining(const State& s){unsigned left=0;for(unsigned i=0;i<s.partyCount;++i){const auto& m=s.monsters[s.party[i]];if(innResting(m)){const auto end=m.wakeLockedUntilMinute&kInnDeadlineMask;left=std::max(left,unsigned(std::min<std::uint64_t>(kInnRestSeconds,end>s.elapsedSecond?end-s.elapsedSecond:0)));}}return left;}
 unsigned revivalCount(const State& s){return s.companionRulesTag==kCompanionRulesTag?s.inventory.revivals:0;}
 std::uint8_t tileHabitat(std::uint8_t x,std::uint8_t y){return x>=6?(y<=3?1:2):y>=6?3:0;}
@@ -692,7 +702,7 @@ void recoverSleepMinute(Monster& m,bool safe){
  if(progress==360){m.persistentShield=0;m.persistentShieldTurns=0;m.conditionTag=0xa5;}
 }
 void calendarWake(State& s,Monster& m,std::uint64_t local,Result& r){
- if(m.sleeping&&m.sleepMinutes>=360){const bool bed=m.wakeLockedUntilMinute==kBedSleepTag||(m.wakeLockedUntilMinute!=kOutdoorSleepTag&&atHome(s)&&!s.world.camp);const unsigned care=bed?75:0;m.hunger=m.playNeed=100-care;m.cleanliness=care;setCareReserve(m.awakeHungerMinutes,care);setCareReserve(m.awakePlayMinutes,care);}
+ if(m.sleeping&&m.sleepMinutes>=360){const bool bed=m.wakeLockedUntilMinute==kBedSleepTag||(m.wakeLockedUntilMinute!=kOutdoorSleepTag&&atHome(s)&&!s.world.camp);const unsigned care=bed?75:s.world.camp?50:0;m.hunger=m.playNeed=100-care;m.cleanliness=care;setCareReserve(m.awakeHungerMinutes,care);setCareReserve(m.awakePlayMinutes,care);}
  m.sleeping=0;m.earlySleep=0;m.wakeLockedUntilMinute=nextBedtime(s.settings,local);r.events|=SleepingChanged;
 }
 void synchronizeCompanionSleep(State& s,std::uint64_t local,Result& r){
@@ -868,13 +878,20 @@ Result act(State& s,Action a,const FamilyArchive* archive){
  if(innSecondsRemaining(s)&&(a.kind==ActionKind::LeaveTown||a.kind==ActionKind::Zoom||a.kind==ActionKind::SetParty||a.kind==ActionKind::SetHibernation||a.kind==ActionKind::EnterHome))return fail(Error::Busy,"Finish your inn stay or leave rest early first.");
  switch(a.kind){
  case ActionKind::InnRest:{
+  if(a.a>1)return fail(Error::Invalid,"Choose a short or overnight stay.");
+  if(!a.a&&!innShortRestAvailable(s))return fail(Error::Locked,"Short rests close ten minutes before bedtime. Choose overnight rest.");
   if(!s.world.inTown||currentTown(s)<0||s.world.camp)return fail(Error::NeedTown,"Visit a town inn first.");
   if(s.battle.phase!=BattlePhase::None||s.event.type!=EncounterType::None||s.pendingRecruitId)return fail(Error::Busy,"Finish the current encounter first.");
   if(!s.partyCount)return fail(Error::NoParty,"Bring your team to the inn.");
   for(unsigned i=0;i<s.partyCount;++i)if(innResting(s.monsters[s.party[i]]))return fail(Error::Busy,"Your inn stay is already underway.");
   for(unsigned i=0;i<s.partyCount;++i)if(s.monsters[s.party[i]].hibernating)return fail(Error::Sleeping,"Wake hibernating companions at the stable first.");
+  if(a.a)for(unsigned i=0;i<s.partyCount;++i)if(s.monsters[s.party[i]].sleeping)return fail(Error::Sleeping,"Your team is already resting.");
   if(s.inventory.gold<kInnPrice)return fail(Error::NotEnoughGold,"An inn stay costs 10 gold.");
   s.inventory.gold-=kInnPrice;
+  if(a.a){
+   for(unsigned i=0;i<s.monsterCount;++i){auto& m=s.monsters[i];if(m.hibernating)continue;m.sleeping=m.earlySleep=1;m.sleepMinutes=0;m.sleepStartHp=m.hp;m.sleepStartMp=m.mp;m.wakeLockedUntilMinute=kBedSleepTag;}
+   r.events|=SleepingChanged;std::snprintf(r.message,sizeof(r.message),"Settled into your inn bed. A full night restores 75%% care.");break;
+  }
   for(unsigned i=0;i<s.monsterCount;++i){auto& pet=s.monsters[i];if(pet.hibernating||pet.sleeping)continue;pet.sleeping=pet.earlySleep=1;pet.sleepMinutes=0;pet.sleepStartHp=pet.hp;pet.sleepStartMp=pet.mp;pet.wakeLockedUntilMinute=0;}
   for(unsigned i=0;i<s.partyCount;++i){auto& m=s.monsters[s.party[i]];m.sleeping=1;m.earlySleep=1;m.sleepMinutes=0;m.sleepStartHp=m.hp;m.sleepStartMp=m.mp;m.wakeLockedUntilMinute=kInnTag|(s.elapsedSecond+kInnRestSeconds);}
   r.events|=SleepingChanged;std::snprintf(r.message,sizeof(r.message),"Resting for 10 minutes. Your whole party will recover, including KO companions.");break;

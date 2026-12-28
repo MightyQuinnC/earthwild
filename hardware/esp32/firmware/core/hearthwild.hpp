@@ -184,6 +184,8 @@ bool battleItemUsed(const State&);
 unsigned revivalCount(const State&);
 constexpr unsigned kInnPrice=10,kInnRestSeconds=600;
 bool innResting(const Monster&);
+bool innShortRestAvailable(const State&);
+bool innOvernightResting(const State&);
 unsigned innSecondsRemaining(const State&);
 struct Stats { std::uint16_t hp, mp, attack, defense, magic, speed; };
 // Tagged grade byte extends the existing POD without moving any saved fields.

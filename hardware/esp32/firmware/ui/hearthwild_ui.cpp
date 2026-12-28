@@ -247,7 +247,7 @@ struct Context {
   bool observedValid = false, dirty = true;
   bool displayAwake = true;
   bool resetConfirm = false;
-  bool restConfirm = false, overnightRest = false, bedtimeNoticed=false;
+  bool restConfirm = false, overnightRest = false, bedtimeNoticed=false, innShortRestShown=false;
   unsigned restFadeAt = 0;
   unsigned guardianStoryId = 0, guardianStoryPage = 0;
   bool teamPetView = false, petPressMoved = false;
@@ -1794,9 +1794,12 @@ void draw_dex_entry(lv_obj_t* p){
  const unsigned id=g.inspectedSpecies;
  if(id>=kSpeciesCount||!g.s->catalog[id]||!at_desk()){label(p,"This entry has not been collected.",4,12,316);return;}
  const auto& species=kSpecies[id];
- picture(p,id,3,100,0,112);
- large_text(label(p,species.name,4,126,316));
- star_badges(p,speciesStars(id),4,170,18);
+ for(unsigned stage=1;stage<=3;++stage){
+  const int x=4+int(stage-1)*108;picture(p,id,stage,x,8,96,stage<3);
+  auto* caption=label(p,stage==1?"Baby":stage==2?"Young":"Adult",x,110,100,stage<3?Mint:Cream);lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);
+ }
+ large_text(label(p,species.name,4,146,316));
+ star_badges(p,speciesStars(id),4,182,18);
  label(p,species.description,4,218,316,Mint);
  label(p,dex_flavor(id),4,294,316);
  static const char* const families[]={"Grove","Ember","Gear","Odd"};char text[160];
@@ -3555,10 +3558,16 @@ void draw_panel() {
   }
   case Panel::Cookbook:draw_cookbook(p);break;
   case Panel::Inn:{
-    auto* words=label(p,"Rest for a while?",8,12,312);lv_obj_set_style_text_font(words,&lv_font_montserrat_24,0);
-    large_text(label(p,"10 gold - 10 minutes\nFull HP, MP and KO revival.\nCare meters unchanged.",8,58,312,Mint));
-    button(p,"Rest - 10 gold",4,132,320,48,Command::InnRest);
-    button(p,"Not now",4,188,320,44,Command::Back);break;
+    g.innShortRestShown=innShortRestAvailable(*g.s);
+    auto* words=label(p,"Choose your stay",8,4,312);lv_obj_set_style_text_font(words,&lv_font_montserrat_24,0);
+    large_text(label(p,"10 gold per stay",8,39,312,Mint));
+    int y=72;
+    if(g.innShortRestShown){
+      auto* shortRest=button(p,"",4,y,320,68,Command::InnRest,0);large_text(label(shortRest,"Rest - 10 minutes",12,5,296));label(shortRest,"HP / MP / KO; care unchanged",12,36,296,Mint);y+=80;
+    }
+    auto* overnight=button(p,"",4,y,320,68,Command::InnRest,1);large_text(label(overnight,"Sleep overnight",12,5,296));label(overnight,"Full night: 75% care",12,36,296,Mint);
+    if(!g.innShortRestShown)label(p,"Short rests closed until morning.",8,y+80,312,Mint);
+    break;
   }
   case Panel::HomeChest:draw_chest(p);break;
   case Panel::ChestAmount:draw_chest_amount(p);break;
@@ -4561,7 +4570,7 @@ void command(Command c, int a, int b) {
   }
   case Command::InnRest:{
     if(g.panel!=Panel::Inn||!g.s->world.inTown||g.homeTown||currentTown(*g.s)<0||(!g.innRoom&&!near(5,2)))break;
-    {const auto result=dispatch({ActionKind::InnRest});if(!result){hw_ui_notice("Mara - Inn",result.message);break;}}
+    {const auto result=dispatch({ActionKind::InnRest,static_cast<unsigned short>(a)});if(!result){hw_ui_notice("Mara - Inn",result.message);break;}}
     close();break;
   }
   case Command::RenameKey:{
@@ -5665,7 +5674,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   ::new (static_cast<void *>(&g)) Context{}; // No large stack temporary on the MCU.
   g.s = state;
   for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){if(auto* timer=lv_indev_get_read_timer(input))lv_timer_set_period(timer,10);lv_indev_set_scroll_limit(input,20);input->gesture_limit=32;input->gesture_min_velocity=3;}
-  if(state&&state->world.inTown&&innSecondsRemaining(*state)){g.innRoom=true;g.houseReturn={5,3};}
+  if(state&&state->world.inTown&&(innSecondsRemaining(*state)||innOvernightResting(*state))){g.innRoom=true;g.houseReturn={5,3};}
   if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
   g.hooks = hooks;g.titleDismissed=!hooks.show_title;
@@ -5737,6 +5746,7 @@ bool hw_ui_input_busy(){return g.ioBusy||g.inputPending||ui_pointer_held()||(g.d
 void hw_ui_tick() {
   if(g.ioBusy)return;
   hw_ui_process_input();
+  if(g.s&&g.panel==Panel::Inn&&g.innShortRestShown!=innShortRestAvailable(*g.s))g.dirty=true;
   if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady&&lv_tick_get()-g.goodbyeStart>=6500){g.goodbyeReady=true;g.dirty=true;}
   if (!g.s || !g.displayAwake)
     return;
