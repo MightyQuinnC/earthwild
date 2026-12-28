@@ -1,0 +1,34 @@
+{
+  "version": "0.1.97",
+  "source_commit": "dafc2785d13a16df525a9148b44cca54924360b5",
+  "site_source_commit": "9dbd6b0a4e660d6872675e00c3034b710c05307e",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_374227b8c5808191a57545bd75cb5798",
+  "deployment_id": "appgdep_6b31dbcb53bc8191969fed7c953ebe98",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 97,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.97.bin",
+    "format": 1,
+    "sha256": "13fe9bf52d06bfe16c0190d2cb8f56f2a83b82b09255d78c32f372eec1a0afc4",
+    "size": 13599008,
+    "version": "0.1.97"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.96 retained",
+  "changes": [
+    "Larger96x56 A/B with enlarged letters, matching inset top corners and equal four-pixel logical gaps.",
+    "All accepted bound actions and keyboard keys share one25ms haptic. No repeated hold pulses or disabled/swipe feedback. GPIO one-shot timer independent of PMU polling; bounded retry,200ms cap and fail-off.",
+    "Read-only spell/passive detail pages: original flavor and definition-based/live Magic specifications; swipe/tap pagination and B return; existing Keep/Dump path retained.",
+    "Home-desk Dex: only collected entries clickable, unknown details/rank hidden; artwork and21 original species flavor texts, rarity/family and habitats/activity derived from unchanged spawn pools."
+  ],
+  "checks": [
+    "Full host suite passed, including2588 native core checks with State13864 bytes,4602 catalog checks, save/archive interruptions, motion/power/audio and paired Link.",
+    "Actual haptic-driver wrapper executed with fake time/GPIO: immediate pulse,25ms deadline, overlapping/stale callback, mutex retry,200ms cap, explicit cancellation and failed-timer shutdown.",
+    "Actual pointer tests: caught-only Dex/privacy/flavor and B return; all30 skill descriptions/live output and unchanged player state; real keyboard held > repeat threshold inserts one character/pulse.",
+    "Pointer swipe/map-drag and disabled/off-target/held-button feedback checks passed; setup/Wi-Fi/inn/spell/goodbye regression checks passed.",
+    "76 panels and629 visible actions audited with zero geometry issues. Native Watch206 and shared WASM built; original pinned dependencies retained.",
+    "Both guides rebuilt and fingerprint-checked:16-page strategy and one-page US Letter quick start. Complete strategy contact sheet, affected pages2/3/12, full quick start and new UI screens visually inspected."
+  ],
+  "preservation": "No State, Monster, save journal, archive, profile or partition-format changes. No player data, device storage or USB access; no resets or new backups. Wild encounter pools unchanged; field-guide API is read-only.",
+  "hardware_installation": "Published for OTA; no watch available. Actual installation and physical haptic/touch feel await owner testing."
+}
