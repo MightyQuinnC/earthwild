@@ -1,0 +1,36 @@
+{
+  "version": "0.1.102",
+  "source_commit": "b61a14166675f884fe6b675e696589d202b80e40",
+  "site_source_commit": "ff677118384c184bf4b719c7f2b5a9a778786b15",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_06719b4e2f1c8191973323ee8b4bee4d",
+  "deployment_id": "appgdep_6b32e29cc80481919a795050b45a2462",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 102,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.102.bin",
+    "format": 1,
+    "sha256": "fc9c3560c71c00eb0f0e6632952011d24fa20ce85b1253ca592acf2e42a9cc19",
+    "size": 13606352,
+    "version": "0.1.102"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.101 retained",
+  "changes": [
+    "Bond Time: finite run/hop cycles plus independent one-shot six-second LVGL deadline that stops animation only; no gameplay/storage in timer callback. Redraws use remaining time. B, completion and screen reinitialization cancel timer/animations.",
+    "Disarm completion before hooks, copy participant IDs, perform confirmed reward/profile transaction once, clean history before showing an error, and preserve daily use plus prior root after an unconfirmed write.",
+    "Encounter controls retain their object identities across footsteps/calendar/care drift, with countdown labels patched in place. Primary actions grow64 to72px. A background tap pauses using existing EngageEvent once and claims no reward; unattended offers still expire and B forfeits freebies.",
+    "Show traveler/merchant engagement errors rather than silently ignoring failed requests. Queued-input owner/generation, release activation and button haptic policy retained.",
+    "Update and inspect the16-page strategy guide and one-page Letter quick start. Preserve tent50/bed75 care, overnight inn/Dex previews and milestone saves."
+  ],
+  "checks": [
+    "Reproduced0.1.101 failures before fixes: native LVGL animations still running after seven seconds without gameplay ticks; one ordinary footstep replaced the waiting encounter button/timer/generation.",
+    "Real410x502 pointer tests pass: delayed game task, mid-session redraw, reentrant completion, slow confirmed storage, failed-write old-root recovery, visible error/B return, changed participant, early B cancellation, timer cancellation across reinitialization and no duplicate daily reward.",
+    "Queued pointer tests accept all five travelers plus merchant/cache; walking and countdown do not replace controls; background pause is idempotent and grants no reward; unattended cache expiry still forfeits rewards.",
+    "Existing eating/full/refusal, Lark map/Back, responsive input with slow/failed storage and stale-target guards passed.76 panels/625 visible actions audited:zero geometry issues.",
+    "Full host suite passed, including2588 core/4602 catalog checks, save/profile/archive recovery,32 breeding interruption boundaries and24 paired Link message-boundary cases.",
+    "Native Watch206 and current shared WASM builds passed; signed app13606352 bytes fits existing OTA slot. Pinned dependencies and save formats retained.",
+    "Guide freshness/checksum checks passed; strategy pages7/13, full quick start and encounter/Bond Time watch-layout screenshots visually inspected."
+  ],
+  "preservation": "No State, Monster, profile, journal, archive or partition format changes. No device/player save access, reset, USB write or new backups. Existing confirmed monsters/progress remain loadable; Bond Time daily limit and confirmed-write failure recovery preserved.",
+  "hardware_installation": "Signed OTA anonymously verified live. No physical watch was connected. Native gameplay-task starvation is a suspected contributor based on the independently reproduced timing dependency, not a measured hardware diagnosis; owner watch testing remains necessary."
+}
