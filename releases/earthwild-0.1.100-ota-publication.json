@@ -1,0 +1,35 @@
+{
+  "version": "0.1.100",
+  "source_commit": "2c28fc72af5b843ffe3768712bf1056d3f40af05",
+  "site_source_commit": "c837eb5e704ec3d5ee6e6983d6bc6dc8140eb27a",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_14b91eb72380819191b959da2e139977",
+  "deployment_id": "appgdep_6b31f23dc5048191be70dd0a21294562",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 100,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.100.bin",
+    "format": 1,
+    "sha256": "e466fa65471dbe2d7de9aa72485be168eb1234c585df7e5cf2433a8c7a283186",
+    "size": 13604352,
+    "version": "0.1.100"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.99 retained",
+  "changes": [
+    "Remove native two-second/five-second periodic dirty-state saves and per-attack urgent save requests. Ordinary footsteps, minute ticks, direction/featured selection, pet taps and unfinished turns wait for a checkpoint.",
+    "Shared policy commits new tiles, towns/camps, encounter boundaries, battle win/loss/flee/clear, level/growth changes and natural spell offers. Detect intra-stage levels directly rather than relying on Grew.",
+    "Keep item, purchase, breeding/catch, roster/skill/settings, cooking, opening, archive and Link transactions confirmed before success. Explicit power-down, overnight deep sleep and OTA acceptance/restart drain pending state.",
+    "Browser footsteps/calendar minutes use the same milestone boundary policy. No State/Monster/archive/profile/journal/partition schema changes.",
+    "Refresh16-page strategy guide and one-page Letter quick start; document that a crash can roll back work since the last checkpoint."
+  ],
+  "checks": [
+    "Full host suite passed, including2588 core/4602 catalog checks, journal interruptions/corruption, profile pairing, archive transactions,32 breeding interruption boundaries and24 paired Link message-boundary cases.",
+    "Actual engine plus SaveJournal:299 single footsteps perform no writes, tile300 saves complete accumulated progress once. Reboot before/after checkpoint restores the exact prior/current milestone; a failed candidate commit preserves the last root.",
+    "Policy regression checks: plain level-ups without Grew, pending spells, win/loss/flee, no save for ordinary round damage or command choice, item/roster/skill/settings protection, no timed shutdown request and power-off waits for confirmed revision.",
+    "Actual LVGL pointer map pan, slow/failed-save responsive-input and saved breeding-goodbye recovery regressions passed.",
+    "Native Watch206 and shared WASM builds passed; app13604352 bytes, within existing OTA slot, pinned dependencies unchanged.",
+    "Both guides rebuilt/fingerprint-checked; strategy pages2/16 and complete Letter quick start visually inspected. No pagination changes."
+  ],
+  "preservation": "Existing save formats and confirmed-root recovery remain unchanged. No player-device access, reset, USB installation, new backups or save deletion. Previously confirmed monsters/progress remain loadable; unexpected crashes may lose RAM-only progress since the last milestone.",
+  "hardware_installation": "Signed OTA anonymously verified live. Physical-watch installation/performance testing not performed in this task."
+}
