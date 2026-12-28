@@ -1,0 +1,33 @@
+{
+  "version": "0.1.96",
+  "source_commit": "a2c552ee537dadc0d1da98d77f287b2c3d4078ac",
+  "site_source_commit": "3f7fb192e4ff2f0ed6a4c1fa433452d79675fb65",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_2c0297f0bd4c81918d98d386e7f3ec3d",
+  "deployment_id": "appgdep_6b31d42bc2f48191892dc2b6ebaef077",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 96,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.96.bin",
+    "format": 1,
+    "sha256": "3e142b1452c2aac04c96387c094c382859c18167c32e61105a86ae826502efa9",
+    "size": 13589136,
+    "version": "0.1.96"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.95 retained",
+  "reference": "Official Waveshare ESP32-S3-Touch-AMOLED-2.06 source b69801e9f059a4ee1a7b7871e56bd6b99ebfe4fe, examples/common/amoled_display/amoled_display.c: same vendor touch family and LVGL registration, no guessed sensitivity register changes.",
+  "changes": [
+    "Continue 10ms reads during active contact to observe lift-off even without a release IRQ; return to interrupt-driven idle input. Existing dark-screen/wake suppression retained.",
+    "20px scroll threshold, 32px page gesture threshold/velocity3, 24px monster tap drift tolerance.",
+    "Original action press-lock with transformed hit-area release check; off-target releases cancel instead of selecting a neighbor; map drags still scroll."
+  ],
+  "checks": [
+    "Full host suite passed, including save/archive interruption recovery and paired Link.",
+    "Actual board wrapper tests pass missing-release IRQ, held wake suppression, next tap and no asleep work.",
+    "Real LVGL pointer tests pass 16px jitter, off-target cancellation, Lark accept/map/back/drag, settings swipes, setup, spell selection, inn furniture and saved goodbye recovery.",
+    "74 panels, 588 visible actions: zero geometry issues. Native watch and shared WASM builds passed.",
+    "Guides rebuilt, fingerprint-checked and rendered; updated strategy controls page and full quick start visually inspected."
+  ],
+  "preservation": "No State/Monster/save/profile/archive format changes, resets, player data access or USB operations. Existing monsters and saves remain compatible.",
+  "hardware_installation": "OTA published only. No watch available; physical touch feel and installation await owner testing."
+}
