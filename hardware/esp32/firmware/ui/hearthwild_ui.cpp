@@ -519,6 +519,17 @@ void leave_opening_room();
 void event(lv_event_t *e) {
   if (lv_event_get_code(e) != LV_EVENT_CLICKED && lv_event_get_code(e) != LV_EVENT_PRESSED)
     return;
+  // Keep a contact on its original action instead of retargeting a neighbor.
+  // Press-lock still permits parent scrolling; clicks outside the original
+  // target's visual bounds (plus its existing hit slop) are cancelled.
+  if(lv_event_get_code(e)==LV_EVENT_CLICKED){
+    if(auto* input=lv_event_get_indev(e)){
+      auto* target=static_cast<lv_obj_t*>(lv_event_get_current_target(e));
+      lv_point_t point;lv_indev_get_point(input,&point);lv_area_t area;lv_obj_get_click_area(target,&area);
+      lv_obj_get_transformed_area(target,&area,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);
+      if(point.x<area.x1||point.x>area.x2||point.y<area.y1||point.y>area.y2)return;
+    }
+  }
   const auto b = *static_cast<Binding *>(lv_event_get_user_data(e));
   if (lv_event_get_code(e) == LV_EVENT_CLICKED && g.teamPetView && g.petPressMoved &&
       (g.panel == Panel::Care || g.panel == Panel::Monster))
@@ -541,8 +552,8 @@ void pet_press_guard(lv_event_t *e) {
   if (lv_event_get_code(e) == LV_EVENT_PRESSED) {
     g.petPressOrigin = point;
     g.petPressMoved = false;
-  } else if (std::abs(point.x - g.petPressOrigin.x) > 18 ||
-             std::abs(point.y - g.petPressOrigin.y) > 18)
+  } else if (std::abs(point.x - g.petPressOrigin.x) > 24 ||
+             std::abs(point.y - g.petPressOrigin.y) > 24)
     g.petPressMoved = true;
 }
 void bind(lv_obj_t *obj, Command c, int a = 0, int b = 0,
@@ -550,6 +561,7 @@ void bind(lv_obj_t *obj, Command c, int a = 0, int b = 0,
   if (g.bindingCount >= g.bindings.size())
     return;
   lv_obj_add_flag(obj,LV_OBJ_FLAG_CLICKABLE);
+  if(eventCode==LV_EVENT_CLICKED)lv_obj_add_flag(obj,LV_OBJ_FLAG_PRESS_LOCK);
   auto *p = &g.bindings[g.bindingCount++];
   *p = {c, a, b};
   lv_obj_add_event_cb(obj, event, eventCode, p);
@@ -5502,7 +5514,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   static_assert(std::is_trivially_destructible<Context>::value, "Review context resource cleanup before changing initialization.");
   ::new (static_cast<void *>(&g)) Context{}; // No large stack temporary on the MCU.
   g.s = state;
-  for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){if(auto* timer=lv_indev_get_read_timer(input))lv_timer_set_period(timer,10);lv_indev_set_scroll_limit(input,12);input->gesture_limit=24;input->gesture_min_velocity=2;}
+  for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){if(auto* timer=lv_indev_get_read_timer(input))lv_timer_set_period(timer,10);lv_indev_set_scroll_limit(input,20);input->gesture_limit=32;input->gesture_min_velocity=3;}
   if(state&&state->world.inTown&&innSecondsRemaining(*state)){g.innRoom=true;g.houseReturn={5,3};}
   if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];

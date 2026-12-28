@@ -25,7 +25,10 @@ int main(){
  screen_awake=true;lv_indev_t input;input.mode=LV_INDEV_MODE_TIMER;lv_indev_data_t data;touchWakeGate.arm();finger=true;
  for(unsigned i=0;i<40;++i){touchRead(&input,&data);assert(data.state==LV_INDEV_STATE_RELEASED&&input.mode==LV_INDEV_MODE_TIMER);}
  finger=false;touchRead(&input,&data);assert(!touchWakeGate.waiting&&input.mode==LV_INDEV_MODE_EVENT);
- finger=true;touchInterrupt(nullptr);touchRead(&input,&data);assert(irqCalls==1&&data.state==LV_INDEV_STATE_PRESSED&&!touchWakePending);
+ finger=true;touchInterrupt(nullptr);touchRead(&input,&data);assert(irqCalls==1&&data.state==LV_INDEV_STATE_PRESSED&&!touchWakePending&&input.mode==LV_INDEV_MODE_TIMER);
+ // No release IRQ: the armed read timer must still observe lift-off.
+ for(unsigned n=0;n<20;++n){touchRead(&input,&data);assert(data.state==LV_INDEV_STATE_PRESSED&&input.mode==LV_INDEV_MODE_TIMER);}
+ finger=false;touchRead(&input,&data);assert(data.state==LV_INDEV_STATE_RELEASED&&input.mode==LV_INDEV_MODE_EVENT&&irqCalls==1);
  touchWakeGate.arm();finger=false;touchRead(&input,&data);assert(!touchWakeGate.waiting);finger=true;touchRead(&input,&data);assert(data.state==LV_INDEV_STATE_PRESSED);
  puts("PASS actual board IRQ coalescing, no asleep LVGL work, held wake suppressed until release, next tap delivered, original awake IRQ preserved, no touch read polling while asleep");}
 '''

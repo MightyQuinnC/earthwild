@@ -151,3 +151,9 @@ exception: the existing 15-second dim / 30-second screen-off rule remains; music
 never loops, resets inactivity, or plays during dark overnight maintenance. Level-up
 notes and the 0.1.88 companion voices are unchanged. Browser audio obeys autoplay
 restrictions and requires an already unlocked AudioContext.
+
+## Touch contact completion (0.1.96)
+
+Compared with Waveshare's official 2.06 factory source at b69801e9f059a4ee1a7b7871e56bd6b99ebfe4fe (`examples/common/amoled_display/amoled_display.c`): keep the vendor controller probe/coordinates, FT/CST drivers and `lvgl_port_add_touch` registration. No controller sensitivity registers are guessed. EarthWild's wrapper now uses the existing 10 ms input timer only during an active contact, returning to factory-style interrupt-driven input after release. A missing release interrupt therefore cannot leave an ordinary tap held indefinitely. Dark-screen input remains disabled; wake contact is still swallowed until lift-off.
+
+UI scroll starts after 20 logical pixels instead of 12; page gestures require 32 pixels and velocity 3. Monster tap guard allows 24 pixels of drift. Actions lock to the originally pressed target, cancel when released outside it, and cannot slide into a neighboring action. Deliberate map drags and page swipes still cancel clicks. Regression tests exercise missing-release IRQs and real LVGL pointer jitter, swipe, drag and exact-once actions. Physical feel still needs owner testing; no watch was available for this release.

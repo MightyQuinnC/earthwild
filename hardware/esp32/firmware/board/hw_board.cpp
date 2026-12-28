@@ -56,7 +56,10 @@ void touchRead(lv_indev_t* input,lv_indev_data_t* data){
  if(originalTouchRead)originalTouchRead(input,data);
  const bool pressed=data->state==LV_INDEV_STATE_PRESSED;
  if(touchWakeGate.suppress(pressed))data->state=LV_INDEV_STATE_RELEASED;
- if(!touchWakeGate.waiting)lv_indev_set_mode(input,LV_INDEV_MODE_EVENT);
+ // Preserve factory IRQ-driven idle input, but finish each contact even if
+ // the controller does not send a separate release interrupt. Poll only
+ // while a finger (including the swallowed wake contact) is down.
+ lv_indev_set_mode(input,(pressed||touchWakeGate.waiting)?LV_INDEV_MODE_TIMER:LV_INDEV_MODE_EVENT);
 }
 #endif
 struct NightContext{uint32_t magic;int64_t untilRaw,serviceAfter;};
