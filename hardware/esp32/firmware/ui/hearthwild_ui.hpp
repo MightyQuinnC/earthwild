@@ -32,6 +32,9 @@ struct UiWifiScan {
 };
 struct UiHooks {
   bool show_title=false;
+  // Native callbacks enqueue actions; the game loop owns state changes.
+  bool responsive_input=false;
+  std::uint64_t (*monotonic_us)() = nullptr;
   unsigned (*opening_phase)() = nullptr;
   unsigned (*opening_answer)(unsigned phase) = nullptr;
   Result (*opening_next)(unsigned phase,const char* name) = nullptr;
@@ -64,7 +67,7 @@ struct UiHooks {
   const char *(*network_status)() = nullptr;
   const char *(*update_status)() = nullptr;
   void (*cue)(UiCue, unsigned char species) = nullptr;
-  void (*touch_feedback)() = nullptr;
+  void (*touch_feedback)() = nullptr; // Legacy adapter slot; intentionally never called.
   void (*display_sleep)() = nullptr;
   unsigned (*display_brightness)() = nullptr;
   Result (*set_display_brightness)(unsigned percent,bool persist) = nullptr;
@@ -116,6 +119,13 @@ void hw_ui_init(State *state, UiHooks hooks = {});
 // the runtime remains responsible for real wall time and game advanceTime.
 void hw_ui_tick();
 void hw_ui_refresh();
+struct UiPerformance {std::uint32_t accepted=0,stale=0,maxCallbackUs=0,maxQueueUs=0,maxCommandUs=0,maxRenderUs=0,renders=0,storageYields=0;};
+UiPerformance hw_ui_performance();
+void hw_ui_process_input();
+bool hw_ui_input_busy();
+// Caller holds the GUI lock; begin/end bracket an unlocked storage interval.
+bool hw_ui_begin_io();
+void hw_ui_end_io();
 void hw_ui_result(const Result &result);
 void hw_ui_notice(const char *title, const char *message);
 // Runtime voice adapter may show its status here. No microphone is opened by UI.

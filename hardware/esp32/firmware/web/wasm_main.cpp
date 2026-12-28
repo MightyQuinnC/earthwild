@@ -513,7 +513,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.97\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.98\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -523,7 +523,7 @@ int main() {
   lv_init();auto* display=lv_display_create(368,448);lv_display_set_color_format(display,LV_COLOR_FORMAT_ARGB8888);
   lv_display_set_buffers(display,buffer.data(),nullptr,buffer.size(),LV_DISPLAY_RENDER_MODE_FULL);lv_display_set_flush_cb(display,flush);
   auto* input=lv_indev_create();lv_indev_set_type(input,LV_INDEV_TYPE_POINTER);lv_indev_set_read_cb(input,readTouch);
-  UiHooks hooks{};hooks.show_title=true;hooks.reset_game=[](){Result r{};if(!browser_can_write()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"This tab cannot reset saved data safely.");return r;}
+  UiHooks hooks{};hooks.responsive_input=true;hooks.show_title=true;hooks.reset_game=[](){Result r{};if(!browser_can_write()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"This tab cannot reset saved data safely.");return r;}
     storageOk=false;if(!reset_browser_game()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Reset interrupted. Reload to finish resetting.");}return r;};hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.add_test_steps=addStepsForTest;
   hooks.journal_read_receipt=read_journal_receipt;hooks.journal_mark_read=[](std::uint32_t receipt){if(mayMutate())write_journal_receipt(receipt);};
   hooks.family_root=familyRoot;hooks.family_node=familyNodeView;hooks.family_children=familyChildren;
@@ -542,7 +542,7 @@ int main() {
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
   hooks.display_brightness=[](){return browserBrightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){return setBrowserBrightness(percent,persist)?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved.");};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.97";};hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.97";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.98";};hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.98";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.link_view=[]()->const hw::LinkView*{return nullptr;};hooks.link_action=[](unsigned,unsigned){return false;};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};

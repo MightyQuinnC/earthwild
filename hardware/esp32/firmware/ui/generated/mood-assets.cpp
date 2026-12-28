@@ -648,3 +648,5 @@ std::free(a.decoded);
 codec::cached_bytes-=96*96*3;a.decoded=nullptr;a.descriptor={};}liveFrames=0;}
 unsigned mood_cache_frames(){return liveFrames;}
 }
+
+namespace hearthwild::art {void trim_mood_cache(unsigned keep){liveFrames=codec::trim(frames,keep);}}

@@ -229,6 +229,7 @@ enum class SetupField : unsigned char {
 struct Binding {
   Command command;
   int a, b;
+  Panel owner=Panel::None;
 };
 struct Position {
   int x, y;
@@ -236,6 +237,13 @@ struct Position {
 struct Context {
   State *s = nullptr;
   UiHooks hooks{};
+  UiPerformance performance{};
+  unsigned renderGeneration=0;
+  bool inputPending=false,ioBusy=false;
+  Binding pendingInput{};unsigned pendingGeneration=0;std::uint64_t pendingAt=0;
+  lv_obj_t* ioOverlay=nullptr;lv_timer_t* ioTimer=nullptr;
+  lv_obj_t* quantityLabel=nullptr;lv_obj_t* totalLabel=nullptr;
+  lv_obj_t* batteryLayers[5]{};
   State observed{};
   bool observedValid = false, dirty = true;
   bool displayAwake = true;
@@ -515,10 +523,21 @@ void init_icons() {
       }
   }
 }
+std::uint64_t ui_microseconds(){return g.hooks.monotonic_us?g.hooks.monotonic_us():std::uint64_t(lv_tick_get())*1000;}
+void high_water(std::uint32_t& value,std::uint64_t elapsed){value=std::max(value,static_cast<std::uint32_t>(std::min<std::uint64_t>(elapsed,0xffffffffu)));}
+struct RenderTiming {std::uint64_t start=ui_microseconds();~RenderTiming(){high_water(g.performance.maxRenderUs,ui_microseconds()-start);}};
 void command(Command, int, int);
+void input_command(Command c,int a=0,int b=0,Panel owner=g.panel){
+ if(g.ioBusy)return;
+ if(!g.hooks.responsive_input){command(c,a,b);return;}
+ if(g.inputPending)return; // One accepted action; no double-buy/queued stale taps.
+ g.pendingInput={c,a,b,owner};g.pendingGeneration=g.renderGeneration;g.pendingAt=ui_microseconds();g.inputPending=true;
+}
 unsigned compatibility_score(unsigned,unsigned);
 void leave_opening_room();
 void event(lv_event_t *e) {
+  const auto started=ui_microseconds();
+  if(g.ioBusy)return;
   if (lv_event_get_code(e) != LV_EVENT_CLICKED && lv_event_get_code(e) != LV_EVENT_PRESSED)
     return;
   // Keep a contact on its original action instead of retargeting a neighbor.
@@ -537,8 +556,8 @@ void event(lv_event_t *e) {
       (g.panel == Panel::Care || g.panel == Panel::Monster))
     return;
   if(lv_obj_has_state(static_cast<lv_obj_t*>(lv_event_get_current_target(e)),LV_STATE_DISABLED))return;
-  if(g.hooks.touch_feedback)g.hooks.touch_feedback();
-  command(b.command, b.a, b.b);
+  input_command(b.command,b.a,b.b,b.owner);
+  high_water(g.performance.maxCallbackUs,ui_microseconds()-started);
 }
 void pet_press_guard(lv_event_t *e) {
   if (!g.teamPetView || (g.panel != Panel::Care && g.panel != Panel::Monster))
@@ -566,7 +585,7 @@ void bind(lv_obj_t *obj, Command c, int a = 0, int b = 0,
   lv_obj_add_flag(obj,LV_OBJ_FLAG_CLICKABLE);
   lv_obj_add_flag(obj,LV_OBJ_FLAG_PRESS_LOCK);
   auto *p = &g.bindings[g.bindingCount++];
-  *p = {c, a, b};
+  *p = {c, a, b,g.panel};
   lv_obj_add_event_cb(obj, event, eventCode, p);
 }
 lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, unsigned color, int radius = 0) {
@@ -1719,7 +1738,7 @@ void draw_bag_give(lv_obj_t *p) {
 void draw_bag_delete(lv_obj_t *p) {
   char text[96];
   std::snprintf(text,sizeof(text),"Delete %u of %u %s?",g.bagQuantity,bag_count(g.bagItem),bagNames[g.bagItem]);
-  label(p,text,8,8,310);
+  g.quantityLabel=label(p,text,8,8,310);
   button(p,"-",8,64,70,44,Command::BagQuantity,-1);
   button(p,"+",242,64,70,44,Command::BagQuantity,1);
   button(p,"All",96,64,128,44,Command::BagQuantity,0);
@@ -2097,6 +2116,7 @@ void draw_clock(lv_obj_t *p) {
   button(p, LV_SYMBOL_OK, 76, 205, 176, 42, Command::ClockSave);
 }
 void keyboard_event(lv_event_t *e) {
+  if(g.ioBusy)return;
   auto *keyboard = static_cast<lv_obj_t *>(lv_event_get_user_data(e));
   if (lv_event_get_code(e) == LV_EVENT_FOCUSED) {
     auto *target = static_cast<lv_obj_t *>(lv_event_get_target(e));
@@ -2176,10 +2196,10 @@ void configure_large_keyboard(lv_obj_t* kb) {
   lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_USER_1,moreSymbols,extraControls);
   lv_obj_remove_event_cb(kb,lv_keyboard_def_event_cb);
   lv_obj_add_event_cb(kb,[](lv_event_t* e){
+    if(g.ioBusy)return;
     auto* keyboard=static_cast<lv_obj_t*>(lv_event_get_target(e));
     const auto selected=lv_buttonmatrix_get_selected_button(keyboard);
     if(selected==LV_BUTTONMATRIX_BUTTON_NONE||lv_obj_has_state(keyboard,LV_STATE_DISABLED)||lv_buttonmatrix_has_button_ctrl(keyboard,selected,LV_BUTTONMATRIX_CTRL_DISABLED))return;
-    if(g.hooks.touch_feedback)g.hooks.touch_feedback();
     const char* key=lv_buttonmatrix_get_button_text(keyboard,selected);
     const auto mode=lv_keyboard_get_mode(keyboard);
     if(!std::strcmp(key,"Caps")){
@@ -2191,7 +2211,7 @@ void configure_large_keyboard(lv_obj_t* kb) {
     if(!std::strcmp(key,LV_SYMBOL_OK)&&g.wifiTyping){
       capture_wifi_input();g.wifiTyping=false;g.dirty=true;return;
     }
-    if(!std::strcmp(key,LV_SYMBOL_OK)&&g.setupActive&&g.setupStep==SetupStep::Name){command(Command::SetupNext,0,0);return;}
+    if(!std::strcmp(key,LV_SYMBOL_OK)&&g.setupActive&&g.setupStep==SetupStep::Name){input_command(Command::SetupNext);return;}
     lv_keyboard_def_event_cb(e);
   },LV_EVENT_VALUE_CHANGED,nullptr);
 }
@@ -2224,6 +2244,7 @@ void wifi_swipe(lv_dir_t dir){
   g.wifiPage=(g.wifiPage+(dir==LV_DIR_LEFT?1:pages-1))%pages;g.dirty=true;
 }
 void wifi_gesture(lv_event_t* e){
+  if(g.ioBusy)return;
   auto* input=lv_event_get_indev(e);if(!input)return;
   const auto dir=lv_indev_get_gesture_dir(input);
   if(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT)return;
@@ -2845,9 +2866,9 @@ void draw_shop(lv_obj_t *p) {
 void draw_shop_amount(lv_obj_t* p){
  const auto item=g.shopItem;const auto offer=ui_shop_offer(item);const auto limit=ui_shop_limit(item);g.shopQuantity=limit?std::min(g.shopQuantity,limit):1;char text[100];
  large_text(label(p,offer.name,8,0,312));std::snprintf(text,sizeof(text),"Gold %lu   Have %u",static_cast<unsigned long>(g.s->inventory.gold),ui_shop_owned(item));large_text(label(p,text,8,30,312));
- std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);auto* count=label(p,text,8,63,312);lv_obj_set_style_text_font(count,&lv_font_montserrat_24,0);
+ std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);auto* count=label(p,text,8,63,312);g.quantityLabel=count;lv_obj_set_style_text_font(count,&lv_font_montserrat_24,0);
  button(p,"-",4,99,100,48,Command::ShopQuantity,-1);button(p,"+",114,99,100,48,Command::ShopQuantity,1);button(p,"Max",224,99,100,48,Command::ShopQuantity,0);
- std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);large_text(label(p,text,8,153,312));
+ std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);g.totalLabel=label(p,text,8,153,312);large_text(g.totalLabel);
  auto* buy=button(p,limit?"Buy":"Not enough gold / space",4,188,320,48,Command::ShopConfirm);if(!limit)lv_obj_add_state(buy,LV_STATE_DISABLED);
 }
 void draw_lark_map(lv_obj_t* p){
@@ -3180,6 +3201,7 @@ bool monster_page_swipe(lv_dir_t direction){
  g.monsterInfoPage=(next+3)%3;g.bodyScroll=0;g.body=nullptr;g.dirty=true;return true;
 }
 void pet_gesture(lv_event_t *e) {
+  if(g.ioBusy)return;
   if (!g.s || (g.panel!=Panel::Monster&&(!g.teamPetView||g.panel!=Panel::Care)))
     return;
   auto *input = lv_event_get_indev(e);
@@ -3208,6 +3230,7 @@ bool content_swipe(lv_dir_t dir){
   return true;
 }
 void content_gesture(lv_event_t* e){
+  if(g.ioBusy)return;
   auto* input=lv_event_get_indev(e);if(!input)return;
   const auto dir=lv_indev_get_gesture_dir(input);
   if(dir==LV_DIR_LEFT||dir==LV_DIR_RIGHT){lv_indev_wait_release(input);content_swipe(dir);}
@@ -3245,6 +3268,7 @@ void settings_swipe(lv_dir_t dir){
   g.bodyScroll=0;g.dirty=true;
 }
 void settings_gesture(lv_event_t* e){
+  if(g.ioBusy)return;
   auto* input=lv_event_get_indev(e);if(!input)return;
   const auto dir=lv_indev_get_gesture_dir(input);
   if(dir!=LV_DIR_LEFT&&dir!=LV_DIR_RIGHT)return;
@@ -3258,6 +3282,7 @@ void journal_swipe(lv_dir_t dir){
   g.bodyScroll=0;g.body=nullptr;g.dirty=true;
 }
 void journal_gesture(lv_event_t *e) {
+  if(g.ioBusy)return;
   if(g.panel!=Panel::Journal)return;
   auto* input=lv_event_get_indev(e);if(!input)return;
   const auto dir=lv_indev_get_gesture_dir(input);
@@ -3266,6 +3291,7 @@ void journal_gesture(lv_event_t *e) {
   journal_swipe(dir);
 }
 void quest_gesture(lv_event_t *e) {
+  if(g.ioBusy)return;
   if (g.panel != Panel::Quests) return;
   auto *input = lv_event_get_indev(e);
   if (!input) return;
@@ -4076,13 +4102,16 @@ void draw_battery_hud(){
   }else{
     char text[12];if(g.battery.available&&g.battery.percent>=0&&g.battery.percent<=100)std::snprintf(text,sizeof(text),"%d%%",g.battery.percent);
     else std::snprintf(text,sizeof(text),"--%%");
+    const auto first=lv_obj_get_child_count(g.root);
     g.batteryLabel=hud_label(g.root,text,148,TOP+3,72,LV_TEXT_ALIGN_CENTER);
+    for(unsigned i=0;i<5;++i)g.batteryLayers[i]=lv_obj_get_child(g.root,first+i);
   }
 }
 void render() {
+  RenderTiming timing;++g.performance.renders;++g.renderGeneration;
   if (!g.s || !g.root)
     return;
-  g.batteryLabel=nullptr;
+  g.batteryLabel=nullptr;for(auto& layer:g.batteryLayers)layer=nullptr;g.quantityLabel=g.totalLabel=nullptr;
   g.dirty = false;
   layout_watch_canvas();g.voiceOverlayLabel=nullptr;g.innTimerLabel=nullptr;g.eventTimerLabel=nullptr;
   if(!g.s->world.inTown)g.innRoom=false;
@@ -4110,7 +4139,7 @@ void render() {
   g.petNameInput=nullptr;g.townGuardian=nullptr;g.districtDoor=g.districtVisitor=nullptr;for(auto& resident:g.hearthResidents)resident=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
-  art::release_mood_cache();art::release_nythera_cache();
+  art::trim_mood_cache(24);art::trim_nythera_cache(6);
   g.playerNameInput = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
@@ -4789,7 +4818,7 @@ void command(Command c, int a, int b) {
     if(!a) g.bagQuantity=bag_count(g.bagItem);
     else if(a>0&&g.bagQuantity<bag_count(g.bagItem)) ++g.bagQuantity;
     else if(a<0&&g.bagQuantity>1) --g.bagQuantity;
-    g.dirty=true;
+    if(g.quantityLabel){char text[96];std::snprintf(text,sizeof(text),"Delete %u of %u %s?",g.bagQuantity,bag_count(g.bagItem),bagNames[g.bagItem]);lv_label_set_text(g.quantityLabel,text);}else g.dirty=true;
     break;
   case Command::BagDiscard:
     if(dispatch({ActionKind::DiscardItem,static_cast<unsigned short>(g.bagItem),static_cast<unsigned short>(g.bagQuantity)})){finish_pet_game(Panel::BagItems);}
@@ -5412,7 +5441,7 @@ void command(Command c, int a, int b) {
   case Command::ShopBuy:
     if(a<0||!ui_shop_offer(a).available)break;
     g.shopItem=a;g.shopQuantity=1;open(Panel::ShopAmount);break;
-  case Command::ShopQuantity:{const auto limit=ui_shop_limit(g.shopItem);if(!limit)break;g.shopQuantity=a==0?limit:std::min(limit,unsigned(std::max(1,int(g.shopQuantity)+a)));g.body=nullptr;g.dirty=true;break;}
+  case Command::ShopQuantity:{const auto limit=ui_shop_limit(g.shopItem);if(!limit)break;g.shopQuantity=a==0?limit:std::min(limit,unsigned(std::max(1,int(g.shopQuantity)+a)));if(g.quantityLabel&&g.totalLabel){char text[100];std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);lv_label_set_text(g.quantityLabel,text);const auto offer=ui_shop_offer(g.shopItem);std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);lv_label_set_text(g.totalLabel,text);}else g.dirty=true;break;}
   case Command::ShopConfirm:{if(g.panel!=Panel::ShopAmount||!ui_shop_limit(g.shopItem))break;const unsigned item=g.shopItem;if(item>=102&&item<=104){if(g.hooks.buy_bond_gift){const auto r=g.hooks.buy_bond_gift(item-100,g.shopQuantity);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}const auto action=item==0?ActionKind::BuyFood:item==4?ActionKind::BuyMedicine:item==5?ActionKind::BuyEther:item==6?ActionKind::BuyGift:item==7?ActionKind::BuyRevival:ActionKind::BuyTreat;
     const auto r=dispatch({action,static_cast<unsigned short>(item>=1&&item<=3?item-1:0),static_cast<unsigned short>(g.shopQuantity)});if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::Discovery);}else hw_ui_notice("Shop",r.message);break;}
   case Command::TravelerAccept:
@@ -5657,12 +5686,37 @@ void hw_ui_init(State *state, UiHooks hooks) {
   render();
 }
 void hw_ui_refresh() { g.dirty = true; }
+UiPerformance hw_ui_performance(){return g.performance;}
+void hw_ui_process_input(){
+ if(!g.s||!g.displayAwake||g.ioBusy||!g.inputPending)return;
+ const auto binding=g.pendingInput;const auto generation=g.pendingGeneration;const auto acceptedAt=g.pendingAt;g.inputPending=false;
+ if(generation!=g.renderGeneration||binding.owner!=g.panel){++g.performance.stale;return;}
+ const auto started=ui_microseconds();high_water(g.performance.maxQueueUs,started-acceptedAt);++g.performance.accepted;
+ command(binding.command,binding.a,binding.b);
+ high_water(g.performance.maxCommandUs,ui_microseconds()-started);
+}
+bool hw_ui_begin_io(){
+ if(!g.s||!g.root||!g.hooks.responsive_input||g.ioBusy)return false;
+ g.ioBusy=true;++g.performance.storageYields;
+ if(g.displayAwake){
+   g.ioOverlay=box(g.root,0,0,W,H,Ink);lv_obj_set_style_bg_opa(g.ioOverlay,LV_OPA_TRANSP,0);lv_obj_add_flag(g.ioOverlay,LV_OBJ_FLAG_CLICKABLE);
+   // Fast commits do not flash a busy message or force a full refresh.
+   g.ioTimer=lv_timer_create([](lv_timer_t*){g.ioTimer=nullptr;if(!g.ioBusy||!g.ioOverlay)return;auto* note=box(g.ioOverlay,104,H/2-22,160,44,Ink,5);auto* text=label(note,"Saving...",4,8,152,Mint);lv_obj_set_style_text_align(text,LV_TEXT_ALIGN_CENTER,0);},100,nullptr);
+   lv_timer_set_repeat_count(g.ioTimer,1);
+ }
+ return true;
+}
+void hw_ui_end_io(){if(g.ioTimer){lv_timer_delete(g.ioTimer);g.ioTimer=nullptr;}if(g.ioOverlay){lv_obj_delete(g.ioOverlay);g.ioOverlay=nullptr;}g.ioBusy=false;}
+
 bool ui_pointer_held(){
   for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))
     if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER&&lv_indev_get_state(input)==LV_INDEV_STATE_PRESSED)return true;
   return false;
 }
+bool hw_ui_input_busy(){return g.ioBusy||g.inputPending||ui_pointer_held()||(g.displayAwake&&lv_display_get_inactive_time(nullptr)<200);}
 void hw_ui_tick() {
+  if(g.ioBusy)return;
+  hw_ui_process_input();
   if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady&&lv_tick_get()-g.goodbyeStart>=6500){g.goodbyeReady=true;g.dirty=true;}
   if (!g.s || !g.displayAwake)
     return;
@@ -5692,7 +5746,11 @@ void hw_ui_tick() {
   if(g.panel==Panel::Nearby&&g.hooks.link_view){const auto* v=g.hooks.link_view();if(v&&v->page==hw::LinkPage::Battle){const auto& b=v->battle;if(b.turn!=g.lastLinkBattleTurn){if(g.lastLinkBattleTurn&&b.turn>1){const auto spell=b.lastSpell[v->side];g.battleFx=(b.lastDamage[v->side]?1:0)|(b.lastDamage[1-v->side]?2:0)|(spell<kSpellCount?4:0);g.battleFxSpell=spell;g.battleFxSpecies=b.team[1-v->side][b.active[1-v->side]].monster.species;g.battleDamage=b.lastDamage[v->side];g.battleFxUntil=now+720;const auto art=spell_effect(spell);cue(spell<kSpellCount?(art==BattleArt::Fire?UiCue::Fire:art==BattleArt::Ice?UiCue::Ice:art==BattleArt::Heal?UiCue::Heal:UiCue::Magic):UiCue::Hit);g.dirty=true;}g.lastLinkBattleTurn=b.turn;}}else g.lastLinkBattleTurn=0;}
   if(g.hooks.battery_status&&now-g.batteryAt>=5000){
     g.batteryAt=now;const auto b=g.hooks.battery_status();
-    if(b.available!=g.battery.available||b.charging!=g.battery.charging||b.percent!=g.battery.percent){g.battery=b;if(g.panel==Panel::None&&!g.setupActive)g.dirty=true;}
+    if(b.available!=g.battery.available||b.charging!=g.battery.charging||b.percent!=g.battery.percent){
+      const bool patch=g.batteryLabel&&!b.charging&&!g.battery.charging&&b.available==g.battery.available;
+      g.battery=b;if(patch){char text[12];if(b.available&&b.percent>=0&&b.percent<=100)std::snprintf(text,sizeof(text),"%d%%",b.percent);else std::snprintf(text,sizeof(text),"--%%");for(auto* layer:g.batteryLayers)if(layer)lv_label_set_text(layer,text);}
+      else if(g.panel==Panel::None&&!g.setupActive)g.dirty=true;
+    }
   }
   if(g.voiceOverlayUntil&&now>=g.voiceOverlayUntil){g.voiceOverlayUntil=0;g.voiceOverlay[0]=0;g.listening=false;g.dirty=true;}
   if(g.battleHurtAt&&now>=g.battleHurtAt){g.battleHurtAt=0;cue(UiCue::Hurt);}
@@ -5931,6 +5989,7 @@ bool hw_ui_nearby_greeting(unsigned char species, unsigned char stage) {
   return true;
 }
 void hw_ui_set_display_awake(bool awake) {
+  if(!awake)g.inputPending=false;
   g.displayAwake = awake;
   if (!awake) {
     if(g.linkSessionActive)end_link_session();

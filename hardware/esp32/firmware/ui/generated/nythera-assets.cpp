@@ -43,3 +43,5 @@ std::free(a.decoded);
 #endif
 codec::cached_bytes-=96*96*3;a.decoded=nullptr;a.descriptor={};}}
 }
+
+namespace hearthwild::art {void trim_nythera_cache(unsigned keep){(void)codec::trim(nyFrames,keep);}}

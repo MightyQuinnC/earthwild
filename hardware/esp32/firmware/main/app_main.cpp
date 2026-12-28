@@ -16,6 +16,8 @@
 #include "nvs_archive.hpp"
 #include "archive_transaction.hpp"
 #include "confirmed_checkpoint.hpp"
+#include "gui_storage_yield.hpp"
+#include <cstdlib>
 #include "autosave_policy.hpp"
 #include "nvs_platform.hpp"
 #include "player_settings.hpp"
@@ -180,18 +182,19 @@ void applyEvents(const Result& r) {
   if(nightRest)return;
   if(r.events&(Encounter|Found|Grew|Born|Recruited|TownLit|ChapterComplete|Victory|Defeat|Recovered))screenWakeRequested=true;
   if((r.events&Encounter)&&awakeParty()) {
-    hw_board_vibrate(140);
     if(game.settings.soundEnabled)hw::audio_play(hw::Sound::Encounter);
   }
-  if(r.events&Recovered)hw_board_vibrate(80);
 }
+void relockGuiAfterStorage(){if(!hw_board_gui_lock(0))std::abort();}
 bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false,bool archiveStaged=false) {
   if(result&&hw::grantDiscoveryMilestones(candidate,candidateProfile)){result.events|=Changed;durable=true;}
   if(!result||(result.events&Changed)==0) return static_cast<bool>(result);
+  bool appended=false;
+  {
+  hw::GuiStorageYield displayYield(hw_ui_begin_io,hw_board_gui_unlock,relockGuiAfterStorage,hw_ui_end_io);
   std::lock_guard<std::mutex> guard(saveMutex);
   if(!savesEnabled&&!(clockRecovery&&rootStorageAvailable&&platformAvailable&&playerPlatform.healthy())) {result=locked();return false;}
   durable=durable||hw::checkpointBoundary(game,candidate,result);
-  bool appended=false;
   const auto staged=archiveStaged?validateFamilyState(candidate,familyArchive):hw::stageFamilyDelta(game,candidate,familyArchive,archiveScratch,appended);
   appended=appended||archiveStaged;
   if(staged!=ArchiveStatus::Ok) {result=familyFailure(staged);return false;}
@@ -207,6 +210,7 @@ bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false
     }
   }
   else playerPlatform.profile()=candidateProfile;
+  } // Reacquire GUI before publishing the confirmed state or notifying the UI.
   const bool arrived=(game.world.x!=candidate.world.x||game.world.y!=candidate.world.y)&&(atHome(candidate)||currentTown(candidate)>=0);
   game=candidate;nightRest=hw::overnightRest(game);applyEvents(result);if(arrived)screenWakeRequested=true;
   if(appended||durable) {savedRevision=revision.load();urgent=false;}
@@ -463,8 +467,6 @@ void setClock(unsigned short hour,unsigned short minute) {
   if(!result)hw_ui_notice("Clock",result.message);
 }
 void cue(UiCue value,unsigned char species) {
-  if(value==UiCue::Discovery)hw_board_vibrate(70);
-  if(value==UiCue::Growth)hw_board_vibrate(180);
   if(static_cast<unsigned>(value)>=13&&static_cast<unsigned>(value)<=17){
     static unsigned variant=0;const auto index=hw_ui_selected_monster();
     hw::audio_banter(species,index<game.monsterCount?game.monsters[index].stage:2,static_cast<hw::PetMood>(static_cast<unsigned>(value)-13),variant++%4);
@@ -540,8 +542,11 @@ void nearbyEnable(bool yes) {
 std::uint32_t journalReadReceipt() { return journalReceipt; }
 bool saveJournalReceipt(std::uint32_t receipt) {
   if(!savesEnabled||!journalPreferences) return false;
-  auto error=nvs_set_u32(journalPreferences,"read_hash",receipt);
-  if(error==ESP_OK) error=nvs_commit(journalPreferences);
+  esp_err_t error=ESP_OK;
+  {hw::GuiStorageYield displayYield(hw_ui_begin_io,hw_board_gui_unlock,relockGuiAfterStorage,hw_ui_end_io);
+   error=nvs_set_u32(journalPreferences,"read_hash",receipt);
+   if(error==ESP_OK) error=nvs_commit(journalPreferences);
+  }
   if(error!=ESP_OK) {
     ESP_LOGW(TAG,"Journal read marker was not saved: %s",esp_err_to_name(error));
     return false;
@@ -705,10 +710,10 @@ extern "C" void app_main() {
     vTaskDelay(pdMS_TO_TICKS(50));
   }
   {
-    UiHooks hooks{};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.set_clock=setClock;
+    UiHooks hooks{};hooks.responsive_input=true;hooks.monotonic_us=[]()->std::uint64_t{return esp_timer_get_time();};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.set_clock=setClock;
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
-    hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;hooks.touch_feedback=[](){hw_board_vibrate(25);};
+    hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;
     hooks.display_brightness=[](){return hw_board_get_brightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){const auto status=hw_board_set_brightness(percent,persist);return status==ESP_OK?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved. Try again.");};
     hooks.display_sleep=[](){setScreen(false);};
     hooks.reset_game=[](){Result r{};if(linkTrades.pending()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Reconnect your Link to resolve the saved trade first.");return r;}const auto updating=hw::network_status().update;
@@ -745,7 +750,6 @@ extern "C" void app_main() {
     hw_ui_init(&game,hooks);
     ESP_LOGI(TAG,"Earthwild UI ready: setupComplete=%u",static_cast<unsigned>(game.settings.setupComplete));
     setScreen(!nightRest||hw_board_overnight_user_wake());
-    if(!nightRest)hw_board_vibrate(90); // No overnight maintenance startup pulse.
     if(!savesEnabled) hw_ui_notice("Save recovery","Your saved game could not be loaded safely. It has been preserved. Do not erase the device.");
     else if(loaded==hw::LoadStatus::Recovered) hw_ui_notice("Recovered","Your previous complete autosave was recovered.");
     hw_board_gui_unlock();
@@ -760,7 +764,9 @@ extern "C" void app_main() {
   unsigned previousUpdatePercent=~0u;char previousUpdateDetail[96]{};
   for(;;) {
     if(factoryResetRequested)esp_restart();
-    const auto micros=esp_timer_get_time();
+    const auto micros=esp_timer_get_time();bool inputIdle=false;
+    // Prioritize released touch actions before clock/motion/background work.
+    if(hw_board_gui_lock(20)){hw_ui_process_input();hw_board_gui_unlock();}
     if(nightRest!=motionPausedForNight&&hw_board_motion_pause(nightRest)==ESP_OK)motionPausedForNight=nightRest.load();
     if(!motionTaskStarted)sampleMotion();
     if(motionSteps.pending()&&hw_board_gui_lock(50)) {
@@ -775,7 +781,6 @@ extern "C" void app_main() {
       if(input.type==HW_BOARD_TOUCH_WAKE){
         if(!displayAwake&&hw_board_gui_lock(200)){setScreen(true);hw_board_gui_unlock();}
       } else if(input.type==HW_BOARD_PWR_SHORT) {
-        hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
       } else if(input.type==HW_BOARD_PWR_LONG) {
         hw_voice_cancel();voiceHeld=false;nearbyEnable(false);
@@ -783,7 +788,6 @@ extern "C" void app_main() {
         powerOffRequested=true; // Existing autosave loop drains outstanding progress; no power-off save.
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
         ESP_LOGI(TAG,"BOOT down: session=%u",static_cast<unsigned>(voiceSession+1));
-        hw_board_vibrate(25);
         if(hw_board_gui_lock(200)) {
           voiceMonster=hw_ui_selected_monster();
           bool nearbyMonster=atHome(game);
@@ -862,7 +866,7 @@ extern "C" void app_main() {
     }
     if(hw_board_gui_lock(20)) {
       if(liveLink){static unsigned lastLinkRevision=0;liveLink->tick(micros/1000);if(lastLinkRevision!=liveLink->view().revision){lastLinkRevision=liveLink->view().revision;hw_ui_refresh();}}
-      hw_ui_tick();const auto updating=hw::network_status().update;
+      hw_ui_tick();inputIdle=!hw_ui_input_busy();const auto updating=hw::network_status().update;
       if(displayAwake&&lv_display_get_default()){
         const bool busy=(liveLink&&liveLink->active())||voiceHeld||hw_ui_growth_active()||powerOffRequested||updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready;
         const auto idleMode=hw::screenIdleMode(lv_display_get_inactive_time(lv_display_get_default()),busy);
@@ -884,7 +888,7 @@ extern "C" void app_main() {
         hw_board_gui_unlock();
       }
     } else hasGreeting=false;
-    if(revision!=savedRevision&&(urgent||micros-lastSave>=2000000)&&micros-lastSaveAttempt>=250000) {
+    if(revision!=savedRevision&&(urgent||micros-lastSave>=2000000)&&micros-lastSaveAttempt>=250000&&(urgent||inputIdle||micros-lastSave>=5000000)) {
       lastSaveAttempt=micros;if(flushSave()) lastSave=micros;
     }
     if(powerOffRequested&&hw_board_gui_lock(100)) {
@@ -922,6 +926,11 @@ extern "C" void app_main() {
         hw_board_gui_unlock();
       }
     }else nightStarted=0;
+    static std::int64_t lastUiReport=0;
+    if(displayAwake&&micros-lastUiReport>=60000000&&hw_board_gui_lock(20)){
+      const auto perf=hw_ui_performance();lastUiReport=micros;hw_board_gui_unlock();
+      ESP_LOGI(TAG,"UI us: callback=%lu queue=%lu action=%lu render=%lu actions=%lu stale=%lu renders=%lu storageYields=%lu",static_cast<unsigned long>(perf.maxCallbackUs),static_cast<unsigned long>(perf.maxQueueUs),static_cast<unsigned long>(perf.maxCommandUs),static_cast<unsigned long>(perf.maxRenderUs),static_cast<unsigned long>(perf.accepted),static_cast<unsigned long>(perf.stale),static_cast<unsigned long>(perf.renders),static_cast<unsigned long>(perf.storageYields));
+    }
     hw::network_set_idle(!displayAwake);
     const auto powerUpdate=hw::network_status().update;
     hw::power_set_motion_ready(hw_board_motion_buffered());

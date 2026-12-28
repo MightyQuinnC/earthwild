@@ -18,12 +18,13 @@ struct Asset {
   bool alpha;
   unsigned char *decoded = nullptr;
   lv_image_dsc_t descriptor{};
+  unsigned last_use=0;
 };
 constexpr unsigned runtime_bitmap_budget = total_bitmap_bytes + 64u*96*96*3;
-inline unsigned cached_bytes = 0;
+inline unsigned cached_bytes = 0,access_counter=0,decode_count=0,cache_hits=0;
 inline const lv_image_dsc_t *image(Asset &asset) {
-  if (asset.decoded)
-    return &asset.descriptor;
+  asset.last_use=++access_counter;
+  if (asset.decoded){++cache_hits;return &asset.descriptor;}
   const unsigned pixels = unsigned(asset.width) * asset.height;
   const unsigned bytes = pixels * (asset.alpha ? 3u : 2u);
   if (!pixels || bytes > runtime_bitmap_budget || cached_bytes > runtime_bitmap_budget - bytes)
@@ -66,7 +67,7 @@ inline const lv_image_dsc_t *image(Asset &asset) {
 #endif
     return nullptr;
   }
-  asset.decoded = data;
+  asset.decoded = data;++decode_count;
   cached_bytes += bytes;
   auto &d = asset.descriptor;
   d.header.magic = LV_IMAGE_HEADER_MAGIC;
@@ -77,5 +78,21 @@ inline const lv_image_dsc_t *image(Asset &asset) {
   d.data_size = bytes;
   d.data = data;
   return &d;
+}
+// Invoke only after deleting the old screen, before building the next one.
+// No descriptor still referenced by live LVGL objects may be evicted.
+template<unsigned N> unsigned trim(Asset (&assets)[N],unsigned keep){
+ unsigned count=0;for(auto& a:assets)if(a.decoded)++count;
+ while(count>keep){Asset* oldest=nullptr;for(auto& a:assets)if(a.decoded&&(!oldest||a.last_use<oldest->last_use))oldest=&a;
+  if(!oldest)break;
+  lv_image_cache_drop(&oldest->descriptor);
+#ifdef ESP_PLATFORM
+  heap_caps_free(oldest->decoded);
+#else
+  std::free(oldest->decoded);
+#endif
+  cached_bytes-=unsigned(oldest->width)*oldest->height*(oldest->alpha?3u:2u);oldest->decoded=nullptr;oldest->descriptor={};--count;
+ }
+ return count;
 }
 } // namespace hearthwild::art::codec
