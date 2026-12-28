@@ -6,7 +6,7 @@
   "cookbook_pages": 7,
   "ordinary_bag_items": 15,
   "version": "0.1.93",
-  "source_commit": "bc9b0f662bc254b0dfad91b87858c2711d9123b5",
+  "source_commit": "abf96703d13a92b8d9320138724879ca7cccff0a",
   "inputs_sha256": {
     "assets/title/earthwild-cover-chapter-1.png": "f61f3191ef6a2e0f0bf4d9e028220455d28d59a6ec7bf1804556596b499e1cee",
     "assets/travelers/trail-travelers.png": "f000029494273840262a9bbb78276e9de0f68237996c22620388c26427a15c06",
@@ -92,7 +92,7 @@
     "hardware/esp32/firmware/ui/generated/nythera-assets.cpp": "a339b8f444ed6a28ca6ebe983492651284e86a54e25cf513f509f64e53678a07",
     "hardware/esp32/firmware/ui/generated/nythera-assets.h": "04ecb0bb2f04696f79277b200707816515f8b13d3c9f7648315bc7d1b6af4bcb",
     "hardware/esp32/firmware/ui/generated/travelers.inc": "cd7d407e4e5d94244410b825e52e2e43f67e0cb98ed625b082f446873186dd39",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "7e98937080db33284b6be535ab563e5f17cfe771044cefff31c8e9f680ad16a9",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "e25db7da4f84e3f7cad5cda8e94529a146180268fe876d86226024d0fa3118d6",
     "hardware/esp32/firmware/ui/hearthwild_ui.hpp": "8718b28883cfc7b4183adb89b58ce8c810567540c7008a99d80ad35ebc3cbfd6",
     "hardware/esp32/firmware/ui/sky_light.hpp": "7919529b5ca5ef206585072a9ceeec097308a32525c2b302fa99283e195fe6a6",
     "hardware/esp32/firmware/ui/tools/export_nythera.py": "d2c35f39d55d5a416dd1e556bd07b751b42d9b0872d97151ecf29607583f7c9e",
@@ -109,5 +109,5 @@
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
     "hardware/esp32/firmware/web/wasm_main.cpp": "f305c2b0cc980d2400c3cf1f3ddc26f784434750cd0f9387a1c19c75623d7091"
   },
-  "pdf_sha256": "62008e6ebdb156e53dab85c573999cf8d9c7f283735e287e5ee642a994d46d3c"
+  "pdf_sha256": "669b59697fe0af0c1e80a7f6dcaae918be04aaa23daf4fa3cad46b860eb0a2d9"
 }

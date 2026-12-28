@@ -3880,14 +3880,14 @@ void draw_welcome(unsigned index) {
     lv_obj_set_style_opa(a,255-progress*200/6000,0);lv_obj_set_style_opa(b,255-progress*200/6000,0);
     if(isEgg(m))egg_picture(g.root,136,245,96,perfectIVs(m));else picture(g.root,m.species,m.stage,136,245,96,false,0,false,m.sex);
     label(g.root,"Goodbye, little one.\nOur story lives on in you.",55,65,290);
-    label(g.root,"Your parents leave for their own adventure.\nTheir family history stays with you.",30,342,310);
+    label(g.root,"Your parents begin a new adventure.\nTheir story stays in your family tree.",30,342,310);
     // Animate existing objects; never decode/rebuild three sprites every frame.
     if(progress<6000){
       for(unsigned i=0;i<2;++i){auto* object=i?b:a;lv_anim_t move;lv_anim_init(&move);lv_anim_set_var(&move,object);lv_anim_set_values(&move,lv_obj_get_x(object),i?313:-55);lv_anim_set_duration(&move,6000-progress);lv_anim_set_exec_cb(&move,[](void*p,int32_t x){lv_obj_set_x(static_cast<lv_obj_t*>(p),x);});lv_anim_start(&move);
         lv_anim_t fade;lv_anim_init(&fade);lv_anim_set_var(&fade,object);lv_anim_set_values(&fade,255-progress*200/6000,55);lv_anim_set_duration(&fade,6000-progress);lv_anim_set_exec_cb(&fade,[](void*p,int32_t opacity){lv_obj_set_style_opa(static_cast<lv_obj_t*>(p),opacity,0);});lv_anim_start(&fade);}
     }
     if(elapsed>=6500)g.goodbyeReady=true;
-    if(g.goodbyeError[0]){auto* error=label(g.root,g.goodbyeError,20,282,328,0xf4a59a);lv_obj_set_style_text_font(error,&lv_font_montserrat_14,0);}
+    if(g.goodbyeError[0]){auto* error=label(g.root,g.goodbyeError,60,152,248,0xf4a59a);lv_obj_set_style_text_font(error,&lv_font_montserrat_14,0);}
     if(g.goodbyeReady){if(!isEgg(m))button(g.root,"Name",8,395,168,42,Command::RenameStart,index);button(g.root,g.goodbyeError[0]?"Try again":"Continue",isEgg(m)?24:192,386,isEgg(m)?320:152,50,Command::AckRecruit);}
     return;
   }
