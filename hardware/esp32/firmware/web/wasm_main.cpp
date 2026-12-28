@@ -11,6 +11,7 @@
 #include "away_trail.hpp"
 #include "archive_transaction.hpp"
 #include "confirmed_checkpoint.hpp"
+#include "autosave_policy.hpp"
 #include "browser_archive.hpp"
 #include "browser_platform.hpp"
 #include "player_settings.hpp"
@@ -273,7 +274,7 @@ bool publishCandidate(Result& r,bool durable=true) {
   bool appended=false;
   const auto staged=hw::stageFamilyDelta(game,candidate,familyArchive,archiveScratch,appended);
   if(staged!=ArchiveStatus::Ok){r=familyFailure(staged);return false;}
-  if(durable||appended) {
+  if(durable||appended||hw::checkpointBoundary(game,candidate,r)) {
     if(!playerPlatform.prepare(candidate,saves,candidateProfile,candidateRawSecond)||!validateState(candidate)||
        !hw::saveConfirmedCheckpoint(saves,storageOk,&candidate,sizeof(candidate))||
        !playerPlatform.confirm(candidate,saves)) {
@@ -332,7 +333,7 @@ void loadGame() {
   (void)normalized;
 }
 bool clockNeedsSave(const hw::PlatformProfile& previous,const Result& clock) {
-  return clockCorrection||candidateProfile.processedUtcMinute!=previous.processedUtcMinute||(clock.events&~Changed);
+  (void)previous;return clockCorrection||(clock.events&~Changed);
 }
 Result dispatch(Action action) {
   if(!mayMutate()||(action.kind==ActionKind::SetSleepSchedule&&!game.settings.setupComplete))return rejected();
@@ -342,7 +343,7 @@ Result dispatch(Action action) {
   auto r=act(candidate,action,&familyArchive);
   if(!r){publishCandidate(clock,clockNeedsSave(prior,clock));return r;}
   if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: Cookbook page %02u - %s. Cook it at home.",recipe+1,hw::homeRecipes[recipe].name);}
-  r.events|=clock.events;publishCandidate(r);return r;
+  r.events|=clock.events;publishCandidate(r,hw::checkpointAction(action.kind));return r;
 }
 Result linkStoryAction(unsigned action){
  Result clock{};if(!beginCandidate(clock)){Result r{};r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Saving is not ready.");return r;}
@@ -362,7 +363,7 @@ void addStepsForTest(unsigned count) {
   if(!mayMutate()||!game.settings.setupComplete)return;
   Result clock{};if(!beginCandidate(clock))return;
   auto r=addSteps(candidate,count,&familyArchive,hw::openingPending(candidateProfile));r.events|=clock.events;
-  publishCandidate(r);hw_ui_result(r);
+  publishCandidate(r,false);hw_ui_result(r);
 }
 EntityId familyRoot(unsigned char index){return index<game.monsterCount?game.monsters[index].id:0;}
 ArchiveStatus familyNodeView(EntityId id,FamilyNode& out){return familyNode(game,id,out,archiveAvailable?&familyArchive:nullptr);}
@@ -477,7 +478,7 @@ void tick() {
   if(now-lastSecond>=1000&&storageOk) {
     lastSecond=now;const auto prior=playerPlatform.profile();Result clock{};
     if(beginCandidate(clock)){publishCandidate(clock,clockNeedsSave(prior,clock));hw_ui_result(clock);}
-    if(!powerAwake&&storageOk){Result time{};if(beginCandidate(time)){auto away=hw::continue_away_trail(candidate,&familyArchive);away.events|=time.events;publishCandidate(away);hw_ui_result(away);}}
+    if(!powerAwake&&storageOk){Result time{};if(beginCandidate(time)){auto away=hw::continue_away_trail(candidate,&familyArchive);away.events|=time.events;publishCandidate(away,false);hw_ui_result(away);}}
   }
   hw_ui_tick();lv_timer_handler();
 }
@@ -513,7 +514,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.99\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.100\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -542,7 +543,7 @@ int main() {
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
   hooks.display_brightness=[](){return browserBrightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){return setBrowserBrightness(percent,persist)?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved.");};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.99";};hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.99";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.100";};hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.100";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.link_view=[]()->const hw::LinkView*{return nullptr;};hooks.link_action=[](unsigned,unsigned){return false;};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};

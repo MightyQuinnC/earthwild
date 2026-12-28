@@ -95,7 +95,7 @@ static_assert(kSaveVersion==4 && kSaveBankVersion==3,"Review save-bank migration
 hw::StepDetector detector;
 std::atomic<std::uint32_t> revision{0};
 std::atomic<std::uint32_t> savedRevision{0};
-std::atomic<bool> urgent{false},displayAwake{true};
+std::atomic<bool> displayAwake{true};
 std::atomic<bool> screenWakeRequested{false};
 std::atomic<bool> powerOffRequested{false},nightRest{false};
 std::int64_t nightInteractionUntil=0;
@@ -131,7 +131,7 @@ bool validatePayload(const void* p,std::size_t size) {
 }
 bool validatePreviousPayload(const void* p,std::size_t size) {return validatePayloadVersion(p,size,2,10568);}
 bool validateLegacyPayload(const void* p,std::size_t size) {return validatePayloadVersion(p,size,1,9536);}
-void changed(bool important=false) {++revision;if(important)urgent=true;}
+void changed() {++revision;}
 bool awakeParty() {
   for(unsigned i=0;i<game.partyCount;++i) if(!game.monsters[game.party[i]].sleeping&&!game.monsters[game.party[i]].hibernating) return true;
   return false;
@@ -215,7 +215,7 @@ bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false
   } // Reacquire GUI before publishing the confirmed state or notifying the UI.
   const bool arrived=(game.world.x!=candidate.world.x||game.world.y!=candidate.world.y)&&(atHome(candidate)||currentTown(candidate)>=0);
   game=candidate;nightRest=hw::overnightRest(game);applyEvents(result);if(arrived)screenWakeRequested=true;
-  if(appended||durable) {savedRevision=revision.load();urgent=false;}
+  if(appended||durable) {savedRevision=revision.load();}
   return true;
 }
 Result dispatch(Action action) {
@@ -231,7 +231,6 @@ Result dispatch(Action action) {
   else {publishCandidate(clock);return r;}
   if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: Cookbook page %02u - %s. Cook it at home.",recipe+1,hw::homeRecipes[recipe].name);}
   publishCandidate(r,hw::checkpointAction(action.kind));
-  if(r&&(r.events&Changed)&&action.kind!=ActionKind::PetTap&&savedRevision!=revision) urgent=true;
   hw::audio_enable(game.settings.soundEnabled);
   return r;
 }
@@ -311,10 +310,6 @@ bool flushSave() {
   }
   if(!saved) {
     ESP_LOGE(TAG,"Checkpoint could not be confirmed; preserving both roots for restart recovery");return false;
-  }
-  if(hw_board_gui_lock(100)) {
-    if(revision.load()==candidateRevision) urgent=false;
-    hw_board_gui_unlock();
   }
   return true;
 }
@@ -759,7 +754,7 @@ extern "C" void app_main() {
     else if(loaded==hw::LoadStatus::Recovered) hw_ui_notice("Recovered","Your previous complete autosave was recovered.");
     hw_board_gui_unlock();
   }
-  std::int64_t lastTick=0,lastSave=0,lastSaveAttempt=0,nightStarted=0;bool trialConfirmed=false;bool motionPausedForNight=false;
+  std::int64_t lastTick=0,lastSaveAttempt=0,nightStarted=0;bool trialConfirmed=false;bool motionPausedForNight=false;
   const bool motionTaskStarted=xTaskCreate(motionTask,"hw_motion",3072,nullptr,5,nullptr)==pdPASS;
   if(!motionTaskStarted)ESP_LOGE(TAG,"Motion task unavailable; using main-loop fallback");
   hw_nearby_greeting_t pendingGreeting{};bool hasGreeting=false;
@@ -769,7 +764,7 @@ extern "C" void app_main() {
   unsigned previousUpdatePercent=~0u;char previousUpdateDetail[96]{};
   for(;;) {
     if(factoryResetRequested)esp_restart();
-    const auto micros=esp_timer_get_time();bool inputIdle=false;
+    const auto micros=esp_timer_get_time();
     // Prioritize released touch actions before clock/motion/background work.
     if(hw_board_gui_lock(20)){hw_ui_process_input();hw_board_gui_unlock();}
     if(nightRest!=motionPausedForNight&&hw_board_motion_pause(nightRest)==ESP_OK)motionPausedForNight=nightRest.load();
@@ -790,7 +785,7 @@ extern "C" void app_main() {
       } else if(input.type==HW_BOARD_PWR_LONG) {
         hw_voice_cancel();voiceHeld=false;nearbyEnable(false);
         if(motionSteps.pending()&&hw_board_gui_lock(200)) {drainMotion();hw_board_gui_unlock();}
-        powerOffRequested=true; // Existing autosave loop drains outstanding progress; no power-off save.
+        powerOffRequested=true; // Drain pending progress before acknowledging shutdown.
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
         ESP_LOGI(TAG,"BOOT down: session=%u",static_cast<unsigned>(voiceSession+1));
         if(hw_board_gui_lock(200)) {
@@ -871,7 +866,7 @@ extern "C" void app_main() {
     }
     if(hw_board_gui_lock(20)) {
       if(liveLink){static unsigned lastLinkRevision=0;liveLink->tick(micros/1000);if(lastLinkRevision!=liveLink->view().revision){lastLinkRevision=liveLink->view().revision;hw_ui_refresh();}}
-      hw_ui_tick();inputIdle=!hw_ui_input_busy();const auto updating=hw::network_status().update;
+      hw_ui_tick();const auto updating=hw::network_status().update;
       if(displayAwake&&lv_display_get_default()){
         const bool busy=(liveLink&&liveLink->active())||voiceHeld||hw_ui_growth_active()||powerOffRequested||updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready;
         const auto idleMode=hw::screenIdleMode(lv_display_get_inactive_time(lv_display_get_default()),busy);
@@ -893,8 +888,8 @@ extern "C" void app_main() {
         hw_board_gui_unlock();
       }
     } else hasGreeting=false;
-    if(revision!=savedRevision&&(urgent||micros-lastSave>=2000000)&&micros-lastSaveAttempt>=250000&&(urgent||inputIdle||micros-lastSave>=5000000)) {
-      lastSaveAttempt=micros;if(flushSave()) lastSave=micros;
+    if(hw::shutdownCheckpointDue(powerOffRequested,revision.load(),savedRevision.load(),micros,lastSaveAttempt)) {
+      lastSaveAttempt=micros;flushSave();
     }
     if(powerOffRequested&&hw_board_gui_lock(100)) {
       if(hw::powerOffReady(true,motionSteps.pending()!=0,savesEnabled,revision.load(),savedRevision.load())) {
@@ -909,7 +904,11 @@ extern "C" void app_main() {
       if(!pending) trialConfirmed=releaseTrialConfirmed=true;
       else if(!savesEnabled||!hw_board_status().imu_available||(voiceRequired&&voiceInit!=ESP_OK)) {
         esp_ota_mark_app_invalid_rollback_and_reboot();
-      } else if(savedRevision==revision&&esp_ota_mark_app_valid_cancel_rollback()==ESP_OK) trialConfirmed=releaseTrialConfirmed=true;
+      } else {
+        // Firmware acceptance is a one-time checkpoint, not a periodic timer.
+        if(savedRevision!=revision)flushSave();
+        if(savedRevision==revision&&esp_ota_mark_app_valid_cancel_rollback()==ESP_OK)trialConfirmed=releaseTrialConfirmed=true;
+      }
     }
     if(nightRest&&!powerOffRequested){
       if(!nightStarted)nightStarted=micros;

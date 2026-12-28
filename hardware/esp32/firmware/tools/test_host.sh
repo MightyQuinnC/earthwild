@@ -76,7 +76,7 @@ clang++ -std=c++17 -Wall -Wextra -Werror tests/wifi_retry_tests.cpp -o "$out/wif
 "$out/wifi-retry-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/archive_transaction.cpp runtime/save_journal.cpp runtime/platform_clock.cpp tests/birthday_memory_tests.cpp -o "$out/birthday-memory-tests"
 "$out/birthday-memory-tests"
-clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/autosave_policy_tests.cpp -o "$out/autosave-policy-tests"
+clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/save_journal.cpp tests/autosave_policy_tests.cpp -o "$out/autosave-policy-tests"
 "$out/autosave-policy-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/pet_conversation_tests.cpp -o "$out/pet-conversation-tests"
 "$out/pet-conversation-tests"
