@@ -1,0 +1,27 @@
+{
+  "version": "0.1.93",
+  "source_commit": "9d16cbb54d22da7093302c7812ca72f031fd65cc",
+  "site_source_commit": "47d6ccd87bd023c54995238d805097f78dd22980",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_3310c5a1fe8c819196fe8fdd12b11d08",
+  "deployment_id": "appgdep_6b31aa7b5c5c8191be383ce24526b1f8",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 93,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.93.bin",
+    "format": 1,
+    "sha256": "37b2f764d9e32c04469682e2a53c1b5d6bf05b83bb2ebe80eb7246d9248ae024",
+    "size": 13586000,
+    "version": "0.1.93"
+  },
+  "checks": [
+    "Full host suite passed including save/profile/archive interruption tests, motion/power/audio/radio and paired Link",
+    "Actual LVGL saved-goodbye recovery test passes stable animation object tree, reload of pending breeding, real pointer Continue, failed family commit unchanged then successful retry, exactly-once archived parent departure, retained eggs/ancestry, B continuation and no completed-scene back loop",
+    "Modernized adult/party/archive UI fixture; archived compatibility, breeding preview/golden eggs and touch controls regressions passed",
+    "Native Watch206 and shared WASM built; final retry layout rerun with actual pointer and visually inspected",
+    "Both guides regenerated and freshness checked; strategy page8 and complete quick start visually inspected"
+  ],
+  "preservation": "No reset, save/schema/settings/partition-table changes. Wired transfer writes inactive app0 only; NVS/game_save/family_archive untouched, active app1 retained.",
+  "hardware_installation": "Wired repair INCOMPLETE: final app transfer reached100% but USB disconnected before hash verification and OTA selector activation. No boot into0.1.93 confirmed. Owner asked to reconnect. First draft app write verified, but final overwrite must be verified before activation.",
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.92 retained"
+}
