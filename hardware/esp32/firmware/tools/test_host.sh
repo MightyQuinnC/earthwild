@@ -7,6 +7,7 @@ cd "$root"
 python3 tools/check_release_identity.py
 python3 tests/release_identity_tests.py
 python3 tests/touch_wake_driver_tests.py
+python3 tests/haptic_driver_tests.py
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/title_song_tests.cpp -o "$out/title-song-tests"
 "$out/title-song-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror tests/touch_wake_tests.cpp -o "$out/touch-wake-tests"

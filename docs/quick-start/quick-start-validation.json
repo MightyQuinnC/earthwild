@@ -1,14 +1,14 @@
 {
-  "version": "0.1.96",
+  "version": "0.1.97",
   "pages": 1,
   "page_points": [
     612,
     792
   ],
-  "pdf_sha256": "6bb28bc217a954539e7d7d7c4bb703da4597fda780b9e6dbe6338c4749078ae0",
+  "pdf_sha256": "b51fe1836e0ec2c76de145a63efbdfbafc87ec440ee70f79ca34f4dc686b7883",
   "inputs_sha256": {
-    "hardware/esp32/firmware/CMakeLists.txt": "ddab8701c8c1e801c409c7bcc0e97794fb055b215aef532f4e5bbf80296b287f",
-    "hardware/esp32/firmware/board/hw_board.cpp": "6a24b883fc5e7523cd18cdc46de074506d17917392f0f5be9f4d9ee96d38f910",
+    "hardware/esp32/firmware/CMakeLists.txt": "6a1902a46859640026d5865e76560f6140db779a25fcc7eaa6cc1f566eeb4b6d",
+    "hardware/esp32/firmware/board/hw_board.cpp": "dfab6d05556046cd491a2322d9ed898a340b05166e61f32d2c6fcfe06404fea8",
     "hardware/esp32/firmware/board/hw_board.h": "6faa6e7b1b1bb3dda141996c35ff438fa438673331aaba4f7ee9fed521f8b6e2",
     "hardware/esp32/firmware/board/motion_recovery.hpp": "8f83eaab67cccb7b37e38adfc501533c962a7ea299bf88f334b3e7185d453611",
     "hardware/esp32/firmware/board/night_probe.hpp": "e221364c8393ca063940ed2fcf7231b8d73822a139d650fba5c5b2a164085024",
@@ -16,8 +16,8 @@
     "hardware/esp32/firmware/board/touch_wake.hpp": "f84a89a75a995f7777fe6ae6a6ca2a3d7c9a39fef49b32c116a5f3068113d216",
     "hardware/esp32/firmware/core/family_archive.cpp": "2a57b906227ac3397babf9ece1815d2c54ff71767102c81498213838f95194f5",
     "hardware/esp32/firmware/core/family_archive.hpp": "44cce81121bbe3db3d3f1039f3479c25c2166ea83433462b9fcce50176c2f855",
-    "hardware/esp32/firmware/core/hearthwild.cpp": "cde5aff76009732603358521d2c7a0b7271928f7d0e363ef20430bbf47fd1158",
-    "hardware/esp32/firmware/core/hearthwild.hpp": "a7fed2fbf28b8aab7b8fb2790aac40c2bf70e5e68b94cdc4d0804fd04ecb9fb7",
+    "hardware/esp32/firmware/core/hearthwild.cpp": "a39a6ec1495e9d76de8e768f8757a2703ca21da7e0ef8b2861c54df8e1cf320e",
+    "hardware/esp32/firmware/core/hearthwild.hpp": "c92b88e60ceeed01df6146697cceb4619f6ccef06170ea229b22e0296c63aa20",
     "hardware/esp32/firmware/core/legacy_v1.hpp": "41b5c54d20aaa1d388f2a71b04f13a11f0d86560454ca24c6b6adedd688edc35",
     "hardware/esp32/firmware/core/legacy_v2.hpp": "309f78c2e711da49b53347fcdd5e883d7404157018a966d2395661fcbf836ddb",
     "hardware/esp32/firmware/core/legacy_v3.hpp": "fe961692e642ddfb2b1deb3a8105ae16543014e9c82203ab2b006e8a293b1ba3",
@@ -49,7 +49,7 @@
     "hardware/esp32/firmware/runtime/link_view.hpp": "bc38d3e4efb37f2ef27155778ffb54404c4ad4882af18013a5197b9990c982ff",
     "hardware/esp32/firmware/runtime/monster_banter.hpp": "ab8f09d946f57ddcdc4657a2ef8c7d881881dfa02f5f00bb62cb54e87e7e6b18",
     "hardware/esp32/firmware/runtime/network.cpp": "aa06d8d9ead730e7a8448626f45b0ba83dae33ce3b6482d3b168ab4b7ebc8f5e",
-    "hardware/esp32/firmware/runtime/network.hpp": "a816ab3ef91da145ae618268e952a9a0130db066389f6c7d5fd62a79f837dec1",
+    "hardware/esp32/firmware/runtime/network.hpp": "c2004b35cdaf0f81a84493214267e38696a501f10363006474153f82e643ac0e",
     "hardware/esp32/firmware/runtime/nvs_archive.cpp": "f15193ccc14c6c505bef5a13bfbbe32c9a05f86a7bf4d7cfb2f7ba5bb6508ebf",
     "hardware/esp32/firmware/runtime/nvs_archive.hpp": "fb33d55b5ec987c22d3c1a0e3026a2907ca9d425e628ad2f49d77f1627755e92",
     "hardware/esp32/firmware/runtime/nvs_platform.cpp": "620451a623cf0ce185aff231a6eeb46f79c7aaa80d92d4a758898e449fc5af16",
@@ -103,7 +103,7 @@
     "hardware/esp32/firmware/ui/generated/title-cover.inc": "29d624f69af9ee6cf8af99f9efa73ea9182ff7447185130712f398d397e2b226",
     "hardware/esp32/firmware/ui/generated/travelers.inc": "cd7d407e4e5d94244410b825e52e2e43f67e0cb98ed625b082f446873186dd39",
     "hardware/esp32/firmware/ui/generated/worldSceneImage.inc": "46181202626323fc1d38d44f29e3bfdecd416d21e5c8186a771cd65251ad9054",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "7276b1ed332b25437a6e6d1b3df6e23191b47f817c993684a53156d633169842",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "42b4117d126825725090fa36a7e99ae8e8cb2434436306c116c9c9c69bed3904",
     "hardware/esp32/firmware/ui/hearthwild_ui.hpp": "8718b28883cfc7b4183adb89b58ce8c810567540c7008a99d80ad35ebc3cbfd6",
     "hardware/esp32/firmware/ui/sky_light.hpp": "7919529b5ca5ef206585072a9ceeec097308a32525c2b302fa99283e195fe6a6",
     "hardware/esp32/firmware/web/archive-storage.js": "4deae0864afa7ad166d24fb29d6583dd6f246c37339c5c884ecf3c8ee725bfb6",
@@ -116,14 +116,14 @@
     "hardware/esp32/firmware/web/index.html": "3850848eea2b4b2c437109d5d6d914b4d8310785f86beb6c1d5dff1c9315ccdf",
     "hardware/esp32/firmware/web/phone.html": "8e2b06086281a08ce3380b0800960a42ed4fab620316e059b1f5c10449d6f449",
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
-    "hardware/esp32/firmware/web/wasm_main.cpp": "fcb416961f8826a13f1fc15c585483ede5d9a0d6375a2f17be468a5bc3b0e3ca",
-    "docs/quick-start/build.py": "86001b727476349a7f188093f1162f659550147e70799dcc989136abf7421cff",
+    "hardware/esp32/firmware/web/wasm_main.cpp": "505e2dd318302d79e6356183246cb1c403a5b0b3fe24caa1f635ccb0fede3a40",
+    "docs/quick-start/build.py": "904fb8e9688c97ed4eaf2fc504a58ca9d1545f55365887a641f7369b1473d812",
     "docs/quick-start/check.py": "5f2c19c19b884e335c60a481576b75d1b8c0cab36b2797e32197ece6f25a6a38",
     "docs/quick-start/capture.py": "65492522b42040305025d2713a64977ec33e40f9991c90bbec0f854d5f62e265",
     "docs/quick-start/capture.cpp": "5fb210654108e0315fb2d64b47c75f5ce0f8247d9dc32d5ed263e9914a701d03",
-    "docs/quick-start/screenshots/capture.json": "78bfa9a0439d3e0bdf15034eae20986b16a8a48f5cb2e38d50cd378c42dc1bc0",
-    "docs/quick-start/screenshots/adventure.png": "9c4d015ada85c2b9ea4c9f68c2926dbb27d0d91f6ff9dc6dde14cf55e7a37a00",
-    "docs/quick-start/screenshots/map.png": "15e63166e81560cde685fe87393615f67d50f2c9d50f6f063a6f9bc521e5e4b9",
-    "docs/quick-start/screenshots/stats.png": "ceeb3fffb29fe9bb735b718c7860d41d15f8dd2a63ce7edc1a1ca3ca24e6b36c"
+    "docs/quick-start/screenshots/capture.json": "a6f340326df5a1416796b35e2b16d8cc4874ed66b14a897f82a38102b4802784",
+    "docs/quick-start/screenshots/adventure.png": "b8bcecb049843e0551960fb81fe7498f331f6187e2b136fa4621b40f2d97c29f",
+    "docs/quick-start/screenshots/map.png": "f4a55e9a9be33d701f3c708540ec07f145806ccfafa5ea9a94a18c91de801cb9",
+    "docs/quick-start/screenshots/stats.png": "f3a46f9a709335a5f593b99893d0e395f4746e31a9f289d26aac0b79e8354288"
   }
 }

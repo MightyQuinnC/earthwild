@@ -275,6 +275,8 @@ bool isTrailRoad(unsigned x,unsigned y);
 bool canEnterTile(const State&, std::uint8_t x, std::uint8_t y);
 bool canPitchCamp(const State&);
 std::uint8_t tileHabitat(std::uint8_t x, std::uint8_t y);
+struct SpeciesFieldGuide {std::uint8_t habitats,periods;};
+SpeciesFieldGuide speciesFieldGuide(std::uint8_t species);
 // At most three local wild species; caller may show silhouettes without cataloging.
 std::uint8_t nearbySpecies(const State&, std::uint8_t out[3]);
 std::uint16_t questProgress(const State&, std::uint8_t town);

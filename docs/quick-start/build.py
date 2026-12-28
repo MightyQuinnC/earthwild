@@ -45,7 +45,7 @@ for i,(name,title,caption) in enumerate([
 text(34,423,'EIGHT BUTTONS. ONE ADVENTURE.',14,'Helvetica-Bold',DARK)
 text(34,404,'TOP ROW - LEFT TO RIGHT',8.8,'Helvetica-Bold',GREEN)
 text(316,404,'BOTTOM ROW - LEFT TO RIGHT',8.8,'Helvetica-Bold',GREEN)
-left=[('TEAM','Monster stats, skills and family.'),('BAG','Story, food, meds and ingredients.'),('QUESTS','Active quests and your journal.'),('GEAR','Settings, Wi-Fi and updates.')]
+left=[('TEAM','Stats, tap-to-read skills and family.'),('BAG','Story, food, meds and ingredients.'),('QUESTS','Active quests and your journal.'),('GEAR','Settings, Wi-Fi and updates.')]
 right=[('A','Interact / continue dialogue.'),('TENT','Camp outside towns; disabled in towns.'),('GLOBE','Open the map; choose a direction.'),('B','Back / close. In town, walk to the exit and leave automatically.')]
 for i in range(4):
     y=386-i*28

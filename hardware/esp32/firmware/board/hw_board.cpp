@@ -76,6 +76,17 @@ bool initialized=false;
 constexpr gpio_num_t MOTOR_PIN=GPIO_NUM_18;
 std::atomic<int64_t> motor_until{0};
 bool motor_ready=false;
+esp_timer_handle_t motor_timer=nullptr;
+SemaphoreHandle_t motor_mutex=nullptr;
+void motorExpire(void*){
+ // Never block the shared ESP timer task. A concurrent new pulse owns the
+ // deadline and will arm its own timer; otherwise retry after one millisecond.
+ if(xSemaphoreTake(motor_mutex,0)!=pdTRUE){(void)esp_timer_start_once(motor_timer,1000);return;}
+ const auto remaining=motor_until.load()-esp_timer_get_time();
+ if(remaining>0)(void)esp_timer_start_once(motor_timer,remaining);
+ else{motor_until.store(0);gpio_set_level(MOTOR_PIN,0);}
+ xSemaphoreGive(motor_mutex);
+}
 #endif
 class BusLock {
 public:
@@ -140,9 +151,6 @@ void poll_inputs(void*){
                 }
             }
         }
-#if CONFIG_HEARTHWILD_BOARD_WATCH_206
-        if(motor_ready)gpio_set_level(MOTOR_PIN,now<motor_until.load()?1:0);
-#endif
         vTaskDelay(pdMS_TO_TICKS(screen_awake.load()?10:20));
     }
 }
@@ -238,6 +246,12 @@ extern "C" esp_err_t hw_board_init(void){
       uint8_t voltage=0;
       motor_ready=status.pmu_available&&read(pmu,0x94,&voltage,1)==ESP_OK&&
         write(pmu,0x94,(voltage&0xe0)|25)==ESP_OK&&update(pmu,0x90,0x04)==ESP_OK;
+    }
+    if(motor_ready){
+      motor_mutex=xSemaphoreCreateMutex();esp_timer_create_args_t timer{};timer.callback=motorExpire;timer.name="hw_haptic";
+      if(!motor_mutex||esp_timer_create(&timer,&motor_timer)!=ESP_OK){
+        motor_ready=false;if(motor_mutex){vSemaphoreDelete(motor_mutex);motor_mutex=nullptr;}ESP_LOGW(TAG,"Haptic timer unavailable");
+      }
     }
     status.revision=206;
 #endif
@@ -382,7 +396,7 @@ extern "C" esp_err_t hw_board_battery(hw_board_battery_t *battery){
 }
 extern "C" esp_err_t hw_board_power_off(void){
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
-    motor_until.store(0);gpio_set_level(MOTOR_PIN,0);
+    (void)hw_board_vibrate(0);
 #endif
     if(!status.pmu_available)return ESP_ERR_NOT_SUPPORTED;
     BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
@@ -391,9 +405,15 @@ extern "C" esp_err_t hw_board_power_off(void){
 
 extern "C" esp_err_t hw_board_vibrate(unsigned duration_ms){
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
- if(!initialized||!motor_ready)return ESP_ERR_INVALID_STATE;
- motor_until.store(duration_ms?esp_timer_get_time()+std::min(duration_ms,200u)*1000:0);
- return ESP_OK;
+ if(!initialized||!motor_ready||!motor_mutex||!motor_timer)return ESP_ERR_INVALID_STATE;
+ if(xSemaphoreTake(motor_mutex,pdMS_TO_TICKS(10))!=pdTRUE)return ESP_ERR_TIMEOUT;
+ (void)esp_timer_stop(motor_timer);
+ const unsigned duration=std::min(duration_ms,200u);
+ motor_until.store(duration?esp_timer_get_time()+duration*1000:0);
+ gpio_set_level(MOTOR_PIN,duration?1:0);
+ const auto result=duration?esp_timer_start_once(motor_timer,duration*1000):ESP_OK;
+ if(result!=ESP_OK){motor_until.store(0);gpio_set_level(MOTOR_PIN,0);}
+ xSemaphoreGive(motor_mutex);return result;
 #else
  (void)duration_ms;return ESP_ERR_NOT_SUPPORTED;
 #endif
@@ -420,7 +440,7 @@ extern "C" esp_err_t hw_board_overnight_sleep(unsigned seconds,bool plugged){
  err=esp_sleep_enable_timer_wakeup(uint64_t(std::min(seconds,300u))*1000000);if(err!=ESP_OK)return err;
  if(hw_board_set_screen_awake(false)!=ESP_OK)return ESP_FAIL;
  if(hw_board_motion_pause(true)!=ESP_OK)return ESP_FAIL;
- motor_until=0;gpio_set_level(MOTOR_PIN,0);gpio_set_level(BSP_POWER_AMP_IO,0);
+ (void)hw_board_vibrate(0);gpio_set_level(BSP_POWER_AMP_IO,0);
  nightContext={NIGHT_MAGIC,ms/1000+seconds,plugged?ms/1000+seconds:ms/1000};
  ESP_LOGI(TAG,"Overnight deep sleep: %u seconds to wake, charger probe <=300s",seconds);
  esp_deep_sleep_start();return ESP_FAIL;

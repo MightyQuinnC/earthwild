@@ -35,7 +35,7 @@ namespace {
 #include "generated/campSceneImage.inc"
 #include "generated/worldSceneImage.inc"
 #include "generated/homeYardImage.inc"
-constexpr int W = 368, H = 448, TOP = 64, BOTTOM = 384, SCENE_H = BOTTOM - TOP;
+constexpr int W = 368, H = 448, TOP = 64, BOTTOM = 378, SCENE_H = BOTTOM - TOP;
 constexpr unsigned Ink = 0x172c32, Cream = 0xf7e6b5, Mint = 0xafd5b0, Dark = 0x203638;
 enum class Panel {
   None,
@@ -78,7 +78,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts, SpellDecision
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts, SpellDecision, SkillDetail, DexEntry
 };
 enum class Icon {
   Pet,
@@ -171,7 +171,7 @@ enum class Command {
   Arena,
   BattleTarget,
   Nearby,
-  LearnSpell,
+  LearnSpell, SkillInspect, DexInspect,
   ReplaceSpell,
   WakeParty,
   AckRecruit,
@@ -329,6 +329,8 @@ struct Context {
   unsigned bagItem = 0, bagQuantity = 1;
   unsigned shopItem=0,shopQuantity=1,larkDestination=0,travelerAt=0;
   unsigned char pendingSpell = 0;
+  unsigned inspectedSkill = 0;
+  unsigned inspectedSpecies = 0;
   EntityId goodbyeId=0; unsigned goodbyeStart=0;char goodbyeError[112]{};
   bool titleDismissed=true,titleMusicStarted=false;
   unsigned openingRendered=0,openingAt=0,openingStart=0,openingNext=0;bool openingMore=false,openingChoices=false;char openingError[112]{};
@@ -534,7 +536,8 @@ void event(lv_event_t *e) {
   if (lv_event_get_code(e) == LV_EVENT_CLICKED && g.teamPetView && g.petPressMoved &&
       (g.panel == Panel::Care || g.panel == Panel::Monster))
     return;
-  if(lv_event_get_code(e)==LV_EVENT_PRESSED&&g.hooks.touch_feedback)g.hooks.touch_feedback();
+  if(lv_obj_has_state(static_cast<lv_obj_t*>(lv_event_get_current_target(e)),LV_STATE_DISABLED))return;
+  if(g.hooks.touch_feedback)g.hooks.touch_feedback();
   command(b.command, b.a, b.b);
 }
 void pet_press_guard(lv_event_t *e) {
@@ -561,11 +564,10 @@ void bind(lv_obj_t *obj, Command c, int a = 0, int b = 0,
   if (g.bindingCount >= g.bindings.size())
     return;
   lv_obj_add_flag(obj,LV_OBJ_FLAG_CLICKABLE);
-  if(eventCode==LV_EVENT_CLICKED)lv_obj_add_flag(obj,LV_OBJ_FLAG_PRESS_LOCK);
+  lv_obj_add_flag(obj,LV_OBJ_FLAG_PRESS_LOCK);
   auto *p = &g.bindings[g.bindingCount++];
   *p = {c, a, b};
   lv_obj_add_event_cb(obj, event, eventCode, p);
-  if(eventCode==LV_EVENT_CLICKED)lv_obj_add_event_cb(obj,[](lv_event_t*){if(g.hooks.touch_feedback)g.hooks.touch_feedback();},LV_EVENT_PRESSED,nullptr);
 }
 lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, unsigned color, int radius = 0) {
   auto *o = lv_obj_create(parent);
@@ -919,7 +921,7 @@ void open(Panel p) {
   if((p==Panel::HearthFriend||p==Panel::HearthGuide)&&(!g.homeTown||g.homeRoom))return;
   if(p==Panel::Nearby&&!(g.hooks.link_owned&&g.hooks.link_owned())&&!g.developerNearby)return;
   if((p==Panel::HomeKitchen||p==Panel::CookRecipe||p==Panel::HomeChest||p==Panel::ChestAmount )&&!g.homeRoom&&!g.innRoom){cue(UiCue::Error);return;}
-  if((p==Panel::Book||p==Panel::Desk||p==Panel::BirthdayAlbum||p==Panel::Cookbook)&&!at_desk()){cue(UiCue::Error);return;}
+  if((p==Panel::Book||p==Panel::DexEntry||p==Panel::Desk||p==Panel::BirthdayAlbum||p==Panel::Cookbook)&&!at_desk()){cue(UiCue::Error);return;}
   if((p==Panel::Roster||p==Panel::ColdStable||p==Panel::Party||p==Panel::StableKeeper||p==Panel::StableSelect||p==Panel::StableSwap)&&!at_stable()){cue(UiCue::Error);return;}
   if(g.panel==Panel::Nearby&&p!=Panel::Nearby)end_link_session();
   if (g.panel != p) {
@@ -986,12 +988,12 @@ void draw_bars() {
               g.hooks.update_available && g.hooks.update_available());
   for(unsigned i=0;i<lv_obj_get_child_count(top);++i){
     auto* target=lv_obj_get_child(top,i);
-    if(g.edgeLayout){lv_obj_set_pos(target,12+i*88,8);lv_obj_set_size(target,80,52);if(i==0||i==3)curve_corner_button(target,(i==3?1:0));}
+    if(g.edgeLayout){const int x[]={20,120,186,252},width[]={96,62,62,96};lv_obj_set_pos(target,x[i],14);lv_obj_set_size(target,width[i],50);if(i==0||i==3)curve_corner_button(target,(i==3?1:0));}
     else lv_obj_set_height(target,56);
     for(unsigned j=0;j<lv_obj_get_child_count(target);++j) {
       auto* child=lv_obj_get_child(target,j);
-      if(lv_obj_get_width(child)>10)lv_obj_center(child);
-      else if(g.edgeLayout&&lv_obj_get_width(child)==7)lv_obj_set_pos(child,i==3?10:66,12);
+      if(lv_obj_get_width(child)>10){lv_obj_center(child);if(g.edgeLayout&&(i==0||i==3))lv_obj_set_style_translate_x(child,i==0?5:-5,0);}
+      else if(g.edgeLayout&&lv_obj_get_width(child)==7)lv_obj_set_pos(child,i==3?12:lv_obj_get_width(target)-18,14);
     }
   }
   if(party_sleeping())for(unsigned i=0;i<3;++i)lv_obj_add_state(lv_obj_get_child(top,i),LV_STATE_DISABLED);
@@ -1003,9 +1005,9 @@ void draw_bars() {
   if(party_sleeping())lv_obj_add_state(lv_obj_get_child(bottom,2),LV_STATE_DISABLED);
   for(unsigned i=0;i<lv_obj_get_child_count(bottom);++i){
     auto* target=lv_obj_get_child(bottom,i);
-    if(g.edgeLayout){lv_obj_set_pos(target,12+i*88,4);lv_obj_set_size(target,80,52);if(i==0||i==3)curve_corner_button(target,2+(i==3?1:0));}
+    if(g.edgeLayout){const int x[]={20,120,186,252},width[]={96,62,62,96};lv_obj_set_pos(target,x[i],0);lv_obj_set_size(target,width[i],56);if(i==0||i==3)curve_corner_button(target,2+(i==3?1:0));}
     else {lv_obj_set_y(target,4);lv_obj_set_height(target,56);}
-    for(unsigned j=0;j<lv_obj_get_child_count(target);++j){auto* child=lv_obj_get_child(target,j);if(lv_obj_get_width(child)>10)lv_obj_center(child);}
+    for(unsigned j=0;j<lv_obj_get_child_count(target);++j){auto* child=lv_obj_get_child(target,j);if(lv_obj_get_width(child)>10){if(g.edgeLayout&&(i==0||i==3)&&lv_obj_check_type(child,&lv_image_class))lv_image_set_scale(child,640);lv_obj_center(child);if(g.edgeLayout&&(i==0||i==3))lv_obj_set_style_translate_x(child,i==0?5:-5,0);}}
   }
   const bool campAllowed = !party_sleeping() && !g.homeTown && !g.s->world.inTown &&
       currentTown(*g.s) < 0 && !any_battle() &&
@@ -1733,11 +1735,61 @@ void draw_book(lv_obj_t *p) {
     ++visible;
     auto *cell = box(p, x, y, 103, 122, 0x2b4545, 4);
     picture(cell, i, 3, 4, 0, 96, !g.s->catalog[i]);
+    if(g.s->catalog[i])bind(cell,Command::DexInspect,i);
     char number[12];
     std::snprintf(number, sizeof(number), "%02u", i + 1);
     label(cell, number, 6, 101, 26);
-    star_badges(cell, speciesStars(i), 36, 101, 12);
+    if(g.s->catalog[i])star_badges(cell, speciesStars(i), 36, 101, 12);
   }
+}
+const char* dex_flavor(unsigned id){
+ static const char* const text[]={
+ "Dewdrop saves its brightest glow for familiar faces. A happy one leaves tiny rings of light on the floor.",
+ "Spriggle carefully folds a fresh leaf each morning. It pretends the leaf is a helmet whenever anyone is watching.",
+ "Mossmellow lets tired friends lean against its fleece. Its mushrooms tilt toward whoever needs company most.",
+ "Bellibloom chimes softly when someone returns home. No two of its welcome songs are quite alike.",
+ "Bramblebuck carries fallen seeds in its antlers. It pauses on long journeys to plant them beside the trail.",
+ "Wickwyrm tries to look fierce, then sneezes a spark. It is terribly proud when someone calls the spark impressive.",
+ "Coalcoat warms cold stones for its friends to sit on. It always saves the warmest one for itself.",
+ "Kilnram sleeps beside unfinished pottery. By morning, even the smallest clay cup is warm to the touch.",
+ "Abacrab counts everything except the favors it does for friends. Those, it insists, do not belong on an abacus.",
+ "Bytebat rehearses little clicks before joining a conversation. Its ears twitch whenever a new idea surprises it.",
+ "Socktopus borrows socks that have lost their partners. It believes every lonely thing deserves another chance.",
+ "Turnipunk sticks out its leafy fringe when embarrassed. Beneath the swagger, it remembers every small kindness.",
+ "Jellyjester rehearses a grand bow before every performance. Applaud too early and it starts the whole act again.",
+ "Lanternoodle dims its glow when a companion falls asleep. On a dark road, it always bounds a little closer.",
+ "Cogglefin proudly displays every polished bead. It will trade the shiniest one for a story it has never heard.",
+ "Hushmallow settles where arguments have gone quiet. Friends often find themselves speaking more gently around it.",
+ "Prismantler tilts its antlers to scatter color across the ground. Young companions chase the colors as it walks.",
+ "Orbitoad gives each of its pebble moons a name. It notices immediately if someone has rearranged their orbits.",
+ "Aurorook makes room beneath its wings without being asked. Its crown glows softly when the whole flock is safe.",
+ "Wishmane listens patiently to wishes whispered in secret. It never repeats them, even to its closest friends.",
+ "Nythera polishes its crystal armor beneath the stars. The smallest friendly touch makes its grand, solemn pose wobble."};
+ static_assert(sizeof(text)/sizeof(*text)==kSpeciesCount,"Write flavor for every species");return id<kSpeciesCount?text[id]:"";
+}
+void draw_dex_entry(lv_obj_t* p){
+ const unsigned id=g.inspectedSpecies;
+ if(id>=kSpeciesCount||!g.s->catalog[id]||!at_desk()){label(p,"This entry has not been collected.",4,12,316);return;}
+ const auto& species=kSpecies[id];
+ picture(p,id,3,100,0,112);
+ large_text(label(p,species.name,4,126,316));
+ star_badges(p,speciesStars(id),4,170,18);
+ label(p,species.description,4,218,316,Mint);
+ label(p,dex_flavor(id),4,294,316);
+ static const char* const families[]={"Grove","Ember","Gear","Odd"};char text[160];
+ std::snprintf(text,sizeof(text),"Family: %s",families[unsigned(species.family)]);label(p,text,4,420,316);
+ std::snprintf(text,sizeof(text),"Dex no. %02u | %u star%s",id+1,speciesStars(id),speciesStars(id)==1?"":"s");label(p,text,4,462,316);
+ const auto guide=speciesFieldGuide(id);
+ if(guide.habitats){
+  static const char* const lands[]={"Grasslands","Forest","Mountains","Desert","Water"};std::snprintf(text,sizeof(text),"Habitat: ");
+  for(unsigned i=0;i<5;++i){if(guide.habitats&(1u<<i)){const auto n=std::strlen(text);std::snprintf(text+n,sizeof(text)-n,"%s%s",n>9?", ":"",lands[i]);}}
+  label(p,text,4,520,316);
+  std::snprintf(text,sizeof(text),"Active: ");static const char* const times[]={"Morning","Day","Dusk / night"};
+  for(unsigned i=0;i<3;++i){if(guide.periods&(1u<<i)){const auto n=std::strlen(text);std::snprintf(text+n,sizeof(text)-n,"%s%s",n>8?", ":"",times[i]);}}
+  label(p,text,4,608,316);
+ }else label(p,species.breedOnly?"Found through breeding.":"A town guardian; not a normal wild encounter.",4,520,316,Mint);
+ // Do not reveal undiscovered parents, special formulas or future species.
+ label(p,"A species record stays here even after a companion leaves your team.",4,716,316,Mint);
 }
 void draw_map(lv_obj_t *p) {
   auto *viewport = box(p, 0, 0, W, SCENE_H-58, 0x263b40);
@@ -2116,6 +2168,8 @@ void configure_large_keyboard(lv_obj_t* kb) {
   extraControls[16]=static_cast<lv_buttonmatrix_ctrl_t>(3);
   extraControls[17]=static_cast<lv_buttonmatrix_ctrl_t>(1);
   extraControls[18]=static_cast<lv_buttonmatrix_ctrl_t>(2);
+  // A key is accepted on release exactly once, like every ordinary button.
+  for(auto* map:{letterControls,symbolControls,extraControls})for(unsigned i=0;i<64;++i)map[i]=static_cast<lv_buttonmatrix_ctrl_t>(map[i]|LV_BUTTONMATRIX_CTRL_CLICK_TRIG|LV_BUTTONMATRIX_CTRL_NO_REPEAT);
   lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_TEXT_LOWER,lower,letterControls);
   lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_TEXT_UPPER,upper,letterControls);
   lv_keyboard_set_map(kb,LV_KEYBOARD_MODE_SPECIAL,symbols,symbolControls);
@@ -2124,7 +2178,8 @@ void configure_large_keyboard(lv_obj_t* kb) {
   lv_obj_add_event_cb(kb,[](lv_event_t* e){
     auto* keyboard=static_cast<lv_obj_t*>(lv_event_get_target(e));
     const auto selected=lv_buttonmatrix_get_selected_button(keyboard);
-    if(selected==LV_BUTTONMATRIX_BUTTON_NONE)return;
+    if(selected==LV_BUTTONMATRIX_BUTTON_NONE||lv_obj_has_state(keyboard,LV_STATE_DISABLED)||lv_buttonmatrix_has_button_ctrl(keyboard,selected,LV_BUTTONMATRIX_CTRL_DISABLED))return;
+    if(g.hooks.touch_feedback)g.hooks.touch_feedback();
     const char* key=lv_buttonmatrix_get_button_text(keyboard,selected);
     const auto mode=lv_keyboard_get_mode(keyboard);
     if(!std::strcmp(key,"Caps")){
@@ -2983,9 +3038,42 @@ void draw_abilities(lv_obj_t *p) {
   button(p,"Keep chosen spells",4,212,320,40,Command::LoadoutSave);return;
  }
  char header[48];std::snprintf(header,sizeof(header),"Equipped %u / 3",m->activeCount);label(p,header,4,0,320,Mint);unsigned row=0;
- for(unsigned i=0;i<m->activeCount;++i){char detail[64];const auto spell=m->activeSpells[i];spell_metadata(spell,detail,sizeof(detail));auto* card=spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::LearnSpell);lv_obj_remove_flag(card,LV_OBJ_FLAG_CLICKABLE);}
- for(unsigned spell=0;spell<kSpellCount;++spell)if(m->pendingSpells&(1u<<spell)){char detail[64];spell_metadata(spell,detail,sizeof(detail));spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::LearnSpell,true);}
+ for(unsigned i=0;i<m->activeCount;++i){char detail[64];const auto spell=m->activeSpells[i];spell_metadata(spell,detail,sizeof(detail));spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::SkillInspect);}
+ for(unsigned spell=0;spell<kSpellCount;++spell)if(m->pendingSpells&(1u<<spell)){char detail[64];spell_metadata(spell,detail,sizeof(detail));spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::SkillInspect,true);}
+ for(unsigned i=0;i<m->passiveCount;++i)if(m->passives[i]<4)button(p,passive_names[m->passives[i]],4,28+row++*74,316,68,Command::SkillInspect,kSpellCount+m->passives[i]);
  if(!row)label(p,"No equipped or new spells yet.",8,40,310);
+}
+const char* skill_flavor(unsigned skill){
+ static const char* const flavor[]={
+ "A fearless little leap with a surprisingly firm landing.","A bright spark dances between eager paws.","A small kindness closes a painful wound.","A cozy shell turns courage into cover.","A playful breeze suddenly finds its strength.","Heavy eyelids follow a drifting whisper.","A practiced strike leaves no room to hesitate.","A hungry flame leaps toward its mark.","Warm light stitches strength back together.","An unseen wall answers a companion's resolve.","The wind gathers itself into a single fierce rush.","A quiet dream interrupts the noise of battle.","Wild determination becomes a devastating blow.","A roaring blaze fills the air with fierce light.","Fresh strength blooms where weariness had settled.","A sheltered circle holds back the coming storm.","Restless winds answer a thunderous call.","A deep dream pulls at the edges of waking.","The grove lends its oldest, gentlest kindness.","A crown of living embers burns with royal pride.","Patient gears turn to raise a tireless defense.","A moonlit melody invites the world to grow quiet.","One heartfelt wish reaches every standing friend.","Crystal light erupts in a dazzling burst.","A pearl-bright veil shelters its cherished bearer.","Distant stars answer a dragon's final refrain.",
+ "A steady heart stands firm when the road turns rough.","Quick feet are always ready for the next adventure.","A little inner fire makes every spell shine brighter.","A caring nature finds extra comfort in medicine."};
+ static_assert(sizeof(flavor)/sizeof(*flavor)==kSpellCount+4,"Describe every skill");
+ return skill<kSpellCount+4?flavor[skill]:"";
+}
+void draw_skill_detail(lv_obj_t* p){
+ const auto* m=selected();if(!m)return;const unsigned skill=g.inspectedSkill;if(skill>=kSpellCount+4)return;
+ const bool passive=skill>=kSpellCount;
+ large_text(label(p,passive?passive_names[skill-kSpellCount]:spellDefinition(skill).name,4,0,316));
+ label(p,skill_flavor(skill),4,46,316,Mint);
+ char text[160];
+ if(passive){
+  static const char* const effects[]={"Max HP +10% before the stat cap.","Speed +10% before the stat cap.","Magic +10% before the stat cap.","Medicine restores 54 HP instead of 45 HP. Does not revive KO monsters."};
+  label(p,"Passive - always active, no MP cost",4,146,316);
+  label(p,effects[skill-kSpellCount],4,190,316);return;
+ }
+ const auto& def=spellDefinition(skill);spell_metadata(skill,text,sizeof(text));label(p,text,4,146,316);
+ std::snprintf(text,sizeof(text),"%u star%s%s",def.stars,def.stars==1?"":"s",def.signature?" - signature spell":"");label(p,text,4,184,316,Mint);
+ const unsigned power=magicPower(*m,def.power);
+ const char* target=def.effect==SpellEffect::Heal?"Self":def.effect==SpellEffect::PartyHeal?"Standing party members":def.effect==SpellEffect::Shield?"Self":"One enemy";
+ std::snprintf(text,sizeof(text),"Target: %s",target);label(p,text,4,244,316);
+ std::snprintf(text,sizeof(text),"Base power %u | Magic %u (+%u%%)",def.power,stats(*m).magic,stats(*m).magic);label(p,text,4,286,316);
+ const unsigned actual=def.effect==SpellEffect::Shield?std::min(100u,power):power;
+ std::snprintf(text,sizeof(text),"With this monster: %u %s",actual,def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal?"HP restored":def.effect==SpellEffect::Shield?"damage absorbed":"damage before bonuses");label(p,text,4,344,316);
+ const char* note=def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal?"Cannot revive KO monsters. Healing stops at max HP.":def.effect==SpellEffect::Shield?"Shield absorbs incoming damage; capped at 100. Does not stack.":def.effect==SpellEffect::Sleep?"Also skips the enemy's next action unless it is temporarily immune.":"Battle bonuses may change final damage. Spell base power does not grow with level.";
+ label(p,note,4,402,316,Mint);
+ if(def.duration){std::snprintf(text,sizeof(text),"Duration: %u turn%s",def.duration,def.duration==1?"":"s");label(p,text,4,488,316);}
+ std::snprintf(text,sizeof(text),"Learn level range: %u-%u",def.minLearnLevel,def.maxLearnLevel);label(p,text,4,530,316);
+ if(m->pendingSpells&(1u<<skill))button(p,"Choose Keep / Dump",4,584,316,60,Command::LearnSpell,skill);
 }
 int battle_item_fit(unsigned item,unsigned slot){
   if(slot>=g.s->partyCount)return -1;
@@ -3259,6 +3347,7 @@ void draw_panel() {
   case Panel::StableSwap:title="Change companions";break;
   case Panel::Desk:title="Your desk";break;
   case Panel::BirthdayAlbum:title="Birthday cards";break;
+  case Panel::DexEntry:title="Monster record";break;
   case Panel::Book:
     title = "Monster Dex";
     break;
@@ -3322,7 +3411,7 @@ void draw_panel() {
     title = "Hibernating";
     break;
   case Panel::Spells:
-    title = "Spells";
+    title = "Skills";
     break;
   case Panel::Items:
     title = "Items";
@@ -3368,8 +3457,9 @@ void draw_panel() {
     break;
   case Panel::SpellDecision:title="New spell";break;
   case Panel::Abilities:
-    title = "Spells";
+    title = "Skills";
     break;
+  case Panel::SkillDetail:title="Skill details";break;
   case Panel::ReplaceSpell:title="Replace an old spell";break;
   case Panel::Dialogue:
     title = g.noticeTitle;
@@ -3454,6 +3544,7 @@ void draw_panel() {
       button(p,text,4,8+i*76,318,64,Command::BirthdayOpen,years[i]);}
     break;
   }
+  case Panel::DexEntry:draw_dex_entry(p);break;
   case Panel::Book:
     draw_book(p);
     break;
@@ -3628,6 +3719,7 @@ void draw_panel() {
     if(!count)label(p,"No companions need this item.",8,12,310);
     break;
   }
+  case Panel::SkillDetail:draw_skill_detail(p);break;
   case Panel::Abilities:
     draw_abilities(p);
     break;
@@ -4090,7 +4182,7 @@ void render() {
   draw_panel();
   if(any_battle()&&g.panel!=Panel::None){
     auto* back=icon_button(g.root,Icon::BackB,281,BOTTOM+4,Command::Back);
-    if(g.edgeLayout){lv_obj_set_pos(back,276,BOTTOM+4);lv_obj_set_size(back,80,52);curve_corner_button(back,3);for(unsigned i=0;i<lv_obj_get_child_count(back);++i){auto* child=lv_obj_get_child(back,i);if(lv_obj_get_width(child)>10)lv_obj_center(child);}}
+    if(g.edgeLayout){lv_obj_set_pos(back,252,BOTTOM);lv_obj_set_size(back,96,56);curve_corner_button(back,3);for(unsigned i=0;i<lv_obj_get_child_count(back);++i){auto* child=lv_obj_get_child(back,i);if(lv_obj_get_width(child)>10){if(lv_obj_check_type(child,&lv_image_class))lv_image_set_scale(child,640);lv_obj_center(child);lv_obj_set_style_translate_x(child,-5,0);}}}
   }
   if(!any_battle()){if(g.headerBar)lv_obj_move_foreground(g.headerBar);if(g.footerBar)lv_obj_move_foreground(g.footerBar);}
   // Keep the exploration HUD above the scene without moving its touch targets.
@@ -5330,6 +5422,10 @@ void command(Command c, int a, int b) {
     if(g.panel!=Panel::LarkMap||a<0||a>=81)break;
     if(!canEnterTile(*g.s,a%9,a/9)||unsigned(a)==g.s->world.y*9+g.s->world.x){cue(UiCue::Error);break;}g.larkDestination=a;open(Panel::LarkConfirm);break;
   case Command::LarkConfirm:{if(g.panel!=Panel::LarkConfirm)break;const auto r=dispatch({ActionKind::LarkTravel,static_cast<unsigned short>(g.larkDestination)});if(r){g.homeTown=g.homeRoom=g.innRoom=false;g.town=-1;close();hw_ui_notice("Lark",r.message);}else hw_ui_notice("Lark",r.message);break;}
+  case Command::DexInspect:
+    if(a>=0&&a<int(kSpeciesCount)&&g.s->catalog[a]&&at_desk()){g.inspectedSpecies=a;open(Panel::DexEntry);}break;
+  case Command::SkillInspect:
+    if(a>=0&&a<int(kSpellCount+4)){g.inspectedSkill=a;open(Panel::SkillDetail);}break;
   case Command::LearnSpell:
     g.pendingSpell=a;if(selected()&&selected()->activeCount>kEquippedSpellLimit)open(Panel::Abilities);else open(Panel::SpellDecision);break;
   case Command::SpellKeep:

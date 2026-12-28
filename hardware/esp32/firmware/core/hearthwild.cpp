@@ -502,13 +502,22 @@ bool canEnterTile(const State& s,std::uint8_t x,std::uint8_t y){
   if(kSpecies[s.monsters[s.party[i]].species].family==required)return true;
  return false;
 }
-std::uint8_t nearbySpecies(const State& s,std::uint8_t out[3]){
- const unsigned hour=s.wallMinute%1440/60,period=hour>=6&&hour<10?0:hour>=10&&hour<20?1:2;
- static constexpr std::uint8_t pools[4][3][3]={
+ static constexpr std::uint8_t wildPools[4][3][3]={
   {{1,8,255},{5,8,255},{10,8,255}},{{8,1,255},{5,8,255},{6,10,8}},
   {{8,1,255},{8,5,255},{8,6,10}},{{1,8,255},{5,8,255},{10,6,8}}};
+SpeciesFieldGuide speciesFieldGuide(std::uint8_t species){
+ SpeciesFieldGuide info{};if(species>=kSpeciesCount)return info;
+ for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){const auto land=trailLand(x,y);if(land==TrailLand::Town)continue;const auto zone=tileHabitat(x,y);
+  for(unsigned time=0;time<3;++time)for(auto sp:wildPools[zone][time])if(sp==species){info.habitats|=1u<<unsigned(land);info.periods|=1u<<time;}
+  if(species==0&&zone==0&&(x+3*y)%7==0){info.habitats|=1u<<unsigned(land);info.periods=7;}
+ }
+ return info;
+}
+std::uint8_t nearbySpecies(const State& s,std::uint8_t out[3]){
+ const unsigned hour=s.wallMinute%1440/60,period=hour>=6&&hour<10?0:hour>=10&&hour<20?1:2;
+
  const auto h=tileHabitat(s.world.x,s.world.y);unsigned count=0;
- for(unsigned i=0;i<3;++i)if(pools[h][period][i]!=255)out[count++]=pools[h][period][i];
+ for(unsigned i=0;i<3;++i)if(wildPools[h][period][i]!=255)out[count++]=wildPools[h][period][i];
  if(h==0&&experiencedTrail(s)&&(s.world.x+3*s.world.y)%7==0){if(count<3)out[count++]=0;else out[2]=0;}
  return count;
 }
