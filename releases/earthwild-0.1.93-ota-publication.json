@@ -22,6 +22,6 @@
     "Both guides regenerated and freshness checked; strategy page8 and complete quick start visually inspected"
   ],
   "preservation": "No reset, save/schema/settings/partition-table changes. Wired transfer writes inactive app0 only; NVS/game_save/family_archive untouched, active app1 retained.",
-  "hardware_installation": "Wired repair INCOMPLETE: final app transfer reached100% but USB disconnected before hash verification and OTA selector activation. No boot into0.1.93 confirmed. Owner asked to reconnect. First draft app write verified, but final overwrite must be verified before activation.",
+  "hardware_installation": "Completed wired recovery: final inactive app0 verified by esptool digest after reconnect, OTA selector switched to app0, boot log confirms0.1.93 with existing setupComplete=1 and saves=1 archive=1. No player partitions written; physical Continue confirmation pending.",
   "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.92 retained"
 }
