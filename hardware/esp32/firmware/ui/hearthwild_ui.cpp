@@ -211,7 +211,7 @@ enum class Command {
   BirthdayOpen,
   BirthdayClose,
   BirthdayShare,
-  BirthdayScroll
+  BirthdayScroll, EncounterPause
 };
 enum class SetupStep : unsigned char { Wifi, Profile, Name, Date, Time, Zone, Dst, Sleep, Wake, Birthday, Sound, Ready };
 enum class SetupField : unsigned char {
@@ -387,6 +387,9 @@ struct Context {
   EntityId eatingId=0; unsigned eatingAt=0,eatingPhase=0; bool eatingRefused=false; Panel eatingReturn=Panel::Care;
   unsigned parkLinkCount=0; std::array<unsigned,3> parkLinkValues{};
   unsigned playtimeAt=0;
+  bool playtimeCompleting=false,playtimeElapsed=false;
+  lv_timer_t* playtimeTimer=nullptr;
+  std::array<lv_obj_t*,3> playtimeImages{};
   std::array<EntityId,3> playtimeParty{};
   unsigned gameFrame = 0, gameHideAt = 0;
   int memoryFirst = -1, memorySecond = -1;
@@ -937,7 +940,7 @@ void start_link_session(){
 void open(Panel p) {
   if(p==Panel::Bag&&g.panel!=Panel::Bag)g.bagCategory=0;
   if(p==Panel::Map&&g.panel!=Panel::Map){g.mapViewport=nullptr;g.mapScrollX=std::max(0,std::min(9*g.mapScale-W,int(g.s->world.x)*g.mapScale+g.mapScale/2-W/2));g.mapScrollY=std::max(0,std::min(9*g.mapScale-(SCENE_H-58),int(g.s->world.y)*g.mapScale+g.mapScale/2-(SCENE_H-58)/2));}
-  if(p==Panel::Shop&&g.s->event.type==EncounterType::Merchant)dispatch({ActionKind::EngageEvent});
+  if(p==Panel::Shop&&g.s->event.type==EncounterType::Merchant&&g.s->interactUntilSecond){const auto result=dispatch({ActionKind::EngageEvent});if(!result){hw_ui_notice("Encounter",result.message);return;}}
 
   if(p==Panel::Display&&g.panel!=Panel::Display){g.brightnessOriginal=g.hooks.display_brightness?g.hooks.display_brightness():50;g.brightnessDraft=g.brightnessOriginal;g.displaySoundDraft=g.s->settings.soundEnabled;}
   if(g.panel==Panel::Birthday&&p!=Panel::Birthday)return;
@@ -1496,6 +1499,10 @@ void draw_care(lv_obj_t *p) {
   }
 
 }
+void stop_bond_time_animation(){
+ if(g.playtimeTimer){lv_timer_delete(g.playtimeTimer);g.playtimeTimer=nullptr;}
+ for(auto*& image:g.playtimeImages){if(image)lv_anim_delete(image,nullptr);image=nullptr;}
+}
 void draw_playtime(lv_obj_t* p){
   if(selected())care_hud(p,*selected());
   auto* park=box(p,4,76,320,208,0x8eba70);lv_obj_set_style_radius(park,0,0);lv_obj_set_style_border_width(park,0,0);lv_obj_remove_flag(park,LV_OBJ_FLAG_SCROLLABLE);
@@ -1505,14 +1512,18 @@ void draw_playtime(lv_obj_t* p){
   // Pixel bench, flowers and a clear running lawn.
   box(park,116,94,64,8,0xa57749);box(park,116,106,64,8,0xa57749);box(park,122,114,5,12,0x674c39);box(park,170,114,5,12,0x674c39);
   for(unsigned i=0;i<12;++i){int x=8+(i*29)%300,y=212+(i%3)*7;box(park,x,y,3,7,0x4b8150);box(park,x-2,y-2,7,4,i%2?0xf3d5a6:0xe991b0);}
-  auto run=[](lv_obj_t* o,int x,int end,int y,unsigned duration){
-    lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,o);lv_anim_set_values(&a,x,end);lv_anim_set_duration(&a,duration);lv_anim_set_playback_duration(&a,duration);lv_anim_set_repeat_count(&a,LV_ANIM_REPEAT_INFINITE);lv_anim_set_path_cb(&a,lv_anim_path_ease_in_out);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_x(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
-    lv_anim_set_values(&a,y,y-7);lv_anim_set_duration(&a,140);lv_anim_set_playback_duration(&a,140);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
+  const unsigned elapsed=lv_tick_get()-g.playtimeAt;
+  const unsigned remaining=elapsed<6000&&!g.playtimeElapsed&&!g.playtimeCompleting?6000-elapsed:0;
+  auto run=[remaining](lv_obj_t* o,int x,int end,int y,unsigned duration){
+    if(remaining<2)return;
+    duration=std::min(duration,remaining/2);
+    lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,o);lv_anim_set_values(&a,x,end);lv_anim_set_duration(&a,duration);lv_anim_set_playback_duration(&a,duration);lv_anim_set_repeat_count(&a,std::max(1u,remaining/(2*duration)));lv_anim_set_path_cb(&a,lv_anim_path_ease_in_out);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_x(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
+    const unsigned hop=std::min(140u,remaining/2);lv_anim_set_values(&a,y,y-7);lv_anim_set_duration(&a,hop);lv_anim_set_playback_duration(&a,hop);lv_anim_set_repeat_count(&a,std::max(1u,remaining/(2*hop)));lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
   };
   unsigned indices[3]{},count=0;int xs[3]{},ys[3]{};
   for(auto id:g.playtimeParty)if(id)for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==id&&g.s->monsters[i].hp&&!g.s->monsters[i].sleeping&&!g.s->monsters[i].hibernating){indices[count++]=i;break;}
   g.parkLinkCount=0;
-  for(unsigned n=0;n<count;++n){xs[n]=count==1?128:count==2?(n?212:44):n==0?24:n==1?224:124;ys[n]=count==3?(n==2?116:40):82;auto* pet=companion_picture(park,indices[n],xs[n],ys[n],64);run(pet,xs[n],xs[n]+(n%2?-10:10),ys[n],650+n*150);}
+  for(unsigned n=0;n<count;++n){xs[n]=count==1?128:count==2?(n?212:44):n==0?24:n==1?224:124;ys[n]=count==3?(n==2?116:40):82;auto* pet=companion_picture(park,indices[n],xs[n],ys[n],64);g.playtimeImages[n]=pet;run(pet,xs[n],xs[n]+(n%2?-10:10),ys[n],650+n*150);}
   for(unsigned a=0;a<count;++a)for(unsigned b=a+1;b<count;++b){const auto& x=g.s->monsters[indices[a]];const auto& y=g.s->monsters[indices[b]];if(x.sex==y.sex)continue;const unsigned value=compatibility_score(indices[a],indices[b]);g.parkLinkValues[g.parkLinkCount++]=value;
     auto* link=box(park,(xs[a]+xs[b])/2+32-44,(ys[a]+ys[b])/2+24,88,18,0);lv_obj_set_style_bg_opa(link,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(link,0,0);lv_obj_remove_flag(link,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLLABLE|LV_OBJ_FLAG_CLICKABLE));
     const unsigned bondIndex=g.parkLinkCount-1;const unsigned shown=std::min(100u,value+6*std::min(6000u,unsigned(lv_tick_get()-g.playtimeAt))/6000);
@@ -3172,10 +3183,11 @@ void draw_quest(lv_obj_t *p) {
 }
 void draw_event(lv_obj_t *p) {
  if(g.s->event.type==EncounterType::None)return;
+ bind(p,Command::EncounterPause);
  const bool merchant=g.s->event.type==EncounterType::Merchant,traveler=g.s->event.type==EncounterType::Clue;
- if(traveler||merchant){const unsigned who=traveler?g.s->event.detail%5:1;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,0,24);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);large_text(label(p,merchant?"Traveling supplier":travelerName(who),120,28,200));label(p,merchant?"Fresh supplies for the road. Take a look?":travelerOffer(who),120,78,200);button(p,merchant?"Shop":who==3?"Choose destination":"Accept",4,180,320,64,merchant?Command::Open:Command::TravelerAccept,merchant?int(Panel::Shop):0);}
- else{tile(p,"care",10,126,24,76);large_text(label(p,"A roadside supply cache",8,110,310));button(p,"Collect",4,180,320,64,Command::InteractEvent);}
- char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Auto in %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");g.eventTimerLabel=label(p,timer,8,0,310,Mint);
+ if(traveler||merchant){const unsigned who=traveler?g.s->event.detail%5:1;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,0,24);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);large_text(label(p,merchant?"Traveling supplier":travelerName(who),120,28,200));label(p,merchant?"Fresh supplies for the road. Take a look?":travelerOffer(who),120,78,200);button(p,merchant?"Shop":who==3?"Choose destination":"Accept",4,172,320,72,merchant?Command::Open:Command::TravelerAccept,merchant?int(Panel::Shop):0);}
+ else{tile(p,"care",10,126,24,76);large_text(label(p,"A roadside supply cache",8,110,310));button(p,"Collect",4,172,320,72,Command::InteractEvent);}
+ char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Tap to pause: %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");g.eventTimerLabel=label(p,timer,8,0,310,Mint);
 }
 void draw_berry(lv_obj_t *p) {
   if(selected())care_hud(p,*selected());
@@ -4170,6 +4182,7 @@ void render() {
   for(auto& bar:g.careBars)bar=nullptr;
   for(auto& text:g.careLabels)text=nullptr;
   for(auto& row:g.bondClips)for(auto& clip:row)clip=nullptr;
+  g.playtimeImages.fill(nullptr);
   g.petNameInput=nullptr;g.townGuardian=nullptr;g.districtDoor=g.districtVisitor=nullptr;for(auto& resident:g.hearthResidents)resident=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
@@ -4445,6 +4458,11 @@ bool model_changed() {
   return (g.s->battle.phase == BattlePhase::Waiting) &&
          g.s->elapsedSecond != g.observed.elapsedSecond;
 }
+bool stable_encounter_view(){
+ return g.s&&g.panel==Panel::Event&&g.renderedPanel==Panel::Event&&g.body&&g.observedValid&&
+   g.s->event.type!=EncounterType::None&&g.s->event.type==g.observed.event.type&&
+   g.s->event.id==g.observed.event.id&&g.s->event.detail==g.observed.event.detail;
+}
 void restore_archived_pet(EntityId id) {
   if (!id || !at_stable() || !g.hooks.restore_pet) {
     cue(UiCue::Error);
@@ -4466,6 +4484,7 @@ void restore_archived_pet(EntityId id) {
   open(Panel::Roster);
 }
 void finish_pet_game(Panel destination){
+  if(g.panel==Panel::Playtime){stop_bond_time_animation();g.playtimeParty.fill(0);g.playtimeCompleting=g.playtimeElapsed=false;g.parkLinkCount=0;}
   // Completed boards must never become a Back destination.
   unsigned kept=0;
   for(unsigned i=0;i<g.historyCount;++i){const auto panel=g.history[i].panel;
@@ -4858,12 +4877,19 @@ void command(Command c, int a, int b) {
     if(dispatch({ActionKind::DiscardItem,static_cast<unsigned short>(g.bagItem),static_cast<unsigned short>(g.bagQuantity)})){finish_pet_game(Panel::BagItems);}
     break;
   case Command::PlaytimeStart:{
+    if(g.panel==Panel::Playtime)return;
     if(g.hooks.bond_time_available&&!g.hooks.bond_time_available()){hw_ui_notice("Bond Time","Come back at the next normal morning wake-up.");break;}
     if(any_battle()||g.s->event.type!=EncounterType::None)break;
     g.playtimeParty.fill(0);unsigned count=0;
     for(unsigned slot=0;slot<g.s->partyCount&&count<3;++slot){const auto& m=g.s->monsters[g.s->party[slot]];if(m.hp&&!m.sleeping&&!m.hibernating)g.playtimeParty[count++]=m.id;}
     if(!count){hw_ui_notice("Bond Time","Your companions need to be awake and well enough to play.");break;}
-    g.playtimeAt=lv_tick_get();if(selected()){g.carePreview=true;g.careTween.begin(selected()->id,g.playtimeAt,6000,care_values(*selected()),play_goal(*selected()));}open(Panel::Playtime);break;
+    stop_bond_time_animation();g.playtimeCompleting=g.playtimeElapsed=false;
+    g.playtimeAt=lv_tick_get();
+    // The LVGL task ends the visual loop independently of the game task.
+    // Never run gameplay or storage from this callback.
+    g.playtimeTimer=lv_timer_create([](lv_timer_t*){g.playtimeTimer=nullptr;g.playtimeElapsed=true;stop_bond_time_animation();if(g.panel==Panel::Playtime)g.dirty=true;},6000,nullptr);
+    if(g.playtimeTimer)lv_timer_set_repeat_count(g.playtimeTimer,1);
+    if(selected()){g.carePreview=true;g.careTween.begin(selected()->id,g.playtimeAt,6000,care_values(*selected()),play_goal(*selected()));}open(Panel::Playtime);break;
   }
   case Command::CareAction:
     if(a==static_cast<int>(ActionKind::Feed)){feed_scene(g.selected,Panel::Care);break;}
@@ -5478,9 +5504,15 @@ void command(Command c, int a, int b) {
   case Command::ShopQuantity:{const auto limit=ui_shop_limit(g.shopItem);if(!limit)break;g.shopQuantity=a==0?limit:std::min(limit,unsigned(std::max(1,int(g.shopQuantity)+a)));if(g.quantityLabel&&g.totalLabel){char text[100];std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);lv_label_set_text(g.quantityLabel,text);const auto offer=ui_shop_offer(g.shopItem);std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);lv_label_set_text(g.totalLabel,text);}else g.dirty=true;break;}
   case Command::ShopConfirm:{if(g.panel!=Panel::ShopAmount||!ui_shop_limit(g.shopItem))break;const unsigned item=g.shopItem;if(item>=102&&item<=104){if(g.hooks.buy_bond_gift){const auto r=g.hooks.buy_bond_gift(item-100,g.shopQuantity);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}const auto action=item==0?ActionKind::BuyFood:item==4?ActionKind::BuyMedicine:item==5?ActionKind::BuyEther:item==6?ActionKind::BuyGift:item==7?ActionKind::BuyRevival:ActionKind::BuyTreat;
     const auto r=dispatch({action,static_cast<unsigned short>(item>=1&&item<=3?item-1:0),static_cast<unsigned short>(g.shopQuantity)});if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::Discovery);}else hw_ui_notice("Shop",r.message);break;}
-  case Command::TravelerAccept:
+  case Command::EncounterPause:
+    if(g.panel==Panel::Event&&g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond){const auto result=dispatch({ActionKind::EngageEvent});if(!result)hw_ui_notice("Encounter",result.message);}break;
+  case Command::TravelerAccept:{
     if(g.s->event.type!=EncounterType::Clue)break;
-    if(g.s->event.detail%5==3){if(dispatch({ActionKind::EngageEvent}))open(Panel::LarkMap);}else if(g.s->event.detail%5==0||g.s->event.detail%5==4){if(dispatch({ActionKind::EngageEvent})){g.travelerAt=lv_tick_get();open(Panel::TravelerShow);}}else command(Command::InteractEvent,0,0);break;
+    const unsigned who=g.s->event.detail%5;
+    if(who==3||who==0||who==4){const auto result=dispatch({ActionKind::EngageEvent});if(!result){hw_ui_notice("Encounter",result.message);break;}if(who==3)open(Panel::LarkMap);else{g.travelerAt=lv_tick_get();open(Panel::TravelerShow);}}
+    else {command(Command::InteractEvent,0,0);}
+    break;
+  }
   case Command::LarkPick:
     if(g.panel!=Panel::LarkMap||a<0||a>=81)break;
     if(!canEnterTile(*g.s,a%9,a/9)||unsigned(a)==g.s->world.y*9+g.s->world.x){cue(UiCue::Error);break;}g.larkDestination=a;open(Panel::LarkConfirm);break;
@@ -5668,6 +5700,7 @@ void command(Command c, int a, int b) {
 } // namespace
 
 void hw_ui_init(State *state, UiHooks hooks) {
+  stop_bond_time_animation();
   if(g.linkSessionActive)end_link_session();
   auto *previous = g.root ? lv_obj_get_screen(g.root) : nullptr;
   static_assert(std::is_trivially_destructible<Context>::value, "Review context resource cleanup before changing initialization.");
@@ -5761,10 +5794,15 @@ void hw_ui_tick() {
   auto now = lv_tick_get();
   if(g.panel==Panel::TravelerShow&&now-g.travelerAt>=3000)command(Command::InteractEvent,0,0);
   if(g.panel==Panel::Eating){const unsigned elapsed=now-g.eatingAt;if(elapsed>=(g.eatingRefused?2200u:3200u))finish_eating();else {const unsigned phase=g.eatingRefused?2:std::min(2u,elapsed/800);if(phase!=g.eatingPhase){g.eatingPhase=phase;g.dirty=true;}}}
-  if(g.panel==Panel::Playtime&&now-g.playtimeAt>=6000){
-    if(g.hooks.complete_bond_time){unsigned count=0;for(auto id:g.playtimeParty)if(id)++count;auto result=g.hooks.complete_bond_time(g.playtimeParty.data(),count);hw_ui_result(result);if(!result)hw_ui_notice("Bond Time",result.message);}
-    else for(auto id:g.playtimeParty)if(id)for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==id){const auto& m=g.s->monsters[i];if(m.hp&&!m.sleeping&&!m.hibernating)dispatch({ActionKind::Play,static_cast<unsigned short>(i)});break;}
-    finish_pet_game(Panel::Care);g.playtimeParty.fill(0);
+  if(g.panel==Panel::Playtime&&!g.playtimeCompleting&&(g.playtimeElapsed||now-g.playtimeAt>=6000)){
+    // Disarm before any hook can yield/re-enter; IDs must survive GUI updates.
+    g.playtimeCompleting=true;const auto participants=g.playtimeParty;
+    stop_bond_time_animation();g.playtimeParty.fill(0);g.parkLinkCount=0;
+    Result result{};
+    if(g.hooks.complete_bond_time){unsigned count=0;for(auto id:participants)if(id)++count;result=g.hooks.complete_bond_time(participants.data(),count);}
+    else for(auto id:participants){if(!result)break;if(id)for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==id){const auto& m=g.s->monsters[i];if(m.hp&&!m.sleeping&&!m.hibernating)result=dispatch({ActionKind::Play,static_cast<unsigned short>(i)});break;}}
+    finish_pet_game(Panel::Care);hw_ui_result(result);
+    if(!result)hw_ui_notice("Bond Time",result.message);
   }
   if(!g.hooks.link_view&&g.linkSessionActive&&g.panel!=Panel::Nearby)end_link_session();
   if(g.panel==Panel::Nearby&&!g.hooks.link_view){
@@ -5902,11 +5940,14 @@ void hw_ui_tick() {
   }
   if(g.talkUntil&&now>=g.talkUntil){g.talkUntil=0;g.dirty=true;}
   if(g.innTimerLabel){const unsigned left=innSecondsRemaining(*g.s);char text[48];std::snprintf(text,sizeof(text),"Inn rest %u:%02u",left/60,left%60);if(std::strcmp(lv_label_get_text(g.innTimerLabel),text))lv_label_set_text(g.innTimerLabel,text);}
-  if(g.eventTimerLabel){char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Auto in %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");if(std::strcmp(lv_label_get_text(g.eventTimerLabel),timer))lv_label_set_text(g.eventTimerLabel,timer);}
+  if(g.eventTimerLabel){char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Tap to pause: %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");if(std::strcmp(lv_label_get_text(g.eventTimerLabel),timer))lv_label_set_text(g.eventTimerLabel,timer);}
   if(g.panel==Panel::None&&!g.growthUntil&&!g.s->pendingRecruitId&&!any_battle()&&g.s->event.type==EncounterType::None&&!g.setupActive&&!opening_active()&&!g.listening&&!ui_pointer_held()){
     for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];if(g.deferredOwners[index]!=m.id){g.deferredOwners[index]=m.id;g.deferredSpells[index]=0;g.deferredLoadouts[index]=false;}if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit){if(!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}continue;}const auto pending=m.pendingSpells&~g.deferredSpells[index];if(pending){g.selected=index;g.pendingSpell=__builtin_ctz(pending);open(Panel::SpellDecision);break;}}
   }
   bool changed = model_changed();
+  // Footsteps, care drift and the clock do not change a waiting traveler's
+  // controls. Preserve its objects; only the countdown label updates in place.
+  if(stable_encounter_view()){g.observed=*g.s;g.dirty=false;changed=false;}
   if (changed && !g.setupActive && g.panel != Panel::Wifi && g.panel != Panel::Clock)
     g.dirty = true;
   // Keep the touched LVGL objects alive until the physical release. Deleting
@@ -5956,7 +5997,7 @@ void hw_ui_result(const Result &r) {
   }
   if(g.lastEventId&&g.s->event.type==EncounterType::None&&(g.panel==Panel::Event||g.panel==Panel::LarkMap||g.panel==Panel::LarkConfirm||g.panel==Panel::ShopAmount||g.panel==Panel::Shop)){g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}
   if(g.lastEventId&&g.s->event.type==EncounterType::None){g.lastEventId=0;if((r.events&Found)&&r.message[0])hw_ui_notice("On the trail",r.message);}
-  g.dirty = g.dirty || model_changed();
+  if(stable_encounter_view())g.observed=*g.s;else g.dirty = g.dirty || model_changed();
   if((r.events&Encounter)&&g.linkSessionActive)end_link_session();
   if ((r.events & Encounter) && g.panel!=Panel::Birthday)
     g.panel = Panel::None;
