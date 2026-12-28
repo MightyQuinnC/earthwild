@@ -168,6 +168,7 @@ bool beginCandidate(Result& clock) {
   return true;
 }
 Result familyFailure(ArchiveStatus status) {
+  ESP_LOGW(TAG,"Family transaction rejected: status=%u residents=%u party=%u pending=%u",static_cast<unsigned>(status),game.monsterCount,game.partyCount,static_cast<unsigned>(game.pendingRecruitId!=0));
   Result r{};r.error=status==ArchiveStatus::Full?Error::Capacity:Error::ArchiveUnavailable;
   std::snprintf(r.message,sizeof(r.message),status==ArchiveStatus::Full?
     "Family storage is full. Your companions and history are safe.":

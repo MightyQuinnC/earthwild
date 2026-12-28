@@ -821,6 +821,7 @@ Result act(State& s,Action a,const FamilyArchive* archive){
    const int child=findMonster(s,s.pendingRecruitId);
    if(child>=0&&s.archiveHead.sequence){const auto lineage=s.lineage[child];const int pa=findMonster(s,lineage.parentA),pb=findMonster(s,lineage.parentB);
     if(pa>=0&&pb>=0&&s.monsters[pa].bred&&s.monsters[pb].bred&&s.monsters[pa].partnerId==s.monsters[pb].id){
+      const EntityId priorFeatured=s.partyCount?s.monsters[s.party[featuredPartySlot(s)]].id:0;
       const EntityId ids[]={lineage.parentA,lineage.parentB};
       for(auto id:ids){const int index=findMonster(s,id);--s.ownedSpecies[s.monsters[index].species];
        for(unsigned i=0;i<s.partyCount;){if(s.party[i]==index){for(unsigned j=i+1;j<s.partyCount;++j)s.party[j-1]=s.party[j];s.party[--s.partyCount]=0;}else{if(s.party[i]>index)--s.party[i];++i;}}
@@ -828,6 +829,10 @@ Result act(State& s,Action a,const FamilyArchive* archive){
        for(unsigned i=0;i<s.affectionCount;){if(s.affection[i].a==id||s.affection[i].b==id){for(unsigned j=i+1;j<s.affectionCount;++j)s.affection[j-1]=s.affection[j];s.affection[--s.affectionCount]={};}else++i;}
       }
       for(unsigned i=0;i<s.monsterCount&&s.partyCount<kPartySize;++i)if(s.lineage[i].parentA==lineage.parentA&&s.lineage[i].parentB==lineage.parentB&&!inParty(s,i)&&!isEgg(s.monsters[i]))s.party[s.partyCount++]=i;
+      // A completed fight may still refer to a now-departed party slot. Keep
+      // validation strict: discard inactive combat scratch at this boundary.
+      if(s.battle.phase==BattlePhase::None)s.battle={};
+      s.featuredSlot=0;for(unsigned slot=0;slot<s.partyCount;++slot)if(s.monsters[s.party[slot]].id==priorFeatured)s.featuredSlot=slot;
     }
    }
    s.pendingRecruitId=0;auto acknowledged=result(Error::None,"",Changed);finishResult(s,acknowledged);return acknowledged;
