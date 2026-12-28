@@ -1,0 +1,28 @@
+{
+  "version": "0.1.94",
+  "source_commit": "1ac8d781d1cf94ce334a84f689578665401c56e5",
+  "site_source_commit": "293eb873bb3f0816c8935775b6f1150aa17759ae",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_e6328949141881918a04b3515504dded",
+  "deployment_id": "appgdep_6b31ae36c73c8191a005c2dd8b40ca2e",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 94,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.94.bin",
+    "format": 1,
+    "sha256": "f9e1239340a450059b433910e1924f7facfce4bb19f9403e344da45036eb4b5e",
+    "size": 13588080,
+    "version": "0.1.94"
+  },
+  "checks": [
+    "Full host suite passed, including2588 native core checks, save/archive/profile interruptions, motion/power/audio/radio and paired Link",
+    "Expanded actual archive breeding tests cover both parents outside party, unchanged unrelated teammate after parent departure, newborn eggs and authenticated reload; sleeping/young/same-sex restrictions retained",
+    "Three-slot core tests cover full-loadout append rejection, explicit cross-category replacement, Dump clearing only the pending offer once, six-slot imports byte-for-byte unchanged and chosen-three confirmation retaining spell history and State/Monster ABI",
+    "Actual LVGL pointer tests pass Keep -> replace, Dump, B defer without modal loop, untouched six-slot records until explicit save, roster selection, saved goodbye recovery and touch controls",
+    "74 panel types and additional available pages audited:588 visible actions, zero clipped or overlapping action rectangles outside intentionally pannable viewports",
+    "Native Watch206/shared WASM built; both guides regenerated/checked; strategy pages8/12, full quick start, new spell and legacy selection screens visually inspected"
+  ],
+  "preservation": "State remains13864 bytes and Monster128 bytes; six physical spell entries retained for legacy imports while gameplay equips at most three. No reset or save/settings/partition writes during USB installation; only inactive app1 and OTA selector updated. Prior app0(0.1.93) retained.",
+  "hardware_installation": "Completed: esptool app hash verified at0x1000000; selector activated app1; boot log confirms App version0.1.94, existing setupComplete=1 and saves=1 archive=1. Owner physical goodbye/roster/spell confirmation pending.",
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.93 retained"
+}
