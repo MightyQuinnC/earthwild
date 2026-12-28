@@ -241,7 +241,6 @@ struct Context {
   unsigned renderGeneration=0;
   bool inputPending=false,ioBusy=false;
   Binding pendingInput{};unsigned pendingGeneration=0;std::uint64_t pendingAt=0;
-  lv_obj_t* ioOverlay=nullptr;lv_timer_t* ioTimer=nullptr;
   lv_obj_t* quantityLabel=nullptr;lv_obj_t* totalLabel=nullptr;
   lv_obj_t* batteryLayers[5]{};
   State observed{};
@@ -314,6 +313,7 @@ struct Context {
   lv_obj_t *eventTimerLabel=nullptr;
   lv_obj_t *body = nullptr, *mapViewport = nullptr, *headerBar=nullptr, *footerBar=nullptr;
   int bodyScroll = 0, mapScrollX = 0, mapScrollY = 0;
+  lv_point_t mapPress{}; int mapPanX=0,mapPanY=0; bool mapDragging=false;
   unsigned careBeforeFood=101,careBeforePlay=101,careBeforeBond=101;
   hw::CareTween careTween{};hw::CareValues gameCareBase{},gameCareGoal{};bool carePreview=false;
   lv_obj_t* careBars[4]{},*careLabels[4]{};unsigned careShown[4]{101,101,101,101};EntityId careHudId=0;unsigned careTick=0,talkUntil=0;
@@ -538,6 +538,10 @@ void leave_opening_room();
 void event(lv_event_t *e) {
   const auto started=ui_microseconds();
   if(g.ioBusy)return;
+  if(g.panel==Panel::Map&&g.mapDragging&&lv_event_get_code(e)==LV_EVENT_CLICKED){
+    auto* target=static_cast<lv_obj_t*>(lv_event_get_current_target(e));
+    if(g.mapViewport&&lv_obj_get_parent(lv_obj_get_parent(target))==g.mapViewport)return;
+  }
   if (lv_event_get_code(e) != LV_EVENT_CLICKED && lv_event_get_code(e) != LV_EVENT_PRESSED)
     return;
   // Keep a contact on its original action instead of retargeting a neighbor.
@@ -1810,9 +1814,28 @@ void draw_dex_entry(lv_obj_t* p){
  // Do not reveal undiscovered parents, special formulas or future species.
  label(p,"A species record stays here even after a companion leaves your team.",4,716,316,Mint);
 }
+// Map panning uses both axes immediately; LVGL's normal scroll gesture
+// intentionally locks to one axis, which makes diagonal navigation feel stuck.
+void map_pan(lv_event_t* e){
+ auto* input=lv_event_get_indev(e);if(!input||g.ioBusy)return;
+ lv_point_t point;lv_indev_get_point(input,&point);
+ const auto code=lv_event_get_code(e);
+ if(code==LV_EVENT_PRESSED){g.mapPress=point;g.mapPanX=lv_obj_get_scroll_x(g.mapViewport);g.mapPanY=lv_obj_get_scroll_y(g.mapViewport);g.mapDragging=false;}
+ if(code!=LV_EVENT_PRESSING)return;
+ const int dx=point.x-g.mapPress.x,dy=point.y-g.mapPress.y;
+ if(!g.mapDragging&&std::abs(dx)<8&&std::abs(dy)<8)return;
+ g.mapDragging=true;
+ lv_area_t area;lv_obj_get_coords(g.mapViewport,&area);lv_obj_get_transformed_area(g.mapViewport,&area,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);
+ const int width=std::max(1,int(area.x2-area.x1+1));
+ const int x=std::max(0,std::min(9*g.mapScale-W,g.mapPanX-dx*W/width));
+ const int y=std::max(0,std::min(9*g.mapScale-(SCENE_H-58),g.mapPanY-dy*W/width));
+ lv_obj_scroll_to(g.mapViewport,x,y,LV_ANIM_OFF);
+}
 void draw_map(lv_obj_t *p) {
   auto *viewport = box(p, 0, 0, W, SCENE_H-58, 0x263b40);
-  lv_obj_add_flag(viewport, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_add_flag(viewport, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_PRESS_LOCK));
+  lv_obj_add_event_cb(viewport,map_pan,LV_EVENT_ALL,nullptr);
+  lv_obj_remove_flag(viewport,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLL_ELASTIC|LV_OBJ_FLAG_SCROLL_MOMENTUM|LV_OBJ_FLAG_SCROLL_CHAIN_HOR|LV_OBJ_FLAG_SCROLL_CHAIN_VER));
   lv_obj_set_scrollbar_mode(viewport, LV_SCROLLBAR_MODE_OFF);
   lv_obj_set_scroll_dir(viewport, LV_DIR_ALL);
   g.mapViewport = viewport;
@@ -1835,6 +1858,7 @@ void draw_map(lv_obj_t *p) {
     }
   const auto townMarker=[&](int cell,Command command,int target){
     auto* marker=button(canvas,"",(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,command,target);
+    lv_obj_add_event_cb(marker,map_pan,LV_EVENT_ALL,nullptr);
     auto* image=lv_image_create(marker);lv_image_set_src(image,&icons[static_cast<int>(Icon::Town)].d);
     lv_image_set_antialias(image,false);lv_obj_center(image);
   };
@@ -1842,7 +1866,7 @@ void draw_map(lv_obj_t *p) {
   const int checkpoints[]={40,19,16,67,70,46};
   for(int cell:checkpoints)if(g.s->world.visited[cell]){
     if(cell==40)townMarker(cell,Command::MapCheckpoint,cell);
-    else button(canvas,LV_SYMBOL_GPS,(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,Command::MapCheckpoint,cell);
+    else {auto* marker=button(canvas,LV_SYMBOL_GPS,(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,Command::MapCheckpoint,cell);lv_obj_add_event_cb(marker,map_pan,LV_EVENT_ALL,nullptr);}
   }
   auto *location = lv_image_create(canvas);
   lv_image_set_src(location, &icons[static_cast<int>(Icon::Location)].d);
@@ -4113,6 +4137,7 @@ void render() {
     return;
   g.batteryLabel=nullptr;for(auto& layer:g.batteryLayers)layer=nullptr;g.quantityLabel=g.totalLabel=nullptr;
   g.dirty = false;
+  for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER)lv_indev_set_scroll_limit(input,g.panel==Panel::Map?8:20);
   layout_watch_canvas();g.voiceOverlayLabel=nullptr;g.innTimerLabel=nullptr;g.eventTimerLabel=nullptr;
   if(!g.s->world.inTown)g.innRoom=false;
   if(!g.s->world.inTown)g.monsterDistrict=false;
@@ -4889,7 +4914,7 @@ void command(Command c, int a, int b) {
     if((!g.homeRoom&&!g.innRoom)||a<0||a>=static_cast<int>(hw::kHomeRecipeCount)||!recipe_ready(a)){cue(UiCue::Error);break;}g.recipeIndex=a;open(Panel::CookRecipe);break;
   case Command::CookConfirm:{
     if((!g.homeRoom&&!g.innRoom)||g.recipeIndex>=hw::kHomeRecipeCount||!g.hooks.cook_home){cue(UiCue::Error);break;}
-    const auto result=g.hooks.cook_home(g.recipeIndex);if(result){g.historyCount=0;g.panel=Panel::HomeKitchen;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::Discovery);}hw_ui_notice("Kitchen",result.message);break;
+    const auto result=g.hooks.cook_home(g.recipeIndex);if(result){g.historyCount=0;g.panel=Panel::HomeKitchen;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::KitchenDone);}hw_ui_notice("Kitchen",result.message);break;
   }
   case Command::ChestMode:g.chestDeposit=a!=0;g.bodyScroll=0;g.body=nullptr;g.dirty=true;break;
   case Command::ChestSelect:
@@ -5698,15 +5723,10 @@ void hw_ui_process_input(){
 bool hw_ui_begin_io(){
  if(!g.s||!g.root||!g.hooks.responsive_input||g.ioBusy)return false;
  g.ioBusy=true;++g.performance.storageYields;
- if(g.displayAwake){
-   g.ioOverlay=box(g.root,0,0,W,H,Ink);lv_obj_set_style_bg_opa(g.ioOverlay,LV_OPA_TRANSP,0);lv_obj_add_flag(g.ioOverlay,LV_OBJ_FLAG_CLICKABLE);
-   // Fast commits do not flash a busy message or force a full refresh.
-   g.ioTimer=lv_timer_create([](lv_timer_t*){g.ioTimer=nullptr;if(!g.ioBusy||!g.ioOverlay)return;auto* note=box(g.ioOverlay,104,H/2-22,160,44,Ink,5);auto* text=label(note,"Saving...",4,8,152,Mint);lv_obj_set_style_text_align(text,LV_TEXT_ALIGN_CENTER,0);},100,nullptr);
-   lv_timer_set_repeat_count(g.ioTimer,1);
- }
+
  return true;
 }
-void hw_ui_end_io(){if(g.ioTimer){lv_timer_delete(g.ioTimer);g.ioTimer=nullptr;}if(g.ioOverlay){lv_obj_delete(g.ioOverlay);g.ioOverlay=nullptr;}g.ioBusy=false;}
+void hw_ui_end_io(){g.ioBusy=false;}
 
 bool ui_pointer_held(){
   for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))

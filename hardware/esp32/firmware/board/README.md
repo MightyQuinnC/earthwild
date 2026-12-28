@@ -175,3 +175,14 @@ Periodic noncritical flushes prefer a200ms input-idle gap, with a5s upper bound;
 Battery percentages and shop/delete quantities update existing labels. Existing care bars/timers continue updating in place. Screen transitions retain up to24 recent mood frames and6 recent Nythera frames before loading the next screen; frames are evicted only after the old objects have been deleted, under the GUI lock, within the existing bitmap budget. No artwork is rescaled or replaced.
 
 UI timing counters record callback, queue, action and render high-water times, redraw count and storage-yield count; the native log reports them at most once per minute. Measurements contain no player text/data. Synthetic slow-write and failed-write tests verify callback isolation, lock reacquisition, old-root preservation, exact-once activation, zero feedback callbacks, partial updates and warm-cache reuse. Physical timing still needs watch testing.
+
+
+## Direct map pan and quiet controls (0.1.99)
+
+Event vibrations return for encounters, recovery, discovery, cooking, growth and normal startup, with existing night-rest guards. Raw touch, keyboard and PWR/BOOT button presses remain silent; no feedback hook is bound. This supersedes the all-vibration removal in 0.1.98.
+
+The Saving overlay and its delayed timer are removed entirely. Confirmed writes still yield the display lock and gate state-changing input; no save is published before storage confirmation. All existing save, profile, archive and partition layouts are unchanged.
+
+The whole world-map viewport is touchable. Map-only direct two-axis panning replaces LVGL's axis-locked gesture; eight physical pixels distinguish a drag, then position tracks the contact without inertia or animation. Marker drags suppress marker activation, while taps and the separate controls remain available. Real LVGL pointer regressions cover blank terrain, a town marker, reverse/diagonal movement, edge clamping, no inertia, and unchanged player coordinates/discoveries/state. Other screens retain their existing scroll threshold.
+
+Successful cooking plays a 650 ms appliance-style single bell strike, streamed from a tiny integer synthesizer on the audio task (not in the UI callback). No recorded asset is added; browser previews use the same partial frequencies and envelope. Other audio cues remain unchanged. Physical watch response still needs owner testing.

@@ -2,6 +2,7 @@
 #include "power_mode.hpp"
 #include "monster_banter.hpp"
 #include "title_song.hpp"
+#include "kitchen_ding.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -139,6 +140,19 @@ void playTitle(){
  if(ok){if(last){for(unsigned i=0;i<128;++i)pcm[i]=std::int32_t(last)*(127-int(i))/128;ok=esp_codec_dev_write(codec,pcm,128*sizeof(pcm[0]))==ESP_CODEC_DEV_OK;}if(ok)voiceSilence();}
  esp_codec_dev_set_out_mute(codec,true);
 }
+void playKitchenDing(){
+ if(!voiceSilence())return;
+ esp_codec_dev_set_out_mute(codec,false);KitchenDing ding;std::int16_t pcm[256],last=0;bool ok=true;
+ for(unsigned n=0;n<ding.samples();n+=256){
+  if(!enabled||listening||generation.load()!=currentGeneration)break;
+  const unsigned count=std::min(256u,ding.samples()-n);
+  for(unsigned i=0;i<count;++i)pcm[i]=ding.sample(n+i);
+  if(esp_codec_dev_write(codec,pcm,count*sizeof(pcm[0]))!=ESP_CODEC_DEV_OK){ok=false;break;}
+  last=pcm[count-1];
+ }
+ if(ok){if(last){for(unsigned i=0;i<128;++i)pcm[i]=std::int32_t(last)*(127-int(i))/128;ok=esp_codec_dev_write(codec,pcm,128*sizeof(pcm[0]))==ESP_CODEC_DEV_OK;}if(ok)voiceSilence();}
+ esp_codec_dev_set_out_mute(codec,true);
+}
 void task(void*) {
   Cue cue{};
   for(;;) {
@@ -146,12 +160,13 @@ void task(void*) {
     if(!enabled || listening) continue;
     hw::PowerBoost performance;
     xSemaphoreTake(captureMutex,portMAX_DELAY);
-    if(!enabled||listening||!openOutput(cue.sound==Sound::Banter||cue.sound==Sound::Title)){xSemaphoreGive(captureMutex);continue;}
+    if(!enabled||listening||!openOutput(cue.sound==Sound::Banter||cue.sound==Sound::Title||cue.sound==Sound::KitchenDone)){xSemaphoreGive(captureMutex);continue;}
     playing=true;currentGeneration=generation.load();
     const float voice=420.0f+(cue.species*83u)%620;
     switch(cue.sound) {
       case Sound::Banter:playBanter(cue);break;
       case Sound::Title:playTitle();break;
+      case Sound::KitchenDone:playKitchenDing();break;
       case Sound::Error: note(175,90,2600);break;
       case Sound::Blocked: note(330,110,3200);note(0,35,0);note(196,180,3200);break;
       case Sound::Happy:note(voice,70);note(voice*1.25f,60);note(voice*1.5f,100);break;

@@ -7,7 +7,7 @@
 // All calls, including callbacks, run on the LVGL thread with the board's LVGL
 // lock held. Hooks perform runtime I/O; this renderer never writes flash itself.
 namespace hearthwild {
-enum class UiCue : unsigned char { Error, Happy, Grumpy, Discovery, Growth, Encounter, Stop, Hit, Fire, Magic, Ice, Heal, Hurt, BanterHappy, BanterNeutral, BanterSad, BanterAngry, BanterSleeping, Blocked, Title };
+enum class UiCue : unsigned char { Error, Happy, Grumpy, Discovery, Growth, Encounter, Stop, Hit, Fire, Magic, Ice, Heal, Hurt, BanterHappy, BanterNeutral, BanterSad, BanterAngry, BanterSleeping, Blocked, Title, KitchenDone };
 enum class UiPetExpression : unsigned char { Happy, Neutral, Sad, Angry, Sleeping };
 // UI drafts are committed by runtime beside State3, never serialized by LVGL.
 struct UiPlayerSettings {

@@ -11,11 +11,12 @@ def function(name):
     while depth:
         depth+=(source[end]=='{')-(source[end]=='}');end+=1
     return source[start:end]
-functions='\n'.join(function(n)for n in ['esp_codec_dev_sample_info_t audioFormat()', 'bool openOutput(', 'void closeOutput()', 'bool voiceSilence()', 'void playBanter(', 'void playTitle()', 'void task(void*)', 'void audio_set_listening(bool yes)'])
+functions='\n'.join(function(n)for n in ['esp_codec_dev_sample_info_t audioFormat()', 'bool openOutput(', 'void closeOutput()', 'bool voiceSilence()', 'void playBanter(', 'void playTitle()', 'void playKitchenDing()', 'void task(void*)', 'void audio_set_listening(bool yes)'])
 harness=r'''
 #include "audio.hpp"
 #include "monster_banter.hpp"
 #include "title_song.hpp"
+#include "kitchen_ding.hpp"
 #include <atomic>
 #include <cassert>
 #include <cstdio>
@@ -59,6 +60,8 @@ notes.clear();queued.sound=Sound::Growth;reads=0;try{task(nullptr);}catch(Stop&)
 written.clear();queued.sound=Sound::Banter;assert(openOutput(true));currentGeneration=generation;cancelOnVoice=true;playBanter(queued);closeOutput();assert(!cancelOnVoice&&written.size()<6000);for(unsigned i=0;i<1680;++i)assert(written[written.size()-1-i]==0);
 written.clear();queued.sound=Sound::Title;reads=0;try{task(nullptr);}catch(Stop&){}assert(written.size()>TitleSong{}.samples()&&!driverOut&&!playing&&!mutexDepth&&!boosts);for(unsigned i=0;i<1680;++i)assert(written[i]==0&&written[written.size()-1-i]==0);
 written.clear();assert(openOutput(true));currentGeneration=generation;cancelOnVoice=true;playTitle();closeOutput();assert(!cancelOnVoice&&written.size()<6000);for(unsigned i=0;i<1680;++i)assert(written[written.size()-1-i]==0);
+written.clear();queued.sound=Sound::KitchenDone;reads=0;try{task(nullptr);}catch(Stop&){}assert(written.size()>KitchenDing{}.samples()&&!driverOut&&!playing&&!mutexDepth&&!boosts);for(unsigned i=0;i<1680;++i)assert(written[i]==0&&written[written.size()-1-i]==0);
+written.clear();assert(openOutput(true));currentGeneration=generation;cancelOnVoice=true;playKitchenDing();closeOutput();assert(!cancelOnVoice&&written.size()<6000);for(unsigned i=0;i<1680;++i)assert(written[written.size()-1-i]==0);
 failOutput=true;assert(!openOutput()&&!driverOut&&!outputOpen);failOutput=false;failInput=true;audio_set_listening(true);assert(!listening&&!rxEnabled&&!captureRequested&&!driverOut&&!outputOpen);failInput=false;audio_set_listening(true);assert(listening&&driverIn);audio_set_listening(false);
 assert(trace.size()>30);puts("PASS actual audio worker and codec lifecycle: repeated sound/PTT resume, idle close, shared TX microphone clock, mute, balanced locks/boosts, cancel/idempotence and microphone-open failure cleanup");
 }

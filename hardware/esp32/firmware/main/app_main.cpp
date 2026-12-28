@@ -182,8 +182,10 @@ void applyEvents(const Result& r) {
   if(nightRest)return;
   if(r.events&(Encounter|Found|Grew|Born|Recruited|TownLit|ChapterComplete|Victory|Defeat|Recovered))screenWakeRequested=true;
   if((r.events&Encounter)&&awakeParty()) {
+    hw_board_vibrate(140);
     if(game.settings.soundEnabled)hw::audio_play(hw::Sound::Encounter);
   }
+  if(r.events&Recovered)hw_board_vibrate(80);
 }
 void relockGuiAfterStorage(){if(!hw_board_gui_lock(0))std::abort();}
 bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false,bool archiveStaged=false) {
@@ -467,6 +469,8 @@ void setClock(unsigned short hour,unsigned short minute) {
   if(!result)hw_ui_notice("Clock",result.message);
 }
 void cue(UiCue value,unsigned char species) {
+  if(value==UiCue::Discovery||value==UiCue::KitchenDone)hw_board_vibrate(70);
+  if(value==UiCue::Growth)hw_board_vibrate(180);
   if(static_cast<unsigned>(value)>=13&&static_cast<unsigned>(value)<=17){
     static unsigned variant=0;const auto index=hw_ui_selected_monster();
     hw::audio_banter(species,index<game.monsterCount?game.monsters[index].stage:2,static_cast<hw::PetMood>(static_cast<unsigned>(value)-13),variant++%4);
@@ -750,6 +754,7 @@ extern "C" void app_main() {
     hw_ui_init(&game,hooks);
     ESP_LOGI(TAG,"Earthwild UI ready: setupComplete=%u",static_cast<unsigned>(game.settings.setupComplete));
     setScreen(!nightRest||hw_board_overnight_user_wake());
+    if(!nightRest)hw_board_vibrate(90); // Startup event, never a raw button pulse or overnight maintenance alert.
     if(!savesEnabled) hw_ui_notice("Save recovery","Your saved game could not be loaded safely. It has been preserved. Do not erase the device.");
     else if(loaded==hw::LoadStatus::Recovered) hw_ui_notice("Recovered","Your previous complete autosave was recovered.");
     hw_board_gui_unlock();

@@ -13,14 +13,14 @@ void fakeLock(){assert(!guiLocked&&g.ioBusy);guiLocked=true;++relocks;}
 struct Records:hw::RecordStore{std::array<std::vector<std::uint8_t>,2> slots;bool observe=false,fail=false;
  hw::ReadStatus read(unsigned i,std::vector<std::uint8_t>&out)override{if(slots[i].empty())return hw::ReadStatus::Missing;out=slots[i];return hw::ReadStatus::Ok;}
  bool write(unsigned i,const std::vector<std::uint8_t>&bytes)override{
-  if(observe){assert(!guiLocked&&g.ioBusy);const auto accepted=g.performance.accepted;for(unsigned n=0;n<6;++n){lv_tick_inc(20);lv_timer_handler();if(staleButton)lv_obj_send_event(staleButton,LV_EVENT_CLICKED,nullptr);std::this_thread::sleep_for(std::chrono::milliseconds(20));}assert(g.ioOverlay&&!g.ioTimer&&!g.inputPending&&g.performance.accepted==accepted);}
+  if(observe){assert(!guiLocked&&g.ioBusy);const auto visibleObjects=lv_obj_get_child_count(g.root);const auto accepted=g.performance.accepted;for(unsigned n=0;n<6;++n){lv_tick_inc(20);lv_timer_handler();if(staleButton)lv_obj_send_event(staleButton,LV_EVENT_CLICKED,nullptr);std::this_thread::sleep_for(std::chrono::milliseconds(20));}assert(!g.inputPending&&g.performance.accepted==accepted&&lv_obj_get_child_count(g.root)==visibleObjects);}
   if(fail)return false;slots[i]=bytes;return true;
  }};
 hw::SaveJournal* activeJournal=nullptr;
 Result transaction(Action a){++transactions;State next=*g.s;auto result=act(next,a);if(!result)return result;bool saved=false;{
  hw::GuiStorageYield yield(hw_ui_begin_io,fakeUnlock,fakeLock,hw_ui_end_io);assert(!guiLocked&&g.ioBusy);
  saved=hw::saveConfirmedCheckpoint(*activeJournal,writesEnabled,&next,sizeof(next));
- }assert(guiLocked&&!g.ioBusy&&!g.ioOverlay&&!g.ioTimer);
+ }assert(guiLocked&&!g.ioBusy);
  if(!saved){result.error=Error::Locked;std::snprintf(result.message,sizeof(result.message),"Save was not confirmed");return result;}*g.s=next;return result;}
 void rawReleaseTap(lv_obj_t*o){assert(o);lv_obj_update_layout(g.root);lv_area_t a;lv_obj_get_coords(o,&a);lv_obj_get_transformed_area(o,&a,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);px=(a.x1+a.x2)/2;py=(a.y1+a.y2)/2;down=true;lv_tick_inc(20);lv_timer_handler();assert(lv_obj_has_state(o,LV_STATE_PRESSED));down=false;lv_tick_inc(20);lv_timer_handler();}
 int battery=85;
