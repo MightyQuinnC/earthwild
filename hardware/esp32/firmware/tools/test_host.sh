@@ -25,6 +25,8 @@ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/he
 "$out/traveler-shop-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/motion_fifo_tests.cpp runtime/step_detector.cpp -o "$out/motion-fifo-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/motion_recovery_tests.cpp runtime/step_detector.cpp -o "$out/motion-recovery-tests"
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined core/hearthwild.cpp core/family_archive.cpp tests/three_spell_tests.cpp -o "$out/three-spell-tests"
+"$out/three-spell-tests"
 "$out/motion-recovery-tests"
 "$out/motion-fifo-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined core/hearthwild.cpp core/family_archive.cpp tests/group_sleep_ko_tests.cpp -o "$out/group-sleep-ko-tests"

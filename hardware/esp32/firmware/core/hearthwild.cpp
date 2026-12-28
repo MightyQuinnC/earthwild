@@ -139,7 +139,7 @@ std::uint32_t random(State& s){std::uint32_t x=s.rng;x^=x<<13;x^=x>>17;x^=x<<5;s
 bool partyAwake(const State& s){for(unsigned i=0;i<s.partyCount;i++)if(!s.monsters[s.party[i]].sleeping&&!s.monsters[s.party[i]].hibernating)return true;return false;}
 bool busy(const State& s){return s.battle.phase==BattlePhase::Waiting||s.battle.phase==BattlePhase::Manual;}
 template<class M> bool hasPassive(const M& m,Passive p){for(unsigned i=0;i<m.passiveCount;i++)if(m.passives[i]==static_cast<unsigned>(p))return true;return false;}
-bool knows(const Monster& m,unsigned spell){for(unsigned i=0;i<m.activeCount;i++)if(m.activeSpells[i]==spell)return true;return false;}
+bool knows(const Monster& m,unsigned spell){for(unsigned i=0;i<equippedSpellCount(m);i++)if(m.activeSpells[i]==spell)return true;return false;}
 template<class S> int findMonster(const S& s,EntityId id){for(unsigned i=0;i<s.monsterCount;i++)if(s.monsters[i].id==id)return static_cast<int>(i);return -1;}
 template<class S>bool inParty(const S& s,unsigned idx){for(unsigned i=0;i<s.partyCount;i++)if(s.party[i]==idx)return true;return false;}
 void reveal(State& s){const int x=s.world.x,y=s.world.y;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)if((i==0||j==0)&&x+i>=0&&x+i<9&&y+j>=0&&y+j<9)s.world.revealed[(y+j)*9+x+i]=1;s.world.visited[y*9+x]=1;}
@@ -216,14 +216,14 @@ void assignLearnSchedule(Monster& m,std::uint32_t seed){
  for(unsigned i=0;i<kNaturalSpellLimit;++i){const auto& def=spells[plan[i]];m.naturalLearnLevels[i]=def.minLearnLevel+mixedRandom(seed)%(def.maxLearnLevel-def.minLearnLevel+1);}
 }
 SpellMask legacyNaturalMask(unsigned species){std::uint8_t plan[kNaturalSpellLimit];plannedLegacyNaturalSpells(species,plan);SpellMask mask=0;for(const auto spell:plan)if(spell<6)mask|=1u<<spell;return mask;}
-void offerSpell(Monster& m,unsigned spell) {
+void offerSpell(Monster& m,unsigned spell,bool initial=false) {
  const SpellMask bit=1u<<spell;
  if((m.spellHistory&bit)||knows(m,spell))return;
  m.spellHistory|=bit;m.naturalHistory|=bit;
- if(bitCount(m.naturalSpells)<kNaturalSpellLimit&&m.activeCount<kMaxActiveSpells){m.activeSpells[m.activeCount++]=spell;m.naturalSpells|=bit;}
+ if(initial&&m.activeCount<kEquippedSpellLimit){m.activeSpells[m.activeCount++]=spell;m.naturalSpells|=bit;}
  else m.pendingSpells|=bit;
 }
-void learnNaturalAtLevel(Monster& m){
+void learnNaturalAtLevel(Monster& m,bool initial=false){
  // Keep already learned spells; repair only old, unlearned stage schedules.
  std::uint8_t scheduled[kNaturalSpellLimit];plannedNaturalSpells(m.species,scheduled);
  for(unsigned i=0;i<kNaturalSpellLimit;++i){const auto& def=spells[scheduled[i]];
@@ -234,7 +234,7 @@ void learnNaturalAtLevel(Monster& m){
   }
  }
  if(m.level==10||m.level==20)return;
-std::uint8_t plan[kNaturalSpellLimit];plannedNaturalSpells(m.species,plan);for(unsigned i=0;i<kNaturalSpellLimit;++i)if(m.level>=m.naturalLearnLevels[i])offerSpell(m,plan[i]);}
+std::uint8_t plan[kNaturalSpellLimit];plannedNaturalSpells(m.species,plan);for(unsigned i=0;i<kNaturalSpellLimit;++i)if(m.level>=m.naturalLearnLevels[i])offerSpell(m,plan[i],initial);}
 void grow(Monster& m,unsigned amount,Result& r) {
  if(isEgg(m))return;
  (void)amount;
@@ -254,7 +254,7 @@ Monster& makeMonster(State& s,unsigned sp,Sex sex,EntityId parentA=0,EntityId pa
 }
 void setAdultLevel(Monster& m,unsigned level){
  m.stage=m.growthShownStage=3;m.growth=100;m.xp=0;
- m.level=19;learnNaturalAtLevel(m);m.level=level;learnNaturalAtLevel(m);const auto maximum=stats(m);m.hp=maximum.hp;m.mp=maximum.mp;
+ m.level=19;learnNaturalAtLevel(m,true);m.level=level;learnNaturalAtLevel(m,true);const auto maximum=stats(m);m.hp=maximum.hp;m.mp=maximum.mp;
  m.sleepStartHp=m.hp;m.sleepStartMp=m.mp;
 }
 ArchiveStatus lookupBond(const State& s,EntityId a,EntityId b,const FamilyArchive* archive,CoupleRecord& out){
@@ -341,14 +341,14 @@ unsigned autoSpell(const State& s,unsigned slot){
  unsigned missing=0,totalMissing=0;bool critical=false;
  for(unsigned i=0;i<s.partyCount;++i){const auto& other=s.monsters[s.party[i]];if(!other.hp)continue;const unsigned gap=stats(other).hp-other.hp;missing=std::max(missing,gap);totalMissing+=gap;critical|=other.hp*2<stats(other).hp;}
  unsigned healing=kNoIndex,benefit=0,cost=1;
- for(unsigned i=0;i<m.activeCount;++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp<def.mpCost)continue;if(critical&&(def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal)&&(def.effect!=SpellEffect::Heal||m.hp*2<stats(m).hp)){const unsigned value=def.effect==SpellEffect::Heal?std::min<unsigned>(stats(m).hp-m.hp,def.power):std::min<unsigned>(totalMissing,def.power*s.partyCount);if(value*cost>benefit*def.mpCost){healing=spell;benefit=value;cost=def.mpCost;}}}
+ for(unsigned i=0;i<equippedSpellCount(m);++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp<def.mpCost)continue;if(critical&&(def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal)&&(def.effect!=SpellEffect::Heal||m.hp*2<stats(m).hp)){const unsigned value=def.effect==SpellEffect::Heal?std::min<unsigned>(stats(m).hp-m.hp,def.power):std::min<unsigned>(totalMissing,def.power*s.partyCount);if(value*cost>benefit*def.mpCost){healing=spell;benefit=value;cost=def.mpCost;}}}
  if(healing!=kNoIndex)return healing;
  const unsigned defense=encounterStats(s.battle.enemySpecies,s.battle.enemyLevel).defense;
  const unsigned attack=std::max(2,static_cast<int>(stats(m).attack)-static_cast<int>(defense/3));
  unsigned best=kNoIndex,power=attack;
- for(unsigned i=0;i<m.activeCount;++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp>=def.mpCost&&def.effect==SpellEffect::Damage&&def.power>power){best=spell;power=def.power;}}
+ for(unsigned i=0;i<equippedSpellCount(m);++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp>=def.mpCost&&def.effect==SpellEffect::Damage&&def.power>power){best=spell;power=def.power;}}
  if(best!=kNoIndex)return best;
- for(unsigned i=0;i<m.activeCount;++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp<def.mpCost||s.battle.enemyHp<=attack)continue;if(def.effect==SpellEffect::Sleep&&!s.battle.enemyControlImmune)return spell;if(def.effect==SpellEffect::Shield&&!s.battle.shields[slot]&&!s.battle.shieldRounds[slot])return spell;}
+ for(unsigned i=0;i<equippedSpellCount(m);++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp<def.mpCost||s.battle.enemyHp<=attack)continue;if(def.effect==SpellEffect::Sleep&&!s.battle.enemyControlImmune)return spell;if(def.effect==SpellEffect::Shield&&!s.battle.shields[slot]&&!s.battle.shieldRounds[slot])return spell;}
  return kNoIndex;
 }
 void resolveRound(State& s,Result& r){
@@ -383,7 +383,7 @@ void awakeMinute(State& s){for(unsigned i=0;i<s.monsterCount;i++){auto& m=s.mons
  if(tickCareClock(m.awakeHungerMinutes,30)){m.hunger=std::min<unsigned>(100,m.hunger+1);}if(tickCareClock(m.awakePlayMinutes,45)){m.playNeed=std::min<unsigned>(100,m.playNeed+1);}}
  if((s.wallMinute+1)%30==0)for(unsigned i=0;i<s.partyCount;++i)for(unsigned j=i+1;j<s.partyCount;++j){auto& a=s.monsters[s.party[i]];auto& b=s.monsters[s.party[j]];if(!a.sleeping&&!b.sleeping&&!a.hibernating&&!b.hibernating){auto* friendship=pair(s,a.id,b.id,false);if(friendship)friendship->value=std::min(100u,unsigned(friendship->value)+1);}}
  for(unsigned i=0;i<s.affectionCount;i++){auto& p=s.affection[i];const int a=findMonster(s,p.a),b=findMonster(s,p.b);if(a<0||b<0)continue;if(s.monsters[a].hibernating||s.monsters[b].hibernating||s.monsters[a].sleeping||s.monsters[b].sleeping)continue;if(inParty(s,a)==inParty(s,b)){p.separatedAwakeMinutes=0;continue;}if(p.separatedAwakeMinutes<1000000)++p.separatedAwakeMinutes;if(p.separatedAwakeMinutes>=4320&&(p.separatedAwakeMinutes-4320)%1440==0)p.value=p.value>5?p.value-5:0;}}
-Result breedingCheck(const State& s,unsigned a,unsigned b,const FamilyArchive* archive){if(a>=s.monsterCount||b>=s.monsterCount||a==b)return result(Error::Invalid,"Choose two different companions.");if(busy(s)||s.event.type!=EncounterType::None)return result(Error::Busy,"Finish your encounter first.");if(currentTown(s)!=2||!s.world.inTown||!s.breederUnlocked)return result(Error::Locked,"Meet the breeder in Mossmarket first.");if(s.monsterCount+2>kMaxMonsters||s.lineageCount+2>kMaxLineage||s.nextMonsterId>std::numeric_limits<EntityId>::max()-2)return result(Error::Capacity,"Keep two nursery spaces free, in case of twins.");const auto& x=s.monsters[a];const auto& y=s.monsters[b];if(x.sleeping||y.sleeping)return result(Error::Sleeping,"Let your companions wake before breeding.");if(x.stage!=3||y.stage!=3)return result(Error::NotAdult,"Both parents must be Adults.");if(!inParty(s,a)||!inParty(s,b)||x.hibernating||y.hibernating)return result(Error::NoParty,"Travel here with both parents in your trail team.");if(x.sex==y.sex)return result(Error::SameSex,"Breeding needs an Adult male and female.");if(x.bred||y.bred||x.partnerId||y.partnerId)return result(Error::AlreadyPaired,"Each companion has one lifetime breeding partnership.");if(s.archiveHead.sequence){bool relation=true;if(!archive||archive->related(s.gameUuid,s.archiveHead,x.id,y.id,relation)!=ArchiveStatus::Ok)return result(Error::ArchiveUnavailable,"Family records are unavailable. Nothing was spent.");if(relation)return result(Error::Related,"These companions share family. Choose unrelated parents.");}else if(related(s,x.id,y.id,archive))return result(Error::Related,"These companions share family. Choose unrelated parents.");for(unsigned i=0;i<s.lineageCount;++i)if((s.lineage[i].id==x.id||s.lineage[i].id==y.id)&&s.lineage[i].generation==std::numeric_limits<std::uint64_t>::max())return result(Error::Capacity,"Family records have reached storage capacity.");if(s.inventory.food<kNestingFoodCost)return result(Error::NeedItem,"Bring two meals for a nesting attempt.");return result();}
+Result breedingCheck(const State& s,unsigned a,unsigned b,const FamilyArchive* archive){if(a>=s.monsterCount||b>=s.monsterCount||a==b)return result(Error::Invalid,"Choose two different companions.");if(busy(s)||s.event.type!=EncounterType::None)return result(Error::Busy,"Finish your encounter first.");if(currentTown(s)!=2||!s.world.inTown||!s.breederUnlocked)return result(Error::Locked,"Meet the breeder in Mossmarket first.");if(s.monsterCount+2>kMaxMonsters||s.lineageCount+2>kMaxLineage||s.nextMonsterId>std::numeric_limits<EntityId>::max()-2)return result(Error::Capacity,"Keep two nursery spaces free, in case of twins.");const auto& x=s.monsters[a];const auto& y=s.monsters[b];if(x.sleeping||y.sleeping)return result(Error::Sleeping,"Let your companions wake before breeding.");if(x.stage!=3||y.stage!=3)return result(Error::NotAdult,"Both parents must be Adults.");if(x.hibernating||y.hibernating)return result(Error::Sleeping,"Wake both parents from deep sleep before breeding.");if(x.sex==y.sex)return result(Error::SameSex,"Breeding needs an Adult male and female.");if(x.bred||y.bred||x.partnerId||y.partnerId)return result(Error::AlreadyPaired,"Each companion has one lifetime breeding partnership.");if(s.archiveHead.sequence){bool relation=true;if(!archive||archive->related(s.gameUuid,s.archiveHead,x.id,y.id,relation)!=ArchiveStatus::Ok)return result(Error::ArchiveUnavailable,"Family records are unavailable. Nothing was spent.");if(relation)return result(Error::Related,"These companions share family. Choose unrelated parents.");}else if(related(s,x.id,y.id,archive))return result(Error::Related,"These companions share family. Choose unrelated parents.");for(unsigned i=0;i<s.lineageCount;++i)if((s.lineage[i].id==x.id||s.lineage[i].id==y.id)&&s.lineage[i].generation==std::numeric_limits<std::uint64_t>::max())return result(Error::Capacity,"Family records have reached storage capacity.");if(s.inventory.food<kNestingFoodCost)return result(Error::NeedItem,"Bring two meals for a nesting attempt.");return result();}
 void finishResult(State& s,Result& r){if(r.error==Error::None){enableCompanionRules(s);clampStatCaps(s);r.events|=Changed;sealState(s);}}
 } // namespace
 
@@ -963,16 +963,28 @@ Result act(State& s,Action a,const FamilyArchive* archive){
   if(m.sleeping||m.hibernating)return fail(Error::Sleeping,"Let your companion wake first.");
   if(!(m.spellHistory&bit)||knows(m,a.b))return fail(Error::Invalid,"Choose an unequipped learned spell.");
   const bool natural=(m.naturalHistory&bit)!=0;
-  const unsigned categoryCount=bitCount(natural?m.naturalSpells:activeSpellMask(m)&~m.naturalSpells);
   if(a.c==kNoIndex){
-   if(categoryCount>=(natural?kNaturalSpellLimit:kInheritedSpellLimit)||m.activeCount>=kMaxActiveSpells)return fail(Error::NeedSpellChoice,"Choose a spell in this category to forget.");
+   if(m.activeCount>=kEquippedSpellLimit)return fail(Error::NeedSpellChoice,"Choose an old spell to replace.");
    m.activeSpells[m.activeCount++]=a.b;
   }else{
-   if(a.c>=m.activeCount||bool(m.naturalSpells&(1u<<m.activeSpells[a.c]))!=natural)return fail(Error::Invalid,"Replace a spell from the same category.");
+   if(m.activeCount>kEquippedSpellLimit)return fail(Error::NeedSpellChoice,"Choose your three equipped spells first.");
+   if(a.c>=m.activeCount)return fail(Error::Invalid,"Choose an old spell to replace.");
    m.naturalSpells&=~(1u<<m.activeSpells[a.c]);m.activeSpells[a.c]=a.b;
   }
   if(natural)m.naturalSpells|=bit;
   m.pendingSpells&=~bit;r=result(Error::None,"Your companion chose a new spell.");break;
+ }
+ case ActionKind::DeclineSpell:{
+  if(a.a>=s.monsterCount||a.b>=kSpellCount)return fail(Error::Invalid,"Choose a new spell.");
+  auto& m=s.monsters[a.a];const SpellMask bit=1u<<a.b;if(!(m.pendingSpells&bit))return fail(Error::Invalid,"That spell choice is already resolved.");
+  m.pendingSpells&=~bit;r=result(Error::None,"New spell declined. Current spells kept.");break;
+ }
+ case ActionKind::SelectSpellLoadout:{
+  if(a.a>=s.monsterCount)return fail(Error::Invalid,"Choose a companion.");
+  auto& m=s.monsters[a.a];const SpellMask mask=SpellMask(a.b)|(SpellMask(a.c)<<16);if(bitCount(mask)>kEquippedSpellLimit||(mask&~activeSpellMask(m)))return fail(Error::Invalid,"Choose up to three of your equipped spells.");
+  unsigned count=0;for(unsigned i=0;i<m.activeCount;++i)if(mask&(1u<<m.activeSpells[i]))m.activeSpells[count++]=m.activeSpells[i];
+  for(unsigned i=count;i<kMaxActiveSpells;++i){m.activeSpells[i]=0;}
+  m.activeCount=count;m.naturalSpells=mask&m.naturalHistory;r=result(Error::None,"Three-slot spell selection saved.");break;
  }
  case ActionKind::SetSound:s.settings.soundEnabled=a.a?1:0;break;
  case ActionKind::PetTap:{const unsigned tile=s.world.y*9+s.world.x;if(a.a>=s.monsterCount||!inParty(s,a.a))return fail(Error::Invalid,"Tap a trail companion.");s.interactUntilSecond=s.elapsedSecond+2;if(s.world.tileTaps[tile]<8)++s.world.tileTaps[tile];const unsigned threshold=2+(tile*17+s.rng%7)%5;if(!s.world.tileFinds[tile]&&s.world.tileTaps[tile]>=threshold){s.world.tileFinds[tile]=1;s.inventory.food=std::min<unsigned>(60000,s.inventory.food+1);r.events|=Found;std::snprintf(r.message,112,"Your companion found a tucked-away meal!");}break;}

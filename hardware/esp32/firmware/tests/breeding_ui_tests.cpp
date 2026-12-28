@@ -13,7 +13,7 @@ auto s=createGame(17,720);s.monsterCount=2;s.monsters[1]=s.monsters[0];s.monster
 UiHooks h{};h.family_related=relation;
 for(unsigned mode=0;mode<4;++mode){kin=mode==1;outcome=mode==2?ArchiveStatus::IoError:ArchiveStatus::Ok;h.family_related=mode==3?nullptr:relation;hw_ui_init(&s,h);g.parentA=0;g.parentB=1;g.panel=Panel::Pair;const auto before=s;render();assert(!std::memcmp(&s,&before,sizeof(s)));assert(text(lv_screen_active(),LV_SYMBOL_PLUS)==(mode==0));assert(text(lv_screen_active(),"Family records unavailable. Try again.")==(mode>=2));}
 assert(calls>=3);
- s.monsterCount=s.lineageCount=4;s.archiveHead={};s.partyCount=3;s.party[0]=0;s.party[1]=1;s.party[2]=2;
+ s.monsterCount=s.lineageCount=4;s.archiveHead={};s.partyCount=1;s.party[0]=0;s.party[1]=s.party[2]=0;
  for(unsigned i=0;i<4;++i){s.monsters[i]=s.monsters[0];s.monsters[i].stage=i==3?2:3;s.monsters[i].sex=i==0?static_cast<unsigned char>(Sex::Male):static_cast<unsigned char>(Sex::Female);s.monsters[i].id=s.monsters[i].lineageId=(EntityId{1}<<44)+i;s.lineage[i]={s.monsters[i].id,0,0,1};std::snprintf(s.monsters[i].nickname,20,"Pet%u",i);}
  hw_ui_init(&s,h);const auto pickerBefore=s;
  command(Command::PairChoose,0,0);render();assert(text(lv_screen_active(),"Select a monster to breed"));assert(text(lv_screen_active(),"Pet0")&&text(lv_screen_active(),"Pet1")&&!text(lv_screen_active(),"Pet3"));

@@ -9,6 +9,8 @@ namespace hearthwild {
 constexpr std::uint16_t kSaveVersion = 4;
 constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 21;
 constexpr std::uint8_t kSpellCount = 26, kNaturalSpellLimit = 3, kInheritedSpellLimit = 3, kMaxActiveSpells = 6;
+// Six storage entries remain for old saves; gameplay equips at most three.
+constexpr std::uint8_t kEquippedSpellLimit=3;
 constexpr std::uint16_t kMaxLineage = 64, kMaxAffection = 96;
 constexpr std::uint8_t kNoIndex = 255;
 constexpr unsigned kNestingFoodCost = 2;
@@ -39,7 +41,7 @@ enum class ActionKind : std::uint8_t {
   BattleEther, Run, Recruit, DeclineRecruit, BuyFood, BuyTreat, BuyMedicine,
   RestoreTown, SetSleepSchedule, SetSound, SetCamp, PetTap, Zoom, ChooseCommands,
   CourtshipGift, BuyGift, Sleep, Wake, InteractEvent, Arena, AcceptQuest, ClaimQuest,
-  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent, BlessEgg, HatchEgg
+  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent, BlessEgg, HatchEgg, DeclineSpell, SelectSpellLoadout
 };
 enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   NeedTown, Locked, Capacity, NotAdult, Related, AlreadyPaired, NeedAffection,
@@ -83,6 +85,8 @@ struct Monster {
   std::uint16_t persistentShield;
   std::uint8_t persistentShieldTurns, conditionTag; // Former trailing padding; tagged.
 };
+inline unsigned equippedSpellCount(const Monster& m){return m.activeCount<kEquippedSpellLimit?m.activeCount:kEquippedSpellLimit;}
+
 struct CareMeters {unsigned hunger,play,talking,walking,bath,affection;};
 CareMeters careMeters(const Monster&);
 // Warm resident cache only; the archive keeps every ancestor permanently.

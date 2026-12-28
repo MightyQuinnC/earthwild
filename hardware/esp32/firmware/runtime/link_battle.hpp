@@ -31,7 +31,7 @@ inline bool validLinkCommand(const LinkBattle& b,unsigned side,const LinkCommand
  if(side>1||b.ended||c.turn!=b.turn||b.replacing[0]||b.replacing[1]||b.chosen[side]||unsigned(c.kind)>unsigned(LinkMove::Surrender))return false;
  const auto& m=b.team[side][b.active[side]].monster;if(!m.hp)return false;
  switch(c.kind){case LinkMove::Attack:return c.value==0;case LinkMove::Surrender:return c.value==0;case LinkMove::Switch:return c.value<b.count[side]&&c.value!=b.active[side]&&b.team[side][c.value].monster.hp;
- case LinkMove::Spell:if(c.value>=hearthwild::kSpellCount||m.mp<hearthwild::spellDefinition(c.value).mpCost)return false;for(unsigned i=0;i<m.activeCount;++i)if(m.activeSpells[i]==c.value)return true;return false;}return false;
+ case LinkMove::Spell:if(c.value>=hearthwild::kSpellCount||m.mp<hearthwild::spellDefinition(c.value).mpCost)return false;for(unsigned i=0;i<equippedSpellCount(m);++i)if(m.activeSpells[i]==c.value)return true;return false;}return false;
 }
 inline bool submitLinkCommand(LinkBattle& b,unsigned side,const LinkCommand& c){if(!validLinkCommand(b,side,c))return false;b.commands[side]=c;b.chosen[side]=true;return true;}
 inline void linkAttack(LinkBattle& b,unsigned side){using namespace hearthwild;const auto command=b.commands[side];auto& fighter=b.team[side][b.active[side]];auto& m=fighter.monster;auto& enemy=b.team[1-side][b.active[1-side]];if(!m.hp||!enemy.monster.hp)return;

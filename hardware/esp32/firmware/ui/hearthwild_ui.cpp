@@ -78,7 +78,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts, SpellDecision
 };
 enum class Icon {
   Pet,
@@ -196,7 +196,7 @@ enum class Command {
   ResetGame,
   MonsterPage,
   OpeningChoice,
-  TitleContinue,
+  TitleContinue, SpellKeep, SpellDump, LoadoutToggle, LoadoutSave,
   TextNext,
   GuideNorth,
   SetupStart,
@@ -322,7 +322,8 @@ struct Context {
   bool completedQuests = false;
   unsigned char selected = 0, parentA = 0, parentB = 0;
   bool choosingMate = false, goodbyeReady = false;
-  SpellMask spellMask = 0;
+  SpellMask spellMask = 0,loadoutMask=0;EntityId loadoutId=0;
+  std::array<EntityId,kMaxMonsters> deferredOwners{};std::array<SpellMask,kMaxMonsters> deferredSpells{};std::array<bool,kMaxMonsters> deferredLoadouts{};
   unsigned char passiveMask = 0, actor = 0;
   unsigned char pendingItem = 3;
   unsigned bagItem = 0, bagQuantity = 1;
@@ -778,10 +779,10 @@ int pending_recruit() {
 enum CareNotice : unsigned { Hungry=1, WantsPlay=2, NeedsWash=4, NeedsBond=8, PendingSpell=16 };
 unsigned care_notices(const Monster& m){
  if(m.hibernating)return 0;
- if(!m.hp||m.sleeping)return m.pendingSpells?PendingSpell:0;
+ if(!m.hp||m.sleeping)return (m.pendingSpells||m.activeCount>kEquippedSpellLimit)?PendingSpell:0;
  bool party=false;for(unsigned slot=0;slot<g.s->partyCount;++slot)party|=&g.s->monsters[g.s->party[slot]]==&m;
  return (m.hunger>=60?Hungry:0u)|(m.playNeed>=60?WantsPlay:0u)|
-        (m.cleanliness<=25&&g.innRoom&&party?NeedsWash:0u)|(m.bond<25&&m.playsToday<3?NeedsBond:0u)|(m.pendingSpells?PendingSpell:0u);
+        (m.cleanliness<=25&&g.innRoom&&party?NeedsWash:0u)|(m.bond<25&&m.playsToday<3?NeedsBond:0u)|((m.pendingSpells||m.activeCount>kEquippedSpellLimit)?PendingSpell:0u);
 }
 bool stable_needs_care() {
  for(unsigned i=0;i<g.s->monsterCount;++i)if(care_notices(g.s->monsters[i]))return true;
@@ -1498,7 +1499,7 @@ void draw_eating(lv_obj_t* p){
 
 }
 bool breed_adult(unsigned i){
-  if(i>=g.s->monsterCount||!resident_in_party(i))return false;
+  if(i>=g.s->monsterCount)return false;
   const auto& m=g.s->monsters[i];return m.stage==3&&!m.hibernating&&!m.sleeping&&!m.bred&&!m.partnerId;
 }
 bool breed_pair(unsigned a,unsigned b,bool local=true){
@@ -1608,7 +1609,7 @@ void draw_monster_menu(lv_obj_t* p){
  const auto* m=selected();if(!m)return;draw_monster_heading(p);
  button(p,"Rename",8,70,148,66,Command::RenameStart,g.selected);
  button(p,"Family",176,70,148,66,Command::FamilyOpen);
- button(p,"Skills",8,154,148,66,Command::Open,static_cast<int>(Panel::Abilities),0,m->pendingSpells!=0);
+ button(p,"Skills",8,154,148,66,Command::Open,static_cast<int>(Panel::Abilities),0,m->pendingSpells!=0||m->activeCount>kEquippedSpellLimit);
  button(p,"Compatibility",176,154,148,66,Command::CompatibilityOpen,g.selected);
 }
 
@@ -1903,7 +1904,7 @@ void draw_link_live(lv_obj_t* p){
  case LinkPage::Invitation:label(p,v->detail,8,14,312);if(!v->hosting){action("Accept",4,176,156,LinkOp::AcceptInvite);action("Decline",172,176,152,LinkOp::Decline);}break;
  case LinkPage::Battle:{const auto& b=v->battle;const auto& mine=b.team[v->side][b.active[v->side]].monster;const auto& enemy=b.team[1-v->side][b.active[1-v->side]].monster;
   if(b.replacing[v->side]||g.linkUiPage==3){label(p,"Choose your next monster",8,0,312);for(unsigned i=0;i<b.count[v->side];++i){const auto& m=b.team[v->side][i].monster;char text[80];std::snprintf(text,sizeof(text),"%s Lv%u HP%u%s",m.nickname,m.level,m.hp,m.hp?"":" KO");auto* choice=action(text,4,42+i*66,320,LinkOp::Replace,i);picture(choice,m.species,m.stage,6,0,44,false,-1,false,m.sex);if(!m.hp)lv_obj_add_state(choice,LV_STATE_DISABLED);}return;}
-  if(g.linkUiPage==2){char title[48];std::snprintf(title,sizeof(title),"Spells - MP %u",mine.mp);label(p,title,8,0,312);for(unsigned i=0;i<mine.activeCount;++i){const unsigned spell=mine.activeSpells[i];const auto& def=spellDefinition(spell);char text[80];std::snprintf(text,sizeof(text),"%s %u MP",def.name,def.mpCost);auto* cast=action(text,4,38+i*38,320,LinkOp::Spell,spell);lv_obj_set_height(cast,34);if(mine.mp<def.mpCost||b.chosen[v->side])lv_obj_add_state(cast,LV_STATE_DISABLED);}return;}
+  if(g.linkUiPage==2){char title[48];std::snprintf(title,sizeof(title),"Spells - MP %u",mine.mp);label(p,title,8,0,312);for(unsigned i=0;i<equippedSpellCount(mine);++i){const unsigned spell=mine.activeSpells[i];const auto& def=spellDefinition(spell);char text[80];std::snprintf(text,sizeof(text),"%s %u MP",def.name,def.mpCost);auto* cast=action(text,4,38+i*38,320,LinkOp::Spell,spell);lv_obj_set_height(cast,34);if(mine.mp<def.mpCost||b.chosen[v->side])lv_obj_add_state(cast,LV_STATE_DISABLED);}return;}
   char title[72];std::snprintf(title,sizeof(title),"%s Lv%u HP%u",enemy.nickname,enemy.level,enemy.hp);label(p,title,8,0,312);heart_meter(p,enemy.hp*100/std::max(1u,unsigned(stats(enemy).hp)),8,31,312);g.enemySprite=picture(p,enemy.species,enemy.stage,80,42,154,false,-1,false,enemy.sex);draw_link_effects(p);
   std::snprintf(title,sizeof(title),"%s HP%u MP%u",mine.nickname,mine.hp,mine.mp);label(p,title,8,200,312);
   if(b.chosen[v->side]||b.replacing[1-v->side])label(p,"Waiting for your friend...",8,242,312);else{action("Attack",4,234,156,LinkOp::Attack);button(p,"Spells",172,234,152,48,Command::LinkScreen,2);}break;}
@@ -2944,7 +2945,7 @@ void draw_spells(lv_obj_t *p) {
     return;
   auto &m = g.s->monsters[g.s->party[g.actor]];
   unsigned row = 0;
-  for (unsigned i = 0; i < m.activeCount; ++i) {
+  for (unsigned i = 0; i < equippedSpellCount(m); ++i) {
     unsigned sp = m.activeSpells[i];
     if (sp < kSpellCount) {
       char detail[40];
@@ -2962,62 +2963,17 @@ void draw_spells(lv_obj_t *p) {
     label(p, "No spells yet. Attack is ready.", 8, 10, 310);
 }
 void draw_abilities(lv_obj_t *p) {
-  const auto *m = selected();
-  if (!m)
-    return;
-  const auto natural = naturalHistoryMask(*m);
-  unsigned char planned[kNaturalSpellLimit]{};
-  naturalSpellPlan(m->species, planned);
-  for (unsigned category = 0; category < 2; ++category) {
-    unsigned count = 0;
-    for (unsigned slot = 0; slot < m->activeCount; ++slot)
-      count += ((m->naturalSpells & (1u << m->activeSpells[slot])) != 0) == (category == 0);
-    char text[48];
-    std::snprintf(text, sizeof(text), "%s %u / 3", category == 0 ? "Natural" : "Inherited", count);
-    label(p, text, 6 + category * 164, 0, 156);
-    unsigned row = 0;
-    SpellMask shown = 0;
-    const auto card = [&](unsigned spell, unsigned unlock) {
-      bool equipped = false;
-      for (unsigned slot = 0; slot < m->activeCount; ++slot)
-        equipped |= m->activeSpells[slot] == spell;
-      const bool remembered = m->spellHistory & (1u << spell);
-      char name[64], detail[64];
-      std::snprintf(name, sizeof(name), "%s%s%s",
-                    equipped     ? LV_SYMBOL_OK
-                    : remembered ? LV_SYMBOL_PLUS
-                                 : "",
-                    equipped || remembered ? " " : "", spellDefinition(spell).name);
-      if (!remembered && !equipped)
-        std::snprintf(detail, sizeof(detail), "Lv %u", unlock);
-      else
-        spell_metadata(spell, detail, sizeof(detail));
-      auto *choice = spell_card(p, name, detail, spell, 6 + category * 164, 26 + row * 74, 156,
-                                Command::LearnSpell, m->pendingSpells & (1u << spell));
-      if (equipped)
-        lv_obj_remove_flag(choice, LV_OBJ_FLAG_CLICKABLE);
-      else if (!remembered) {
-        lv_obj_add_state(choice, LV_STATE_DISABLED);
-        lv_obj_set_style_opa(choice, 145, LV_STATE_DISABLED);
-      }
-      shown |= 1u << spell;
-      ++row;
-    };
-    if (category == 0)
-      for (unsigned i = 0; i < kNaturalSpellLimit; ++i)
-        card(planned[i], m->naturalLearnLevels[i]);
-    for (unsigned spell = 0; spell < kSpellCount; ++spell) {
-      if (shown & (1u << spell))
-        continue;
-      if (((natural & (1u << spell)) != 0) != (category == 0))
-        continue;
-      if (!(m->spellHistory & (1u << spell)))
-        continue;
-      card(spell, 0);
-    }
-    if (!row)
-      label(p, "None yet.", 6 + category * 164, 30, 156);
-  }
+ const auto* m=selected();if(!m)return;
+ if(m->activeCount>kEquippedSpellLimit){
+  if(g.loadoutId!=m->id){g.loadoutId=m->id;g.loadoutMask=0;for(unsigned i=0;i<kEquippedSpellLimit;++i)g.loadoutMask|=1u<<m->activeSpells[i];}
+  label(p,"Choose up to 3 equipped spells",4,0,320,Mint);
+  for(unsigned i=0;i<m->activeCount;++i){const auto spell=m->activeSpells[i];char text[64];std::snprintf(text,sizeof(text),"%s %s",g.loadoutMask&(1u<<spell)?LV_SYMBOL_OK:"",spellDefinition(spell).name);button(p,text,4+(i%2)*164,24+(i/2)*64,156,56,Command::LoadoutToggle,spell);}
+  button(p,"Keep chosen spells",4,212,320,40,Command::LoadoutSave);return;
+ }
+ char header[48];std::snprintf(header,sizeof(header),"Equipped %u / 3",m->activeCount);label(p,header,4,0,320,Mint);unsigned row=0;
+ for(unsigned i=0;i<m->activeCount;++i){char detail[64];const auto spell=m->activeSpells[i];spell_metadata(spell,detail,sizeof(detail));auto* card=spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::LearnSpell);lv_obj_remove_flag(card,LV_OBJ_FLAG_CLICKABLE);}
+ for(unsigned spell=0;spell<kSpellCount;++spell)if(m->pendingSpells&(1u<<spell)){char detail[64];spell_metadata(spell,detail,sizeof(detail));spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::LearnSpell,true);}
+ if(!row)label(p,"No equipped or new spells yet.",8,40,310);
 }
 int battle_item_fit(unsigned item,unsigned slot){
   if(slot>=g.s->partyCount)return -1;
@@ -3398,14 +3354,11 @@ void draw_panel() {
   case Panel::Targets:
     title = "Companion";
     break;
+  case Panel::SpellDecision:title="New spell";break;
   case Panel::Abilities:
     title = "Spells";
     break;
-  case Panel::ReplaceSpell:
-    title = selected() && (naturalHistoryMask(*selected()) & (1u << g.pendingSpell))
-                ? "Replace a Natural spell"
-                : "Replace an Inherited spell";
-    break;
+  case Panel::ReplaceSpell:title="Replace an old spell";break;
   case Panel::Dialogue:
     title = g.noticeTitle;
     break;
@@ -3666,19 +3619,9 @@ void draw_panel() {
   case Panel::Abilities:
     draw_abilities(p);
     break;
+  case Panel::SpellDecision:{if(!selected()||g.pendingSpell>=kSpellCount)break;large_text(label(p,spellDefinition(g.pendingSpell).name,8,12,310));label(p,selected()->activeCount>=kEquippedSpellLimit?"Keep: choose an old spell to replace.":"Keep this spell in an empty slot?",8,68,310);button(p,"Keep",4,124,152,64,Command::SpellKeep);button(p,"Dump",168,124,152,64,Command::SpellDump);label(p,"B: decide later",8,212,310,Mint);break;}
   case Panel::ReplaceSpell:
-    if (const auto *m = selected()) {
-      const auto natural = naturalHistoryMask(*m);
-      const bool category = natural & (1u << g.pendingSpell);
-      unsigned row = 0;
-      for (unsigned i = 0; i < m->activeCount; ++i)
-        if (((m->naturalSpells & (1u << m->activeSpells[i])) != 0) == category) {
-          char detail[64];
-          spell_metadata(m->activeSpells[i], detail, sizeof(detail));
-          spell_card(p, spellDefinition(m->activeSpells[i]).name, detail, m->activeSpells[i], 6,
-                     row++ * 74, 316, Command::ReplaceSpell, false, i);
-        }
-    }
+    if(const auto* m=selected()){label(p,spellDefinition(g.pendingSpell).name,8,0,310,Mint);for(unsigned i=0;i<equippedSpellCount(*m);++i){char detail[64];spell_metadata(m->activeSpells[i],detail,sizeof(detail));spell_card(p,spellDefinition(m->activeSpells[i]).name,detail,m->activeSpells[i],4,30+i*74,316,Command::ReplaceSpell,false,i);}}
     break;
   default:
     break;
@@ -3707,8 +3650,8 @@ void draw_panel() {
     lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
-  const bool paged=g.panel!=Panel::Care&&g.panel!=Panel::BreedingGifts&&g.panel!=Panel::Nearby&&g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
-    g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
+  const bool paged=!(g.panel==Panel::Abilities&&selected()&&selected()->activeCount>kEquippedSpellLimit)&&g.panel!=Panel::Care&&g.panel!=Panel::BreedingGifts&&g.panel!=Panel::Nearby&&g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
+    g.panel!=Panel::SpellDecision&&g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
     !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
   g.contentPages=1;g.pageLabel=nullptr;
   if(paged){paginate_content(p);
@@ -4499,7 +4442,7 @@ void command(Command c, int a, int b) {
     if(party_sleeping()&&a!=3)break;
     close();
     if(a==0&&!g.s->partyCount){open(Panel::Eggs);break;}
-    if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];for(unsigned slot=0;slot<g.s->partyCount;++slot)if(care_notices(g.s->monsters[g.s->party[slot]])){g.selected=g.s->party[slot];break;}g.teamPetView=true;open(Panel::Monster);g.monsterInfoPage=g.s->monsters[g.selected].pendingSpells?2:0;}
+    if (a == 0) {g.selected=g.s->party[featuredPartySlot(*g.s)];for(unsigned slot=0;slot<g.s->partyCount;++slot)if(care_notices(g.s->monsters[g.s->party[slot]])){g.selected=g.s->party[slot];break;}g.teamPetView=true;open(Panel::Monster);g.monsterInfoPage=(g.s->monsters[g.selected].pendingSpells||g.s->monsters[g.selected].activeCount>kEquippedSpellLimit)?2:0;}
     else open(a == 1 ? Panel::Bag : a == 2 ? Panel::Quests : a == 3 ? Panel::Settings : Panel::Map);
     break;
   case Command::FriendGroom:{
@@ -4563,6 +4506,8 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if(g.panel==Panel::SpellDecision&&g.selected<kMaxMonsters){g.deferredOwners[g.selected]=g.s->monsters[g.selected].id;g.deferredSpells[g.selected]|=1u<<g.pendingSpell;}
+    if(g.panel==Panel::Abilities&&selected()&&selected()->activeCount>kEquippedSpellLimit){g.deferredOwners[g.selected]=selected()->id;g.deferredLoadouts[g.selected]=true;}
     if(g.panel==Panel::TravelerShow){command(Command::InteractEvent,0,0);break;}
     if(g.panel==Panel::LarkMap){dispatch({ActionKind::EngageEvent,1});g.panel=Panel::Event;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;break;}
     if(g.panel==Panel::Shop&&g.s->event.type==EncounterType::Merchant){dispatch({ActionKind::EngageEvent,1});g.panel=Panel::Event;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;break;}
@@ -5374,24 +5319,16 @@ void command(Command c, int a, int b) {
     if(!canEnterTile(*g.s,a%9,a/9)||unsigned(a)==g.s->world.y*9+g.s->world.x){cue(UiCue::Error);break;}g.larkDestination=a;open(Panel::LarkConfirm);break;
   case Command::LarkConfirm:{if(g.panel!=Panel::LarkConfirm)break;const auto r=dispatch({ActionKind::LarkTravel,static_cast<unsigned short>(g.larkDestination)});if(r){g.homeTown=g.homeRoom=g.innRoom=false;g.town=-1;close();hw_ui_notice("Lark",r.message);}else hw_ui_notice("Lark",r.message);break;}
   case Command::LearnSpell:
-    g.pendingSpell = a;
-    if (const auto *m = selected()) {
-      const auto natural = naturalHistoryMask(*m);
-      const bool category = natural & (1u << g.pendingSpell);
-      unsigned count = 0;
-      for (unsigned i = 0; i < m->activeCount; ++i)
-        count += ((m->naturalSpells & (1u << m->activeSpells[i])) != 0) == category;
-      if (count < (category ? kNaturalSpellLimit : kInheritedSpellLimit)) {
-        dispatch({ActionKind::LearnSpell, g.selected, g.pendingSpell, kNoIndex});
-        open(Panel::Abilities);
-      } else
-        open(Panel::ReplaceSpell);
-    }
-    break;
+    g.pendingSpell=a;if(selected()&&selected()->activeCount>kEquippedSpellLimit)open(Panel::Abilities);else open(Panel::SpellDecision);break;
+  case Command::SpellKeep:
+    if(const auto* m=selected()){if(m->activeCount>=kEquippedSpellLimit)open(Panel::ReplaceSpell);else if(dispatch({ActionKind::LearnSpell,g.selected,g.pendingSpell,kNoIndex})){g.historyCount=0;g.panel=Panel::Abilities;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}}break;
+  case Command::SpellDump:
+    if(dispatch({ActionKind::DeclineSpell,g.selected,g.pendingSpell})){g.historyCount=0;g.panel=Panel::Abilities;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}break;
   case Command::ReplaceSpell:
-    dispatch({ActionKind::LearnSpell, g.selected, g.pendingSpell, static_cast<unsigned short>(a)});
-    open(Panel::Abilities);
-    break;
+    if(dispatch({ActionKind::LearnSpell,g.selected,g.pendingSpell,static_cast<unsigned short>(a)})){g.historyCount=0;g.panel=Panel::Abilities;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}break;
+  case Command::LoadoutToggle:{const auto next=g.loadoutMask^(1u<<a);if(__builtin_popcount(next)<=kEquippedSpellLimit){g.loadoutMask=next;g.dirty=true;}else cue(UiCue::Error);break;}
+  case Command::LoadoutSave:
+    if(dispatch({ActionKind::SelectSpellLoadout,g.selected,static_cast<unsigned short>(g.loadoutMask),static_cast<unsigned short>(g.loadoutMask>>16)})){g.loadoutId=0;g.dirty=true;}break;
   case Command::InteractEvent:{
     const auto r=dispatch({ActionKind::InteractEvent});close();
     if(r)hw_ui_notice("On the trail",r.message);
@@ -5770,6 +5707,9 @@ void hw_ui_tick() {
   if(g.talkUntil&&now>=g.talkUntil){g.talkUntil=0;g.dirty=true;}
   if(g.innTimerLabel){const unsigned left=innSecondsRemaining(*g.s);char text[48];std::snprintf(text,sizeof(text),"Inn rest %u:%02u",left/60,left%60);if(std::strcmp(lv_label_get_text(g.innTimerLabel),text))lv_label_set_text(g.innTimerLabel,text);}
   if(g.eventTimerLabel){char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Auto in %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");if(std::strcmp(lv_label_get_text(g.eventTimerLabel),timer))lv_label_set_text(g.eventTimerLabel,timer);}
+  if(g.panel==Panel::None&&!g.growthUntil&&!g.s->pendingRecruitId&&!any_battle()&&g.s->event.type==EncounterType::None&&!g.setupActive&&!opening_active()&&!g.listening&&!ui_pointer_held()){
+    for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];if(g.deferredOwners[index]!=m.id){g.deferredOwners[index]=m.id;g.deferredSpells[index]=0;g.deferredLoadouts[index]=false;}if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit){if(!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}continue;}const auto pending=m.pendingSpells&~g.deferredSpells[index];if(pending){g.selected=index;g.pendingSpell=__builtin_ctz(pending);open(Panel::SpellDecision);break;}}
+  }
   bool changed = model_changed();
   if (changed && !g.setupActive && g.panel != Panel::Wifi && g.panel != Panel::Clock)
     g.dirty = true;
