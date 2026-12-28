@@ -1,0 +1,26 @@
+{
+  "version": "0.1.95",
+  "source_commit": "23fb5cffbf197bc20bbaee0e8df1e413ceab9691",
+  "site_source_commit": "9009dad9f703ae08957f3f9e0ca4717836fe8a26",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_b6b2b1d355c08191a96f07445873aec2",
+  "deployment_id": "appgdep_6b31b9033ff8819184100bb2ba0fe509",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 95,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.95.bin",
+    "format": 1,
+    "sha256": "1b55b0c93cfe42bddd56578cf6091c15e789a5ab833e01889b8f1575bdd6be2e",
+    "size": 13588640,
+    "version": "0.1.95"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.94 retained",
+  "checks": [
+    "Read-only replay of affected saved records reproduced stale inactive battle actor after parents depart; patched transition and family delta both validate. Temporary inspected player data removed.",
+    "Full host suite, focused real-pointer goodbye archive regression, native Watch206 and shared WASM builds passed.",
+    "Regression covers three-member party shrinking to one unrelated survivor and two-parent party shrinking to zero, with strict validation and exact-once parent departure.",
+    "Both guides regenerated and checked; affected strategy page and full one-page quick start visually inspected."
+  ],
+  "preservation": "No reset, archive rebuild, validator relaxation or save format change. USB wrote only inactive app0 and OTA selector; player save, family archive, settings and Wi-Fi partitions untouched. Prior app1 retained.",
+  "hardware_installation": "App hash verified at 0x20000; app0 activated. Boot log confirms version 0.1.95, setupComplete=1 and saves=1 archive=1. Physical Continue confirmation remains pending."
+}
