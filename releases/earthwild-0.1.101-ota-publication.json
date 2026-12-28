@@ -1,0 +1,36 @@
+{
+  "version": "0.1.101",
+  "source_commit": "d1bb5cf0a52774e5e636a54004c625c9a42c39c3",
+  "site_source_commit": "f2307db6dc4682ac7c8cc3a0ba9303dcb32dcbf4",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_e887bf502a008191ac59482fefbbfe63",
+  "deployment_id": "appgdep_6b328f6a39908191b13964327661e0d4",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 101,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.101.bin",
+    "format": 1,
+    "sha256": "c88bb480b800f8e84d7f96345e1b3df351a36b5794228eb71a035b42835fb35a",
+    "size": 13605536,
+    "version": "0.1.101"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.100 retained",
+  "changes": [
+    "Full-night wake sets Food, Play, Talk, Walking and Bath to50 for a pitched tent,75 for a home/inn bed,0 without shelter. Affection and Team Bond remain earned; naps preserve care. Existing camp/bed state reused without new storage fields.",
+    "Add an overnight mode to the existing InnRest action, keeping its10-gold fee. Overnight stays use the existing bed marker and ordinary safe overnight recovery/deep sleep; short600-second recovery retains its timer, KO recovery and care preservation.",
+    "Hide and engine-reject short stays from exactly10 minutes before configured bedtime through the night until wake time, including midnight-wrapping schedules. The open menu updates at the boundary. Duplicate overnight charges and insufficient funds are rejected without mutation; asleep reload restores the inn scene.",
+    "Caught-only Dex records show existing96px Baby/Young artwork as grey silhouettes beside Adult art. Uncaught species details remain hidden; no new art assets or stage-tracking schema.",
+    "Refresh strategy guide and one-page quick start with new rest choices and Dex forms. Preserve0.1.100 milestone-save policy."
+  ],
+  "checks": [
+    "Full host suite passed:2588 core/4602 catalog checks; journal/profile/archive recovery,32 breeding interruption boundaries and24 paired Link message-boundary cases.",
+    "Tent50/bed75/unsheltered0 care, unchanged affection, saved tent reload and minute/bulk progression, nap preservation, insufficient sleep/no instant KO revival and unchanged State13864/Monster128 sizes passed.",
+    "Paid short/overnight inn recovery,599/600-second boundary, KO/full HP/MP/condition recovery,75% overnight care, exact bedtime cutoff and midnight wrap, saved overnight reload, duplicate/insufficient-fund atomicity passed.",
+    "Real410x502 pointer inn menu: both modes, live cutoff, overnight tap/charge, correct sleep scene and saved asleep-room reconstruction passed. All three inns, short timer/reload and cooking/storage regressions passed.",
+    "Caught-only Dex pointer/B privacy, three correct stage descriptors with exactly two grey forms, unchanged save bytes and no touch/keyboard vibrations passed.76 panels/625 actions audited:zero geometry issues.",
+    "Native Watch206 and shared WASM builds passed. Signed app13605536 bytes fits the existing OTA slot; pinned dependencies retained.",
+    "Current16-page strategy and one-page Letter quick start rebuilt/fingerprint-checked. Strategy pages3/5/13, complete quick start, Dex and inn day/night/sleep screens visually inspected."
+  ],
+  "preservation": "No State, Monster, journal, profile, archive or partition format changes. No player-device access, reset, USB write or new backups. Existing confirmed monsters/progress remain loadable and ongoing saved tent nights use the new wake outcome.",
+  "hardware_installation": "Signed OTA anonymously verified live after deployment propagation. No physical-watch installation or timing verification performed."
+}
