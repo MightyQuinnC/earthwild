@@ -1,0 +1,35 @@
+{
+  "version": "0.1.99",
+  "source_commit": "16027b10f353314b72e6247cdea46400b1caecca",
+  "site_source_commit": "58a3f5846391200d567ade2b54224de79c28d1e3",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_82092821ff248191ae0a9e81189c4467",
+  "deployment_id": "appgdep_6b31efbac53081919a5257e9a782400d",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 99,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.99.bin",
+    "format": 1,
+    "sha256": "aa73e72ad36cd11fadab30d33e1c65b035ca81b38280a2f1088743e660501e6f",
+    "size": 13604368,
+    "version": "0.1.99"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.98 retained",
+  "changes": [
+    "Restore encounter, recovery, discovery, growth and startup event vibrations; keep raw button, keyboard and side-button feedback off. Existing night-rest event guards retained.",
+    "Remove all Saving overlay objects and delayed notice timers while retaining confirmed storage, GUI-lock yielding, mutation guards and failure recovery.",
+    "Direct two-axis world-map dragging from blank terrain and markers, eight-pixel physical drag threshold, edge clamping, no inertia, drag-canceled marker activation and ordinary destination/zoom taps.",
+    "Successful cooking plays a small 650ms appliance-style ding, streamed from integer synthesis on the audio worker with mute, cancellation fade and idle shutdown; browser previews match the sound.",
+    "Update and visually inspect the current16-page strategy guide and one-page Letter quick start."
+  ],
+  "checks": [
+    "Full host suite passed:2588 core and4602 catalog checks; State remains13864 bytes. Archive/journal/profile interruptions, breeding recovery and paired Link disconnect cases passed.",
+    "Actual LVGL pointer map test:80 physical pixel diagonal drag yields71/71 logical movement at watch scale; blank/marker drags, reverse, no inertia, clamping, destination taps, zoom controls and unchanged save bytes passed.",
+    "Responsive input/slow and failed confirmed-save tests passed; no overlay objects created during storage and no raw feedback hooks invoked. Skill/Dex, setup/Wi-Fi, inn/cooking, pending spells and saved goodbye pointer tests passed.",
+    "76 panels and629 visible actions audited with zero geometry issues.410x502 watch layout and300 mood frames/90 bounded-cache redraws passed.",
+    "Actual native event-routing checks and cooking waveform/audio worker lifecycle/cancellation tests passed. Native Watch206 and shared WASM builds passed with pinned dependencies unchanged.",
+    "Both guide freshness/checksum checks passed; strategy pages2,5,6 and complete quick start visually inspected."
+  ],
+  "preservation": "No State, Monster, save journal, profile, archive or partition layout changes. No player-device access, reset, USB write or new backup. Confirmed-save and failed-root recovery retained.",
+  "hardware_installation": "Signed OTA published and anonymously verified. Physical-watch installation and responsiveness testing not performed; owner testing pending."
+}
