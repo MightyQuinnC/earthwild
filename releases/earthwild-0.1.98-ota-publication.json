@@ -1,0 +1,36 @@
+{
+  "version": "0.1.98",
+  "source_commit": "86a09dbacfe2d96195bd67edecbb75f80bf1a91a",
+  "site_source_commit": "f23161cd6eaa8490ba6094680795dd91289e86c5",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_a621de9da6ac819197454fb771a22ff6",
+  "deployment_id": "appgdep_6b31ea8aa4348191bbb56663d3c55a17",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 98,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.98.bin",
+    "format": 1,
+    "sha256": "a02de98135447b650a0a159b1a774f356757985155842f0f50bffa23efd93214",
+    "size": 13603376,
+    "version": "0.1.98"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.97 retained",
+  "changes": [
+    "Remove all gameplay, touch/keyboard, side-button and startup vibration calls; sound remains unchanged.",
+    "Native/browser touch callbacks queue one action. Native game loop prioritizes input. Render generation and originating panel reject obsolete targets; one pending action prevents duplicate queued purchases. Press styling remains immediate and activation stays on release.",
+    "Confirmed candidate and journal-marker storage yields GUI lock while mutation is blocked; deferred100ms Saving indicator, all error returns regain lock, and confirmed state publishes only after successful storage/readback.",
+    "Noncritical periodic flushes prefer200ms input idle, capped at5s; urgent/critical save, power-off and OTA confirmation boundaries retained.",
+    "Battery percentage and shop/delete counts patch existing labels. Retain bounded recent24 mood/6 Nythera frames between screens, evicting only after old object deletion; artwork and bitmap budget unchanged.",
+    "Add callback/queue/action/render high-water counters and once-per-minute native timing logs; retain240MHz awake and existing idle/sleep policy."
+  ],
+  "checks": [
+    "Full host suite passed, including2588 native core and4602 catalog checks, unchanged State13864-byte layout, archive/profile interruptions and paired Link.",
+    "Instrumented real LVGL pointer test with responsive_input enabled:1us host callback versus181979us injected confirmed-save action; real SaveJournal success and failed-write tests regain GUI lock, block reentry and reload the unchanged confirmed root on failure. This is not a physical-watch latency result.",
+    "Battery and shop quantity objects retained across changes;20 repeated screen redraws caused no extra image decoding; stale render and changed-panel targets rejected; legacy feedback hook remained uncalled.",
+    "Setup/Wi-Fi, inn, spell Keep/Dump, saved breeding goodbye, skill/Dex and watch-layout pointer regressions passed. Mood sprite hashes/geometry preserved and bounded cache passed90 screen changes.",
+    "76 panels/629 visible actions: zero clipping/overlap issues. Native Watch206/shared WASM builds passed and original pinned dependencies retained.",
+    "Current16-page strategy and one-page Letter quick start rebuilt/fingerprint-checked; affected controls page and full quick start visually inspected."
+  ],
+  "preservation": "No State, Monster, save journal, profile, archive or partition format changes. No device/player data access, reset, USB write or new backups. Confirmed-save and failed-root recovery semantics retained; no optimistic save success.",
+  "hardware_installation": "OTA published and anonymously verified; no physical watch installation or timing verification in this task. Owner watch testing pending."
+}
