@@ -328,7 +328,7 @@ struct Context {
   unsigned bagItem = 0, bagQuantity = 1;
   unsigned shopItem=0,shopQuantity=1,larkDestination=0,travelerAt=0;
   unsigned char pendingSpell = 0;
-  EntityId goodbyeId=0; unsigned goodbyeStart=0;
+  EntityId goodbyeId=0; unsigned goodbyeStart=0;char goodbyeError[112]{};
   bool titleDismissed=true,titleMusicStarted=false;
   unsigned openingRendered=0,openingAt=0,openingStart=0,openingNext=0;bool openingMore=false,openingChoices=false;char openingError[112]{};
   unsigned introPage=0;
@@ -3872,7 +3872,7 @@ void draw_welcome(unsigned index) {
   for(unsigned i=0;i<g.s->monsterCount;++i){if(g.s->monsters[i].id==lineage.parentA)pa=i;if(g.s->monsters[i].id==lineage.parentB)pb=i;}
   FamilyNode archivedA{},archivedB{};const bool archivedParents=isEgg(m)&&pa<0&&pb<0&&g.hooks.family_node&&g.hooks.family_node(lineage.parentA,archivedA)==ArchiveStatus::Ok&&g.hooks.family_node(lineage.parentB,archivedB)==ArchiveStatus::Ok;
   if((pa>=0&&pb>=0&&g.s->monsters[pa].bred&&g.s->monsters[pb].bred)||archivedParents){
-    if(g.goodbyeId!=m.id){g.goodbyeId=m.id;g.goodbyeStart=lv_tick_get();g.goodbyeReady=false;}
+    if(g.goodbyeId!=m.id){g.goodbyeId=m.id;g.goodbyeStart=lv_tick_get();g.goodbyeReady=false;g.goodbyeError[0]=0;}
     const unsigned elapsed=lv_tick_get()-g.goodbyeStart,progress=std::min(6000u,elapsed);
     box(g.root,0,0,W,H,Ink);label(g.root,"A new beginning",100,30,250);
     auto* a=pa>=0?companion_picture(g.root,pa,30-static_cast<int>(progress/70),110,110):picture(g.root,archivedA.species,archivedA.stage,30-static_cast<int>(progress/70),110,110,false,-1,false,archivedA.sex);
@@ -3881,8 +3881,14 @@ void draw_welcome(unsigned index) {
     if(isEgg(m))egg_picture(g.root,136,245,96,perfectIVs(m));else picture(g.root,m.species,m.stage,136,245,96,false,0,false,m.sex);
     label(g.root,"Goodbye, little one.\nOur story lives on in you.",55,65,290);
     label(g.root,"Your parents leave for their own adventure.\nTheir family history stays with you.",30,342,310);
+    // Animate existing objects; never decode/rebuild three sprites every frame.
+    if(progress<6000){
+      for(unsigned i=0;i<2;++i){auto* object=i?b:a;lv_anim_t move;lv_anim_init(&move);lv_anim_set_var(&move,object);lv_anim_set_values(&move,lv_obj_get_x(object),i?313:-55);lv_anim_set_duration(&move,6000-progress);lv_anim_set_exec_cb(&move,[](void*p,int32_t x){lv_obj_set_x(static_cast<lv_obj_t*>(p),x);});lv_anim_start(&move);
+        lv_anim_t fade;lv_anim_init(&fade);lv_anim_set_var(&fade,object);lv_anim_set_values(&fade,255-progress*200/6000,55);lv_anim_set_duration(&fade,6000-progress);lv_anim_set_exec_cb(&fade,[](void*p,int32_t opacity){lv_obj_set_style_opa(static_cast<lv_obj_t*>(p),opacity,0);});lv_anim_start(&fade);}
+    }
     if(elapsed>=6500)g.goodbyeReady=true;
-    if(g.goodbyeReady){if(!isEgg(m))button(g.root,"Name",8,395,168,42,Command::RenameStart,index);button(g.root,"Goodbye",isEgg(m)?8:192,395,isEgg(m)?352:168,42,Command::AckRecruit);}
+    if(g.goodbyeError[0]){auto* error=label(g.root,g.goodbyeError,20,282,328,0xf4a59a);lv_obj_set_style_text_font(error,&lv_font_montserrat_14,0);}
+    if(g.goodbyeReady){if(!isEgg(m))button(g.root,"Name",8,395,168,42,Command::RenameStart,index);button(g.root,g.goodbyeError[0]?"Try again":"Continue",isEgg(m)?24:192,386,isEgg(m)?320:152,50,Command::AckRecruit);}
     return;
   }
   g.selected = index;
@@ -4378,6 +4384,10 @@ void command(Command c, int a, int b) {
     return;
   }
   if(c==Command::TitleContinue)return;
+  if(g.s->pendingRecruitId&&g.panel!=Panel::Rename&&(c==Command::Interact||c==Command::Back||c==Command::TextNext)){
+    if(g.goodbyeId==g.s->pendingRecruitId&&!g.goodbyeReady)return;
+    c=Command::AckRecruit;
+  }
   if(opening_active()&&opening_phase()==4&&g.homeRoom&&g.panel==Panel::None&&c==Command::Back){if(g.player.x==3&&g.player.y==6)leave_opening_room();else path_to({3,6});return;}
   const bool textAdvance=c==Command::TextNext;
   if(textAdvance){
@@ -5452,7 +5462,9 @@ void command(Command c, int a, int b) {
   }
   case Command::AckRecruit:{
     const bool egg=g.s->pendingRecruitId&&pending_recruit()>=0&&isEgg(g.s->monsters[pending_recruit()]);
-    dispatch({ActionKind::AckRecruit});
+    const auto result=dispatch({ActionKind::AckRecruit});
+    if(!result){std::snprintf(g.goodbyeError,sizeof(g.goodbyeError),"%s",result.message[0]?result.message:"Could not save. Tap Try again.");g.goodbyeReady=true;g.dirty=true;break;}
+    g.goodbyeId=0;g.goodbyeStart=0;g.goodbyeReady=false;g.goodbyeError[0]=0;
     g.selected = g.s->partyCount ? g.s->party[0] : 0;
     close();if(egg)open(Panel::Eggs);
     break;
@@ -5606,7 +5618,7 @@ bool ui_pointer_held(){
   return false;
 }
 void hw_ui_tick() {
-  if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady)g.dirty=true;
+  if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady&&lv_tick_get()-g.goodbyeStart>=6500){g.goodbyeReady=true;g.dirty=true;}
   if (!g.s || !g.displayAwake)
     return;
   if(!g.s->sleepy)g.bedtimeNoticed=false;
