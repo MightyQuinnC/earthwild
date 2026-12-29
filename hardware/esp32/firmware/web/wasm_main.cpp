@@ -1,3 +1,4 @@
+#include "../runtime/encounter_contact.hpp"
 #include "../runtime/breeding_gifts.hpp"
 #include "link_story.hpp"
 #include "../runtime/home_supplies.hpp"
@@ -241,6 +242,8 @@ bool loadBase(bool& fresh,bool& currentRoot,bool& normalized) {
   game=candidate;rootAvailable=true;return true;
 }
 Result synchronizeClock(State& state,hw::PlatformProfile& profile,std::int64_t& raw) {
+  const auto contact=hw::protectEncounterContact(state,hw_ui_encounter_contact_pending(state.event.id));
+  const auto synchronize=[&]()->Result {
   if(!rawNow(raw))return rejected("Clock unavailable. Your saved progress is preserved.");
   const double now=emscripten_get_now();
   const auto expected=rawSample+static_cast<std::int64_t>(std::max(0.0,(now-rawSampleAt)/1000));
@@ -257,12 +260,15 @@ Result synchronizeClock(State& state,hw::PlatformProfile& profile,std::int64_t& 
     return r;
   }
   return hw::advancePlatformClock(state,profile,raw,actualElapsed());
+  };
+  auto result=synchronize();if(result)result.events|=contact.events;return result;
 }
-bool beginCandidate(Result& clock) {
+bool beginCandidate(Result& clock,bool encounterContact=false) {
   if(!mayMutate())return false;
   candidate=game;candidateProfile=playerPlatform.profile();
+  const auto contact=hw::protectEncounterContact(candidate,encounterContact);
   clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
-  if(clock){hw::syncDailySteps(candidateProfile,candidate);const auto progression=upgradeProgression(candidate);clock.events|=progression.events;}
+  if(clock){clock.events|=contact.events;hw::syncDailySteps(candidateProfile,candidate);const auto progression=upgradeProgression(candidate);clock.events|=progression.events;}
   if(!clock){failStorage(clock.message);return false;}
   return true;
 }
@@ -338,7 +344,7 @@ bool clockNeedsSave(const hw::PlatformProfile& previous,const Result& clock) {
 Result dispatch(Action action) {
   if(!mayMutate()||(action.kind==ActionKind::SetSleepSchedule&&!game.settings.setupComplete))return rejected();
   const auto prior=playerPlatform.profile();Result clock{};
-  if(!beginCandidate(clock))return rejected();
+  if(!beginCandidate(clock,action.kind==ActionKind::EngageEvent&&!action.a))return rejected();
   const auto priorEvent=candidate.event;
   auto r=act(candidate,action,&familyArchive);
   if(!r){publishCandidate(clock,clockNeedsSave(prior,clock));return r;}
@@ -514,7 +520,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.104\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.105\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -543,7 +549,7 @@ int main() {
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
   hooks.display_brightness=[](){return browserBrightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){return setBrowserBrightness(percent,persist)?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved.");};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.104";};hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.104";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.105";};hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.105";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.link_view=[]()->const hw::LinkView*{return nullptr;};hooks.link_action=[](unsigned,unsigned){return false;};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};

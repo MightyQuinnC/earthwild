@@ -122,6 +122,7 @@ void hw_ui_refresh();
 struct UiPerformance {std::uint32_t accepted=0,stale=0,maxCallbackUs=0,maxQueueUs=0,maxCommandUs=0,maxRenderUs=0,renders=0,storageYields=0;};
 UiPerformance hw_ui_performance();
 void hw_ui_process_input();
+bool hw_ui_encounter_contact_pending(std::uint32_t eventId);
 bool hw_ui_input_busy();
 // Caller holds the GUI lock; begin/end bracket an unlocked storage interval.
 bool hw_ui_begin_io();

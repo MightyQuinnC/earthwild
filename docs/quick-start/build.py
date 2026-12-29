@@ -56,7 +56,7 @@ for i in range(4):
 
 c.setStrokeColor(LINE);c.setLineWidth(.7);c.line(34,278,578,278)
 para(34,271,544,'<b>SWIPE</b> left/right for pages. On Monster Info, swipe up/down to switch teammates.',10.1,13)
-para(34,253,544,'<b>TAP</b> a town target to walk/interact; dialogue advances. Tap an encounter background to pause its timer.',10.1,13)
+para(34,253,544,'<b>TAP</b> a town target to walk/interact; dialogue advances. First touch pauses an encounter timer; A accepts.',10.1,13)
 para(34,235,544,'<b>SIDE BUTTONS</b>  <b>PWR:</b> short press to sleep/wake; long press to power down.<br/><b>TALK / BOOT:</b> press and hold to talk, then release.',10.1,12)
 
 text(34,198,'YOUR FIRST WALK',14,'Helvetica-Bold',DARK)

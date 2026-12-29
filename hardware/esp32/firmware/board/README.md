@@ -245,3 +245,20 @@ bit 0 and uses bits 1-3 for stage history, with unknown bits rejected. Species
 completion milestones still count species once. State/Monster sizes, partitions
 and inventory are unchanged. Both guides and synthetic watch-layout tests are
 refreshed.
+
+## Encounter contact and clock race (0.1.105)
+
+First contact on a waiting offer queues a pause, independently of its release
+action. No inventory/reward/game write runs in the LVGL callback. The native
+and browser clock adapters protect the matching queued contact before clock
+catch-up, preventing the 15-second deadline from deleting an offer while its
+accepted press waits. Rewards remain release-only; A is the alternate action,
+and B skips. Pause/resume coalesces in RAM rather than forcing a flash save;
+rewards, purchases and encounter completion retain durable saves. Primary offer controls are 80px tall with bounded 10px hit slop.
+
+Copied release commands may survive a harmless redraw only for the exact same
+encounter ID and a limited set of offer actions; replacement offers and other
+panels retain stale-input rejection. Actual pointer tests cover an 18px drift,
+press-to-clock scheduling, queued release across redraw, drag-off cancellation,
+all travelers, cache/shop, stale replacement and unattended expiry. This patch
+retains the stage-specific Dex fix from 0.1.104, unchanged saves and milestones.

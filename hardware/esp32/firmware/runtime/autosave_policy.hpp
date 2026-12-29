@@ -24,7 +24,7 @@ inline bool checkpointBoundary(const hearthwild::State& before,const hearthwild:
 }
 inline bool checkpointAction(hearthwild::ActionKind action) {
   using hearthwild::ActionKind;
-  return action!=ActionKind::SetDirection&&action!=ActionKind::SelectFeatured&&action!=ActionKind::PetTap&&action!=ActionKind::Attack&&action!=ActionKind::CastSpell&&action!=ActionKind::ChooseCommands&&action!=ActionKind::Run;
+  return action!=ActionKind::EngageEvent&&action!=ActionKind::SetDirection&&action!=ActionKind::SelectFeatured&&action!=ActionKind::PetTap&&action!=ActionKind::Attack&&action!=ActionKind::CastSpell&&action!=ActionKind::ChooseCommands&&action!=ActionKind::Run;
 }
 // Only an explicit shutdown drains non-milestone RAM progress here.
 // No wall-clock interval can request a background save during ordinary play.

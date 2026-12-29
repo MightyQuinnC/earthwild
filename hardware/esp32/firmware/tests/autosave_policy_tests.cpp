@@ -34,7 +34,7 @@ int main(){
  assert(!hw::checkpointBoundary(before,after,r)); // Choosing commands is not a completed fight.
  before.battle.phase=BattlePhase::Manual;after=before;++after.battle.round;--after.monsters[0].hp;
  assert(!hw::checkpointBoundary(before,after,r)); // No save for each ordinary attack.
- for(auto action:{ActionKind::SetDirection,ActionKind::SelectFeatured,ActionKind::PetTap,ActionKind::ChooseCommands,ActionKind::Run})assert(!hw::checkpointAction(action));
+ for(auto action:{ActionKind::EngageEvent,ActionKind::SetDirection,ActionKind::SelectFeatured,ActionKind::PetTap,ActionKind::ChooseCommands,ActionKind::Run})assert(!hw::checkpointAction(action));
  for(auto action:{ActionKind::Breed,ActionKind::Recruit,ActionKind::BattleTreat,ActionKind::BattleMedicine,ActionKind::SetParty,ActionKind::SelectReplacement,ActionKind::DiscardItem,ActionKind::BlessEgg,ActionKind::SetSound})assert(hw::checkpointAction(action));
  // Actual single-step engine input: 299 footsteps stay in RAM, tile300 commits
  // the accumulated total and the complete unchanged companion payload once.

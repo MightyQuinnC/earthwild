@@ -241,6 +241,7 @@ struct Context {
   unsigned renderGeneration=0;
   bool inputPending=false,ioBusy=false;
   Binding pendingInput{};unsigned pendingGeneration=0;std::uint64_t pendingAt=0;
+  std::uint32_t encounterTouchId=0,pendingEventId=0;
   lv_obj_t* quantityLabel=nullptr;lv_obj_t* totalLabel=nullptr;
   lv_obj_t* batteryLayers[5]{};
   State observed{};
@@ -534,10 +535,15 @@ void input_command(Command c,int a=0,int b=0,Panel owner=g.panel){
  if(g.ioBusy)return;
  if(!g.hooks.responsive_input){command(c,a,b);return;}
  if(g.inputPending)return; // One accepted action; no double-buy/queued stale taps.
+ g.pendingEventId=owner==Panel::Event?g.s->event.id:0;
  g.pendingInput={c,a,b,owner};g.pendingGeneration=g.renderGeneration;g.pendingAt=ui_microseconds();g.inputPending=true;
 }
 unsigned compatibility_score(unsigned,unsigned);
 void leave_opening_room();
+void encounter_contact(lv_event_t*) {
+ if(!g.ioBusy&&g.s&&g.panel==Panel::Event&&g.renderedPanel==Panel::Event&&g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond&&g.s->elapsedSecond<g.s->interactUntilSecond)
+  g.encounterTouchId=g.s->event.id;
+}
 void event(lv_event_t *e) {
   const auto started=ui_microseconds();
   if(g.ioBusy)return;
@@ -593,6 +599,7 @@ void bind(lv_obj_t *obj, Command c, int a = 0, int b = 0,
   lv_obj_add_flag(obj,LV_OBJ_FLAG_PRESS_LOCK);
   auto *p = &g.bindings[g.bindingCount++];
   *p = {c, a, b,g.panel};
+  lv_obj_add_event_cb(obj, encounter_contact, LV_EVENT_PRESSED, nullptr);
   lv_obj_add_event_cb(obj, event, eventCode, p);
 }
 lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, unsigned color, int radius = 0) {
@@ -3194,9 +3201,9 @@ void draw_event(lv_obj_t *p) {
  if(g.s->event.type==EncounterType::None)return;
  bind(p,Command::EncounterPause);
  const bool merchant=g.s->event.type==EncounterType::Merchant,traveler=g.s->event.type==EncounterType::Clue;
- if(traveler||merchant){const unsigned who=traveler?g.s->event.detail%5:1;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,0,24);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);large_text(label(p,merchant?"Traveling supplier":travelerName(who),120,28,200));label(p,merchant?"Fresh supplies for the road. Take a look?":travelerOffer(who),120,78,200);button(p,merchant?"Shop":who==3?"Choose destination":"Accept",4,172,320,72,merchant?Command::Open:Command::TravelerAccept,merchant?int(Panel::Shop):0);}
- else{tile(p,"care",10,126,24,76);large_text(label(p,"A roadside supply cache",8,110,310));button(p,"Collect",4,172,320,72,Command::InteractEvent);}
- char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Tap to pause: %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");g.eventTimerLabel=label(p,timer,8,0,310,Mint);
+ if(traveler||merchant){const unsigned who=traveler?g.s->event.detail%5:1;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,0,24);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);large_text(label(p,merchant?"Traveling supplier":travelerName(who),120,28,200));label(p,merchant?"Fresh supplies for the road. Take a look?":travelerOffer(who),120,78,200);auto* accept=button(p,merchant?"Shop":who==3?"Choose destination":"Accept",4,164,320,80,merchant?Command::Open:Command::TravelerAccept,merchant?int(Panel::Shop):0);lv_obj_set_ext_click_area(accept,10);}
+ else{tile(p,"care",10,126,24,76);large_text(label(p,"A roadside supply cache",8,110,310));auto* collect=button(p,"Collect",4,164,320,80,Command::InteractEvent);lv_obj_set_ext_click_area(collect,10);}
+ char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Touch to pause: %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");g.eventTimerLabel=label(p,timer,8,0,310,Mint);
 }
 void draw_berry(lv_obj_t *p) {
   if(selected())care_hud(p,*selected());
@@ -5772,10 +5779,18 @@ void hw_ui_init(State *state, UiHooks hooks) {
 }
 void hw_ui_refresh() { g.dirty = true; }
 UiPerformance hw_ui_performance(){return g.performance;}
+bool hw_ui_encounter_contact_pending(std::uint32_t eventId){return g.s&&eventId&&g.encounterTouchId==eventId&&g.panel==Panel::Event&&g.s->event.id==eventId;}
 void hw_ui_process_input(){
- if(!g.s||!g.displayAwake||g.ioBusy||!g.inputPending)return;
- const auto binding=g.pendingInput;const auto generation=g.pendingGeneration;const auto acceptedAt=g.pendingAt;g.inputPending=false;
- if(generation!=g.renderGeneration||binding.owner!=g.panel){++g.performance.stale;return;}
+ if(!g.s||!g.displayAwake||g.ioBusy)return;
+ const auto contact=g.encounterTouchId;g.encounterTouchId=0;
+ if(contact&&g.panel==Panel::Event&&g.s->event.id==contact&&g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond){
+  const auto paused=dispatch({ActionKind::EngageEvent});if(!paused)hw_ui_notice("Encounter",paused.message);
+ }
+ if(!g.inputPending)return;
+ const auto binding=g.pendingInput;const auto generation=g.pendingGeneration;const auto acceptedAt=g.pendingAt;const auto eventId=g.pendingEventId;g.inputPending=false;
+ const bool offerAction=binding.command==Command::TravelerAccept||binding.command==Command::InteractEvent||binding.command==Command::EncounterPause||binding.command==Command::Interact||binding.command==Command::Back||(binding.command==Command::Open&&binding.a==int(Panel::Shop));
+ const bool sameOffer=offerAction&&eventId&&binding.owner==Panel::Event&&g.panel==Panel::Event&&g.s->event.id==eventId&&g.s->event.type!=EncounterType::None;
+ if((generation!=g.renderGeneration&&!sameOffer)||binding.owner!=g.panel){++g.performance.stale;return;}
  const auto started=ui_microseconds();high_water(g.performance.maxQueueUs,started-acceptedAt);++g.performance.accepted;
  command(binding.command,binding.a,binding.b);
  high_water(g.performance.maxCommandUs,ui_microseconds()-started);
@@ -5958,7 +5973,7 @@ void hw_ui_tick() {
   }
   if(g.talkUntil&&now>=g.talkUntil){g.talkUntil=0;g.dirty=true;}
   if(g.innTimerLabel){const unsigned left=innSecondsRemaining(*g.s);char text[48];std::snprintf(text,sizeof(text),"Inn rest %u:%02u",left/60,left%60);if(std::strcmp(lv_label_get_text(g.innTimerLabel),text))lv_label_set_text(g.innTimerLabel,text);}
-  if(g.eventTimerLabel){char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Tap to pause: %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");if(std::strcmp(lv_label_get_text(g.eventTimerLabel),timer))lv_label_set_text(g.eventTimerLabel,timer);}
+  if(g.eventTimerLabel){char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Touch to pause: %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");if(std::strcmp(lv_label_get_text(g.eventTimerLabel),timer))lv_label_set_text(g.eventTimerLabel,timer);}
   if(g.panel==Panel::None&&!g.growthUntil&&!g.s->pendingRecruitId&&!any_battle()&&g.s->event.type==EncounterType::None&&!g.setupActive&&!opening_active()&&!g.listening&&!ui_pointer_held()){
     for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];if(g.deferredOwners[index]!=m.id){g.deferredOwners[index]=m.id;g.deferredSpells[index]=0;g.deferredLoadouts[index]=false;}if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit){if(!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}continue;}const auto pending=m.pendingSpells&~g.deferredSpells[index];if(pending){g.selected=index;g.pendingSpell=__builtin_ctz(pending);open(Panel::SpellDecision);break;}}
   }

@@ -1,9 +1,11 @@
 #define main prior_touch_cases
 #include "touch_controls_ui_tests.cpp"
 #undef main
-unsigned actionCalls=0;
+#include "../runtime/encounter_contact.hpp"
+#include "../runtime/autosave_policy.hpp"
+unsigned actionCalls=0,checkpointRequests=0;
 State encounter(EncounterType type,unsigned detail){auto state=createGame(17,720);state.settings.setupComplete=1;state.monsters[0].growthShownStage=state.monsters[0].stage;state.world.y=3;state.world.revealed[31]=state.world.visited[31]=1;state.event={type,state.nextBattleId++,static_cast<unsigned char>(detail)};state.interactUntilSecond=state.elapsedSecond+15;sealState(state);assert(validateState(state));return state;}
-void start(State& state){actionCalls=0;UiHooks hooks{};hooks.responsive_input=true;hooks.dispatch=[](Action action){++actionCalls;return act(*g.s,action);};hw_ui_init(&state,hooks);render();assert(g.panel==Panel::Event);}
+void start(State& state){actionCalls=checkpointRequests=0;UiHooks hooks{};hooks.responsive_input=true;hooks.dispatch=[](Action action){++actionCalls;const auto before=*g.s;const auto result=act(*g.s,action);if(result&&(hw::checkpointAction(action.kind)||hw::checkpointBoundary(before,*g.s,result)))++checkpointRequests;return result;};hw_ui_init(&state,hooks);render();assert(g.panel==Panel::Event);}
 int main(){
  lv_init();auto* display=lv_display_create(410,502);std::vector<unsigned char> pixels(410*502*4);lv_display_set_buffers(display,pixels.data(),nullptr,pixels.size(),LV_DISPLAY_RENDER_MODE_FULL);lv_display_set_flush_cb(display,[](lv_display_t*d,const lv_area_t*,unsigned char*){lv_display_flush_ready(d);});auto* input=lv_indev_create();lv_indev_set_type(input,LV_INDEV_TYPE_POINTER);lv_indev_set_read_cb(input,[](lv_indev_t*,lv_indev_data_t* data){data->point={px,py};data->state=down?LV_INDEV_STATE_PRESSED:LV_INDEV_STATE_RELEASED;});
  auto state=encounter(EncounterType::Clue,3);start(state);auto* accept=find(g.root,Command::TravelerAccept);auto* timer=g.eventTimerLabel;const auto generation=g.renderGeneration;
@@ -14,7 +16,19 @@ int main(){
  for(unsigned detail:{0u,1u,2u,4u}){state=encounter(EncounterType::Clue,detail);start(state);const auto completed=state.completedEncounters;tap(find(g.root,Command::TravelerAccept),10);if(detail==0||detail==4){assert(g.panel==Panel::TravelerShow&&!state.interactUntilSecond);lv_tick_inc(3001);hw_ui_tick();}assert(state.event.type==EncounterType::None&&state.completedEncounters==completed+1);}
  state=encounter(EncounterType::Merchant,0);start(state);tap(find(g.root,Command::Open,int(Panel::Shop)),10);assert(g.panel==Panel::Shop&&!state.interactUntilSecond);
  state=encounter(EncounterType::Cache,0);start(state);const auto gold=state.inventory.gold;tap(find(g.root,Command::InteractEvent),10);assert(state.event.type==EncounterType::None&&state.inventory.gold==gold+15);
+ // The text and all four interior corners of the large action must work.
+ for(unsigned who=0;who<6;++who)for(unsigned corner=0;corner<5;++corner){state=encounter(who==5?EncounterType::Cache:EncounterType::Clue,who%5);start(state);auto* action=find(g.root,who==5?Command::InteractEvent:Command::TravelerAccept);lv_obj_update_layout(g.root);lv_area_t bounds;lv_obj_get_coords(action,&bounds);lv_obj_get_transformed_area(action,&bounds,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);px=corner==4?(bounds.x1+bounds.x2)/2:(corner&1)?bounds.x2-7:bounds.x1+7;py=corner==4?(bounds.y1+bounds.y2)/2:(corner&2)?bounds.y2-7:bounds.y1+7;down=true;pump();down=false;pump();assert(who==3?g.panel==Panel::LarkMap:(who==0||who==4)?g.panel==Panel::TravelerShow:state.event.type==EncounterType::None);}
+ state=encounter(EncounterType::Clue,3);start(state);tap(find(g.root,Command::Interact));assert(g.panel==Panel::LarkMap);
+ // Native scheduling: press arrives just before clock catch-up, then release
+ // is queued across a harmless redraw of the SAME offer.
+ state=encounter(EncounterType::Clue,3);state.elapsedSecond=14;sealState(state);start(state);accept=find(g.root,Command::TravelerAccept);lv_obj_update_layout(g.root);lv_area_t area;lv_obj_get_coords(accept,&area);lv_obj_get_transformed_area(accept,&area,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);px=(area.x1+area.x2)/2;py=(area.y1+area.y2)/2;down=true;lv_tick_inc(40);lv_timer_handler();assert(hw_ui_encounter_contact_pending(state.event.id));assert(state.interactUntilSecond&&actionCalls==0);
+ assert(hw::protectEncounterContact(state,hw_ui_encounter_contact_pending(state.event.id)));assert(advanceTime(state,state.wallMinute,20));assert(state.event.type==EncounterType::Clue&&!state.interactUntilSecond);hw_ui_process_input();assert(state.event.type==EncounterType::Clue&&g.panel==Panel::Event);
+ py+=18;lv_tick_inc(40);lv_timer_handler();down=false;lv_tick_inc(40);lv_timer_handler();assert(g.inputPending);const auto oldGeneration=g.renderGeneration;render();assert(g.renderGeneration!=oldGeneration);hw_ui_process_input();hw_ui_tick();assert(g.panel==Panel::LarkMap&&state.event.type==EncounterType::Clue);
+ // Pressing only pauses: a drag off the action never collects a freebie.
+ state=encounter(EncounterType::Cache,0);start(state);auto* collect=find(g.root,Command::InteractEvent);lv_obj_update_layout(g.root);lv_obj_get_coords(collect,&area);lv_obj_get_transformed_area(collect,&area,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);px=(area.x1+area.x2)/2;py=(area.y1+area.y2)/2;const auto untouchedGold=state.inventory.gold;down=true;pump();assert(!state.interactUntilSecond&&state.inventory.gold==untouchedGold&&checkpointRequests==0);py=area.y1-30;pump();down=false;pump();assert(state.event.type==EncounterType::Cache&&state.inventory.gold==untouchedGold);
+ // A queued action for a previous offer must never accept its replacement.
+ state=encounter(EncounterType::Cache,0);start(state);input_command(Command::InteractEvent);state.event.id=state.nextBattleId++;sealState(state);render();const auto replacement=state;hw_ui_process_input();assert(!std::memcmp(&replacement,&state,sizeof(state)));
  // Unattended encounters still expire; pausing never claims a free reward.
  state=encounter(EncounterType::Cache,0);start(state);const auto beforeGold=state.inventory.gold;assert(advanceTime(state,state.wallMinute,state.elapsedSecond+15));hw_ui_result(Result{});hw_ui_tick();assert(state.event.type==EncounterType::None&&state.inventory.gold==beforeGold);
- puts("PASS walking/countdown keep encounter button and timer identities stable; background tap pauses once without reward, actual queued pointer accepts all five travelers/cache/shop, unattended rewards still expire");
+ puts("PASS walking/countdown keep encounter button and timer identities stable; background tap pauses once without reward, actual queued pointer accepts all five travelers/cache/shop; first contact beats clock catch-up without reward, same-offer redraw survives, stale replacement/drag-off rejects, unattended rewards still expire");
 }
