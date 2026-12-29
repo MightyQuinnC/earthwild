@@ -241,7 +241,8 @@ struct Context {
   unsigned renderGeneration=0;
   bool inputPending=false,ioBusy=false;
   Binding pendingInput{};unsigned pendingGeneration=0;std::uint64_t pendingAt=0;
-  std::uint32_t encounterTouchId=0,pendingEventId=0;
+  std::uint32_t encounterTouchId=0,pendingEventId=0,battleTouchId=0,pendingBattleStartId=0,waitingBattleId=0;
+  lv_obj_t* battleTimerLabel=nullptr;
   lv_obj_t* quantityLabel=nullptr;lv_obj_t* totalLabel=nullptr;
   lv_obj_t* batteryLayers[5]{};
   State observed{};
@@ -536,11 +537,18 @@ void input_command(Command c,int a=0,int b=0,Panel owner=g.panel){
  if(!g.hooks.responsive_input){command(c,a,b);return;}
  if(g.inputPending)return; // One accepted action; no double-buy/queued stale taps.
  g.pendingEventId=owner==Panel::Event?g.s->event.id:0;
+ g.pendingBattleStartId=(c==Command::BattleChoose||c==Command::Interact)&&owner==Panel::None&&g.waitingBattleId==g.s->battle.id?g.waitingBattleId:0;
  g.pendingInput={c,a,b,owner};g.pendingGeneration=g.renderGeneration;g.pendingAt=ui_microseconds();g.inputPending=true;
 }
 unsigned compatibility_score(unsigned,unsigned);
 void leave_opening_room();
+void battle_screen_contact(lv_event_t*){
+ // Device-level contact includes the scene, status cards, blank areas and margins.
+ // It only queues intent; game/clock/storage remain on the gameplay task.
+ if(g.s&&g.displayAwake&&g.panel==Panel::None&&g.renderedPanel==Panel::None&&g.waitingBattleId==g.s->battle.id&&g.s->battle.phase==BattlePhase::Waiting&&g.s->elapsedSecond<g.s->battle.autoAtSecond&&!needsReplacement(*g.s))g.battleTouchId=g.s->battle.id;
+}
 void encounter_contact(lv_event_t*) {
+ if(!g.ioBusy&&g.s&&g.panel==Panel::None&&g.renderedPanel==Panel::None&&g.waitingBattleId==g.s->battle.id&&g.s->battle.phase==BattlePhase::Waiting&&g.s->elapsedSecond<g.s->battle.autoAtSecond&&!needsReplacement(*g.s))g.battleTouchId=g.s->battle.id;
  if(!g.ioBusy&&g.s&&g.panel==Panel::Event&&g.renderedPanel==Panel::Event&&g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond&&g.s->elapsedSecond<g.s->interactUntilSecond)
   g.encounterTouchId=g.s->event.id;
 }
@@ -1234,6 +1242,7 @@ void path_to(Position dest, Context::Arrival arrival=Context::Arrival::None) {
 }
 bool at_egg_shrine(){return !g.monsterDistrict&&!g.homeTown&&!g.homeRoom&&!g.innRoom&&g.s->world.inTown&&currentTown(*g.s)==2&&std::abs(g.player.x-3)+std::abs(g.player.y)<=1;}
 bool near(int x, int y) { return std::abs(g.player.x - x) + std::abs(g.player.y - y) <= 1; }
+
 void npc_bubble(lv_obj_t* parent,bool quest){
   const unsigned paper=quest?0xf39abc:0xfff8e5,border=0x172c32;
   // A centered pixel balloon, entirely inside its hit area; no negative-position clipping.
@@ -3997,8 +4006,8 @@ void draw_battle() {
                           ? static_cast<unsigned>(b.autoAtSecond - g.s->elapsedSecond)
                           : 0;
     std::snprintf(n, sizeof(n), "Encounter   %us", remain);
-    label(commandBox, n, 12, 8, 325);
-    button(commandBox, "Commands", 12, 52, 320, 60, Command::BattleChoose, activeBattleSlot(*g.s));
+    g.waitingBattleId=b.id;g.battleTimerLabel=label(commandBox,n,12,8,325);
+    auto* takeCommand=button(commandBox,"Commands",12,42,320,80,Command::BattleChoose,activeBattleSlot(*g.s));lv_obj_set_ext_click_area(takeCommand,10);
   } else {
     button(commandBox, "Attack", 8, 8, 164, 52, Command::BattleAttack);
     button(commandBox, "Spells", 180, 8, 164, 52, Command::Open, static_cast<int>(Panel::Spells));
@@ -4180,6 +4189,7 @@ void render() {
   RenderTiming timing;++g.performance.renders;++g.renderGeneration;
   if (!g.s || !g.root)
     return;
+  g.battleTimerLabel=nullptr;g.waitingBattleId=0;
   g.batteryLabel=nullptr;for(auto& layer:g.batteryLayers)layer=nullptr;g.quantityLabel=g.totalLabel=nullptr;
   g.dirty = false;
   for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER)lv_indev_set_scroll_limit(input,g.panel==Panel::Map?8:20);
@@ -4482,6 +4492,11 @@ bool model_changed() {
   return (g.s->battle.phase == BattlePhase::Waiting) &&
          g.s->elapsedSecond != g.observed.elapsedSecond;
 }
+bool stable_waiting_battle_view(){
+ if(!g.s||g.panel!=Panel::None||g.renderedPanel!=Panel::None||!g.observedValid||!g.battleTimerLabel||g.waitingBattleId!=g.s->battle.id||g.s->battle.phase!=BattlePhase::Waiting||needsReplacement(*g.s)||g.s->partyCount!=g.observed.partyCount||std::memcmp(g.s->party,g.observed.party,sizeof(g.s->party))||std::memcmp(&g.s->battle,&g.observed.battle,sizeof(Battle)))return false;
+ const auto slot=activeBattleSlot(*g.s);const auto& now=g.s->monsters[g.s->party[slot]];const auto& old=g.observed.monsters[g.observed.party[slot]];
+ return now.id==old.id&&now.hp==old.hp&&now.mp==old.mp&&now.sleeping==old.sleeping;
+}
 bool stable_encounter_view(){
  return g.s&&g.panel==Panel::Event&&g.renderedPanel==Panel::Event&&g.body&&g.observedValid&&
    g.s->event.type!=EncounterType::None&&g.s->event.type==g.observed.event.type&&
@@ -4671,6 +4686,7 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Interact:
+    if(g.panel==Panel::None&&any_battle()){if(g.s->battle.phase==BattlePhase::Waiting||(g.waitingBattleId==g.s->battle.id&&g.s->battle.phase==BattlePhase::Manual))command(Command::BattleChoose,activeBattleSlot(*g.s),0);break;}
     if(g.panel==Panel::FamilyTree){command(Command::FamilyRoot,0,0);break;}
     if(g.panel==Panel::Dialogue&&g.noticeMore){g.noticeStart=g.noticeNext;g.bodyScroll=0;g.body=nullptr;g.dirty=true;break;}
     if (g.resetConfirm && g.panel == Panel::Dialogue) {
@@ -5574,13 +5590,13 @@ void command(Command c, int a, int b) {
     const auto result=dispatch({ActionKind::Arena});if(result)close();else hw_ui_notice("Arena",result.message);
     break;
   }
-  case Command::BattleChoose:
-    if (g.s->battle.phase == BattlePhase::Waiting&&!needsReplacement(*g.s))
-      dispatch({ActionKind::ChooseCommands});
-    if(needsReplacement(*g.s))dispatch({ActionKind::SelectReplacement,static_cast<unsigned short>(a)});
-    g.actor = activeBattleSlot(*g.s);
-    close();
-    break;
+  case Command::BattleChoose:{
+    Result chosen{};
+    if(g.s->battle.phase==BattlePhase::Waiting&&!needsReplacement(*g.s))chosen=dispatch({ActionKind::ChooseCommands});
+    else if(needsReplacement(*g.s))chosen=dispatch({ActionKind::SelectReplacement,static_cast<unsigned short>(a)});
+    if(!chosen){hw_ui_notice("Battle",chosen.message);break;}
+    g.actor=activeBattleSlot(*g.s);close();break;
+  }
   case Command::BattleAttack:
     dispatch({ActionKind::Attack, g.actor});
     next_actor();
@@ -5736,6 +5752,8 @@ void hw_ui_init(State *state, UiHooks hooks) {
   if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
   g.hooks = hooks;g.titleDismissed=!hooks.show_title;
+  for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){lv_indev_remove_event_cb_with_user_data(input,battle_screen_contact,nullptr);lv_indev_add_event_cb(input,battle_screen_contact,LV_EVENT_PRESSED,nullptr);}
+
   if (hooks.journal_read_receipt)
     g.journalReadReceipt = hooks.journal_read_receipt();
   g.dirty = true;
@@ -5780,19 +5798,25 @@ void hw_ui_init(State *state, UiHooks hooks) {
 void hw_ui_refresh() { g.dirty = true; }
 UiPerformance hw_ui_performance(){return g.performance;}
 bool hw_ui_encounter_contact_pending(std::uint32_t eventId){return g.s&&eventId&&g.encounterTouchId==eventId&&g.panel==Panel::Event&&g.s->event.id==eventId;}
+bool hw_ui_battle_contact_pending(std::uint32_t battleId){return g.s&&battleId&&g.battleTouchId==battleId&&g.panel==Panel::None&&g.s->battle.id==battleId;}
 void hw_ui_process_input(){
  if(!g.s||!g.displayAwake||g.ioBusy)return;
+ const auto battleContact=g.battleTouchId;g.battleTouchId=0;
+ if(battleContact&&g.panel==Panel::None&&g.s->battle.id==battleContact&&g.s->battle.phase==BattlePhase::Waiting&&!needsReplacement(*g.s)){
+  const auto claimed=dispatch({ActionKind::ChooseCommands});if(!claimed)hw_ui_notice("Battle",claimed.message);
+ }
  const auto contact=g.encounterTouchId;g.encounterTouchId=0;
  if(contact&&g.panel==Panel::Event&&g.s->event.id==contact&&g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond){
   const auto paused=dispatch({ActionKind::EngageEvent});if(!paused)hw_ui_notice("Encounter",paused.message);
  }
  if(!g.inputPending)return;
- const auto binding=g.pendingInput;const auto generation=g.pendingGeneration;const auto acceptedAt=g.pendingAt;const auto eventId=g.pendingEventId;g.inputPending=false;
+ const auto binding=g.pendingInput;const auto generation=g.pendingGeneration;const auto acceptedAt=g.pendingAt;const auto eventId=g.pendingEventId;const auto battleStartId=g.pendingBattleStartId;g.inputPending=false;
  const bool offerAction=binding.command==Command::TravelerAccept||binding.command==Command::InteractEvent||binding.command==Command::EncounterPause||binding.command==Command::Interact||binding.command==Command::Back||(binding.command==Command::Open&&binding.a==int(Panel::Shop));
  const bool sameOffer=offerAction&&eventId&&binding.owner==Panel::Event&&g.panel==Panel::Event&&g.s->event.id==eventId&&g.s->event.type!=EncounterType::None;
- if((generation!=g.renderGeneration&&!sameOffer)||binding.owner!=g.panel){++g.performance.stale;return;}
+ const bool sameBattleStart=battleStartId&&(binding.command==Command::BattleChoose||binding.command==Command::Interact)&&binding.owner==Panel::None&&g.panel==Panel::None&&g.s->battle.id==battleStartId&&(g.s->battle.phase==BattlePhase::Waiting||g.s->battle.phase==BattlePhase::Manual)&&!needsReplacement(*g.s);
+ if((generation!=g.renderGeneration&&!sameOffer&&!sameBattleStart)||binding.owner!=g.panel){++g.performance.stale;return;}
  const auto started=ui_microseconds();high_water(g.performance.maxQueueUs,started-acceptedAt);++g.performance.accepted;
- command(binding.command,binding.a,binding.b);
+ if(sameBattleStart)command(Command::BattleChoose,binding.a,binding.b);else command(binding.command,binding.a,binding.b);
  high_water(g.performance.maxCommandUs,ui_microseconds()-started);
 }
 bool hw_ui_begin_io(){
@@ -5974,13 +5998,14 @@ void hw_ui_tick() {
   if(g.talkUntil&&now>=g.talkUntil){g.talkUntil=0;g.dirty=true;}
   if(g.innTimerLabel){const unsigned left=innSecondsRemaining(*g.s);char text[48];std::snprintf(text,sizeof(text),"Inn rest %u:%02u",left/60,left%60);if(std::strcmp(lv_label_get_text(g.innTimerLabel),text))lv_label_set_text(g.innTimerLabel,text);}
   if(g.eventTimerLabel){char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Touch to pause: %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");if(std::strcmp(lv_label_get_text(g.eventTimerLabel),timer))lv_label_set_text(g.eventTimerLabel,timer);}
+  if(g.battleTimerLabel&&g.panel==Panel::None&&g.waitingBattleId==g.s->battle.id){char text[80];if(g.s->battle.phase==BattlePhase::Manual)std::snprintf(text,sizeof(text),"Manual control");else std::snprintf(text,sizeof(text),"Encounter   %llus",static_cast<unsigned long long>(g.s->battle.autoAtSecond>g.s->elapsedSecond?g.s->battle.autoAtSecond-g.s->elapsedSecond:0));if(std::strcmp(lv_label_get_text(g.battleTimerLabel),text))lv_label_set_text(g.battleTimerLabel,text);}
   if(g.panel==Panel::None&&!g.growthUntil&&!g.s->pendingRecruitId&&!any_battle()&&g.s->event.type==EncounterType::None&&!g.setupActive&&!opening_active()&&!g.listening&&!ui_pointer_held()){
     for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];if(g.deferredOwners[index]!=m.id){g.deferredOwners[index]=m.id;g.deferredSpells[index]=0;g.deferredLoadouts[index]=false;}if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit){if(!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}continue;}const auto pending=m.pendingSpells&~g.deferredSpells[index];if(pending){g.selected=index;g.pendingSpell=__builtin_ctz(pending);open(Panel::SpellDecision);break;}}
   }
   bool changed = model_changed();
   // Footsteps, care drift and the clock do not change a waiting traveler's
   // controls. Preserve its objects; only the countdown label updates in place.
-  if(stable_encounter_view()){g.observed=*g.s;g.dirty=false;changed=false;}
+  if(stable_encounter_view()||stable_waiting_battle_view()){g.observed=*g.s;g.dirty=false;changed=false;}
   if (changed && !g.setupActive && g.panel != Panel::Wifi && g.panel != Panel::Clock)
     g.dirty = true;
   // Keep the touched LVGL objects alive until the physical release. Deleting
@@ -6030,7 +6055,7 @@ void hw_ui_result(const Result &r) {
   }
   if(g.lastEventId&&g.s->event.type==EncounterType::None&&(g.panel==Panel::Event||g.panel==Panel::LarkMap||g.panel==Panel::LarkConfirm||g.panel==Panel::ShopAmount||g.panel==Panel::Shop)){g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}
   if(g.lastEventId&&g.s->event.type==EncounterType::None){g.lastEventId=0;if((r.events&Found)&&r.message[0])hw_ui_notice("On the trail",r.message);}
-  if(stable_encounter_view())g.observed=*g.s;else g.dirty = g.dirty || model_changed();
+  if(stable_encounter_view()||stable_waiting_battle_view())g.observed=*g.s;else g.dirty = g.dirty || model_changed();
   if((r.events&Encounter)&&g.linkSessionActive)end_link_session();
   if ((r.events & Encounter) && g.panel!=Panel::Birthday)
     g.panel = Panel::None;

@@ -151,6 +151,7 @@ std::int64_t rawClockSecond(hw::PlatformProfile& profile) {
 }
 Result synchronizeClock(State& state,hw::PlatformProfile& profile,std::int64_t& raw) {
   const auto contact=hw::protectEncounterContact(state,hw_ui_encounter_contact_pending(state.event.id));
+  const auto battleContact=hw::protectBattleContact(state,hw_ui_battle_contact_pending(state.battle.id));
   const auto synchronize=[&]()->Result {
   raw=rawClockSecond(profile);
   if(!state.settings.setupComplete) {
@@ -164,14 +165,15 @@ Result synchronizeClock(State& state,hw::PlatformProfile& profile,std::int64_t& 
   }
   return hw::advancePlatformClock(state,profile,raw,actualElapsed());
   };
-  auto result=synchronize();if(result)result.events|=contact.events;return result;
+  auto result=synchronize();if(result)result.events|=contact.events|battleContact.events;return result;
 }
-bool beginCandidate(Result& clock,bool encounterContact=false) {
+bool beginCandidate(Result& clock,bool encounterContact=false,bool battleContact=false) {
   if(liveLink&&(liveLink->active()||linkTrades.pending()))return false;
   candidate=game;candidateProfile=playerPlatform.profile();
   const auto contact=hw::protectEncounterContact(candidate,encounterContact);
+  const auto battle=hw::protectBattleContact(candidate,battleContact);
   clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
-  if(clock){clock.events|=contact.events;hw::syncDailySteps(candidateProfile,candidate);const auto progression=upgradeProgression(candidate);clock.events|=progression.events;}
+  if(clock){clock.events|=contact.events|battle.events;hw::syncDailySteps(candidateProfile,candidate);const auto progression=upgradeProgression(candidate);clock.events|=progression.events;}
   if(!clock) {savesEnabled=false;return false;}
   return true;
 }
@@ -230,7 +232,7 @@ Result dispatch(Action action) {
   const auto update=hw::network_status().update;
   if(update==hw::UpdateStage::Downloading||update==hw::UpdateStage::Ready) return locked();
   if(action.kind==ActionKind::SetSleepSchedule&&!game.settings.setupComplete)return locked();
-  Result clock{};if(!beginCandidate(clock,action.kind==ActionKind::EngageEvent&&!action.a))return locked();
+  Result clock{};if(!beginCandidate(clock,action.kind==ActionKind::EngageEvent&&!action.a,action.kind==ActionKind::ChooseCommands))return locked();
   const auto priorEvent=candidate.event;
   auto r=act(candidate,action,&familyArchive);
   if(r)r.events|=clock.events;

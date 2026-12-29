@@ -262,3 +262,20 @@ panels retain stale-input rejection. Actual pointer tests cover an 18px drift,
 press-to-clock scheduling, queued release across redraw, drag-off cancellation,
 all travelers, cache/shop, stale replacement and unattended expiry. This patch
 retains the stage-specific Dex fix from 0.1.104, unchanged saves and milestones.
+
+## Any-touch battle takeover (0.1.106)
+
+Any pointer contact on the displayed wild-battle countdown queues manual control,
+including status cards, scenery, blank command space and scaled screen margins.
+The input-device callback queues intent only. Native/browser clock synchronization
+claims the same battle ID before catch-up can start auto-battle. ChooseCommands
+spends no attack, spell, item, turn or pause-save; unattended openings retain the
+existing automatic outcome. An in-place Manual control label acknowledges touch
+while held, without replacing objects under the finger.
+
+Waiting-battle buttons and the timer remain stable across footsteps and countdown
+ticks. The Commands action is 80px tall. A copied opening action survives harmless
+redraws only for the same active battle. Failures stay visible instead of being
+hidden by closing the panel. Offer-touch fixes, Dex collection, arena rules and
+save layouts remain unchanged. Tests use real 410x502 pointer input, all action
+corners and screen regions, delayed clock catch-up and no-turn/no-save checks.

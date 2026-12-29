@@ -9,4 +9,10 @@ inline hearthwild::Result protectEncounterContact(hearthwild::State& state,bool 
   return act(state,{ActionKind::EngageEvent});
  return {};
 }
+inline hearthwild::Result protectBattleContact(hearthwild::State& state,bool contact){
+ using namespace hearthwild;
+ if(contact&&state.battle.phase==BattlePhase::Waiting&&state.elapsedSecond<state.battle.autoAtSecond&&!needsReplacement(state))
+  return act(state,{ActionKind::ChooseCommands});
+ return {};
+}
 }
