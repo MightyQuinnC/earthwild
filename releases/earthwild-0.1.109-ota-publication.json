@@ -1,0 +1,34 @@
+{
+  "version": "0.1.109",
+  "source_commit": "de1b659408f93f6833d7da18c6fe3929a57c68f5",
+  "site_source_commit": "75f1681be40ccefea32bb10d3e1b32dbd655cf66",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_91091bd9ceb48191a0b7122439e1673c",
+  "deployment_id": "appgdep_6b3407efd9108191a070816771a7fcb8",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 109,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.109.bin",
+    "format": 1,
+    "sha256": "d57369279462b2f738e408adda2797f4b7b907bce14a265cfae2db119f39c2a1",
+    "size": 13629760,
+    "version": "0.1.109"
+  },
+  "changes": [
+    "Growth/level-up cue replaced by two90ms880Hz beeps with70ms silence;250ms total, using the existing smooth generated-tone path. No added audio asset.",
+    "Watch and both browser shells share the double beep. Level-up screen/stat/skill notification and game rules remain unchanged from0.1.108.",
+    "Guides refreshed at17 strategy pages and one US Letter quickstart; affected strategy page and version/source pages plus complete quickstart visually checked."
+  ],
+  "validation": [
+    "Actual audio-worker lifecycle test checks both pitches/durations/volumes and silence, output lease cancellation/mute/PTT recovery.",
+    "Node executes real phone/handheld sound functions, checks exactly two oscillators at880Hz,160ms start spacing,250ms audible duration and voice cleanup; battle sounds remain covered.",
+    "Native watch206 and437-source WebAssembly builds pass; app/browser/update identities0.1.109/build109, release mismatch guards pass.",
+    "Both guide source/version/checksum validators pass.",
+    "Anonymous live HTTPS manifest signature and full firmware size/SHA256 verified; release notes correct and prior0.1.108 retained."
+  ],
+  "save_preservation": "No core/game/save/schema/journal/partition changes from0.1.108. No player-save access, reset, erase or device flashing.",
+  "ota_slot_bytes": 13631488,
+  "ota_free_bytes": 1728,
+  "sd_expansion": "Excluded; remains a separate unreleased prototype until owner is ready.",
+  "physical_watch_test": "Not performed; ready for owner OTA testing."
+}
