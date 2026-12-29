@@ -6,7 +6,7 @@
   "cookbook_pages": 7,
   "ordinary_bag_items": 15,
   "version": "0.1.108",
-  "source_commit": "9fe2e1d736b54530f9b6c9f0dfe6b689cbb841d6",
+  "source_commit": "751c76f8bfe400715c35986c509d8c0d6f649926",
   "inputs_sha256": {
     "assets/title/earthwild-cover-chapter-1.png": "f61f3191ef6a2e0f0bf4d9e028220455d28d59a6ec7bf1804556596b499e1cee",
     "assets/travelers/trail-travelers.png": "f000029494273840262a9bbb78276e9de0f68237996c22620388c26427a15c06",
@@ -117,5 +117,5 @@
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
     "hardware/esp32/firmware/web/wasm_main.cpp": "28d49450be799a3cf7b78bc93a9d635e6c8f7c180e6ab261eef2e1edd2cb7c22"
   },
-  "pdf_sha256": "242aa275a9eee724058befc9bf390dee7187e355bc549b2e95a25d15a40de062"
+  "pdf_sha256": "2b94969ab35318056de336f2e5b515c51f4f183a5c350151ec5778ee29261e44"
 }

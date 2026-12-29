@@ -1,0 +1,40 @@
+{
+  "version": "0.1.108",
+  "source_commit": "751c76f8bfe400715c35986c509d8c0d6f649926",
+  "site_source_commit": "500f3bc2bd657ce078e24644a82516f3a7fd6eb9",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_ac1f09ad0c0081918c138f13c41ebeda",
+  "deployment_id": "appgdep_6b33e182bab481919dd16bf4bb3f517b",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 108,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.108.bin",
+    "format": 1,
+    "sha256": "150c82903631498adc96026955dde89ce58a858570a337b5a54d601658ae5864",
+    "size": 13629840,
+    "version": "0.1.108"
+  },
+  "changes": [
+    "Monster Dex: two species per fixed swipe page, Baby/Young/Adult columns; only collected forms colored, collected details tappable.",
+    "Wild species pools mix Baby1-9, Young10-19 and Adult20-40; existing terrain/time/rare/breed-only rules and weak-party power cap remain. Invited monsters retain encountered level and stage; battle art matches the growth stage.",
+    "New encounter targets scale old draws by0.8: day120-480, dusk120-400, night120-240 progressing steps, about25% more encounters. Saved countdowns finish unchanged; event-type proportions retained.",
+    "Awake living nonparty stable residents earn10% of normal walking and victory XP, once per reward rather than per party member. Fractional tenths persist across saves, minutes and daily resets. Eggs/KO/sleep/deep-sleep excluded. No affection or Team Bond from allowance.",
+    "Existing overall player-affection meter shares a10-point positive-gain allowance per monster per calendar day across care/walking/battles/talking; reload/spam/clock relabel cannot reset it. Existing affection is retained. Care needs refill normally.",
+    "Each parent adds up to1.00 percentage point to perfect-IV odds from its overall affection, alongside Team Bond, perfect parents, gifts and Link. Ordinary full-affection parents plus Team Bond100 give2.55% before gifts; never guaranteed.",
+    "Strategy guide refreshed to17 visually reviewed pages; quick start remains one US Letter page with current synthetic screenshots. SD expansion excluded; all graphics stay embedded."
+  ],
+  "validation": [
+    "Full host suite completed across two logs; core3619/catalog4693/calendar2791 checks, save journals/paired sidecars/archives, radio/power/step regressions, browser persistence and Link battle/trade/breeding interruption cases pass.",
+    "Final10-point cap rechecked with affection_pacing, stable_xp, complete core/calendar/growth/duel/travel suites and care meters; frozen saves retained and ABI stable.",
+    "Mixed-stage generation/recruitment tested across five terrains and3000 seeds, stage/level/Dex persistence, no existing monster changes, guardian/arena art retained.",
+    "Actual410x502 LVGL suite passes:76 panels,628 visible actions,zero geometry issues; fixed Dex pages, encounters, Bond Time, inn, map, queued touch, goodbye and spell choices.",
+    "Native ESP-IDF watch206 and437-source WebAssembly builds pass; native embedded identity0.1.108/build108; signed application within unchanged OTA slot.",
+    "Guides fingerprint/version/checksum checks pass; all17 strategy pages and complete one-page quickstart visually inspected; changed final pages inspected again.",
+    "Anonymous production HTTPS verified release/manifest identity and signature, full firmware size/SHA256,10-point cap release notes,no SD metadata/requirement and retained0.1.107 binary."
+  ],
+  "save_preservation": "State5=13888,Monster128,Battle64,Inventory28,journal bank3 and partitions unchanged. Existing affection and monsters not reset. Bounded activity allowances use tagged unused upper bits of the existing away-minute clock; original low20-bit duration retained. No device access, erase, reset or USB flash.",
+  "ota_slot_bytes": 13631488,
+  "ota_free_bytes": 1648,
+  "sd_expansion": "Excluded and held separately pending owner microSD readiness and physical testing; never published as0.1.108.",
+  "physical_watch_test": "Not performed. Published OTA ready for owner testing."
+}
