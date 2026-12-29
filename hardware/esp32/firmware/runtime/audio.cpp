@@ -181,8 +181,7 @@ void task(void*) {
       case Sound::Ice: note(1760,35,1400);note(2093,65,1300);break;
       case Sound::Heal: note(523,40);note(659,40);note(1047,70);break;
       case Sound::Growth: {
-        const float melody[]={523,659,784,1047,988,880,784,1047,1319};
-        for(unsigned i=0;i<9;++i) note(melody[i],i==8?1400:540,1700);
+        note(880,90,1700);note(0,70,0);note(880,90,1700);
         break;
       }
     }
