@@ -1,0 +1,41 @@
+{
+  "version": "0.1.107",
+  "source_commit": "a9650d622f1eb73d86569637edab14b2e2ff0e33",
+  "site_source_commit": "17a2de765cdd561105ae35323f3b865d72381b4c",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_a0e4fcab20488191adab46dbe540e2ef",
+  "deployment_id": "appgdep_6b33538329cc819196814612638a7084",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 107,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.107.bin",
+    "format": 1,
+    "sha256": "0416ca7b6dc743fb18328786aeb71f9de51eb84c7e4587c1a784f6d00a2e7e84",
+    "size": 13628336,
+    "version": "0.1.107"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.106 retained",
+  "changes": [
+    "Four-star Silverdrop, a distinct caught-stage Dex entry with all three growth forms and mood expressions, rendered from existing Dewdrop pixels with a cached silver palette. No new sprite sheets.",
+    "Northwest 2x2-only wild encounters: 3 HP, attack25%/damage-spell10% hit rates, at most1 damage,20% flee on enemy turns,2500 XP per party monster on KO, invitation capped5/1000 including meat; no XP or gold on flee.",
+    "Dewdrop+Dewdrop tenth breeding generation becomes Silverdrop only when BOTH entire pedigrees contain exclusively Dewdrops and every branch to both parents spans at least nine prior breeding generations. Preview, local eggs and Link use real verified ancestry, not generic grade. Missing records block costs; mixed or short families do not qualify.",
+    "Level-up celebration queues actual before/after stats, level and new skills, with one existing Growth ding; A/tap advances, B dismisses, pending Keep/Dump remains intact.",
+    "Lanternford capped1-star; Copperbell/Mossmarket capped2-star;3/4-star merchandise merchant-only. Herb retains existing medicine inventory ID/effect; Meat/Herb/Wing1-star. Wing sold for20, Star Roast180 and Revival seed250 gold. Existing inventory unchanged.",
+    "Lossless title compression preserves approved decoded RGB565 CRC and dimensions; title RAM released after dismissal. No music/sound removed.",
+    "Strategy guide refreshed at16 pages and quick-start at one US Letter page with fresh synthetic-game screenshots; source commit linked in final guide."
+  ],
+  "validation": [
+    "Host regression sections completed after updating tests for new stock/catalog/schema: core2633 checks, catalog4693, calendar2791, growth, duel/travel, save journal/paired sidecars, archives, recovery, radio/power/steps, browser storage, platform clock/settings, arenas and Link interruption cases.",
+    "Frozen actual State4 0.1.106 payload authenticates/imports with byte-identical monsters, lineage, inventory, world, old ownership/stage flags and root identity; State5 roundtrip, corruption and reserved slots rejected. Older frozen imports and interrupted paired migrations pass.",
+    "Full2046-ancestor fixture verifies tenth-generation preview and actual local/Link Silverdrop eggs, opposite parent order, one mixed ancestor, short branch, missing archived-history atomic refusal and no generic-grade shortcut.",
+    "Silverdrop combat tests: northwest exclusivity, evasion/damage, exact-once2500 XP and checkpoints, no XP/gold on flee, rare meat-assisted invitation and saved battle validity.",
+    "Actual410x502 LVGL suite:76 panels/624 visible actions/zero geometry issues, level notification/ding/navigation/Keep-Dump,15 silver mood-stage silhouettes and alpha, bounded cache, encounters, map/inn/Bond Time/goodbye/storage touch regressions; title exact CRC/release/reload.",
+    "Birthday v3 Silverdrop portraits and v1/v2 card compatibility verified.",
+    "Native ESP-IDF watch206 and437-source WebAssembly builds pass; embedded app/browser/OTA identities0.1.107/build107.",
+    "Anonymous production signed manifest, complete firmware size/SHA256, release page and retained0.1.106 app verified."
+  ],
+  "save_preservation": "Automatic authenticated State4->State5 field-wise migration (13864->13888 bytes); current live catalog22 with24 reserved slots. Monster128/archive/journal bank3 and partitions unchanged. No reset, erase, player-save access or USB flash. Existing monsters, full ancestry, inventory, discoveries, settings, Wi-Fi and cards retained.",
+  "ota_slot_bytes": 13631488,
+  "ota_free_bytes": 3152,
+  "physical_watch_test": "Not performed. Published OTA is ready for owner testing."
+}
