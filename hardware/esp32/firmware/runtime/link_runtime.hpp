@@ -28,7 +28,7 @@ class LinkRuntime{
   LinkPassport a,b;view_.breedValid=false;
   if(!decodePassport(localPassport_,a)||!decodePassport(peerPassport_,b)){fail("Family history could not be checked.");return;}
   const auto& host=view_.hosting?a:b;const auto& guest=view_.hosting?b:a;
-  const auto reason=linkBreedPairReason(host,guest);const auto plan=breedingSpellOptions(host.monster,guest.monster);
+  const auto reason=linkBreedPairReason(host,guest);const auto plan=linkBreedOptions(host,guest);
   view_.childSpecies=plan.childSpecies;view_.availableInherited=plan.inheritedMask;view_.inherited&=plan.inheritedMask;view_.breedValid=!reason;
   unsigned count=0;for(auto bits=plan.inheritedMask;bits;bits&=bits-1)++count;
   view_.needsSpellChoice=count>3;view_.spellsReviewed=false;if(count<=3&&!view_.inherited)view_.inherited=plan.inheritedMask;

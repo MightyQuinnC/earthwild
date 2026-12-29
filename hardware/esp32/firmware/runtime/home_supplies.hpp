@@ -9,7 +9,7 @@ inline const HomeRecipe homeRecipes[]={
  {"Travel rations",{0,8,0},{1,1,0},0,2},
  {"Glazed Meat",{1,10,8},{2,2,2},2,1},
  {"Star Roast",{2,10,8},{2,4,3},3,1},
- {"Medicine",{0,10,8},{2,1,1},4,1},
+ {"Herb",{0,10,8},{2,1,1},4,1},
  {"Ether",{10,0,8},{3,1,1},5,1},
  {"Revival seed",{10,0,9},{4,2,2},11,1}
 };
@@ -39,7 +39,7 @@ inline bool grantDiscoveryMilestones(hearthwild::State& s,PlatformProfile& p){
  }
  const bool changed=before!=p.learnedHints||old!=s.knownRecipeHints;if(changed)hearthwild::sealState(s);return changed;
 }
-inline const char* homeItemNames[]={"Food","Meat","Glazed Meat","Star Roast","Medicine","Ether","Wings","Gifts","Wood","Stone","Magic dust","Revival seeds"};
+inline const char* homeItemNames[]={"Food","Meat","Glazed Meat","Star Roast","Herb","Ether","Wings","Gifts","Wood","Stone","Magic dust","Revival seeds"};
 inline std::uint16_t* homeItem(hearthwild::State& s,unsigned i){
  auto& v=s.inventory;switch(i){case 0:return &v.food;case 1:return &v.treats[0];case 2:return &v.treats[1];case 3:return &v.treats[2];case 4:return &v.medicine;case 5:return &v.ether;case 6:return &v.feathers;case 7:return &v.gifts;case 8:return &v.wood;case 9:return &v.stone;case 10:return &v.dust;case 11:return &v.revivals;default:return nullptr;}
 }

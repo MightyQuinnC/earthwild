@@ -9,8 +9,8 @@ inline hearthwild::ShopOffer bondGiftOffer(const hearthwild::State& s,unsigned t
  if(tier==1)return shopOffer(s,ShopItem::Gift);
  const bool shop=shopOffer(s,ShopItem::Food).available;
  const unsigned prices[]={0,15,120,600,2400};bool available=false;
- if(shop&&tier==2)available=s.world.guardianDefeated[2];
- if(shop&&tier==3)available=s.world.townRestored[2]||(s.event.type==EncounterType::Merchant&&s.world.guardianDefeated[2]);
+ if(shop&&tier==2)available=s.event.type==EncounterType::Merchant?s.world.guardianDefeated[0]:(currentTown(s)>=1);
+ if(shop&&tier==3)available=s.event.type==EncounterType::Merchant&&s.world.guardianDefeated[2];
  if(shop&&tier==4)available=s.event.type==EncounterType::Merchant&&s.world.guardianDefeated[0]&&s.world.guardianDefeated[1]&&s.world.guardianDefeated[2]&&s.event.id%20==0;
  return {bondGiftName(tier),static_cast<std::uint16_t>(tier<=4?prices[tier]:0),available};
 }

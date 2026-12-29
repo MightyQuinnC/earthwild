@@ -11,7 +11,7 @@ using namespace hearthwild;
 namespace {
 unsigned checks=0;
 void check(bool yes,const char* what){++checks;if(!yes){std::fprintf(stderr,"FAIL: %s\n",what);std::exit(1);}}
-void good(State& s,Action a){const auto r=act(s,a);if(!r){std::fprintf(stderr,"Action %u failed: %s\n",unsigned(a.kind),r.message);std::exit(1);}check(validateState(s),"successful action remains valid");}
+void good(State& s,Action a){const auto r=act(s,a);if(!r){std::fprintf(stderr,"Action %u failed: %s\n",unsigned(a.kind),r.message);std::exit(1);}if(!validateState(s)){std::fprintf(stderr,"Invalid successful action %u\n",unsigned(a.kind));}check(validateState(s),"successful action remains valid");}
 void place(State& s,unsigned x,unsigned y,bool town=false){s.world.x=x;s.world.y=y;s.world.inTown=town;s.world.visited[y*9+x]=s.world.revealed[y*9+x]=1;for(unsigned i=0;i<3;i++)if(x==(i==0?4:i==1?7:2)&&y==(i==0?1:i==1?4:7))s.world.townDiscovered[i]=1;sealState(s);}
 void fixtureSchedule(Monster& m){std::uint8_t plan[kNaturalSpellLimit];naturalSpellPlan(m.species,plan);for(unsigned i=0;i<kNaturalSpellLimit;++i)m.naturalLearnLevels[i]=spellDefinition(plan[i]).minLearnLevel;}
 unsigned addMonster(State& s,unsigned species,Sex sex,unsigned pa=0,unsigned pb=0){const unsigned idx=s.monsterCount++;auto& m=s.monsters[idx];m={};m.id=s.nextMonsterId++;m.lineageId=m.id;std::uint64_t gen=1;for(unsigned i=0;i<s.lineageCount;++i)if(s.lineage[i].id==pa||s.lineage[i].id==pb)gen=std::max(gen,s.lineage[i].generation+1);s.lineage[s.lineageCount++]={m.id,pa,pb,gen};++s.ownedSpecies[species];m.species=species;m.sex=static_cast<unsigned>(sex);m.stage=3;m.growth=100;m.level=1;m.bond=80;m.cleanliness=80;m.activeSpells[0]=static_cast<unsigned>(kSpecies[species].spell);m.activeCount=1;m.spellHistory=1u<<m.activeSpells[0];m.naturalSpells=m.naturalHistory=m.spellHistory;fixtureSchedule(m);m.passives[0]=0;m.passiveCount=1;std::snprintf(m.nickname,20,"%s",kSpecies[species].name);m.hp=stats(m).hp;m.mp=stats(m).mp;s.catalog[species]=1;sealState(s);return idx;}
@@ -88,7 +88,7 @@ void testResourcesAndRecovery(){
  check(batches.totalSteps==600&&batches.inventory.wood==2&&batches.inventory.stone==1,"stone rewards accumulate across small sensor batches");
  batches.inventory.gold=0;batches.inventory.food=0;batches.inventory.medicine=0;batches.monsters[0].hp=1;batches.monsters[0].wakeLockedUntilMinute=batches.wallMinute+120;sealState(batches);
  check(bool(addSteps(batches,1500)),"poor party can earn supplies while camping");check(batches.inventory.gold==0,"walking alone does not fund shopping");batches.inventory.gold=33;batches.event={EncounterType::Merchant,batches.nextBattleId++,0};sealState(batches);good(batches,{ActionKind::BuyMedicine});good(batches,{ActionKind::InteractEvent});good(batches,{ActionKind::UseMedicine,0});check(batches.monsters[0].hp>1,"earned gold buys merchant medicine to recover from1HP");
- check(bool(addSteps(batches,1800)),"walking keeps supplying materials");batches.monsters[0].mp=0;sealState(batches);const auto home=batches;check(act(batches,{ActionKind::BuyEther}).error==Error::NeedTown&&std::memcmp(&batches,&home,sizeof(batches))==0,"Hearth has no shop");batches.world.guardianDefeated[0]=1;place(batches,4,1,true);good(batches,{ActionKind::BuyEther});good(batches,{ActionKind::UseEther,0});check(batches.monsters[0].mp>0,"magic supplies are replenishable in relit Lanternford");
+ check(bool(addSteps(batches,1800)),"walking keeps supplying materials");batches.monsters[0].mp=0;sealState(batches);const auto home=batches;check(act(batches,{ActionKind::BuyEther}).error==Error::NeedTown&&std::memcmp(&batches,&home,sizeof(batches))==0,"Hearth has no shop");batches.world.guardianDefeated[0]=1;batches.world.townDiscovered[0]=1;batches.world.guardianDefeated[1]=1;place(batches,7,4,true);good(batches,{ActionKind::BuyEther});good(batches,{ActionKind::UseEther,0});check(batches.monsters[0].mp>0,"magic supplies are replenishable in relit Copperbell");
 }
 Action shopAction(ShopItem item){
  switch(item){
@@ -100,6 +100,7 @@ Action shopAction(ShopItem item){
  case ShopItem::Ether:return {ActionKind::BuyEther};
  case ShopItem::Revival:return {ActionKind::BuyRevival};
  case ShopItem::Gift:return {ActionKind::BuyGift};
+ case ShopItem::Wing:return {ActionKind::BuyWing};
  default:return {ActionKind::BuyTreat,3};
  }
 }
@@ -113,19 +114,20 @@ unsigned shopStock(const State& s,ShopItem item){
  case ShopItem::Ether:return s.inventory.ether;
  case ShopItem::Revival:return revivalCount(s);
  case ShopItem::Gift:return s.inventory.gifts;
+ case ShopItem::Wing:return s.inventory.feathers;
  default:return 0;
  }
 }
 void testShopCatalog(){
- static constexpr unsigned prices[]={8,12,30,60,15,18,15,25};
- static constexpr unsigned tiers[]={0,0,2,3,0,1,2,0};
+ static constexpr unsigned prices[]={8,12,30,180,15,18,15,250,20};
+ static constexpr unsigned tiers[]={0,0,1,3,0,1,0,1,0};
  for(unsigned tier=0;tier<4;++tier){
   auto s=createBabyFixture();s.inventory.gold=10000;
   if(tier){s.world.guardianDefeated[tier-1]=1;place(s,tier==1?4:tier==2?7:2,tier==1?1:tier==2?4:7,true);}else sealState(s);
   for(unsigned i=0;i<static_cast<unsigned>(ShopItem::Count);++i){
    const auto item=static_cast<ShopItem>(i);const auto before=s;const auto offer=shopOffer(s,item);
    check(offer.price==prices[i]&&offer.name&&offer.name[0],"shop catalog exposes authoritative name and price");
-   check(offer.available==(tier>0&&tier>=tiers[i]),"physical town shop has exactly its progression tier stock");
+   check(offer.available==(tier>0&&shopItemStars(item)<=(tier==1?1u:2u)),"physical town shop has exactly its progression tier stock");
    const auto r=act(s,shopAction(item));
    if(offer.available){check(bool(r)&&s.inventory.gold==before.inventory.gold-offer.price&&shopStock(s,item)==shopStock(before,item)+1,"available shop offer charges listed price and grants exactly one item");check(s.rng==before.rng&&validateState(s),"shop purchase leaves RNG alone and seals valid save");}
    else check(r.error==(tier?Error::Locked:Error::NeedTown)&&std::memcmp(&s,&before,sizeof(s))==0,"unavailable tier rejects without charging or changing save");
@@ -139,7 +141,7 @@ void testShopCatalog(){
  check(!shopOffer(road,ShopItem::Food).available&&act(road,{ActionKind::BuyFood}).error==Error::NeedTown&&std::memcmp(&road,&camp,sizeof(road))==0,"ordinary trail camp has no remote shop");
  for(unsigned tier=0;tier<4;++tier){
   auto merchant=createBabyFixture();place(merchant,4,3);merchant.event={EncounterType::Merchant,1,0};merchant.inventory.gold=10000;
-  if(tier){merchant.world.guardianDefeated[tier-1]=1;merchant.world.townDiscovered[tier-1]=1;}sealState(merchant);
+  for(unsigned t=0;t<tier;++t){merchant.world.guardianDefeated[t]=1;merchant.world.townDiscovered[t]=1;}sealState(merchant);
   for(unsigned i=0;i<static_cast<unsigned>(ShopItem::Count);++i){const auto item=static_cast<ShopItem>(i);const auto before=merchant;const auto offer=shopOffer(merchant,item);check(offer.available==(tier>=tiers[i]),"explicit merchant stock follows relit region progression");const auto r=act(merchant,shopAction(item));if(offer.available)check(bool(r)&&merchant.inventory.gold==before.inventory.gold-prices[i]&&merchant.event.type==EncounterType::Merchant,"merchant purchases are explicit and preserve encounter until leave");else check(r.error==Error::Locked&&std::memcmp(&merchant,&before,sizeof(merchant))==0,"merchant cannot bypass rare item progression");}
  }
  auto empty=createBabyFixture();empty.event={EncounterType::Merchant,1,0};empty.inventory.gold=7;sealState(empty);const auto poor=empty;check(act(empty,{ActionKind::BuyFood}).error==Error::NotEnoughGold&&std::memcmp(&empty,&poor,sizeof(empty))==0,"listed offer still requires enough gold atomically");
@@ -273,7 +275,7 @@ void sealLegacy(legacy_v1::State& s){
  for(unsigned i=0;i<offsetof(legacy_v1::State,crc);++i){crc^=bytes[i];for(unsigned b=0;b<8;++b)crc=(crc>>1)^(0xedb88320u&(~(crc&1u)+1u));}s.crc=~crc;
 }
 void testThreeEquippedSpellChoices(){
- check(kSaveVersion==4&&sizeof(State)==13864&&sizeof(Monster)==128,"version2 expands spell metadata while retaining frozen version1 migration");
+ check(kSaveVersion==5&&sizeof(State)==13888&&sizeof(Monster)==128,"version2 expands spell metadata while retaining frozen version1 migration");
  for(unsigned species=0;species<kSpeciesCount;++species){
   const auto planned=naturalSpellMask(species);check(spellBits(planned)==3,"every species has exactly three planned natural spell types");
   auto s=createBabyFixture();auto& m=s.monsters[0];s.catalog[0]=0;s.catalog[species]=1;s.ownedSpecies[0]=0;s.ownedSpecies[species]=1;m.species=species;m.activeCount=0;m.spellHistory=m.pendingSpells=m.naturalSpells=m.naturalHistory=0;fixtureSchedule(m);m.hp=stats(m).hp;m.mp=stats(m).mp;m.sleepStartHp=m.hp;m.sleepStartMp=m.mp;m.growth=99;m.stage=2;sealState(s);good(s,{ActionKind::Play,0});check(m.stage==2&&m.activeCount==0,"care alone cannot advance growth or unlock a spell");
@@ -298,7 +300,7 @@ void testLegacySpellPayloadMigration(){
  std::string path=__FILE__;path.resize(path.find_last_of("/\\")+1);path+="fixtures/v1-spells-state.bin";
  auto* fixture=std::fopen(path.c_str(),"rb");check(fixture!=nullptr,"frozen version1 spell fixture is present");legacy_v1::State old{};check(std::fread(&old,sizeof(old),1,fixture)==1,"read exact9536byte version1 fixture");std::fclose(fixture);const auto original=old;
  check(old.version==1&&old.monsters[2].activeCount==4&&old.monsters[0].hp==250&&validateStatePayload(&old,sizeof(old)),"real archived version1 fixture authenticates old four-spell and uncapped-stat record");
- auto imported=createBabyFixture(99);const auto r=importStatePayload(&old,sizeof(old),imported);check(bool(r)&&(r.events&Changed)&&imported.version==4&&validateState(imported),"raw version1 import produces strict valid current state");check(std::memcmp(&old,&original,sizeof(old))==0,"import never mutates immutable version1 source for rollback");
+ auto imported=createBabyFixture(99);const auto r=importStatePayload(&old,sizeof(old),imported);check(bool(r)&&(r.events&Changed)&&imported.version==5&&validateState(imported),"raw version1 import produces strict valid current state");check(std::memcmp(&old,&original,sizeof(old))==0,"import never mutates immutable version1 source for rollback");
  const auto& child=imported.monsters[2];check(child.activeCount==4&&child.activeSpells[0]==1&&child.activeSpells[1]==0&&child.activeSpells[2]==2&&child.activeSpells[3]==3&&child.naturalSpells==3,"old four active spells retain order and infer natural versus inherited origin");SpellMask newlyDue=0;std::uint8_t planned[3];naturalSpellPlan(child.species,planned);for(unsigned n=0;n<3;++n)if(child.level>=child.naturalLearnLevels[n]&&!(old.monsters[2].spellHistory&(1u<<planned[n])))newlyDue|=1u<<planned[n];check(child.pendingSpells==newlyDue&&child.spellHistory==(15u|newlyDue)&&child.growthShownStage==1&&child.naturalHistory==(3u|newlyDue),"new crossed level thresholds queue without replacing grandfathered spells or growth ceremonies");
  check(imported.monsters[0].hp==100&&imported.monsters[0].mp==60&&child.hp==100&&child.mp==100&&imported.battle.enemyMaxHp==(old.battle.guardian?old.battle.enemyMaxHp:100)&&imported.battle.enemyHp==75,"legacy spell import also clamps stats without healing any under-cap current value");check(imported.rng==old.rng&&imported.totalSteps==old.totalSteps&&imported.elapsedSecond==old.elapsedSecond&&imported.wallMinute==old.wallMinute&&imported.savedWallSecond==old.savedWallSecond&&imported.inventory.gold==old.inventory.gold&&imported.monsters[0].xp==777,"spell migration preserves RNG clocks steps gold and XP");
  check(imported.monsterCount==3&&imported.partyCount==2&&imported.party[0]==old.party[0]&&imported.party[1]==old.party[1]&&imported.monsters[0].partnerId==2&&imported.monsters[1].partnerId==1&&imported.lineage[2].parentA==1&&imported.lineage[2].parentB==2&&imported.battle.phase==BattlePhase::Manual&&imported.battle.commandMask==1&&imported.battle.id==8,"family graph party lifelong bonds and in-progress manual commands survive migration");
@@ -329,7 +331,7 @@ void testFixedSpellsRandomSchedulesAndStars(){
  auto item=createBabyFixture();adult(item.monsters[0]);item.monsters[0].level=100;item.monsters[0].passives[1]=static_cast<unsigned>(Passive::Kindheart);item.monsters[0].passiveCount=2;item.monsters[0].hp=1;sealState(item);good(item,{ActionKind::UseMedicine,0});check(item.monsters[0].hp==55,"Kindheart retains its20percent benefit on medicine items only");
  unsigned variations=0;unsigned first=0;
  for(unsigned seed=1;seed<=32;++seed){auto s=createBabyFixture(seed);const auto& m=s.monsters[0];std::uint8_t plan[3];naturalSpellPlan(m.species,plan);for(unsigned n=0;n<3;++n){const auto& def=spellDefinition(plan[n]);check(m.naturalLearnLevels[n]>=def.minLearnLevel&&m.naturalLearnLevels[n]<=def.maxLearnLevel,"newborn learning schedules stay inside each fixed spell band");}const unsigned value=m.naturalLearnLevels[0]*10000u+m.naturalLearnLevels[1]*100u+m.naturalLearnLevels[2];if(seed==1)first=value;else variations+=value!=first;const auto rng=s.rng;auto restored=createBabyFixture();const auto loaded=importStatePayload(&s,sizeof(s),restored);check(bool(loaded)&&loaded.events==0&&restored.rng==rng&&std::memcmp(restored.monsters[0].naturalLearnLevels,m.naturalLearnLevels,3)==0,"reload preserves random schedule exactly without RNG consumption");}check(variations>0,"different new monsters do not all learn at fixed shared levels");
- check(speciesStars(0)==1&&speciesStars(6)==2&&speciesStars(2)==3&&speciesStars(9)==3&&speciesStars(11)==3&&speciesStars(19)==4,"monster rarity separates common rare boss and secret unicorn");for(unsigned sp=0;sp<kSpeciesCount;++sp){std::uint8_t plan[3];naturalSpellPlan(sp,plan);unsigned premium=0;for(const auto id:plan)premium+=spellDefinition(id).signature;check(premium==(speciesStars(sp)>=3?1u:0u),"rare monsters have exactly one exclusive signature among their three natural spells");if(speciesStars(sp)>=3)check(wildEncounterWeight(sp)==0,"boss breeding-only and secret species never receive wild spawn weight");}
+ check(speciesStars(0)==1&&speciesStars(6)==2&&speciesStars(2)==3&&speciesStars(9)==3&&speciesStars(11)==3&&speciesStars(19)==4,"monster rarity separates common rare boss and secret unicorn");for(unsigned sp=0;sp<kSpeciesCount;++sp){std::uint8_t plan[3];naturalSpellPlan(sp,plan);unsigned premium=0;for(const auto id:plan)premium+=spellDefinition(id).signature;check(premium==(speciesStars(sp)>=3?1u:0u),"rare monsters have exactly one exclusive signature among their three natural spells");if(speciesStars(sp)>=3&&sp!=kSilverdrop)check(wildEncounterWeight(sp)==0,"boss breeding-only and secret species never receive wild spawn weight");}
  auto secret=createBabyFixture();check(!speciesVisibleInCatalog(secret,19),"secret unicorn is absent from catalog before its hint or ownership");const auto catalog=secret.catalog[19];secret.knownRecipeHints|=1u<<13;check(speciesVisibleInCatalog(secret,19)&&secret.catalog[19]==catalog,"secret breeding hint reveals silhouette without granting ownership");
  check(wildEncounterWeight(1)==6&&wildEncounterWeight(6)==2&&wildEncounterWeight(1)==3*wildEncounterWeight(6),"common habitat candidate receives exactly triple rare candidate weight");unsigned observed[3]{};for(unsigned roll=0;roll<12;++roll){auto s=createBabyFixture(1,12*60);adult(s.monsters[0]);place(s,6,2);for(unsigned seed=1;seed<10000;++seed)if(xorshift(seed)%12==roll){s.rng=seed;break;}sealState(s);good(s,{ActionKind::StartEncounter});const unsigned sp=s.battle.enemySpecies;check(sp==5||sp==8,"weighted encounter stays in the daytime habitat pool");++observed[sp==5?0:sp==6?1:2];}check(observed[0]==6&&observed[1]==0&&observed[2]==6,"every deterministic weighted roll gives equal daytime common outcomes with nocturnal species excluded");
 }

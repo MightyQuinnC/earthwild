@@ -334,7 +334,7 @@ constexpr unsigned total_bitmap_bytes = %d;
 ''' % (len(artifacts), total_bytes))
     total_encoded = 0
     with output.joinpath('assets.cpp').open('w') as out:
-        out.write('// Generated deterministic compressed RGB565/A8 assets; do not hand edit.\n#include "assets.h"\n#include "../asset_codec.hpp"\n#include <cstring>\n#include "nythera-assets.h"\nnamespace hearthwild::art {\n')
+        out.write('// Generated deterministic compressed RGB565/A8 assets; do not hand edit.\n#include "assets.h"\n#include "../asset_codec.hpp"\n#include <cstring>\n#include "nythera-assets.h"\n#include "../silverdrop.hpp"\nnamespace hearthwild::art {\n')
         for name, data, w, h, alpha in artifacts:
             data = rle_pixels(data, alpha)
             total_encoded += len(data)
@@ -344,7 +344,7 @@ constexpr unsigned total_bitmap_bytes = %d;
                 out.write(','.join('0x%02x' % b for b in data[p:p + 32]) + ',\n')
             out.write('};\nstatic codec::Asset image_%s{pixels_%s,sizeof(pixels_%s),%d,%d,%s};\n'
                       % (name, name, name, w, h, 'true' if alpha else 'false'))
-        out.write('const lv_image_dsc_t* monster(const char* id,int stage,int pose) {\n if(id&&!std::strcmp(id,"HY08"))return nythera(stage,1,Mood::Happy);\n if(!id) {id="GR05";} if(stage<1) {stage=1;} if(stage>3) {stage=3;} if(pose<0||pose>3) {pose=0;}\n')
+        out.write('const lv_image_dsc_t* monster(const char* id,int stage,int pose) {\n if(id&&!std::strcmp(id,"GE03"))return silverdrop(stage,Mood::Happy);\n if(id&&!std::strcmp(id,"HY08"))return nythera(stage,1,Mood::Happy);\n if(!id) {id="GR05";} if(stage<1) {stage=1;} if(stage>3) {stage=3;} if(pose<0||pose>3) {pose=0;}\n')
         for species, stage, pose, name in monster_rows:
             out.write('if(!std::strcmp(id,"%s")&&stage==%d&&%s)return codec::image(image_%s);\n'
                       % (species, stage, 'pose==%d' % pose if species == 'GR05' else 'true', name))

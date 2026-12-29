@@ -13,6 +13,9 @@
 #include "generated/mood-assets.h"
 #include "generated/player-assets.h"
 #include "generated/nythera-assets.h"
+#include "silverdrop.hpp"
+#include "level_progress.hpp"
+#include "title_cover.hpp"
 #include "lvgl.h"
 #include "src/indev/lv_indev_private.h" // Pinned LVGL 9.3 gesture thresholds.
 #include "src/core/lv_obj_event_private.h" // Pinned LVGL 9.3 hit-test payload.
@@ -30,7 +33,6 @@ namespace {
 #include "generated/home-room.inc"
 #include "generated/inn-art.inc"
 #include "generated/travelers.inc"
-#include "generated/title-cover.inc"
 #include "generated/homeExteriorImage.inc"
 #include "generated/campSceneImage.inc"
 #include "generated/worldSceneImage.inc"
@@ -78,7 +80,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts, SpellDecision, SkillDetail, DexEntry
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts, SpellDecision, SkillDetail, DexEntry, LevelUp
 };
 enum class Icon {
   Pet,
@@ -211,7 +213,7 @@ enum class Command {
   BirthdayOpen,
   BirthdayClose,
   BirthdayShare,
-  BirthdayScroll, EncounterPause
+  BirthdayScroll, EncounterPause, LevelNext, LevelDismiss
 };
 enum class SetupStep : unsigned char { Wifi, Profile, Name, Date, Time, Zone, Dst, Sleep, Wake, Birthday, Sound, Ready };
 enum class SetupField : unsigned char {
@@ -238,6 +240,7 @@ struct Context {
   State *s = nullptr;
   UiHooks hooks{};
   UiPerformance performance{};
+  LevelProgress levels{};bool levelSkillsPage=false;
   unsigned renderGeneration=0;
   bool inputPending=false,ioBusy=false;
   Binding pendingInput{};unsigned pendingGeneration=0;std::uint64_t pendingAt=0;
@@ -759,7 +762,7 @@ lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int
   if (species >= kSpeciesCount)
     species = 0;
   auto *image = lv_image_create(parent);
-  lv_image_set_src(image, species==20?art::nythera(stage,sex,moodFrame?static_cast<art::Mood>(pose):art::Mood::Happy):moodFrame ? art::monster_mood(kSpecies[species].id, stage, static_cast<art::Mood>(pose)) : art::monster(kSpecies[species].id, stage, pose));
+  lv_image_set_src(image, species==kSilverdrop?art::silverdrop(stage,moodFrame?static_cast<art::Mood>(pose):art::Mood::Happy):species==20?art::nythera(stage,sex,moodFrame?static_cast<art::Mood>(pose):art::Mood::Happy):moodFrame ? art::monster_mood(kSpecies[species].id, stage, static_cast<art::Mood>(pose)) : art::monster(kSpecies[species].id, stage, pose));
   lv_image_set_antialias(image,false);
   lv_image_set_scale(image, size * 256 / 96);
   lv_obj_set_pos(image, x + (size - 96) / 2, y + (size - 96) / 2);
@@ -821,7 +824,7 @@ bool finished_wild() {
   const auto &b = g.s->battle;
   return !b.guardian && !b.arena &&
          (b.phase == BattlePhase::Won || b.phase == BattlePhase::Lost ||
-          b.phase == BattlePhase::Fled);
+          b.phase == BattlePhase::Fled || b.phase == BattlePhase::EnemyFled);
 }
 int pending_recruit() {
   if (!g.s->pendingRecruitId)
@@ -1064,7 +1067,7 @@ void draw_bars() {
     auto *image = lv_obj_get_child(tent, 1);
     if (image) lv_obj_set_style_image_opa(image, LV_OPA_40, 0);
   }
-  const bool actionAllowed = g.panel == Panel::Dialogue || g.panel == Panel::Event ||
+  const bool actionAllowed = g.panel == Panel::LevelUp || g.panel == Panel::Dialogue || g.panel == Panel::Event ||
       (g.panel==Panel::FamilyTree&&g.familyFocus!=g.familyRoot) ||
       (g.panel == Panel::None && (party_sleeping() || g.homeTown || g.s->world.inTown ||
        currentTown(*g.s) >= 0 || atHome(*g.s) || g.s->world.camp ||
@@ -1077,6 +1080,7 @@ void draw_bars() {
       lv_obj_set_style_opa(target, LV_OPA_40, LV_STATE_DISABLED);
     }
   }
+  if(g.panel==Panel::LevelUp){for(unsigned i=0;i<lv_obj_get_child_count(top);++i)lv_obj_add_state(lv_obj_get_child(top,i),LV_STATE_DISABLED);lv_obj_add_state(tent,LV_STATE_DISABLED);lv_obj_add_state(lv_obj_get_child(bottom,2),LV_STATE_DISABLED);}
   if (g.s->world.camp && campAllowed)
     lv_obj_set_style_border_color(tent, lv_color_hex(Cream), 0);
 }
@@ -1700,7 +1704,7 @@ void draw_bond_gifts(lv_obj_t* p,bool link){
 ShopOffer ui_shop_offer(unsigned item){return item>=102&&item<=104?hw::bondGiftOffer(*g.s,item-100):item<unsigned(ShopItem::Count)?shopOffer(*g.s,ShopItem(item)):ShopOffer{"",0,false};}
 unsigned ui_shop_owned(unsigned item){return item>=102&&item<=104?gift_count(item-100):item<unsigned(ShopItem::Count)?shopOwned(*g.s,ShopItem(item)):0;}
 unsigned ui_shop_limit(unsigned item){const auto offer=ui_shop_offer(item);return offer.available&&offer.price?std::min(60000u-ui_shop_owned(item),unsigned(g.s->inventory.gold)/offer.price):0;}
-const char *bagNames[] = {"Food","Meat","Glazed Meat","Star Roast","Medicine","Ether","Wing","Bond Gift","Wood","Stone","Dust","Revival seed","Fine Bond Gift","Rare Bond Gift","Mythic Bond Gift"};
+const char *bagNames[] = {"Food","Meat","Glazed Meat","Star Roast","Herb","Ether","Wing","Bond Gift","Wood","Stone","Dust","Revival seed","Fine Bond Gift","Rare Bond Gift","Mythic Bond Gift"};
 const char *bagDetails[] = {"Reduces hunger.","Give to a wild monster during battle, or use as a growth treat.","Glazed meat with a richer aroma. Offer during battle.","A rare, richly cooked roast. Offer during battle.","Restores missing HP to a party monster anywhere.","Restores missing MP to a party monster anywhere.","Travel to a previously visited eligible destination.","1-star breeding gift. Select just before breeding; improves perfect-IV odds, never guaranteed.","Town rebuilding material.","Town rebuilding material.","Collected crafting material.","Revives a knocked-out party monster with one-third HP.","2-star breeding gift. +0.75 percentage points to perfect-IV odds.","3-star breeding gift. +1.50 percentage points to perfect-IV odds.","4-star breeding gift. +3.00 percentage points to perfect-IV odds. Never a guarantee."};
 unsigned bag_count(unsigned i) {
   const auto &v = g.s->inventory;
@@ -1708,7 +1712,7 @@ unsigned bag_count(unsigned i) {
   return i < 12 ? counts[i] : i<15?gift_count(i-10):0;
 }
 // Item rarity is presentation metadata; inventory and save IDs stay unchanged.
-constexpr unsigned bagStars[]={1,1,2,3,2,2,2,1,1,1,2,3,2,3,4};
+constexpr unsigned bagStars[]={1,1,2,3,1,2,1,1,1,1,2,3,2,3,4};
 void item_name(lv_obj_t* p,const char* name,unsigned stars,int x,int y){
  auto* text=label(p,name,x,y,230);lv_obj_set_width(text,LV_SIZE_CONTENT);lv_obj_update_layout(text);
  star_badges(p,stars,x+lv_obj_get_width(text)+6,y+4,12);
@@ -1821,7 +1825,9 @@ const char* dex_flavor(unsigned id){
  "Orbitoad gives each of its pebble moons a name. It notices immediately if someone has rearranged their orbits.",
  "Aurorook makes room beneath its wings without being asked. Its crown glows softly when the whole flock is safe.",
  "Wishmane listens patiently to wishes whispered in secret. It never repeats them, even to its closest friends.",
- "Nythera polishes its crystal armor beneath the stars. The smallest friendly touch makes its grand, solemn pose wobble."};
+ "Nythera polishes its crystal armor beneath the stars. The smallest friendly touch makes its grand, solemn pose wobble.",
+ "Silverdrop flashes through the far northwest like a coin in moonlight. A patient team may land a lucky hit; very few persuade one to stay."
+ };
  static_assert(sizeof(text)/sizeof(*text)==kSpeciesCount,"Write flavor for every species");return id<kSpeciesCount?text[id]:"";
 }
 void draw_dex_entry(lv_obj_t* p){
@@ -2097,7 +2103,7 @@ void draw_link_howto(lv_obj_t* p){
  label(p,lessons[page],8,12,312);if(page<4)button(p,"Next",4,196,320,48,Command::LinkScreen,page+1);else button(p,"Try my Link",4,196,320,48,Command::LinkOpen);
 }
 void draw_breed_preview(lv_obj_t* p){
- const auto plan=breedingSpellOptions(*g.s,g.parentA,g.parentB);if(plan.childSpecies>=kSpeciesCount)return;
+ const auto plan=(g.hooks.breed_options?g.hooks.breed_options(g.parentA,g.parentB):breedingSpellOptions(*g.s,g.parentA,g.parentB));if(plan.childSpecies>=kSpeciesCount){label(p,"Family records are unavailable. Nothing was spent. B: Back",8,30,312);return;}
  egg_picture(p,132,0,64);label(p,kSpecies[plan.childSpecies].name,8,72,312);
  label(p,g.s->catalog[plan.childSpecies]?"Previously collected":"New to your Dex!",8,102,312,Mint);
  label(p,"2 Food per attempt. Parents leave only when an egg is laid.",8,134,312);
@@ -2120,7 +2126,7 @@ void draw_egg(lv_obj_t* p){
 void draw_inheritance(lv_obj_t *p) {
   if (g.parentA >= g.s->monsterCount || g.parentB >= g.s->monsterCount)
     return;
-  const auto plan = breedingSpellOptions(*g.s, g.parentA, g.parentB);
+  const auto plan = (g.hooks.breed_options?g.hooks.breed_options(g.parentA,g.parentB):breedingSpellOptions(*g.s,g.parentA,g.parentB));
   bool passives[4]{};
   for (auto index : {g.parentA, g.parentB}) {
     auto &m = g.s->monsters[index];
@@ -2917,12 +2923,28 @@ void draw_quests(lv_obj_t *p) {
   if (y == 52)
     label(p, "Seek Gondwanaland.\nFollow the trail and listen in towns.", 10, y, 304);
 }
+void draw_level_up(lv_obj_t* p){
+ if(!g.levels.count){label(p,"Your team is ready.",8,20,310);return;}
+ const auto& n=g.levels.notices[0];char text[100];
+ if(!g.levelSkillsPage){
+  picture(p,n.species,n.stage,0,0,72,false,0,true,n.sex);
+  large_text(label(p,n.name,84,0,234));std::snprintf(text,sizeof(text),"Level %u > %u",n.from,n.to);auto* level=label(p,text,84,34,234,Mint);lv_obj_set_style_text_font(level,&lv_font_montserrat_24,0);
+  const auto before=levelStatValues(n.before),after=levelStatValues(n.after);const char* keys[]={"HP","MP","ATK","DEF","MAG","SPD"};
+  for(unsigned i=0;i<6;++i){std::snprintf(text,sizeof(text),"%s  %u > %u\n%+d",keys[i],before[i],after[i],int(after[i])-int(before[i]));auto* value=label(p,text,4+(i%2)*164,78+(i/2)*45,160);lv_obj_set_style_text_font(value,&lv_font_montserrat_18,0);}
+  label(p,n.skills?"New skills! A / Tap: View":"A / Tap: Continue",4,216,316,Mint);
+ }else{
+  large_text(label(p,"New skills",4,0,312));unsigned row=0;
+  for(unsigned spell=0;spell<kSpellCount;++spell)if(n.skills&(1u<<spell)){const auto& def=spellDefinition(spell);std::snprintf(text,sizeof(text),"%s   MP %u",def.name,def.mpCost);large_text(label(p,text,4,40+row*56,312));std::snprintf(text,sizeof(text),"Power %u - choose Keep or Dump next",def.power);label(p,text,4,68+row++*56,312,Mint);}
+  label(p,"A / Tap: Continue",4,218,312,Mint);
+ }
+ bind(p,Command::LevelNext);
+}
 void draw_shop(lv_obj_t *p) {
   char text[100];std::snprintf(text,sizeof(text),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));large_text(label(p,text,8,0,312));int row=0;
   for(unsigned item=0;item<unsigned(ShopItem::Count);++item){const auto offer=shopOffer(*g.s,ShopItem(item));if(!offer.available)continue;
-    auto* card=button(p,"",4,34+row++*62,320,56,Command::ShopBuy,item);large_text(label(card,offer.name,10,2,300));std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,shopOwned(*g.s,ShopItem(item)));label(card,text,10,30,300,Mint);
+    auto* card=button(p,"",4,34+row++*62,320,56,Command::ShopBuy,item);large_text(label(card,offer.name,10,2,242));star_badges(card,item<100?shopItemStars(ShopItem(item)):item-100,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,shopOwned(*g.s,ShopItem(item)));label(card,text,10,30,300,Mint);
   }
-  if(g.hooks.buy_bond_gift)for(unsigned tier=2;tier<=4;++tier){const auto offer=hw::bondGiftOffer(*g.s,tier);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*62,320,56,Command::ShopBuy,100+tier);large_text(label(card,offer.name,10,2,300));std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,gift_count(tier));label(card,text,10,30,300,Mint);}
+  if(g.hooks.buy_bond_gift)for(unsigned tier=2;tier<=4;++tier){const auto offer=hw::bondGiftOffer(*g.s,tier);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*62,320,56,Command::ShopBuy,100+tier);large_text(label(card,offer.name,10,2,242));star_badges(card,tier,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,gift_count(tier));label(card,text,10,30,300,Mint);}
   if(!row)large_text(label(p,"Visit a town shop.",8,42,304));
 }
 void draw_shop_amount(lv_obj_t* p){
@@ -3171,7 +3193,7 @@ int battle_item_fit(unsigned item,unsigned slot){
 void draw_items(lv_obj_t *p) {
   if(g.s->battle.arena){label(p,"Arena rules: no items. B returns to Attack or Spells.",8,16,310);return;}
   if(battleItemUsed(*g.s)){label(p,"One item already used. B returns to Attack or Spells.",8,16,310);return;}
-  const char *names[] = {"Meat", "Glazed Meat", "Star Roast", "Medicine", "Ether", "Revival seed"};
+  const char *names[] = {"Meat", "Glazed Meat", "Star Roast", "Herb", "Ether", "Revival seed"};
   unsigned values[] = {g.s->inventory.treats[0], g.s->inventory.treats[1], g.s->inventory.treats[2],
                        g.s->inventory.medicine, g.s->inventory.ether, revivalCount(*g.s)};
   char text[48];
@@ -3438,6 +3460,7 @@ void draw_panel() {
   case Panel::Desk:title="Your desk";break;
   case Panel::BirthdayAlbum:title="Birthday cards";break;
   case Panel::DexEntry:title="Monster record";break;
+  case Panel::LevelUp:title="Level up!";break;
   case Panel::Book:
     title = "Monster Dex";
     break;
@@ -3641,6 +3664,7 @@ void draw_panel() {
     break;
   }
   case Panel::DexEntry:draw_dex_entry(p);break;
+  case Panel::LevelUp:draw_level_up(p);break;
   case Panel::Book:
     draw_book(p);
     break;
@@ -3858,7 +3882,7 @@ void draw_panel() {
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
   const bool paged=!(g.panel==Panel::Abilities&&selected()&&selected()->activeCount>kEquippedSpellLimit)&&g.panel!=Panel::Care&&g.panel!=Panel::BreedingGifts&&g.panel!=Panel::Nearby&&g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
-    g.panel!=Panel::SpellDecision&&g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
+    g.panel!=Panel::LevelUp&&g.panel!=Panel::SpellDecision&&g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
     !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
   g.contentPages=1;g.pageLabel=nullptr;
   if(paged){paginate_content(p);
@@ -3985,6 +4009,7 @@ void draw_battle() {
   } else if (finished_wild()) {
     label(commandBox,
           b.phase == BattlePhase::Won    ? "Victory!"
+          : b.phase == BattlePhase::EnemyFled ? "Silverdrop darted away!"
           : b.phase == BattlePhase::Fled ? "You escaped."
                                          : "Your party needs rest.",
           12, 10, 320);
@@ -4064,7 +4089,7 @@ void draw_intro() {
   button(g.root,"A",272,380,84,56,Command::Intro);
 }
 void draw_title(){
- auto* image=lv_image_create(g.root);lv_image_set_src(image,&titleCoverImage);lv_obj_set_pos(image,0,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
+ auto* image=lv_image_create(g.root);lv_image_set_src(image,art::title_cover());lv_obj_set_pos(image,0,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
  auto* prompt=box(g.root,68,H-48,232,30,Ink,8);lv_obj_set_style_bg_opa(prompt,LV_OPA_80,0);label(prompt,g.s->settings.setupComplete?"Tap to continue":"Tap to begin",20,5,210,Cream);
  auto* hit=box(g.root,0,0,W,H,Ink);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(hit,0,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TitleContinue);
 }
@@ -4220,7 +4245,8 @@ void render() {
   g.petNameInput=nullptr;g.townGuardian=nullptr;g.districtDoor=g.districtVisitor=nullptr;for(auto& resident:g.hearthResidents)resident=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
-  art::trim_mood_cache(24);art::trim_nythera_cache(6);
+  if(g.titleDismissed)art::release_title();
+  art::trim_silver_cache(3);art::trim_mood_cache(24);art::trim_nythera_cache(6);
   g.playerNameInput = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
@@ -4557,8 +4583,10 @@ void command(Command c, int a, int b) {
     c=Command::AckRecruit;
   }
   if(opening_active()&&opening_phase()==4&&g.homeRoom&&g.panel==Panel::None&&c==Command::Back){if(g.player.x==3&&g.player.y==6)leave_opening_room();else path_to({3,6});return;}
+  if(g.panel==Panel::LevelUp&&c!=Command::Interact&&c!=Command::Back&&c!=Command::LevelNext&&c!=Command::LevelDismiss&&c!=Command::TextNext)return;
   const bool textAdvance=c==Command::TextNext;
   if(textAdvance){
+    if(g.panel==Panel::LevelUp){command(Command::LevelNext,0,0);return;}
     if(opening_cinematic()){
       if(opening_phase()==3||g.openingChoices)return;
       c=Command::Interact;
@@ -4685,7 +4713,14 @@ void command(Command c, int a, int b) {
       g.dirty = true;
     }
     break;
+  case Command::LevelNext:
+    if(g.panel!=Panel::LevelUp||!g.levels.count)break;
+    if(!g.levelSkillsPage&&g.levels.notices[0].skills){g.levelSkillsPage=true;g.dirty=true;break;}
+    [[fallthrough]];
+  case Command::LevelDismiss:
+    if(g.panel==Panel::LevelUp){g.levels.pop();g.levelSkillsPage=false;g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}break;
   case Command::Interact:
+    if(g.panel==Panel::LevelUp){command(Command::LevelNext,0,0);break;}
     if(g.panel==Panel::None&&any_battle()){if(g.s->battle.phase==BattlePhase::Waiting||(g.waitingBattleId==g.s->battle.id&&g.s->battle.phase==BattlePhase::Manual))command(Command::BattleChoose,activeBattleSlot(*g.s),0);break;}
     if(g.panel==Panel::FamilyTree){command(Command::FamilyRoot,0,0);break;}
     if(g.panel==Panel::Dialogue&&g.noticeMore){g.noticeStart=g.noticeNext;g.bodyScroll=0;g.body=nullptr;g.dirty=true;break;}
@@ -4732,6 +4767,7 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if(g.panel==Panel::LevelUp){command(Command::LevelDismiss,0,0);break;}
     if(g.panel==Panel::SpellDecision&&g.selected<kMaxMonsters){g.deferredOwners[g.selected]=g.s->monsters[g.selected].id;g.deferredSpells[g.selected]|=1u<<g.pendingSpell;}
     if(g.panel==Panel::Abilities&&selected()&&selected()->activeCount>kEquippedSpellLimit){g.deferredOwners[g.selected]=selected()->id;g.deferredLoadouts[g.selected]=true;}
     if(g.panel==Panel::TravelerShow){command(Command::InteractEvent,0,0);break;}
@@ -5542,7 +5578,7 @@ void command(Command c, int a, int b) {
     if(a<0||!ui_shop_offer(a).available)break;
     g.shopItem=a;g.shopQuantity=1;open(Panel::ShopAmount);break;
   case Command::ShopQuantity:{const auto limit=ui_shop_limit(g.shopItem);if(!limit)break;g.shopQuantity=a==0?limit:std::min(limit,unsigned(std::max(1,int(g.shopQuantity)+a)));if(g.quantityLabel&&g.totalLabel){char text[100];std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);lv_label_set_text(g.quantityLabel,text);const auto offer=ui_shop_offer(g.shopItem);std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);lv_label_set_text(g.totalLabel,text);}else g.dirty=true;break;}
-  case Command::ShopConfirm:{if(g.panel!=Panel::ShopAmount||!ui_shop_limit(g.shopItem))break;const unsigned item=g.shopItem;if(item>=102&&item<=104){if(g.hooks.buy_bond_gift){const auto r=g.hooks.buy_bond_gift(item-100,g.shopQuantity);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}const auto action=item==0?ActionKind::BuyFood:item==4?ActionKind::BuyMedicine:item==5?ActionKind::BuyEther:item==6?ActionKind::BuyGift:item==7?ActionKind::BuyRevival:ActionKind::BuyTreat;
+  case Command::ShopConfirm:{if(g.panel!=Panel::ShopAmount||!ui_shop_limit(g.shopItem))break;const unsigned item=g.shopItem;if(item>=102&&item<=104){if(g.hooks.buy_bond_gift){const auto r=g.hooks.buy_bond_gift(item-100,g.shopQuantity);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}const auto action=item==0?ActionKind::BuyFood:item==4?ActionKind::BuyMedicine:item==5?ActionKind::BuyEther:item==6?ActionKind::BuyGift:item==7?ActionKind::BuyRevival:item==8?ActionKind::BuyWing:ActionKind::BuyTreat;
     const auto r=dispatch({action,static_cast<unsigned short>(item>=1&&item<=3?item-1:0),static_cast<unsigned short>(g.shopQuantity)});if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::Discovery);}else hw_ui_notice("Shop",r.message);break;}
   case Command::EncounterPause:
     if(g.panel==Panel::Event&&g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond){const auto result=dispatch({ActionKind::EngageEvent});if(!result)hw_ui_notice("Encounter",result.message);}break;
@@ -5752,6 +5788,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
   g.hooks = hooks;g.titleDismissed=!hooks.show_title;
+  if(state)g.levels.seed(*state);
   for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){lv_indev_remove_event_cb_with_user_data(input,battle_screen_contact,nullptr);lv_indev_add_event_cb(input,battle_screen_contact,LV_EVENT_PRESSED,nullptr);}
 
   if (hooks.journal_read_receipt)
@@ -5955,7 +5992,7 @@ void hw_ui_tick() {
   const auto phase = g.s->battle.phase;
   if (!g.growthUntil && !g.s->pendingRecruitId && !finished_wild() && !guardian_story_pending() && g.s->settings.setupComplete &&
       !g.listening && !g.setupActive && g.panel != Panel::Birthday && g.panel != Panel::Clock &&
-      g.panel != Panel::Wifi && g.panel != Panel::Dialogue && phase != BattlePhase::Waiting &&
+      g.panel != Panel::Wifi && g.panel != Panel::Dialogue && g.panel != Panel::LevelUp && phase != BattlePhase::Waiting &&
       phase != BattlePhase::Manual) {
     for (unsigned i = 0; i < g.s->monsterCount; ++i) {
       const auto &m = g.s->monsters[i];
@@ -5999,6 +6036,9 @@ void hw_ui_tick() {
   if(g.innTimerLabel){const unsigned left=innSecondsRemaining(*g.s);char text[48];std::snprintf(text,sizeof(text),"Inn rest %u:%02u",left/60,left%60);if(std::strcmp(lv_label_get_text(g.innTimerLabel),text))lv_label_set_text(g.innTimerLabel,text);}
   if(g.eventTimerLabel){char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Touch to pause: %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");if(std::strcmp(lv_label_get_text(g.eventTimerLabel),timer))lv_label_set_text(g.eventTimerLabel,timer);}
   if(g.battleTimerLabel&&g.panel==Panel::None&&g.waitingBattleId==g.s->battle.id){char text[80];if(g.s->battle.phase==BattlePhase::Manual)std::snprintf(text,sizeof(text),"Manual control");else std::snprintf(text,sizeof(text),"Encounter   %llus",static_cast<unsigned long long>(g.s->battle.autoAtSecond>g.s->elapsedSecond?g.s->battle.autoAtSecond-g.s->elapsedSecond:0));if(std::strcmp(lv_label_get_text(g.battleTimerLabel),text))lv_label_set_text(g.battleTimerLabel,text);}
+  if(g.levels.count&&g.panel==Panel::None&&!g.growthUntil&&!g.s->pendingRecruitId&&!any_battle()&&g.s->event.type==EncounterType::None&&g.s->settings.setupComplete&&!g.setupActive&&!opening_active()&&!g.listening&&!party_sleeping()){
+   open(Panel::LevelUp);g.levelSkillsPage=false;auto& notice=g.levels.notices[0];if(!notice.announced){notice.announced=true;cue(UiCue::Growth,notice.species);}
+  }
   if(g.panel==Panel::None&&!g.growthUntil&&!g.s->pendingRecruitId&&!any_battle()&&g.s->event.type==EncounterType::None&&!g.setupActive&&!opening_active()&&!g.listening&&!ui_pointer_held()){
     for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];if(g.deferredOwners[index]!=m.id){g.deferredOwners[index]=m.id;g.deferredSpells[index]=0;g.deferredLoadouts[index]=false;}if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit){if(!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}continue;}const auto pending=m.pendingSpells&~g.deferredSpells[index];if(pending){g.selected=index;g.pendingSpell=__builtin_ctz(pending);open(Panel::SpellDecision);break;}}
   }
@@ -6045,12 +6085,14 @@ void hw_ui_tick() {
 void hw_ui_result(const Result &r) {
   if (!g.s)
     return;
+  if(g.levels.observe(*g.s)&&g.panel==Panel::LevelUp)g.dirty=true;
   if(r.battleFeedback&&any_battle()){
     g.battleFx=r.battleFeedback;g.battleFxSpell=r.battleSpell;g.battleFxSpecies=r.hitSpecies;
     g.battleDamage=r.damageDealt;g.battleFxUntil=lv_tick_get()+720;
     const auto kind=spell_effect(r.battleSpell);
     if(r.battleFeedback&4)cue(kind==BattleArt::Fire?UiCue::Fire:kind==BattleArt::Ice?UiCue::Ice:kind==BattleArt::Heal?UiCue::Heal:kind==BattleArt::Strike?UiCue::Hit:UiCue::Magic);
     else if(r.battleFeedback&1)cue(UiCue::Hit);
+    else if(r.battleFeedback&8)cue(UiCue::Error);
     if(r.battleFeedback&2)g.battleHurtAt=lv_tick_get()+((r.battleFeedback&5)?280:1);
   }
   if(g.lastEventId&&g.s->event.type==EncounterType::None&&(g.panel==Panel::Event||g.panel==Panel::LarkMap||g.panel==Panel::LarkConfirm||g.panel==Panel::ShopAmount||g.panel==Panel::Shop)){g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}

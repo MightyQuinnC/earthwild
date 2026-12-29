@@ -31,6 +31,7 @@ struct UiWifiScan {
   std::uint32_t revision=0; unsigned char count=0; bool scanning=false, failed=false;
 };
 struct UiHooks {
+  SpellPlan (*breed_options)(unsigned char,unsigned char) = nullptr;
   bool show_title=false;
   // Native callbacks enqueue actions; the game loop owns state changes.
   bool responsive_input=false;

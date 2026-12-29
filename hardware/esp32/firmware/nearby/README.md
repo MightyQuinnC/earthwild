@@ -110,7 +110,7 @@ need physical tests. No hardware was flashed or run for this component task.
 sh hardware/esp32/firmware/nearby/test.sh
 ```
 
-Host checks cover all 21 species across all three growth stages (including
+Host checks cover all 22 species across all three growth stages (including
 Wishmane), exact protocol-1 field offsets, every truncated packet length, invalid
 fields, bounded malformed-input fuzzing, two-sighting confirmation, self-filtering,
 cooldown, off/on behavior, protected-cache churn, global spacing, expiry, growth

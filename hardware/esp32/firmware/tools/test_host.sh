@@ -146,3 +146,8 @@ done
 
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/platform_clock.cpp runtime/save_journal.cpp tests/link_story_tests.cpp -o "$out/link-story-tests"
 "$out/link-story-tests"
+
+for name in state5_migration silverdrop_breeding silverdrop_combat; do
+ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/archive_transaction.cpp runtime/save_journal.cpp tests/${name}_tests.cpp -o "$out/${name}-tests"
+ "$out/${name}-tests"
+done

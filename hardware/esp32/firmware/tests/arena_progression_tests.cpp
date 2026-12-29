@@ -4,7 +4,7 @@
 #include <cstdio>
 using namespace hearthwild;
 State town(unsigned t){auto s=createGame(17,720);const unsigned x[]={4,7,2},y[]={1,4,7};s.settings.setupComplete=1;s.world.x=x[t];s.world.y=y[t];s.world.inTown=1;s.world.camp=0;s.world.townDiscovered[t]=1;s.world.visited[y[t]*9+x[t]]=s.world.revealed[y[t]*9+x[t]]=1;s.monsters[0].growthShownStage=s.monsters[0].stage;s.monsters[0].xp=0;sealState(s);assert(validateState(s));return s;}
-int main(){static_assert(sizeof(State)==13864&&sizeof(Monster)==128,"Save ABI unchanged");
+int main(){static_assert(sizeof(State)==13888&&sizeof(Monster)==128,"Save ABI unchanged");
  for(unsigned t=0;t<3;++t){auto s=town(t);const auto unlit=s;assert(!act(s,{ActionKind::Arena})&&!std::memcmp(&s,&unlit,sizeof(s)));s.world.guardianDefeated[t]=1;s.monsters[0].arenaToday=255;sealState(s);const auto gold=s.inventory.gold;const auto encounters=s.completedEncounters;const auto xp=s.monsters[0].xp;
  assert(act(s,{ActionKind::Arena}));const auto& cup=kTownArenas[t];assert(s.battle.arena&&!s.battle.guardian&&s.battle.guardianIndex==t&&s.battle.enemyLevel==cup.level&&s.battle.enemySpecies==cup.opponents[0]&&s.battle.benchCount==2&&!s.battle.recruitEligible);
  State reload{};assert(importStatePayload(&s,sizeof(s),reload)&&!std::memcmp(&s,&reload,sizeof(s)));s=reload;

@@ -36,6 +36,7 @@ void draw_battle_effects(lv_obj_t* stage){
   fx_animate(mote,y,initialY-travel,remaining,[](void* p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});
   fx_animate(mote,255*remaining/720,0,remaining,[](void* p,int32_t v){lv_obj_set_style_opa(static_cast<lv_obj_t*>(p),v,0);});
  }
+ if((g.battleFx&8)&&sameEnemy){auto* miss=label(layer,"Miss!",134,24,120,Mint);lv_obj_set_style_text_align(miss,LV_TEXT_ALIGN_CENTER,0);}
  if((g.battleFx&1)&&sameEnemy){char damage[24];std::snprintf(damage,sizeof(damage),"-%u",g.battleDamage);const int damageY=32-30*elapsed/720;auto* n=label(layer,damage,144,damageY,100,Cream);lv_obj_set_style_text_align(n,LV_TEXT_ALIGN_CENTER,0);fx_animate(n,damageY,2,remaining,[](void* p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});}
  if(g.battleFx&2){auto* edge=box(g.root,8,8,172,82,0);g.battleHurtFrame=edge;lv_obj_set_style_bg_opa(edge,LV_OPA_TRANSP,0);lv_obj_set_style_border_color(edge,lv_color_hex(0xe18587),0);lv_obj_set_style_border_width(edge,5,0);lv_obj_remove_flag(edge,LV_OBJ_FLAG_CLICKABLE);fx_animate(edge,elapsed,720,remaining,[](void* p,int32_t t){const int alpha=t<280?0:t<330?150*(t-280)/50:t<530?150*(530-t)/200:0;lv_obj_set_style_opa(static_cast<lv_obj_t*>(p),alpha,0);});}
 }

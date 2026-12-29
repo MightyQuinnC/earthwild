@@ -92,7 +92,7 @@ bool platformInitialized=false,platformAvailable=false,rootStorageAvailable=fals
 std::int64_t rawFallbackSecond=0,rawFallbackStarted=0;
 std::int64_t candidateRawSecond=0,snapshotRawSecond=0,elapsedStarted=0;
 bool archiveAvailable=false;
-static_assert(kSaveVersion==4 && kSaveBankVersion==3,"Review save-bank migration for a new format");
+static_assert(kSaveVersion==5 && kSaveBankVersion==3,"Review save-bank migration for a new format");
 hw::StepDetector detector;
 std::atomic<std::uint32_t> revision{0};
 std::atomic<std::uint32_t> savedRevision{0};
@@ -125,7 +125,7 @@ bool validatePayloadVersion(const void* p,std::size_t size,std::uint16_t expecte
   return version==expected&&validateStatePayload(p,size);
 }
 bool validatePayload(const void* p,std::size_t size) {
-  if((size!=13848&&size!=sizeof(State))||!validateStatePayload(p,size))return false;
+  if((size!=13848&&size!=13864&&size!=sizeof(State))||!validateStatePayload(p,size))return false;
   if(!archiveAvailable) return true; // Read-only view when the partition is absent.
   if(!importStatePayload(p,size,candidate))return false;
   return hw::verifyFamilyHead(candidate,familyArchive,archiveScratch)==ArchiveStatus::Ok;
@@ -717,7 +717,7 @@ extern "C" void app_main() {
     vTaskDelay(pdMS_TO_TICKS(50));
   }
   {
-    UiHooks hooks{};hooks.responsive_input=true;hooks.monotonic_us=[]()->std::uint64_t{return esp_timer_get_time();};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.set_clock=setClock;
+    UiHooks hooks{};hooks.responsive_input=true;hooks.monotonic_us=[]()->std::uint64_t{return esp_timer_get_time();};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.breed_options=[](unsigned char a,unsigned char b){return breedingSpellOptions(game,a,b,archiveAvailable?&familyArchive:nullptr);};hooks.set_clock=setClock;
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
     hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;

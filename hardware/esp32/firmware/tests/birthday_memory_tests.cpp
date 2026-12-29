@@ -23,7 +23,7 @@ int main(){
  Store store;hw::BirthdayAlbum album(store);Blobs blobs;FamilyArchive archive(blobs);
  auto s=createBabyFixture(37,720);const auto original=s;hw::PlatformProfile p{};std::snprintf(p.playerName,20,"Quinn");p.avatar=1;
  hw::BirthdayMemory card{},loaded{};assert(hw::captureBirthday(s,archive,p,2026,card)&&card.total==1&&card.counts[s.monsters[0].species*3+s.monsters[0].stage-1]==1);
- auto bytes=hw::encodeBirthday(card);assert(bytes.size()==568&&hw::decodeBirthday(bytes,loaded)&&loaded.year==2026);bytes[60]^=1;assert(!hw::decodeBirthday(bytes,loaded));
+ auto bytes=hw::encodeBirthday(card);assert(bytes.size()==592&&hw::decodeBirthday(bytes,loaded)&&loaded.year==2026);bytes[60]^=1;assert(!hw::decodeBirthday(bytes,loaded));
  auto bad=card;bad.total=2;assert(hw::encodeBirthday(bad).empty());bad=card;bad.counts[1]=UINT64_MAX;assert(hw::encodeBirthday(bad).empty());
  store.fail=true;assert(!album.show(card)&&!album.pending(s.gameUuid));store.fail=false;assert(album.show(card)&&album.pending(s.gameUuid)==2026);
  hw::BirthdayAlbum reboot(store);assert(reboot.pending(s.gameUuid)==2026&&reboot.load(s.gameUuid,2026,loaded));

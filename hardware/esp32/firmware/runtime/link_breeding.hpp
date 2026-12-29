@@ -1,8 +1,14 @@
 #pragma once
 #include "link_trade.hpp"
+#include "../core/slime_lineage.hpp"
 #include "breeding_gifts.hpp"
 #include <tuple>
 namespace hw {
+inline unsigned passportSlimeDepth(const LinkPassport& p){
+ if(p.monster.species!=0||breedingDepth(p.monster)<9)return 0;
+ return pureSlimeDepth(p.monster.id,[&](EntityId id,FamilyNode& out){auto at=std::lower_bound(p.nodes.begin(),p.nodes.end(),id,[](const PassportNode& a,EntityId b){return a.node.id<b;});if(at==p.nodes.end()||at->node.id!=id)return ArchiveStatus::Missing;out=at->node;return ArchiveStatus::Ok;});
+}
+inline SpellPlan linkBreedOptions(const LinkPassport& a,const LinkPassport& b){return breedingSpellOptions(a.monster,b.monster,passportSlimeDepth(a),passportSlimeDepth(b));}
 inline bool linkBreedEligible(const State& s,unsigned i){
  if(!s.breederUnlocked||!tradeEligible(s,i)||s.monsters[i].stage!=3||s.monsters[i].level<20||!s.inventory.food)return false;
  bool party=false,backup=false;
@@ -18,7 +24,7 @@ inline const char* linkBreedPairReason(const LinkPassport& host,const LinkPasspo
  std::set<Origin> origins;for(const auto& n:host.nodes)origins.emplace(n.origin.game.low,n.origin.game.high,n.origin.birth);
  for(const auto& n:guest.nodes)if(origins.count({n.origin.game.low,n.origin.game.high,n.origin.birth}))return "These parents share ancestry. Choose unrelated families.";
  if(host.nodes.empty()||guest.nodes.empty()||std::max(host.nodes.back().node.generation,guest.nodes.back().node.generation)==UINT64_MAX)return "Family history is unavailable or full.";
- const auto plan=breedingSpellOptions(a,b);
+ const auto plan=linkBreedOptions(host,guest);
  if(plan.childSpecies==20&&!((a.species==19&&b.species==18)||(a.species==18&&b.species==19)))return "Nythera requires Wishmane + an unrelated Aurorook.";
  return nullptr;
 }
@@ -33,8 +39,8 @@ inline bool applyLinkBreeding(State& s,FamilyArchive& archive,ArchiveBatch& scra
  LinkPassport local;if(!exportPassport(s,archive,index,local))return false;
  const auto& host=escrow.coordinator?local:peer;const auto& guest=escrow.coordinator?peer:local;
  if(linkBreedPairReason(host,guest))return false;
- const auto plan=breedingSpellOptions(host.monster,guest.monster);
- Monster egg{};if(!makeLinkEgg(egg,host.monster,guest.monster,escrow.inherited,escrow.tx.low^(escrow.tx.high*0x9e3779b97f4a7c15ull),escrow.coordinator?0:1,s.wallMinute,escrow.giftTier,escrow.peerGiftTier,escrow.enhanced))return false;
+ const auto plan=linkBreedOptions(host,guest);
+ Monster egg{};if(!makeLinkEgg(egg,host.monster,guest.monster,escrow.inherited,escrow.tx.low^(escrow.tx.high*0x9e3779b97f4a7c15ull),escrow.coordinator?0:1,s.wallMinute,escrow.giftTier,escrow.peerGiftTier,escrow.enhanced,passportSlimeDepth(host),passportSlimeDepth(guest)))return false;
  auto head=s.archiveHead;
  auto append=[&](ArchiveRecord record){scratch.count=1;scratch.records[0]=record;ArchiveRef next{};if(archive.appendBatch(s.gameUuid,head,scratch,next)!=ArchiveStatus::Ok)return false;head=next;return true;};
  std::map<EntityId,EntityId> ids;

@@ -7,7 +7,7 @@ inline bool checkpointBoundary(const hearthwild::State& before,const hearthwild:
   const bool battleBoundary=before.battle.id!=after.battle.id ||
     (before.battle.phase!=after.battle.phase &&
       (after.battle.phase==BattlePhase::None||after.battle.phase==BattlePhase::Won||
-       after.battle.phase==BattlePhase::Lost||after.battle.phase==BattlePhase::Fled));
+       after.battle.phase==BattlePhase::Lost||after.battle.phase==BattlePhase::Fled||after.battle.phase==BattlePhase::EnemyFled));
   if(before.monsterCount!=after.monsterCount)return true;
   // Level-ups within a growth stage do not emit Grew. Catch those too,
   // including natural spell offers, before publishing the milestone.

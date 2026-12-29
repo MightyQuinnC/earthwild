@@ -27,7 +27,7 @@ void parserChecks() {
     std::uint8_t bad[31]{}; std::memcpy(bad,bytes,28);
     if(mutation==0)bad[5]^=1;          // Another game's service.
     if(mutation==1)bad[21]=2;          // Future protocol.
-    if(mutation==2)bad[22]=21;         // Unknown catalog entry.
+    if(mutation==2)bad[22]=kSpeciesCount;         // Unknown catalog entry.
     if(mutation==3)bad[23]=0;
     if(mutation==4)bad[23]=4;
     if(mutation==5)std::memset(bad+24,0,4);
@@ -37,7 +37,7 @@ void parserChecks() {
   }
   auto padded=bytes;padded[28]=255;
   check(!parse(padded,29,decoded),"malformed trailing AD field rejected");
-  check(!encode({0,0,1},bytes,28)&&!encode({1,21,1},bytes,28)&&!encode({1,0,4},bytes,28),"invalid transmit values rejected");
+  check(!encode({0,0,1},bytes,28)&&!encode({1,kSpeciesCount,1},bytes,28)&&!encode({1,0,4},bytes,28),"invalid transmit values rejected");
   check(!encode(original,nullptr,28)&&!encode(original,bytes,27),"encoder capacity checked");
   // Bounded fuzzing includes unknown AD types, enormous lengths, and zero padding.
   std::uint32_t rng=17;
@@ -49,7 +49,7 @@ void parserChecks() {
 }
 void speciesChecks() {
   static_assert(kSpeciesCount==hearthwild::kSpeciesCount,"Nearby and game catalogs must agree");
-  check(kSpeciesCount==21,"all21 game species fit the existing wire catalog");
+  check(kSpeciesCount==22,"all22 game species fit the existing wire catalog");
   for(unsigned species=0;species<kSpeciesCount;++species) for(unsigned stage=1;stage<=3;++stage) {
     std::uint8_t bytes[28]{};Packet decoded{};
     const Packet original{0x12345678,static_cast<std::uint8_t>(species),static_cast<std::uint8_t>(stage)};
@@ -61,14 +61,14 @@ void speciesChecks() {
   check(wishmane.observe({2,19,3},750)&&wishmane.poll(greeting,750)&&greeting.species==19&&greeting.stage==3,"Wishmane produces its own cosmetic greeting");
   check(!wishmane.observe({2,19,3},1500)&&!wishmane.poll(greeting,1500),"Wishmane obeys existing cooldown");
   check(!wishmane.observe({2,19,3},60750)&&wishmane.observe({2,19,3},61500)&&wishmane.poll(greeting,61500),"Wishmane re-confirms after a long gap and full cooldown");
-  check(!wishmane.observe({3,21,1},70000)&&!wishmane.observe({3,21,1},70750)&&!wishmane.poll(greeting,70750),"species21 remains invalid after two sightings");
+  check(!wishmane.observe({3,kSpeciesCount,1},70000)&&!wishmane.observe({3,kSpeciesCount,1},70750)&&!wishmane.poll(greeting,70750),"unknown species remains invalid after two sightings");
 }
 void cooldownChecks() {
   Tracker t;t.init(1);Greeting g{};const Packet p{2,13,2};
   check(!t.observe(p,0)&&!t.poll(g,0),"disabled tracker ignores peers");
   t.setEnabled(true);
   check(!t.observe({1,0,1},0),"own boot token ignored");
-  check(!t.observe({2,21,1},0),"invalid peer catalog ignored");
+  check(!t.observe({2,kSpeciesCount,1},0),"invalid peer catalog ignored");
   check(!t.observe(p,0)&&!t.poll(g,0),"one sighting never greets");
   check(!t.observe(p,100),"same burst does not count twice");
   check(t.observe(p,750)&&t.poll(g,750),"two separated sightings greet once");

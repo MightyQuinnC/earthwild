@@ -338,3 +338,33 @@ State3 integration tests additionally grow a real public-action breeding chain
 to generation 207 while retaining 413 owned pets and recycling resident slots.
 They cover IDs above 65,535, exact deep kinship, cold restore, 96-bond eviction,
 atomic awake-to-cold conversion, frozen released-v2 import, and storage failure.
+
+## 0.1.107: Silverdrop and shop tiers
+
+Species 21 is four-star Silverdrop, an exceptionally evasive northwest-only wild
+slime. It shares Dewdrop pixel sheets through a cached silver RGB565 palette.
+Wild battles use 3 HP, 25% attack / 10% damage-spell hit rates, at most 1 damage,
+20% flee chance on enemy turns, and 2,500 party XP per victory. Invitation chance
+is capped at 5/1000, including meat. EnemyFled is a terminal checkpoint, not a
+loss or victory. Owned Silverdrop uses normal capped four-star progression.
+
+Dewdrop + Dewdrop produces a Silverdrop egg only when BOTH complete ancestral
+families are exclusively Dewdrop and their shortest branch has at least nine
+breeding generations: the egg is the tenth. Generic breeding depth is not proof.
+Preview, local breeding and Link use verified ancestry; missing local records
+block the attempt before spending resources. No new permanent lineage limit.
+
+Lanternford sells only one-star items, including Herb (the existing medicine
+inventory ID), Meat and Wing. Copperbell and Mossmarket cap at two stars.
+Three/four-star merchandise is exclusive to wandering merchants. Revival seeds
+cost 250 gold; Star Roast costs 180. Existing inventory is unchanged.
+
+State5 reserves 24 catalog/count slots for 22 live species and authenticates and
+migrates frozen State4 (0.1.106), as well as older formats. Monster, archive pet,
+journal bank, save partitions and existing item/species IDs remain unchanged.
+Birthday card v3 adds the new portraits while decoding v1/v2 cards unchanged.
+Level notifications are transient UI observations, not extra saves: actual
+before/after stats, newly learned skills, one existing Growth ding and A/tap/B
+navigation after battle/egg/growth scenes finish. Pending Keep/Dump stays intact.
+The title's lossless LZSS stream decodes to the approved RGB565 CRC, then releases
+its RAM after dismissal. No new music or sprite sheets are added.

@@ -1,3 +1,4 @@
+#include "../silverdrop.hpp"
 // Generated deterministic compressed RGB565/A8 assets; do not hand edit.
 #include "assets.h"
 #include "../asset_codec.hpp"
@@ -35050,6 +35051,7 @@ alignas(4) static const uint8_t pixels_care_11[] = {
 };
 static codec::Asset image_care_11{pixels_care_11,sizeof(pixels_care_11),48,48,true};
 const lv_image_dsc_t* monster(const char* id,int stage,int pose) {
+ if(id&&!std::strcmp(id,"GE03"))return silverdrop(stage,Mood::Happy);
  if(id&&!std::strcmp(id,"HY08"))return nythera(stage,1,Mood::Happy);
  if(!id) {id="GR05";} if(stage<1) {stage=1;} if(stage>3) {stage=3;} if(pose<0||pose>3) {pose=0;}
 if(!std::strcmp(id,"GR01")&&stage==1&&true)return codec::image(image_GR01_1_0);

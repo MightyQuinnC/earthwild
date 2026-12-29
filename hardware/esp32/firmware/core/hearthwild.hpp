@@ -6,8 +6,8 @@
 
 // Portable rules only: no display, radios, filesystem, wall clock, or sensor APIs.
 namespace hearthwild {
-constexpr std::uint16_t kSaveVersion = 4;
-constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 21;
+constexpr std::uint16_t kSaveVersion = 5;
+constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 22, kCatalogCapacity = 24, kSilverdrop = 21;
 constexpr std::uint8_t kSpellCount = 26, kNaturalSpellLimit = 3, kInheritedSpellLimit = 3, kMaxActiveSpells = 6;
 // Six storage entries remain for old saves; gameplay equips at most three.
 constexpr std::uint8_t kEquippedSpellLimit=3;
@@ -32,7 +32,7 @@ struct SpellDefinition {
 };
 const SpellDefinition& spellDefinition(std::uint8_t spell);
 enum class Passive : std::uint8_t { Stout, Fleet, Kindle, Kindheart };
-enum class ShopItem : std::uint8_t { Food, Meat, FineTreat, StarTreat, Medicine, Ether, Gift, Revival, Count };
+enum class ShopItem : std::uint8_t { Food, Meat, FineTreat, StarTreat, Medicine, Ether, Gift, Revival, Wing, Count };
 struct ShopOffer { const char* name; std::uint16_t price; bool available; };
 struct ArenaDefinition { const char* name; std::uint8_t level, xp, opponents[3]; };
 extern const ArenaDefinition kTownArenas[3];
@@ -45,7 +45,7 @@ enum class ActionKind : std::uint8_t {
   BattleEther, Run, Recruit, DeclineRecruit, BuyFood, BuyTreat, BuyMedicine,
   RestoreTown, SetSleepSchedule, SetSound, SetCamp, PetTap, Zoom, ChooseCommands,
   CourtshipGift, BuyGift, Sleep, Wake, InteractEvent, Arena, AcceptQuest, ClaimQuest,
-  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent, BlessEgg, HatchEgg, DeclineSpell, SelectSpellLoadout
+  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent, BlessEgg, HatchEgg, DeclineSpell, SelectSpellLoadout, BuyWing
 };
 enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   NeedTown, Locked, Capacity, NotAdult, Related, AlreadyPaired, NeedAffection,
@@ -112,7 +112,7 @@ struct World {
   std::uint8_t townDiscovered[3], guardianDefeated[3], townRestored[3];
   std::uint8_t tileTaps[81], tileFinds[81];
 };
-enum class BattlePhase : std::uint8_t { None, Waiting, Manual, Won, Lost, Fled };
+enum class BattlePhase : std::uint8_t { None, Waiting, Manual, Won, Lost, Fled, EnemyFled };
 struct Battle {
   std::uint32_t id;
   std::uint64_t autoAtSecond;
@@ -158,7 +158,7 @@ struct State {
   std::uint16_t lineageCount, affectionCount;
   EntityId nextMonsterId;
   std::uint8_t monsterCount, party[kPartySize], partyCount;
-  std::uint8_t catalog[kSpeciesCount], breederUnlocked, sleepy;
+  std::uint8_t catalog[kCatalogCapacity], breederUnlocked, sleepy;
   std::uint8_t featuredSlot;
   std::uint32_t companionRulesTag; // Former State3 padding; offsets stay unchanged.
   Battle battle;
@@ -171,13 +171,13 @@ struct State {
   std::uint64_t savedWallSecond;
   GameUuid gameUuid;
   ArchiveRef archiveHead;
-  std::uint64_t ownedSpecies[kSpeciesCount];
+  std::uint64_t ownedSpecies[kCatalogCapacity];
   std::uint32_t crc;
 };
 static_assert(std::is_trivially_copyable<State>::value, "Save state must be POD");
-static_assert(sizeof(State)==13864 && sizeof(Monster)==128 && sizeof(Battle)==64 && sizeof(Inventory)==28, "State4 keeps Monster/archive ABI and imports frozen State3");
+static_assert(sizeof(State)==13888 && sizeof(Monster)==128 && sizeof(Battle)==64 && sizeof(Inventory)==28, "State5 expands catalog capacity and imports frozen State3/4");
 static_assert(offsetof(State,encounterPacing)==13194 && offsetof(State,reports)==13196, "Encounter pacing uses existing State3 padding");
-static_assert(offsetof(State,battle)==13040 && offsetof(State,crc)==13856 && offsetof(Inventory,gold)==24, "Preserve historical save offsets");
+static_assert(offsetof(State,battle)==13040 && offsetof(State,crc)==13880 && offsetof(Inventory,gold)==24, "Preserve historical save offsets");
 static_assert(sizeof(State) < 16384, "Bound native save size");
 constexpr std::uint32_t kSaveBankVersion=3; // Existing alternating journal/sidecar bank stays in place.
 constexpr std::uint32_t kCompanionRulesTag = 0x45574431;
@@ -229,11 +229,11 @@ SpellMask naturalHistoryMask(const Monster&);
 std::uint8_t speciesStars(std::uint8_t species);
 std::uint8_t wildEncounterWeight(std::uint8_t species);
 bool speciesVisibleInCatalog(const State&, std::uint8_t species);
-SpellPlan breedingSpellOptions(const Monster&, const Monster&);
-SpellPlan breedingSpellOptions(const State&, std::uint8_t parentA, std::uint8_t parentB);
+SpellPlan breedingSpellOptions(const Monster&, const Monster&,unsigned pureA=0,unsigned pureB=0);
+SpellPlan breedingSpellOptions(const State&, std::uint8_t parentA, std::uint8_t parentB,const FamilyArchive* archive=nullptr);
 unsigned bondGiftBonus(unsigned tier);
 unsigned perfectBreedChance(const Monster&,const Monster&,unsigned teamBond,unsigned giftTier=0,bool link=false,unsigned peerGiftTier=0);
-bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute,unsigned giftTier=0,unsigned peerGiftTier=0,bool enhanced=false);
+bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute,unsigned giftTier=0,unsigned peerGiftTier=0,bool enhanced=false,unsigned pureA=0,unsigned pureB=0);
 State createGame(std::uint32_t seed=742801, std::uint64_t wallMinute=480);
 Result act(State&, Action, const FamilyArchive* archive=nullptr);
 Result breed(State&, std::uint8_t parentA, std::uint8_t parentB,
@@ -271,6 +271,7 @@ int currentTown(const State&);
 // Query current physical home/town shop or explicit wandering merchant stock.
 // Names/prices are stable; unavailable items cannot be bought through act().
 ShopOffer shopOffer(const State&, ShopItem);
+unsigned shopItemStars(ShopItem);
 unsigned shopOwned(const State&,ShopItem);
 unsigned shopBuyLimit(const State&,ShopItem);
 const char* travelerName(unsigned);

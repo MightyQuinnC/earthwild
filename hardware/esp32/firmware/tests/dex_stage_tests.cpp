@@ -3,7 +3,7 @@
 #include <cstring>
 #include <cstdio>
 using namespace hearthwild;
-int main(){static_assert(sizeof(State)==13864&&sizeof(Monster)==128,"Save layout retained");
+int main(){static_assert(sizeof(State)==13888&&sizeof(Monster)==128,"Save layout retained");
  auto s=createGame(17,720);assert(dexStageCollected(s,0,3)&&!dexStageCollected(s,0,1)&&!dexStageCollected(s,0,2));
  s.catalog[0]=1;auto& m=s.monsters[0];m.activeCount=0;m.naturalSpells=m.naturalHistory=m.spellHistory=m.pendingSpells=0;m.level=1;m.growth=0;m.stage=m.growthShownStage=1;m.hp=m.sleepStartHp=stats(m).hp;m.mp=m.sleepStartMp=stats(m).mp;sealState(s);assert(validateState(s)&&dexStageCollected(s,0,1)&&!dexStageCollected(s,0,2)&&!dexStageCollected(s,0,3));
  m.level=10;m.stage=m.growthShownStage=2;m.growth=40;sealState(s);assert(dexStageCollected(s,0,1)&&dexStageCollected(s,0,2)&&!dexStageCollected(s,0,3));
