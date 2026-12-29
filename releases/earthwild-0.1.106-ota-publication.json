@@ -1,0 +1,34 @@
+{
+  "version": "0.1.106",
+  "source_commit": "e9d0eafcd7440dfa4360c0ac32ac8af5cb28e2fe",
+  "site_source_commit": "67e89ad8074c898e5d18598ceb0de8e9bce068ef",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_e201ecd0c6e48191b1fbb1984dd13890",
+  "deployment_id": "appgdep_6b3337c4dd988191ba1ce71dbc9e8803",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 106,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.106.bin",
+    "format": 1,
+    "sha256": "a8dab1a1da81ffc97ed1e7d7c814c6fa4e8f6e40322fe0f288bde79d44671e00",
+    "size": 13611328,
+    "version": "0.1.106"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.105 retained",
+  "changes": [
+    "Any pointer contact on the visible pre-fight countdown queues manual takeover, including the monster, status cards, blank command areas and physical scaled margins.",
+    "Matching battle contact takes manual control before native/browser clock catch-up can auto-resolve the fight. No attack, spell, item, turn or forced pause checkpoint is spent. Untouched fights retain automatic resolution.",
+    "Commands is 80px tall; waiting controls and the countdown label retain object identity across steps/time. Manual control acknowledges held contact without rebuilding objects under the finger.",
+    "Opening commands survive harmless redraw only for the same battle ID. Different-battle and other-screen stale input remains rejected. Failed entry is visible.",
+    "Both guides refreshed and visually inspected; previous offer controls, Dex collection, arena tiers and milestone saves retained."
+  ],
+  "validation": [
+    "Real 410x502 LVGL pointer tests: action center/four corners, monster/status/blank/margin contacts, delayed clock catch-up, no turn/save, queued release across redraw, stale replacement battle rejection and one listener across repeated screen initialization.",
+    "Default UI regression suite passed: 76 panels, 624 visible actions, zero geometry issues, offer controls, responsive input/storage yielding, Bond Time, Dex, map, inns, goodbye and spell choices.",
+    "Focused real-core contact/deadline and autosave tests passed; owned monster bytes, enemy HP and round preserved on takeover; unattended/expired behavior retained.",
+    "Native ESP-IDF watch206 and 437-source WebAssembly builds passed; native/browser/installed OTA identities match0.1.106/build106.",
+    "Anonymous manifest signature and complete app size/SHA256 verified; prior0.1.105 remains downloadable."
+  ],
+  "save_preservation": "State remains13864 bytes and Monster128 bytes. No schema/partition changes, reset, player-save access or USB flash. Existing monsters, ancestry, items, settings and Wi-Fi retained.",
+  "physical_watch_test": "Not performed. OTA is published for owner testing."
+}
