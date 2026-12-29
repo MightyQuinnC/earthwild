@@ -938,6 +938,7 @@ void start_link_session(){
   g.hooks.nearby_enable(true);g.linkSessionActive=g.hooks.nearby_enabled();g.linkStatus=255;g.dirty=true;
 }
 void open(Panel p) {
+  if((g.s->battle.phase==BattlePhase::Waiting||g.s->battle.phase==BattlePhase::Manual)&&g.s->battle.arena&&(p==Panel::Items||p==Panel::Targets)){cue(UiCue::Error);return;}
   if(p==Panel::Bag&&g.panel!=Panel::Bag)g.bagCategory=0;
   if(p==Panel::Map&&g.panel!=Panel::Map){g.mapViewport=nullptr;g.mapScrollX=std::max(0,std::min(9*g.mapScale-W,int(g.s->world.x)*g.mapScale+g.mapScale/2-W/2));g.mapScrollY=std::max(0,std::min(9*g.mapScale-(SCENE_H-58),int(g.s->world.y)*g.mapScale+g.mapScale/2-(SCENE_H-58)/2));}
   if(p==Panel::Shop&&g.s->event.type==EncounterType::Merchant&&g.s->interactUntilSecond){const auto result=dispatch({ActionKind::EngageEvent});if(!result){hw_ui_notice("Encounter",result.message);return;}}
@@ -1286,7 +1287,12 @@ void draw_town() {
   }
   if(g.monsterDistrict){
     // Reuse detailed pixel assets: groves, a makers' yard and waterfront shelters.
-    for(unsigned i=0;i<4;++i){const auto at=buildings[i];tile(g.scene,"town",lit?2:1,at.x,at.y,88);}
+    for(unsigned i=0;i<4;++i){if(i==2)continue;const auto at=buildings[i];tile(g.scene,"town",lit?2:1,at.x,at.y,88);}
+    auto* arena=box(g.scene,30,232,88,88,0);lv_obj_set_style_bg_opa(arena,LV_OPA_TRANSP,0);lv_obj_add_flag(arena,LV_OBJ_FLAG_CLICKABLE);bind(arena,Command::TownObjectTap,2);g.townObjects[2]=arena;
+    tile(arena,"town",lit?4:1,0,0,88);
+    const unsigned banner=t==0?0x81a75c:t==1?0xc19853:0x7c9ec0;
+    for(unsigned x:{8u,72u}){box(arena,x,26,3,32,0x6b4c32);box(arena,x-3,28,9,20,banner);box(arena,x,32,3,10,Cream);}
+    hud_label(arena,"Arena",4,42,80,LV_TEXT_ALIGN_CENTER);
     const unsigned accent=t==0?0x66854e:t==1?0x9d8554:0x467f91;
     for(unsigned i=0;i<5;++i){box(g.scene,38+i*11,116,7,7,accent);box(g.scene,274+i*11,218,7,7,accent);}
     if(t==1){for(unsigned i=0;i<3;++i){box(g.scene,40+i*22,224,18,8,0x99764d);box(g.scene,46+i*22,218,6,6,0xc2ab74);}}
@@ -3145,6 +3151,7 @@ int battle_item_fit(unsigned item,unsigned slot){
   return -1;
 }
 void draw_items(lv_obj_t *p) {
+  if(g.s->battle.arena){label(p,"Arena rules: no items. B returns to Attack or Spells.",8,16,310);return;}
   if(battleItemUsed(*g.s)){label(p,"One item already used. B returns to Attack or Spells.",8,16,310);return;}
   const char *names[] = {"Meat", "Glazed Meat", "Star Roast", "Medicine", "Ether", "Revival seed"};
   unsigned values[] = {g.s->inventory.treats[0], g.s->inventory.treats[1], g.s->inventory.treats[2],
@@ -3779,9 +3786,16 @@ void draw_panel() {
   case Panel::Quest:
     draw_quest(p);
     break;
-  case Panel::Arena:
-    button(p, "Battle", 50, 85, 228, 70, Command::Arena);
+  case Panel::Arena:{
+    const int town=currentTown(*g.s);if(town<0||!g.monsterDistrict){label(p,"Visit a monster-side arena.",8,12,312);break;}
+    const auto& cup=kTownArenas[town];char words[80];
+    auto* name=label(p,cup.name,8,8,312);lv_obj_set_style_text_font(name,&lv_font_montserrat_24,0);
+    std::snprintf(words,sizeof(words),"Three opponents - Level %u",cup.level);large_text(label(p,words,8,42,312));
+    std::snprintf(words,sizeof(words),"Win: %u XP per companion",cup.xp);large_text(label(p,words,8,76,312,Mint));
+    const bool ready=g.s->world.guardianDefeated[town];auto* fight=button(p,ready?"Enter tournament":"Lantern unlit",4,112,320,64,Command::Arena);
+    if(!ready){lv_obj_add_state(fight,LV_STATE_DISABLED);label(p,"Relight this town's lantern first.",8,190,312,Mint);}else label(p,"No items. XP on every win.",8,190,312,Mint);
     break;
+  }
   case Panel::Targets:{
     unsigned choices[3],count=0;
     for(unsigned slot=0;slot<g.s->partyCount;++slot)if(battle_item_fit(g.pendingItem,slot)>=0)choices[count++]=slot;
@@ -3979,8 +3993,9 @@ void draw_battle() {
   } else {
     button(commandBox, "Attack", 8, 8, 164, 52, Command::BattleAttack);
     button(commandBox, "Spells", 180, 8, 164, 52, Command::Open, static_cast<int>(Panel::Spells));
-    auto* items=button(commandBox, "Items", 8, 72, 164, 52, Command::Open, static_cast<int>(Panel::Items));
-    if(battleItemUsed(*g.s))lv_obj_add_state(items,LV_STATE_DISABLED);
+    if(b.arena)label(commandBox,"No items",8,86,164,Mint);
+    else {auto* items=button(commandBox, "Items", 8, 72, 164, 52, Command::Open, static_cast<int>(Panel::Items));
+      if(battleItemUsed(*g.s))lv_obj_add_state(items,LV_STATE_DISABLED);}
     button(commandBox, "Run", 180, 72, 164, 52, Command::BattleRun);
   }
 }
@@ -4403,9 +4418,9 @@ void interact() {
     return;
   }
   int t = currentTown(*g.s);
-  if (t < 0)
+  if (t < 0 || t >= 3)
     return;
-  if(g.monsterDistrict){talk();return;}
+  if(g.monsterDistrict){if((g.townFocus==2||g.townFocus<0)&&near(1,4))open(Panel::Arena);else talk();return;}
   if (near(1, 2)) {
     if (g.s->world.guardianDefeated[t])
       open(Panel::Shop);
@@ -4430,8 +4445,8 @@ void interact() {
         else
           command(Command::PairChoose, 0, 0);
       }
-    } else if (t == 0 && g.s->world.guardianDefeated[0])
-      open(Panel::Arena);
+    } else if (t == 0)
+      hw_ui_notice("Festival steward",g.s->world.guardianDefeated[0]?"The Festival Cup is across the passage in Festival Grove. Your companions can earn experience in the arena.":"The monsters keep their arena across the passage, in Festival Grove. Their tournament opens when our lantern is lit.");
     else if(t==1&&g.s->world.guardianDefeated[1]&&hw::hasBredCompanion(*g.s))open(Panel::LinkQuest);
     else
       hw_ui_notice(t == 1 ? "Neri" : town_names[t],
@@ -4933,7 +4948,7 @@ void command(Command c, int a, int b) {
     if(a==6){if(g.monsterDistrict&&g.townGuardian){town_reaction(6);const auto pos=guardian_position(currentTown(*g.s));path_to({pos.x,pos.y==1?2:4},Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+180;}break;}
     if(g.homeTown&&a==4){town_reaction(4);path_to({3,4},Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+180;break;}
     const Position destinations[]={{1,2},{5,2},{1,4},{5,4},{4,2},{4,4}};
-    if(g.monsterDistrict&&a<4){g.townFocus=-1;break;}
+    if(g.monsterDistrict&&a<4&&a!=2){g.townFocus=-1;break;}
     town_reaction(a);path_to(destinations[a],Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+180;break;
   }
   case Command::TownFurnitureTap:
@@ -5545,10 +5560,11 @@ void command(Command c, int a, int b) {
     if(claimed&&a>=0&&a<3){char message[96];std::snprintf(message,sizeof(message),"Received %u gold and %u Food.",kQuests[a].goldReward,kQuests[a].foodReward);hw_ui_notice("Reward claimed",message);}
     break;
   }
-  case Command::Arena:
-    dispatch({ActionKind::Arena});
-    close();
+  case Command::Arena:{
+    if(g.panel!=Panel::Arena||!g.monsterDistrict||!g.s->world.inTown)break;
+    const auto result=dispatch({ActionKind::Arena});if(result)close();else hw_ui_notice("Arena",result.message);
     break;
+  }
   case Command::BattleChoose:
     if (g.s->battle.phase == BattlePhase::Waiting&&!needsReplacement(*g.s))
       dispatch({ActionKind::ChooseCommands});

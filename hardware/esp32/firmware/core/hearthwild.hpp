@@ -34,6 +34,8 @@ const SpellDefinition& spellDefinition(std::uint8_t spell);
 enum class Passive : std::uint8_t { Stout, Fleet, Kindle, Kindheart };
 enum class ShopItem : std::uint8_t { Food, Meat, FineTreat, StarTreat, Medicine, Ether, Gift, Revival, Count };
 struct ShopOffer { const char* name; std::uint16_t price; bool available; };
+struct ArenaDefinition { const char* name; std::uint8_t level, xp, opponents[3]; };
+extern const ArenaDefinition kTownArenas[3];
 enum class ActionKind : std::uint8_t {
   Feed, Play, Wash, Rest, Train, GrowthTreat, SetDirection, SetParty,
   SetHibernation, EnterTown, LeaveTown, ChallengeGuardian, VisitBreeder,

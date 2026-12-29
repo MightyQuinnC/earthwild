@@ -58,7 +58,7 @@ story.append(Paragraph('EARTHWILD',styles['TitleEW']));story.append(Paragraph('C
 cover=ROOT/'assets/title/earthwild-cover-chapter-1.png';story.append(Image(str(cover),width=390,height=390,kind='proportional'));story.append(Spacer(1,8))
 add('Your first companion. Three troubled towns. A search for Gondwanaland.',False)
 box('<b>Complete reference - spoilers included.</b> All 15 ordinary bag items, 7 cooking recipes, 15 special breeding combinations, 21 species and 26 spells in the current build.')
-add('Find it fast: towns p.3 | items p.4 | cooking p.5 | walking p.6 | travelers p.7 | breeding and eggs p.8-10 | monsters p.11 | spells p.12 | care p.13 | Link p.14-15 | story p.16.',True)
+add('Find it fast: towns p.3 | items p.4 | cooking p.5 | walking p.6 | travelers / arenas p.7 | breeding and eggs p.8-10 | monsters p.11 | spells p.12 | care p.13 | Link p.14-15 | story p.16.',True)
 add(f'Verified against EarthWild {VERSION}, source commit {SOURCE_COMMIT[:7]}. Prepared {SOURCE_DATE}. This is a guide to the playable build; the final page clearly labels future story plans.',True)
 # 2
 page('Start here','01 / Your first expedition')
@@ -121,6 +121,11 @@ story.append(Image(str(ROOT/'assets/travelers/trail-travelers.png'),width=504,he
 table(['Traveler','Accepting the encounter'],[['Mira - Dancer','A short dance reduces awake living party members’ play need by 25 and adds 5 affection toward you.'],['Tansy - Mapmaker','A Wing and 2 Wood for your journey; no directions or journal hints.'],['Bram - Trail Cook','One Glazed Meat. After two town guardians are defeated, a 25% chance of Star Roast instead. Recipe knowledge is not required to receive or use the meal.'],['Lark - Seeker','Choose any map square your current team can enter, including unexplored squares. X marks blocked terrain and progression gates. Drag the large-square map, tap a destination and confirm; no Wing is spent.'],['Wizzle - Blessing Wizard','Every non-hibernating party monster below Lv 100 gains exactly one level. Living monsters refill HP and MP. KO monsters remain KO; no revival. Growth at Lv 10/20 stays separate from learning a spell.']],[130,374],True)
 box('<b>Tap the offer background to pause its 15-second timer.</b> This claims nothing; use Accept, Collect or Shop when ready. Untouched offers or B on the offer forfeit freebies; no reward auto-collects. Shopping and Lark’s map pause the timer; B returns to the offer and restarts 15 seconds. Purchased items stay purchased; unattended visits never spend gold.')
 add('Normal level-ups from walking and battles also refill that living monster’s HP and MP. No level gained means no free refill. At Lv 100, Wizzle cannot grant another level or refill.',True)
+H('Town arenas')
+arena_rows=re.findall(r'\{"([^"]+)",(\d+),(\d+),\{',src.split('const ArenaDefinition kTownArenas')[1].split('const Recipe kRecipes')[0])
+assert len(arena_rows)==3
+add(' / '.join(f'<b>{town}: {name}</b> - Lv {level}, {xp} party XP per win' for town,(name,level,xp) in zip(['Lanternford','Copperbell','Mossmarket'],arena_rows))+'.',True)
+add('Each arena is on the monster side and opens after its local lantern is relit. Beat three opponents, one at a time. <b>No items.</b> Every win gives XP to each companion; no daily reward cap, gold or captures.',True)
 # 7
 page('Your first successful breeding','07 / Rules, odds and the goodbye')
 add('Meet Iona in Mossmarket after defeating Mallow and Ticktock. Select a monster to breed, then select a mate. The breeding picker filters out ineligible parents; the Compatibility page is a separate friendship reference.')

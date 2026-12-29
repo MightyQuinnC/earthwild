@@ -215,3 +215,20 @@ Bond Time now has finite animation repeats plus an independent one-shot six-seco
 A waiting encounter retains its existing controls across footsteps, elapsed/minute changes and care drift while updating its countdown label in place. Recorded steps/state continue normally. Larger72px primary actions replace64px ones. A background tap uses existing EngageEvent to pause the deadline once, without collecting rewards; untouched offers still expire in15seconds and B still skips unclaimed rewards. Traveler/merchant engagement failures are visible rather than silently ignored. Current event identity and ordinary queued-input owner/generation guards remain intact.
 
 New real-pointer tests cover all five travelers, merchant/cache actions, walking plus countdown, background pause/no duplicate pause and unattended expiry. Bond tests delay the game task while LVGL runs, redraw mid-session, inject reentry and slow/failed confirmed storage, verify the prior root and daily lock, cancel with B, reinitialize during a pending timer and invalidate a participant. Save/Monster/profile/archive/partition formats, tent50/bed75 rest and milestone autosaves remain unchanged.
+
+## Monster-side town arenas (0.1.103)
+
+Lanternford, Copperbell and Mossmarket each have a clickable arena on the monster
+side of town. Tap the building to walk there and open the cup; the local lantern
+must be relit. Festival, Makers and Harbor Cups use levels 25, 40 and 60, and
+award 25, 40 and 60 XP to each party companion on every win. Three opponents
+fight sequentially. Arena items are prohibited in both the command UI and core;
+attacks, spells and retreat retain normal rules. Wild and guardian item use is
+unchanged. Arena wins do not award gold or captures.
+
+The existing arena town-index byte identifies the cup; State3 remains 13,864
+bytes and Monster remains 128 bytes. No save format, partition, credentials or
+player data is reset. Existing pending arenas remain playable. Core regression
+tests cover item rejection without spending, reward timing, repeat wins beyond
+the old daily cap, save roundtrips and three town tiers. Real 410x502 LVGL
+pointer tests cover town approach, lantern lock, cup entry and item-menu bypass.
