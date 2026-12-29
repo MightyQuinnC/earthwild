@@ -1,0 +1,33 @@
+{
+  "version": "0.1.103",
+  "source_commit": "64df6fdb1677880828cf4723b913fa5dd4dfcdb6",
+  "site_source_commit": "27c10415ba1fe5e3abc9f60d9a8ed74269c28919",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_07e9b3d7e31c8191879ad41c9cfa3110",
+  "deployment_id": "appgdep_6b332c8bd1a88191a0e40c01289a2bb3",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 103,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.103.bin",
+    "format": 1,
+    "sha256": "8a9afa3d9e37d8c6ea5d28c3b75d43e3120e1156516b46c78fb27c085fd526ac",
+    "size": 13608096,
+    "version": "0.1.103"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.102 retained",
+  "changes": [
+    "Monster-side clickable arenas in Lanternford, Copperbell and Mossmarket, opened after each local lantern is relit.",
+    "Festival, Makers and Harbor Cups: sequential three-opponent battles at levels 25, 40 and 60.",
+    "Every win awards 25, 40 or 60 XP to each party companion, without the former three-win daily reward cap. No arena gold or captures.",
+    "Arena items forbidden in core and UI; rejected item actions spend nothing. Wild/guardian item rules and item-free PvP unchanged.",
+    "Current 16-page strategy guide and one-page Letter quick start regenerated, checked and visually inspected."
+  ],
+  "validation": [
+    "Full tools/test_host.sh passed: core 2588, catalog 4602, save migrations, journal interruption/corruption, family archive/transactions, paired sidecars, Link battles/trades and new arena tests.",
+    "Native ESP-IDF watch206 build and 437-source WebAssembly build passed.",
+    "Default LVGL UI suite passed: 76 panels, 624 visible actions, zero geometry issues; final 410x502 arena/town pointer checks passed including one-page cup rules and item-menu bypass.",
+    "Anonymous production manifest signature and full firmware size/SHA256 verified."
+  ],
+  "save_preservation": "State3 remains 13864 bytes, Monster 128 bytes; no partition, save-schema or player-data reset; synthetic fixtures only. Existing pending arenas and saved monsters remain compatible.",
+  "physical_watch_test": "Not performed; OTA published for owner testing."
+}
