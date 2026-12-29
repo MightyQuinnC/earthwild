@@ -85,6 +85,7 @@ struct Monster {
   std::uint8_t activeSpells[kMaxActiveSpells], activeCount, passives[2], passiveCount;
   SpellMask spellHistory, pendingSpells, naturalSpells, naturalHistory;
   std::uint8_t growthShownStage, naturalLearnLevels[kNaturalSpellLimit];
+  // Low 20 bits: away minutes. A-tagged high bits: XP tenths and daily affection allowance.
   std::uint32_t masterAwayAwakeMinutes;
   std::uint16_t persistentShield;
   std::uint8_t persistentShieldTurns, conditionTag; // Former trailing padding; tagged.
@@ -126,6 +127,8 @@ struct Battle {
   std::uint8_t commandMask, commands[3], commandArgs[3];
   std::uint8_t benchSpecies[2], benchLevels[2], benchCount; // Former Battle padding.
 };
+// Guardians/arena keep their adult presentation; wild stages follow levels.
+std::uint8_t battleEnemyStage(const Battle& battle);
 struct Report { char text[80]; std::uint32_t battleId; std::uint8_t outcome; };
 enum class EncounterType : std::uint8_t { None, Merchant, Cache, Clue };
 struct WorldEvent { EncounterType type; std::uint32_t id; std::uint8_t detail; };

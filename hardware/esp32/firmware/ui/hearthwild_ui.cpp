@@ -1787,20 +1787,26 @@ void draw_bag_delete(lv_obj_t *p) {
   label(p,"B: Cancel",8,184,304,Mint);
 }
 void draw_book(lv_obj_t *p) {
-  unsigned visible = 0;
-  for (unsigned i = 0; i < kSpeciesCount; ++i) {
-    if (!speciesVisibleInCatalog(*g.s, i))
-      continue;
-    int x = (visible % 3) * 108, y = (visible / 3) * 128;
-    ++visible;
-    auto *cell = box(p, x, y, 103, 122, 0x2b4545, 4);
-    unsigned form=1;for(unsigned stage=1;stage<=3;++stage)if(dexStageCollected(*g.s,i,stage))form=stage;
-    picture(cell, i, form, 4, 0, 96, !dexStageCollected(*g.s,i,form));
-    if(g.s->catalog[i])bind(cell,Command::DexInspect,i);
-    char number[12];
-    std::snprintf(number, sizeof(number), "%02u", i + 1);
-    label(cell, number, 6, 101, 26);
-    if(g.s->catalog[i])star_badges(cell, speciesStars(i), 36, 101, 12);
+  lv_obj_update_layout(p);
+  const int stride=std::max(1,int(lv_obj_get_content_height(p)));
+  const int rowHeight=std::max(1,(stride-18)/2);
+  const int width=lv_obj_get_content_width(p),column=width/3;
+  unsigned visible=0;
+  for(unsigned id=0;id<kSpeciesCount;++id){
+    if(!speciesVisibleInCatalog(*g.s,id))continue;
+    const unsigned page=visible/2,row=visible%2;++visible;
+    auto* entry=box(p,0,page*stride+row*rowHeight,width,rowHeight-4,0x2b4545,4);
+    char name[64];std::snprintf(name,sizeof(name),"%02u  %s",id+1,g.s->catalog[id]?kSpecies[id].name:"???");
+    label(entry,name,6,2,width-12);
+    const int size=std::max(1,std::min(86,rowHeight-46));
+    for(unsigned stage=1;stage<=3;++stage){
+      const bool collected=dexStageCollected(*g.s,id,stage);
+      const int x=int(stage-1)*column;
+      picture(entry,id,stage,x+(column-size)/2,24,size,!collected);
+      auto* caption=label(entry,stage==1?"Baby":stage==2?"Young":"Adult",x,24+size,column,collected?Cream:Mint);
+      lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);
+    }
+    if(g.s->catalog[id])bind(entry,Command::DexInspect,id);
   }
 }
 const char* dex_flavor(unsigned id){
@@ -3972,7 +3978,7 @@ void draw_battle() {
   auto* stage=box(g.root,0,0,W,305,Ink);
   scenery(stage,305);
   const auto& own=g.s->monsters[g.s->party[g.actor]];
-  g.enemySprite=picture(stage,b.enemySpecies,3,82,98,204,false,b.enemyHp?0:static_cast<int>(art::Mood::KnockedOut),!b.enemyHp);
+  g.enemySprite=picture(stage,b.enemySpecies,battleEnemyStage(b),82,98,204,false,b.enemyHp?0:static_cast<int>(art::Mood::KnockedOut),!b.enemyHp);
   const auto combat_status=[&](int x,const char* name,unsigned level,unsigned hp,unsigned maxHp,unsigned mp,const char* state){
     auto* card=box(g.root,x,8,172,82,Ink,5);lv_obj_set_style_bg_opa(card,LV_OPA_80,0);
     char line[80];std::snprintf(line,sizeof(line),"Lv %u  HP %u/%u",level,hp,maxHp);label(card,line,6,5,164);

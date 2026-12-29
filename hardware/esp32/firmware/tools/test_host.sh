@@ -151,3 +151,8 @@ for name in state5_migration silverdrop_breeding silverdrop_combat; do
  clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp runtime/archive_blobs.cpp runtime/archive_transaction.cpp runtime/save_journal.cpp tests/${name}_tests.cpp -o "$out/${name}-tests"
  "$out/${name}-tests"
 done
+
+for name in wild_stage stable_xp affection_pacing; do
+ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/${name}_tests.cpp -o "$out/${name}-tests"
+ "$out/${name}-tests"
+done
