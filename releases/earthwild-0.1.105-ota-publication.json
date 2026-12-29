@@ -1,0 +1,35 @@
+{
+  "version": "0.1.105",
+  "source_commit": "d60096073d909fc73c5cc01094b17399568873f6",
+  "site_source_commit": "553e73401009d87c9877f1723a2dba6aadedc639",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_4e58919c57488191814e9ab8e56d7d89",
+  "deployment_id": "appgdep_6b3334a691dc8191af0794fd4972839e",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 105,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.105.bin",
+    "format": 1,
+    "sha256": "b7e4c7118ccf8fd68d86fd8e5aeecf38e6bca73c26ae0e645960ab14abb04618",
+    "size": 13609376,
+    "version": "0.1.105"
+  },
+  "live_verification": "Anonymous HTTPS manifest/signature, exact release identity, full app size/SHA256, release page and prior0.1.104 retained",
+  "changes": [
+    "First contact pauses the matching waiting offer before clock catch-up; no reward/storage runs in the LVGL callback.",
+    "Same-offer release commands survive harmless redraws, limited by command and exact encounter identity; replacement and other-panel stale actions stay rejected.",
+    "80px primary offer controls and bounded 10px click padding; A fallback retained; dragging away claims nothing, B skips and untouched offers expire.",
+    "Pause/resume no longer forces flash checkpoints; rewards, purchases and encounter completion retain milestone/durable saves.",
+    "Includes 0.1.104 stage-specific Baby/Young/Adult Dex collection, no adult portrait spoilers, egg secrecy and persistent recorded stages. Existing saves recognize currently owned stages without inventing older history.",
+    "Current 16-page strategy and one-page Letter quick start refreshed and visually inspected."
+  ],
+  "validation": [
+    "Full host suite passed, including core 2588, catalog 4602, save/archive interruption and migrations, Dex stages, encounter contact, arenas and Link transactions.",
+    "After the final pause-checkpoint policy adjustment, focused autosave/contact core tests and queued encounter/responsive-input UI regressions passed.",
+    "Default LVGL suite passed: 76 panels, 624 visible actions, zero geometry issues. Additional pointer tests cover all five travelers/cache at center and four corners, A, drift, clock scheduling, forced same-offer redraw, drag-off, stale replacement and unattended expiry.",
+    "Final native ESP-IDF watch206 and 437-source WebAssembly builds passed; installed/browser/native version identity is 0.1.105 / build105.",
+    "Anonymous production manifest signature and full app size/SHA256 verified; previous0.1.104 app retained."
+  ],
+  "save_preservation": "State=13864 bytes, Monster=128 bytes; no reset, partition changes, player-save access or USB flash. Existing monsters, inventory, ancestry, settings and Wi-Fi retained.",
+  "physical_watch_test": "Not performed. Published for owner testing."
+}
