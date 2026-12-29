@@ -256,7 +256,7 @@ Monster& makeMonster(State& s,unsigned sp,Sex sex,EntityId parentA=0,EntityId pa
  auto& m=s.monsters[s.monsterCount++];m={};m.id=s.nextMonsterId++;m.lineageId=m.id;
  std::uint64_t generation=1;for(unsigned i=0;i<s.lineageCount;++i)if(s.lineage[i].id==parentA||s.lineage[i].id==parentB)generation=std::max(generation,s.lineage[i].generation+1);
  s.lineage[s.lineageCount++]={m.id,parentA,parentB,generation};++s.ownedSpecies[sp];
- m.species=sp;m.sex=static_cast<unsigned>(sex);m.stage=1;m.growthShownStage=1;m.level=1;m.grade=0x80;m.bond=60;m.hunger=20;m.playNeed=20;m.cleanliness=80;setCareReserve(m.awakeHungerMinutes,50);setCareReserve(m.awakePlayMinutes,50);assignLearnSchedule(m,random(s));m.passives[0]=static_cast<unsigned>(kSpecies[sp].family)%4;m.passiveCount=1;m.careDay=static_cast<std::uint32_t>(s.wallMinute/1440);std::snprintf(m.nickname,20,"%s",kSpecies[sp].name);const auto st=stats(m);m.hp=st.hp;m.mp=st.mp;s.catalog[sp]=1;return m;
+ m.species=sp;m.sex=static_cast<unsigned>(sex);m.stage=1;m.growthShownStage=1;m.level=1;m.grade=0x80;m.bond=60;m.hunger=20;m.playNeed=20;m.cleanliness=80;setCareReserve(m.awakeHungerMinutes,50);setCareReserve(m.awakePlayMinutes,50);assignLearnSchedule(m,random(s));m.passives[0]=static_cast<unsigned>(kSpecies[sp].family)%4;m.passiveCount=1;m.careDay=static_cast<std::uint32_t>(s.wallMinute/1440);std::snprintf(m.nickname,20,"%s",kSpecies[sp].name);const auto st=stats(m);m.hp=st.hp;m.mp=st.mp;s.catalog[sp]|=1;return m;
 }
 void setAdultLevel(Monster& m,unsigned level){
  m.stage=m.growthShownStage=3;m.growth=100;m.xp=0;
@@ -1117,7 +1117,17 @@ Result renameMonster(State& s,EntityId id,const char* name){
   std::memcpy(s.monsters[index].nickname,clean,sizeof(clean));sealState(s);
   return result(Error::None,"Companion renamed.",Changed);
 }
-void sealState(State& s){s.magic=kMagic;s.version=kSaveVersion;s.bytes=sizeof(State);s.crc=checksum(s);}
+bool dexStageCollected(const State& s,std::uint8_t species,std::uint8_t stage){
+ if(species>=kSpeciesCount||stage<1||stage>3||!s.catalog[species])return false;
+ if(s.catalog[species]&(1u<<stage))return true;
+ for(unsigned i=0;i<s.monsterCount&&i<kMaxMonsters;++i){const auto& m=s.monsters[i];if(m.species==species&&m.stage==stage&&!isEgg(m))return true;}
+ return false;
+}
+void sealState(State& s){
+ // Record only real owned forms, after recruitment has set its final stage.
+ // Eggs reveal no growth artwork; old Boolean catalog entries remain valid.
+ for(unsigned i=0;i<s.monsterCount&&i<kMaxMonsters;++i){const auto& m=s.monsters[i];if(m.species<kSpeciesCount&&m.stage>=1&&m.stage<=3&&(s.catalog[m.species]&1)&&!isEgg(m))s.catalog[m.species]|=1u<<m.stage;}
+ s.magic=kMagic;s.version=kSaveVersion;s.bytes=sizeof(State);s.crc=checksum(s);}
 namespace {
 template<class S> bool validateStateImpl(const S& s,bool legacyCaps){
  constexpr bool legacySpells=std::is_same<S,legacy_v1::State>::value;
@@ -1153,7 +1163,7 @@ template<class S> bool validateStateImpl(const S& s,bool legacyCaps){
  }
  }
  for(unsigned i=0;i<s.monsterCount;i++){const auto& m=s.monsters[i];if constexpr(!legacyLayout){if(m.id!=m.lineageId||s.lineage[i].id!=m.id)return false;}if(m.partnerId){const int p=findMonster(s,m.partnerId);if constexpr(legacyLayout){if(p<0||relatedImpl(s,m.id,m.partnerId))return false;}if(p>=0&&(p==static_cast<int>(i)||s.monsters[p].partnerId!=m.id||!s.monsters[p].bred||m.sex==s.monsters[p].sex))return false;}}
- for(unsigned species=0;species<sizeof(s.catalog);species++){unsigned warm=0;for(unsigned i=0;i<s.monsterCount;i++)warm+=s.monsters[i].species==species;if constexpr(legacyLayout){if(s.catalog[species]!=(warm?1:0))return false;}else{if(s.ownedSpecies[species]<warm||s.catalog[species]>1||(s.ownedSpecies[species]&&!s.catalog[species]))return false;}}
+ for(unsigned species=0;species<sizeof(s.catalog);species++){unsigned warm=0;for(unsigned i=0;i<s.monsterCount;i++)warm+=s.monsters[i].species==species;if constexpr(legacyLayout){if(s.catalog[species]!=(warm?1:0))return false;}else{if(s.ownedSpecies[species]<warm||(s.catalog[species]&&(!(s.catalog[species]&1)||(s.catalog[species]&~15u)))||(s.ownedSpecies[species]&&!s.catalog[species]))return false;}}
  if constexpr(!legacyLayout){if(s.lineageCount!=s.monsterCount||(!s.gameUuid.low&&!s.gameUuid.high)||(!s.archiveHead.sequence&&(s.archiveHead.checksum||s.archiveHead.reserved))||s.archiveHead.reserved)return false;}
  for(unsigned i=0;i<s.lineageCount;i++){const auto& n=s.lineage[i];if(!n.parentA)continue;int a=-1,b=-1;for(unsigned j=0;j<s.monsterCount;j++){if(s.monsters[j].lineageId==n.parentA)a=j;if(s.monsters[j].lineageId==n.parentB)b=j;}if constexpr(legacyLayout){if(a<0||b<0)return false;}if(a>=0&&b>=0&&(s.monsters[a].sex==s.monsters[b].sex||s.monsters[a].partnerId!=s.monsters[b].id||s.monsters[b].partnerId!=s.monsters[a].id))return false;if constexpr(!legacyLayout){if(a>=0&&b>=0&&n.generation!=1+std::max(s.lineage[a].generation,s.lineage[b].generation))return false;}}
  if constexpr(!legacyLayout){for(unsigned i=0;i<s.lineageCount;++i)if(!s.lineage[i].parentA&&s.lineage[i].generation!=1)return false;}

@@ -1774,7 +1774,8 @@ void draw_book(lv_obj_t *p) {
     int x = (visible % 3) * 108, y = (visible / 3) * 128;
     ++visible;
     auto *cell = box(p, x, y, 103, 122, 0x2b4545, 4);
-    picture(cell, i, 3, 4, 0, 96, !g.s->catalog[i]);
+    unsigned form=1;for(unsigned stage=1;stage<=3;++stage)if(dexStageCollected(*g.s,i,stage))form=stage;
+    picture(cell, i, form, 4, 0, 96, !dexStageCollected(*g.s,i,form));
     if(g.s->catalog[i])bind(cell,Command::DexInspect,i);
     char number[12];
     std::snprintf(number, sizeof(number), "%02u", i + 1);
@@ -1812,8 +1813,9 @@ void draw_dex_entry(lv_obj_t* p){
  if(id>=kSpeciesCount||!g.s->catalog[id]||!at_desk()){label(p,"This entry has not been collected.",4,12,316);return;}
  const auto& species=kSpecies[id];
  for(unsigned stage=1;stage<=3;++stage){
-  const int x=4+int(stage-1)*108;picture(p,id,stage,x,8,96,stage<3);
-  auto* caption=label(p,stage==1?"Baby":stage==2?"Young":"Adult",x,110,100,stage<3?Mint:Cream);lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);
+  const bool collected=dexStageCollected(*g.s,id,stage);
+  const int x=4+int(stage-1)*108;picture(p,id,stage,x,8,96,!collected);
+  auto* caption=label(p,stage==1?"Baby":stage==2?"Young":"Adult",x,110,100,collected?Cream:Mint);lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);
  }
  large_text(label(p,species.name,4,146,316));
  star_badges(p,speciesStars(id),4,182,18);

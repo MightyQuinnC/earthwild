@@ -36,6 +36,8 @@ enum class ShopItem : std::uint8_t { Food, Meat, FineTreat, StarTreat, Medicine,
 struct ShopOffer { const char* name; std::uint16_t price; bool available; };
 struct ArenaDefinition { const char* name; std::uint8_t level, xp, opponents[3]; };
 extern const ArenaDefinition kTownArenas[3];
+// Species ownership remains bit 0; bits 1-3 remember collected growth stages.
+bool dexStageCollected(const struct State&,std::uint8_t species,std::uint8_t stage);
 enum class ActionKind : std::uint8_t {
   Feed, Play, Wash, Rest, Train, GrowthTreat, SetDirection, SetParty,
   SetHibernation, EnterTown, LeaveTown, ChallengeGuardian, VisitBreeder,

@@ -232,3 +232,16 @@ player data is reset. Existing pending arenas remain playable. Core regression
 tests cover item rejection without spending, reward timing, repeat wins beyond
 the old daily cap, save roundtrips and three town tiers. Real 410x502 LVGL
 pointer tests cover town approach, lantern lock, cup entry and item-menu bypass.
+
+## Stage-specific Monster Dex (0.1.104)
+
+Baby, Young and Adult each unlock their own colored Dex artwork only after
+being owned in that stage. The species list uses a collected form rather than
+always showing Adult. Eggs do not unlock any growth artwork. Collected forms
+remain recorded after growth, breeding departures and trading. Existing saves
+retain ownership and recognize currently owned stages; stages that old releases
+never recorded are not guessed. The existing catalog byte retains ownership in
+bit 0 and uses bits 1-3 for stage history, with unknown bits rejected. Species
+completion milestones still count species once. State/Monster sizes, partitions
+and inventory are unchanged. Both guides and synthetic watch-layout tests are
+refreshed.

@@ -59,7 +59,7 @@ inline bool applyLinkBreeding(State& s,FamilyArchive& archive,ArchiveBatch& scra
  const unsigned last=s.monsterCount-1;
  for(unsigned j=index;j<last;++j){s.monsters[j]=s.monsters[j+1];s.lineage[j]=s.lineage[j+1];}
  for(unsigned j=0;j<s.partyCount;){if(s.party[j]==index){for(unsigned k=j+1;k<s.partyCount;++k)s.party[k-1]=s.party[k];s.party[--s.partyCount]=0;}else{if(s.party[j]>index)--s.party[j];++j;}}
- s.featuredSlot=0;s.monsters[last]=egg;s.lineage[last]={egg.id,pa,pb,generation};--s.ownedSpecies[outgoing.species];++s.ownedSpecies[plan.childSpecies];s.catalog[plan.childSpecies]=1;--s.inventory.food;if(escrow.enhanced&&escrow.giftTier){if(escrow.giftTier==1)--s.inventory.gifts;else --profile->rareBondGifts[escrow.giftTier-2];}s.pendingRecruitId=egg.id;
+ s.featuredSlot=0;s.monsters[last]=egg;s.lineage[last]={egg.id,pa,pb,generation};--s.ownedSpecies[outgoing.species];++s.ownedSpecies[plan.childSpecies];s.catalog[plan.childSpecies]|=1;--s.inventory.food;if(escrow.enhanced&&escrow.giftTier){if(escrow.giftTier==1)--s.inventory.gifts;else --profile->rareBondGifts[escrow.giftTier-2];}s.pendingRecruitId=egg.id;
  for(unsigned j=0;j<s.affectionCount;){if(s.affection[j].a==outgoing.id||s.affection[j].b==outgoing.id){for(unsigned k=j+1;k<s.affectionCount;++k)s.affection[k]=s.affection[k+1];s.affection[--s.affectionCount]={};}else ++j;}
  ArchiveRecord done{};done.kind=ArchiveRecordKind::Trade;done.trade={escrow.tx,outgoing.id,egg.id};if(!append(done))return false;
  s.archiveHead=head;sealState(s);return validateState(s)&&validateFamilyState(s,archive)==ArchiveStatus::Ok;
