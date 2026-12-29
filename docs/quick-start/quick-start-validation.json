@@ -5,7 +5,7 @@
     612,
     792
   ],
-  "pdf_sha256": "c1c5c9a1ca10b75187d120102427de576c5fb7e266a5fbe78e58f631ff51366b",
+  "pdf_sha256": "949b453eaabcf57eb5845f78fa6e2d9da4ae4c52cbb480e7efcc0f87116d6865",
   "inputs_sha256": {
     "hardware/esp32/firmware/CMakeLists.txt": "929e9c8c79883e31a32cd1a21f1494c25bc6d109d538be736bd105a406658380",
     "hardware/esp32/firmware/board/hw_board.cpp": "dfab6d05556046cd491a2322d9ed898a340b05166e61f32d2c6fcfe06404fea8",
@@ -16,8 +16,8 @@
     "hardware/esp32/firmware/board/touch_wake.hpp": "f84a89a75a995f7777fe6ae6a6ca2a3d7c9a39fef49b32c116a5f3068113d216",
     "hardware/esp32/firmware/core/family_archive.cpp": "2a57b906227ac3397babf9ece1815d2c54ff71767102c81498213838f95194f5",
     "hardware/esp32/firmware/core/family_archive.hpp": "44cce81121bbe3db3d3f1039f3479c25c2166ea83433462b9fcce50176c2f855",
-    "hardware/esp32/firmware/core/hearthwild.cpp": "64a23e8b905d75315f75ff968ad4bdf8fa74c506c6a65da4ad86d9981807649b",
-    "hardware/esp32/firmware/core/hearthwild.hpp": "df4f1d364a8f185bad177ee8e0b3752d992ff89a16583f2e5e2baa78d2066b89",
+    "hardware/esp32/firmware/core/hearthwild.cpp": "49ad535a5926dab23bc21bcbea7d97fe764c8e9ebdf0c197999a2586a2aabb67",
+    "hardware/esp32/firmware/core/hearthwild.hpp": "dd82df063d7ee074d85681518a6ebe5e740cc4a416bc0d16ce89abc238efc502",
     "hardware/esp32/firmware/core/legacy_v1.hpp": "41b5c54d20aaa1d388f2a71b04f13a11f0d86560454ca24c6b6adedd688edc35",
     "hardware/esp32/firmware/core/legacy_v2.hpp": "309f78c2e711da49b53347fcdd5e883d7404157018a966d2395661fcbf836ddb",
     "hardware/esp32/firmware/core/legacy_v3.hpp": "fe961692e642ddfb2b1deb3a8105ae16543014e9c82203ab2b006e8a293b1ba3",
@@ -129,7 +129,7 @@
     "docs/quick-start/check.py": "5f2c19c19b884e335c60a481576b75d1b8c0cab36b2797e32197ece6f25a6a38",
     "docs/quick-start/capture.py": "65492522b42040305025d2713a64977ec33e40f9991c90bbec0f854d5f62e265",
     "docs/quick-start/capture.cpp": "5fb210654108e0315fb2d64b47c75f5ce0f8247d9dc32d5ed263e9914a701d03",
-    "docs/quick-start/screenshots/capture.json": "8d3a0264e02763de2742b08c6afa228825e2ca2170d06704d813468f1956b6ff",
+    "docs/quick-start/screenshots/capture.json": "68dc9f4fcbfe0d21c511c11a2b2039d2cc5d0bd7309c1c82a854abc5916f1013",
     "docs/quick-start/screenshots/adventure.png": "b8bcecb049843e0551960fb81fe7498f331f6187e2b136fa4621b40f2d97c29f",
     "docs/quick-start/screenshots/map.png": "f4a55e9a9be33d701f3c708540ec07f145806ccfafa5ea9a94a18c91de801cb9",
     "docs/quick-start/screenshots/stats.png": "f3a46f9a709335a5f593b99893d0e395f4746e31a9f289d26aac0b79e8354288"

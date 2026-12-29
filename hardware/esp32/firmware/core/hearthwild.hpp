@@ -15,6 +15,7 @@ constexpr std::uint16_t kMaxLineage = 64, kMaxAffection = 96;
 constexpr std::uint8_t kNoIndex = 255;
 constexpr unsigned kNestingFoodCost = 2;
 constexpr std::uint16_t kStatCap = 100;
+constexpr unsigned kDailyAffectionGain=10;
 constexpr std::uint8_t kMaxLevel = 100;
 using SpellMask = std::uint32_t;
 constexpr unsigned kFertilityBasePermille = 200, kFertilityAffectionPermille = 750;

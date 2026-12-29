@@ -6,11 +6,11 @@
   "cookbook_pages": 7,
   "ordinary_bag_items": 15,
   "version": "0.1.108",
-  "source_commit": "a9650d622f1eb73d86569637edab14b2e2ff0e33",
+  "source_commit": "9fe2e1d736b54530f9b6c9f0dfe6b689cbb841d6",
   "inputs_sha256": {
     "assets/title/earthwild-cover-chapter-1.png": "f61f3191ef6a2e0f0bf4d9e028220455d28d59a6ec7bf1804556596b499e1cee",
     "assets/travelers/trail-travelers.png": "f000029494273840262a9bbb78276e9de0f68237996c22620388c26427a15c06",
-    "docs/strategy-guide/build.py": "3390370e598812f2e4c3b8ad744f461835a0752ba1adc28f4ecd9d1537201303",
+    "docs/strategy-guide/build.py": "9c740168f10e45db8bf57372919b243115da6a5012ac99b2f63ab657cd6a9389",
     "docs/strategy-guide/check.py": "2461136b8094885184404bc2784ec536d655d575ec4275d5ad02b15188e21f0f",
     "hardware/esp32/firmware/CMakeLists.txt": "929e9c8c79883e31a32cd1a21f1494c25bc6d109d538be736bd105a406658380",
     "hardware/esp32/firmware/art/nythera/artwork.json": "7040e93f9f9050f910d289e693c47083da0ff7d6845246314cba763774c83d7d",
@@ -19,8 +19,8 @@
     "hardware/esp32/firmware/art/nythera/male.png": "ee6fb9cb9365046a17bfb12a72ab9133508b9b190b31b84d177d6f647dad95d1",
     "hardware/esp32/firmware/core/family_archive.cpp": "2a57b906227ac3397babf9ece1815d2c54ff71767102c81498213838f95194f5",
     "hardware/esp32/firmware/core/family_archive.hpp": "44cce81121bbe3db3d3f1039f3479c25c2166ea83433462b9fcce50176c2f855",
-    "hardware/esp32/firmware/core/hearthwild.cpp": "64a23e8b905d75315f75ff968ad4bdf8fa74c506c6a65da4ad86d9981807649b",
-    "hardware/esp32/firmware/core/hearthwild.hpp": "df4f1d364a8f185bad177ee8e0b3752d992ff89a16583f2e5e2baa78d2066b89",
+    "hardware/esp32/firmware/core/hearthwild.cpp": "49ad535a5926dab23bc21bcbea7d97fe764c8e9ebdf0c197999a2586a2aabb67",
+    "hardware/esp32/firmware/core/hearthwild.hpp": "dd82df063d7ee074d85681518a6ebe5e740cc4a416bc0d16ce89abc238efc502",
     "hardware/esp32/firmware/core/legacy_v1.hpp": "41b5c54d20aaa1d388f2a71b04f13a11f0d86560454ca24c6b6adedd688edc35",
     "hardware/esp32/firmware/core/legacy_v2.hpp": "309f78c2e711da49b53347fcdd5e883d7404157018a966d2395661fcbf836ddb",
     "hardware/esp32/firmware/core/legacy_v3.hpp": "fe961692e642ddfb2b1deb3a8105ae16543014e9c82203ab2b006e8a293b1ba3",
@@ -117,5 +117,5 @@
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
     "hardware/esp32/firmware/web/wasm_main.cpp": "28d49450be799a3cf7b78bc93a9d635e6c8f7c180e6ab261eef2e1edd2cb7c22"
   },
-  "pdf_sha256": "d2fd59e16cb9f25460723416ed238c4dadecf5b8240b4757778fc099cff2d0e0"
+  "pdf_sha256": "242aa275a9eee724058befc9bf390dee7187e355bc549b2e95a25d15a40de062"
 }
