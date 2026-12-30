@@ -1,0 +1,36 @@
+{
+  "version": "0.1.118",
+  "storage": "sd",
+  "source_commit": "5cd9a36ff35104394d6dc5496ec94fb38b17850c",
+  "guide_commit": "ac003113ed3041afd2d03efc86a79f2d85374708",
+  "site_source_commit": "de2cf3bede57cf8f63c63c2d789a95466249c609",
+  "saved_version": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_73f7dc321ed48191877ec4343cda37ed",
+  "deployment_id": "appgdep_6b354a46e27c8191b772811ee27c06fe",
+  "status": "succeeded",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "firmware": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 118,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.118-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "086a859dc5659c1c620c9b2ab4cf0701c3b5f2025b994206222968d2e7ff1e8e",
+    "graphics_index_size": 21816,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-086a859dc5659c1c620c9b2ab4cf0701c3b5f2025b994206222968d2e7ff1e8e.bin",
+    "sha256": "6222074f6c4cbb849783b19fc755dfa7e9160b018d1a0a39d6bc7e63b4b25b1a",
+    "size": 5968272,
+    "storage": "sd",
+    "version": "0.1.118"
+  },
+  "verification": [
+    "Native SD build passed; inactive partition has56%free.",
+    "Full host regression suite passed.",
+    "Real LVGL loading/progress, quiet maintenance, storage selector pointer and command bypass tests passed.",
+    "Real545-file artwork verification callback and interrupted provisioning tests passed.",
+    "Overnight retry/backoff, reboot slots, Ready preservation, unplug safe cancellation, fresh signed feed tests passed.",
+    "Anonymous live118 signature, firmware full hash, artwork index and71town files verified.",
+    "Built-in113 feed and firmware byte-identical.",
+    "18page strategy guide and single Letterpage quick start regenerated, validated and affected pages visually inspected."
+  ],
+  "save_compatibility": "No save ABI or partition changes. Monsters, ancestry, saves, Wi-Fi and settings retained.",
+  "physical_watch_validation": "Not installed or overnight-tested on a physical watch in this release task."
+}
