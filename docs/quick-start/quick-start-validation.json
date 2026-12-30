@@ -5,7 +5,7 @@
     612,
     792
   ],
-  "pdf_sha256": "dcd4632126581feab8d0c943f536d82beae884a43335c74cb9fc126b20714501",
+  "pdf_sha256": "c7894d25fbc7951f1e19124eb12dd9fdbaae5aa8a42ee8b049ef4b84f00622ae",
   "inputs_sha256": {
     "hardware/esp32/firmware/CMakeLists.txt": "e59cd514fa867ebaca4bd265dc222a71a193834b94ab84cfd565596eb031fef0",
     "hardware/esp32/firmware/board/hw_board.cpp": "dfab6d05556046cd491a2322d9ed898a340b05166e61f32d2c6fcfe06404fea8",
@@ -59,7 +59,7 @@
     "hardware/esp32/firmware/runtime/link_trade.hpp": "fb280c6fc75134ba413de936a1c7593d919573d2df6a1964c9ebc4ff97f0cf8c",
     "hardware/esp32/firmware/runtime/link_view.hpp": "bc38d3e4efb37f2ef27155778ffb54404c4ad4882af18013a5197b9990c982ff",
     "hardware/esp32/firmware/runtime/monster_banter.hpp": "ab8f09d946f57ddcdc4657a2ef8c7d881881dfa02f5f00bb62cb54e87e7e6b18",
-    "hardware/esp32/firmware/runtime/network.cpp": "e1a5dec523622cee7a78cbafb76d1c8f1ed81af523ed7b0dff9a29e3c52ea1b5",
+    "hardware/esp32/firmware/runtime/network.cpp": "f1e4baba7a1bce236c379524f5f95c5ab4f1d2ab092dc9eba21bf7454b363398",
     "hardware/esp32/firmware/runtime/network.hpp": "01149313fd766788ed0813072ac28925975521cf48002aabc89f030fb0f8bcaa",
     "hardware/esp32/firmware/runtime/nvs_archive.cpp": "f15193ccc14c6c505bef5a13bfbbe32c9a05f86a7bf4d7cfb2f7ba5bb6508ebf",
     "hardware/esp32/firmware/runtime/nvs_archive.hpp": "fb33d55b5ec987c22d3c1a0e3026a2907ca9d425e628ad2f49d77f1627755e92",
@@ -137,7 +137,7 @@
     "docs/quick-start/check.py": "5f2c19c19b884e335c60a481576b75d1b8c0cab36b2797e32197ece6f25a6a38",
     "docs/quick-start/capture.py": "65492522b42040305025d2713a64977ec33e40f9991c90bbec0f854d5f62e265",
     "docs/quick-start/capture.cpp": "5fb210654108e0315fb2d64b47c75f5ce0f8247d9dc32d5ed263e9914a701d03",
-    "docs/quick-start/screenshots/capture.json": "daa1697379e5ec4dde67b138f7978892679f29795e5f9941a0f90ba00cd76c6d",
+    "docs/quick-start/screenshots/capture.json": "563ebc4c5f2e1941073f53d7b68715d9cc44060d9dca7008cf8ad94f0fff3dea",
     "docs/quick-start/screenshots/adventure.png": "b8bcecb049843e0551960fb81fe7498f331f6187e2b136fa4621b40f2d97c29f",
     "docs/quick-start/screenshots/map.png": "f4a55e9a9be33d701f3c708540ec07f145806ccfafa5ea9a94a18c91de801cb9",
     "docs/quick-start/screenshots/stats.png": "f3a46f9a709335a5f593b99893d0e395f4746e31a9f289d26aac0b79e8354288"
