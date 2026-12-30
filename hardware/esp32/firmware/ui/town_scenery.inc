@@ -34,17 +34,21 @@ void change_hearth_area(unsigned area){
  for(auto& f:g.followers){f=g.player;}
  close();g.dirty=true;
 }
+void draw_passage_art(lv_obj_t* hit,bool open,const char* name){
+ landscape_picture(hit,art::town_prop(open?1:0),6,16,64);
+ auto* tag=box(hit,0,0,76,20,0x152d32,3);auto* text=label(tag,name,2,2,72);lv_obj_set_style_text_font(text,&lv_font_montserrat_14,0);lv_obj_set_style_text_align(text,LV_TEXT_ALIGN_CENTER,0);town_decoration(hit);
+}
 void draw_hearth_gate(unsigned area,bool returning=false){
  auto p=returning?hw::hearthReturn(g.hearthArea):hw::hearthGate(area);const bool open=returning||hw::hearthPassageOpen(*g.s,area);
- const int x=std::max(0,std::min(304,16+p.x*44)),y=std::max(0,std::min(250,p.y*44));
- auto* hit=box(g.scene,x,y,64,64,0);g.hearthGates[area]=hit;lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::HearthGate,returning?0:area);
- box(hit,5,20,5,38,0x6c5639);box(hit,54,20,5,38,0x6c5639);box(hit,3,17,58,5,0xaaa184);
- if(!open){box(hit,10,28,44,7,0x856c46);box(hit,10,42,44,7,0x856c46);}else{box(hit,6,24,5,28,0x94b48a);box(hit,53,24,5,28,0x94b48a);}
- hud_label(hit,returning?"Home":area==1?"North":area==2?"East":"West",0,0,64,LV_TEXT_ALIGN_CENTER);town_decoration(hit);
+ const int x=std::max(0,std::min(W-76,10+p.x*44)),y=std::max(0,std::min(SCENE_H-80,p.y*44));
+ auto* hit=box(g.scene,x,y,76,80,0);g.hearthGates[area]=hit;lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::HearthGate,returning?0:area);
+ draw_passage_art(hit,open,returning?"Home":area==1?"North":area==2?"East":"West");
 }
 void draw_town_party(){
- for(int i=int(g.s->partyCount)-1;i>=0;--i){auto p=g.followers[i];const auto pixel=actor_pixel(p);auto* hit=box(g.scene,pixel.x,pixel.y,44,44,0);g.townFollowers[i]=hit;lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);track_pet(companion_picture(hit,g.s->party[i],0,0,40),g.s->party[i]);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::PetTap,g.s->party[i]);}
- const auto hero=actor_pixel(g.player,true);g.townAvatar=avatar_picture(g.scene,g.playerProfile.avatar,hero.x,hero.y,32);
+ for(int i=int(g.s->partyCount)-1;i>=0;--i){auto p=g.followers[i];const auto pixel=actor_pixel(p);auto* hit=box(g.scene,pixel.x,pixel.y,44,44,0);g.townFollowers[i]=hit;lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);auto* pet=companion_picture(hit,g.s->party[i],0,0,40);if(winding_town()){town_actor_outline(pet);}track_pet(pet,g.s->party[i]);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::PetTap,g.s->party[i]);}
+ const auto hero=actor_pixel(g.player,true);
+ if(winding_town()){g.townAvatar=box(g.scene,hero.x,hero.y,32,42,0);lv_obj_set_style_bg_opa(g.townAvatar,LV_OPA_TRANSP,0);lv_obj_add_flag(g.townAvatar,LV_OBJ_FLAG_OVERFLOW_VISIBLE);town_actor_outline(avatar_picture(g.townAvatar,g.playerProfile.avatar,0,0,32));town_decoration(g.townAvatar);}
+ else{g.townAvatar=avatar_picture(g.scene,g.playerProfile.avatar,hero.x,hero.y,32);}
 }
 void draw_hearth_neighborhood(){
  town_ground(g.hearthArea-1,4,true);

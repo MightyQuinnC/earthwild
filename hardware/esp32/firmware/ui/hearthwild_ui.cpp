@@ -1178,6 +1178,15 @@ void slide_object(lv_obj_t* object,int x,int y,unsigned duration=85){
   lv_anim_set_values(&a,lv_obj_get_y(object),y);lv_anim_set_exec_cb(&a,[](void* p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
 }
 void town_decoration(lv_obj_t* parent){for(unsigned i=0;i<lv_obj_get_child_count(parent);++i){auto* child=lv_obj_get_child(parent,i);lv_obj_remove_flag(child,LV_OBJ_FLAG_CLICKABLE);town_decoration(child);}}
+void town_actor_outline(lv_obj_t* image){
+ if(!image||!lv_obj_check_type(image,&lv_image_class)){return;}
+ lv_obj_update_layout(image);auto* parent=lv_obj_get_parent(image);lv_point_t pivot;lv_image_get_pivot(image,&pivot);
+ const int x=lv_obj_get_x(image),y=lv_obj_get_y(image);
+ for(const auto offset:{Position{-2,0},Position{2,0},Position{0,-2},Position{0,2}}){
+  auto* edge=lv_image_create(parent);lv_image_set_src(edge,lv_image_get_src(image));lv_image_set_pivot(edge,pivot.x,pivot.y);lv_image_set_scale_x(edge,lv_image_get_scale_x(image));lv_image_set_scale_y(edge,lv_image_get_scale_y(image));lv_image_set_antialias(edge,false);lv_obj_set_pos(edge,x+offset.x,y+offset.y);lv_obj_set_style_image_recolor(edge,lv_color_hex(0xffefbe),0);lv_obj_set_style_image_recolor_opa(edge,LV_OPA_COVER,0);lv_obj_remove_flag(edge,LV_OBJ_FLAG_CLICKABLE);
+ }
+ lv_obj_move_foreground(image);
+}
 void town_reaction(unsigned index){
   if(index>6)return;
   auto* object=index==6?g.townGuardian:g.townObjects[index];if(!object)return;lv_obj_update_layout(object);
@@ -5084,7 +5093,7 @@ void command(Command c, int a, int b) {
     break;
   case Command::HearthGate:{
     if(!g.homeTown||g.homeRoom||party_sleeping()||a<0||a>3||(!a&&!g.hearthArea)||(a&&g.hearthArea))break;
-    g.townFocus=30+a;auto p=a?hw::hearthGateApproach(a):hw::hearthReturn(g.hearthArea);path_to({p.x,p.y},Context::Arrival::Interact);break;
+    if(g.hearthGates[a]){town_flash(lv_obj_get_child(g.hearthGates[a],0));}g.townFocus=30+a;auto p=a?hw::hearthGateApproach(a):hw::hearthReturn(g.hearthArea);path_to({p.x,p.y},Context::Arrival::Interact);break;
   }
   case Command::HearthCottage:
     if(g.homeTown&&g.hearthArea&&!g.homeRoom&&!party_sleeping()&&a>=0&&a<2){g.townFocus=40+a;town_flash(lv_obj_get_child(g.hearthCottages[a],0));path_to({a?5:1,2},Context::Arrival::Interact);}break;
@@ -5099,7 +5108,7 @@ void command(Command c, int a, int b) {
   }
   case Command::DistrictDoor:
     if(g.homeTown||g.homeRoom||g.innRoom||!g.s->world.inTown||party_sleeping())break;
-    g.townFocus=10;
+    if(g.districtDoor){town_flash(lv_obj_get_child(g.districtDoor,0));}g.townFocus=10;
     path_to(city_position(city_route().gateApproach),Context::Arrival::Interact);break;
   case Command::TownVisitorTap:
     if(!g.s->world.inTown||g.homeTown||!hw::townAtPeace(*g.s,currentTown(*g.s)))break;
@@ -5108,6 +5117,7 @@ void command(Command c, int a, int b) {
   case Command::TownObjectTap:{
     if(party_sleeping()||a<0||a>6||(g.homeTown&&(a<2||a==5))){break;}g.townFocus=a;
     if(winding_town()){
+      if(g.monsterDistrict&&a<4&&a!=2){g.townFocus=-1;break;}
       if(a==6&&!g.townGuardian){break;}
       const auto& r=city_route();const auto at=a==6?r.guardianApproach:a>=4?r.npcApproaches[a-4]:r.buildings[a].approach;
       town_reaction(a);path_to(city_position(at),Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+120;break;
@@ -5192,9 +5202,10 @@ void command(Command c, int a, int b) {
   case Command::TownInteract:
     interact();
     break;
-  case Command::TownExit:
+  case Command::TownExit:{
     if(g.monsterDistrict){change_district();break;}
-    if (near(3, 6)) {
+    const auto exit=winding_town()?city_exit():Position{3,6};
+    if (near(exit.x,exit.y)) {
       if (dispatch({ActionKind::LeaveTown})) {
         g.homeTown = false;
         g.town = -1;
@@ -5202,7 +5213,7 @@ void command(Command c, int a, int b) {
       }
     } else
       cue(UiCue::Error);
-    break;
+    break;}
   case Command::Party:
     if(!at_stable()){cue(UiCue::Error);break;}
     g.selected = a;
