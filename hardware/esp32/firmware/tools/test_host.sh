@@ -166,3 +166,5 @@ clang++ -std=c++17 -Wall -Wextra -Werror tests/update_track_tests.cpp -o "$out/u
 "$out/update-track-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror -Icore tests/town_routes_tests.cpp -o "$out/town-routes-tests"
 "$out/town-routes-tests"
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/coastal_map_tests.cpp -o "$out/coastal-map-tests"
+"$out/coastal-map-tests"

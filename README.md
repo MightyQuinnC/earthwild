@@ -1,6 +1,6 @@
 # Earthwild
 
-SD watch release **0.1.116** fixes leaving town, improves character contrast and name labels, and gives every passage the same large stone arch with clear tap space. Towns retain their own style with fewer decorative buildings. The card-free watch release remains **0.1.113**, unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+SD watch release **0.1.117** adds a connected coast at Mossmarket and retains the 0.1.116 fixes for leaving town, character contrast and name labels, and gives every passage the same large stone arch with clear tap space. Towns retain their own style with fewer decorative buildings. The card-free watch release remains **0.1.113**, unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) - printable US Letter sheet with screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
