@@ -1,0 +1,48 @@
+{
+  "version": "0.1.121",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 121,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.121-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "ee1ed770b4bb5031cb96d4d09aca93cd24a0e08e749a8bb7001db4f40858390a",
+    "graphics_index_size": 22656,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-ee1ed770b4bb5031cb96d4d09aca93cd24a0e08e749a8bb7001db4f40858390a.bin",
+    "sha256": "b25cef2f40c8ebf34303327180e4e33ac66b76f55462731f3a984dde7b83f3c6",
+    "size": 5983072,
+    "storage": "sd",
+    "version": "0.1.121"
+  },
+  "source_commit": "0fe5a32",
+  "guide_commit": "4b7d7b8",
+  "site_source_commit": "aa7339c092fccc10cefad4990546a248abd84415",
+  "deployment_id": "appgdep_6b356c32213881919b412d17e981bb04",
+  "deployment_status": "succeeded",
+  "toxic_tiles": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "water_row": 8,
+  "roads_on_water": false,
+  "water_requires_gear_party_member": true,
+  "save_partitions_changed": false,
+  "graphics_index_unchanged_from_120": true,
+  "verification": [
+    "native core/calendar/lineage/growth/duel/travel suite passed",
+    "northwest toxic and all nine water no-road/access assertions passed",
+    "Silverdrop combat/recruitment and cookbook terrain tests passed",
+    "actual map renderer and fog/save-byte preservation passed",
+    "both guides regenerated, checked and affected pages visually reviewed",
+    "anonymous live signed manifest, full firmware hash and graphics index verified"
+  ]
+}
