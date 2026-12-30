@@ -27,6 +27,8 @@ def main():
     parser.add_argument('--build', required=True, type=int)
     parser.add_argument('--firmware-url', required=True)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--storage',choices=['internal','sd'],default='internal')
+    parser.add_argument('--graphics-dir', type=Path, help='Prepared SD artwork; never published by this command')
     args = parser.parse_args()
     try:
         check_release_identity(Path(__file__).resolve().parents[1], args.version, args.build)
@@ -51,12 +53,42 @@ def main():
     embedded_project = firmware[80:112].split(b'\0')[0].decode('ascii')
     if embedded_project != 'hearthwild' or embedded_version != args.version:
         parser.error('Version/project does not match the actual application image.')
-    payload = json.dumps({
+    info = {
         'format': 1, 'board': 'waveshare-esp32-s3-touch-amoled-' + args.board,
-        'version': args.version, 'build': args.build,
+        'version': args.version, 'build': args.build, 'storage': args.storage,
         'firmware_url': args.firmware_url, 'size': len(firmware),
         'sha256': hashlib.sha256(firmware).hexdigest(),
-    }, separators=(',', ':'), sort_keys=True).encode()
+    }
+    if bool(args.graphics_dir)!=(args.storage=='sd'):
+        parser.error('SD storage requires graphics; internal storage must not use graphics-dir.')
+    if args.graphics_dir:
+        index = (args.graphics_dir / 'graphics-index.bin').read_bytes()
+        graphics_hash = hashlib.sha256(index).hexdigest()
+        if graphics_hash.encode() not in firmware:
+            parser.error('Graphics index does not match the index pinned in the application.')
+        graphics_base = args.firmware_url.rsplit('/', 1)[0] + '/graphics/'
+        info.update(graphics_index_url=graphics_base+'index-'+graphics_hash+'.bin', graphics_index_sha256=graphics_hash, graphics_index_size=len(index))
+
+    if args.graphics_dir:
+        if len(index)<16 or index[:4]!=b'EWGI': parser.error('Invalid graphics index')
+        version,count,record=struct.unpack_from('<III',index,4)
+        if version!=1 or not 1<=count<=4096 or record!=40 or len(index)!=16+count*40: parser.error('Invalid graphics index length')
+        manifest = json.loads((args.graphics_dir/'graphics-manifest.json').read_text())
+        if manifest['index_sha256'] != graphics_hash:
+            parser.error('Stale graphics manifest; regenerate the artwork index.')
+        for entry in manifest['entries']:
+            if not re.fullmatch(r'[0-9a-f]{64}',entry['sha256']): parser.error('Invalid graphics digest')
+            name=entry['sha256']+'.bin'; source=args.graphics_dir/'blobs'/name
+            data=source.read_bytes()
+            if len(data)!=entry['size'] or hashlib.sha256(data).hexdigest()!=entry['sha256']:
+                parser.error('An artwork file failed verification: '+name)
+
+        if len(manifest['entries'])!=count: parser.error('Graphics count mismatch')
+        for i,entry in enumerate(manifest['entries']):
+            ident,size=struct.unpack_from('<II',index,16+i*40)
+            digest=index[24+i*40:56+i*40].hex()
+            if ident!=i+1 or not 1<=size<=1048576 or size!=entry['size'] or digest!=entry['sha256']: parser.error('Graphics index mismatch')
+    payload = json.dumps(info, separators=(',', ':'), sort_keys=True).encode()
     with tempfile.TemporaryDirectory(prefix='hearthwild-release-') as temp:
         content = Path(temp) / 'payload.json'
         signature = Path(temp) / 'signature.der'
@@ -68,10 +100,17 @@ def main():
             'signature': base64.b64encode(signature.read_bytes()).decode('ascii'),
         }
     args.output.mkdir(parents=True, exist_ok=True)
-    destination = args.output / ('hearthwild-' + args.version + '.bin')
+    destination = args.output / ('hearthwild-' + args.version + ('-sd' if args.storage=='sd' else '') + '.bin')
     shutil.copyfile(args.firmware, destination)
-    (args.output / 'manifest.json').write_text(json.dumps(envelope, indent=2) + '\n')
-    (args.output / 'release.json').write_text(json.dumps(json.loads(payload), indent=2) + '\n')
+    (args.output / ('manifest-sd.json' if args.storage=='sd' else 'manifest.json')).write_text(json.dumps(envelope, indent=2) + '\n')
+    (args.output / ('release-sd.json' if args.storage=='sd' else 'release.json')).write_text(json.dumps(json.loads(payload), indent=2) + '\n')
+    if args.graphics_dir:
+        graphics = args.output / 'graphics'; graphics.mkdir(exist_ok=True)
+        (graphics / ('index-'+graphics_hash+'.bin')).write_bytes(index)
+        for entry in manifest['entries']:
+            name=entry['sha256']+'.bin'; shutil.copyfile(args.graphics_dir/'blobs'/name,graphics/name)
+        (args.output/'graphics-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+
     print('Packaged and verified signed release in ' + str(args.output))
     print('Not published. Private signing key is not included.')
 

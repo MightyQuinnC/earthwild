@@ -30,13 +30,48 @@
 
 namespace hearthwild {
 namespace {
+#ifdef HW_SD_GRAPHICS
+#include "sd-generated/home-room.inc"
+#elif defined(HW_COMPACT_HOME)
+#include "compact-home.inc"
+#else
 #include "generated/home-room.inc"
+#endif
+#ifdef HW_SD_GRAPHICS
+#include "sd-generated/inn-art.inc"
+#elif defined(HW_COMPACT_HOME)
+#include "compact-inn.inc"
+#else
 #include "generated/inn-art.inc"
+#endif
+#ifdef HW_SD_GRAPHICS
+#include "sd-generated/travelers.inc"
+#else
 #include "generated/travelers.inc"
+#endif
+#ifdef HW_SD_GRAPHICS
+#include "sd-generated/homeExteriorImage.inc"
+#else
 #include "generated/homeExteriorImage.inc"
+#endif
+#ifdef HW_SD_GRAPHICS
+#include "sd-generated/campSceneImage.inc"
+#else
 #include "generated/campSceneImage.inc"
+#endif
+#ifdef HW_SD_GRAPHICS
+#include "sd-generated/worldSceneImage.inc"
+#else
 #include "generated/worldSceneImage.inc"
+#endif
+#ifdef HW_SD_GRAPHICS
+#include "sd-generated/homeYardImage.inc"
+#else
 #include "generated/homeYardImage.inc"
+#endif
+#ifdef HW_SD_GRAPHICS
+#include "sd-generated/scene-cache.inc"
+#endif
 constexpr int W = 368, H = 448, TOP = 64, BOTTOM = 378, SCENE_H = BOTTOM - TOP;
 constexpr unsigned Ink = 0x172c32, Cream = 0xf7e6b5, Mint = 0xafd5b0, Dark = 0x203638;
 enum class Panel {
@@ -142,6 +177,7 @@ enum class Command {
   ClockChange,
   ClockSave,
   WifiConnect, WifiReconnect, WifiPasswordEdit, WifiScan, WifiChoose, WifiManual,
+  UpdateStorage,
   UpdateCheck,
   UpdateInstall,
   Sound,
@@ -3696,6 +3732,7 @@ void draw_panel() {
   case Panel::Updates:
     if (g.hooks.update_status)
       label(p, g.hooks.update_status(), 8, 6, 310);
+    if(g.hooks.update_select_sd){const bool sd=g.hooks.update_sd_selected&&g.hooks.update_sd_selected();button(p,sd?"Built-in":"Built-in *",6,92,145,56,Command::UpdateStorage,0);button(p,sd?"microSD *":"microSD",173,92,145,56,Command::UpdateStorage,1);}
     button(p, LV_SYMBOL_REFRESH, 6, 160, 145, 48, Command::UpdateCheck);
     if (g.hooks.update_available && g.hooks.update_available())
       button(p, LV_SYMBOL_DOWNLOAD, 173, 160, 145, 48, Command::UpdateInstall, 0, 0, true);
@@ -4253,6 +4290,9 @@ void render() {
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
   if(g.titleDismissed)art::release_title();
+  #ifdef HW_SD_GRAPHICS
+  trim_sd_scenes(2);
+  #endif
   art::trim_silver_cache(3);art::trim_mood_cache(24);art::trim_nythera_cache(6);
   g.playerNameInput = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
@@ -5588,6 +5628,9 @@ void command(Command c, int a, int b) {
     g.wifiSsid = g.wifiPassword = nullptr;
     open(Panel::Settings);
     break;
+  case Command::UpdateStorage:
+    if(g.hooks.update_select_sd){g.hooks.update_select_sd(a!=0);}
+    g.dirty=true;break;
   case Command::UpdateCheck:
     if (g.hooks.check_updates)
       g.hooks.check_updates();
@@ -6244,3 +6287,5 @@ void hw_ui_birthday_export_end() {
 }
 } // namespace hearthwild
 
+
+namespace hearthwild { void hw_ui_large_keyboard(lv_obj_t* keyboard){configure_large_keyboard(keyboard);} }

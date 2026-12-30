@@ -64,6 +64,8 @@ struct UiHooks {
   void (*wifi_connect)(const char *ssid, const char *password) = nullptr;
   void (*check_updates)() = nullptr;
   void (*install_update)() = nullptr;
+  bool (*update_sd_selected)() = nullptr;
+  bool (*update_select_sd)(bool) = nullptr;
   bool (*update_available)() = nullptr;
   const char *(*network_status)() = nullptr;
   const char *(*update_status)() = nullptr;
@@ -149,3 +151,6 @@ void hw_ui_birthday_export_end();
 } // namespace hearthwild
 
 namespace hearthwild { void hw_ui_talk_progress(unsigned char index,unsigned previousTalk,unsigned previousAffection); }
+
+struct _lv_obj_t;
+namespace hearthwild { void hw_ui_large_keyboard(_lv_obj_t* keyboard); }

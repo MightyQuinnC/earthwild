@@ -96,3 +96,18 @@ The permanent Link is built with Neri after a bred adult Hushmallow teaches Mind
 Saved Wi-Fi stays connected on external power and turns off after unplugging. Automatic signed updates run while plugged in during bedtime; manual update checks remain available on battery. Food and Affection stay in fixed positions across the care, feeding and game screens.
 
 0.1.110 fixes Wizzle’s blessing/growth/level/spell handoff, legacy growth-marker loops, duplicate completion during slow saves, and adds tap/A/B growth exits. Failed confirmations show an error rather than restarting the animation. It retains 0.1.109’s change of the level-up/growth sound to two quick beeps (250 ms total), retaining the level-up screen. It retains 0.1.108’s two-monster-per-page Dex with Baby/Young/Adult columns, mixed wild growth stages, about 25% more encounters, 10% stable XP sharing and slower overall affection that improves perfect-IV breeding odds. Both guides are current. Existing monsters, affection and saves are retained without a reset or partition change. All graphics remain built in; SD expansion is separate and not released.
+
+
+### Graphics storage options (0.1.111)
+
+The standard OTA keeps artwork built in and requires no card. In Settings → Updates,
+choose **microSD**, insert a FAT32 card and keep the charger attached to migrate.
+The SD build downloads original, hash-verified graphics over saved Wi-Fi before
+starting the game. Saves, monsters, Wi-Fi and ancestry remain internal. Automatic
+updates remain on the installed storage track; choosing **Built-in** returns to
+card-free artwork. Existing 0.1.110 watches first install the standard update to
+receive the selector. Never remove the card during gameplay. The game never
+formats cards. Missing or damaged artwork opens recovery instead of resetting saves.
+
+Build the SD option with `-DHEARTHWILD_SD_GRAPHICS=ON`; omit it or use `OFF` for
+standard. Both use the unchanged watch partition map. Sound and voice remain built in.

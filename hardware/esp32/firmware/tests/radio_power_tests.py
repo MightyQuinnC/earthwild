@@ -12,6 +12,9 @@ code=r'''
 #include <cstdio>
 #include <vector>
 #include "wifi_retry.hpp"
+#include "update_track.hpp"
+using hw::updateTrack;
+bool compiledSd=false,selectedSd=false,jobSd=false;
 #include "wifi_session_policy.hpp"
 using hw::WifiRetry;using hw::wifiConnectBudgetMs;using hw::automaticUpdateNight;
 std::atomic<bool> externalPower{false},autoJob{false},autoPending{false},autoInstallAllowed{false},stagedAutomatic{false};

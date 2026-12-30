@@ -1,8 +1,16 @@
 #include "network.hpp"
+#include "update_track.hpp"
+#include "bsp/esp-bsp.h"
+#ifdef CONFIG_BSP_SD_FORMAT_ON_MOUNT_FAIL
+#error "Updates must never format an SD card"
+#endif
 #include "wifi_retry.hpp"
 #include "wifi_session_policy.hpp"
 #include "nvs.h"
 #include "ota_stream.hpp"
+#ifdef HW_SD_GRAPHICS
+#include "graphics_device.hpp"
+#endif
 #include <algorithm>
 #include <atomic>
 #include <array>
@@ -10,6 +18,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <memory>
 #include <ctime>
 #include "cJSON.h"
 #include "esp_crt_bundle.h"
@@ -68,8 +77,18 @@ void finishWorker(){appliedRadioMode=-1;if(!externalPower)stopRadio();worker=fal
 bool claimWorker(){
  portENTER_CRITICAL(&guard);const bool free=!worker&&!scanning;if(free)worker=true;portEXIT_CRITICAL(&guard);return free;
 }
+#ifdef HW_SD_GRAPHICS
+constexpr bool compiledSd=true;
+#else
+constexpr bool compiledSd=false;
+#endif
+bool selectedSd=compiledSd,jobSd=compiledSd;
 const esp_partition_t* staged=nullptr;
-struct Release { char url[512],version[32],sha[65]; std::uint32_t size,build; } release{};
+struct Release { char url[512],version[32],sha[65]; std::uint32_t size,build; bool sd=false;
+#ifdef HW_SD_GRAPHICS
+ char graphicsUrl[512]{},graphicsSha[65]{};std::uint32_t graphicsSize=0;
+#endif
+} release{};
 void stage(UpdateStage s,const char* detail,unsigned percent=0) {
   portENTER_CRITICAL(&guard); status.update=s;status.percent=percent;
   std::snprintf(status.detail,sizeof(status.detail),"%s",detail); portEXIT_CRITICAL(&guard);
@@ -127,10 +146,14 @@ bool parseSigned(const std::string& envelope,Release& out) {
     textField(json,"sha256",out.sha,sizeof(out.sha))&&std::strlen(out.sha)==64&&
     numberField(json,"build",out.build)&&numberField(json,"size",out.size)&&out.size>0;
   for(unsigned i=0;ok&&i<64;++i) ok=(out.sha[i]>='0'&&out.sha[i]<='9')||(out.sha[i]>='a'&&out.sha[i]<='f');
+  if(ok){const auto* storage=cJSON_GetObjectItemCaseSensitive(json,"storage");out.sd=cJSON_IsString(storage)&&!std::strcmp(storage->valuestring,"sd");ok=out.sd==jobSd;}
+#ifdef HW_SD_GRAPHICS
+  if(ok&&out.sd){ok=textField(json,"graphics_index_url",out.graphicsUrl,sizeof(out.graphicsUrl))&&https(out.graphicsUrl)&&textField(json,"graphics_index_sha256",out.graphicsSha,sizeof(out.graphicsSha))&&std::strlen(out.graphicsSha)==64&&numberField(json,"graphics_index_size",out.graphicsSize)&&out.graphicsSize>=16&&out.graphicsSize<=16+graphics::max_entries*40;for(unsigned i=0;ok&&i<64;++i)ok=(out.graphicsSha[i]>='0'&&out.graphicsSha[i]<='9')||(out.graphicsSha[i]>='a'&&out.graphicsSha[i]<='f');}
+#endif
   cJSON_Delete(json);return ok;
 }
 bool fetchRelease(Release& next){
-  auto client=clientFor(CONFIG_HW_UPDATE_URL);std::string body;
+  std::string url=CONFIG_HW_UPDATE_URL;const auto slash=url.find_last_of('/');if(jobSd&&slash!=std::string::npos)url=url.substr(0,slash+1)+"manifest-sd.json";auto client=clientFor(url.c_str());std::string body;
   const bool ok=client&&get(client,body)&&parseSigned(body,next);
   if(client){esp_http_client_close(client);esp_http_client_cleanup(client);}return ok;
 }
@@ -164,23 +187,58 @@ void checkTask(void*) {
   if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
   Release next{};const bool ok=fetchRelease(next);
   if(!ok) stage(UpdateStage::Failed,"Update check failed");
-  else if(next.build<=kReleaseBuild) stage(UpdateStage::Current,"Up to date");
+  else if(!updateOffered(kReleaseBuild,compiledSd,next.build,next.sd)) stage(UpdateStage::Current,"Up to date");
   else {
     release=next;
     portENTER_CRITICAL(&guard);std::snprintf(status.version,sizeof(status.version),"%s",next.version);portEXIT_CRITICAL(&guard);
     stage(UpdateStage::Available,"Update available");
     ESP_LOGI("hw_update","Verified release %s build %lu",next.version,static_cast<unsigned long>(next.build));
   }
-  if(!ok||next.build<=kReleaseBuild)autoPending=false;
+  if(!ok||!updateOffered(kReleaseBuild,compiledSd,next.build,next.sd))autoPending=false;
   finishWorker();vTaskDeleteWithCaps(nullptr);
 }
+#ifdef HW_SD_GRAPHICS
+std::string graphicsBase(){std::string base=CONFIG_HW_UPDATE_URL;const auto slash=base.find_last_of('/');return slash==std::string::npos?std::string{}:base.substr(0,slash+1)+"graphics/";}
+struct GraphicsFetch:graphics::Fetch {
+ bool fetch(const graphics::Entry& entry,graphics::Sink& sink)override{
+  const auto url=graphicsBase()+graphics::hex(entry.sha)+".bin";auto client=clientFor(url.c_str());bool ok=client&&esp_http_client_open(client,0)==ESP_OK;
+  if(ok){const auto size=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(size<0||size==entry.size);}
+  std::unique_ptr<unsigned char,decltype(&heap_caps_free)> buffer(static_cast<unsigned char*>(heap_caps_malloc(4096,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)),heap_caps_free);ok=ok&&bool(buffer);unsigned received=0;
+  while(ok&&received<entry.size){if(autoJob&&!externalPower){ok=false;break;}const auto n=esp_http_client_read(client,reinterpret_cast<char*>(buffer.get()),std::min<unsigned>(4096,entry.size-received));if(n<=0){ok=false;break;}ok=sink.write(buffer.get(),n);received+=n;vTaskDelay(1);}
+  if(ok){unsigned char extra;ok=received==entry.size&&esp_http_client_read(client,reinterpret_cast<char*>(&extra),1)==0&&esp_http_client_is_complete_data_received(client);}
+  if(client){esp_http_client_close(client);esp_http_client_cleanup(client);}return ok;
+ }
+};
+void graphicsProgress(unsigned done,unsigned count){if(done==1||done==count||done%50==0)ESP_LOGI("hw_graphics","Verified artwork %u/%u",done,count);stage(UpdateStage::Downloading,"Downloading / verifying artwork",count?done*100/count:0);}
+bool preloadGraphics(const Release& next){
+ if(!graphics::mounted()||!next.graphicsUrl[0])return false;
+ stage(UpdateStage::Downloading,"Checking required artwork");auto client=clientFor(next.graphicsUrl);bool ok=client&&esp_http_client_open(client,0)==ESP_OK;
+ if(ok){const auto size=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(size<0||size==next.graphicsSize);}
+ std::vector<unsigned char> data(next.graphicsSize);unsigned received=0;
+ while(ok&&received<data.size()){const auto n=esp_http_client_read(client,reinterpret_cast<char*>(data.data()+received),data.size()-received);if(n<=0){ok=false;break;}received+=n;vTaskDelay(1);}
+ if(ok){unsigned char extra;ok=received==data.size()&&esp_http_client_read(client,reinterpret_cast<char*>(&extra),1)==0&&esp_http_client_is_complete_data_received(client);}
+ if(client){esp_http_client_close(client);esp_http_client_cleanup(client);}
+ std::array<unsigned char,32> expected{};for(unsigned i=0;i<32;++i){char pair[3]={next.graphicsSha[i*2],next.graphicsSha[i*2+1],0};expected[i]=std::strtoul(pair,nullptr,16);}
+ std::vector<graphics::Entry> entries;ok=ok&&graphics::decodeIndex(data,expected.data(),entries);
+ if(ok){GraphicsFetch fetch;ok=graphics::install(entries,fetch,graphicsProgress);}return ok;
+}
+void graphicsTask(void*){
+ bool ok=externalPower&&graphics::mounted()&&connectSaved();
+ if(ok){if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));GraphicsFetch fetch;stage(UpdateStage::Downloading,"Preparing artwork");ok=graphics::installCurrent(fetch,graphicsProgress);}
+ stage(ok?UpdateStage::Idle:UpdateStage::Failed,ok?"Artwork ready":"Artwork incomplete. Keep charging; tap Retry.",ok?100:0);finishWorker();vTaskDeleteWithCaps(nullptr);
+}
+#endif
 void installTask(void*) {
   if(!connectSaved()){stage(UpdateStage::Failed,"Wi-Fi unavailable. Radio off; tap Check to retry.");finishWorker();vTaskDelete(nullptr);return;}
   stage(UpdateStage::Checking,"Refreshing update offer");staged=nullptr;
   Release latest{};
   if(!fetchRelease(latest)){stage(UpdateStage::Failed,"Cannot check latest release. Retry.");finishWorker();vTaskDelete(nullptr);return;}
-  if(latest.build<=kReleaseBuild){stage(UpdateStage::Current,"Up to date");finishWorker();vTaskDelete(nullptr);return;}
+  if(!updateOffered(kReleaseBuild,compiledSd,latest.build,latest.sd)){stage(UpdateStage::Current,"Up to date");finishWorker();vTaskDelete(nullptr);return;}
+  if(latest.sd&&!bsp_sdcard&&bsp_sdcard_mount()!=ESP_OK){stage(UpdateStage::Failed,"Insert a formatted FAT32 card; retry.");finishWorker();vTaskDelete(nullptr);return;}
   release=latest;portENTER_CRITICAL(&guard);std::snprintf(status.version,sizeof(status.version),"%s",latest.version);portEXIT_CRITICAL(&guard);
+#ifdef HW_SD_GRAPHICS
+  if(latest.sd&&!preloadGraphics(latest)){stage(UpdateStage::Failed,"Artwork could not be prepared. Keep charging and retry.");finishWorker();vTaskDelete(nullptr);return;}
+#endif
   stage(UpdateStage::Downloading,"Downloading update");
   ESP_LOGI("hw_update","Downloading build %lu (%lu bytes)",static_cast<unsigned long>(release.build),static_cast<unsigned long>(release.size));
   wifi_ps_type_t previousPs=WIFI_PS_MIN_MODEM;
@@ -332,12 +390,17 @@ bool network_connect(const char* ssid,const char* password) {
   portENTER_CRITICAL(&guard);status.configured=true;retry.manual();std::snprintf(status.ssid,sizeof(status.ssid),"%s",ssid);portEXIT_CRITICAL(&guard);
   return network_check_update();
 }
+bool network_sd_selected(){return selectedSd;}
+bool network_select_sd(bool sd){
+ if(worker||scanning||network_status().update==UpdateStage::Ready)return false;
+ selectedSd=sd;autoPending=false;release={};stage(UpdateStage::Idle,sd?"microSD: insert FAT32 card; keep charging.":"Built-in graphics: no card needed.");return true;
+}
 bool network_check_update(bool automatic) {
   if(!CONFIG_HW_UPDATE_URL[0])return false;
   if(!network_status().configured){stage(UpdateStage::Idle,"Save Wi-Fi in Settings first.");return false;}
   if(scanning)return false;
   if(!claimWorker())return false;
-  autoJob=automatic;if(!automatic)autoPending=false;
+  jobSd=updateTrack(automatic,compiledSd,selectedSd);autoJob=automatic;if(!automatic)autoPending=false;
   if(xTaskCreateWithCaps(checkTask,"update_check",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS) {
     finishWorker();stage(UpdateStage::Failed,"Not enough update memory");
     ESP_LOGE("hw_update","Check task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
@@ -346,7 +409,7 @@ bool network_check_update(bool automatic) {
 bool network_install_update(bool automatic) {
   if(network_status().update!=UpdateStage::Available||!network_status().configured||scanning) return false;
   if(!claimWorker())return false;
-  autoJob=automatic;stagedAutomatic=automatic;if(!automatic)autoPending=false;
+  jobSd=updateTrack(automatic,compiledSd,selectedSd);autoJob=automatic;stagedAutomatic=automatic;if(!automatic)autoPending=false;
   if(xTaskCreate(installTask,"update_install",8192,nullptr,3,nullptr)!=pdPASS) {
     finishWorker();stage(UpdateStage::Failed,"Not enough download memory");
     ESP_LOGE("hw_update","Download task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
@@ -362,5 +425,17 @@ bool network_prepare_deep_sleep(){
  if(!claimWorker())return false;
  const auto update=network_status().update;if(update==UpdateStage::Checking||update==UpdateStage::Downloading||update==UpdateStage::Ready){worker=false;return false;}
  externalPower=false;if(reconnectTimer)esp_timer_stop(reconnectTimer);const bool stopped=stopRadio();worker=false;return stopped;
+}
+}
+
+namespace hw {
+bool network_prepare_graphics(){
+#ifdef HW_SD_GRAPHICS
+ if(!externalPower||!graphics::mounted()||!network_status().configured||!claimWorker())return false;
+ autoJob=true;stage(UpdateStage::Downloading,"Connecting for artwork");
+ if(xTaskCreateWithCaps(graphicsTask,"graphics_setup",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS){finishWorker();stage(UpdateStage::Failed,"Not enough setup memory");return false;}return true;
+#else
+ return false;
+#endif
 }
 }

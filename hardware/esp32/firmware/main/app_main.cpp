@@ -1,3 +1,7 @@
+#ifdef HW_SD_GRAPHICS
+#include "graphics_bootstrap.hpp"
+#include "graphics_device.hpp"
+#endif
 #include "../runtime/encounter_contact.hpp"
 #include "../runtime/breeding_gifts.hpp"
 #include "link_story.hpp"
@@ -695,6 +699,10 @@ extern "C" void app_main() {
   const auto nvsStatus=nvs_flash_init();
   if(nvsStatus==ESP_OK)ESP_ERROR_CHECK(hw::resumeFactoryReset()?ESP_OK:ESP_FAIL);
   ESP_ERROR_CHECK(hw_board_init());
+  #ifdef HW_SD_GRAPHICS
+  if(nvsStatus==ESP_OK)networkReady=hw::network_init();
+  hw::graphics_bootstrap(networkReady);
+  #endif
   ::new (static_cast<void*>(&archiveScratchBytes)) ArchiveBatch;
   std::int64_t rtcMs=0;bool rtcValid=false;
   hw_board_rtc_read(&rtcMs,&rtcValid);
@@ -709,7 +717,7 @@ extern "C" void app_main() {
   const bool audioReady=hw::audio_init();hw::audio_enable(game.settings.soundEnabled);
   const auto voiceInit=hw_voice_init();
   ESP_LOGI(TAG,"Earthwild %s: board=%d saves=%d archive=%d IMU=%d audio=%d voice=%s",esp_app_get_description()->version,hw_board_status().revision,static_cast<int>(savesEnabled.load()),static_cast<int>(archiveAvailable),hw_board_status().imu_available,audioReady,esp_err_to_name(voiceInit));
-  if(nvsStatus==ESP_OK) networkReady=hw::network_init();
+  if(nvsStatus==ESP_OK&&!networkReady) networkReady=hw::network_init();
   // Link sessions never resume automatically after restart.
   ESP_LOGI(TAG,"UI memory: internal=%u largest=%u PSRAM=%u",static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
   while(!hw_board_gui_lock(1000)) {
@@ -720,7 +728,7 @@ extern "C" void app_main() {
     UiHooks hooks{};hooks.responsive_input=true;hooks.monotonic_us=[]()->std::uint64_t{return esp_timer_get_time();};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.breed_options=[](unsigned char a,unsigned char b){return breedingSpellOptions(game,a,b,archiveAvailable?&familyArchive:nullptr);};hooks.set_clock=setClock;
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
-    hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;
+    hooks.update_sd_selected=hw::network_sd_selected;hooks.update_select_sd=hw::network_select_sd;hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;
     hooks.display_brightness=[](){return hw_board_get_brightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){const auto status=hw_board_set_brightness(percent,persist);return status==ESP_OK?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved. Try again.");};
     hooks.display_sleep=[](){setScreen(false);};
     hooks.reset_game=[](){Result r{};if(linkTrades.pending()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Reconnect your Link to resolve the saved trade first.");return r;}const auto updating=hw::network_status().update;
@@ -771,6 +779,9 @@ extern "C" void app_main() {
   hw::UpdateStage previousUpdate=hw::UpdateStage::Unconfigured;
   unsigned previousUpdatePercent=~0u;char previousUpdateDetail[96]{};
   for(;;) {
+    #ifdef HW_SD_GRAPHICS
+    if(hw::graphics::faulted()){hw_voice_cancel();hw::audio_enable(false);hw_board_motion_pause(true);flushSave();hw::graphics_bootstrap(networkReady);esp_restart();}
+    #endif
     if(factoryResetRequested)esp_restart();
     const auto micros=esp_timer_get_time();
     // Prioritize released touch actions before clock/motion/background work.

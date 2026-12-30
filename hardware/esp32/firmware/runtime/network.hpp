@@ -19,10 +19,14 @@ bool network_reconnect();
 void network_set_idle(bool idle);
 void network_tick(std::uint64_t localMinute,unsigned bedMinute,unsigned wakeMinute,bool displayAsleep,bool externalPower=false,bool safeToUpdate=true,bool overnightRest=false);
 NetworkStatus network_status();
+bool network_sd_selected();
+bool network_select_sd(bool sd);
 bool network_check_update(bool automatic=false);
 bool network_install_update(bool automatic=false);
 // Only the game task may call after flushing its latest save successfully.
 bool network_activate_update();
 bool network_prepare_deep_sleep();
-constexpr std::uint32_t kReleaseBuild=110;
+// Bootstrap artwork download uses saved Wi-Fi and never changes game saves.
+bool network_prepare_graphics();
+constexpr std::uint32_t kReleaseBuild=111;
 }

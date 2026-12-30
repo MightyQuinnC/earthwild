@@ -1,0 +1,78 @@
+#include "graphics_bootstrap.hpp"
+#include "graphics_device.hpp"
+#include "network.hpp"
+#include "hw_board.h"
+#include "hearthwild_ui.hpp"
+#include "esp_ota_ops.h"
+#include "esp_app_desc.h"
+#include "esp_system.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "lvgl.h"
+#include <atomic>
+#include <algorithm>
+#include <cstring>
+#include <cstdio>
+namespace hw {
+namespace {
+std::atomic<int> action{0};lv_obj_t* screen=nullptr;lv_obj_t* message=nullptr;lv_obj_t* password=nullptr;
+unsigned page=0,wifiPage=0;char ssid[33]{},secret[64]{};unsigned scanRevision=~0u;
+const esp_partition_t* previousGame=nullptr;
+void text(const char* words,int y,int height=60){auto* label=lv_label_create(screen);lv_obj_set_pos(label,40,y);lv_obj_set_size(label,330,height);lv_obj_set_style_text_font(label,&lv_font_montserrat_24,0);lv_label_set_text(label,words);}
+void button(const char* words,int y,int value,int x=30,int width=350){auto* b=lv_button_create(screen);lv_obj_set_pos(b,x,y);lv_obj_set_size(b,width,60);lv_obj_set_style_radius(b,12,0);auto* label=lv_label_create(b);lv_label_set_text(label,words);lv_obj_set_style_text_font(label,&lv_font_montserrat_18,0);lv_obj_center(label);lv_obj_add_event_cb(b,[](lv_event_t* e){const int value=int(reinterpret_cast<intptr_t>(lv_event_get_user_data(e)));if(value==3&&password)std::snprintf(secret,sizeof(secret),"%s",lv_textarea_get_text(password));action=value;},LV_EVENT_CLICKED,reinterpret_cast<void*>(intptr_t(value)));}
+void draw(){
+ lv_obj_set_style_pad_all(screen,0,0);lv_obj_clean(screen);password=nullptr;message=nullptr;
+ if(page==0){text("EarthWild artwork",25);message=lv_label_create(screen);lv_obj_set_pos(message,30,95);lv_obj_set_size(message,350,155);lv_obj_set_style_text_font(message,&lv_font_montserrat_24,0);button("Retry",265,1);button("Wi-Fi",335,2);if(previousGame)button("Previous game",405,4);return;}
+ if(page==1){text("Choose Wi-Fi",25);const auto scan=network_scan_status();unsigned row=0;for(unsigned i=wifiPage*3;i<scan.count&&row<3;++i)button(scan.rows[i].ssid,100+row++*70,100+i);if(!scan.count)text(scan.scanning?"Searching...":"No networks found.",115,120);button("Next networks",315,5);button("Back",390,6);return;}
+ text(ssid,20,40);password=lv_textarea_create(screen);lv_obj_set_pos(password,30,65);lv_obj_set_size(password,350,50);lv_textarea_set_one_line(password,true);lv_textarea_set_password_mode(password,true);lv_textarea_set_max_length(password,63);auto* kb=lv_keyboard_create(screen);lv_obj_set_align(kb,LV_ALIGN_TOP_LEFT);lv_obj_set_pos(kb,25,125);lv_obj_set_size(kb,360,260);hearthwild::hw_ui_large_keyboard(kb);lv_keyboard_set_mode(kb,LV_KEYBOARD_MODE_TEXT_LOWER);lv_keyboard_set_textarea(kb,password);button("Connect",400,3,35,160);button("Back",400,6,215,160);
+}
+void controlsBusy(bool busy){for(unsigned i=0;i<lv_obj_get_child_count(screen);++i){auto* object=lv_obj_get_child(screen,i);if(!lv_obj_check_type(object,&lv_button_class))continue;for(unsigned event=0;event<lv_obj_get_event_count(object);++event){const auto value=int(reinterpret_cast<intptr_t>(lv_event_dsc_get_user_data(lv_obj_get_event_dsc(object,event))));if(value!=1&&value!=2&&value!=4)continue;if(busy)lv_obj_add_state(object,LV_STATE_DISABLED);else lv_obj_remove_state(object,LV_STATE_DISABLED);}}}
+void show(const char* words){if(message&&std::strcmp(lv_label_get_text(message),words))lv_label_set_text(message,words);}
+}
+void graphics_bootstrap(bool networkAvailable){
+ if(graphics::ready())return;
+ ESP_LOGI("hw_graphics","Required artwork index %.12s",graphics::requiredIndexSha());
+ while(!hw_board_gui_lock(1000))vTaskDelay(pdMS_TO_TICKS(20));
+ auto* old=lv_screen_active();screen=lv_obj_create(nullptr);lv_obj_set_style_bg_color(screen,lv_color_hex(0x183734),0);lv_obj_set_style_text_color(screen,lv_color_hex(0xffedbd),0);lv_obj_remove_flag(screen,LV_OBJ_FLAG_SCROLLABLE);lv_screen_load(screen);page=0;draw();show("Checking graphics card...\nYour saved game stays internal.");hw_board_gui_unlock();
+ // The first migration may return to the previous embedded-art firmware before
+ // game/save initialization. A later compatible SD game can use retained blobs.
+ previousGame=esp_ota_get_next_update_partition(nullptr);esp_app_desc_t desc{};if(!previousGame||esp_ota_get_partition_description(previousGame,&desc)!=ESP_OK||std::strcmp(desc.project_name,"hearthwild"))previousGame=nullptr;
+ if(hw_board_gui_lock(1000)){draw();show("Checking graphics card...");hw_board_gui_unlock();}
+ bool mounted=graphics::mount();bool verified=mounted&&graphics::verifyCurrent();bool retry=true,powerDown=false,awake=true;auto lastTouch=esp_timer_get_time();auto nextAuto=lastTouch;char detail[240]{};
+ while(!verified){
+  const auto now=esp_timer_get_time();hw_board_battery_t battery{};const bool plugged=hw_board_battery(&battery)==ESP_OK&&battery.usb_present;
+  if(networkAvailable)network_tick(720,1320,360,!awake,plugged&&!powerDown,false,false);
+  hw_board_event_t input{};while(hw_board_poll_event(&input,0)){
+   if(input.type==HW_BOARD_PWR_LONG){powerDown=true;}
+   if(input.type==HW_BOARD_TOUCH_WAKE||input.type==HW_BOARD_PWR_SHORT){awake=input.type==HW_BOARD_TOUCH_WAKE||!awake;hw_board_set_screen_awake(awake);lastTouch=now;}
+  }
+  const int pressed=action.exchange(0);if(pressed){lastTouch=now;if(!awake){awake=true;hw_board_set_screen_awake(true);}}
+  const auto net=network_status();const bool busy=net.update==UpdateStage::Checking||net.update==UpdateStage::Downloading||net.update==UpdateStage::Ready;
+  if(powerDown&&!busy){hw_board_power_off();}
+  if(pressed==4&&!busy&&previousGame&&esp_ota_set_boot_partition(previousGame)==ESP_OK)esp_restart();
+  if(pressed==1){retry=true;nextAuto=now;}
+  if(pressed==2&&!busy&&networkAvailable){page=1;wifiPage=0;network_scan();scanRevision=~0u;}
+  if(pressed==5){const auto scan=network_scan_status();wifiPage=(wifiPage+1)%std::max(1u,(unsigned(scan.count)+2)/3);}
+  if(pressed==6){page=page==2?1:0;std::memset(secret,0,sizeof(secret));}
+  if(pressed>=100&&pressed<112){const auto scan=network_scan_status();if(unsigned(pressed-100)<scan.count){std::snprintf(ssid,sizeof(ssid),"%s",scan.rows[pressed-100].ssid);secret[0]=0;page=2;}}
+  if(pressed==3&&!busy){network_connect(ssid,secret);std::memset(secret,0,sizeof(secret));page=0;retry=true;nextAuto=now+2000000;}
+  if(!mounted&&retry&&!busy){mounted=graphics::mount();if(mounted)verified=graphics::verifyCurrent();retry=false;}
+  if(mounted&&!busy&&plugged&&net.configured&&now>=nextAuto){retry=false;nextAuto=now+60000000;network_prepare_graphics();}
+  verified=verified||graphics::ready();
+  if(hw_board_gui_lock(50)){
+   if(lv_display_get_inactive_time(lv_display_get_default())<1000)lastTouch=now;
+   const auto scan=network_scan_status();if(pressed||(page==1&&scan.revision!=scanRevision)){scanRevision=scan.revision;draw();}
+   if(page==0)controlsBusy(busy);
+   if(page==0){if(!mounted)std::snprintf(detail,sizeof(detail),"Insert a FAT32 microSD card, then tap Retry.\nSaves stay internal.");else if(!plugged)std::snprintf(detail,sizeof(detail),"Plug in the charger to download artwork.\nSaves stay internal.");else if(!networkAvailable||!net.configured)std::snprintf(detail,sizeof(detail),"Choose Wi-Fi to download artwork.\nSaves stay internal.");else std::snprintf(detail,sizeof(detail),"%s\n%u%%\nSaves stay internal.",net.detail,net.percent);show(detail);}
+   hw_board_gui_unlock();
+  }
+  if(now-lastTouch>30000000&&awake){awake=false;hw_board_set_screen_awake(false);}else if(awake)hw_board_set_screen_dimmed(now-lastTouch>15000000);
+  vTaskDelay(pdMS_TO_TICKS(50));
+ }
+ while(!hw_board_gui_lock(1000)){vTaskDelay(pdMS_TO_TICKS(20));}
+ ESP_LOGI("hw_graphics","All artwork verified; starting saved game");
+ lv_screen_load(old);lv_obj_delete(screen);screen=nullptr;message=password=nullptr;previousGame=nullptr;hw_board_gui_unlock();hw_board_set_screen_awake(true);hw_board_set_screen_dimmed(false);
+}
+}
