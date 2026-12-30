@@ -59,6 +59,11 @@ struct UiHooks {
   std::uint64_t (*learned_hints)() = nullptr;
   int (*claim_hint)(unsigned source, unsigned detail) = nullptr;
   Result (*dispatch)(Action) = nullptr;
+  unsigned (*catalog_count)(unsigned item) = nullptr;
+  Result (*catalog_use)(unsigned item,unsigned monster) = nullptr;
+  Result (*catalog_buy)(unsigned item,unsigned quantity) = nullptr;
+  Result (*catalog_discard)(unsigned item,unsigned quantity) = nullptr;
+  unsigned (*boost_seconds)(unsigned boost) = nullptr;
   unsigned (*bond_gift_count)(unsigned tier) = nullptr;
   Result (*buy_bond_gift)(unsigned tier,unsigned quantity) = nullptr;
   Result (*breed)(unsigned char, unsigned char, const Inheritance &) = nullptr;

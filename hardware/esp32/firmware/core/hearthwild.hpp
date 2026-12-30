@@ -32,11 +32,14 @@ struct SpellDefinition {
   bool signature;
 };
 const SpellDefinition& spellDefinition(std::uint8_t spell);
-enum class Passive : std::uint8_t { Stout, Fleet, Kindle, Kindheart };
+enum class Passive : std::uint8_t { Stout, Fleet, Kindle, Kindheart, Ironhide, Fierce, DeepWell, Focus };
+constexpr unsigned kPassiveCount=8;
 enum class ShopItem : std::uint8_t { Food, Meat, FineTreat, StarTreat, Medicine, Ether, Gift, Revival, Wing, Count };
 struct ShopOffer { const char* name; std::uint16_t price; bool available; };
-struct ArenaDefinition { const char* name; std::uint8_t level, xp, opponents[3]; };
+struct ArenaDefinition { const char* name; std::uint8_t level, xp, opponents[3]; std::uint16_t entryFee; const char* prize; };
 extern const ArenaDefinition kTownArenas[3];
+unsigned arenaClearedMask(const struct State&);
+bool arenaCupUnlocked(const struct State&,unsigned cup);
 // Species ownership remains bit 0; bits 1-3 remember collected growth stages.
 bool dexStageCollected(const struct State&,std::uint8_t species,std::uint8_t stage);
 enum class ActionKind : std::uint8_t {
@@ -93,6 +96,9 @@ struct Monster {
 };
 inline unsigned equippedSpellCount(const Monster& m){return m.activeCount<kEquippedSpellLimit?m.activeCount:kEquippedSpellLimit;}
 
+void ensureMonsterPassives(Monster&);
+void naturalPassivePlan(unsigned species,std::uint8_t out[2]);
+const char* speciesCombatRole(unsigned species);
 struct CareMeters {unsigned hunger,play,talking,walking,bath,affection;};
 CareMeters careMeters(const Monster&);
 // Warm resident cache only; the archive keeps every ancestor permanently.
@@ -117,6 +123,8 @@ struct World {
 enum class BattlePhase : std::uint8_t { None, Waiting, Manual, Won, Lost, Fled, EnemyFled };
 struct Battle {
   std::uint32_t id;
+  std::uint16_t enemyShield;
+  std::uint8_t enemySkillFlags,enemySkillTag; // Former pre-clock padding; A6-tagged.
   std::uint64_t autoAtSecond;
   BattlePhase phase;
   std::uint8_t guardian, guardianIndex, enemySpecies, enemyLevel, arena;
@@ -130,6 +138,8 @@ struct Battle {
 };
 // Guardians/arena keep their adult presentation; wild stages follow levels.
 std::uint8_t battleEnemyStage(const Battle& battle);
+unsigned enemyShieldStrength(const Battle&);
+bool playerDrowsy(const Battle&);
 struct Report { char text[80]; std::uint32_t battleId; std::uint8_t outcome; };
 enum class EncounterType : std::uint8_t { None, Merchant, Cache, Clue };
 struct WorldEvent { EncounterType type; std::uint32_t id; std::uint8_t detail; };
@@ -165,6 +175,7 @@ struct State {
   std::uint8_t catalog[kCatalogCapacity], breederUnlocked, sleepy;
   std::uint8_t featuredSlot;
   std::uint32_t companionRulesTag; // Former State3 padding; offsets stay unchanged.
+  std::uint32_t arenaProgress; // A120-tagged first-win bits; former pre-Battle padding.
   Battle battle;
   WorldEvent event;
   TownQuest quests[3];
@@ -181,6 +192,7 @@ struct State {
 static_assert(std::is_trivially_copyable<State>::value, "Save state must be POD");
 static_assert(sizeof(State)==13888 && sizeof(Monster)==128 && sizeof(Battle)==64 && sizeof(Inventory)==28, "State5 expands catalog capacity and imports frozen State3/4");
 static_assert(offsetof(State,encounterPacing)==13194 && offsetof(State,reports)==13196, "Encounter pacing uses existing State3 padding");
+static_assert(offsetof(State,arenaProgress)==13036,"Arena progression reuses CRC-protected padding");
 static_assert(offsetof(State,battle)==13040 && offsetof(State,crc)==13880 && offsetof(Inventory,gold)==24, "Preserve historical save offsets");
 static_assert(sizeof(State) < 16384, "Bound native save size");
 constexpr std::uint32_t kSaveBankVersion=3; // Existing alternating journal/sidecar bank stays in place.
@@ -243,7 +255,8 @@ Result act(State&, Action, const FamilyArchive* archive=nullptr);
 Result breed(State&, std::uint8_t parentA, std::uint8_t parentB,
              const Inheritance&, const FamilyArchive* archive=nullptr); // explicit bounded inheritance choices
 // Caller supplies actual accepted NEW steps; no elapsed-time walking is invented.
-Result addSteps(State&, std::uint32_t acceptedSteps, const FamilyArchive* archive=nullptr, bool pauseTravel=false);
+void grantBonusExperience(Monster&, unsigned amount, Result&);
+Result addSteps(State&, std::uint32_t acceptedSteps, const FamilyArchive* archive=nullptr, bool pauseTravel=false, unsigned encounterPercent=100);
 // Monotonic elapsed seconds controls the 15s encounter deadline. Local wall
 // minutes control bedtime; caller handles timezone/RTC validity and persistence.
 Result advanceTime(State&, std::uint64_t wallMinute, std::uint64_t elapsedSecond);
@@ -280,7 +293,7 @@ unsigned shopOwned(const State&,ShopItem);
 unsigned shopBuyLimit(const State&,ShopItem);
 const char* travelerName(unsigned);
 const char* travelerOffer(unsigned);
-enum class TrailLand { Meadow, Forest, Mountain, Desert, Water, Town };
+enum class TrailLand { Meadow, Forest, Mountain, Desert, Water, Town, Toxic };
 TrailLand trailLand(unsigned x,unsigned y);
 bool isTrailRoad(unsigned x,unsigned y);
 bool canEnterTile(const State&, std::uint8_t x, std::uint8_t y);

@@ -1071,6 +1071,200 @@
       ],
       "encoded_bytes": 7889,
       "pixels_sha256": "4174ccb0573cc4949136d0493538af9a94a40650cd633f1bd889eecbf969b8b7"
+    },
+    {
+      "index": 79,
+      "role": "toxic-wastes",
+      "source": "assets/world/toxic-wastes.png",
+      "source_sha256": "06d3647ecca321ae3adc41639a85a269c95bd6379fb2c07839fc9888c776a0cf",
+      "crop": [
+        0,
+        0,
+        1358,
+        1159
+      ],
+      "encoded_bytes": 202016,
+      "pixels_sha256": "61d548072e312f15a3c933430d660fefa6e6b8fa2acb24507bbd1d413c80f83c"
+    },
+    {
+      "index": 80,
+      "role": "catalog-item",
+      "item": 0,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        68,
+        65,
+        253,
+        253
+      ],
+      "encoded_bytes": 7636,
+      "pixels_sha256": "9b4157b3909cd8507d56b17a1f65cce193f8430962577b294bd3195c81497f1d"
+    },
+    {
+      "index": 81,
+      "role": "catalog-item",
+      "item": 1,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        402,
+        72,
+        282,
+        257
+      ],
+      "encoded_bytes": 7405,
+      "pixels_sha256": "e05675008557bbb0ecdbe0ddbcc280bff48ab92e586ca64591ba617a07b4647f"
+    },
+    {
+      "index": 82,
+      "role": "catalog-item",
+      "item": 2,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        780,
+        52,
+        211,
+        279
+      ],
+      "encoded_bytes": 5573,
+      "pixels_sha256": "d64b4e2a21024a16d6516caae2a6c1c518f8ba14eb10ab58bb5e4441255cfddf"
+    },
+    {
+      "index": 83,
+      "role": "catalog-item",
+      "item": 3,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        1132,
+        26,
+        237,
+        317
+      ],
+      "encoded_bytes": 5330,
+      "pixels_sha256": "77c08aa6ff0b2467e1bab286fdbaf8dfde1f4f7d4f77fb7d83c1a2b4020ff5ce"
+    },
+    {
+      "index": 84,
+      "role": "catalog-item",
+      "item": 4,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        87,
+        375,
+        210,
+        319
+      ],
+      "encoded_bytes": 4603,
+      "pixels_sha256": "7b8a31670d56e6f149c065fea59e41112463d7b3656d8338184ea9d28da2b7bf"
+    },
+    {
+      "index": 85,
+      "role": "catalog-item",
+      "item": 5,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        402,
+        393,
+        279,
+        288
+      ],
+      "encoded_bytes": 7821,
+      "pixels_sha256": "007a083bc34f0570e09cdffbdc542039858c08e9a2d7954e8bd2a23a671872c9"
+    },
+    {
+      "index": 86,
+      "role": "catalog-item",
+      "item": 6,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        755,
+        394,
+        285,
+        287
+      ],
+      "encoded_bytes": 6759,
+      "pixels_sha256": "aaa390db05184aaa0cf925df7de9ba16c2848b832da41effaa63c24997c53472"
+    },
+    {
+      "index": 87,
+      "role": "catalog-item",
+      "item": 7,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        1183,
+        389,
+        150,
+        306
+      ],
+      "encoded_bytes": 3736,
+      "pixels_sha256": "3a82375738adc85ae3d18b51b8249acad4bef9650bd3563eb30367bcb855b970"
+    },
+    {
+      "index": 88,
+      "role": "catalog-item",
+      "item": 8,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        43,
+        745,
+        295,
+        292
+      ],
+      "encoded_bytes": 6114,
+      "pixels_sha256": "afe766d5c34100309d3116770e668c96569d38a1e0dda79d0384c29b439af290"
+    },
+    {
+      "index": 89,
+      "role": "catalog-item",
+      "item": 9,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        397,
+        728,
+        295,
+        313
+      ],
+      "encoded_bytes": 7109,
+      "pixels_sha256": "b69ad5887fbce099d1887a4e7c2d05ddf76e34cfcf33288c1a8ce562e160f21c"
+    },
+    {
+      "index": 90,
+      "role": "catalog-item",
+      "item": 10,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        751,
+        747,
+        297,
+        299
+      ],
+      "encoded_bytes": 8300,
+      "pixels_sha256": "5eef7b2d96ec5eddda96ed8337c439c32ace3b2682ada49aac4521ba7bfaf1e0"
+    },
+    {
+      "index": 91,
+      "role": "catalog-item",
+      "item": 11,
+      "source": "assets/items/trail-items-v1.png",
+      "source_sha256": "9170f73fc05d1306bb83c9ed89dd13a870a5969f6621cbbe08adeabcf8fc2104",
+      "crop": [
+        1166,
+        739,
+        199,
+        307
+      ],
+      "encoded_bytes": 4955,
+      "pixels_sha256": "d3601911f78e4f3f9279383cab8d5a72a163210118b97f45d94da969561a4e1b"
     }
   ]
 }

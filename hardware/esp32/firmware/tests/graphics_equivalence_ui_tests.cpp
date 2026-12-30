@@ -23,5 +23,5 @@ int main(){lv_init();
  for(unsigned i=0;i<5;++i){std::snprintf(key,sizeof(key),"traveler-%u",i);emit(key,travelerImages[i]);trim();}
  for(unsigned i=0;i<16;++i){std::snprintf(key,sizeof(key),"town-building-%u",i);emit(key,art::town_building(i));art::trim_town_cache(0);}
  for(unsigned i=0;i<3;++i){std::snprintf(key,sizeof(key),"town-ground-%u",i);emit(key,art::town_ground_image(i));art::trim_town_cache(0);}
- for(unsigned i=19;i<79;++i){std::snprintf(key,sizeof(key),"town-new-%u",i);emit(key,art::town_frame(i));art::trim_town_cache(0);}
+ for(unsigned i=19;i<80;++i){std::snprintf(key,sizeof(key),"town-new-%u",i);emit(key,art::town_frame(i));art::trim_town_cache(0);}
  emit("title",art::title_cover());art::release_title();std::fclose(out);std::printf("PASS %u image dimensions/formats/pixel CRC records written for embedded-vs-SD comparison\n",count);}

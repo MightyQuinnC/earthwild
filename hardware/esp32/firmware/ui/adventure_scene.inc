@@ -1,10 +1,10 @@
 // Navigation terrain is deliberately abstract; adventure scenery is continuous.
-enum class Landscape { Meadow, Forest, Mountain, Desert, Water, Town, Castle, Cave, Dungeon };
+enum class Landscape { Meadow, Forest, Mountain, Desert, Water, Town, Castle, Cave, Dungeon, Toxic };
 Landscape landscape_at(unsigned x,unsigned y){
- return static_cast<Landscape>(trailLand(x,y));
+ const auto land=trailLand(x,y);return land==TrailLand::Toxic?Landscape::Toxic:static_cast<Landscape>(land);
 }
 unsigned landscape_color(Landscape kind){
- const unsigned colors[]={0x7da469,0x346d55,0x788393,0xd5b370,0x497f9b,0xbda378,0x9296ae,0x72645c,0x655578};
+ const unsigned colors[]={0x7da469,0x346d55,0x788393,0xd5b370,0x497f9b,0xbda378,0x9296ae,0x72645c,0x655578,0x80558f};
  return colors[static_cast<unsigned>(kind)];
 }
 lv_obj_t* gradient(lv_obj_t* p,int x,int y,int w,int h,unsigned top,unsigned bottom,int radius=0){
@@ -32,7 +32,7 @@ void scenery(lv_obj_t* p,int height,bool campsite=false){
  if(night)for(int i=0;i<13;++i)box(p,12+(i*61)%344,16+(i*29)%105,2,2,0xb1c7d4);
  const unsigned tint=light.tint;
  const bool home=atHome(*g.s)&&!campsite;
- const auto* scene=worldSceneImageFrames[home?0:static_cast<unsigned>(kind)];
+ const auto* scene=kind==Landscape::Toxic?art::toxic_landscape():worldSceneImageFrames[home?0:static_cast<unsigned>(kind)];
  landscape_picture(p,scene,0,0,W,tint);
  if(campsite)landscape_picture(p,&campSceneImage,0,kind==Landscape::Water?54:0,W,tint/2);
  if(home)landscape_picture(p,&homeExteriorImage,122,70,124,tint);

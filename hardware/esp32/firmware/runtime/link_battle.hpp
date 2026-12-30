@@ -17,7 +17,7 @@ struct LinkBattle {
 inline bool validLinkMonster(const hearthwild::Monster& m){using namespace hearthwild;
  if(m.species>=kSpeciesCount||m.sex>1||m.level<1||m.level>100||m.stage<1||m.stage>3||m.growth>100||m.stage!=(m.growth>=100?3:m.growth>=40?2:1)||m.activeCount>kMaxActiveSpells||m.passiveCount>2||isEgg(m)||!std::memchr(m.nickname,0,sizeof(m.nickname)))return false;
  const auto st=stats(m);if(m.hp>st.hp||m.mp>st.mp)return false;
- SpellMask seen=0;for(unsigned i=0;i<m.activeCount;++i){if(m.activeSpells[i]>=kSpellCount||(seen&(1u<<m.activeSpells[i])))return false;seen|=1u<<m.activeSpells[i];}for(unsigned i=0;i<m.passiveCount;++i)if(m.passives[i]>3)return false;
+ SpellMask seen=0;for(unsigned i=0;i<m.activeCount;++i){if(m.activeSpells[i]>=kSpellCount||(seen&(1u<<m.activeSpells[i])))return false;seen|=1u<<m.activeSpells[i];}for(unsigned i=0;i<m.passiveCount;++i)if(m.passives[i]>=kPassiveCount)return false;
  return true;
 }
 inline bool startLinkBattle(LinkBattle& b,const hearthwild::Monster* a,unsigned na,const hearthwild::Monster* c,unsigned nc,std::uint32_t seed){

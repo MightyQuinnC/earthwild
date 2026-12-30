@@ -2,6 +2,12 @@
 #include "hearthwild.hpp"
 namespace hw {
 // Existing town milestones drive conversations. No new saved flags or spoilers.
+inline const char* townTravelLesson(unsigned source){
+ if(source==2)return "Lanternford hosts the arena. The monster-side passage leads there. Entry costs gold; no items are allowed. Each cup win unlocks the next, and its rare first-win prize is only awarded once.";
+ if(source==4)return "Beyond our marked roads, the eastern mountains need a Gear-family monster in your active party. Try Abacrab. The toxic wastes lie in the far northeast; silver slimes hide there.";
+ if(source==7)return "The sea lies south of Mossmarket. Bring a Gear-family monster in your active party to cross open water. You can use the shore boardwalk without one.";
+ return "";
+}
 inline const char* townConversation(const hearthwild::State& s,unsigned source){
  static const char* lines[7][3]={
  {"The stable roof held through the rain. Your little wanderers have a home here. I still wonder what called you north.","Fern sent word: Lanternford opened its gates. I put another bowl out. You never know who might follow you home.","You keep bringing back names instead of frightening stories. Tell me about your companions; the road can wait a moment."},

@@ -12,6 +12,7 @@
 #include "companion_motion.hpp"
 #include "sky_light.hpp"
 #include "../runtime/home_supplies.hpp"
+#include "../runtime/item_catalog.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hearthwild_ui.hpp"
 #include "generated/assets.h"
@@ -211,7 +212,7 @@ enum class Command {
   InteractEvent,
   AcceptQuest,
   ClaimQuest,
-  Arena,
+  Arena, ArenaSelect,
   BattleTarget,
   Nearby,
   LearnSpell, SkillInspect, DexInspect,
@@ -397,6 +398,7 @@ struct Context {
   unsigned noticeStart=0,noticeNext=0,storyStart=0,storyNext=0;
   bool noticeMore=false,storyMore=false;
   int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 40;
+  unsigned arenaCup=0; bool arenaDetails=false;
   int town = -1, travelTown = 0;
   unsigned hearthArea=0;
   lv_obj_t* hearthGates[4]{};lv_obj_t* hearthCottages[2]{};lv_obj_t* townWreck=nullptr;lv_obj_t* townWreckImage=nullptr;lv_obj_t* townHall=nullptr;
@@ -980,7 +982,7 @@ const char *town_story(unsigned town) {
          : !g.s->world.townRestored[town]   ? listening[town]
                                             : together[town];
 }
-const char *passive_names[] = {"Stoutheart", "Fleetfoot", "Kindle", "Kindheart"};
+const char *passive_names[] = {"Stoutheart", "Fleetfoot", "Kindle", "Kindheart", "Ironhide", "Fierce", "Deep Well", "Focus"};
 const char *stage_name(unsigned char n) { return n == 1 ? "Baby" : n == 2 ? "Young" : "Adult"; }
 const Monster *selected() {
   return g.selected < g.s->monsterCount ? &g.s->monsters[g.selected] : nullptr;
@@ -1700,9 +1702,9 @@ void draw_passives(lv_obj_t *p, int y) {
     return;
   char text[100];
   std::snprintf(text, sizeof(text), "%s%s%s",
-                m->passiveCount ? passive_names[m->passives[0] % 4] : "",
+                m->passiveCount ? passive_names[m->passives[0] % kPassiveCount] : "",
                 m->passiveCount > 1 ? " / " : "",
-                m->passiveCount > 1 ? passive_names[m->passives[1] % 4] : "");
+                m->passiveCount > 1 ? passive_names[m->passives[1] % kPassiveCount] : "");
   label(p, text, 8, y, 310);
 }
 void draw_team_stats(lv_obj_t* p){
@@ -1736,26 +1738,30 @@ void draw_bond_gifts(lv_obj_t* p,bool link){
  }
  label(p,"Chance only. No guarantee.",8,224,312,Mint);
 }
-ShopOffer ui_shop_offer(unsigned item){return item>=102&&item<=104?hw::bondGiftOffer(*g.s,item-100):item<unsigned(ShopItem::Count)?shopOffer(*g.s,ShopItem(item)):ShopOffer{"",0,false};}
-unsigned ui_shop_owned(unsigned item){return item>=102&&item<=104?gift_count(item-100):item<unsigned(ShopItem::Count)?shopOwned(*g.s,ShopItem(item)):0;}
+unsigned catalog_count(unsigned item){return g.hooks.catalog_count?g.hooks.catalog_count(item):0;}
+ShopOffer ui_shop_offer(unsigned item){return item>=200&&item<200+hw::kCatalogItems?hw::catalogOffer(*g.s,item-200):item>=102&&item<=104?hw::bondGiftOffer(*g.s,item-100):item<unsigned(ShopItem::Count)?shopOffer(*g.s,ShopItem(item)):ShopOffer{"",0,false};}
+unsigned ui_shop_owned(unsigned item){return item>=200&&item<200+hw::kCatalogItems?catalog_count(item-200):item>=102&&item<=104?gift_count(item-100):item<unsigned(ShopItem::Count)?shopOwned(*g.s,ShopItem(item)):0;}
 unsigned ui_shop_limit(unsigned item){const auto offer=ui_shop_offer(item);return offer.available&&offer.price?std::min(60000u-ui_shop_owned(item),unsigned(g.s->inventory.gold)/offer.price):0;}
 const char *bagNames[] = {"Food","Meat","Glazed Meat","Star Roast","Herb","Ether","Wing","Bond Gift","Wood","Stone","Dust","Revival seed","Fine Bond Gift","Rare Bond Gift","Mythic Bond Gift"};
 const char *bagDetails[] = {"Reduces hunger.","Give to a wild monster during battle, or use as a growth treat.","Glazed meat with a richer aroma. Offer during battle.","A rare, richly cooked roast. Offer during battle.","Restores missing HP to a party monster anywhere.","Restores missing MP to a party monster anywhere.","Travel to a previously visited eligible destination.","1-star breeding gift. Select just before breeding; improves perfect-IV odds, never guaranteed.","Town rebuilding material.","Town rebuilding material.","Collected crafting material.","Revives a knocked-out party monster with one-third HP.","2-star breeding gift. +0.75 percentage points to perfect-IV odds.","3-star breeding gift. +1.50 percentage points to perfect-IV odds.","4-star breeding gift. +3.00 percentage points to perfect-IV odds. Never a guarantee."};
+const char* bag_name(unsigned i){return i<15?bagNames[i]:i<15+hw::kCatalogItems?hw::catalogItems[i-15].name:"";}
+const char* bag_detail(unsigned i){return i<15?bagDetails[i]:i<15+hw::kCatalogItems?hw::catalogItems[i-15].detail:"";}
 unsigned bag_count(unsigned i) {
   const auto &v = g.s->inventory;
   const unsigned counts[] = {v.food,v.treats[0],v.treats[1],v.treats[2],v.medicine,v.ether,v.feathers,v.gifts,v.wood,v.stone,v.dust,revivalCount(*g.s)};
-  return i < 12 ? counts[i] : i<15?gift_count(i-10):0;
+  return i < 12 ? counts[i] : i<15?gift_count(i-10):i<15+hw::kCatalogItems?catalog_count(i-15):0;
 }
 // Item rarity is presentation metadata; inventory and save IDs stay unchanged.
 constexpr unsigned bagStars[]={1,1,2,3,1,2,1,1,1,1,2,3,2,3,4};
+unsigned bag_stars(unsigned i){return i<15?bagStars[i]:i<15+hw::kCatalogItems?hw::catalogItems[i-15].stars:0;}
 void item_name(lv_obj_t* p,const char* name,unsigned stars,int x,int y){
  auto* text=label(p,name,x,y,230);lv_obj_set_width(text,LV_SIZE_CONTENT);lv_obj_update_layout(text);
  star_badges(p,stars,x+lv_obj_get_width(text)+6,y+4,12);
 }
-const char* bagCategories[]={"Story","Food","Meds","Ingredients","Coming Soon"};
+const char* bagCategories[]={"Story","Food","Meds","Ingredients","Boosts","Coming Soon"};
 void draw_bag(lv_obj_t* p){
- for(unsigned category=0;category<5;++category)
-  button(p,bagCategories[category],4,category*50,320,44,Command::BagCategory,category);
+ for(unsigned category=0;category<6;++category)
+  button(p,bagCategories[category],4+(category%2)*166,8+(category/2)*76,152,64,Command::BagCategory,category);
 }
 void draw_bag_items(lv_obj_t *p) {
  char header[48];std::snprintf(header,sizeof(header),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));label(p,header,8,0,312);
@@ -1764,21 +1770,23 @@ void draw_bag_items(lv_obj_t *p) {
   else label(p,"No story items yet.",8,44,312);
   return;
  }
- if(g.bagCategory==4){label(p,"More items are on the way.",8,44,312,Mint);return;}
+ if(g.bagCategory==5){label(p,"More items are on the way.",8,44,312,Mint);return;}
  static const unsigned groups[]={1,1,1,1,2,2,3,3,3,3,3,2,3,3,3};unsigned row=0;
  for(unsigned i=0;i<15;++i){if(groups[i]!=g.bagCategory||!bag_count(i))continue;
-  auto* card=button(p,"",4,34+row*54,320,48,Command::BagSelect,i);item_name(card,bagNames[i],bagStars[i],8,12);char count[24];std::snprintf(count,sizeof(count),"x%u",bag_count(i));auto* amount=label(card,count,238,12,70,Mint);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_RIGHT,0);++row;
+  auto* card=button(p,"",4,34+row*54,320,48,Command::BagSelect,i);item_name(card,bag_name(i),bag_stars(i),8,12);char count[24];std::snprintf(count,sizeof(count),"x%u",bag_count(i));auto* amount=label(card,count,238,12,70,Mint);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_RIGHT,0);++row;
  }
+ for(unsigned i=0;i<hw::kCatalogItems;++i){const auto& item=hw::catalogItems[i];const auto count=catalog_count(i);if(item.category!=g.bagCategory||!count)continue;auto* card=button(p,"",4,34+row++*72,320,60,Command::BagSelect,15+i);landscape_picture(card,art::catalog_item_image(i),4,4,48);large_text(label(card,item.name,56,3,240));star_badges(card,item.stars,56,33,10);char amount[24];std::snprintf(amount,sizeof(amount),"x%u",count);large_text(label(card,amount,252,29,60,Mint));}
  if(!row)label(p,"Nothing in this category yet.",8,44,312,Mint);
 }
 
 void draw_bag_action(lv_obj_t *p) {
   char text[80];
-  item_name(p,bagNames[g.bagItem],bagStars[g.bagItem],8,4);
+  item_name(p,bag_name(g.bagItem),bag_stars(g.bagItem),8,4);
   std::snprintf(text,sizeof(text),"x%u",bag_count(g.bagItem));
   auto* amount=label(p,text,248,4,64);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_RIGHT,0);
-  label(p,bagDetails[g.bagItem],8,36,310);
-  if(g.bagItem==7||g.bagItem>=12){label(p,"Select this gift just before breeding.",8,112,304,Mint);return;}
+  label(p,bag_detail(g.bagItem),8,36,310);
+  if(g.bagItem>=15){const unsigned item=g.bagItem-15;auto* detail=lv_obj_get_child(p,lv_obj_get_child_count(p)-1);lv_obj_set_width(detail,230);large_text(detail);landscape_picture(p,art::catalog_item_image(item),254,38,56);if(item>=8&&g.hooks.boost_seconds){const auto seconds=g.hooks.boost_seconds(item==8?0:item==9?1:item==10?2:3);char time[64];std::snprintf(time,sizeof(time),"Active: %um %us",seconds/60,seconds%60);large_text(label(p,time,8,96,300,Mint));}button(p,item>=7?"Use":"Give",8,128,304,44,Command::BagAction,0);button(p,"Delete",8,184,304,44,Command::BagAction,1);return;}
+  if(g.bagItem==7||(g.bagItem>=12&&g.bagItem<15)){label(p,"Select this gift just before breeding.",8,112,304,Mint);return;}
   if(g.bagItem==0||g.bagItem==1||g.bagItem==4||g.bagItem==5||g.bagItem==11)
     button(p,"Give",8,112,304,44,Command::BagAction,0);
   else if(g.bagItem==6)
@@ -1786,6 +1794,7 @@ void draw_bag_action(lv_obj_t *p) {
   button(p,"Delete",8,166,304,44,Command::BagAction,1);
 }
 int item_fit(unsigned i){
+  if(g.bagItem>=15)return hw::catalogTargetFit(*g.s,g.bagItem-15,i);
   if(i>=g.s->monsterCount||!resident_in_party(i))return -1;
   const auto& m=g.s->monsters[i];if(m.hibernating||!bag_count(g.bagItem))return -1;
   const auto st=stats(m);
@@ -1813,7 +1822,7 @@ void draw_bag_give(lv_obj_t *p) {
 }
 void draw_bag_delete(lv_obj_t *p) {
   char text[96];
-  std::snprintf(text,sizeof(text),"Delete %u of %u %s?",g.bagQuantity,bag_count(g.bagItem),bagNames[g.bagItem]);
+  std::snprintf(text,sizeof(text),"Delete %u of %u %s?",g.bagQuantity,bag_count(g.bagItem),bag_name(g.bagItem));
   g.quantityLabel=label(p,text,8,8,310);
   button(p,"-",8,64,70,44,Command::BagQuantity,-1);
   button(p,"+",242,64,70,44,Command::BagQuantity,1);
@@ -1867,7 +1876,7 @@ const char* dex_flavor(unsigned id){
  "Aurorook makes room beneath its wings without being asked. Its crown glows softly when the whole flock is safe.",
  "Wishmane listens patiently to wishes whispered in secret. It never repeats them, even to its closest friends.",
  "Nythera polishes its crystal armor beneath the stars. The smallest friendly touch makes its grand, solemn pose wobble.",
- "Silverdrop flashes through the far northwest like a coin in moonlight. A patient team may land a lucky hit; very few persuade one to stay."
+ "Silverdrop flashes through the northeastern toxic wastes like a coin in moonlight. A patient team may land a lucky hit; very few persuade one to stay."
  };
  static_assert(sizeof(text)/sizeof(*text)==kSpeciesCount,"Write flavor for every species");return id<kSpeciesCount?text[id]:"";
 }
@@ -1885,12 +1894,12 @@ void draw_dex_entry(lv_obj_t* p){
  label(p,species.description,4,218,316,Mint);
  label(p,dex_flavor(id),4,294,316);
  static const char* const families[]={"Grove","Ember","Gear","Odd"};char text[160];
- std::snprintf(text,sizeof(text),"Family: %s",families[unsigned(species.family)]);label(p,text,4,420,316);
+ std::snprintf(text,sizeof(text),"%s | %s",families[unsigned(species.family)],speciesCombatRole(id));label(p,text,4,420,316);
  std::snprintf(text,sizeof(text),"Dex no. %02u | %u star%s",id+1,speciesStars(id),speciesStars(id)==1?"":"s");label(p,text,4,462,316);
  const auto guide=speciesFieldGuide(id);
  if(guide.habitats){
-  static const char* const lands[]={"Grasslands","Forest","Mountains","Desert","Water"};std::snprintf(text,sizeof(text),"Habitat: ");
-  for(unsigned i=0;i<5;++i){if(guide.habitats&(1u<<i)){const auto n=std::strlen(text);std::snprintf(text+n,sizeof(text)-n,"%s%s",n>9?", ":"",lands[i]);}}
+  static const char* const lands[]={"Grasslands","Forest","Mountains","Desert","Water","Town","Toxic wastes"};std::snprintf(text,sizeof(text),"Habitat: ");
+  for(unsigned i=0;i<7;++i){if(guide.habitats&(1u<<i)){const auto n=std::strlen(text);std::snprintf(text+n,sizeof(text)-n,"%s%s",n>9?", ":"",lands[i]);}}
   label(p,text,4,520,316);
   std::snprintf(text,sizeof(text),"Active: ");static const char* const times[]={"Morning","Day","Dusk / night"};
   for(unsigned i=0;i<3;++i){if(guide.periods&(1u<<i)){const auto n=std::strlen(text);std::snprintf(text+n,sizeof(text)-n,"%s%s",n>8?", ":"",times[i]);}}
@@ -1930,7 +1939,7 @@ void draw_map(lv_obj_t *p) {
     for (int x = 0; x < 9; ++x) {
       if (!g.s->world.revealed[y * 9 + x])
         continue;
-      const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54};
+      const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54,0x80558f};
       box(canvas,x*g.mapScale+1,y*g.mapScale+1,g.mapScale-2,g.mapScale-2,colors[unsigned(trailLand(x,y))]);
       if(isTrailRoad(x,y)){
         const int cx=x*g.mapScale+g.mapScale/2,cy=y*g.mapScale+g.mapScale/2,half=g.mapScale/2;
@@ -2168,11 +2177,11 @@ void draw_inheritance(lv_obj_t *p) {
   if (g.parentA >= g.s->monsterCount || g.parentB >= g.s->monsterCount)
     return;
   const auto plan = (g.hooks.breed_options?g.hooks.breed_options(g.parentA,g.parentB):breedingSpellOptions(*g.s,g.parentA,g.parentB));
-  bool passives[4]{};
+  bool passives[kPassiveCount]{};
   for (auto index : {g.parentA, g.parentB}) {
     auto &m = g.s->monsters[index];
     for (unsigned i = 0; i < m.passiveCount; ++i)
-      if (m.passives[i] < 4)
+      if (m.passives[i] < kPassiveCount)
         passives[m.passives[i]] = true;
   }
   char caption[40];
@@ -2197,7 +2206,7 @@ void draw_inheritance(lv_obj_t *p) {
   label(p, caption, 8, row, 310);
   row += 24;
   int passive = 0;
-  for (int i = 0; i < 4; ++i)
+  for (int i = 0; i < int(kPassiveCount); ++i)
     if (passives[i]) {
       char n[40];
       std::snprintf(n, sizeof(n), "%s %s",
@@ -2983,9 +2992,10 @@ void draw_level_up(lv_obj_t* p){
 void draw_shop(lv_obj_t *p) {
   char text[100];std::snprintf(text,sizeof(text),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));large_text(label(p,text,8,0,312));int row=0;
   for(unsigned item=0;item<unsigned(ShopItem::Count);++item){const auto offer=shopOffer(*g.s,ShopItem(item));if(!offer.available)continue;
-    auto* card=button(p,"",4,34+row++*62,320,56,Command::ShopBuy,item);large_text(label(card,offer.name,10,2,242));star_badges(card,item<100?shopItemStars(ShopItem(item)):item-100,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,shopOwned(*g.s,ShopItem(item)));label(card,text,10,30,300,Mint);
+    auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,item);large_text(label(card,offer.name,10,2,242));star_badges(card,item<100?shopItemStars(ShopItem(item)):item-100,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,shopOwned(*g.s,ShopItem(item)));label(card,text,10,30,300,Mint);
   }
-  if(g.hooks.buy_bond_gift)for(unsigned tier=2;tier<=4;++tier){const auto offer=hw::bondGiftOffer(*g.s,tier);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*62,320,56,Command::ShopBuy,100+tier);large_text(label(card,offer.name,10,2,242));star_badges(card,tier,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,gift_count(tier));label(card,text,10,30,300,Mint);}
+  if(g.hooks.buy_bond_gift)for(unsigned tier=2;tier<=4;++tier){const auto offer=hw::bondGiftOffer(*g.s,tier);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,100+tier);large_text(label(card,offer.name,10,2,242));star_badges(card,tier,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,gift_count(tier));label(card,text,10,30,300,Mint);}
+  if(g.hooks.catalog_buy)for(unsigned item=0;item<hw::kCatalogItems;++item){const auto offer=hw::catalogOffer(*g.s,item);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,200+item);landscape_picture(card,art::catalog_item_image(item),4,3,46);large_text(label(card,offer.name,56,1,240));star_badges(card,hw::catalogItems[item].stars,258,5,10);std::snprintf(text,sizeof(text),"%u G | Have %u",offer.price,catalog_count(item));large_text(label(card,text,56,29,240,Mint));}
   if(!row)large_text(label(p,"Visit a town shop.",8,42,304));
 }
 void draw_shop_amount(lv_obj_t* p){
@@ -2994,12 +3004,12 @@ void draw_shop_amount(lv_obj_t* p){
  std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);auto* count=label(p,text,8,63,312);g.quantityLabel=count;lv_obj_set_style_text_font(count,&lv_font_montserrat_24,0);
  button(p,"-",4,99,100,48,Command::ShopQuantity,-1);button(p,"+",114,99,100,48,Command::ShopQuantity,1);button(p,"Max",224,99,100,48,Command::ShopQuantity,0);
  std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);g.totalLabel=label(p,text,8,153,312);large_text(g.totalLabel);
- auto* buy=button(p,limit?"Buy":"Not enough gold / space",4,188,320,48,Command::ShopConfirm);if(!limit)lv_obj_add_state(buy,LV_STATE_DISABLED);
+ auto* buy=button(p,limit?"Buy":"Not enough gold / space",4,180,320,48,Command::ShopConfirm);if(!limit)lv_obj_add_state(buy,LV_STATE_DISABLED);
 }
 void draw_lark_map(lv_obj_t* p){
  label(p,"Drag map. X = cannot travel",4,0,320,Mint);
  auto* viewport=box(p,4,28,320,212,Dark);lv_obj_add_flag(viewport,LV_OBJ_FLAG_SCROLLABLE);lv_obj_add_flag(viewport,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_scroll_dir(viewport,LV_DIR_ALL);lv_obj_set_scrollbar_mode(viewport,LV_SCROLLBAR_MODE_OFF);
- for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){const unsigned cell=y*9+x;const bool can=canEnterTile(*g.s,x,y);auto* tileButton=button(viewport,can?"":"X",x*48,y*48,44,44,Command::LarkPick,cell);lv_obj_set_ext_click_area(tileButton,0);const auto land=trailLand(x,y);const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54};lv_obj_set_style_bg_color(tileButton,lv_color_hex(g.s->world.revealed[cell]?colors[unsigned(land)]:0x273c40),0);if(!can)lv_obj_set_style_text_color(tileButton,lv_color_hex(0xf4a59a),0);if(x==g.s->world.x&&y==g.s->world.y){lv_obj_set_style_border_color(tileButton,lv_color_hex(Cream),0);lv_obj_set_style_border_width(tileButton,3,0);}}
+ for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){const unsigned cell=y*9+x;const bool can=canEnterTile(*g.s,x,y);auto* tileButton=button(viewport,can?"":"X",x*48,y*48,44,44,Command::LarkPick,cell);lv_obj_set_ext_click_area(tileButton,0);const auto land=trailLand(x,y);const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54,0x80558f};lv_obj_set_style_bg_color(tileButton,lv_color_hex(g.s->world.revealed[cell]?colors[unsigned(land)]:0x273c40),0);if(!can)lv_obj_set_style_text_color(tileButton,lv_color_hex(0xf4a59a),0);if(x==g.s->world.x&&y==g.s->world.y){lv_obj_set_style_border_color(tileButton,lv_color_hex(Cream),0);lv_obj_set_style_border_width(tileButton,3,0);}}
  lv_obj_update_layout(viewport);lv_obj_scroll_to(viewport,std::max(0,int(g.s->world.x)*48-138),std::max(0,int(g.s->world.y)*48-84),LV_ANIM_OFF);
 }
 void draw_lark_confirm(lv_obj_t* p){char text[120];std::snprintf(text,sizeof(text),"Travel to square %u, %u?",g.larkDestination%9,g.larkDestination/9);large_text(label(p,text,8,24,310));label(p,g.s->world.revealed[g.larkDestination]?"A revealed destination.":"An unexplored destination.",8,72,310,Mint);button(p,"Travel with Lark",4,132,320,66,Command::LarkConfirm);label(p,"B: Choose another square",8,210,310,Mint);}
@@ -3179,31 +3189,31 @@ void draw_abilities(lv_obj_t *p) {
  const auto* m=selected();if(!m)return;
  if(m->activeCount>kEquippedSpellLimit){
   if(g.loadoutId!=m->id){g.loadoutId=m->id;g.loadoutMask=0;for(unsigned i=0;i<kEquippedSpellLimit;++i)g.loadoutMask|=1u<<m->activeSpells[i];}
-  label(p,"Choose up to 3 equipped spells",4,0,320,Mint);
+  large_text(label(p,"Keep up to 3; others are forgotten",4,0,320,Mint));
   for(unsigned i=0;i<m->activeCount;++i){const auto spell=m->activeSpells[i];char text[64];std::snprintf(text,sizeof(text),"%s %s",g.loadoutMask&(1u<<spell)?LV_SYMBOL_OK:"",spellDefinition(spell).name);button(p,text,4+(i%2)*164,24+(i/2)*64,156,56,Command::LoadoutToggle,spell);}
   button(p,"Keep chosen spells",4,212,320,40,Command::LoadoutSave);return;
  }
- char header[48];std::snprintf(header,sizeof(header),"Equipped %u / 3",m->activeCount);label(p,header,4,0,320,Mint);unsigned row=0;
+ char header[48];std::snprintf(header,sizeof(header),"Spells %u / 3",m->activeCount);label(p,header,4,0,320,Mint);unsigned row=0;
  for(unsigned i=0;i<m->activeCount;++i){char detail[64];const auto spell=m->activeSpells[i];spell_metadata(spell,detail,sizeof(detail));spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::SkillInspect);}
  for(unsigned spell=0;spell<kSpellCount;++spell)if(m->pendingSpells&(1u<<spell)){char detail[64];spell_metadata(spell,detail,sizeof(detail));spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::SkillInspect,true);}
- for(unsigned i=0;i<m->passiveCount;++i)if(m->passives[i]<4)button(p,passive_names[m->passives[i]],4,28+row++*74,316,68,Command::SkillInspect,kSpellCount+m->passives[i]);
+ for(unsigned i=0;i<m->passiveCount;++i)if(m->passives[i]<kPassiveCount)button(p,passive_names[m->passives[i]],4,28+row++*74,316,68,Command::SkillInspect,kSpellCount+m->passives[i]);
  if(!row)label(p,"No equipped or new spells yet.",8,40,310);
 }
 const char* skill_flavor(unsigned skill){
  static const char* const flavor[]={
  "A fearless little leap with a surprisingly firm landing.","A bright spark dances between eager paws.","A small kindness closes a painful wound.","A cozy shell turns courage into cover.","A playful breeze suddenly finds its strength.","Heavy eyelids follow a drifting whisper.","A practiced strike leaves no room to hesitate.","A hungry flame leaps toward its mark.","Warm light stitches strength back together.","An unseen wall answers a companion's resolve.","The wind gathers itself into a single fierce rush.","A quiet dream interrupts the noise of battle.","Wild determination becomes a devastating blow.","A roaring blaze fills the air with fierce light.","Fresh strength blooms where weariness had settled.","A sheltered circle holds back the coming storm.","Restless winds answer a thunderous call.","A deep dream pulls at the edges of waking.","The grove lends its oldest, gentlest kindness.","A crown of living embers burns with royal pride.","Patient gears turn to raise a tireless defense.","A moonlit melody invites the world to grow quiet.","One heartfelt wish reaches every standing friend.","Crystal light erupts in a dazzling burst.","A pearl-bright veil shelters its cherished bearer.","Distant stars answer a dragon's final refrain.",
- "A steady heart stands firm when the road turns rough.","Quick feet are always ready for the next adventure.","A little inner fire makes every spell shine brighter.","A caring nature finds extra comfort in medicine."};
- static_assert(sizeof(flavor)/sizeof(*flavor)==kSpellCount+4,"Describe every skill");
- return skill<kSpellCount+4?flavor[skill]:"";
+ "A steady heart stands firm when the road turns rough.","Quick feet are always ready for the next adventure.","A little inner fire makes every spell shine brighter.","A caring nature finds extra comfort in medicine.","A sturdy hide turns hard knocks aside.","Bold strikes carry the weight of fierce resolve.","A deep inner reserve sustains the longest journey.","A focused mind balances strength and magic."};
+ static_assert(sizeof(flavor)/sizeof(*flavor)==kSpellCount+kPassiveCount,"Describe every skill");
+ return skill<kSpellCount+kPassiveCount?flavor[skill]:"";
 }
 void draw_skill_detail(lv_obj_t* p){
- const auto* m=selected();if(!m)return;const unsigned skill=g.inspectedSkill;if(skill>=kSpellCount+4)return;
+ const auto* m=selected();if(!m)return;const unsigned skill=g.inspectedSkill;if(skill>=kSpellCount+kPassiveCount)return;
  const bool passive=skill>=kSpellCount;
  large_text(label(p,passive?passive_names[skill-kSpellCount]:spellDefinition(skill).name,4,0,316));
  label(p,skill_flavor(skill),4,46,316,Mint);
  char text[160];
  if(passive){
-  static const char* const effects[]={"Max HP +10% before the stat cap.","Speed +10% before the stat cap.","Magic +10% before the stat cap.","Medicine restores 54 HP instead of 45 HP. Does not revive KO monsters."};
+  static const char* const effects[]={"Max HP +10% before the stat cap.","Speed +10% before the stat cap.","Magic +10% before the stat cap.","Healing medicines +20%: Herb 54 HP, Battle Tonic 84 HP. Revival rates are unchanged.","Defense +10% before the stat cap.","Attack +10% before the stat cap.","Max MP +15% before the stat cap.","Attack and Magic +5% before the stat cap."};
   label(p,"Passive - always active, no MP cost",4,146,316);
   label(p,effects[skill-kSpellCount],4,190,316);return;
  }
@@ -3223,6 +3233,7 @@ void draw_skill_detail(lv_obj_t* p){
 }
 int battle_item_fit(unsigned item,unsigned slot){
   if(slot>=g.s->partyCount)return -1;
+  if(item>=100)return hw::catalogTargetFit(*g.s,item-100,g.s->party[slot]);
   const auto& m=g.s->monsters[g.s->party[slot]];if(m.hibernating)return -1;
   if(item==5)return !m.hp?100:-1;
   if(!m.hp)return -1;
@@ -3243,8 +3254,9 @@ void draw_items(lv_obj_t *p) {
     if(!values[i]){continue;}
     if(i>=3){bool needed=false;for(unsigned slot=0;slot<g.s->partyCount;++slot)needed|=battle_item_fit(i,slot)>=0;if(!needed)continue;}
     std::snprintf(text, sizeof(text), "%s  %u", names[i], values[i]);
-    button(p, text, 4, row++ * 46, 320, 40, Command::BattleItem, i);
+    button(p, text, 4, row++ * 60, 320, 48, Command::BattleItem, i);
   }
+  for(unsigned i=2;i<=7;++i){if(!catalog_count(i))continue;bool fit=false;for(unsigned slot=0;slot<g.s->partyCount;++slot)fit|=hw::catalogTargetFit(*g.s,i,g.s->party[slot])>=0;if(!fit)continue;std::snprintf(text,sizeof(text),"%s  %u",hw::catalogItems[i].name,catalog_count(i));button(p,text,4,row++*60,320,48,Command::BattleItem,100+i);}
   if(!row)label(p,"Your battle supplies are empty.",8,12,310);
 }
 void draw_quest(lv_obj_t *p) {
@@ -3879,13 +3891,13 @@ void draw_panel() {
     draw_quest(p);
     break;
   case Panel::Arena:{
-    const int town=currentTown(*g.s);if(town<0||!g.monsterDistrict){label(p,"Visit a monster-side arena.",8,12,312);break;}
-    const auto& cup=kTownArenas[town];char words[80];
-    auto* name=label(p,cup.name,8,8,312);lv_obj_set_style_text_font(name,&lv_font_montserrat_24,0);
-    std::snprintf(words,sizeof(words),"Three opponents - Level %u",cup.level);large_text(label(p,words,8,42,312));
-    std::snprintf(words,sizeof(words),"Win: %u XP per companion",cup.xp);large_text(label(p,words,8,76,312,Mint));
-    const bool ready=g.s->world.guardianDefeated[town];auto* fight=button(p,ready?"Enter tournament":"Lantern unlit",4,112,320,64,Command::Arena);
-    if(!ready){lv_obj_add_state(fight,LV_STATE_DISABLED);label(p,"Relight this town's lantern first.",8,190,312,Mint);}else label(p,"No items. XP on every win.",8,190,312,Mint);
+    if(currentTown(*g.s)!=0||!g.monsterDistrict){label(p,"Visit Lanternford's monster-side arena.",8,12,312);break;}
+    char words[120];const bool lit=g.s->world.guardianDefeated[0];
+    std::snprintf(words,sizeof(words),"%sGold %u | No items",lit?"":"Unlit | ",static_cast<unsigned>(g.s->inventory.gold));large_text(label(p,words,8,6,312,Mint));
+    if(!g.arenaDetails){
+      for(unsigned tier=0;tier<3;++tier){const auto& cup=kTownArenas[tier];const bool unlocked=lit&&arenaCupUnlocked(*g.s,tier);std::snprintf(words,sizeof(words),"%s%s\n%s%u gold",cup.name,(arenaClearedMask(*g.s)&(1u<<tier))?" - Won":"",unlocked?"Entry: ":"Locked | Entry: ",cup.entryFee);auto* choice=button(p,words,4,38+int(tier)*64,320,52,Command::ArenaSelect,tier);if(!unlocked)lv_obj_add_state(choice,LV_STATE_DISABLED);}
+
+    }else{const auto& cup=kTownArenas[g.arenaCup];large_text(label(p,cup.name,8,38,312));std::snprintf(words,sizeof(words),"3 opponents | Level %u\nWin: %u XP per companion",cup.level,cup.xp);large_text(label(p,words,8,70,312));std::snprintf(words,sizeof(words),"%s%s",(arenaClearedMask(*g.s)&(1u<<g.arenaCup))?"Prize claimed:\n":"First prize:\n",cup.prize);large_text(label(p,words,8,124,312,Mint));std::snprintf(words,sizeof(words),"Enter - %u gold",cup.entryFee);auto* enter=button(p,words,4,180,320,48,Command::Arena);if(g.s->inventory.gold<cup.entryFee)lv_obj_add_state(enter,LV_STATE_DISABLED);}
     break;
   }
   case Panel::Targets:{
@@ -4030,8 +4042,8 @@ void draw_battle() {
     auto* n=label(card,name,6,36,164);lv_label_set_long_mode(n,LV_LABEL_LONG_DOT);
     std::snprintf(line,sizeof(line),"MP %u%s%s",mp,state[0]?"  ":"",state);label(card,line,6,58,164,Mint);
   };
-  combat_status(8,own.nickname,own.level,own.hp,stats(own).hp,own.mp,!own.hp?"KO":b.shields[g.actor]?"Shield":own.sleeping?"Asleep":"Ready");
-  combat_status(188,kSpecies[b.enemySpecies].name,b.enemyLevel,b.enemyHp,b.enemyMaxHp,b.enemyMp,b.enemyDrowsy?"Drowsy":b.enemyControlImmune?"Resist":"Ready");
+  combat_status(8,own.nickname,own.level,own.hp,stats(own).hp,own.mp,!own.hp?"KO":playerDrowsy(b)?"Drowsy":b.shields[g.actor]?"Shield":own.sleeping?"Asleep":"Ready");
+  combat_status(188,kSpecies[b.enemySpecies].name,b.enemyLevel,b.enemyHp,b.enemyMaxHp,b.enemyMp,b.enemyDrowsy?"Drowsy":enemyShieldStrength(b)?"Shield":b.enemyControlImmune?"Resist":"Ready");
   draw_battle_effects(stage);
   if(g.panel!=Panel::None)return; // Submenus own the input surface; never leave Run underneath B.
   auto *commandBox = box(g.root, 8, 305, 352, 135, Ink, 4);
@@ -4423,6 +4435,7 @@ void resident_notice(int town,unsigned resident,bool monsters){
   const char* companion=g.s->partyCount?g.s->monsters[g.s->party[featuredPartySlot(*g.s)]].nickname:"";
   char words[900];
   std::snprintf(words,sizeof(words),"%s%s%s%s\n\n%s",!monsters&&*companion?companion:"",!monsters&&*companion?"? ":"",g.s->partyCount?hw::residentReaction(town,monsters,peace,resident):"A traveler? You came alone.","",story);
+  if(!monsters){const auto used=std::strlen(words);std::snprintf(words+used,sizeof(words)-used,"\n\n%s",hw::townTravelLesson(source));}
   hw_ui_notice(name,words);
 }
 void change_district(){
@@ -4437,6 +4450,7 @@ bool npc_hint(unsigned source){
   if(id<0){cue(UiCue::Error);return true;}
   const auto h=hw::discoveryHint(id);
   char conversation[768];std::snprintf(conversation,sizeof(conversation),"%s\n\n%s\n\n%s",source>=2?hw::residentReaction((source-2)/2,false,hw::townAtPeace(*g.s,(source-2)/2),source%2):"",hw::townConversation(*g.s,source),h.text);
+  if(const auto* lesson=hw::townTravelLesson(source);*lesson){const auto used=std::strlen(conversation);std::snprintf(conversation+used,sizeof(conversation)-used,"\n\n%s",lesson);}
   if(const auto* branch=hw::heroTravelHint(g.playerProfile.avatar,source);*branch){const auto used=std::strlen(conversation);std::snprintf(conversation+used,sizeof(conversation)-used,"\n\n%s",branch);}
   if(hw::isBreedingHint(id)){const auto used=std::strlen(conversation);std::snprintf(conversation+used,sizeof(conversation)-used,"\n\nSaved to Journal: Breeding Notes.");}
   hw_ui_notice(h.speaker,conversation);return true;
@@ -4536,7 +4550,7 @@ void interact() {
   int t = currentTown(*g.s);
   if (t < 0 || t >= 3)
     return;
-  if(g.monsterDistrict){if(g.townFocus==2){open(Panel::Arena);}else if(g.townFocus>=0&&g.townFocus<4){hw_ui_notice("A monster home",t==0?"Leaf roofs and warm roots. We built these homes around the old grove.":t==1?"Stone keeps the heat in. Copper carries it between our workshops.":"Shells turn away the sea wind. Come back when the tide is low.");}else{talk();}return;}
+  if(g.monsterDistrict){if(g.townFocus==2&&t==0){g.arenaDetails=false;open(Panel::Arena);}else if(g.townFocus>=0&&g.townFocus<4){hw_ui_notice("A monster home",t==0?"Leaf roofs and warm roots. We built these homes around the old grove.":t==1?"Stone keeps the heat in. Copper carries it between our workshops.":"Shells turn away the sea wind. Come back when the tide is low.");}else{talk();}return;}
   if(g.townFocus==0){if(g.s->world.guardianDefeated[t])open(Panel::Shop);else cue(UiCue::Error);return;}
   if(g.townFocus==1){g.houseReturn=g.player;g.innRoom=true;g.player={3,5};g.pathCount=g.pathCursor=0;g.dirty=true;return;}
   if(g.townFocus==3){if(g.s->world.guardianDefeated[t])open(Panel::Quest);else hw_ui_notice("Notice board",town_story(t));return;}
@@ -4639,11 +4653,11 @@ void finish_eating(){
  if(destination==Panel::BagItems){unsigned kept=0;for(unsigned i=0;i<g.historyCount;++i)if(g.history[i].panel!=Panel::BagActions&&g.history[i].panel!=Panel::BagGive)g.history[kept++]=g.history[i];g.historyCount=kept;}
  finish_pet_game(destination);g.eatingId=0;
 }
-bool feed_scene(unsigned index,Panel destination){
+bool feed_scene(unsigned index,Panel destination,int catalog=-1){
  if(g.panel==Panel::Eating||index>=g.s->monsterCount||any_battle()||g.s->event.type!=EncounterType::None||g.s->pendingRecruitId)return false;
- const auto& m=g.s->monsters[index];const bool refused=!m.sleeping&&!m.hibernating&&!m.hunger;
+ const auto& m=g.s->monsters[index];const bool refused=catalog<0&&!m.sleeping&&!m.hibernating&&!m.hunger;
  const auto before=care_values(m);
- if(!refused&&!dispatch({ActionKind::Feed,static_cast<unsigned short>(index)}))return false;
+ if(!refused){const auto r=catalog>=0&&g.hooks.catalog_use?g.hooks.catalog_use(catalog,index):dispatch({ActionKind::Feed,static_cast<unsigned short>(index)});if(!r)return false;}
  g.carePreview=false;g.careTween.begin(m.id,lv_tick_get(),3200,before,care_values(m));
  g.eatingId=m.id;g.eatingAt=lv_tick_get();g.eatingPhase=refused?2:0;g.eatingRefused=refused;g.eatingReturn=destination;g.selected=index;open(Panel::Eating);return true;
 }
@@ -4866,6 +4880,7 @@ void command(Command c, int a, int b) {
     }
     break;
   case Command::Back:
+    if(g.panel==Panel::Arena&&g.arenaDetails){g.arenaDetails=false;g.dirty=true;break;}
     if(g.panel==Panel::LevelUp){command(Command::LevelDismiss,0,0);break;}
     if(g.panel==Panel::SpellDecision&&g.selected<kMaxMonsters){g.deferredOwners[g.selected]=g.s->monsters[g.selected].id;g.deferredSpells[g.selected]|=1u<<g.pendingSpell;}
     if(g.panel==Panel::Abilities&&selected()&&selected()->activeCount>kEquippedSpellLimit){g.deferredOwners[g.selected]=selected()->id;g.deferredLoadouts[g.selected]=true;}
@@ -5023,10 +5038,11 @@ void command(Command c, int a, int b) {
     open(Panel::Monster);
     break;
   case Command::BagSelect:
-    if(a>=0&&a<15&&bag_count(a)){g.bagItem=a;open(Panel::BagActions);}
+    if(a>=0&&a<int(15+hw::kCatalogItems)&&bag_count(a)){g.bagItem=a;open(Panel::BagActions);}
     break;
   case Command::BagAction:
-    if(!bag_count(g.bagItem)||g.bagItem==7||g.bagItem>=12) break;
+    if(!bag_count(g.bagItem)||g.bagItem==7||(g.bagItem>=12&&g.bagItem<15)) break;
+    if(g.bagItem>=15){if(a==1){g.bagQuantity=1;open(Panel::BagDelete);}else if(g.bagItem>=22){if(g.hooks.catalog_use){const auto r=g.hooks.catalog_use(g.bagItem-15,255);hw_ui_result(r);if(r)finish_pet_game(Panel::BagItems);else hw_ui_notice("Item",r.message);}}else open(Panel::BagGive);break;}
     if(a==1){g.bagQuantity=1;open(Panel::BagDelete);}
     else if(g.bagItem==6) open(Panel::Map);
     else if(g.bagItem==7) command(Command::PairChoose, 0, 0);
@@ -5036,6 +5052,7 @@ void command(Command c, int a, int b) {
     bool inParty=false;
     for(unsigned j=0;j<g.s->partyCount;++j) inParty|=g.s->party[j]==a;
     if(a<0||a>=g.s->monsterCount||!inParty||item_fit(a)<0) {cue(UiCue::Error);break;}
+    if(g.bagItem>=15){if(g.bagItem<17){feed_scene(a,Panel::BagItems,g.bagItem-15);break;}if(g.hooks.catalog_use){const auto r=g.hooks.catalog_use(g.bagItem-15,a);hw_ui_result(r);if(r)finish_pet_game(Panel::BagItems);else hw_ui_notice("Item",r.message);}break;}
     const auto kind=g.bagItem==11?ActionKind::UseRevival:g.bagItem==0?ActionKind::Feed:g.bagItem==1?ActionKind::GrowthTreat:g.bagItem==4?ActionKind::UseMedicine:ActionKind::UseEther;
     if(kind==ActionKind::Feed){feed_scene(a,Panel::BagItems);break;}
     const auto result=dispatch({kind,static_cast<unsigned short>(a)});
@@ -5047,9 +5064,10 @@ void command(Command c, int a, int b) {
     if(!a) g.bagQuantity=bag_count(g.bagItem);
     else if(a>0&&g.bagQuantity<bag_count(g.bagItem)) ++g.bagQuantity;
     else if(a<0&&g.bagQuantity>1) --g.bagQuantity;
-    if(g.quantityLabel){char text[96];std::snprintf(text,sizeof(text),"Delete %u of %u %s?",g.bagQuantity,bag_count(g.bagItem),bagNames[g.bagItem]);lv_label_set_text(g.quantityLabel,text);}else g.dirty=true;
+    if(g.quantityLabel){char text[96];std::snprintf(text,sizeof(text),"Delete %u of %u %s?",g.bagQuantity,bag_count(g.bagItem),bag_name(g.bagItem));lv_label_set_text(g.quantityLabel,text);}else g.dirty=true;
     break;
   case Command::BagDiscard:
+    if(g.bagItem>=15){if(g.hooks.catalog_discard){const auto r=g.hooks.catalog_discard(g.bagItem-15,g.bagQuantity);hw_ui_result(r);if(r)finish_pet_game(Panel::BagItems);else hw_ui_notice("Item",r.message);}break;}
     if(dispatch({ActionKind::DiscardItem,static_cast<unsigned short>(g.bagItem),static_cast<unsigned short>(g.bagQuantity)})){finish_pet_game(Panel::BagItems);}
     break;
   case Command::PlaytimeStart:{
@@ -5280,7 +5298,7 @@ void command(Command c, int a, int b) {
     if(g.panel!=Panel::BreedPreview||!breed_pair(g.parentA,g.parentB))break;
     g.previewParentA=g.s->monsters[g.parentA].id;g.previewParentB=g.s->monsters[g.parentB].id;open(Panel::Inheritance);break;
   case Command::JournalChapter:if(g.panel==Panel::Journal&&a>=0&&a<3){g.journalPage=a;g.bodyScroll=0;g.body=nullptr;g.dirty=true;}break;
-  case Command::BagCategory:if(g.panel==Panel::Bag&&a>=0&&a<5){g.bagCategory=a;open(Panel::BagItems);}break;
+  case Command::BagCategory:if(g.panel==Panel::Bag&&a>=0&&a<6){g.bagCategory=a;open(Panel::BagItems);}break;
   case Command::LinkQuestAccept:case Command::LinkLearnConfirm:case Command::LinkBuild:case Command::LinkLessonReplay:{
     if(!g.hooks.link_story)break;
     const unsigned action=c==Command::LinkQuestAccept?0:c==Command::LinkLearnConfirm?1:c==Command::LinkBuild?2:4;
@@ -5323,7 +5341,7 @@ void command(Command c, int a, int b) {
     for (unsigned i = 0; i < kSpellCount; ++i)
       if (g.spellMask & (1u << i))
         inherit.spells[inherit.spellCount++] = i;
-    for (unsigned i = 0; i < 4; ++i)
+    for (unsigned i = 0; i < kPassiveCount; ++i)
       if (g.passiveMask & (1u << i))
         inherit.passives[inherit.passiveCount++] = i;
     auto r = g.hooks.breed ? g.hooks.breed(g.parentA, g.parentB, inherit)
@@ -5703,7 +5721,7 @@ void command(Command c, int a, int b) {
     if(a<0||!ui_shop_offer(a).available)break;
     g.shopItem=a;g.shopQuantity=1;open(Panel::ShopAmount);break;
   case Command::ShopQuantity:{const auto limit=ui_shop_limit(g.shopItem);if(!limit)break;g.shopQuantity=a==0?limit:std::min(limit,unsigned(std::max(1,int(g.shopQuantity)+a)));if(g.quantityLabel&&g.totalLabel){char text[100];std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);lv_label_set_text(g.quantityLabel,text);const auto offer=ui_shop_offer(g.shopItem);std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);lv_label_set_text(g.totalLabel,text);}else g.dirty=true;break;}
-  case Command::ShopConfirm:{if(g.panel!=Panel::ShopAmount||!ui_shop_limit(g.shopItem))break;const unsigned item=g.shopItem;if(item>=102&&item<=104){if(g.hooks.buy_bond_gift){const auto r=g.hooks.buy_bond_gift(item-100,g.shopQuantity);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}const auto action=item==0?ActionKind::BuyFood:item==4?ActionKind::BuyMedicine:item==5?ActionKind::BuyEther:item==6?ActionKind::BuyGift:item==7?ActionKind::BuyRevival:item==8?ActionKind::BuyWing:ActionKind::BuyTreat;
+  case Command::ShopConfirm:{if(g.panel!=Panel::ShopAmount||!ui_shop_limit(g.shopItem))break;const unsigned item=g.shopItem;if(item>=200&&item<200+hw::kCatalogItems){if(g.hooks.catalog_buy){const auto r=g.hooks.catalog_buy(item-200,g.shopQuantity);hw_ui_result(r);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}if(item>=102&&item<=104){if(g.hooks.buy_bond_gift){const auto r=g.hooks.buy_bond_gift(item-100,g.shopQuantity);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}const auto action=item==0?ActionKind::BuyFood:item==4?ActionKind::BuyMedicine:item==5?ActionKind::BuyEther:item==6?ActionKind::BuyGift:item==7?ActionKind::BuyRevival:item==8?ActionKind::BuyWing:ActionKind::BuyTreat;
     const auto r=dispatch({action,static_cast<unsigned short>(item>=1&&item<=3?item-1:0),static_cast<unsigned short>(g.shopQuantity)});if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::Discovery);}else hw_ui_notice("Shop",r.message);break;}
   case Command::EncounterPause:
     if(g.panel==Panel::Event&&g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond){const auto result=dispatch({ActionKind::EngageEvent});if(!result)hw_ui_notice("Encounter",result.message);}break;
@@ -5721,7 +5739,7 @@ void command(Command c, int a, int b) {
   case Command::DexInspect:
     if(a>=0&&a<int(kSpeciesCount)&&g.s->catalog[a]&&at_desk()){g.inspectedSpecies=a;open(Panel::DexEntry);}break;
   case Command::SkillInspect:
-    if(a>=0&&a<int(kSpellCount+4)){g.inspectedSkill=a;open(Panel::SkillDetail);}break;
+    if(a>=0&&a<int(kSpellCount+kPassiveCount)){g.inspectedSkill=a;open(Panel::SkillDetail);}break;
   case Command::LearnSpell:
     g.pendingSpell=a;if(selected()&&selected()->activeCount>kEquippedSpellLimit)open(Panel::Abilities);else open(Panel::SpellDecision);break;
   case Command::SpellKeep:
@@ -5747,9 +5765,11 @@ void command(Command c, int a, int b) {
     if(claimed&&a>=0&&a<3){char message[96];std::snprintf(message,sizeof(message),"Received %u gold and %u Food.",kQuests[a].goldReward,kQuests[a].foodReward);hw_ui_notice("Reward claimed",message);}
     break;
   }
+  case Command::ArenaSelect:
+    if(g.panel==Panel::Arena&&currentTown(*g.s)==0&&g.monsterDistrict&&a>=0&&a<3&&g.s->world.guardianDefeated[0]&&arenaCupUnlocked(*g.s,a)){g.arenaCup=a;g.arenaDetails=true;g.dirty=true;}break;
   case Command::Arena:{
     if(g.panel!=Panel::Arena||!g.monsterDistrict||!g.s->world.inTown)break;
-    const auto result=dispatch({ActionKind::Arena});if(result)close();else hw_ui_notice("Arena",result.message);
+    const auto result=dispatch({ActionKind::Arena,static_cast<std::uint16_t>(g.arenaCup)});if(result)close();else hw_ui_notice("Arena",result.message);
     break;
   }
   case Command::BattleChoose:{
@@ -5769,6 +5789,7 @@ void command(Command c, int a, int b) {
     close();
     break;
   case Command::BattleItem:
+    if(a>=100){if(a==107&&g.hooks.catalog_use){const auto r=g.hooks.catalog_use(7,255);hw_ui_result(r);if(r){next_actor();close();}else hw_ui_notice("Item",r.message);}else{g.pendingItem=a;open(Panel::Targets);}break;}
     if (a < 3) {
       dispatch({ActionKind::BattleTreat, static_cast<unsigned short>(a), g.actor});
       next_actor();
@@ -5780,6 +5801,7 @@ void command(Command c, int a, int b) {
     break;
   case Command::BattleTarget:
     if(a<0||battle_item_fit(g.pendingItem,a)<0){cue(UiCue::Error);break;}
+    if(g.pendingItem>=100){if(g.hooks.catalog_use){const auto r=g.hooks.catalog_use(g.pendingItem-100,g.s->party[a]);hw_ui_result(r);if(r){next_actor();close();}else hw_ui_notice("Item",r.message);}break;}
     dispatch({g.pendingItem == 5 ? ActionKind::BattleRevival : g.pendingItem == 3 ? ActionKind::BattleMedicine : ActionKind::BattleEther, g.actor,
               static_cast<unsigned short>(a)});
     next_actor();

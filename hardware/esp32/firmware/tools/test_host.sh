@@ -171,3 +171,9 @@ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/he
 clang++ -std=c++17 -Wall -Wextra -Werror tests/night_update_policy_tests.cpp -o "$out/night-update-policy-tests"
 "$out/night-update-policy-tests"
 python3 tests/update_manifest_cache_tests.py
+
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime tests/item_catalog_tests.cpp runtime/platform_clock.cpp runtime/save_journal.cpp runtime/archive_blobs.cpp core/hearthwild.cpp core/family_archive.cpp -o "$out/item-catalog-tests"
+"$out/item-catalog-tests"
+
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore tests/species_balance_tests.cpp core/hearthwild.cpp core/family_archive.cpp -o "$out/species-balance-tests"
+"$out/species-balance-tests"

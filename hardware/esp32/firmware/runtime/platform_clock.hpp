@@ -49,6 +49,11 @@ struct PlatformProfile {
   bool linkDevice=false; // Permanent, non-discardable Link key item.
   std::uint8_t linkQuest=0,linkLesson=0;
   bool mindlink=false;
+  std::uint16_t catalogItems[12]{};
+  std::uint64_t boostUntil[4]{};
+  std::uint32_t itemAwardBattle=0;
+  std::uint64_t itemAwardSteps=0;
+  std::uint8_t arenaExtras=0;
   std::uint16_t rareBondGifts[3]{}; // 2/3/4-star bag stock; basic gifts keep their original State counter.
 };
 constexpr std::size_t kPlatformProfileBytes=192;

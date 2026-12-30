@@ -3,7 +3,7 @@
 #include "hearthwild.hpp"
 #include "home_supplies.hpp"
 namespace hw {
-inline bool isBreedingHint(unsigned id){return id==19||(id>=24&&id<47);}
+inline bool isBreedingHint(unsigned id){return id==19||(id>=24&&id<47&&id!=28);}
 struct DiscoveryHint { const char* speaker; const char* text; };
 inline DiscoveryHint discoveryHint(unsigned id) {
  static const DiscoveryHint hints[]={
@@ -18,12 +18,12 @@ inline DiscoveryHint discoveryHint(unsigned id) {
  {"Fern the ranger","Spriggle prefers the morning. Return after sunrise to look for one."},
  {"Fern the ranger","Wickwyrm appears during the day. A habitat can change after sunset."},
  {"Fern the ranger","Socktopus comes out at night. Abacrab is less particular about the hour."},
- {"Fern the ranger","Rough ground away from the road hides more dangerous encounters."},
+ {"Fern the ranger","Our arena is beyond Lanternford's passage. Pay an entry fee, win three bouts without items, and unlock harder cups. First victories earn rare prizes."},
  {"Mara the innkeeper","Ten gold buys a ten-minute inn stay: full HP, MP and recovery from knockouts."},
  {"Mara the innkeeper","A campsite or inn is a better bed than the cold roadside."},
  {"Mara the innkeeper","Ordinary medicine cannot wake a knocked-out companion. Bring revival supplies."},
  {"Mara the innkeeper","Inn recovery leaves care and affection alone. Food, play and attention still matter."},
- {"Neri the inventor","Humans build the mechanism; monster abilities make forgotten machines work."},
+ {"Neri the inventor","Bring a Gear-family monster in your active party to cross the eastern mountains beyond the marked roads. Abacrab is a good climbing companion."},
  {"Neri the inventor","A telepathic monster might help two distant voices find each other."},
  {"Neri the inventor","A flying machine needs more than wings of metal. A dragon may know what is missing."},
  {"Neri the inventor","A spell can be useful outside a fight. Keep unusual talents in the family."},
@@ -35,7 +35,7 @@ inline DiscoveryHint discoveryHint(unsigned id) {
  {"Iona the breeder","Time together builds Team Bond. Any companions can become friends."},
  {"Iona the breeder","Breeding strengthens the next generation. Even a humble family can become formidable."},
  {"Iona the breeder","A gold star marks perfect potential. Closely bonded parents improve those rare odds."},
- {"Orrin the keeper","Play fights build friendship without hurting either companion."},
+ {"Orrin the keeper","A Gear-family companion in your active party helps you cross open water to the south. The shore boardwalk is safe without one."},
  {"Orrin the keeper","A bonded teammate may cheer a friend during battle."},
  {"Orrin the keeper","Separate companions slowly drift apart. Hibernation preserves their bonds."},
  {"Orrin the keeper","A monster learns three natural spells and can inherit up to three more."},
@@ -48,6 +48,10 @@ inline DiscoveryHint discoveryHint(unsigned id) {
 // combat RNG. Returning to the same NPC cannot reroll a daily clue.
 inline unsigned claimDiscovery(PlatformProfile& p,hearthwild::State& s,unsigned source,unsigned detail=0) {
  unsigned id=0;
+ // Essential regional lessons are authored knowledge from this NPC, alongside its daily line.
+ if(source==2)p.learnedHints|=1ull<<11;
+ if(source==4)p.learnedHints|=1ull<<16;
+ if(source==7)p.learnedHints|=1ull<<28;
  if(source<8){
   const auto day=static_cast<std::uint16_t>((s.wallMinute/1440)%65534+1);
   if(p.hintDays[source]==day){

@@ -1,0 +1,2 @@
+
+0.1.120 adds an original toxic-wastes landscape (world/toxic-wastes.png) and a twelve-item transparent pixel-art sheet (items/trail-items-v1.png), generated for EarthWild. Town frame 79 is the 368×314 landscape; frames 80–91 are the twelve 64×64 item icons. Existing monster artwork and dimensions are unchanged. The deterministic exporter produces the same lossless RGB565/alpha graphics for SD and built-in renderers.

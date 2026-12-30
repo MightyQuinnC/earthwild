@@ -10,6 +10,7 @@
 #include "link_ble.hpp"
 #include <memory>
 #include "../runtime/home_supplies.hpp"
+#include "../runtime/item_catalog.hpp"
 #include "../runtime/daily_bond.hpp"
 #include "../runtime/opening_story.hpp"
 #include "../runtime/discovery_hints.hpp"
@@ -232,6 +233,7 @@ void applyEvents(const Result& r) {
 }
 void relockGuiAfterStorage(){if(!hw_board_gui_lock(0))std::abort();}
 bool publishCandidate(Result& result,bool durable=false,bool clockRecovery=false,bool archiveStaged=false) {
+  if(result&&hw::applyCatalogProgress(game,candidate,candidateProfile,result))durable=true;
   if(result&&hw::grantDiscoveryMilestones(candidate,candidateProfile)){result.events|=Changed;durable=true;}
   if(!result||(result.events&Changed)==0) return static_cast<bool>(result);
   bool appended=false;
@@ -311,7 +313,7 @@ bool addAccepted(unsigned count) {
   if(!savesEnabled||!game.settings.setupComplete) return false;
   if(hw_ui_growth_active()) game.interactUntilSecond=game.elapsedSecond+2;
   Result clock{};if(!beginCandidate(clock))return false;
-  auto r=addSteps(candidate,count,&familyArchive,pauseBufferedLinkSteps||linkSession.active()||hw::openingPending(candidateProfile));if(r)r.events|=clock.events;
+  auto r=addSteps(candidate,hw::catalogStepCredit(candidateProfile,candidate,count),&familyArchive,pauseBufferedLinkSteps||linkSession.active()||hw::openingPending(candidateProfile),hw::catalogEncounterRate(candidateProfile,candidate));if(r)r.events|=clock.events;
   const bool accepted=publishCandidate(r);if(accepted)pauseBufferedLinkSteps=false;hw_ui_result(r);return accepted;
 }
 // Sensor sampling never waits for the GUI, flash transactions or artwork.
@@ -481,6 +483,9 @@ Result renamePet(EntityId id,const char* name){Result clock{};if(!beginCandidate
 Result completeBondTime(const EntityId* ids,unsigned count){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::completeBondTime(candidate,candidateProfile,ids,count,&familyArchive);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result cookHome(unsigned recipe){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::cookHome(candidate,candidateProfile,recipe);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
 Result chestTransfer(unsigned item,unsigned quantity,bool deposit){Result clock{};if(!beginCandidate(clock))return hw::homeFailure(Error::Busy,"Saving is not ready yet.");auto result=hw::transferHome(candidate,candidateProfile,item,quantity,deposit);if(!result)return result;result.events|=clock.events;publishCandidate(result,true);return result;}
+Result useCatalogItem(unsigned item,unsigned target){if(linkSession.active())return hw::catalogError(Error::Busy,"Finish Link before using items.");Result clock{};if(!beginCandidate(clock))return hw::catalogError(Error::Busy,"Saving is not ready.");auto r=hw::catalogUse(candidate,candidateProfile,item,target);if(!r)return r;r.events|=clock.events;publishCandidate(r,true);return r;}
+Result buyCatalogItem(unsigned item,unsigned quantity){Result clock{};if(!beginCandidate(clock))return hw::catalogError(Error::Busy,"Saving is not ready.");auto r=hw::catalogBuy(candidate,candidateProfile,item,quantity);if(!r)return r;r.events|=clock.events;publishCandidate(r,true);return r;}
+Result discardCatalogItem(unsigned item,unsigned quantity){Result clock{};if(!beginCandidate(clock))return hw::catalogError(Error::Busy,"Saving is not ready.");auto r=hw::catalogDiscard(candidateProfile,item,quantity);if(!r)return r;r.events|=clock.events;publishCandidate(r,true);return r;}
 int claimHint(unsigned source,unsigned detail) {
   Result clock{};if(!beginCandidate(clock))return -1;
   const unsigned id=hw::claimDiscovery(candidateProfile,candidate,source,detail);
@@ -792,6 +797,7 @@ extern "C" void app_main() {
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
     hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_answer=[](unsigned phase){return hw::openingAnswer(playerPlatform.profile(),phase);};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
+    hooks.catalog_count=[](unsigned i)->unsigned{return i<hw::kCatalogItems?playerPlatform.profile().catalogItems[i]:0;};hooks.catalog_use=useCatalogItem;hooks.catalog_buy=buyCatalogItem;hooks.catalog_discard=discardCatalogItem;hooks.boost_seconds=[](unsigned i){return hw::catalogBoostSeconds(playerPlatform.profile(),game,i);};
     hooks.bond_gift_count=[](unsigned tier){return hw::bondGiftCount(game,playerPlatform.profile(),tier);};hooks.buy_bond_gift=buyBreedingGift;hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.bond_time_available=[](){return hw::bondTimeAvailable(playerPlatform.profile(),game);};hooks.complete_bond_time=completeBondTime;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&(((1ull<<46)-1)|(1ull<<49));};hooks.claim_hint=claimHint;

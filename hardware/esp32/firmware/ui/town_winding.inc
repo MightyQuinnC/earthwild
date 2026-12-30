@@ -52,7 +52,7 @@ void draw_winding_town(){
  landscape_picture(g.scene,winding_floor(t,repair),0,0,W);
  auto* floor=box(g.scene,0,0,W,SCENE_H,0);lv_obj_set_style_bg_opa(floor,LV_OPA_TRANSP,0);lv_obj_add_flag(floor,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_PRESS_LOCK));lv_obj_add_event_cb(floor,winding_floor_tap,LV_EVENT_CLICKED,nullptr);
  const bool damaged=repair<3;
- for(unsigned i=0;i<4;++i){if(g.monsterDistrict&&i!=2){continue;}const auto& p=r.buildings[i];auto* group=winding_hit(p,Command::TownObjectTap,i);g.townObjects[i]=group;
+ for(unsigned i=0;i<4;++i){if(g.monsterDistrict&&(i!=2||t!=0)){continue;}const auto& p=r.buildings[i];auto* group=winding_hit(p,Command::TownObjectTap,i);g.townObjects[i]=group;
   if(g.monsterDistrict){landscape_picture(group,art::town_monster_building(t,i,damaged),0,0,p.w);}
   else if(i==3){landscape_picture(group,art::town_service(0),0,0,p.w,repair<3?35:0);}else{const unsigned sprite=i==0?t*4:i==1?t*4+1:t==0?2:t==1?7:11;landscape_picture(group,damaged?art::town_damaged_building(sprite):art::town_building(sprite),0,0,p.w);}
   town_decoration(group);
@@ -62,7 +62,7 @@ void draw_winding_town(){
  if(!g.monsterDistrict&&t>0){const auto&p=r.wreck;if(hw::heroTravelBranch(g.playerProfile.avatar,t)){g.townWreck=winding_hit(p,Command::TownWreckTap);g.townWreckImage=landscape_picture(g.townWreck,art::town_building(t==1?12:13),0,0,p.w);town_decoration(g.townWreck);}}
  if(g.monsterDistrict&&repair>=4){const auto&p=r.hall;g.townHall=winding_hit(p,Command::TownHallTap);landscape_picture(g.townHall,g.monsterDistrict?art::town_monster_building(t,3,false):art::town_building(t*4+3),0,0,p.w);town_decoration(g.townHall);}
  else if(g.monsterDistrict&&repair>=2){winding_prop(6,r.hall.x,r.hall.y,r.hall.w);tile(g.scene,"town",9,r.hall.x+8,r.hall.y+20,26);picture(g.scene,hw::monsterResidentSpecies(t,0),3,r.hall.x+37,r.hall.y+24,26);}
- if(repair>=4){for(unsigned i=0;i<4;++i){if(g.monsterDistrict&&i!=2){continue;}const auto& p=r.buildings[i];winding_prop(7,p.x+p.w-28,p.y+p.h-13,30);}}
+ if(repair>=4){for(unsigned i=0;i<4;++i){if(g.monsterDistrict&&(i!=2||t!=0)){continue;}const auto& p=r.buildings[i];winding_prop(7,p.x+p.w-28,p.y+p.h-13,30);}}
  if(!g.monsterDistrict&&t==2){const auto&p=r.shrine;auto* shrine=winding_hit(p,Command::ShrineTap);landscape_picture(shrine,art::town_service(1),0,0,p.w,repair<3?35:0);town_decoration(shrine);}
  // Passage and its approach sit on the same route used by B and automatic arrivals.
  g.districtDoor=winding_hit(r.passage,Command::DistrictDoor);draw_passage_art(g.districtDoor,repair>0,"Passage");

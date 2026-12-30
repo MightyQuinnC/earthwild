@@ -10,5 +10,7 @@ const lv_image_dsc_t* town_material(unsigned);
 const lv_image_dsc_t* town_prop(unsigned);
 const lv_image_dsc_t* town_district_ground(unsigned,bool);
 const lv_image_dsc_t* town_service(unsigned);
+const lv_image_dsc_t* toxic_landscape();
+const lv_image_dsc_t* catalog_item_image(unsigned);
 void trim_town_cache(unsigned);
 }
