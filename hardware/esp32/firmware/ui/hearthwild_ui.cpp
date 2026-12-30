@@ -1,5 +1,6 @@
 #include "care_tween.hpp"
 #include "../runtime/town_layout.hpp"
+#include "../runtime/town_routes.hpp"
 #include "../runtime/town_rebuilding.hpp"
 #include "../runtime/hero_travel_story.hpp"
 #include "generated/town-assets.h"
@@ -1218,7 +1219,14 @@ void draw_sleep_scene(){
 }
 Position hearth_resident_position(unsigned id){return id%2?Position{4,3}:Position{2,3};}
 
+bool winding_town(){return g.s->world.inTown&&!g.homeTown&&!g.homeRoom&&!g.innRoom&&currentTown(*g.s)>=0;}
+const hw::TownRoute& city_route(){return hw::townRoute(currentTown(*g.s),g.monsterDistrict);}
+Position city_position(hw::TownPoint p){return {p.x,p.y};}
+Position city_exit(){return city_position(g.monsterDistrict?city_route().gateApproach:city_route().entry);}
+Position actor_pixel(Position p,bool hero=false){if(winding_town()){auto q=hw::townPixel({p.x,p.y});return {q.x-(hero?16:22),q.y-(hero?30:40)};}return {p.x*44+(hero?36:30),p.y*44+(hero?14:12)};}
+Position resident_at(unsigned i){return winding_town()?city_position(city_route().npcs[i%2]):Position{3,i?4:2};}
 Position guardian_position(int town){
+ if(winding_town())return city_position(hw::townRoute(town,true).guardian);
  static const Position places[]={{2,1},{4,1},{4,5}};
  return places[town>=0&&town<3?town:0];
 }
@@ -1234,6 +1242,7 @@ const char* guardian_greeting(int town){
  return g.s->world.guardianDefeated[town]?after[town]:before[town];
 }
 bool town_blocked(int x, int y) {
+  if(winding_town()){const unsigned t=currentTown(*g.s);return !hw::townRouteWalkable(t,g.monsterDistrict,x,y,hw::townAtPeace(*g.s,t),g.monsterDistrict&&!guardianRecruited(*g.s,t));}
   if(!g.monsterDistrict&&!g.homeTown&&!g.homeRoom&&!g.innRoom&&currentTown(*g.s)==2&&x==3&&y==0)return true;
   if(g.homeRoom){
     if(x<0||x>6||y<0||y>6)return true;
@@ -1261,20 +1270,20 @@ void path_to(Position dest, Context::Arrival arrival=Context::Arrival::None) {
     cue(UiCue::Error);
     return;
   }
-  int prev[49];
-  std::fill(prev, prev + 49, -1);
-  int queue[49], head = 0, tail = 0, start = g.player.y * 7 + g.player.x,
-                 finish = dest.y * 7 + dest.x;
+  const int columns=winding_town()?16:7;
+  int prev[224];std::fill(prev,prev+224,-1);
+  int queue[224],head=0,tail=0,start=g.player.y*columns+g.player.x,finish=dest.y*columns+dest.x;
+  if(start<0||start>=224){cue(UiCue::Error);return;}
   queue[tail++] = start;
   prev[start] = start;
   const Position ds[] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
   while (head < tail && prev[finish] < 0) {
     int n = queue[head++];
     for (auto d : ds) {
-      int x = n % 7 + d.x, y = n / 7 + d.y;
+      int x = n % columns + d.x, y = n / columns + d.y;
       if (town_blocked(x, y))
         continue;
-      int at = y * 7 + x;
+      int at = y * columns + x;
       if (prev[at] >= 0)
         continue;
       prev[at] = n;
@@ -1287,15 +1296,14 @@ void path_to(Position dest, Context::Arrival arrival=Context::Arrival::None) {
   }
   Position reverse[49];
   int count = 0;
-  for (int at = finish; at != start; at = prev[at])
-    reverse[count++] = {at % 7, at / 7};
+  for(int at=finish;at!=start;at=prev[at]){if(count>=49){cue(UiCue::Error);return;}reverse[count++]={at%columns,at/columns};}
   for (int i = count - 1; i >= 0; --i)
     g.path[g.pathCount++] = reverse[i];
   g.arrival=arrival;
   g.lastWalk = lv_tick_get();g.moveNotBefore=0;
 }
-bool at_egg_shrine(){return !g.monsterDistrict&&!g.homeTown&&!g.homeRoom&&!g.innRoom&&g.s->world.inTown&&currentTown(*g.s)==2&&std::abs(g.player.x-3)+std::abs(g.player.y)<=1;}
-bool near(int x, int y) { return std::abs(g.player.x - x) + std::abs(g.player.y - y) <= 1; }
+bool at_egg_shrine(){if(winding_town()){const auto p=city_route().shrine.approach;return !g.monsterDistrict&&currentTown(*g.s)==2&&g.player.x==p.x&&g.player.y==p.y;}return !g.monsterDistrict&&!g.homeTown&&!g.homeRoom&&!g.innRoom&&g.s->world.inTown&&currentTown(*g.s)==2&&std::abs(g.player.x-3)+std::abs(g.player.y)<=1;}
+bool near(int x, int y) { return std::abs(g.player.x - x) + std::abs(g.player.y - y) <= (winding_town()?2:1); }
 
 void npc_bubble(lv_obj_t* parent,bool quest){
   const unsigned paper=quest?0xf39abc:0xfff8e5,border=0x172c32;
@@ -1307,7 +1315,9 @@ void npc_bubble(lv_obj_t* parent,bool quest){
   else for(unsigned i=0;i<3;++i)box(parent,16+i*5,8,2,2,border);
 }
 #include "town_scenery.inc"
+#include "town_winding.inc"
 void draw_town() {
+  if(winding_town()){draw_winding_town();return;}
   if(g.homeTown&&g.hearthArea){draw_hearth_neighborhood();return;}
   int t = currentTown(*g.s);
   if (t < 0)
@@ -4409,8 +4419,8 @@ void resident_notice(int town,unsigned resident,bool monsters){
 void change_district(){
   if(g.homeTown||g.homeRoom||g.innRoom||!g.s->world.inTown||currentTown(*g.s)<0||party_sleeping())return;
   g.monsterDistrict=!g.monsterDistrict;g.districtTransition=true;g.arrival=Context::Arrival::None;g.pathCount=g.pathCursor=0;g.townFocus=-1;g.town=-1;
-  g.player=g.monsterDistrict?Position{1,3}:Position{5,3};
-  g.followers[0]={g.monsterDistrict?2:4,3};g.followers[1]={g.monsterDistrict?2:4,4};g.followers[2]={g.monsterDistrict?2:4,5};close();g.dirty=true;
+  g.player=city_position(city_route().gateApproach);
+  for(auto& follower:g.followers){follower=g.player;}close();g.dirty=true;
 }
 bool npc_hint(unsigned source){
   if(!g.hooks.claim_hint)return false;
@@ -4433,11 +4443,12 @@ void talk() {
     cue(UiCue::Error);
     return;
   }
+  const auto npc0=resident_at(0),npc1=resident_at(1);
   if(g.monsterDistrict){
-    if(near(3,2))resident_notice(t,0,true);else if(near(3,4))resident_notice(t,1,true);else cue(UiCue::Error);
+    if(near(npc0.x,npc0.y))resident_notice(t,0,true);else if(near(npc1.x,npc1.y))resident_notice(t,1,true);else cue(UiCue::Error);
     return;
   }
-  if (near(3, 2)) {
+  if (near(npc0.x,npc0.y)) {
     if (!g.s->world.guardianDefeated[t]) {
       resident_notice(t,0,false);
     } else if (t == 2 && !g.s->breederUnlocked) {
@@ -4454,7 +4465,7 @@ void talk() {
     } else {
       hw_ui_notice(t == 1 && g.s->world.townRestored[t] ? "Neri" : town_names[t], town_story(t));
     }
-  } else if (near(3, 4)) {
+  } else if (near(npc1.x,npc1.y)) {
     if (!g.s->world.guardianDefeated[t])
       resident_notice(t,1,false);
     else
@@ -4473,18 +4484,18 @@ void interact() {
   }
   if(g.homeTown&&g.hearthArea&&g.townFocus>=40&&g.townFocus<42){const unsigned id=(g.hearthArea-1)*2+g.townFocus-40;char words[120];std::snprintf(words,sizeof(words),"%s has made a home here. The neighbourhood is growing.",hw::hearthResidentName(id));hw_ui_notice("A new home",words);return;}
   if(!g.homeTown&&g.townFocus==12&&g.townWreck){hw_ui_notice(currentTown(*g.s)==1?"Broken spaceship":"Broken submarine",hw::wreckObservation(g.playerProfile.avatar,currentTown(*g.s)));return;}
-  if(!g.homeTown&&g.townFocus==13&&g.monsterDistrict){hw_ui_notice("Community hall","Built together, one daily goal at a time. Humans and monsters finally have a place to share their plans.");return;}
+  if(!g.homeTown&&g.townFocus==13){hw_ui_notice("Community hall","Built together, one daily goal at a time. Humans and monsters finally have a place to share their plans.");return;}
   if(at_egg_shrine()&&(g.townFocus==7||g.townFocus<0)){g.townFocus=-1;open(Panel::Shrine);return;}
   if(g.innRoom){open(Panel::Inn);return;}
   if(g.homeTown&&!g.homeRoom&&g.townFocus>=20&&g.townFocus<26){const unsigned id=g.townFocus-20;const auto at=hearth_resident_position(id);if(hw::hearthResidentPresent(*g.s,id)&&near(at.x,at.y)){hw_ui_notice(hw::hearthResidentName(id),hw::hearthResidentDialogue(*g.s,id));return;}}
-  if(!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&g.townFocus==10&&near(g.monsterDistrict?0:6,3)){change_district();return;}
-  if(!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&g.townFocus==11&&near(g.monsterDistrict?5:1,3)){
+  if(!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&g.townFocus==10&&near(city_route().gateApproach.x,city_route().gateApproach.y)){change_district();return;}
+  if(!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&g.townFocus==11&&near(city_route().visitorApproach.x,city_route().visitorApproach.y)){
     const int t=currentTown(*g.s);const bool human=g.monsterDistrict;
     hw_ui_notice(human?(t==0?"Fern":t==1?"Neri":"Iona"):hw::monsterResidentName(t,0),human?"I used to stop at the passage. Now I come through to visit. Your companions are welcome on either side, too.":"I came through to see the town for myself. Your human can walk with us. You'd better come too!");return;
   }
   if(g.pathCursor<g.pathCount){cue(UiCue::Error);return;}
   if(!g.homeRoom&&g.townFocus>=4&&g.townFocus<6){
-    const bool adjacent=g.homeTown?g.townFocus==4&&near(2,4):near(3,g.townFocus==4?2:4);
+    const bool adjacent=g.homeTown?g.townFocus==4&&near(2,4):near(resident_at(g.townFocus-4).x,resident_at(g.townFocus-4).y);
     if(adjacent){talk();return;}
   }
   const int guardianTown=currentTown(*g.s);
@@ -4516,23 +4527,23 @@ void interact() {
   int t = currentTown(*g.s);
   if (t < 0 || t >= 3)
     return;
-  if(g.monsterDistrict){if((g.townFocus==2||g.townFocus<0)&&near(1,4))open(Panel::Arena);else talk();return;}
+  if(g.monsterDistrict){if(g.townFocus==2){open(Panel::Arena);}else if(g.townFocus>=0&&g.townFocus<4){hw_ui_notice("A monster home",t==0?"Leaf roofs and warm roots. We built these homes around the old grove.":t==1?"Stone keeps the heat in. Copper carries it between our workshops.":"Shells turn away the sea wind. Come back when the tide is low.");}else{talk();}return;}
   if(g.townFocus==0){if(g.s->world.guardianDefeated[t])open(Panel::Shop);else cue(UiCue::Error);return;}
-  if(g.townFocus==1){g.houseReturn=g.player;g.innRoom=true;g.pathCount=g.pathCursor=0;g.dirty=true;return;}
+  if(g.townFocus==1){g.houseReturn=g.player;g.innRoom=true;g.player={3,5};g.pathCount=g.pathCursor=0;g.dirty=true;return;}
   if(g.townFocus==3){if(g.s->world.guardianDefeated[t])open(Panel::Quest);else hw_ui_notice("Notice board",town_story(t));return;}
 
-  if (near(town_object_approach(0).x,town_object_approach(0).y)) {
+  if (g.townFocus<0&&near(town_object_approach(0).x,town_object_approach(0).y)) {
     if (g.s->world.guardianDefeated[t])
       open(Panel::Shop);
     else
       cue(UiCue::Error);
-  } else if (near(town_object_approach(1).x,town_object_approach(1).y)) {
-    g.houseReturn=g.player;g.innRoom=true;g.pathCount=g.pathCursor=0;g.dirty=true;
-  } else if (near(3, 2)) {
+  } else if (g.townFocus<0&&near(town_object_approach(1).x,town_object_approach(1).y)) {
+    g.houseReturn=g.player;g.innRoom=true;g.player={3,5};g.pathCount=g.pathCursor=0;g.dirty=true;
+  } else if (!winding_town()&&near(3, 2)) {
     talk();
-  } else if (near(3, 4)) {
+  } else if (!winding_town()&&near(3, 4)) {
     talk();
-  } else if (near(town_object_approach(2).x,town_object_approach(2).y)) {
+  } else if (g.townFocus==2||near(town_object_approach(2).x,town_object_approach(2).y)) {
     if (t == 2) {
       const bool first = !g.s->breederUnlocked;
       auto r = dispatch({ActionKind::VisitBreeder});
@@ -4885,12 +4896,12 @@ void command(Command c, int a, int b) {
       } else close();
     } else if(party_sleeping()){break;}
     else if(g.homeTown&&!g.homeRoom&&g.hearthArea){g.townFocus=30;path_to(hearth_return(),Context::Arrival::Interact);}
-    else if(g.monsterDistrict){g.townFocus=-1;path_to({1,3},Context::Arrival::ExitTown);}
+    else if(g.monsterDistrict){g.townFocus=-1;path_to(city_exit(),Context::Arrival::ExitTown);}
     else if(g.innRoom){g.innRoom=false;g.player=g.houseReturn;g.pathCount=g.pathCursor=0;g.dirty=true;}
     else if(g.homeRoom){
       g.homeRoom=false;g.player=g.houseReturn;g.followers[0]={4,4};g.followers[1]={4,3};g.followers[2]={5,3};g.pathCount=g.pathCursor=0;g.town=-2;g.dirty=true;
     } else if (g.homeTown || g.s->world.inTown) {
-      g.townFocus=-1;path_to({3,6},Context::Arrival::ExitTown);
+      g.townFocus=-1;path_to(winding_town()?city_exit():Position{3,6},Context::Arrival::ExitTown);
     } else if (g.s->world.camp) command(Command::Camp, 0, 0);
     break;
   case Command::FamilyOpen:
@@ -5078,9 +5089,9 @@ void command(Command c, int a, int b) {
   case Command::HearthCottage:
     if(g.homeTown&&g.hearthArea&&!g.homeRoom&&!party_sleeping()&&a>=0&&a<2){g.townFocus=40+a;town_flash(lv_obj_get_child(g.hearthCottages[a],0));path_to({a?5:1,2},Context::Arrival::Interact);}break;
   case Command::TownWreckTap:
-    if(!g.homeTown&&!g.monsterDistrict&&g.townWreck&&!party_sleeping()){g.townFocus=12;town_flash(g.townWreckImage);path_to({5,2},Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+160;}break;
+    if(!g.homeTown&&!g.monsterDistrict&&g.townWreck&&!party_sleeping()){g.townFocus=12;town_flash(g.townWreckImage);path_to(city_position(city_route().wreck.approach),Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+160;}break;
   case Command::TownHallTap:
-    if(g.monsterDistrict&&g.townHall&&!party_sleeping()){g.townFocus=13;path_to({5,2},Context::Arrival::Interact);}break;
+    if(g.townHall&&!party_sleeping()){g.townFocus=13;town_flash(lv_obj_get_child(g.townHall,0));path_to(city_position(city_route().hall.approach),Context::Arrival::Interact);}break;
   case Command::HearthResidentTap:{
     if(!g.homeTown||!g.hearthArea||unsigned(a)/2+1!=g.hearthArea||g.homeRoom||party_sleeping()||a<0||a>=6||!hw::hearthResidentPresent(*g.s,a))break;
     g.townFocus=20+a;const auto at=hearth_resident_position(a);
@@ -5089,13 +5100,18 @@ void command(Command c, int a, int b) {
   case Command::DistrictDoor:
     if(g.homeTown||g.homeRoom||g.innRoom||!g.s->world.inTown||party_sleeping())break;
     g.townFocus=10;
-    path_to({g.monsterDistrict?1:5,3},Context::Arrival::Interact);break;
+    path_to(city_position(city_route().gateApproach),Context::Arrival::Interact);break;
   case Command::TownVisitorTap:
     if(!g.s->world.inTown||g.homeTown||!hw::townAtPeace(*g.s,currentTown(*g.s)))break;
     g.townFocus=11;
-    path_to({g.monsterDistrict?4:2,3},Context::Arrival::Interact);break;
+    path_to(city_position(city_route().visitorApproach),Context::Arrival::Interact);break;
   case Command::TownObjectTap:{
     if(party_sleeping()||a<0||a>6||(g.homeTown&&(a<2||a==5))){break;}g.townFocus=a;
+    if(winding_town()){
+      if(a==6&&!g.townGuardian){break;}
+      const auto& r=city_route();const auto at=a==6?r.guardianApproach:a>=4?r.npcApproaches[a-4]:r.buildings[a].approach;
+      town_reaction(a);path_to(city_position(at),Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+120;break;
+    }
     if(a==6){if(g.monsterDistrict&&g.townGuardian){town_reaction(6);const auto pos=guardian_position(currentTown(*g.s));path_to({pos.x,pos.y==1?2:4},Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+180;}break;}
     if(g.homeTown&&a==4){town_reaction(4);path_to({3,4},Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+180;break;}
     const Position destinations[]={{1,2},{5,2},{1,4},{5,4},{4,2},{4,4}};
@@ -5111,6 +5127,7 @@ void command(Command c, int a, int b) {
       if(g.hearthArea){const auto p=hearth_return();if(a==p.x&&b==p.y){command(Command::HearthGate,0,0);break;}}
       else{bool gate=false;for(unsigned area=1;area<=3;++area){auto p=hw::hearthGate(area);if(a==p.x&&b==p.y){command(Command::HearthGate,area,0);gate=true;break;}}if(gate)break;}
     }
+    if(winding_town()){const auto e=city_exit();g.townFocus=-1;g.moveNotBefore=0;path_to({a,b},!g.monsterDistrict&&a==e.x&&b==e.y?Context::Arrival::ExitTown:Context::Arrival::None);break;}
     g.townFocus=-1;g.moveNotBefore=0;path_to({a,b},!g.homeRoom&&!g.innRoom&&!g.monsterDistrict&&!g.hearthArea&&a==3&&b==6?Context::Arrival::ExitTown:Context::Arrival::None);
     break;
   case Command::CookbookSelect:
@@ -5262,7 +5279,7 @@ void command(Command c, int a, int b) {
   case Command::LinkLearnStart:if(hw::readyMindlinkTeacher(*g.s)>=0)open(Panel::LinkTeach);break;
   case Command::LinkLessonNext:if(g.hooks.link_story)g.hooks.link_story(3);g.dirty=true;break;
   case Command::ShrineTap:
-    if(!party_sleeping()&&!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&currentTown(*g.s)==2){g.townFocus=7;path_to({3,1},Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+100;}break;
+    if(!party_sleeping()&&!g.homeTown&&!g.homeRoom&&g.s->world.inTown&&currentTown(*g.s)==2){g.townFocus=7;path_to(winding_town()?city_position(city_route().shrine.approach):Position{3,1},Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+100;}break;
   case Command::EggSelect:
     if(a>=0&&static_cast<unsigned>(a)<g.s->monsterCount&&isEgg(g.s->monsters[a])){g.selected=a;open(Panel::Egg);}break;
   case Command::EggBless:
@@ -6107,23 +6124,23 @@ void hw_ui_tick() {
       }
     }
   }
-  if (!party_sleeping() && g.panel==Panel::None && g.pathCursor < g.pathCount && now>=g.moveNotBefore && now - g.lastWalk >= 95) {
+  if (!party_sleeping() && g.panel==Panel::None && g.pathCursor < g.pathCount && now>=g.moveNotBefore && now - g.lastWalk >= (winding_town()?48u:95u)) {
     g.lastWalk = now;
     for (int i = 2; i > 0; --i)
       g.followers[i] = g.followers[i - 1];
     g.followers[0] = g.player;
     g.player = g.path[g.pathCursor++];
-    if(g.pathCursor==g.pathCount)g.arrivalReadyAt=now+85;
+    if(g.pathCursor==g.pathCount)g.arrivalReadyAt=now+(winding_town()?45:85);
     if(opening_active()&&opening_phase()==4&&g.homeRoom&&g.player.x==3&&g.player.y==6){leave_opening_room();}
     if(g.townAvatar){
-      slide_object(g.townAvatar,36+g.player.x*44,14+g.player.y*44);
-      for(unsigned i=0;i<g.s->partyCount;++i)slide_object(g.townFollowers[i],30+g.followers[i].x*44,12+g.followers[i].y*44);
+      const auto hero=actor_pixel(g.player,true);slide_object(g.townAvatar,hero.x,hero.y,winding_town()?45:85);
+      for(unsigned i=0;i<g.s->partyCount;++i){const auto pet=actor_pixel(g.followers[i]);slide_object(g.townFollowers[i],pet.x,pet.y,winding_town()?45:85);}
     }else g.dirty=true;
   }
   if(!party_sleeping()&&g.panel==Panel::None&&g.pathCursor==g.pathCount&&g.arrival!=Context::Arrival::None&&now>=g.moveNotBefore&&now>=g.arrivalReadyAt){
     const auto arrival=g.arrival;g.arrival=Context::Arrival::None;
     if(arrival==Context::Arrival::Interact)interact();
-    else if(g.monsterDistrict){change_district();path_to({3,6},Context::Arrival::ExitTown);}
+    else if(g.monsterDistrict){change_district();path_to(city_exit(),Context::Arrival::ExitTown);}
     else command(Command::TownExit,0,0);
   }
   if(now-g.careTick>=50){g.careTick=now;

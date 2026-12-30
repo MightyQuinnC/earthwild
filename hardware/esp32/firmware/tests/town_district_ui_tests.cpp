@@ -17,11 +17,11 @@ int main(){
   hw_ui_init(&s,{});render();assert(!g.monsterDistrict&&g.districtDoor&&!g.townGuardian&&!g.districtVisitor);shot(d,pixels,town,"human-before");
   command(Command::TownObjectTap,4,0);walk();render();assert(g.panel==Panel::Dialogue&&std::strstr(g.noticeText,"Pebble?"));assert(!has(g.root,"Challenge guardian"));command(Command::Back,0,0);render();
   // The actual passage tap walks to the door then loads the other half.
-  g.followers[0]={6,3};render();tap(g.districtDoor);walk();assert(g.monsterDistrict&&g.townGuardian&&g.districtDoor&&!g.districtVisitor);assert(g.player.x==1&&g.player.y==3);shot(d,pixels,town,"monster-before");assert(!std::memcmp(&original,&s,sizeof(s)));
+  g.followers[0]={6,3};render();tap(g.districtDoor);walk();assert(g.monsterDistrict&&g.townGuardian&&g.districtDoor&&!g.districtVisitor);assert(g.player.x==city_route().gateApproach.x&&g.player.y==city_route().gateApproach.y);shot(d,pixels,town,"monster-before");assert(!std::memcmp(&original,&s,sizeof(s)));
   command(Command::TownObjectTap,4,0);walk();render();assert(g.panel==Panel::Dialogue&&std::strstr(g.noticeText,hw::residentReaction(town,true,false,0)));assert(!has(g.root,"Challenge guardian"));command(Command::Back,0,0);render();
   command(Command::TownObjectTap,6,0);walk();const auto boss=guardian_position(town);assert(near(boss.x,boss.y));command(Command::Interact,0,0);render();for(unsigned p=0;p<12&&g.noticeMore;++p){command(Command::Interact,0,0);render();}assert(has(g.root,"Challenge guardian"));command(Command::Back,0,0);render();
   // Back returns to the human district, never leaves the world town.
-  tap(g.districtDoor,true);walk();assert(!g.monsterDistrict&&s.world.inTown&&g.player.x==5&&g.player.y==3);assert(!std::memcmp(&original,&s,sizeof(s)));
+  tap(g.districtDoor,true);walk();assert(!g.monsterDistrict&&s.world.inTown&&g.player.x==city_route().gateApproach.x&&g.player.y==city_route().gateApproach.y);assert(!std::memcmp(&original,&s,sizeof(s)));
   // Existing liberated saves immediately show open passage and mixed visitors.
   s.world.guardianDefeated[town]=1;sealState(s);const auto peaceful=s;render();assert(g.districtVisitor&&!g.townGuardian);shot(d,pixels,town,"human-peace");
   command(Command::TownVisitorTap,0,0);walk();assert(g.panel==Panel::Dialogue);command(Command::Back,0,0);render();

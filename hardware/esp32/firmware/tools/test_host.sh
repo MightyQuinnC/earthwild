@@ -164,3 +164,5 @@ done
 python3 tests/graphics_http_tests.py
 clang++ -std=c++17 -Wall -Wextra -Werror tests/update_track_tests.cpp -o "$out/update-track-tests"
 "$out/update-track-tests"
+clang++ -std=c++17 -Wall -Wextra -Werror -Icore tests/town_routes_tests.cpp -o "$out/town-routes-tests"
+"$out/town-routes-tests"

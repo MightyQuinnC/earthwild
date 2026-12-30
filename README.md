@@ -1,6 +1,6 @@
 # Earthwild
 
-SD watch release **0.1.114** adds distinct town layouts, hero-specific broken ships, lantern-gated Hearth neighborhoods and daily-goal repair stages. The card-free watch release remains **0.1.113**, unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+SD watch release **0.1.115** adds distinct town layouts, hero-specific broken ships, lantern-gated Hearth neighborhoods and daily-goal repair stages. The card-free watch release remains **0.1.113**, unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) - printable US Letter sheet with screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 

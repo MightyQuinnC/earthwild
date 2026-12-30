@@ -9,7 +9,7 @@ subprocess.run([sys.executable,str(fw/'tools/build_graphics_store.py'),'--output
 headers=hashlib.sha256(config.read_bytes()+b''.join(p.read_bytes() for p in sorted((lvgl/'src').rglob('*.h')))).digest();objs=[]
 for src in sorted((lvgl/'src').rglob('*.c')):
  key=hashlib.sha256(str(src).encode()+src.read_bytes()+headers).hexdigest()[:16];obj=cache/(src.stem+'-'+key+'.o');assert obj.exists(),obj;objs.append(str(obj))
-for name in (sys.argv[1:] or ['title_cover_ui_tests','silverdrop_ui_tests','touch_controls_ui_tests','touch_layout_audit_ui_tests']):
+for name in (sys.argv[1:] or ['winding_town_ui_tests','town_layout_ui_tests','title_cover_ui_tests','silverdrop_ui_tests','touch_controls_ui_tests','touch_layout_audit_ui_tests']):
  command=['clang++','-std=c++17','-O1','-DHW_SD_GRAPHICS=1','-DLV_CONF_INCLUDE_SIMPLE']+['-I'+str(p) for p in [config.parent,fw/'ui',fw/'ui/generated',fw/'runtime',fw/'core',assets,lvgl]]
  
  if name=='graphics_bootstrap_ui_tests':command+=['-I'+str(fw/'tests/bootstrap-fakes')]

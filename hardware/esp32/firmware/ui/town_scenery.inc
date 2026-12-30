@@ -1,7 +1,7 @@
 // Towns retain the same world coordinates and service contracts. Artwork is
 // decorative; all routes and touch targets use the explicit town layout.
 Position town_object_position(unsigned object){auto p=hw::townBuilding(currentTown(*g.s),object);return {30+p.x*44,12+p.y*44};}
-Position town_object_approach(unsigned object){auto p=hw::townApproach(currentTown(*g.s),object);return {p.x,p.y};}
+Position town_object_approach(unsigned object){if(winding_town())return city_position(city_route().buildings[object%4].approach);auto p=hw::townApproach(currentTown(*g.s),object);return {p.x,p.y};}
 unsigned town_repair_stage(unsigned t){return g.hooks.town_repair_stage?std::min(4u,g.hooks.town_repair_stage(t)):!g.s->world.guardianDefeated[t]?0:hw::townRepairStage(*g.s,t);}
 void town_sprite(lv_obj_t* parent,unsigned sprite,int x,int y,unsigned size,bool dim=false){const auto minute=g.s->wallMinute%1440;landscape_picture(parent,art::town_building(sprite),x,y,size,dim?95:minute<300||minute>=1200?60:0);}
 void town_flash(lv_obj_t* image){
@@ -43,8 +43,8 @@ void draw_hearth_gate(unsigned area,bool returning=false){
  hud_label(hit,returning?"Home":area==1?"North":area==2?"East":"West",0,0,64,LV_TEXT_ALIGN_CENTER);town_decoration(hit);
 }
 void draw_town_party(){
- for(int i=int(g.s->partyCount)-1;i>=0;--i){auto p=g.followers[i];auto* hit=box(g.scene,30+p.x*44,12+p.y*44,44,44,0);g.townFollowers[i]=hit;lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);track_pet(companion_picture(hit,g.s->party[i],0,0,40),g.s->party[i]);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::PetTap,g.s->party[i]);}
- g.townAvatar=avatar_picture(g.scene,g.playerProfile.avatar,36+g.player.x*44,14+g.player.y*44,32);
+ for(int i=int(g.s->partyCount)-1;i>=0;--i){auto p=g.followers[i];const auto pixel=actor_pixel(p);auto* hit=box(g.scene,pixel.x,pixel.y,44,44,0);g.townFollowers[i]=hit;lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);track_pet(companion_picture(hit,g.s->party[i],0,0,40),g.s->party[i]);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::PetTap,g.s->party[i]);}
+ const auto hero=actor_pixel(g.player,true);g.townAvatar=avatar_picture(g.scene,g.playerProfile.avatar,hero.x,hero.y,32);
 }
 void draw_hearth_neighborhood(){
  town_ground(g.hearthArea-1,4,true);

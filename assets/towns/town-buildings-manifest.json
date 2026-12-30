@@ -4,8 +4,6 @@
   "sha256": "f5a03274d88057f55db907f9b89fc45044c858cb6a26129b302687b33bc4690f",
   "ground_source": "assets/towns/earthwild-town-grounds-v1.png",
   "ground_sha256": "bc5a7e24786ae4c92a5f7a8bb5c8e01cc6b2e5c85bf7369ad2ced9fb31272de6",
-  "columns": 4,
-  "rows": 4,
   "frame_size": 72,
   "frames": [
     {
@@ -219,6 +217,734 @@
       ],
       "encoded_bytes": 58351,
       "pixels_sha256": "7af160a84ebf7969f599569573b2308af332d221a939b25e22871cb174c5526d"
+    },
+    {
+      "index": 19,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        22,
+        7,
+        278,
+        303
+      ],
+      "encoded_bytes": 8404,
+      "pixels_sha256": "950bb0302799ea4c884a5ddecff8d7f4dd486a50921f542b30d5c8b834698122"
+    },
+    {
+      "index": 20,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        334,
+        52,
+        282,
+        257
+      ],
+      "encoded_bytes": 9213,
+      "pixels_sha256": "0a5a704619f39bf11e605d0a8d9dc73fe98e6b450adc5f6878cd3d7b71951abc"
+    },
+    {
+      "index": 21,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        647,
+        35,
+        290,
+        275
+      ],
+      "encoded_bytes": 10781,
+      "pixels_sha256": "fdcfb3aa71308830f1ce56cffe4f55a07a54bf2f9ef41cb1af1e39e55f4d18c8"
+    },
+    {
+      "index": 22,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        977,
+        73,
+        250,
+        235
+      ],
+      "encoded_bytes": 9467,
+      "pixels_sha256": "dc1601c35ea45f5667d0a8b2ccd19ea66fe9d4ca35265b8afe72644719594ff6"
+    },
+    {
+      "index": 23,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        15,
+        347,
+        286,
+        274
+      ],
+      "encoded_bytes": 9760,
+      "pixels_sha256": "04002713231c6bda40cb9f37249f3565b6366ef68589f234be45fb62888c5166"
+    },
+    {
+      "index": 24,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        342,
+        369,
+        271,
+        245
+      ],
+      "encoded_bytes": 9420,
+      "pixels_sha256": "ae714ee2835895f6ccf1b953faa1016c6707dcb41111cb2f3be52c04aaeae390"
+    },
+    {
+      "index": 25,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        646,
+        335,
+        285,
+        282
+      ],
+      "encoded_bytes": 8790,
+      "pixels_sha256": "e3542bf70a7ff16d4d4b0d160a979f43c9a365792118c731a704ac0847916db1"
+    },
+    {
+      "index": 26,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        964,
+        363,
+        284,
+        256
+      ],
+      "encoded_bytes": 9452,
+      "pixels_sha256": "8cc391fecf06044e5b0f44b538c6d2645ec831b75259618a7de48cb2e0c280a3"
+    },
+    {
+      "index": 27,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        13,
+        665,
+        292,
+        253
+      ],
+      "encoded_bytes": 8546,
+      "pixels_sha256": "cc3fc23cf2061345c76e0519d4e6e7453574c5dd6c5ead775b916d2f8aca2210"
+    },
+    {
+      "index": 28,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        330,
+        661,
+        272,
+        251
+      ],
+      "encoded_bytes": 9693,
+      "pixels_sha256": "9bc394cfab68d898bc9a9bceffc6716df7a1e8bdc8692b3f5d8177dc4c2074b3"
+    },
+    {
+      "index": 29,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        632,
+        660,
+        301,
+        259
+      ],
+      "encoded_bytes": 9765,
+      "pixels_sha256": "20a8fc8731cc25d7b2aaf5746f3bfd065e4ebd0b14b1af87a4b88eb099d2fcdb"
+    },
+    {
+      "index": 30,
+      "role": "damaged-buildings-v2",
+      "source": "assets/towns/earthwild-town-damaged-buildings-v2.png",
+      "source_sha256": "bd1629f9f917cee91214367a165d80646d63a74a7e72a28a0e93aec2de772ebb",
+      "crop": [
+        956,
+        671,
+        300,
+        245
+      ],
+      "encoded_bytes": 8554,
+      "pixels_sha256": "9f98889f59b249ee70dd34716591d4e527928ba518d7b01212f1dbb7b947cb80"
+    },
+    {
+      "index": 31,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        12,
+        20,
+        229,
+        222
+      ],
+      "encoded_bytes": 9402,
+      "pixels_sha256": "346ae637685fb58aa126ea3f74fab4b6f1eb9fa20aceca721f45e1d37c0ee94f"
+    },
+    {
+      "index": 32,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        267,
+        15,
+        227,
+        224
+      ],
+      "encoded_bytes": 10127,
+      "pixels_sha256": "4fffcfab0809acb3aa2302f1ecbb801de66baba2ac072408ebd4db9b3f8b7255"
+    },
+    {
+      "index": 33,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        515,
+        17,
+        249,
+        221
+      ],
+      "encoded_bytes": 9544,
+      "pixels_sha256": "f0e4b8de7c6610b13744629a5bf83ccc28298472d59eb00be6d03376f2012f7c"
+    },
+    {
+      "index": 34,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        776,
+        15,
+        240,
+        225
+      ],
+      "encoded_bytes": 9535,
+      "pixels_sha256": "57d6123c4505775266fb2fa8d37d1c62c0a8b79bd142062a5131c683ddd99d3a"
+    },
+    {
+      "index": 35,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        11,
+        275,
+        230,
+        222
+      ],
+      "encoded_bytes": 9488,
+      "pixels_sha256": "f16c75e06eb467a6959c78d83b92ce996b1115b522ceff3ca9117001d470de6f"
+    },
+    {
+      "index": 36,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        265,
+        274,
+        231,
+        222
+      ],
+      "encoded_bytes": 9763,
+      "pixels_sha256": "b61dcdade60e38f25e29c853135acc32e38d684ddc9877b154dbd6a508917002"
+    },
+    {
+      "index": 37,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        516,
+        271,
+        247,
+        222
+      ],
+      "encoded_bytes": 9755,
+      "pixels_sha256": "d295b1098dcd4bf92d306654e2251428b93ba43e996c506545caaf7b28c12ab0"
+    },
+    {
+      "index": 38,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        776,
+        271,
+        242,
+        225
+      ],
+      "encoded_bytes": 9492,
+      "pixels_sha256": "87aef95f5c632ddad86f1436b67dc8a71598df23329d5e87b21a5576cd1782f3"
+    },
+    {
+      "index": 39,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        14,
+        525,
+        229,
+        228
+      ],
+      "encoded_bytes": 10347,
+      "pixels_sha256": "1ead73560c78c6b52cf1329b3d43c76f248eb3da81af25eb11732844a1372b9b"
+    },
+    {
+      "index": 40,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        264,
+        522,
+        238,
+        231
+      ],
+      "encoded_bytes": 9436,
+      "pixels_sha256": "01e770a39235ac756319074d600005c8f6df88b771f2c96b79eb7aa03193afcb"
+    },
+    {
+      "index": 41,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        522,
+        521,
+        234,
+        231
+      ],
+      "encoded_bytes": 9479,
+      "pixels_sha256": "3d23d800ec32feb8ca78841be3e5bc26925c4afe8862ef5d6aa6bd5816ebc356"
+    },
+    {
+      "index": 42,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        776,
+        520,
+        239,
+        233
+      ],
+      "encoded_bytes": 10374,
+      "pixels_sha256": "8fae66f7355556874a711772e7156adb718442a039d30f1f29a79e287559366b"
+    },
+    {
+      "index": 43,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        10,
+        779,
+        233,
+        228
+      ],
+      "encoded_bytes": 10000,
+      "pixels_sha256": "37fa85f93b9d746fca0a7c2d16544f652c31ad113de5c083303a3e06d42c4189"
+    },
+    {
+      "index": 44,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        263,
+        779,
+        239,
+        229
+      ],
+      "encoded_bytes": 9485,
+      "pixels_sha256": "cf8f7af7851e462a03280f1dfaf225d002dd90835b4288c355bfb63e9dd996a6"
+    },
+    {
+      "index": 45,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        522,
+        778,
+        238,
+        227
+      ],
+      "encoded_bytes": 9371,
+      "pixels_sha256": "f67ddee6a0905ed3b189b372bf999938cb2b5849291f6edfc812b7a3a30ec7f7"
+    },
+    {
+      "index": 46,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        780,
+        778,
+        233,
+        230
+      ],
+      "encoded_bytes": 10664,
+      "pixels_sha256": "6a991cbbd7ab65d209cfe91c4f347c040301da36ba4aae8b4ed2a952e891ca94"
+    },
+    {
+      "index": 47,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        14,
+        1039,
+        232,
+        223
+      ],
+      "encoded_bytes": 9952,
+      "pixels_sha256": "b2eff1ab5a25b282385f87a2d6ad2d76413b5c14ca7827f1c3fe6a0ef6c63eb3"
+    },
+    {
+      "index": 48,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        271,
+        1041,
+        223,
+        219
+      ],
+      "encoded_bytes": 10099,
+      "pixels_sha256": "8d732579a7a5e2740bf01e99d07250b508fdd025474eb7c4c175095caad27db1"
+    },
+    {
+      "index": 49,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        516,
+        1034,
+        247,
+        226
+      ],
+      "encoded_bytes": 9872,
+      "pixels_sha256": "775d3b21d30e5d348eefcf9cf4f0846a5a033897245d679c9c136e0ac9ebdc2e"
+    },
+    {
+      "index": 50,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        777,
+        1032,
+        236,
+        230
+      ],
+      "encoded_bytes": 9691,
+      "pixels_sha256": "6c494f5d51e3e4ddde21689c493bb68476de0e75e9a8f5c57d2f3c9d937ed31c"
+    },
+    {
+      "index": 51,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        13,
+        1296,
+        229,
+        221
+      ],
+      "encoded_bytes": 9913,
+      "pixels_sha256": "0fdb024bf25aa9d198f61bbd2f604682cd6e2c2e142bf10bb94d1b0bf6d801d8"
+    },
+    {
+      "index": 52,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        270,
+        1290,
+        225,
+        228
+      ],
+      "encoded_bytes": 9824,
+      "pixels_sha256": "f2eb8fdee82f6785b1648f620eb15ec2edd56aae74885356ade02e65784a2f07"
+    },
+    {
+      "index": 53,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        516,
+        1290,
+        244,
+        227
+      ],
+      "encoded_bytes": 9640,
+      "pixels_sha256": "656e8f52b793935698edfa8e15bcc37c81819f3340cf96cc0b27bce031b953e1"
+    },
+    {
+      "index": 54,
+      "role": "monster-buildings-v2",
+      "source": "assets/towns/earthwild-town-monster-buildings-v2.png",
+      "source_sha256": "f677b8fd9722ddef739766b09658d380eeaae8f893e3a0d599ad53e14a042d69",
+      "crop": [
+        777,
+        1287,
+        236,
+        231
+      ],
+      "encoded_bytes": 9588,
+      "pixels_sha256": "6e5cf5749fdaeb565c2d875f9cf424cb2e78d3c7bf7955290a2e88e4705f080f"
+    },
+    {
+      "index": 55,
+      "role": "materials-v2",
+      "source": "assets/towns/earthwild-town-materials-v2.png",
+      "source_sha256": "95d5e5733cf2afdeead40bc64d45a663c09d63f13585a4d04467ae2dd010df1c",
+      "crop": [
+        0,
+        0,
+        443,
+        443
+      ],
+      "encoded_bytes": 4620,
+      "pixels_sha256": "18638300622148a62f6691478d0973a75a82ea36913984360ea279f53ce3c3b8"
+    },
+    {
+      "index": 56,
+      "role": "materials-v2",
+      "source": "assets/towns/earthwild-town-materials-v2.png",
+      "source_sha256": "95d5e5733cf2afdeead40bc64d45a663c09d63f13585a4d04467ae2dd010df1c",
+      "crop": [
+        443,
+        0,
+        444,
+        443
+      ],
+      "encoded_bytes": 4619,
+      "pixels_sha256": "a6016e28bd03978142f8853a821165bee5150e7bbfc4df80b2d2b6b60172a8b9"
+    },
+    {
+      "index": 57,
+      "role": "materials-v2",
+      "source": "assets/towns/earthwild-town-materials-v2.png",
+      "source_sha256": "95d5e5733cf2afdeead40bc64d45a663c09d63f13585a4d04467ae2dd010df1c",
+      "crop": [
+        887,
+        0,
+        443,
+        443
+      ],
+      "encoded_bytes": 4622,
+      "pixels_sha256": "6006864244609eafb66bce7efec71ff080f231c0e7c0a57b6b7046715d39521b"
+    },
+    {
+      "index": 58,
+      "role": "materials-v2",
+      "source": "assets/towns/earthwild-town-materials-v2.png",
+      "source_sha256": "95d5e5733cf2afdeead40bc64d45a663c09d63f13585a4d04467ae2dd010df1c",
+      "crop": [
+        1330,
+        0,
+        444,
+        443
+      ],
+      "encoded_bytes": 4567,
+      "pixels_sha256": "25134922b5e725d6ac382d3012995e6f0f1beaa26f5a3b7f2a9069b3a5b6bd07"
+    },
+    {
+      "index": 59,
+      "role": "materials-v2",
+      "source": "assets/towns/earthwild-town-materials-v2.png",
+      "source_sha256": "95d5e5733cf2afdeead40bc64d45a663c09d63f13585a4d04467ae2dd010df1c",
+      "crop": [
+        0,
+        443,
+        443,
+        444
+      ],
+      "encoded_bytes": 4595,
+      "pixels_sha256": "bf44d179c424b8066ef4684aa020b807405f1dd007948da1e2333bcebb34deba"
+    },
+    {
+      "index": 60,
+      "role": "materials-v2",
+      "source": "assets/towns/earthwild-town-materials-v2.png",
+      "source_sha256": "95d5e5733cf2afdeead40bc64d45a663c09d63f13585a4d04467ae2dd010df1c",
+      "crop": [
+        443,
+        443,
+        444,
+        444
+      ],
+      "encoded_bytes": 4572,
+      "pixels_sha256": "8742db54f23a9f813f0c7b5c3d14f724a0e9586e4b6a40a9db354a1e74391d3f"
+    },
+    {
+      "index": 61,
+      "role": "materials-v2",
+      "source": "assets/towns/earthwild-town-materials-v2.png",
+      "source_sha256": "95d5e5733cf2afdeead40bc64d45a663c09d63f13585a4d04467ae2dd010df1c",
+      "crop": [
+        887,
+        443,
+        443,
+        444
+      ],
+      "encoded_bytes": 4597,
+      "pixels_sha256": "dda2f242a53a2ec5771e91768715db235bbfa84ee279442d3f25c2c3d2a24724"
+    },
+    {
+      "index": 62,
+      "role": "materials-v2",
+      "source": "assets/towns/earthwild-town-materials-v2.png",
+      "source_sha256": "95d5e5733cf2afdeead40bc64d45a663c09d63f13585a4d04467ae2dd010df1c",
+      "crop": [
+        1330,
+        443,
+        444,
+        444
+      ],
+      "encoded_bytes": 4581,
+      "pixels_sha256": "68f358009f2c423f5883be6c04b234d89c7ab5fd795e7d21b779ee6d447e9af0"
+    },
+    {
+      "index": 63,
+      "role": "props-v2",
+      "source": "assets/towns/earthwild-town-props-v2.png",
+      "source_sha256": "055b9cc9854fba4093919696690b500b8b1ef6e09c3f6427f10c19f912a44e1d",
+      "crop": [
+        16,
+        53,
+        410,
+        341
+      ],
+      "encoded_bytes": 6889,
+      "pixels_sha256": "86c6a209b3a38f329c8928446b134278df289afc1739549f87bccf585718cc3f"
+    },
+    {
+      "index": 64,
+      "role": "props-v2",
+      "source": "assets/towns/earthwild-town-props-v2.png",
+      "source_sha256": "055b9cc9854fba4093919696690b500b8b1ef6e09c3f6427f10c19f912a44e1d",
+      "crop": [
+        460,
+        53,
+        411,
+        346
+      ],
+      "encoded_bytes": 6242,
+      "pixels_sha256": "100f0495c44b8f955ef82294d2d2d4853b95c20b71cad4440d12c20416728e7e"
+    },
+    {
+      "index": 65,
+      "role": "props-v2",
+      "source": "assets/towns/earthwild-town-props-v2.png",
+      "source_sha256": "055b9cc9854fba4093919696690b500b8b1ef6e09c3f6427f10c19f912a44e1d",
+      "crop": [
+        903,
+        52,
+        413,
+        352
+      ],
+      "encoded_bytes": 7001,
+      "pixels_sha256": "8c54a10eac285ee447e0b1f5e687a27387a2f5ca8cf77d55eddfeee6ddc690b6"
+    },
+    {
+      "index": 66,
+      "role": "props-v2",
+      "source": "assets/towns/earthwild-town-props-v2.png",
+      "source_sha256": "055b9cc9854fba4093919696690b500b8b1ef6e09c3f6427f10c19f912a44e1d",
+      "crop": [
+        1347,
+        52,
+        413,
+        352
+      ],
+      "encoded_bytes": 6280,
+      "pixels_sha256": "8bdf7bb7bdc42039c7c9d28d93722193bb668e2a8a60b7415b9ede6b9999c810"
+    },
+    {
+      "index": 67,
+      "role": "props-v2",
+      "source": "assets/towns/earthwild-town-props-v2.png",
+      "source_sha256": "055b9cc9854fba4093919696690b500b8b1ef6e09c3f6427f10c19f912a44e1d",
+      "crop": [
+        25,
+        541,
+        396,
+        279
+      ],
+      "encoded_bytes": 4730,
+      "pixels_sha256": "a70ba0eb453173ede8e42576dda2eb4e34ea032e9284624809e3608a8a33d7cb"
+    },
+    {
+      "index": 68,
+      "role": "props-v2",
+      "source": "assets/towns/earthwild-town-props-v2.png",
+      "source_sha256": "055b9cc9854fba4093919696690b500b8b1ef6e09c3f6427f10c19f912a44e1d",
+      "crop": [
+        464,
+        494,
+        398,
+        344
+      ],
+      "encoded_bytes": 7031,
+      "pixels_sha256": "386b90e7c1ae7fa50c4635c856f33497374e864dcca0e4449ff56901ccf60f91"
+    },
+    {
+      "index": 69,
+      "role": "props-v2",
+      "source": "assets/towns/earthwild-town-props-v2.png",
+      "source_sha256": "055b9cc9854fba4093919696690b500b8b1ef6e09c3f6427f10c19f912a44e1d",
+      "crop": [
+        905,
+        562,
+        405,
+        269
+      ],
+      "encoded_bytes": 4488,
+      "pixels_sha256": "474284fcb7e905a14b6223579ccb00b3dbe59fdc0ab1db4caf7ce2099ec183a6"
+    },
+    {
+      "index": 70,
+      "role": "props-v2",
+      "source": "assets/towns/earthwild-town-props-v2.png",
+      "source_sha256": "055b9cc9854fba4093919696690b500b8b1ef6e09c3f6427f10c19f912a44e1d",
+      "crop": [
+        1346,
+        509,
+        403,
+        307
+      ],
+      "encoded_bytes": 5250,
+      "pixels_sha256": "ecd58b2ca71788d512efc3e0b06457515ab29079d514acab0d07bd9732adbe1e"
     }
   ]
 }

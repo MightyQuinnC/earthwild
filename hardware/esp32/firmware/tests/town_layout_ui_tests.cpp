@@ -9,7 +9,7 @@ int main(){
   command(Command::TownObjectTap,1,0);walk();assert(g.innRoom);command(Command::Back,0,0);render();assert(!g.innRoom);
   command(Command::TownObjectTap,0,0);walk();assert(g.panel==Panel::Shop);command(Command::Back,0,0);render();
   command(Command::TownObjectTap,3,0);walk();assert(g.panel==Panel::Quest);command(Command::Back,0,0);render();
-  command(Command::DistrictDoor,0,0);walk();assert(g.monsterDistrict&&!g.townHall);for(unsigned goals:{1u,7u,14u}){s.quests[t].completions=goals;sealState(s);render();shot(d,pixels,t,goals==1?"repair-1":goals==7?"repair-7":"repair-14");assert(bool(g.townHall)==(goals>=14));}
+  command(Command::DistrictDoor,0,0);walk();assert(g.monsterDistrict&&!g.townHall);shot(d,pixels,t,"monster-rundown");for(unsigned goals:{1u,7u,14u}){s.quests[t].completions=goals;sealState(s);render();shot(d,pixels,t,goals==1?"repair-1":goals==7?"repair-7":"repair-14");assert(bool(g.townHall)==(goals>=14));command(Command::DistrictDoor,0,0);walk();shot(d,pixels,t,goals==1?"human-1":goals==7?"human-7":"human-14");assert(bool(g.townHall)==(goals>=14));command(Command::DistrictDoor,0,0);walk();}
   const auto repaired=s;tap(g.townHall);walk();assert(g.panel==Panel::Dialogue&&std::strstr(g.noticeTitle,"Community"));assert(!std::memcmp(&s,&repaired,sizeof(s)));
  }
  for(unsigned mask=0;mask<8;++mask){auto s=createGame(17,720);s.settings.setupComplete=1;s.monsters[0].growthShownStage=s.monsters[0].stage;for(unsigned t=0;t<3;++t)s.world.guardianDefeated[t]=(mask>>t)&1;sealState(s);const auto saved=s;hw_ui_init(&s,{});g.homeTown=true;g.homeRoom=false;g.player={3,6};render();if(mask==7)shot(d,pixels,3,"hearth-main");
