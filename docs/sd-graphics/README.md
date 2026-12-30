@@ -31,6 +31,10 @@ renamed before use. Completed files survive interruption and are reused. Earlier
 artwork is retained for rollback. HTTP responses are fully consumed before TLS
 connection reuse; closed connections retry before any file bytes are written.
 
+SDMMC reserves a 2 KiB internal DMA bounce buffer before voice/audio/UI startup.
+All subsequent PSRAM image transfers reuse that bounded buffer rather than
+allocating scarce DMA memory while the game is running.
+
 ## Builds
 
 Run from `hardware/esp32/firmware` with the project's ESP-IDF environment:

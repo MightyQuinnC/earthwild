@@ -1,6 +1,7 @@
 #include "graphics_device.hpp"
 #include "sd-generated/graphics-index.hpp"
 #include "bsp/esp-bsp.h"
+#include "esp_heap_caps.h"
 #include <atomic>
 #include <cstring>
 #include <memory>
@@ -9,7 +10,11 @@
 #endif
 namespace hw::graphics {
 namespace {std::unique_ptr<Store> store;std::atomic<bool> active{false},broken{false};}
-bool mount(){if(store)return true;if(!bsp_sdcard&&bsp_sdcard_mount()!=ESP_OK)return false;auto next=std::make_unique<Store>(std::string(BSP_SD_MOUNT_POINT)+"/earthwild");if(!next->open())return false;store=std::move(next);return true;}
+bool mount(){if(store)return true;if(!bsp_sdcard&&bsp_sdcard_mount()!=ESP_OK)return false;
+ // Reserve SDMMC's PSRAM bounce buffer before audio/UI consume DMA RAM.
+ // IDF splits each transfer to this fixed buffer instead of allocating at read time.
+ if(!bsp_sdcard->host.dma_aligned_buffer){bsp_sdcard->host.dma_aligned_buffer=heap_caps_malloc(2048,MALLOC_CAP_DMA|MALLOC_CAP_INTERNAL);if(!bsp_sdcard->host.dma_aligned_buffer)return false;}
+ auto next=std::make_unique<Store>(std::string(BSP_SD_MOUNT_POINT)+"/earthwild");if(!next->open())return false;store=std::move(next);return true;}
 bool mounted(){return bool(store);}
 bool ready(){return active;}
 bool verifyCurrent(){active=false;if(!store)return false;for(const auto& e:entries)if(!store->valid(e))return false;broken=false;active=true;return true;}
