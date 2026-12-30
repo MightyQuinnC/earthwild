@@ -1,0 +1,38 @@
+{
+  "version": "0.1.110",
+  "source_commit": "d6b596515b188a20273a0155796b3b5e2d75702f",
+  "site_source_commit": "8153eae22c05794694a453204656f0e115c1b7b5",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_7a1fcff364848191bee86e8f23490835",
+  "deployment_id": "appgdep_6b34731442348191af353bb34f504d07",
+  "status": "succeeded",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 110,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.110.bin",
+    "format": 1,
+    "sha256": "68e7ddf9b64168b1f4648188f5b032dc23f6d5aa5bb8823c7524ad06c5f47875",
+    "size": 13630784,
+    "version": "0.1.110"
+  },
+  "changes": [
+    "Wizzle/Mira animation completion captures the original event ID, disarms its timer/history before confirmed storage can yield, and blocks reentry. A replaced offer cannot receive the old reward.",
+    "Successful wizard level gains proceed directly to queued growth/level/skill screens. Staff scene accepts tap/A/B. Errors display a message with B recovery rather than silently returning or replaying.",
+    "Growth waits for walking encounters to end; legacy growthShownStage0 is treated as the baby baseline, never sent as invalid stage1 acknowledgement.",
+    "Growth uses elapsed-time completion, tap/A/B exits and visible header/footer controls. Failed growth-marker confirmation is deferred for that monster/stage during the session, avoiding an endless retry loop; persisted state is not falsified.",
+    "Guides refreshed at17 strategy pages and one US Letter quickstart. No SD migration or game-rule/save-format change."
+  ],
+  "validation": [
+    "Old UI fails the new reentrant wizard-completion regression; fixed sequence passes with real410x502 LVGL pointer input.",
+    "Three-member party crosses Lv9->10,Lv19->20,Lv65->66, with growth and pending spells, exact-once reward, slow confirmed storage, duplicate callbacks, all tap/A/B paths, legacy markers, failed reward-save/reboot recovery, failed growth-marker save without replay, and replacement-offer protection.",
+    "Existing Wizzle level/stat/skill notification, encounter input/deadline, Bond Time completion and responsive-input regressions pass.",
+    "All-panel audit:76 panels,628 visible actions,zero geometry issues. Growth screen additionally captured and visually reviewed.",
+    "Native watch206 and437-source WebAssembly builds pass; identity0.1.110/build110 and mismatch guards pass. Native wizard helper192-byte and UI tick736-byte stack frames reviewed.",
+    "Both guides fingerprint/version/checksum checks pass; affected strategy page, final source/version pages and complete quickstart visually inspected.",
+    "Anonymous live HTTPS manifest signature and complete app size/SHA256 verified; correct wizard notes and prior0.1.109 retained."
+  ],
+  "save_preservation": "UI-only fix; core,State5(13888),Monster128,journal bank3 and partitions unchanged. Real growth acknowledgements use the existing confirmed action. No player data accessed/reset/erased, no USB flashing, no artificial re-awarding of saved levels.",
+  "ota_slot_bytes": 13631488,
+  "ota_free_bytes": 704,
+  "sd_expansion": "Excluded and held separately; public0.1.110 needs no card.",
+  "physical_watch_test": "Not performed; OTA ready for owner testing."
+}
