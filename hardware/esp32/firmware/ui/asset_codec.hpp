@@ -17,10 +17,12 @@ struct Asset {
   unsigned encoded_size;
   unsigned short width, height;
   bool alpha;
+  unsigned char raw_format=0; // 0=RLE,1=RGB565,2=RGB565A8,3=ARGB8888.
   unsigned char *decoded = nullptr;
   lv_image_dsc_t descriptor{};
   unsigned last_use=0;
-  unsigned char raw_format=0; // 0=RLE,1=RGB565,2=RGB565A8,3=ARGB8888.
+  constexpr Asset(Source source={},unsigned size=0,unsigned short w=0,unsigned short h=0,bool hasAlpha=false,unsigned char* pixels=nullptr,lv_image_dsc_t image={},unsigned used=0,unsigned char format=0)
+   :encoded(source),encoded_size(size),width(w),height(h),alpha(hasAlpha),raw_format(format),decoded(pixels),descriptor(image),last_use(used){}
 };
 constexpr unsigned runtime_bitmap_budget = total_bitmap_bytes + 64u*96*96*3;
 inline unsigned cached_bytes = 0,access_counter=0,decode_count=0,cache_hits=0;

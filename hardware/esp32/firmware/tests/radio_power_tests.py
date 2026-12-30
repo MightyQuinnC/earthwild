@@ -1,7 +1,7 @@
 """Exercise actual session helpers against a fake radio and clock."""
 from pathlib import Path
-import subprocess,tempfile
-root=Path(__file__).resolve().parents[1];source=(root/'runtime/network.cpp').read_text()
+import subprocess,tempfile,sys
+root=Path(__file__).resolve().parents[1];source=(Path(sys.argv[1])if len(sys.argv)>1 else root/'runtime/network.cpp').read_text()
 def take(name):
  start=source.index(name);begin=source.index('{',start);depth=1;end=begin+1
  while depth:depth+=(source[end]=='{')-(source[end]=='}');end+=1
@@ -30,7 +30,7 @@ int nvs_open(const char*,int,int*){return -1;}void nvs_set_u64(int,const char*,s
 #define CONFIG_HW_UPDATE_URL "https://example.invalid/manifest.json"
 #define pdMS_TO_TICKS(x) (x)
 #define xTaskCreateWithCaps(...) launchMock()
-#define xTaskCreate(...) launchMock()
+#define xTaskCreate(code,name,stack,...) launchInternalMock(stack)
 constexpr int ESP_OK=0,ESP_ERR_WIFI_NOT_STARTED=2,WIFI_PS_MIN_MODEM=1,WIFI_PS_MAX_MODEM=2,pdPASS=1;
 enum class UpdateStage {Idle,Checking,Available,Failed,Downloading,Ready};
 struct NetworkStatus{bool connected=false,configured=true,radioActive=false;UpdateStage update=UpdateStage::Available;}status;
@@ -48,6 +48,7 @@ int esp_wifi_connect(){++connectCalls;return ESP_OK;}
 std::int64_t esp_timer_get_time(){return clockUs;}
 void vTaskDelay(unsigned ticks){clockUs+=ticks*1000;}
 int launchMock(){++launches;return failLaunch?0:pdPASS;}
+int launchInternalMock(unsigned bytes){return bytes<=7680?launchMock():0;}
 NetworkStatus network_status(){if(connectAt>=0&&clockUs/1000>=connectAt)status.connected=true;return status;}
 void stage(UpdateStage next,const char*){status.update=next;}
 bool startRadio(){radioReady=true;sntpReady=true;status.radioActive=true;return true;}

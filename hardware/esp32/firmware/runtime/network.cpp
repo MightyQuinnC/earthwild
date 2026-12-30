@@ -243,11 +243,11 @@ void graphicsTask(void*){
 void installTask(void*) {
   if(!connectSaved()){stage(UpdateStage::Failed,"Wi-Fi unavailable. Radio off; tap Check to retry.");finishWorker();vTaskDelete(nullptr);return;}
   stage(UpdateStage::Checking,"Refreshing update offer");staged=nullptr;
-  Release latest{};
+  Release& latest=release;latest={};
   if(!fetchRelease(latest)){stage(UpdateStage::Failed,"Cannot check latest release. Retry.");finishWorker();vTaskDelete(nullptr);return;}
   if(!updateOffered(kReleaseBuild,compiledSd,latest.build,latest.sd)){stage(UpdateStage::Current,"Up to date");finishWorker();vTaskDelete(nullptr);return;}
   if(latest.sd&&!bsp_sdcard&&bsp_sdcard_mount()!=ESP_OK){stage(UpdateStage::Failed,"Insert a formatted FAT32 card; retry.");finishWorker();vTaskDelete(nullptr);return;}
-  release=latest;portENTER_CRITICAL(&guard);std::snprintf(status.version,sizeof(status.version),"%s",latest.version);portEXIT_CRITICAL(&guard);
+  portENTER_CRITICAL(&guard);std::snprintf(status.version,sizeof(status.version),"%.31s",latest.version);portEXIT_CRITICAL(&guard);
 #ifdef HW_SD_GRAPHICS
   if(latest.sd&&!preloadGraphics(latest)){stage(UpdateStage::Failed,"Artwork could not be prepared. Keep charging and retry.");finishWorker();vTaskDelete(nullptr);return;}
 #endif
@@ -290,6 +290,7 @@ void installTask(void*) {
   if(restorePs)esp_wifi_set_ps(previousPs);
   if(ok) {staged=partition;stage(UpdateStage::Ready,"Saving before restart",100);ESP_LOGI("hw_update","Image hash verified; staged at 0x%lx",static_cast<unsigned long>(partition->address));}
   else stage(UpdateStage::Failed,failure);
+  ESP_LOGI("hw_update","Update worker stack remaining: %u bytes",unsigned(uxTaskGetStackHighWaterMark(nullptr)));
   finishWorker();vTaskDelete(nullptr);
 }
 void reconnect(void*) {
@@ -422,7 +423,7 @@ bool network_install_update(bool automatic) {
   if(network_status().update!=UpdateStage::Available||!network_status().configured||scanning) return false;
   if(!claimWorker())return false;
   jobSd=updateTrack(automatic,compiledSd,selectedSd);autoJob=automatic;stagedAutomatic=automatic;if(!automatic)autoPending=false;
-  if(xTaskCreate(installTask,"update_install",8192,nullptr,3,nullptr)!=pdPASS) {
+  if(xTaskCreate(installTask,"update_install",7168,nullptr,3,nullptr)!=pdPASS) {
     finishWorker();stage(UpdateStage::Failed,"Not enough download memory");
     ESP_LOGE("hw_update","Download task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
   }return true;

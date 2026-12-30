@@ -1,4 +1,4 @@
-# Graphics storage tracks — 0.1.111
+# Graphics storage tracks — 0.1.112
 
 Standard and microSD are explicit OTA choices, not hardware auto-detection switches.
 Existing watches receive the standard manifest first. Settings → Updates then
@@ -69,3 +69,5 @@ Never include signing keys, credentials or player data in public downloads.
 - `graphics_fault_ui_tests`: missing external artwork never resets saved fields.
 
 Release also requires physical blank-card provisioning and retained-save checks.
+
+0.1.112 stores each image source in one pointer-sized word and packs its format flag into existing padding. The download worker retains the signed release outside its stack and uses a bounded 7 KiB internal stack; flash calls remain on internal memory.

@@ -5,14 +5,14 @@
   "spells": 26,
   "cookbook_pages": 7,
   "ordinary_bag_items": 15,
-  "version": "0.1.111",
+  "version": "0.1.112",
   "source_commit": "77733b1e242f75e41b1bf866a194d2c581197567",
   "inputs_sha256": {
     "assets/title/earthwild-cover-chapter-1.png": "f61f3191ef6a2e0f0bf4d9e028220455d28d59a6ec7bf1804556596b499e1cee",
     "assets/travelers/trail-travelers.png": "f000029494273840262a9bbb78276e9de0f68237996c22620388c26427a15c06",
     "docs/strategy-guide/build.py": "7a067775beefe2f72c29fc46269a132e98ca4db2960a17c1da4be8d2efda0066",
     "docs/strategy-guide/check.py": "2461136b8094885184404bc2784ec536d655d575ec4275d5ad02b15188e21f0f",
-    "hardware/esp32/firmware/CMakeLists.txt": "e59cd514fa867ebaca4bd265dc222a71a193834b94ab84cfd565596eb031fef0",
+    "hardware/esp32/firmware/CMakeLists.txt": "72782ec13d0f030dd95891523de40d8c0cbe4a0104bd9f746817f6c3483ba934",
     "hardware/esp32/firmware/art/nythera/artwork.json": "7040e93f9f9050f910d289e693c47083da0ff7d6845246314cba763774c83d7d",
     "hardware/esp32/firmware/art/nythera/conversion-manifest.json": "2f7d1d4f3fd8e37c1af94756c9f0c1574de7771bcf6e4076d011da34e117950d",
     "hardware/esp32/firmware/art/nythera/female.png": "db646b72ab688f350b710a42601e56fd261a88e15a5717554bbb96f6189f690d",
@@ -61,8 +61,8 @@
     "hardware/esp32/firmware/runtime/link_trade.hpp": "fb280c6fc75134ba413de936a1c7593d919573d2df6a1964c9ebc4ff97f0cf8c",
     "hardware/esp32/firmware/runtime/link_view.hpp": "bc38d3e4efb37f2ef27155778ffb54404c4ad4882af18013a5197b9990c982ff",
     "hardware/esp32/firmware/runtime/monster_banter.hpp": "ab8f09d946f57ddcdc4657a2ef8c7d881881dfa02f5f00bb62cb54e87e7e6b18",
-    "hardware/esp32/firmware/runtime/network.cpp": "898b451b5b6ec85e90a6869e0082f782fe8f199a89a83d7519b69725e87d61be",
-    "hardware/esp32/firmware/runtime/network.hpp": "01149313fd766788ed0813072ac28925975521cf48002aabc89f030fb0f8bcaa",
+    "hardware/esp32/firmware/runtime/network.cpp": "afee1140260814bb45961da6847cb4d8f98bdad4f9d4026957fd825d22f8e888",
+    "hardware/esp32/firmware/runtime/network.hpp": "06a29bc85c7784c42be11822478af9cea77c803ae08b6e93523c12389e7c2da0",
     "hardware/esp32/firmware/runtime/nvs_archive.cpp": "f15193ccc14c6c505bef5a13bfbbe32c9a05f86a7bf4d7cfb2f7ba5bb6508ebf",
     "hardware/esp32/firmware/runtime/nvs_archive.hpp": "fb33d55b5ec987c22d3c1a0e3026a2907ca9d425e628ad2f49d77f1627755e92",
     "hardware/esp32/firmware/runtime/nvs_platform.cpp": "620451a623cf0ce185aff231a6eeb46f79c7aaa80d92d4a758898e449fc5af16",
@@ -97,8 +97,8 @@
     "hardware/esp32/firmware/runtime/wifi_retry.hpp": "143128d8d1253a40df4ebda46f3625be9f9cc9b551adb0afe544746260d1dcd1",
     "hardware/esp32/firmware/runtime/wifi_session_policy.hpp": "93adafddcd0196488c78931204506c33e8ee28d8367a5afb7761022c5993e52e",
     "hardware/esp32/firmware/ui/adventure_scene.inc": "d3e5bcae0a6cf575dd0eb3155aaf4590740b29acd134456bec059e21e7a60cc9",
-    "hardware/esp32/firmware/ui/asset_codec.hpp": "d67600ad8547ddf5fab731cff702f2f418f6ae4b45f87984cbe2f8f28d4cd584",
-    "hardware/esp32/firmware/ui/asset_source.hpp": "5236721fce4ac12c762aa9ece71841f31e4334485ffb0e8044cfd27820fd7f37",
+    "hardware/esp32/firmware/ui/asset_codec.hpp": "ea33794ea9df9a4cfebb59fccf66c9604fcfd0d93c15e40d98c63d3e51481575",
+    "hardware/esp32/firmware/ui/asset_source.hpp": "81a1b8362a05fdaa009274f62e614fe60e150d24d34c28c7bec56a944a81b0aa",
     "hardware/esp32/firmware/ui/battle_effects.inc": "f182428651b39b306910facf1dc637680d635291d4a481d9f2ae9fddab7eda90",
     "hardware/esp32/firmware/ui/care_tween.hpp": "81967ea02c94c3ea9b022d08622d7bb4e6279bef50aa424df4fdb58a6fe1c759",
     "hardware/esp32/firmware/ui/companion_motion.hpp": "7c402b59f393c0941a6125ad33124ca1cbe23ec049e1c3d4797b55309c0cfd60",
@@ -123,7 +123,7 @@
     "hardware/esp32/firmware/web/index.html": "293bfdb794725475c95f91f5720ec172bea6dc939e1bc82b51a79c34aec931c9",
     "hardware/esp32/firmware/web/phone.html": "d39a2b9212e4d311125733ff3a8ada143b445124334f883ec03f1f0c60d431cf",
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
-    "hardware/esp32/firmware/web/wasm_main.cpp": "cf184c6a667a7d5294131c9dd375d725431952da92baecd1ac6904c6a208408f"
+    "hardware/esp32/firmware/web/wasm_main.cpp": "c1f923dc64fd0e2f4b14e00ca0298cd7f4cdc2c8592291ac3a13fd40cbce5b4e"
   },
-  "pdf_sha256": "289eb08e6f545368215f4b403ba0a0afd46cdc5e1d3374248877ee962350c410"
+  "pdf_sha256": "54c9444385283d1cabd4acc25bf59b63cbb1e86840ed1cabe137e9226d04f3c5"
 }

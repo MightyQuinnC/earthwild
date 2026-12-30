@@ -98,7 +98,7 @@ Saved Wi-Fi stays connected on external power and turns off after unplugging. Au
 0.1.110 fixes Wizzle’s blessing/growth/level/spell handoff, legacy growth-marker loops, duplicate completion during slow saves, and adds tap/A/B growth exits. Failed confirmations show an error rather than restarting the animation. It retains 0.1.109’s change of the level-up/growth sound to two quick beeps (250 ms total), retaining the level-up screen. It retains 0.1.108’s two-monster-per-page Dex with Baby/Young/Adult columns, mixed wild growth stages, about 25% more encounters, 10% stable XP sharing and slower overall affection that improves perfect-IV breeding odds. Both guides are current. Existing monsters, affection and saves are retained without a reset or partition change. All graphics remain built in; SD expansion is separate and not released.
 
 
-### Graphics storage options (0.1.111)
+### Graphics storage options (0.1.112)
 
 The standard OTA keeps artwork built in and requires no card. In Settings → Updates,
 choose **microSD**, insert a FAT32 card and keep the charger attached to migrate.
@@ -111,3 +111,5 @@ formats cards. Missing or damaged artwork opens recovery instead of resetting sa
 
 Build the SD option with `-DHEARTHWILD_SD_GRAPHICS=ON`; omit it or use `OFF` for
 standard. Both use the unchanged watch partition map. Sound and voice remain built in.
+
+The 0.1.112 updater repair reduces internal artwork metadata and downloader stack use, retaining both OTA tracks and unchanged saves.
