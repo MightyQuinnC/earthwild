@@ -30,6 +30,13 @@
 #include "screen_policy.hpp"
 #include "lvgl.h"
 #include "network.hpp"
+#include "device_memory.hpp"
+#include "esp_flash.h"
+#include "esp_image_format.h"
+#ifdef HW_SD_GRAPHICS
+#include "bsp/esp-bsp.h"
+#include "esp_vfs_fat.h"
+#endif
 #include "audio.hpp"
 #include "pet_conversation.hpp"
 #include "hw_voice.h"
@@ -61,6 +68,29 @@
 #include "freertos/task.h"
 
 namespace {
+// Filesystem and image metadata are sampled once at startup, outside the GUI.
+// Opening About only reads this cache and live heap counters.
+hw::DeviceMemory deviceMemory;
+void sampleDeviceStorage(){
+ std::uint32_t flash=0;if(esp_flash_get_size(nullptr,&flash)==ESP_OK)deviceMemory.flash=flash;
+ if(const auto* part=esp_ota_get_running_partition()){
+  deviceMemory.appCapacity=part->size;
+  esp_partition_pos_t pos{part->address,part->size};esp_image_metadata_t image{};
+  if(esp_image_get_metadata(&pos,&image)==ESP_OK)deviceMemory.appUsed=image.image_len;
+ }
+#ifdef HW_SD_GRAPHICS
+ deviceMemory.sdGraphics=true;deviceMemory.cardMounted=hw::graphics::mounted();
+ if(deviceMemory.cardMounted)deviceMemory.cardSpaceKnown=esp_vfs_fat_info(BSP_SD_MOUNT_POINT,&deviceMemory.cardTotal,&deviceMemory.cardFree)==ESP_OK;
+#endif
+}
+const char* deviceMemoryRow(unsigned row){
+ static char text[128];auto snapshot=deviceMemory;
+ snapshot.psramFree=heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+ snapshot.psramTotal=heap_caps_get_total_size(MALLOC_CAP_SPIRAM);
+ snapshot.ramFree=heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
+ snapshot.ramTotal=heap_caps_get_total_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
+ hw::memoryRow(snapshot,row,text,sizeof(text));return text;
+}
 using namespace hearthwild;
 static_assert(hearthwild_nearby::kSpeciesCount==hearthwild::kSpeciesCount,"Nearby catalog must match the game roster");
 constexpr char TAG[]="hearthwild";
@@ -703,6 +733,7 @@ extern "C" void app_main() {
   if(nvsStatus==ESP_OK)networkReady=hw::network_init();
   hw::graphics_bootstrap(networkReady);
   #endif
+  sampleDeviceStorage();
   ::new (static_cast<void*>(&archiveScratchBytes)) ArchiveBatch;
   std::int64_t rtcMs=0;bool rtcValid=false;
   hw_board_rtc_read(&rtcMs,&rtcValid);
@@ -737,6 +768,7 @@ extern "C" void app_main() {
       savesEnabled=false;factoryResetRequested=true;return r;};
     hooks.build_version=[]()->const char*{return esp_app_get_description()->version;};
     hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};
+    hooks.memory_info=deviceMemoryRow;
     hooks.device_info=[]()->const char*{static char info[224];std::snprintf(info,sizeof(info),"Waveshare 2.06 AMOLED\n32 MB flash / 8 MB PSRAM\nMotion: %s\nIdle light sleep: %s\nBrightness: %u%%\nAutosaves %s",hw_board_motion_state(),hw::power_sleep_supported()&&hw_board_motion_buffered()?"Ready":"Inhibited",hw_board_get_brightness(),savesEnabled?"ready":"unavailable");return info;};
     hooks.link_view=[]()->const hw::LinkView*{return liveLink?&liveLink->view():nullptr;};hooks.link_action=linkAction;
     hooks.nearby_enabled=hw_nearby_enabled;hooks.nearby_enable=nearbyEnable;hooks.nearby_radio_active=hw_nearby_radio_active;

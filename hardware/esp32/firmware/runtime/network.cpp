@@ -73,7 +73,13 @@ bool stopRadio(){
  radioReady=false;setupDeadline=0;appliedRadioMode=-1;
  portENTER_CRITICAL(&guard);status.connected=false;status.radioActive=false;retry.manual();portEXIT_CRITICAL(&guard);return true;
 }
-void finishWorker(){appliedRadioMode=-1;if(!externalPower)stopRadio();worker=false;applyRadioPower();}
+void finishWorker(){
+ appliedRadioMode=-1;
+ const auto now=esp_timer_get_time()/1000;
+ const bool setupOpen=!autoJob&&setupDeadline.load()>now;
+ if(!externalPower&&!setupOpen)stopRadio();
+ worker=false;applyRadioPower();
+}
 bool claimWorker(){
  portENTER_CRITICAL(&guard);const bool free=!worker&&!scanning;if(free)worker=true;portEXIT_CRITICAL(&guard);return free;
 }
@@ -366,6 +372,7 @@ bool network_init() {
   return true;
 }
 bool network_reconnect() {
+ setupDeadline=esp_timer_get_time()/1000+wifiSetupWindowMs;
  return network_check_update();
 }
 void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,bool plugged,bool safeToUpdate,bool overnightRest){
@@ -373,7 +380,7 @@ void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,boo
  const unsigned duration=(wake+1440-bed)%1440,offset=(local%1440+1440-bed)%1440;
  const bool bedtime=asleep&&(overnightRest||(duration&&offset<duration));
  autoInstallAllowed=plugged&&bedtime&&safeToUpdate;
- if(unplugged&&!worker&&!scanning)stopRadio();
+ if(unplugged&&!worker&&!scanning&&setupDeadline.load()<=esp_timer_get_time()/1000)stopRadio();
  if(!network_status().configured||worker||scanning)return;
  const auto current=network_status().update;
  if(autoPending&&current==UpdateStage::Available&&autoInstallAllowed){if(network_install_update(true))autoPending=false;return;}
@@ -401,6 +408,7 @@ bool network_connect(const char* ssid,const char* password) {
   cfg.sta.threshold.authmode=WIFI_AUTH_OPEN;
   esp_wifi_disconnect();if(esp_wifi_set_config(WIFI_IF_STA,&cfg)!=ESP_OK) return false;
   portENTER_CRITICAL(&guard);status.configured=true;retry.manual();std::snprintf(status.ssid,sizeof(status.ssid),"%s",ssid);portEXIT_CRITICAL(&guard);
+  setupDeadline=esp_timer_get_time()/1000+wifiSetupWindowMs;
   return network_check_update();
 }
 bool network_sd_selected(){return selectedSd;}
@@ -422,6 +430,7 @@ bool network_check_update(bool automatic) {
 bool network_install_update(bool automatic) {
   if(network_status().update!=UpdateStage::Available||!network_status().configured||scanning) return false;
   if(!claimWorker())return false;
+  setupDeadline=0; // Installing consumes the setup lease; radio closes when done on battery.
   jobSd=updateTrack(automatic,compiledSd,selectedSd);autoJob=automatic;stagedAutomatic=automatic;if(!automatic)autoPending=false;
   if(xTaskCreate(installTask,"update_install",7168,nullptr,3,nullptr)!=pdPASS) {
     finishWorker();stage(UpdateStage::Failed,"Not enough download memory");

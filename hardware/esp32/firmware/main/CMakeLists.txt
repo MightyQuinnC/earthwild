@@ -18,6 +18,7 @@ idf_component_register(
   INCLUDE_DIRS "." "../core" "../runtime" "../ui" "../ui/generated" "${hw_sd_assets}"
   REQUIRES board voice nearby nvs_flash esp_partition esp_timer app_update esp_wifi esp_netif esp_event
            esp_pm esp_http_client esp_https_ota mbedtls json esp_codec_dev lvgl
+  PRIV_REQUIRES spi_flash bootloader_support fatfs
   EMBED_TXTFILES "../runtime/release-public.pem")
 target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
 

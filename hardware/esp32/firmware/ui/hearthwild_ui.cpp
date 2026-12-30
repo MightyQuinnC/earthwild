@@ -3831,7 +3831,14 @@ void draw_panel() {
     char versionText[64];std::snprintf(versionText,sizeof(versionText),"EarthWild - Chapter 1\n%s",g.hooks.build_version?g.hooks.build_version():"");
     auto* version=button(p,versionText,4,6,320,52,Command::DeveloperNearby);
     (void)version;
-    label(p,g.hooks.device_info?g.hooks.device_info():"Device information",8,76,310);
+    int infoY=76;
+    if(g.hooks.memory_info){
+      for(unsigned row=0;row<5;++row){
+        const auto* text=g.hooks.memory_info(row);
+        if(text&&text[0]){label(p,text,8,infoY,310);infoY+=70;}
+      }
+    }
+    label(p,g.hooks.device_info?g.hooks.device_info():"Device information",8,infoY,310);
     break;
   }
   case Panel::Party:

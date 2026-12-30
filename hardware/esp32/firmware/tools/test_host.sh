@@ -4,6 +4,8 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="${HEARTHWILD_TEST_OUTPUT:-$(mktemp -d -t hearthwild-tests)}"
 mkdir -p "$out"
 cd "$root"
+clang++ -std=c++17 -Wall -Wextra -Werror tests/device_memory_tests.cpp -o "$out/device-memory-tests"
+"$out/device-memory-tests"
 python3 tools/check_release_identity.py
 python3 tests/release_identity_tests.py
 python3 tests/touch_wake_driver_tests.py

@@ -61,6 +61,14 @@ int main(){
  worker=true;radioReady=true;sntpReady=true;failStop=true;finishWorker();assert(!worker&&radioReady&&sntpReady);failStop=false;reconnect(nullptr);assert(!radioReady&&!sntpReady);
  radioReady=true;setupDeadline=1000;clockUs=500000;reconnect(nullptr);assert(radioReady);worker=true;clockUs=2000000;reconnect(nullptr);assert(radioReady);worker=false;scanning=true;scanStatus.scanning=true;reconnect(nullptr);assert(scanStops==1&&!scanning&&!scanStatus.scanning&&scanStatus.failed&&!radioReady);
  status.update=UpdateStage::Available;assert(network_install_update()&&worker);assert(!network_install_update());finishWorker();assert(!radioReady);status.connected=false;assert(network_check_update()&&worker);finishWorker();assert(!radioReady);failLaunch=true;assert(!network_check_update()&&!worker&&!radioReady&&status.update==UpdateStage::Failed);failLaunch=false;
+ // Explicit Wi-Fi setup remains connected until its short setup lease expires.
+ externalPower=false;autoJob=false;clockUs=1000000;setupDeadline=120000;radioReady=true;worker=true;status.connected=true;finishWorker();assert(radioReady&&status.connected&&!worker);reconnect(nullptr);assert(radioReady);
+ externalPower=true;network_tick(20000*1440ull+840,1320,360,false,false,true);assert(radioReady&&!externalPower);
+ clockUs=121000000;reconnect(nullptr);assert(!radioReady&&!setupDeadline);
+ // Automatic work never inherits a manual setup lease; deep sleep always closes it.
+ clockUs=0;setupDeadline=120000;autoJob=true;worker=true;radioReady=true;finishWorker();assert(!radioReady&&!setupDeadline);autoJob=false;
+ setupDeadline=120000;radioReady=true;status.update=UpdateStage::Idle;assert(network_prepare_deep_sleep()&&!radioReady&&!setupDeadline);
+ status.update=UpdateStage::Available;setupDeadline=120000;assert(network_install_update()&&worker&&!setupDeadline);finishWorker();assert(!radioReady);
  status.configured=false;assert(!network_check_update()&&!worker);status.configured=true;scanning=true;assert(!network_check_update()&&!worker);scanning=false;
  externalPower=true;worker=true;radioReady=true;status.connected=status.radioActive=true;finishWorker();assert(!worker&&radioReady&&status.connected);externalPower=false;reconnect(nullptr);assert(!radioReady);
  status.configured=true;status.update=UpdateStage::Idle;clockUs=0;chargeRetryAt=0;network_tick(20000*1440ull+840,1320,360,false,true,true);assert(worker&&externalPower&&!autoJob);finishWorker();status.connected=true;radioReady=true;status.radioActive=true;network_tick(20000*1440ull+1320,1320,360,true,true,true);assert(worker&&autoJob&&autoPending&&lastAutoNight==20000);finishWorker();status.update=UpdateStage::Available;network_tick(20000*1440ull+1321,1320,360,true,true,true);assert(worker&&autoJob&&!autoPending);network_tick(20000*1440ull+1322,1320,360,true,false,true);finishWorker();assert(!radioReady&&!externalPower);assert(network_check_update(false)&&worker&&!autoJob);finishWorker();
