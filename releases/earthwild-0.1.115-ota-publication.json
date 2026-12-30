@@ -1,0 +1,43 @@
+{
+  "version": "0.1.115",
+  "build": 115,
+  "track": "sd",
+  "source_commit": "e5fa121d0605606c1318eaba8fe0ef85ef57c6c1",
+  "guide_commit": "72e050a8110c5855a209bd6f67a096f578a6ba81",
+  "site_source_commit": "0af4c3c3db72795f18453627de677ca61845cefc",
+  "site_version": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_e06cb88518648191aa9ecaaae6e383d3",
+  "deployment_id": "appgdep_6b34b7f5053c819198b3a886155ac03e",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "status": "succeeded",
+  "firmware": {
+    "file": "hearthwild-0.1.115-sd.bin",
+    "bytes": 5963264,
+    "sha256": "42d526fad75cab1032831b3551ddab72d3fe08639334eb677c8c7dc10eb5c031"
+  },
+  "graphics": {
+    "index_sha256": "086a859dc5659c1c620c9b2ab4cf0701c3b5f2025b994206222968d2e7ff1e8e",
+    "entries": 545,
+    "total_bytes": 8545971,
+    "town_frames": 71,
+    "town_encoded_bytes": 755930,
+    "incremental_artwork_bytes": 431370
+  },
+  "save_compatibility": "No save or monster ABI change; State remains 13888 bytes. Existing lantern flags, daily-request completions and saved avatar select all new content. Artwork installation never resets or restores game data.",
+  "builtin_track": "0.1.113 binary, signed manifest, default alias and release metadata verified byte-identical locally and over anonymous public HTTP.",
+  "tests": [
+    "Native ESP32-S3 SD firmware build and signed release identity passed.",
+    "Full host suite passed, including frozen save imports and archived family round trips.",
+    "Real 410x502 pointer ship/cottage/gate/resident/hall interactions, all eight lantern combinations and B return; byte-exact saved game unchanged.",
+    "Hero-only wreck visibility and reciprocal other-hero rumors; no Chapter Two construction/travel activated.",
+    "Daily goals 1/7/14 drive repair stages; clock changes do not repair towns; counts continue for future projects.",
+    "76-panel / 628-action geometry audit and existing inns, map, responsive input, breeding goodbye and spell tests passed.",
+    "770 decoded image records match between embedded and actual SD sources.",
+    "Blank-card provisioning, interrupted download resume, missing/corrupt asset recovery and no-format behavior passed.",
+    "18-page strategy PDF and one-page Letter quick start regenerated, validated and visually inspected.",
+    "Live anonymous signed SD manifest, entire firmware hash, graphics index, all 71 town artwork files and unchanged Built-in downloads verified.",
+    "All six winding districts at 0/1/7/14 goals: real pointer building/NPC/hall interactions, inn return, floor movement and B exit; byte-exact saved payload.",
+    "Every pair of walkable street nodes remains connected with maximum 33 steps, within the existing 49-step path buffer."
+  ],
+  "runtime_memory": "Link map confirms two 4-byte mutable internal pointers. All 71 mutable town Asset structures and the 57,776-byte street bitmap/cache are allocated in PSRAM. Existing State remains 13888 bytes.",
+  "physical_watch_validation": "Not installed/confirmed on a physical watch in this release task; owner can test using microSD OTA."
+}
