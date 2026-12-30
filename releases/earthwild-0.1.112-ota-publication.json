@@ -44,7 +44,8 @@
     "Standard and SD real LVGL bootstrap/selector/fault tests pass; prior long-install and DMA reservation fixes retained.",
     "Full host suite including save migration, archives, Link, audio, growth, XP, affection and radio session checks passes.",
     "Anonymous live standard/SD manifest signatures, versions/builds/storage, full application hashes and SD index verified.",
-    "One-page Letter quick start and17-page strategy guide regenerated, checked and affected pages inspected."
+    "One-page Letter quick start and17-page strategy guide regenerated, checked and affected pages inspected.",
+    "Owner confirms full wireless0.1.112 install/restart with monsters retained; no USB firmware write was used for the release upgrade."
   ],
   "physical_wireless_test": {
     "initial_failure_captured": true,
@@ -52,8 +53,9 @@
     "bridge_running_existing_game_audio_voice_imu": true,
     "wireless_0_1_112_download_reported_started": true,
     "usb_diagnostic_connection_disconnected_during_transfer": true,
-    "completion": "Awaiting owner confirmation of restart, installed0.1.112 and retained monsters. No completed-OTA claim yet.",
-    "ota_stack_high_watermark": "Not captured after USB disconnected."
+    "completion": "Owner confirmed installed0.1.112 and all monsters present after wireless update.",
+    "ota_stack_high_watermark": "Not captured after USB disconnected.",
+    "owner_confirmed_version_and_monsters": true
   },
   "save_compatibility": {
     "state_version": 5,
