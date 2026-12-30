@@ -13,7 +13,9 @@ code=r'''
 #include <vector>
 #include "wifi_retry.hpp"
 #include "update_track.hpp"
-using hw::updateTrack;
+#include "night_update_policy.hpp"
+using hw::updateTrack;using hw::updateStorageAllowed;using hw::NightUpdatePolicy;
+NightUpdatePolicy nightPolicy;std::uint64_t completedAutoSlot=~std::uint64_t(0);void* bsp_sdcard=nullptr;void* staged=nullptr;struct Release{} release;
 bool compiledSd=false,selectedSd=false,jobSd=false;
 #include "wifi_session_policy.hpp"
 using hw::WifiRetry;using hw::wifiConnectBudgetMs;using hw::automaticUpdateNight;
@@ -22,7 +24,7 @@ std::uint64_t lastAutoNight=~std::uint64_t(0),chargeRetryAt=0;
 bool network_check_update(bool automatic=false);bool network_install_update(bool automatic=false);
 int reconnectTimer=1;void esp_timer_stop(int){}
 using nvs_handle_t=int;constexpr int NVS_READWRITE=1;
-int nvs_open(const char*,int,int*){return -1;}void nvs_set_u64(int,const char*,std::uint64_t){}void nvs_commit(int){}void nvs_close(int){}
+std::uint64_t storedSlot=~std::uint64_t(0);unsigned commits=0;int nvs_open(const char*,int,int*){return 0;}void nvs_set_u64(int,const char*,std::uint64_t value){storedSlot=value;}void nvs_commit(int){++commits;}void nvs_close(int){}
 #define portENTER_CRITICAL(...) ((void)0)
 #define portEXIT_CRITICAL(...) ((void)0)
 #define ESP_LOGW(...) ((void)0)
@@ -32,7 +34,7 @@ int nvs_open(const char*,int,int*){return -1;}void nvs_set_u64(int,const char*,s
 #define xTaskCreateWithCaps(...) launchMock()
 #define xTaskCreate(code,name,stack,...) launchInternalMock(stack)
 constexpr int ESP_OK=0,ESP_ERR_WIFI_NOT_STARTED=2,WIFI_PS_MIN_MODEM=1,WIFI_PS_MAX_MODEM=2,pdPASS=1;
-enum class UpdateStage {Idle,Checking,Available,Failed,Downloading,Ready};
+enum class UpdateStage {Idle,Checking,Current,Available,Failed,Downloading,Ready};
 struct NetworkStatus{bool connected=false,configured=true,radioActive=false;UpdateStage update=UpdateStage::Available;}status;
 struct Scan{bool scanning=false,failed=false;unsigned revision=0;}scanStatus;
 std::atomic<bool> radioReady{false},idleRadio{false},worker{false},scanning{false};
@@ -52,7 +54,7 @@ int launchInternalMock(unsigned bytes){return bytes<=7680?launchMock():0;}
 NetworkStatus network_status(){if(connectAt>=0&&clockUs/1000>=connectAt)status.connected=true;return status;}
 void stage(UpdateStage next,const char*){status.update=next;}
 bool startRadio(){radioReady=true;sntpReady=true;status.radioActive=true;return true;}
-'''+ '\n'.join(take(x)for x in ['void applyRadioPower()', 'bool stopRadio()', 'void finishWorker()', 'bool claimWorker()', 'bool connectSaved()', 'void reconnect(void*)', 'void network_set_idle(bool idle)', 'bool network_check_update(bool automatic)', 'bool network_install_update(bool automatic)', 'void network_tick(', 'bool network_prepare_deep_sleep()']).replace('bool overnightRest){','bool overnightRest=false){')+r'''
+'''+ '\n'.join(take(x)for x in ['void applyRadioPower()', 'bool stopRadio()', 'void finishWorker()', 'bool claimWorker()', 'bool connectSaved()', 'void reconnect(void*)', 'void network_set_idle(bool idle)', 'bool network_storage_allowed(bool sd)', 'bool network_select_sd(bool sd)', 'bool network_check_update(bool automatic)', 'bool network_install_update(bool automatic)', 'void network_tick(', 'bool network_prepare_deep_sleep()']).replace('bool overnightRest){','bool overnightRest=false){')+r'''
 int main(){
  network_set_idle(true);assert(!modeCalls);radioReady=true;network_set_idle(false);assert(mode==WIFI_PS_MIN_MODEM);network_set_idle(true);assert(mode==WIFI_PS_MAX_MODEM);const auto before=modeCalls;network_set_idle(true);assert(modeCalls==before);
  worker=true;status.connected=status.radioActive=true;sntpReady=true;finishWorker();assert(!worker&&!radioReady&&!status.connected&&!status.radioActive&&status.configured&&status.update==UpdateStage::Available);assert((shutdown==std::vector<int>{1,2,3}));const auto count=shutdown.size();stopRadio();assert(shutdown.size()==count);
@@ -71,9 +73,18 @@ int main(){
  status.update=UpdateStage::Available;setupDeadline=120000;assert(network_install_update()&&worker&&!setupDeadline);finishWorker();assert(!radioReady);
  status.configured=false;assert(!network_check_update()&&!worker);status.configured=true;scanning=true;assert(!network_check_update()&&!worker);scanning=false;
  externalPower=true;worker=true;radioReady=true;status.connected=status.radioActive=true;finishWorker();assert(!worker&&radioReady&&status.connected);externalPower=false;reconnect(nullptr);assert(!radioReady);
- status.configured=true;status.update=UpdateStage::Idle;clockUs=0;chargeRetryAt=0;network_tick(20000*1440ull+840,1320,360,false,true,true);assert(worker&&externalPower&&!autoJob);finishWorker();status.connected=true;radioReady=true;status.radioActive=true;network_tick(20000*1440ull+1320,1320,360,true,true,true);assert(worker&&autoJob&&autoPending&&lastAutoNight==20000);finishWorker();status.update=UpdateStage::Available;network_tick(20000*1440ull+1321,1320,360,true,true,true);assert(worker&&autoJob&&!autoPending);network_tick(20000*1440ull+1322,1320,360,true,false,true);finishWorker();assert(!radioReady&&!externalPower);assert(network_check_update(false)&&worker&&!autoJob);finishWorker();
+ status.configured=true;status.update=UpdateStage::Idle;clockUs=0;chargeRetryAt=0;network_tick(20000*1440ull+840,1320,360,false,true,true);assert(worker&&externalPower&&!autoJob);finishWorker();status.connected=true;radioReady=true;status.radioActive=true;network_tick(20000*1440ull+1320,1320,360,true,true,true);assert(worker&&autoJob&&autoPending&&completedAutoSlot==~std::uint64_t(0));finishWorker();status.update=UpdateStage::Available;network_tick(20000*1440ull+1321,1320,360,true,true,true);assert(worker&&autoJob&&autoPending);network_tick(20000*1440ull+1322,1320,360,true,false,true);finishWorker();assert(!radioReady&&!externalPower);assert(network_check_update(false)&&worker&&!autoJob);finishWorker();
+
+ // Failed checks are not marked complete or allowed to sleep away retries.
+ autoPending=false;worker=false;compiledSd=true;bsp_sdcard=reinterpret_cast<void*>(1);selectedSd=false;status.configured=true;status.connected=true;status.update=UpdateStage::Idle;clockUs=0;nightPolicy={};completedAutoSlot=~std::uint64_t(0);
+ network_tick(20001*1440ull+1320,1320,360,true,true,true);assert(worker&&autoPending&&jobSd);finishWorker();status.update=UpdateStage::Failed;network_tick(20001*1440ull+1320,1320,360,true,true,true);assert(!worker&&autoPending&&!network_prepare_deep_sleep());const auto retryAt=nightPolicy.retryAt;clockUs=59000000;network_tick(20001*1440ull+1320,1320,360,true,true,true);assert(!worker&&nightPolicy.retryAt==retryAt);clockUs=60000000;network_tick(20001*1440ull+1321,1320,360,true,true,true);assert(worker&&jobSd);finishWorker();status.update=UpdateStage::Available;network_tick(20001*1440ull+1321,1320,360,true,true,true);assert(worker&&autoPending);finishWorker();status.update=UpdateStage::Failed;network_tick(20001*1440ull+1321,1320,360,true,true,true);assert(!worker&&!network_prepare_deep_sleep());clockUs=240000000;network_tick(20001*1440ull+1324,1320,360,true,true,true);assert(worker);finishWorker();status.update=UpdateStage::Current;network_tick(20001*1440ull+1324,1320,360,true,true,true);assert(!autoPending&&completedAutoSlot==(20001*1440ull+1324)/30);assert(network_prepare_deep_sleep());assert(storedSlot==completedAutoSlot&&commits==1);nightPolicy={};completedAutoSlot=storedSlot;status.update=UpdateStage::Idle;status.connected=true;network_tick(20001*1440ull+1325,1320,360,true,true,true);assert(!worker&&!autoPending&&commits==1);network_tick(20001*1440ull+1350,1320,360,true,true,true);assert(worker&&autoPending);finishWorker();network_tick(20001*1440ull+1350,1320,360,true,false,true);assert(!autoPending&&!radioReady);
+ // Wrong storage is rejected in the updater even if a caller bypasses the UI.
+ assert(!network_storage_allowed(false)&&network_storage_allowed(true)&&!network_select_sd(false));bsp_sdcard=nullptr;assert(!network_storage_allowed(false)&&!network_storage_allowed(true));status.update=UpdateStage::Available;assert(!network_install_update(false)&&status.update==UpdateStage::Failed);compiledSd=false;assert(network_storage_allowed(false)&&!network_storage_allowed(true));autoPending=false;autoInstallAllowed=false;
+ // A complete image must remain Ready until save/activation, never rechecked.
+ compiledSd=true;bsp_sdcard=reinterpret_cast<void*>(1);worker=false;autoPending=true;stagedAutomatic=true;staged=reinterpret_cast<void*>(2);status.update=UpdateStage::Ready;const auto beforeReady=launches;network_tick(20001*1440ull+1352,1320,360,true,true,true);assert(status.update==UpdateStage::Ready&&!worker&&launches==beforeReady&&staged);assert(!network_check_update());network_tick(20001*1440ull+1352,1320,360,true,false,true);assert(status.update==UpdateStage::Available&&!staged&&!autoPending&&!stagedAutomatic&&network_prepare_deep_sleep());compiledSd=false;bsp_sdcard=nullptr;
+
  worker=true;assert(!network_prepare_deep_sleep());worker=false;status.update=UpdateStage::Downloading;assert(!network_prepare_deep_sleep());status.update=UpdateStage::Idle;radioReady=true;assert(network_prepare_deep_sleep()&&!radioReady&&!worker);
- puts("PASS charger connection retained, unplug shuts down, bedtime auto check/install gates, manual battery checks, actual session radio shutdown/idempotence/retry, saved credentials and offer retained; offline manual check/install launch; bounded 30-second connection, setup timeout/hung scan cleanup and no shutdown during worker");
+ puts("PASS half-hour night checks, failed-check/download backoff and retry, deferred sleep until completion, SD-only guard; charger connection retained, unplug shuts down, bedtime auto check/install gates, manual battery checks, actual session radio shutdown/idempotence/retry, saved credentials and offer retained; offline manual check/install launch; bounded 30-second connection, setup timeout/hung scan cleanup and no shutdown during worker");
 }
 '''
 with tempfile.TemporaryDirectory()as d:

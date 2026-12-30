@@ -41,6 +41,7 @@ esp_err_t hw_board_init(void);
 /* Must run before normal board/UI init. Timer wakes poll only RTC/charger. */
 void hw_board_overnight_boot(void);
 bool hw_board_overnight_user_wake(void);
+bool hw_board_overnight_maintenance_boot(void);
 esp_err_t hw_board_motion_pause(bool paused);
 /* Caller must have committed the sleep checkpoint and stopped radio/audio work. */
 esp_err_t hw_board_overnight_sleep(unsigned seconds,bool plugged);

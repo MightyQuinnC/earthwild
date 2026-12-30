@@ -17,7 +17,7 @@ bool mount(){if(store)return true;if(!bsp_sdcard&&bsp_sdcard_mount()!=ESP_OK)ret
  auto next=std::make_unique<Store>(std::string(BSP_SD_MOUNT_POINT)+"/earthwild");if(!next->open())return false;store=std::move(next);return true;}
 bool mounted(){return bool(store);}
 bool ready(){return active;}
-bool verifyCurrent(){active=false;if(!store)return false;for(const auto& e:entries)if(!store->valid(e))return false;broken=false;active=true;return true;}
+bool verifyCurrent(void(*progress)(unsigned,unsigned)){active=false;if(!store)return false;unsigned done=0;if(progress)progress(0,entry_count);for(const auto& e:entries){if(!store->valid(e))return false;if(progress)progress(++done,entry_count);}broken=false;active=true;return true;}
 bool faulted(){return broken;}
 const char* requiredIndexSha(){return index_sha;}
 bool read(std::uint16_t id,unsigned char* output,unsigned size){if(!active||!store||!id||id>entry_count||entries[id-1].size!=size||!store->read(entries[id-1],output,size)){broken=true;active=false;return false;}return true;}

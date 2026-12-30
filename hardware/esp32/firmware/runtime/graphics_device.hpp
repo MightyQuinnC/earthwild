@@ -4,7 +4,7 @@ namespace hw::graphics {
 bool mount();
 bool mounted();
 bool ready();
-bool verifyCurrent();
+bool verifyCurrent(void(*progress)(unsigned,unsigned)=nullptr);
 bool faulted();
 bool read(std::uint16_t id,unsigned char* output,unsigned size);
 // A validated candidate index may be preloaded without changing the current

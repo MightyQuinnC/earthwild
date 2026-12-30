@@ -1,6 +1,6 @@
 # Earthwild
 
-SD watch release **0.1.117** adds a connected coast at Mossmarket and retains the 0.1.116 fixes for leaving town, character contrast and name labels, and gives every passage the same large stone arch with clear tap space. Towns retain their own style with fewer decorative buildings. The card-free watch release remains **0.1.113**, unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+SD watch release **0.1.118** shows artwork-check/loading progress, retries interrupted overnight OTA checks and disables Built-in updates on SD installations. Saves, monsters and Wi-Fi remain internal. The card-free watch release remains **0.1.113**, unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) - printable US Letter sheet with screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
@@ -106,8 +106,8 @@ The standard OTA keeps artwork built in and requires no card. In Settings → Up
 choose **microSD**, insert a FAT32 card and keep the charger attached to migrate.
 The SD build downloads original, hash-verified graphics over saved Wi-Fi before
 starting the game. Saves, monsters, Wi-Fi and ancestry remain internal. Automatic
-updates remain on the installed storage track; choosing **Built-in** returns to
-card-free artwork. Existing 0.1.110 watches first install the standard update to
+updates remain on the installed storage track. On SD installations, **Built-in**
+is disabled to prevent switching to older card-free software. Existing 0.1.110 watches first install the standard update to
 receive the selector. Never remove the card during gameplay. The game never
 formats cards. Missing or damaged artwork opens recovery instead of resetting saves.
 

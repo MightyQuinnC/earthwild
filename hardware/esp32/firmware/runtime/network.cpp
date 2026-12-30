@@ -1,5 +1,6 @@
 #include "network.hpp"
 #include "update_track.hpp"
+#include "night_update_policy.hpp"
 #include "bsp/esp-bsp.h"
 #ifdef CONFIG_BSP_SD_FORMAT_ON_MOUNT_FAIL
 #error "Updates must never format an SD card"
@@ -51,6 +52,8 @@ NetworkStatus status{};
 WifiScan scanStatus{};
 std::atomic<bool> externalPower{false},autoJob{false},autoPending{false},autoInstallAllowed{false},stagedAutomatic{false};
 std::uint64_t chargeRetryAt=0;
+NightUpdatePolicy nightPolicy;
+std::uint64_t completedAutoSlot=~std::uint64_t(0);
 std::atomic<bool> scanning{false};
 std::atomic<bool> worker{false};
 esp_timer_handle_t reconnectTimer=nullptr;
@@ -58,8 +61,7 @@ WifiRetry retry;
 std::atomic<bool> radioReady{false},idleRadio{false};
 std::atomic<int> appliedRadioMode{-1};
 std::atomic<std::int64_t> setupDeadline{0};
-bool sntpReady=false,restAutoChecked=false;
-std::uint64_t lastAutoNight=~std::uint64_t(0);
+bool sntpReady=false;
 void applyRadioPower(){
  if(!radioReady||worker)return;
  const auto mode=idleRadio.load()?WIFI_PS_MAX_MODEM:WIFI_PS_MIN_MODEM;
@@ -159,7 +161,7 @@ bool parseSigned(const std::string& envelope,Release& out) {
   cJSON_Delete(json);return ok;
 }
 bool fetchRelease(Release& next){
-  std::string url=CONFIG_HW_UPDATE_URL;const auto slash=url.find_last_of('/');if(jobSd&&slash!=std::string::npos)url=url.substr(0,slash+1)+"manifest-sd.json";auto client=clientFor(url.c_str());std::string body;
+  std::string url=CONFIG_HW_UPDATE_URL;const auto slash=url.find_last_of('/');if(jobSd&&slash!=std::string::npos)url=url.substr(0,slash+1)+"manifest-sd.json";url+=(url.find('?')==std::string::npos?"?":"&");url+="check="+std::to_string(kReleaseBuild)+"-"+std::to_string(esp_timer_get_time());auto client=clientFor(url.c_str());if(client)esp_http_client_set_header(client,"Cache-Control","no-cache");std::string body;
   const bool ok=client&&get(client,body)&&parseSigned(body,next);
   if(client){esp_http_client_close(client);esp_http_client_cleanup(client);}return ok;
 }
@@ -200,7 +202,7 @@ void checkTask(void*) {
     stage(UpdateStage::Available,"Update available");
     ESP_LOGI("hw_update","Verified release %s build %lu",next.version,static_cast<unsigned long>(next.build));
   }
-  if(!ok||!updateOffered(kReleaseBuild,compiledSd,next.build,next.sd))autoPending=false;
+  // The game task records a completed check; failed work remains retryable.
   finishWorker();vTaskDeleteWithCaps(nullptr);
 }
 #ifdef HW_SD_GRAPHICS
@@ -361,7 +363,7 @@ bool network_init() {
   // Preserve the driver's saved SSID/password across OTA and power cycles.
   if(esp_wifi_set_storage(WIFI_STORAGE_FLASH)!=ESP_OK)return false;
   if(esp_wifi_set_mode(WIFI_MODE_STA)!=ESP_OK)return false;
-  nvs_handle_t memory;if(nvs_open("hw_net",NVS_READONLY,&memory)==ESP_OK){nvs_get_u64(memory,"last_night",&lastAutoNight);nvs_close(memory);}
+  nvs_handle_t memory;if(nvs_open("hw_net",NVS_READONLY,&memory)==ESP_OK){nvs_get_u64(memory,"last_slot",&completedAutoSlot);nvs_close(memory);}
   wifi_config_t cfg{};
   if(esp_wifi_get_config(WIFI_IF_STA,&cfg)==ESP_OK&&cfg.sta.ssid[0]) {
     portENTER_CRITICAL(&guard);status.configured=true;
@@ -383,15 +385,25 @@ void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,boo
  if(unplugged&&!worker&&!scanning&&setupDeadline.load()<=esp_timer_get_time()/1000)stopRadio();
  if(!network_status().configured||worker||scanning)return;
  const auto current=network_status().update;
- if(autoPending&&current==UpdateStage::Available&&autoInstallAllowed){if(network_install_update(true))autoPending=false;return;}
- std::uint64_t night=0;
- const auto restNight=local/1440+(local%1440<wake?0:1);
- const bool nightDue=overnightRest?(night=restNight,lastAutoNight!=restNight||(!restAutoChecked&&current==UpdateStage::Idle)):automaticUpdateNight(local,bed,wake,asleep,lastAutoNight,night);
- if(autoInstallAllowed&&nightDue){
-  autoPending=true;
-  if(network_check_update(true)){restAutoChecked=overnightRest;lastAutoNight=night;nvs_handle_t memory;if(nvs_open("hw_net",NVS_READWRITE,&memory)==ESP_OK){nvs_set_u64(memory,"last_night",lastAutoNight);nvs_commit(memory);nvs_close(memory);}}else autoPending=false;
-  return;
+ if(!plugged&&stagedAutomatic&&current==UpdateStage::Ready){staged=nullptr;stagedAutomatic=false;autoPending=false;stage(UpdateStage::Available,"Reconnect charger to retry the automatic update.");return;}
+ // Ready belongs to the save/activation path; never replace it with a new check.
+ if(current==UpdateStage::Checking||current==UpdateStage::Downloading||current==UpdateStage::Ready)return;
+ const auto retryNow=std::uint64_t(esp_timer_get_time()/1000);
+ const auto slot=local/30;nightPolicy.observe(slot);
+ if(autoInstallAllowed){
+  if(autoPending&&current==UpdateStage::Current){
+   completedAutoSlot=slot;autoPending=false;nightPolicy.complete();
+   nvs_handle_t memory;if(nvs_open("hw_net",NVS_READWRITE,&memory)==ESP_OK){nvs_set_u64(memory,"last_slot",completedAutoSlot);nvs_commit(memory);nvs_close(memory);}
+  }
+  if(autoPending&&current==UpdateStage::Failed){nightPolicy.failed(retryNow);}
+  if(current==UpdateStage::Available){
+   autoPending=true;if(nightPolicy.due(retryNow)){nightPolicy.started();if(!network_install_update(true)){nightPolicy.failed(retryNow);}}return;
+  }
+  if(completedAutoSlot!=slot&&nightPolicy.due(retryNow)){
+   autoPending=true;nightPolicy.started();if(!network_check_update(true)){nightPolicy.failed(retryNow);}return;
+  }
  }
+ if(unplugged){autoPending=false;}
  const auto now=std::uint64_t(esp_timer_get_time()/1000);
  if(plugged&&!network_status().connected&&now>=chargeRetryAt&&claimWorker()){
   chargeRetryAt=now+60000;autoJob=false;
@@ -411,17 +423,23 @@ bool network_connect(const char* ssid,const char* password) {
   setupDeadline=esp_timer_get_time()/1000+wifiSetupWindowMs;
   return network_check_update();
 }
-bool network_sd_selected(){return selectedSd;}
+bool network_sd_selected(){return updateTrack(false,compiledSd,selectedSd,bsp_sdcard!=nullptr);}
+bool network_storage_allowed(bool sd){bool present=bsp_sdcard!=nullptr;
+#ifdef HW_SD_GRAPHICS
+ present=present&&graphics::mounted()&&!graphics::faulted();
+#endif
+ return updateStorageAllowed(sd,compiledSd,present);}
 bool network_select_sd(bool sd){
- if(worker||scanning||network_status().update==UpdateStage::Ready)return false;
+ if(!network_storage_allowed(sd)||worker||scanning||network_status().update==UpdateStage::Ready)return false;
  selectedSd=sd;autoPending=false;release={};stage(UpdateStage::Idle,sd?"microSD: insert FAT32 card; keep charging.":"Built-in graphics: no card needed.");return true;
 }
 bool network_check_update(bool automatic) {
-  if(!CONFIG_HW_UPDATE_URL[0])return false;
+  if(!CONFIG_HW_UPDATE_URL[0]||network_status().update==UpdateStage::Ready)return false;
   if(!network_status().configured){stage(UpdateStage::Idle,"Save Wi-Fi in Settings first.");return false;}
   if(scanning)return false;
+  if(updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr)&&!network_storage_allowed(true)){stage(UpdateStage::Failed,"Insert a readable microSD card to update.");return false;}
   if(!claimWorker())return false;
-  jobSd=updateTrack(automatic,compiledSd,selectedSd);autoJob=automatic;if(!automatic)autoPending=false;
+  jobSd=updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr);autoJob=automatic;if(!automatic)autoPending=false;
   if(xTaskCreateWithCaps(checkTask,"update_check",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS) {
     finishWorker();stage(UpdateStage::Failed,"Not enough update memory");
     ESP_LOGE("hw_update","Check task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
@@ -429,9 +447,10 @@ bool network_check_update(bool automatic) {
 }
 bool network_install_update(bool automatic) {
   if(network_status().update!=UpdateStage::Available||!network_status().configured||scanning) return false;
+  if(updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr)&&!network_storage_allowed(true)){stage(UpdateStage::Failed,"Insert a readable microSD card to update.");return false;}
   if(!claimWorker())return false;
   setupDeadline=0; // Installing consumes the setup lease; radio closes when done on battery.
-  jobSd=updateTrack(automatic,compiledSd,selectedSd);autoJob=automatic;stagedAutomatic=automatic;if(!automatic)autoPending=false;
+  jobSd=updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr);autoJob=automatic;stagedAutomatic=automatic;if(!automatic)autoPending=false;
   if(xTaskCreate(installTask,"update_install",7168,nullptr,3,nullptr)!=pdPASS) {
     finishWorker();stage(UpdateStage::Failed,"Not enough download memory");
     ESP_LOGE("hw_update","Download task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
@@ -444,6 +463,7 @@ bool network_activate_update() {
 
 namespace hw {
 bool network_prepare_deep_sleep(){
+ if(autoInstallAllowed&&autoPending)return false;
  if(!claimWorker())return false;
  const auto update=network_status().update;if(update==UpdateStage::Checking||update==UpdateStage::Downloading||update==UpdateStage::Ready){worker=false;return false;}
  externalPower=false;if(reconnectTimer)esp_timer_stop(reconnectTimer);const bool stopped=stopRadio();worker=false;return stopped;

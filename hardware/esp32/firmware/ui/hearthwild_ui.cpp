@@ -3732,7 +3732,7 @@ void draw_panel() {
   case Panel::Updates:
     if (g.hooks.update_status)
       label(p, g.hooks.update_status(), 8, 6, 310);
-    if(g.hooks.update_select_sd){const bool sd=g.hooks.update_sd_selected&&g.hooks.update_sd_selected();button(p,sd?"Built-in":"Built-in *",6,92,145,56,Command::UpdateStorage,0);button(p,sd?"microSD *":"microSD",173,92,145,56,Command::UpdateStorage,1);}
+    if(g.hooks.update_select_sd){const bool sd=g.hooks.update_sd_selected&&g.hooks.update_sd_selected();auto* internal=button(p,sd?"Built-in":"Built-in *",6,92,145,56,Command::UpdateStorage,0);auto* external=button(p,sd?"microSD *":"microSD",173,92,145,56,Command::UpdateStorage,1);if(g.hooks.update_storage_allowed){for(auto* choice:{internal,external}){lv_obj_set_style_bg_color(choice,lv_color_hex(0x424747),LV_STATE_DISABLED);lv_obj_set_style_border_color(choice,lv_color_hex(0x626767),LV_STATE_DISABLED);lv_obj_set_style_opa(choice,LV_OPA_40,LV_STATE_DISABLED);}if(!g.hooks.update_storage_allowed(false))lv_obj_add_state(internal,LV_STATE_DISABLED);if(!g.hooks.update_storage_allowed(true))lv_obj_add_state(external,LV_STATE_DISABLED);}}
     button(p, LV_SYMBOL_REFRESH, 6, 160, 145, 48, Command::UpdateCheck);
     if (g.hooks.update_available && g.hooks.update_available())
       button(p, LV_SYMBOL_DOWNLOAD, 173, 160, 145, 48, Command::UpdateInstall, 0, 0, true);
@@ -5680,7 +5680,7 @@ void command(Command c, int a, int b) {
     open(Panel::Settings);
     break;
   case Command::UpdateStorage:
-    if(g.hooks.update_select_sd){g.hooks.update_select_sd(a!=0);}
+    if(g.hooks.update_select_sd&&(!g.hooks.update_storage_allowed||g.hooks.update_storage_allowed(a!=0))){g.hooks.update_select_sd(a!=0);}
     g.dirty=true;break;
   case Command::UpdateCheck:
     if (g.hooks.check_updates)

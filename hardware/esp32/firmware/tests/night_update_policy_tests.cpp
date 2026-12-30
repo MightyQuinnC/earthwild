@@ -1,0 +1,5 @@
+#include "../runtime/night_update_policy.hpp"
+#include "../board/night_probe.hpp"
+#include <cassert>
+#include <cstdio>
+int main(){hw::NightUpdatePolicy p;p.observe(700);assert(p.due(0));p.started();p.failed(1000);assert(p.retryAt==61000&&!p.due(60999)&&p.due(61000));p.failed(6000);assert(p.retryAt==61000);p.started();p.failed(61000);assert(p.retryAt==241000);p.started();p.failed(241000);assert(p.retryAt==841000);for(unsigned n=0;n<20;++n){p.started();p.failed(1000000);assert(p.retryAt==2800000);}p.complete();assert(!p.failures&&!p.failedState&&p.due(0));p.observe(701);assert(p.slot==701&&!p.failures);assert(hw::nightProbe(1000,20000,true,true,2800)==hw::NightProbeAction::KeepSleeping);assert(hw::nightProbe(2800,20000,true,true,2800)==hw::NightProbeAction::ChargerService);assert(hw::nightProbe(2800,20000,true,false,2800)==hw::NightProbeAction::KeepSleeping);puts("PASS retry60/180/600/1800-second cap, no repeated failure deferral, completion/reset and plugged-only half-hour charger service");}

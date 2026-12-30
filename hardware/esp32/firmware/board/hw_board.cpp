@@ -65,7 +65,7 @@ void touchRead(lv_indev_t* input,lv_indev_data_t* data){
 struct NightContext{uint32_t magic;int64_t untilRaw,serviceAfter;};
 RTC_DATA_ATTR NightContext nightContext{};
 constexpr uint32_t NIGHT_MAGIC=0x45574e31;
-bool nightUserWake=false;
+bool nightUserWake=false,nightMaintenanceBoot=false;
 std::atomic<unsigned> screenBrightness{50};
 hw::MotionFifo motionFifo;hw::LiveAccel liveAccel;hw::MotionRecovery motionRecovery;
 std::atomic<bool> bufferedReady{false},motionAvailable{false};
@@ -269,8 +269,10 @@ extern "C" esp_err_t hw_board_init(void){
 }
 extern "C" bool hw_board_poll_event(hw_board_event_t *event,uint32_t timeout_ms){
  if(!initialized||!event)return false;
- if(touchWakePending.exchange(false)&&!screen_awake.load()){*event={HW_BOARD_TOUCH_WAKE,esp_timer_get_time()};return true;}
- return xQueueReceive(events,event,pdMS_TO_TICKS(timeout_ms))==pdTRUE;
+ if(touchWakePending.exchange(false)&&!screen_awake.load()){*event={HW_BOARD_TOUCH_WAKE,esp_timer_get_time()};if(nightMaintenanceBoot)nightUserWake=true;return true;}
+ const bool received=xQueueReceive(events,event,pdMS_TO_TICKS(timeout_ms))==pdTRUE;
+ if(received&&nightMaintenanceBoot&&(event->type==HW_BOARD_PWR_SHORT||event->type==HW_BOARD_TOUCH_WAKE))nightUserWake=true;
+ return received;
 }
 extern "C" bool hw_board_gui_lock(uint32_t timeout_ms){return initialized&&bsp_display_lock(timeout_ms);}
 extern "C" void hw_board_gui_unlock(void){bsp_display_unlock();}
@@ -420,6 +422,7 @@ extern "C" esp_err_t hw_board_vibrate(unsigned duration_ms){
 }
 
 extern "C" bool hw_board_overnight_user_wake(void){return nightUserWake;}
+extern "C" bool hw_board_overnight_maintenance_boot(void){return nightMaintenanceBoot&&!nightUserWake;}
 extern "C" esp_err_t hw_board_motion_pause(bool paused){
  if(!motionAvailable)return ESP_ERR_NOT_SUPPORTED;
  BusLock lock;if(!lock)return ESP_ERR_TIMEOUT;
@@ -441,7 +444,7 @@ extern "C" esp_err_t hw_board_overnight_sleep(unsigned seconds,bool plugged){
  if(hw_board_set_screen_awake(false)!=ESP_OK)return ESP_FAIL;
  if(hw_board_motion_pause(true)!=ESP_OK)return ESP_FAIL;
  (void)hw_board_vibrate(0);gpio_set_level(BSP_POWER_AMP_IO,0);
- nightContext={NIGHT_MAGIC,ms/1000+seconds,plugged?ms/1000+seconds:ms/1000};
+ nightContext={NIGHT_MAGIC,ms/1000+seconds,plugged?ms/1000+std::min(seconds,1800u):ms/1000};
  ESP_LOGI(TAG,"Overnight deep sleep: %u seconds to wake, charger probe <=300s",seconds);
  esp_deep_sleep_start();return ESP_FAIL;
 #else
@@ -465,7 +468,7 @@ extern "C" void hw_board_overnight_boot(void){
  rtc.dev_handle=nullptr;status.rtc_available=false;if(bus_mutex){vSemaphoreDelete(bus_mutex);bus_mutex=nullptr;}
  const auto decision=hw::nightProbe(ms/1000,nightContext.untilRaw,valid,plugged,nightContext.serviceAfter);
  if(decision==hw::NightProbeAction::Resume){nightContext.magic=0;return;}
- if(decision==hw::NightProbeAction::ChargerService)return;
+ if(decision==hw::NightProbeAction::ChargerService){nightMaintenanceBoot=true;return;}
  // Failed charger read is retried at the next bounded timer wake, not treated
  // as a reason to run the game all night. PWR can always wake the CPU.
  esp_sleep_enable_ext0_wakeup(GPIO_NUM_10,1);

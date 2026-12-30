@@ -168,3 +168,6 @@ clang++ -std=c++17 -Wall -Wextra -Werror -Icore tests/town_routes_tests.cpp -o "
 "$out/town-routes-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/coastal_map_tests.cpp -o "$out/coastal-map-tests"
 "$out/coastal-map-tests"
+clang++ -std=c++17 -Wall -Wextra -Werror tests/night_update_policy_tests.cpp -o "$out/night-update-policy-tests"
+"$out/night-update-policy-tests"
+python3 tests/update_manifest_cache_tests.py

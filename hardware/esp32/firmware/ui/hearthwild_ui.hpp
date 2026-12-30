@@ -68,6 +68,7 @@ struct UiHooks {
   void (*install_update)() = nullptr;
   bool (*update_sd_selected)() = nullptr;
   bool (*update_select_sd)(bool) = nullptr;
+  bool (*update_storage_allowed)(bool) = nullptr;
   bool (*update_available)() = nullptr;
   const char *(*network_status)() = nullptr;
   const char *(*update_status)() = nullptr;

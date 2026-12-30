@@ -760,7 +760,7 @@ extern "C" void app_main() {
     UiHooks hooks{};hooks.responsive_input=true;hooks.monotonic_us=[]()->std::uint64_t{return esp_timer_get_time();};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.breed_options=[](unsigned char a,unsigned char b){return breedingSpellOptions(game,a,b,archiveAvailable?&familyArchive:nullptr);};hooks.set_clock=setClock;
     hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
-    hooks.update_sd_selected=hw::network_sd_selected;hooks.update_select_sd=hw::network_select_sd;hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;
+    hooks.update_sd_selected=hw::network_sd_selected;hooks.update_select_sd=hw::network_select_sd;hooks.update_storage_allowed=hw::network_storage_allowed;hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;
     hooks.display_brightness=[](){return hw_board_get_brightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){const auto status=hw_board_set_brightness(percent,persist);return status==ESP_OK?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved. Try again.");};
     hooks.display_sleep=[](){setScreen(false);};
     hooks.reset_game=[](){Result r{};if(linkTrades.pending()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Reconnect your Link to resolve the saved trade first.");return r;}const auto updating=hw::network_status().update;
@@ -797,6 +797,9 @@ extern "C" void app_main() {
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&(((1ull<<46)-1)|(1ull<<49));};hooks.claim_hint=claimHint;
     hooks.birthday_due=birthdayDue;hooks.birthday_card=birthdayCard;hooks.birthday_years=birthdayYears;hooks.acknowledge_birthday=acknowledgeBirthday;
     hw_ui_init(&game,hooks);
+#ifdef HW_SD_GRAPHICS
+    hw::graphics_bootstrap_finish();
+#endif
     ESP_LOGI(TAG,"Earthwild UI ready: setupComplete=%u",static_cast<unsigned>(game.settings.setupComplete));
     setScreen(!nightRest||hw_board_overnight_user_wake());
     if(!nightRest)hw_board_vibrate(90); // Startup event, never a raw button pulse or overnight maintenance alert.
