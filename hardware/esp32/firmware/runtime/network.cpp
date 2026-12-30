@@ -200,13 +200,25 @@ void checkTask(void*) {
 #ifdef HW_SD_GRAPHICS
 std::string graphicsBase(){std::string base=CONFIG_HW_UPDATE_URL;const auto slash=base.find_last_of('/');return slash==std::string::npos?std::string{}:base.substr(0,slash+1)+"graphics/";}
 struct GraphicsFetch:graphics::Fetch {
+ esp_http_client_handle_t client=nullptr;
+ void close(){if(client){esp_http_client_close(client);esp_http_client_cleanup(client);client=nullptr;}}
+ ~GraphicsFetch(){close();}
  bool fetch(const graphics::Entry& entry,graphics::Sink& sink)override{
-  const auto url=graphicsBase()+graphics::hex(entry.sha)+".bin";auto client=clientFor(url.c_str());bool ok=client&&esp_http_client_open(client,0)==ESP_OK;
-  if(ok){const auto size=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(size<0||size==entry.size);}
+  const auto url=graphicsBase()+graphics::hex(entry.sha)+".bin";bool ok=false;
+  // Reuse a TLS connection only after the preceding response was fully read.
+  // A server-closed idle connection is retried before writing any file bytes.
+  for(unsigned attempt=0;attempt<2&&!ok;++attempt){
+   if(client){if(esp_http_client_set_url(client,url.c_str())!=ESP_OK)close();}
+   if(!client)client=clientFor(url.c_str());
+   ok=client&&esp_http_client_open(client,0)==ESP_OK;
+   if(ok){const auto size=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(size<0||size==entry.size);}
+   if(!ok)close();
+  }
   std::unique_ptr<unsigned char,decltype(&heap_caps_free)> buffer(static_cast<unsigned char*>(heap_caps_malloc(4096,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)),heap_caps_free);ok=ok&&bool(buffer);unsigned received=0;
   while(ok&&received<entry.size){if(autoJob&&!externalPower){ok=false;break;}const auto n=esp_http_client_read(client,reinterpret_cast<char*>(buffer.get()),std::min<unsigned>(4096,entry.size-received));if(n<=0){ok=false;break;}ok=sink.write(buffer.get(),n);received+=n;vTaskDelay(1);}
   if(ok){unsigned char extra;ok=received==entry.size&&esp_http_client_read(client,reinterpret_cast<char*>(&extra),1)==0&&esp_http_client_is_complete_data_received(client);}
-  if(client){esp_http_client_close(client);esp_http_client_cleanup(client);}return ok;
+  if(!ok){close();}
+  return ok;
  }
 };
 void graphicsProgress(unsigned done,unsigned count){if(done==1||done==count||done%50==0)ESP_LOGI("hw_graphics","Verified artwork %u/%u",done,count);stage(UpdateStage::Downloading,"Downloading / verifying artwork",count?done*100/count:0);}
