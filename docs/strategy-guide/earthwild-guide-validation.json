@@ -5,14 +5,14 @@
   "spells": 26,
   "cookbook_pages": 7,
   "ordinary_bag_items": 15,
-  "version": "0.1.112",
-  "source_commit": "3f7efb6438e243fd4a37006c040d85c4042413fc",
+  "version": "0.1.113",
+  "source_commit": "69f943b188f32de3ef3637683f6b4c493711da4c",
   "inputs_sha256": {
     "assets/title/earthwild-cover-chapter-1.png": "f61f3191ef6a2e0f0bf4d9e028220455d28d59a6ec7bf1804556596b499e1cee",
     "assets/travelers/trail-travelers.png": "f000029494273840262a9bbb78276e9de0f68237996c22620388c26427a15c06",
-    "docs/strategy-guide/build.py": "7a067775beefe2f72c29fc46269a132e98ca4db2960a17c1da4be8d2efda0066",
+    "docs/strategy-guide/build.py": "1b0d4aa2e686335dd6c51745ae49eefe9a45528c4c46e0b4d41ff11be00f5511",
     "docs/strategy-guide/check.py": "2461136b8094885184404bc2784ec536d655d575ec4275d5ad02b15188e21f0f",
-    "hardware/esp32/firmware/CMakeLists.txt": "72782ec13d0f030dd95891523de40d8c0cbe4a0104bd9f746817f6c3483ba934",
+    "hardware/esp32/firmware/CMakeLists.txt": "cfccead1a153639955202414bce23258861667f36a169e7b3e428e17ce7f9ea0",
     "hardware/esp32/firmware/art/nythera/artwork.json": "7040e93f9f9050f910d289e693c47083da0ff7d6845246314cba763774c83d7d",
     "hardware/esp32/firmware/art/nythera/conversion-manifest.json": "2f7d1d4f3fd8e37c1af94756c9f0c1574de7771bcf6e4076d011da34e117950d",
     "hardware/esp32/firmware/art/nythera/female.png": "db646b72ab688f350b710a42601e56fd261a88e15a5717554bbb96f6189f690d",
@@ -39,6 +39,7 @@
     "hardware/esp32/firmware/runtime/breeding_gifts.hpp": "7800c4618df194fa8b93363e110a15315289d655d0f3bcd6709690ffd35f73f9",
     "hardware/esp32/firmware/runtime/confirmed_checkpoint.hpp": "b2865c833ccb5594583e75d29b7977ef63f7a073f28a164912c486e15b92e777",
     "hardware/esp32/firmware/runtime/daily_bond.hpp": "9b111352c7db22b0e38dd4314aadff4bbdbb9f285d38393b2ecd3a78c94e4779",
+    "hardware/esp32/firmware/runtime/device_memory.hpp": "3440eaaa857fd6fc92a2e19896919aec915e92b48106b8ae71836091bb15cd9a",
     "hardware/esp32/firmware/runtime/discovery_hints.hpp": "f9a8649d8ebdc7a07d91b6fe38ebd736a1457823fd8fff7c24e500a7e01acf2f",
     "hardware/esp32/firmware/runtime/encounter_contact.hpp": "4f00aaff0aff205abe31784abb7e0c03155aa7bbe92b8b1568afe35e419ddf70",
     "hardware/esp32/firmware/runtime/factory_reset.cpp": "f122bdd4a08d2a4dbc7f5dac5d3caca5e632d503177e208dd2a0719c57bdced0",
@@ -61,8 +62,8 @@
     "hardware/esp32/firmware/runtime/link_trade.hpp": "fb280c6fc75134ba413de936a1c7593d919573d2df6a1964c9ebc4ff97f0cf8c",
     "hardware/esp32/firmware/runtime/link_view.hpp": "bc38d3e4efb37f2ef27155778ffb54404c4ad4882af18013a5197b9990c982ff",
     "hardware/esp32/firmware/runtime/monster_banter.hpp": "ab8f09d946f57ddcdc4657a2ef8c7d881881dfa02f5f00bb62cb54e87e7e6b18",
-    "hardware/esp32/firmware/runtime/network.cpp": "afee1140260814bb45961da6847cb4d8f98bdad4f9d4026957fd825d22f8e888",
-    "hardware/esp32/firmware/runtime/network.hpp": "06a29bc85c7784c42be11822478af9cea77c803ae08b6e93523c12389e7c2da0",
+    "hardware/esp32/firmware/runtime/network.cpp": "55d6c395da6a32e70a611959bb38ce662ae9edc97975e6934adc658791b1d606",
+    "hardware/esp32/firmware/runtime/network.hpp": "3fcc342904ecf9ff2b1f01bc3ff1f9d458aa8150829911b9f265059bc76a35fd",
     "hardware/esp32/firmware/runtime/nvs_archive.cpp": "f15193ccc14c6c505bef5a13bfbbe32c9a05f86a7bf4d7cfb2f7ba5bb6508ebf",
     "hardware/esp32/firmware/runtime/nvs_archive.hpp": "fb33d55b5ec987c22d3c1a0e3026a2907ca9d425e628ad2f49d77f1627755e92",
     "hardware/esp32/firmware/runtime/nvs_platform.cpp": "620451a623cf0ce185aff231a6eeb46f79c7aaa80d92d4a758898e449fc5af16",
@@ -105,8 +106,8 @@
     "hardware/esp32/firmware/ui/generated/nythera-assets.cpp": "0e48bf3f5dd3e4ab521e4de74d773b294ceff2d4ec8584bd08af012772d18711",
     "hardware/esp32/firmware/ui/generated/nythera-assets.h": "b4013b410422fc7cbe32a6efb5de82e8c5816a1a4cf9925f4386d15de2541edf",
     "hardware/esp32/firmware/ui/generated/travelers.inc": "cd7d407e4e5d94244410b825e52e2e43f67e0cb98ed625b082f446873186dd39",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "82d1aae1c9bf066ce9bb6e215b897180f25d49871bf4a8fb5782deb509d042fc",
-    "hardware/esp32/firmware/ui/hearthwild_ui.hpp": "5569b3e1aba1b6e9c674e79e41fff8d4627de6eb62236d78ead5b1f80b8a97ed",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "59e257fbb8e8b0269f22abf95c78133491e187d52cbd51559470dca109b7e182",
+    "hardware/esp32/firmware/ui/hearthwild_ui.hpp": "ddeab4834ba19bfe4db5f38277c2c929fb68e0e938b81069c5c39cda39b6a4f8",
     "hardware/esp32/firmware/ui/level_progress.hpp": "a8b6ce2081e32fc753ea515d7047f78702637570d5849d0e1979d6bb81b99a43",
     "hardware/esp32/firmware/ui/silverdrop.hpp": "2b06997038246208401736efb8839de894e1c3c47a521c9ee7608b39f01d3c98",
     "hardware/esp32/firmware/ui/sky_light.hpp": "7919529b5ca5ef206585072a9ceeec097308a32525c2b302fa99283e195fe6a6",
@@ -123,7 +124,7 @@
     "hardware/esp32/firmware/web/index.html": "293bfdb794725475c95f91f5720ec172bea6dc939e1bc82b51a79c34aec931c9",
     "hardware/esp32/firmware/web/phone.html": "d39a2b9212e4d311125733ff3a8ada143b445124334f883ec03f1f0c60d431cf",
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
-    "hardware/esp32/firmware/web/wasm_main.cpp": "c1f923dc64fd0e2f4b14e00ca0298cd7f4cdc2c8592291ac3a13fd40cbce5b4e"
+    "hardware/esp32/firmware/web/wasm_main.cpp": "3603eaf4377265a11e418250248d6f93d3268f33e268945fbfbb417264c18532"
   },
-  "pdf_sha256": "ce628b2aa0d81a4e566525ac8b147ded8f01822fe2eb02b28fe9fdf44d544997"
+  "pdf_sha256": "0b89748eca296da4594950ee984f5212427ea6559d7e805b7d7be6946e32c0f7"
 }
