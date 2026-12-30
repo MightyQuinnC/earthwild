@@ -4,10 +4,10 @@ if(HEARTHWILD_SD_GRAPHICS)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${hw_graphic_inputs} "${CMAKE_CURRENT_SOURCE_DIR}/../tools/build_graphics_store.py")
   set(hw_sd_assets "${CMAKE_BINARY_DIR}/sd-assets")
   execute_process(COMMAND "${PYTHON}" "${CMAKE_CURRENT_SOURCE_DIR}/../tools/build_graphics_store.py" --output "${hw_sd_assets}" COMMAND_ERROR_IS_FATAL ANY)
-  set(hw_graphics_cpp "${hw_sd_assets}/sd-generated/assets.cpp" "${hw_sd_assets}/sd-generated/mood-assets.cpp" "${hw_sd_assets}/sd-generated/player-assets.cpp" "${hw_sd_assets}/sd-generated/nythera-assets.cpp")
+  set(hw_graphics_cpp "${hw_sd_assets}/sd-generated/assets.cpp" "${hw_sd_assets}/sd-generated/mood-assets.cpp" "${hw_sd_assets}/sd-generated/player-assets.cpp" "${hw_sd_assets}/sd-generated/nythera-assets.cpp" "${hw_sd_assets}/sd-generated/town-assets.cpp")
   set(hw_sd_sources "../runtime/graphics_store.cpp" "../runtime/graphics_device.cpp" "../runtime/graphics_bootstrap.cpp")
 else()
-  set(hw_graphics_cpp "../ui/generated/assets.cpp" "../ui/generated/mood-assets.cpp" "../ui/generated/player-assets.cpp" "../ui/generated/nythera-assets.cpp")
+  set(hw_graphics_cpp "../ui/generated/assets.cpp" "../ui/generated/mood-assets.cpp" "../ui/generated/player-assets.cpp" "../ui/generated/nythera-assets.cpp" "../ui/generated/town-assets.cpp")
 endif()
 idf_component_register(
   SRCS "app_main.cpp" "../core/hearthwild.cpp" "../core/family_archive.cpp" "../runtime/save_journal.cpp" "../runtime/factory_reset.cpp"

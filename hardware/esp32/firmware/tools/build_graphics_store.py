@@ -23,7 +23,7 @@ def build(output):
    data=bytes(int(n,16 if n.lower().startswith('0x') else 10) for n in re.findall(r'0[xX][0-9a-fA-F]+|[0-9]+',match[2]));rows[match[1]]=(match,data)
   return text,rows
  # Existing pixel-RLE streams are copied byte for byte; no re-encoding.
- for name in ['assets.cpp','mood-assets.cpp','nythera-assets.cpp']:
+ for name in ['assets.cpp','mood-assets.cpp','nythera-assets.cpp','town-assets.cpp']:
   text,rows=arrays(name)
   assert rows,('No byte arrays',name)
   for symbol,(match,data) in reversed(list(rows.items())):

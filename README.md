@@ -1,5 +1,7 @@
 # Earthwild
 
+SD watch release **0.1.114** adds distinct town layouts, hero-specific broken ships, lantern-gated Hearth neighborhoods and daily-goal repair stages. The card-free watch release remains **0.1.113**, unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) - printable US Letter sheet with screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
 [Chapter One Strategy Guide (PDF)](docs/strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) - items, cooking, breeding, monsters, spells and story. **Contains spoilers.** [Guide maintenance](docs/strategy-guide/README.md).
@@ -10,11 +12,11 @@ ESP32 handheld preview: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.
 
 The current game uses the shared C++17 core and LVGL touchscreen in
 [hardware/esp32/firmware](hardware/esp32/firmware/README.md). ESP32 firmware and the
-browser playtest compile the same rules, art, and interface. There are 20 species,
-14 breeding recipes, one Baby slime starter, three towns, walking encounters,
-care games, sleep schedules, and lifelong breeding families. Monsters reach
-level 100 and learn three natural spells at saved, randomized levels, with
-three more inherited slots. All 23 spells have fixed effects and MP costs.
+browser playtest compile the same rules, art, and interface. There are 22 species,
+15 special breeding recipes, an Adult Lv 30 slime starter, three towns, walking
+encounters, care games, sleep schedules and lifelong breeding families. Monsters
+reach level 100 and learn natural spells at saved, randomized levels; breeding
+lets you choose inherited spells. All 26 spells have fixed base power and MP costs.
 Species and spells carry one-to-four-star rarity ranks, including a secret
 unicorn and its exclusive spell.
 

@@ -50,6 +50,7 @@ struct UiHooks {
   bool (*link_owned)() = nullptr;
   const char* (*device_info)() = nullptr;
   const char* (*memory_info)(unsigned row) = nullptr;
+  unsigned (*town_repair_stage)(unsigned town) = nullptr;
   Result (*rename_pet)(EntityId, const char*) = nullptr;
   Result (*cook_home)(unsigned recipe) = nullptr;
   unsigned (*chest_count)(unsigned item) = nullptr;

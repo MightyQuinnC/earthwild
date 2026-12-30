@@ -233,13 +233,25 @@ add('Gondwanaland is the place people remember through stories: humans and monst
 add('<b>Lanternford:</b> Mallow is a proud former festival champion who has forgotten how to share the spotlight. Fern is its weary sporting rival; Mara knows its enormous appetite. The challenge restarts the lantern festival. An old festival sketch offers a lead toward Gondwanaland.')
 add('<b>Copperbell:</b> Ticktock is a precise, superior craftsperson who kept the workshop alive alone and stopped trusting anyone else to work. Neri wants a second bench; Tobin brings the tools back. Defeat earns grudging respect. Ticktock remains exacting even after accepting a partner.')
 add('<b>Mossmarket:</b> Ruckus is a loud, playful dock protector whose feats turned into crowd-pleasing contests. Iona needs quiet around the nursery; Orrin welcomes the less boisterous arrivals. After the match they channel its strength into dock repairs. An incomplete skyship log points beyond the clouds toward Gondwanaland.')
-add('Hearth gains two neighbours per relit town: Wren and Bud, Ada and Clink, then Finn and Ripple. Each has unique dialogue, changing with rebuilding. Older saves with relit towns gain these residents automatically.',True)
+add('Hearth opens its north, east and west passages as Lanternford, Copperbell and Mossmarket are relit. Wren and Bud move to North Gardens, Ada and Clink to East Makers’ Lane, and Finn and Ripple to West Waterside. Their cottages and separate neighborhoods keep the main courtyard clear. Older saves use their existing lantern progress; no new unlock is lost.',True)
 H('The intended long-game reveal - not a playable ending yet')
 box('The search is for a place, but the lasting answer is what the companions and communities build together. Gondwanaland is the home taking shape through trust, care and shared lives. Chapter One should hint at this; it should not announce the answer to the player at the beginning.')
-add('The monster-taught Link project is playable. Future plans include travel inventions that open the sea and mountains. The planned hero-linked branches are water travel for the girl hero and air travel for the boy hero. These are future expansion ideas. This build includes watch-to-watch battles and trading. The sea/air quest lines remain future plans.')
+add('The monster-taught Link, battles, trading and breeding are playable. The boy sees only Copperbell’s broken spaceship; the girl sees only Mossmarket’s broken submarine. Both can inspect their own wreck. Townspeople tell each hero rumors of the other hero befriending monsters and rebuilding a ship to search for Gondwanaland. Rebuilding the hero’s own ship will begin Chapter Two; ship construction and travel are future content, not unlocked by daily town goals.')
 H('Reference and version boundary')
 add(f'Source: MightyQuinnC/earthwild, main, commit {SOURCE_COMMIT}. Rules checked in core/hearthwild.cpp and .hpp; cooking in runtime/home_supplies.hpp; NPC knowledge in runtime/discovery_hints.hpp; opening and town dialogue in ui/hearthwild_ui.cpp and runtime/opening_story.hpp; save protections in runtime/save_journal.cpp. These paths are relative to hardware/esp32/firmware.',True)
 add(f'This guide describes {VERSION}, including its current rarity assignments, learning windows, costs and breeding rules. Saves commit at tile changes, level-ups, battle results and important transactions, without a periodic timer. Two alternating internal copies protect interrupted saves; a crash may lose progress since the last checkpoint. Reset Game erases your progress.',True)
+
+page('Towns built together','17 / SD TOWNS, GOALS AND HEARTH PASSAGES')
+add('This town-artwork release is SD-only: 0.1.114. The card-free release stays at 0.1.113. The new grounds, buildings and wrecks download to the SD card; saves, monsters, daily-goal counts, hero choice and lantern progress remain internal.',True)
+photos=[Image(str(OUT/'screenshots'/name),width=148,height=181) for name in ['copperbell-boy.png','mossmarket-girl.png','hearth-courtyard.png']]
+story.append(Table([photos,[Paragraph(n,styles['SmallEW']) for n in ['Boy: Copperbell spaceship','Girl: Mossmarket submarine','Hearth: three new passages']]],colWidths=[168]*3))
+H('Complete daily goals to make visible repairs')
+table(['Completed town goals','What changes'],[['Lantern lit, 0 goals','Humans and monsters begin working together; debris and scaffolds remain.'],['1 goal','Debris clears and paths improve.'],['7 goals','Roof patches and scaffolds come down; streets gain lamps.'],['14 goals','Gardens flourish and a shared community hall opens on the monster side.']],[130,374],True)
+add('Each town uses its own existing daily-request completion count. One reward per town per day remains the rule. Waiting weeks, restarting or changing the clock cannot rebuild a town. Earlier completed goals count immediately. Goals keep counting after 14, leaving room for later projects; this release defines the first three repair milestones. Delivering the separate town-project supplies retains its existing cost and rewards.',True)
+H('Open neighborhoods without crowding Hearth')
+add('North Gardens opens after Lanternford is lit; East Makers’ Lane after Copperbell; West Waterside after Mossmarket. Closed gates explain which lantern is needed. Tap a passage to walk through automatically. Tap cottages or residents to approach and read; B walks to the return gate and brings you back to the home-and-stable courtyard.')
+H('Inspect your hero’s wreck')
+add('Tap the wreck to see a brief flash, then walk over and read “It looks broken.” The boy never sees the submarine; the girl never sees the spaceship. Only townspeople’s stories reveal the other journey. The wrecks stay broken through Chapter One. The new community hall is a shared gathering place, not a ship-repair unlock.')
 
 def decoration(c,doc):
  c.saveState();w,h=doc.pagesize
@@ -253,7 +265,7 @@ class GuideDoc(SimpleDocTemplate):
 path=OUT/'EarthWild-Chapter-One-Strategy-Guide.pdf';doc=GuideDoc(str(path),pagesize=(612,792),leftMargin=54,rightMargin=54,topMargin=52,bottomMargin=55,title='EarthWild - Chapter One Strategy Guide',author='EarthWild',subject=f'{VERSION} items, cooking, breeding, monsters and story')
 doc.build(story,onFirstPage=decoration,onLaterPages=decoration)
 reader=PdfReader(str(path));texts=[p.extract_text() for p in reader.pages];alltext='\n'.join(texts)
-assert len(reader.pages)==17,(len(reader.pages),[t[:60] for t in texts])
+assert len(reader.pages)==18,(len(reader.pages),[t[:60] for t in texts])
 for name in [s['name'] for s in species]+[s['name'] for s in spells]+['Revival seed','Trail stew','Glazed Meat','Star Roast','Gondwanaland','Compatibility']:assert name in alltext,name
 (OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':len(species),'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':15,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
 print(path);print('Validated',len(reader.pages),'pages, 22 species, 15 special breeding recipes, 26 spells and 7 cookbook pages.')

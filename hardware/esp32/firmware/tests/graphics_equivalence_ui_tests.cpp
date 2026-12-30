@@ -21,4 +21,6 @@ int main(){lv_init();
  SCENE(homeRoomImage);SCENE(innRoomImage);SCENE(innExteriorImage);SCENE(homeExteriorImage);SCENE(campSceneImage);SCENE(homeYardImage);
  for(unsigned i=0;i<9;++i){std::snprintf(key,sizeof(key),"world-%u",i);emit(key,worldSceneImageFrames[i]);trim();}
  for(unsigned i=0;i<5;++i){std::snprintf(key,sizeof(key),"traveler-%u",i);emit(key,travelerImages[i]);trim();}
+ for(unsigned i=0;i<16;++i){std::snprintf(key,sizeof(key),"town-building-%u",i);emit(key,art::town_building(i));art::trim_town_cache(0);}
+ for(unsigned i=0;i<3;++i){std::snprintf(key,sizeof(key),"town-ground-%u",i);emit(key,art::town_ground_image(i));art::trim_town_cache(0);}
  emit("title",art::title_cover());art::release_title();std::fclose(out);std::printf("PASS %u image dimensions/formats/pixel CRC records written for embedded-vs-SD comparison\n",count);}

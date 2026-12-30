@@ -1,4 +1,8 @@
 #include "care_tween.hpp"
+#include "../runtime/town_layout.hpp"
+#include "../runtime/town_rebuilding.hpp"
+#include "../runtime/hero_travel_story.hpp"
+#include "generated/town-assets.h"
 #include "../runtime/hearth_residents.hpp"
 #include "../runtime/link_breeding.hpp"
 #include "../runtime/town_districts.hpp"
@@ -249,6 +253,7 @@ enum class Command {
   BirthdayOpen,
   BirthdayClose,
   BirthdayShare,
+  HearthGate, HearthCottage, TownWreckTap, TownHallTap,
   BirthdayScroll, EncounterPause, LevelNext, LevelDismiss
 };
 enum class SetupStep : unsigned char { Wifi, Profile, Name, Date, Time, Zone, Dst, Sleep, Wake, Birthday, Sound, Ready };
@@ -392,6 +397,8 @@ struct Context {
   bool noticeMore=false,storyMore=false;
   int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 40;
   int town = -1, travelTown = 0;
+  unsigned hearthArea=0;
+  lv_obj_t* hearthGates[4]{};lv_obj_t* hearthCottages[2]{};lv_obj_t* townWreck=nullptr;lv_obj_t* townWreckImage=nullptr;lv_obj_t* townHall=nullptr;
   bool monsterDistrict=false, districtTransition=false;
   lv_obj_t* districtDoor=nullptr;lv_obj_t* districtVisitor=nullptr;
   int travelCell = 40;
@@ -1209,7 +1216,8 @@ void draw_sleep_scene(){
   else hud_label(g.scene,"Resting",100,32,168,LV_TEXT_ALIGN_CENTER);
   button(g.scene,innLeft?"Leave rest early":"Wake party",72,g.innRoom?190:260,224,48,Command::WakeParty);
 }
-Position hearth_resident_position(unsigned id){static const Position places[]={{1,1},{5,1},{1,3},{5,3},{2,2},{4,2}};return places[id<6?id:0];}
+Position hearth_resident_position(unsigned id){return id%2?Position{4,3}:Position{2,3};}
+
 Position guardian_position(int town){
  static const Position places[]={{2,1},{4,1},{4,5}};
  return places[town>=0&&town<3?town:0];
@@ -1232,8 +1240,14 @@ bool town_blocked(int x, int y) {
     if(y==6&&x==3)return false;
     return x==0||x==6||y==0||y==6||((x==1||x==5)&&y<=2)||(x==3&&y==1)||((x==1||x==5)&&y==4);
   }
-  if(g.homeTown)for(unsigned id=0;id<6;++id)if(hw::hearthResidentPresent(*g.s,id)){const auto at=hearth_resident_position(id);if(x==at.x&&y==at.y)return true;}
-  if(g.homeTown)return x<0||x>6||y<0||y>6||((x<=1||x>=5)&&y>=5)||(x==2&&y==4);
+  if(g.homeTown&&g.hearthArea){
+    if(x<0||x>6||y<0||y>6)return true;
+    if(((x<=1||x>=5)&&y<=1))return true;
+    for(unsigned id=(g.hearthArea-1)*2;id<g.hearthArea*2;++id){auto at=hearth_resident_position(id);if(x==at.x&&y==at.y)return true;}
+    return false;
+  }
+  if(g.homeTown)return x<0||x>6||y<0||y>6||((x<=1||x>=5)&&y>=5)||(x==2&&y==4)||(x==3&&y==0)||(y==3&&(x==0||x==6));
+  if(!g.monsterDistrict){const int t=currentTown(*g.s);if((t==1&&x==3&&y==0)||(t==2&&x==1&&y==2))return true;}
   const int town=currentTown(*g.s);
   if(town>=0&&hw::townAtPeace(*g.s,town)&&y==3&&x==(g.monsterDistrict?5:1))return true;
   if(y==3&&x==(g.monsterDistrict?0:6))return true; // Passage hit area, approached from the street.
@@ -1292,7 +1306,9 @@ void npc_bubble(lv_obj_t* parent,bool quest){
   if(quest){box(parent,21,4,2,7,border);box(parent,21,12,2,2,border);}
   else for(unsigned i=0;i<3;++i)box(parent,16+i*5,8,2,2,border);
 }
+#include "town_scenery.inc"
 void draw_town() {
+  if(g.homeTown&&g.hearthArea){draw_hearth_neighborhood();return;}
   int t = currentTown(*g.s);
   if (t < 0)
     t = 0;
@@ -1309,51 +1325,27 @@ void draw_town() {
   }
   bool lit = g.homeTown || g.s->world.guardianDefeated[t];
   if(g.homeTown){const bool night=g.s->wallMinute%1440<360||g.s->wallMinute%1440>=1200;landscape_picture(g.scene,&homeYardImage,0,0,W,night?72:0);const auto earth=night?0x71674d:0xb6a57b;box(g.scene,169,12,30,308,earth);box(g.scene,30,151,308,30,earth);for(unsigned n=0;n<22;++n)box(g.scene,172+(n*7)%24,18+(n*31)%296,2,2,night?0x8b7c59:0xd2bd88);}
-  if(!g.homeTown)for (int y = 0; y < 7; ++y)
-    for (int x = 0; x < 7; ++x) {
-      int sx = 30 + x * 44, sy = 12 + y * 44;
-      tile(g.scene, "terrain", lit ? 8 : 0, sx, sy, 44);
-      if (x == 3 || y == 3)
-        box(g.scene, sx + 1, sy + 1, 42, 42, lit ? 0x9c9b72 : 0x5b6660);
-    }
-  const Position buildings[]={{30,12},{250,12},{30,232},{250,232}};
+  const unsigned repair=g.homeTown?4:town_repair_stage(t);
+  if(!g.homeTown)town_ground(t,repair);
   for(unsigned i=0;i<4;++i){
     if(g.monsterDistrict||(g.homeTown&&i<2))continue;
-    const auto at=buildings[i];auto* group=box(g.scene,at.x,at.y,88,88,0);lv_obj_set_style_bg_opa(group,LV_OPA_TRANSP,0);
-    lv_obj_add_flag(group,LV_OBJ_FLAG_CLICKABLE);bind(group,Command::TownObjectTap,i);g.townObjects[i]=group;
-    if(i==1&&!g.homeTown){auto* inn=lv_image_create(group);lv_image_set_src(inn,&innExteriorImage);lv_obj_remove_flag(inn,LV_OBJ_FLAG_CLICKABLE);if(!lit){lv_obj_set_style_image_recolor(inn,lv_color_hex(0x304052),0);lv_obj_set_style_image_recolor_opa(inn,LV_OPA_40,0);}}
-    else if(i<3)tile(group,"town",lit?i+2:1,0,0,88);
-    else{
-      const auto originalScene=g.scene;g.scene=group;
-  if(g.homeTown){
-    auto* house=lv_image_create(g.scene);lv_image_set_src(house,&homeExteriorImage);lv_image_set_antialias(house,false);lv_obj_set_pos(house,246,224);lv_obj_remove_flag(house,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(g.scene,LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-    if(!opening_cinematic())hud_label(g.scene,"Home",254,304,80,LV_TEXT_ALIGN_CENTER);
-  }else{
-    box(g.scene,262,280,7,40,0x493827);box(g.scene,317,280,7,40,0x493827);
-    auto* board=box(g.scene,253,238,81,57,lit?0x6b4c32:0x40392f,2);
-    lv_obj_set_style_border_width(board,2,0);lv_obj_set_style_border_color(board,lv_color_hex(lit?0xad8655:0x6e6d5d),0);
-    box(g.scene,251,234,85,6,lit?0x8e653d:0x555044,1);
-    const unsigned paper=lit?0xe8ddb0:0x8a9187,pin=lit?0xb85c51:0x555b5c;
-    for(unsigned i=0;i<3;++i){const int x=260+i*23,y=246+(i%2)*3;box(g.scene,x,y,18,29,paper,1);box(g.scene,x+7,y+2,3,3,pin,1);for(int line=0;line<3;++line)box(g.scene,x+3,y+10+line*5,11-(line%2)*3,1,0x70685a);}
-  }
-      g.scene=originalScene;
-      lv_obj_update_layout(group); // Read resolved child positions before converting artwork to building-local coordinates.
-      for(unsigned n=0;n<lv_obj_get_child_count(group);++n){auto* child=lv_obj_get_child(group,n);lv_obj_set_pos(child,lv_obj_get_x(child)-250,lv_obj_get_y(child)-232);}
-    }
+    const auto at=g.homeTown?Position{i==2?30:250,232}:town_object_position(i);
+    const unsigned width=!g.homeTown&&i==3&&t>0?44:88;
+    auto* group=box(g.scene,at.x,at.y,width,88,0);lv_obj_set_style_bg_opa(group,LV_OPA_TRANSP,0);lv_obj_add_flag(group,LV_OBJ_FLAG_CLICKABLE);bind(group,Command::TownObjectTap,i);g.townObjects[i]=group;
+    if(g.homeTown){if(i==2)town_sprite(group,15,0,0,88);else landscape_picture(group,&homeExteriorImage,0,0,88);}
+    else if(i==3)town_board(group,lit,width);
+    else town_sprite(group,i==0?t*4:i==1?t*4+1:t==0?2:t==1?7:11,0,0,88,!lit);
+    if(!g.homeTown&&repair<3&&i<3){box(group,14,32,48,5,0x725c44);box(group,22,22,5,24,0x967957);}
   }
   if(g.monsterDistrict){
-    // Reuse detailed pixel assets: groves, a makers' yard and waterfront shelters.
-    for(unsigned i=0;i<4;++i){if(i==2)continue;const auto at=buildings[i];tile(g.scene,"town",lit?2:1,at.x,at.y,88);}
-    auto* arena=box(g.scene,30,232,88,88,0);lv_obj_set_style_bg_opa(arena,LV_OPA_TRANSP,0);lv_obj_add_flag(arena,LV_OBJ_FLAG_CLICKABLE);bind(arena,Command::TownObjectTap,2);g.townObjects[2]=arena;
-    tile(arena,"town",lit?4:1,0,0,88);
-    const unsigned banner=t==0?0x81a75c:t==1?0xc19853:0x7c9ec0;
-    for(unsigned x:{8u,72u}){box(arena,x,26,3,32,0x6b4c32);box(arena,x-3,28,9,20,banner);box(arena,x,32,3,10,Cream);}
-    hud_label(arena,"Arena",4,42,80,LV_TEXT_ALIGN_CENTER);
-    const unsigned accent=t==0?0x66854e:t==1?0x9d8554:0x467f91;
-    for(unsigned i=0;i<5;++i){box(g.scene,38+i*11,116,7,7,accent);box(g.scene,274+i*11,218,7,7,accent);}
-    if(t==1){for(unsigned i=0;i<3;++i){box(g.scene,40+i*22,224,18,8,0x99764d);box(g.scene,46+i*22,218,6,6,0xc2ab74);}}
-    if(t==2){box(g.scene,32,294,304,22,0x37677d);for(unsigned i=0;i<10;++i)box(g.scene,38+i*30,302,20,2,0x76acb4);}
-  }
+    for(unsigned i=0;i<4;++i){if(i==2||i==1)continue;const auto at=Position{i%2?250:30,i<2?12:232};town_sprite(g.scene,t*4+3,at.x,at.y,88,!lit);}
+    auto* arena=box(g.scene,30,232,88,88,0);lv_obj_set_style_bg_opa(arena,LV_OPA_TRANSP,0);lv_obj_add_flag(arena,LV_OBJ_FLAG_CLICKABLE);bind(arena,Command::TownObjectTap,2);g.townObjects[2]=arena;town_sprite(arena,t*4+2,0,0,88,!lit);hud_label(arena,"Arena",4,63,80,LV_TEXT_ALIGN_CENTER);
+    if(repair>=4){auto* hall=box(g.scene,250,12,88,88,0);g.townHall=hall;lv_obj_set_style_bg_opa(hall,LV_OPA_TRANSP,0);lv_obj_add_flag(hall,LV_OBJ_FLAG_CLICKABLE);bind(hall,Command::TownHallTap);town_sprite(hall,t*4+3,0,0,88);town_decoration(hall);}
+    if(t==2){box(g.scene,32,300,304,14,0x37677d);for(unsigned i=0;i<10;++i)box(g.scene,38+i*30,306,20,2,0x76acb4);}
+  }else if(!g.homeTown&&t>0&&hw::heroTravelBranch(g.playerProfile.avatar,t)){
+    auto* wreck=box(g.scene,250,12,88,88,0);g.townWreck=wreck;lv_obj_set_style_bg_opa(wreck,LV_OPA_TRANSP,0);lv_obj_add_flag(wreck,LV_OBJ_FLAG_CLICKABLE);bind(wreck,Command::TownWreckTap);
+    g.townWreckImage=landscape_picture(wreck,art::town_building(t==1?12:13),0,0,88,!lit?95:0);
+  }else if(!g.homeTown&&!g.monsterDistrict&&t>0){town_sprite(g.scene,t==1?7:11,250,12,88,!lit);}
   for(unsigned i=0;i<4;++i)if(g.townObjects[i])town_decoration(g.townObjects[i]);
   if(g.homeTown&&!opening_cinematic())hud_label(g.scene,"Stable",30,246,88,LV_TEXT_ALIGN_CENTER);
   for (int y = 0; y < 7; ++y)
@@ -1400,21 +1392,9 @@ void draw_town() {
       if(g.monsterDistrict)tile(visitor,"town",9,0,0,44);else picture(visitor,hw::monsterResidentSpecies(t,0),3,0,0,44);
     }
   }
-  if(g.homeTown&&!opening_cinematic())for(unsigned id=0;id<6;++id)if(hw::hearthResidentPresent(*g.s,id)){
-    const auto at=hearth_resident_position(id);auto* resident=box(g.scene,30+at.x*44,12+at.y*44-24,44,68,0);g.hearthResidents[id]=resident;lv_obj_set_style_bg_opa(resident,LV_OPA_TRANSP,0);lv_obj_remove_flag(resident,LV_OBJ_FLAG_SCROLLABLE);lv_obj_add_flag(resident,LV_OBJ_FLAG_CLICKABLE);bind(resident,Command::HearthResidentTap,id);
-    if(id%2)picture(resident,hw::hearthResidentSpecies(id),3,0,24,44);else tile(resident,"town",id==2?10:9,0,24,44);
-    npc_bubble(resident,false);
-  }
-  for (int i = static_cast<int>(g.s->partyCount) - 1; i >= 0; --i) {
-    const auto &m = g.s->monsters[g.s->party[i]];
-    auto p = g.followers[i];
-    auto *hit = box(g.scene, 30 + p.x * 44, 12 + p.y * 44, 44, 44, 0);g.townFollowers[i]=hit;
-    lv_obj_set_style_bg_opa(hit, LV_OPA_TRANSP, 0);
-    track_pet(companion_picture(hit, g.s->party[i], 0, 0, 40), g.s->party[i]);
-    lv_obj_add_flag(hit, LV_OBJ_FLAG_CLICKABLE);
-    bind(hit, Command::PetTap, g.s->party[i]);
-  }
-  g.townAvatar=avatar_picture(g.scene, g.playerProfile.avatar, 36 + g.player.x * 44, 14 + g.player.y * 44, 32);
+  if(!g.homeTown&&repair>0&&repair<4){tile(g.scene,"town",9,38,188,26);picture(g.scene,hw::monsterResidentSpecies(t,0),3,66,188,26);}
+  if(g.homeTown&&!opening_cinematic())for(unsigned area=1;area<=3;++area)draw_hearth_gate(area);
+  draw_town_party();
   if(g.districtDoor)lv_obj_move_foreground(g.districtDoor);
   for(unsigned i=4;i<6;++i)if(g.townObjects[i])lv_obj_move_foreground(g.townObjects[i]);
 }
@@ -3266,8 +3246,9 @@ void draw_quest(lv_obj_t *p) {
   if (q.accepted && questProgress(*g.s, t) >= def.target)
     button(p, "Claim reward", 12, 183, 304, 48, Command::ClaimQuest, t, 0, true);
   if (g.s->world.guardianDefeated[t] && !g.s->world.townRestored[t])
-    button(p, "Rebuild town", 12, 243, 304, 44, Command::Restore);
+    button(p, "Deliver project supplies", 12, 243, 304, 44, Command::Restore);
   button(p,"Talk",12,300,304,44,Command::DailyHint,3+t*2);
+  char repair[180];const auto stage=town_repair_stage(t);std::snprintf(repair,sizeof(repair),"Town goals: %u\n%s%s",q.completions,hw::townRepairName(stage),stage<4?"\nDaily goals help rebuild the town.":"\nThe community keeps growing.");label(p,repair,8,360,310,Mint);
 
 }
 void draw_event(lv_obj_t *p) {
@@ -4272,7 +4253,7 @@ void render() {
   layout_watch_canvas();g.voiceOverlayLabel=nullptr;g.innTimerLabel=nullptr;g.eventTimerLabel=nullptr;
   if(!g.s->world.inTown)g.innRoom=false;
   if(!g.s->world.inTown)g.monsterDistrict=false;
-  if (!atHome(*g.s)){g.homeTown=false;g.homeRoom=false;g.stableVisit=false;}
+  if (!atHome(*g.s)){g.hearthArea=0;g.homeTown=false;g.homeRoom=false;g.stableVisit=false;}
   g.bindingCount = 0;
   g.observed = *g.s;
   g.observedValid = true;
@@ -4293,6 +4274,9 @@ void render() {
   for(auto& text:g.careLabels)text=nullptr;
   for(auto& row:g.bondClips)for(auto& clip:row)clip=nullptr;
   g.playtimeImages.fill(nullptr);
+  for(auto& gate:g.hearthGates){gate=nullptr;}
+  for(auto& house:g.hearthCottages){house=nullptr;}
+  g.townWreck=g.townWreckImage=g.townHall=nullptr;
   g.petNameInput=nullptr;g.townGuardian=nullptr;g.districtDoor=g.districtVisitor=nullptr;for(auto& resident:g.hearthResidents)resident=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
@@ -4300,7 +4284,7 @@ void render() {
   #ifdef HW_SD_GRAPHICS
   trim_sd_scenes(2);
   #endif
-  art::trim_silver_cache(3);art::trim_mood_cache(24);art::trim_nythera_cache(6);
+  art::trim_town_cache(8);art::trim_silver_cache(3);art::trim_mood_cache(24);art::trim_nythera_cache(6);
   g.playerNameInput = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
@@ -4434,11 +4418,13 @@ bool npc_hint(unsigned source){
   if(id<0){cue(UiCue::Error);return true;}
   const auto h=hw::discoveryHint(id);
   char conversation[768];std::snprintf(conversation,sizeof(conversation),"%s\n\n%s\n\n%s",source>=2?hw::residentReaction((source-2)/2,false,hw::townAtPeace(*g.s,(source-2)/2),source%2):"",hw::townConversation(*g.s,source),h.text);
+  if(const auto* branch=hw::heroTravelHint(g.playerProfile.avatar,source);*branch){const auto used=std::strlen(conversation);std::snprintf(conversation+used,sizeof(conversation)-used,"\n\n%s",branch);}
   if(hw::isBreedingHint(id)){const auto used=std::strlen(conversation);std::snprintf(conversation+used,sizeof(conversation)-used,"\n\nSaved to Journal: Breeding Notes.");}
   hw_ui_notice(h.speaker,conversation);return true;
 }
 void talk() {
   if (g.homeTown) {
+    if(g.hearthArea){cue(UiCue::Error);return;}
     if(near(2,4))open(Panel::HearthFriend);else cue(UiCue::Error);
     return;
   }
@@ -4478,6 +4464,16 @@ void talk() {
   g.dirty = true;
 }
 void interact() {
+  if(g.pathCursor<g.pathCount)return;
+  if(g.homeTown&&!g.homeRoom&&g.townFocus>=30&&g.townFocus<=33){
+    const unsigned area=g.townFocus-30;
+    if(!area&&g.hearthArea){change_hearth_area(0);return;}
+    if(area&&hw::hearthPassageOpen(*g.s,area)){change_hearth_area(area);return;}
+    static const char* towns[]={"","Lanternford","Copperbell","Mossmarket"};char words[120];std::snprintf(words,sizeof(words),"The passage is closed. Relight %s's lantern to welcome new neighbours.",towns[area]);hw_ui_notice("Hearth passage",words);return;
+  }
+  if(g.homeTown&&g.hearthArea&&g.townFocus>=40&&g.townFocus<42){const unsigned id=(g.hearthArea-1)*2+g.townFocus-40;char words[120];std::snprintf(words,sizeof(words),"%s has made a home here. The neighbourhood is growing.",hw::hearthResidentName(id));hw_ui_notice("A new home",words);return;}
+  if(!g.homeTown&&g.townFocus==12&&g.townWreck){hw_ui_notice(currentTown(*g.s)==1?"Broken spaceship":"Broken submarine",hw::wreckObservation(g.playerProfile.avatar,currentTown(*g.s)));return;}
+  if(!g.homeTown&&g.townFocus==13&&g.monsterDistrict){hw_ui_notice("Community hall","Built together, one daily goal at a time. Humans and monsters finally have a place to share their plans.");return;}
   if(at_egg_shrine()&&(g.townFocus==7||g.townFocus<0)){g.townFocus=-1;open(Panel::Shrine);return;}
   if(g.innRoom){open(Panel::Inn);return;}
   if(g.homeTown&&!g.homeRoom&&g.townFocus>=20&&g.townFocus<26){const unsigned id=g.townFocus-20;const auto at=hearth_resident_position(id);if(hw::hearthResidentPresent(*g.s,id)&&near(at.x,at.y)){hw_ui_notice(hw::hearthResidentName(id),hw::hearthResidentDialogue(*g.s,id));return;}}
@@ -4509,6 +4505,7 @@ void interact() {
     return;
   }
   if (g.homeTown) {
+    if(g.hearthArea){talk();return;}
     if(near(1,4)){g.teamPetView=false;g.stableVisit=true;open(Panel::StableKeeper);}
     else if(near(5,4)){
       g.houseReturn=g.player;g.homeRoom=true;g.stableVisit=false;g.player={3,5};
@@ -4520,18 +4517,22 @@ void interact() {
   if (t < 0 || t >= 3)
     return;
   if(g.monsterDistrict){if((g.townFocus==2||g.townFocus<0)&&near(1,4))open(Panel::Arena);else talk();return;}
-  if (near(1, 2)) {
+  if(g.townFocus==0){if(g.s->world.guardianDefeated[t])open(Panel::Shop);else cue(UiCue::Error);return;}
+  if(g.townFocus==1){g.houseReturn=g.player;g.innRoom=true;g.pathCount=g.pathCursor=0;g.dirty=true;return;}
+  if(g.townFocus==3){if(g.s->world.guardianDefeated[t])open(Panel::Quest);else hw_ui_notice("Notice board",town_story(t));return;}
+
+  if (near(town_object_approach(0).x,town_object_approach(0).y)) {
     if (g.s->world.guardianDefeated[t])
       open(Panel::Shop);
     else
       cue(UiCue::Error);
-  } else if (near(5, 2)) {
+  } else if (near(town_object_approach(1).x,town_object_approach(1).y)) {
     g.houseReturn=g.player;g.innRoom=true;g.pathCount=g.pathCursor=0;g.dirty=true;
   } else if (near(3, 2)) {
     talk();
   } else if (near(3, 4)) {
     talk();
-  } else if (near(1, 4)) {
+  } else if (near(town_object_approach(2).x,town_object_approach(2).y)) {
     if (t == 2) {
       const bool first = !g.s->breederUnlocked;
       auto r = dispatch({ActionKind::VisitBreeder});
@@ -4553,7 +4554,7 @@ void interact() {
                           : "Travelers search for Gondwanaland, a land where humans and monsters "
                             "belonged together. Every old map disagrees. Start with the lantern; "
                             "our neighbors might remember something the maps forgot.");
-  } else if (near(5, 4)) {
+  } else if (near(town_object_approach(3).x,town_object_approach(3).y)) {
     if (g.s->world.guardianDefeated[t])open(Panel::Quest);
     else hw_ui_notice("Notice board",town_story(t));
   } else
@@ -4732,7 +4733,7 @@ void command(Command c, int a, int b) {
     if(a==0)open(Panel::Inn);else if(a==1)open(Panel::HomeKitchen);else if(a==2)open(Panel::HomeChest);else if(a==3)command(Command::PetMenu,0,0);break;
   }
   case Command::InnRest:{
-    if(g.panel!=Panel::Inn||!g.s->world.inTown||g.homeTown||currentTown(*g.s)<0||(!g.innRoom&&!near(5,2)))break;
+    if(g.panel!=Panel::Inn||!g.s->world.inTown||g.homeTown||currentTown(*g.s)<0||(!g.innRoom&&!near(town_object_approach(1).x,town_object_approach(1).y)))break;
     {const auto result=dispatch({ActionKind::InnRest,static_cast<unsigned short>(a)});if(!result){hw_ui_notice("Mara - Inn",result.message);break;}}
     close();break;
   }
@@ -4883,6 +4884,7 @@ void command(Command c, int a, int b) {
         g.dirty = true;
       } else close();
     } else if(party_sleeping()){break;}
+    else if(g.homeTown&&!g.homeRoom&&g.hearthArea){g.townFocus=30;path_to(hearth_return(),Context::Arrival::Interact);}
     else if(g.monsterDistrict){g.townFocus=-1;path_to({1,3},Context::Arrival::ExitTown);}
     else if(g.innRoom){g.innRoom=false;g.player=g.houseReturn;g.pathCount=g.pathCursor=0;g.dirty=true;}
     else if(g.homeRoom){
@@ -5069,10 +5071,20 @@ void command(Command c, int a, int b) {
   case Command::Enter:
     if (dispatch({ActionKind::EnterTown})) { g.monsterDistrict=false;g.town = -1; close(); }
     break;
+  case Command::HearthGate:{
+    if(!g.homeTown||g.homeRoom||party_sleeping()||a<0||a>3||(!a&&!g.hearthArea)||(a&&g.hearthArea))break;
+    g.townFocus=30+a;auto p=a?hw::hearthGateApproach(a):hw::hearthReturn(g.hearthArea);path_to({p.x,p.y},Context::Arrival::Interact);break;
+  }
+  case Command::HearthCottage:
+    if(g.homeTown&&g.hearthArea&&!g.homeRoom&&!party_sleeping()&&a>=0&&a<2){g.townFocus=40+a;town_flash(lv_obj_get_child(g.hearthCottages[a],0));path_to({a?5:1,2},Context::Arrival::Interact);}break;
+  case Command::TownWreckTap:
+    if(!g.homeTown&&!g.monsterDistrict&&g.townWreck&&!party_sleeping()){g.townFocus=12;town_flash(g.townWreckImage);path_to({5,2},Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+160;}break;
+  case Command::TownHallTap:
+    if(g.monsterDistrict&&g.townHall&&!party_sleeping()){g.townFocus=13;path_to({5,2},Context::Arrival::Interact);}break;
   case Command::HearthResidentTap:{
-    if(!g.homeTown||g.homeRoom||party_sleeping()||a<0||a>=6||!hw::hearthResidentPresent(*g.s,a))break;
+    if(!g.homeTown||!g.hearthArea||unsigned(a)/2+1!=g.hearthArea||g.homeRoom||party_sleeping()||a<0||a>=6||!hw::hearthResidentPresent(*g.s,a))break;
     g.townFocus=20+a;const auto at=hearth_resident_position(a);
-    path_to({at.x==1?2:at.x==5?4:at.x,at.y==2?1:at.y},Context::Arrival::Interact);break;
+    path_to({at.x,at.y+1},Context::Arrival::Interact);break;
   }
   case Command::DistrictDoor:
     if(g.homeTown||g.homeRoom||g.innRoom||!g.s->world.inTown||party_sleeping())break;
@@ -5088,14 +5100,18 @@ void command(Command c, int a, int b) {
     if(g.homeTown&&a==4){town_reaction(4);path_to({3,4},Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+180;break;}
     const Position destinations[]={{1,2},{5,2},{1,4},{5,4},{4,2},{4,4}};
     if(g.monsterDistrict&&a<4&&a!=2){g.townFocus=-1;break;}
-    town_reaction(a);path_to(destinations[a],Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+180;break;
+    town_reaction(a);path_to(!g.homeTown&&!g.monsterDistrict&&a<4?town_object_approach(a):destinations[a],Context::Arrival::Interact);g.moveNotBefore=lv_tick_get()+180;break;
   }
   case Command::TownFurnitureTap:
     if(party_sleeping()||!g.homeRoom)break;
     g.townFocus=-1;path_to({a,b},Context::Arrival::Interact);break;
   case Command::TownTap:
     if(party_sleeping())break;
-    g.townFocus=-1;g.moveNotBefore=0;path_to({a,b},!g.homeRoom&&!g.innRoom&&!g.monsterDistrict&&a==3&&b==6?Context::Arrival::ExitTown:Context::Arrival::None);
+    if(g.homeTown&&!g.homeRoom){
+      if(g.hearthArea){const auto p=hearth_return();if(a==p.x&&b==p.y){command(Command::HearthGate,0,0);break;}}
+      else{bool gate=false;for(unsigned area=1;area<=3;++area){auto p=hw::hearthGate(area);if(a==p.x&&b==p.y){command(Command::HearthGate,area,0);gate=true;break;}}if(gate)break;}
+    }
+    g.townFocus=-1;g.moveNotBefore=0;path_to({a,b},!g.homeRoom&&!g.innRoom&&!g.monsterDistrict&&!g.hearthArea&&a==3&&b==6?Context::Arrival::ExitTown:Context::Arrival::None);
     break;
   case Command::CookbookSelect:
     if(!at_desk()||a<0||a>=static_cast<int>(hw::kHomeRecipeCount)||!(g.hooks.recipe_known?g.hooks.recipe_known(a):a<2)){cue(UiCue::Error);break;}g.recipeIndex=a;open(Panel::CookRecipe);break;

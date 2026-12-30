@@ -6,6 +6,8 @@ mkdir -p "$out"
 cd "$root"
 clang++ -std=c++17 -Wall -Wextra -Werror tests/device_memory_tests.cpp -o "$out/device-memory-tests"
 "$out/device-memory-tests"
+clang++ -std=c++17 -Wall -Wextra -Werror -Icore -Iruntime tests/town_rebuilding_tests.cpp core/hearthwild.cpp core/family_archive.cpp -o "$out/town-rebuilding-tests"
+"$out/town-rebuilding-tests"
 python3 tools/check_release_identity.py
 python3 tests/release_identity_tests.py
 python3 tests/touch_wake_driver_tests.py

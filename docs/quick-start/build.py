@@ -28,7 +28,7 @@ c.setFillColor(DARK);c.rect(0,714,612,78,fill=1,stroke=0)
 c.saveState();t=c.beginText(34,751);t.setFont('Courier-Bold',29);t.setCharSpace(1.1);t.setFillColor(HexColor('#f4ebc9'));t.textOut('EARTHWILD');c.drawText(t);c.restoreState()
 text(36,732,'CHAPTER ONE  |  Collect. Care. Explore.',10,'Helvetica',HexColor('#cbded0'))
 c.setFillColor(white);c.setFont('Helvetica-Bold',12);c.drawRightString(578,754,'QUICK START')
-c.setFont('Helvetica',9.5);c.drawRightString(578,735,f'Watch edition | v{VERSION}')
+c.setFont('Helvetica',9.5);c.drawRightString(578,735,f'Watch SD edition | v{VERSION}')
 text(34,694,'Start at home. Meet your companion. Follow the trail.',12,'Helvetica-Bold')
 
 col=544/3

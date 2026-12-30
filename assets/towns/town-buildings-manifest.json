@@ -1,0 +1,224 @@
+{
+  "generator": "built-in image_gen",
+  "source": "assets/towns/earthwild-town-buildings-v1.png",
+  "sha256": "f5a03274d88057f55db907f9b89fc45044c858cb6a26129b302687b33bc4690f",
+  "ground_source": "assets/towns/earthwild-town-grounds-v1.png",
+  "ground_sha256": "bc5a7e24786ae4c92a5f7a8bb5c8e01cc6b2e5c85bf7369ad2ced9fb31272de6",
+  "columns": 4,
+  "rows": 4,
+  "frame_size": 72,
+  "frames": [
+    {
+      "index": 0,
+      "crop": [
+        25,
+        10,
+        273,
+        298
+      ],
+      "encoded_bytes": 8252,
+      "pixels_sha256": "4d4e1dd75de0175a29f04c1d8a4ae2e33fa4829f77f18f9b71e029e2c1ec9109"
+    },
+    {
+      "index": 1,
+      "crop": [
+        340,
+        54,
+        271,
+        251
+      ],
+      "encoded_bytes": 9273,
+      "pixels_sha256": "f0dc91cda856df78c2eb67568cd6b84caafac61891f004b46d13dd89471ea985"
+    },
+    {
+      "index": 2,
+      "crop": [
+        651,
+        37,
+        284,
+        272
+      ],
+      "encoded_bytes": 10673,
+      "pixels_sha256": "3c2d6d26b809eb864ef8635f10b23f5d085b53af34155f7407d3f22805bd36d1"
+    },
+    {
+      "index": 3,
+      "crop": [
+        978,
+        74,
+        239,
+        229
+      ],
+      "encoded_bytes": 9374,
+      "pixels_sha256": "6c88960edd6e98a8f32c5ffc73cb3c34b69b3a011c73d5f00a15269df7c10468"
+    },
+    {
+      "index": 4,
+      "crop": [
+        18,
+        348,
+        283,
+        270
+      ],
+      "encoded_bytes": 9702,
+      "pixels_sha256": "a2c570c2c896d45ade82b48b48aa3719b80ae5bb6ea6c330e665dadc91794de0"
+    },
+    {
+      "index": 5,
+      "crop": [
+        345,
+        370,
+        264,
+        240
+      ],
+      "encoded_bytes": 9308,
+      "pixels_sha256": "978ae9754146348d3969edf2352c6f9331a5a560a0a8bea3e63de41fbfdd7b5f"
+    },
+    {
+      "index": 6,
+      "crop": [
+        649,
+        335,
+        276,
+        279
+      ],
+      "encoded_bytes": 8552,
+      "pixels_sha256": "8b04f61acc1c69fcb0574ba796189b11dc85c7d21e704fb2712a558d6c38fe57"
+    },
+    {
+      "index": 7,
+      "crop": [
+        963,
+        362,
+        276,
+        256
+      ],
+      "encoded_bytes": 9454,
+      "pixels_sha256": "b374757d4a4f67c9eef592712b6d789afa3703edf3a30db85dcb74f9776f69c3"
+    },
+    {
+      "index": 8,
+      "crop": [
+        16,
+        663,
+        289,
+        251
+      ],
+      "encoded_bytes": 8546,
+      "pixels_sha256": "e1369d87ba56117cd8058ab489c75b255a5e3169f80ea0ca352e8f77478b5677"
+    },
+    {
+      "index": 9,
+      "crop": [
+        336,
+        661,
+        267,
+        249
+      ],
+      "encoded_bytes": 9633,
+      "pixels_sha256": "7fb47bae0b27366f93fc24174c1c2668ec6507fbcad645a8cd3140e432133d22"
+    },
+    {
+      "index": 10,
+      "crop": [
+        632,
+        661,
+        298,
+        255
+      ],
+      "encoded_bytes": 9628,
+      "pixels_sha256": "aa1b0cb11659e286fc0b8f3546b7eecf6b003f9cf8ae227b1839573453d206f2"
+    },
+    {
+      "index": 11,
+      "crop": [
+        955,
+        672,
+        300,
+        240
+      ],
+      "encoded_bytes": 8244,
+      "pixels_sha256": "69f01c0f802d610cfcb6de2cb514f5d8a3c64b32c89e34f204249753af31d1a8"
+    },
+    {
+      "index": 12,
+      "crop": [
+        12,
+        958,
+        296,
+        272
+      ],
+      "encoded_bytes": 9593,
+      "pixels_sha256": "78971de5dc3a66bbf84b2d5d44e5f112fcee364a010c070a63b46a84b794a9fa"
+    },
+    {
+      "index": 13,
+      "crop": [
+        328,
+        963,
+        293,
+        267
+      ],
+      "encoded_bytes": 9375,
+      "pixels_sha256": "85069df3f0081091059c82c303e08464624b4af8d1c3c2bd07061d08550c6309"
+    },
+    {
+      "index": 14,
+      "crop": [
+        646,
+        959,
+        279,
+        271
+      ],
+      "encoded_bytes": 9851,
+      "pixels_sha256": "27aa24d36f08329a28a8fca74b2863380a434aeb4e5557c0bc4181e2491f514c"
+    },
+    {
+      "index": 15,
+      "crop": [
+        955,
+        956,
+        286,
+        274
+      ],
+      "encoded_bytes": 10005,
+      "pixels_sha256": "d8a7b7f942cde0992c9e8780fdc0101990b647c207dfdee808bde7fa8f9de78c"
+    },
+    {
+      "index": 16,
+      "role": "town-ground",
+      "crop": [
+        0,
+        0,
+        724,
+        724
+      ],
+      "encoded_bytes": 58254,
+      "pixels_sha256": "6191d3e97689dc8a9d61b6635d40a1ea6d38de863e4b7fb513c3edbbcd65d107"
+    },
+    {
+      "index": 17,
+      "role": "town-ground",
+      "crop": [
+        724,
+        0,
+        724,
+        724
+      ],
+      "encoded_bytes": 58492,
+      "pixels_sha256": "81264cea225c85b67ffbcddf8514781cce3f85fa6e920621085567f09e2a5b7e"
+    },
+    {
+      "index": 18,
+      "role": "town-ground",
+      "crop": [
+        1448,
+        0,
+        724,
+        724
+      ],
+      "encoded_bytes": 58351,
+      "pixels_sha256": "7af160a84ebf7969f599569573b2308af332d221a939b25e22871cb174c5526d"
+    }
+  ]
+}

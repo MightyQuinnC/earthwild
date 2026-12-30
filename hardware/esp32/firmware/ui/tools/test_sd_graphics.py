@@ -13,6 +13,6 @@ for name in (sys.argv[1:] or ['title_cover_ui_tests','silverdrop_ui_tests','touc
  command=['clang++','-std=c++17','-O1','-DHW_SD_GRAPHICS=1','-DLV_CONF_INCLUDE_SIMPLE']+['-I'+str(p) for p in [config.parent,fw/'ui',fw/'ui/generated',fw/'runtime',fw/'core',assets,lvgl]]
  
  if name=='graphics_bootstrap_ui_tests':command+=['-I'+str(fw/'tests/bootstrap-fakes')]
- command+=[str(fw/'tests'/f'{name}.cpp')]+[str(fw/p) for p in ['tests/sd_graphics_fake.cpp','core/hearthwild.cpp','core/family_archive.cpp','runtime/archive_blobs.cpp','runtime/save_journal.cpp','runtime/graphics_store.cpp','runtime/platform_clock.cpp']]+[str(assets/'sd-generated'/p) for p in ['assets.cpp','mood-assets.cpp','player-assets.cpp','nythera-assets.cpp']]+objs
+ command+=[str(fw/'tests'/f'{name}.cpp')]+[str(fw/p) for p in ['tests/sd_graphics_fake.cpp','core/hearthwild.cpp','core/family_archive.cpp','runtime/archive_blobs.cpp','runtime/save_journal.cpp','runtime/graphics_store.cpp','runtime/platform_clock.cpp']]+[str(assets/'sd-generated'/p) for p in ['assets.cpp','mood-assets.cpp','player-assets.cpp','nythera-assets.cpp','town-assets.cpp']]+objs
  target=root/'docs/quick-start/.capture-cache'/('sd-'+name);command+=['-o',str(target)]
  subprocess.run(command,check=True);env=dict(os.environ,EARTHWILD_SD_BLOBS=str(assets/'blobs'));subprocess.run([str(target)],check=True,env=env)
