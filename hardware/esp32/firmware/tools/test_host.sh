@@ -156,3 +156,7 @@ for name in wild_stage stable_xp affection_pacing; do
  clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/${name}_tests.cpp -o "$out/${name}-tests"
  "$out/${name}-tests"
 done
+
+python3 tests/graphics_http_tests.py
+clang++ -std=c++17 -Wall -Wextra -Werror tests/update_track_tests.cpp -o "$out/update-track-tests"
+"$out/update-track-tests"
