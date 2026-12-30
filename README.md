@@ -89,10 +89,10 @@ the parent workspace. Keep browser distribution files synchronized from the
 shared native sources before publishing updates.
 
 
-Watch OTA release: **0.1.109** — [signed firmware downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+Watch OTA release: **0.1.110** — [signed firmware downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
 
 The permanent Link is built with Neri after a bred adult Hushmallow teaches Mindlink. Create Link displays a three-digit code; Join Link uses a large number pad, and the host accepts the joining player. Friendly battles prohibit items. Trades require both confirmations and retain names, spells, stats and family history, with saved interruption recovery.
 
 Saved Wi-Fi stays connected on external power and turns off after unplugging. Automatic signed updates run while plugged in during bedtime; manual update checks remain available on battery. Food and Affection stay in fixed positions across the care, feeding and game screens.
 
-0.1.109 shortens the level-up/growth sound to two quick beeps (250 ms total), retaining the level-up screen. It retains 0.1.108’s two-monster-per-page Dex with Baby/Young/Adult columns, mixed wild growth stages, about 25% more encounters, 10% stable XP sharing and slower overall affection that improves perfect-IV breeding odds. Both guides are current. Existing monsters, affection and saves are retained without a reset or partition change. All graphics remain built in; SD expansion is separate and not released.
+0.1.110 fixes Wizzle’s blessing/growth/level/spell handoff, legacy growth-marker loops, duplicate completion during slow saves, and adds tap/A/B growth exits. Failed confirmations show an error rather than restarting the animation. It retains 0.1.109’s change of the level-up/growth sound to two quick beeps (250 ms total), retaining the level-up screen. It retains 0.1.108’s two-monster-per-page Dex with Baby/Young/Adult columns, mixed wild growth stages, about 25% more encounters, 10% stable XP sharing and slower overall affection that improves perfect-IV breeding odds. Both guides are current. Existing monsters, affection and saves are retained without a reset or partition change. All graphics remain built in; SD expansion is separate and not released.

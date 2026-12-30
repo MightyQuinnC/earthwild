@@ -336,11 +336,11 @@ struct Context {
   unsigned char selected = 0, parentA = 0, parentB = 0;
   bool choosingMate = false, goodbyeReady = false;
   SpellMask spellMask = 0,loadoutMask=0;EntityId loadoutId=0;
-  std::array<EntityId,kMaxMonsters> deferredOwners{};std::array<SpellMask,kMaxMonsters> deferredSpells{};std::array<bool,kMaxMonsters> deferredLoadouts{};
+  std::array<EntityId,kMaxMonsters> deferredOwners{};std::array<SpellMask,kMaxMonsters> deferredSpells{};std::array<bool,kMaxMonsters> deferredLoadouts{};std::array<unsigned char,kMaxMonsters> deferredGrowth{};
   unsigned char passiveMask = 0, actor = 0;
   unsigned char pendingItem = 3;
   unsigned bagItem = 0, bagQuantity = 1;
-  unsigned shopItem=0,shopQuantity=1,larkDestination=0,travelerAt=0;
+  unsigned shopItem=0,shopQuantity=1,larkDestination=0,travelerAt=0,travelerEventId=0;bool travelerCompleting=false;
   unsigned char pendingSpell = 0;
   unsigned inspectedSkill = 0;
   unsigned inspectedSpecies = 0;
@@ -1067,20 +1067,20 @@ void draw_bars() {
     auto *image = lv_obj_get_child(tent, 1);
     if (image) lv_obj_set_style_image_opa(image, LV_OPA_40, 0);
   }
-  const bool actionAllowed = g.panel == Panel::LevelUp || g.panel == Panel::Dialogue || g.panel == Panel::Event ||
+  const bool actionAllowed = g.growthUntil || g.panel==Panel::TravelerShow || g.panel == Panel::LevelUp || g.panel == Panel::Dialogue || g.panel == Panel::Event ||
       (g.panel==Panel::FamilyTree&&g.familyFocus!=g.familyRoot) ||
       (g.panel == Panel::None && (party_sleeping() || g.homeTown || g.s->world.inTown ||
        currentTown(*g.s) >= 0 || atHome(*g.s) || g.s->world.camp ||
        g.s->event.type != EncounterType::None));
   for (auto *target : {campAllowed ? nullptr : tent, actionAllowed ? nullptr : action,
-                       g.panel != Panel::None || g.homeTown || g.s->world.inTown ||
+                       g.growthUntil || g.panel != Panel::None || g.homeTown || g.s->world.inTown ||
                        g.s->world.camp ? nullptr : back}) {
     if (target) {
       lv_obj_add_state(target, LV_STATE_DISABLED);
       lv_obj_set_style_opa(target, LV_OPA_40, LV_STATE_DISABLED);
     }
   }
-  if(g.panel==Panel::LevelUp){for(unsigned i=0;i<lv_obj_get_child_count(top);++i)lv_obj_add_state(lv_obj_get_child(top,i),LV_STATE_DISABLED);lv_obj_add_state(tent,LV_STATE_DISABLED);lv_obj_add_state(lv_obj_get_child(bottom,2),LV_STATE_DISABLED);}
+  if(g.panel==Panel::LevelUp||g.growthUntil){for(unsigned i=0;i<lv_obj_get_child_count(top);++i)lv_obj_add_state(lv_obj_get_child(top,i),LV_STATE_DISABLED);lv_obj_add_state(tent,LV_STATE_DISABLED);lv_obj_add_state(lv_obj_get_child(bottom,2),LV_STATE_DISABLED);}
   if (g.s->world.camp && campAllowed)
     lv_obj_set_style_border_color(tent, lv_color_hex(Cream), 0);
 }
@@ -3722,7 +3722,7 @@ void draw_panel() {
   case Panel::Inheritance:
     draw_inheritance(p);
     break;
-  case Panel::TravelerShow:{const unsigned who=g.s->event.detail%5;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,108,20);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);lv_anim_t anim;lv_anim_init(&anim);lv_anim_set_var(&anim,image);lv_anim_set_values(&anim,who==0?96:108,who==0?120:111);lv_anim_set_duration(&anim,who==0?260:600);lv_anim_set_playback_duration(&anim,who==0?260:600);lv_anim_set_repeat_count(&anim,who==0?5:2);lv_anim_set_exec_cb(&anim,[](void*p,int32_t x){lv_obj_set_x(static_cast<lv_obj_t*>(p),x);});lv_anim_start(&anim);large_text(label(p,who==0?"Mira dances for your party":"Wizzle raises his staff...",8,195,312));break;}
+  case Panel::TravelerShow:{const unsigned who=g.s->event.detail%5;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,108,20);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);lv_anim_t anim;lv_anim_init(&anim);lv_anim_set_var(&anim,image);lv_anim_set_values(&anim,who==0?96:108,who==0?120:111);lv_anim_set_duration(&anim,who==0?260:600);lv_anim_set_playback_duration(&anim,who==0?260:600);lv_anim_set_repeat_count(&anim,who==0?5:2);lv_anim_set_exec_cb(&anim,[](void*p,int32_t x){lv_obj_set_x(static_cast<lv_obj_t*>(p),x);});lv_anim_start(&anim);large_text(label(p,who==0?"Mira dances for your party":"Wizzle raises his staff...",8,195,312));bind(p,Command::InteractEvent);break;}
   case Panel::ShopAmount:draw_shop_amount(p);break;
   case Panel::LarkMap:draw_lark_map(p);break;
   case Panel::LarkConfirm:draw_lark_confirm(p);break;
@@ -4167,7 +4167,7 @@ void draw_opening(){
 }
 
 void draw_growth() {
-  box(g.root, 0, 0, W, H, 0x152b32);
+  auto* backdrop=box(g.root, 0, 0, W, H, 0x152b32);bind(backdrop,Command::TextNext);draw_bars();
   label(g.root, "", 0, 0, 1);
   auto elapsed = lv_tick_get() - g.growthStart;
   int stage = elapsed < 2600 ? std::max(1, static_cast<int>(g.growthStage) - 1) : g.growthStage;
@@ -4182,6 +4182,7 @@ void draw_growth() {
   }
   if (elapsed > 3000)
     label(g.root, stage_name(g.growthStage), 146, 332, 160);
+  label(g.root,"Tap / A: Continue",88,355,220,Mint);
 }
 
 void layout_watch_canvas(){
@@ -4284,7 +4285,7 @@ void render() {
     draw_welcome(recruit);
     return;
   }
-  if (g.growthUntil && lv_tick_get() < g.growthUntil) {
+  if (g.growthUntil) {
     draw_growth();
     return;
   }
@@ -4578,12 +4579,35 @@ bool feed_scene(unsigned index,Panel destination){
  g.carePreview=false;g.careTween.begin(m.id,lv_tick_get(),3200,before,care_values(m));
  g.eatingId=m.id;g.eatingAt=lv_tick_get();g.eatingPhase=refused?2:0;g.eatingRefused=refused;g.eatingReturn=destination;g.selected=index;open(Panel::Eating);return true;
 }
+void remember_deferrals(unsigned index){
+ const auto id=g.s->monsters[index].id;
+ if(g.deferredOwners[index]!=id){g.deferredOwners[index]=id;g.deferredSpells[index]=0;g.deferredLoadouts[index]=false;g.deferredGrowth[index]=0;}
+}
+void finish_growth(){
+ if(!g.growthUntil)return;
+ const auto index=g.growthMonster,stage=g.growthStage;
+ g.growthUntil=g.growthStart=0;g.dirty=true;
+ const auto r=dispatch({ActionKind::AcknowledgeGrowth,index,stage});
+ if(!r){if(index<g.s->monsterCount){remember_deferrals(index);g.deferredGrowth[index]|=1u<<stage;}hw_ui_notice("Growth",r.message);}
+}
+void finish_traveler(){
+ if(g.travelerCompleting)return;
+ const auto id=g.travelerEventId;g.travelerEventId=0;
+ if(!id||id!=g.s->event.id||g.s->event.type!=EncounterType::Clue){close();return;}
+ const bool wizard=g.s->event.detail%5==4;
+ // Disarm the timer and its Back destination before a confirmed save can yield.
+ g.travelerCompleting=true;g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;
+ const auto r=dispatch({ActionKind::InteractEvent});
+ close();g.travelerCompleting=false;
+ if(!r||!wizard||!g.levels.count)hw_ui_notice("On the trail",r.message);
+}
 void command(Command c, int a, int b) {
   if(!g.titleDismissed){
     if(c==Command::TitleContinue||c==Command::Interact||c==Command::TextNext){if(g.titleMusicStarted)cue(UiCue::Stop);g.titleDismissed=true;if(!g.s->settings.setupComplete){g.introShown=true;begin_setup();}g.dirty=true;}
     return;
   }
   if(c==Command::TitleContinue)return;
+  if(g.growthUntil&&(c==Command::Interact||c==Command::Back||c==Command::TextNext)){finish_growth();return;}
   if(g.s->pendingRecruitId&&g.panel!=Panel::Rename&&(c==Command::Interact||c==Command::Back||c==Command::TextNext)){
     if(g.goodbyeId==g.s->pendingRecruitId&&!g.goodbyeReady)return;
     c=Command::AckRecruit;
@@ -4633,7 +4657,7 @@ void command(Command c, int a, int b) {
     }
     return;
   }
-  if (g.growthUntil && lv_tick_get() < g.growthUntil)
+  if (g.growthUntil)
     return;
   if (g.resetConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
   if (g.restConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
@@ -4726,6 +4750,7 @@ void command(Command c, int a, int b) {
   case Command::LevelDismiss:
     if(g.panel==Panel::LevelUp){g.levels.pop();g.levelSkillsPage=false;g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}break;
   case Command::Interact:
+    if(g.panel==Panel::TravelerShow){finish_traveler();break;}
     if(g.panel==Panel::LevelUp){command(Command::LevelNext,0,0);break;}
     if(g.panel==Panel::None&&any_battle()){if(g.s->battle.phase==BattlePhase::Waiting||(g.waitingBattleId==g.s->battle.id&&g.s->battle.phase==BattlePhase::Manual))command(Command::BattleChoose,activeBattleSlot(*g.s),0);break;}
     if(g.panel==Panel::FamilyTree){command(Command::FamilyRoot,0,0);break;}
@@ -5591,7 +5616,7 @@ void command(Command c, int a, int b) {
   case Command::TravelerAccept:{
     if(g.s->event.type!=EncounterType::Clue)break;
     const unsigned who=g.s->event.detail%5;
-    if(who==3||who==0||who==4){const auto result=dispatch({ActionKind::EngageEvent});if(!result){hw_ui_notice("Encounter",result.message);break;}if(who==3)open(Panel::LarkMap);else{g.travelerAt=lv_tick_get();open(Panel::TravelerShow);}}
+    if(who==3||who==0||who==4){const auto result=dispatch({ActionKind::EngageEvent});if(!result){hw_ui_notice("Encounter",result.message);break;}if(who==3)open(Panel::LarkMap);else{g.travelerAt=lv_tick_get();g.travelerEventId=g.s->event.id;g.travelerCompleting=false;open(Panel::TravelerShow);}}
     else {command(Command::InteractEvent,0,0);}
     break;
   }
@@ -5615,6 +5640,7 @@ void command(Command c, int a, int b) {
   case Command::LoadoutSave:
     if(dispatch({ActionKind::SelectSpellLoadout,g.selected,static_cast<unsigned short>(g.loadoutMask),static_cast<unsigned short>(g.loadoutMask>>16)})){g.loadoutId=0;g.dirty=true;}break;
   case Command::InteractEvent:{
+    if(g.panel==Panel::TravelerShow){finish_traveler();break;}
     const auto r=dispatch({ActionKind::InteractEvent});close();
     if(r)hw_ui_notice("On the trail",r.message);
     break;
@@ -5877,7 +5903,7 @@ bool ui_pointer_held(){
 }
 bool hw_ui_input_busy(){return g.ioBusy||g.inputPending||ui_pointer_held()||(g.displayAwake&&lv_display_get_inactive_time(nullptr)<200);}
 void hw_ui_tick() {
-  if(g.ioBusy)return;
+  if(g.ioBusy||g.travelerCompleting)return;
   hw_ui_process_input();
   if(g.s&&g.panel==Panel::Inn&&g.innShortRestShown!=innShortRestAvailable(*g.s))g.dirty=true;
   if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady&&lv_tick_get()-g.goodbyeStart>=6500){g.goodbyeReady=true;g.dirty=true;}
@@ -5892,7 +5918,7 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
-  if(g.panel==Panel::TravelerShow&&now-g.travelerAt>=3000)command(Command::InteractEvent,0,0);
+  if(g.panel==Panel::TravelerShow&&(g.s->event.id!=g.travelerEventId||g.s->event.type==EncounterType::None||now-g.travelerAt>=3000))finish_traveler();
   if(g.panel==Panel::Eating){const unsigned elapsed=now-g.eatingAt;if(elapsed>=(g.eatingRefused?2200u:3200u))finish_eating();else {const unsigned phase=g.eatingRefused?2:std::min(2u,elapsed/800);if(phase!=g.eatingPhase){g.eatingPhase=phase;g.dirty=true;}}}
   if(g.panel==Panel::Playtime&&!g.playtimeCompleting&&(g.playtimeElapsed||now-g.playtimeAt>=6000)){
     // Disarm before any hook can yield/re-enter; IDs must survive GUI updates.
@@ -5986,28 +6012,28 @@ void hw_ui_tick() {
     g.dirty = true;
   }
   if (g.growthUntil) {
-    if (now >= g.growthUntil) {
-      g.growthUntil = 0;
-      dispatch({ActionKind::AcknowledgeGrowth, g.growthMonster, g.growthStage});
-      g.dirty = true;
+    if (now-g.growthStart>=6500) {
+      finish_growth();
     } else if (now - g.lastAnimation >= 80) {
       g.lastAnimation = now;
       g.dirty = true;
     }
   }
   const auto phase = g.s->battle.phase;
-  if (!g.growthUntil && !g.s->pendingRecruitId && !finished_wild() && !guardian_story_pending() && g.s->settings.setupComplete &&
+  if (!g.growthUntil && g.s->event.type==EncounterType::None && !g.s->pendingRecruitId && !finished_wild() && !guardian_story_pending() && g.s->settings.setupComplete &&
       !g.listening && !g.setupActive && g.panel != Panel::Birthday && g.panel != Panel::Clock &&
       g.panel != Panel::Wifi && g.panel != Panel::Dialogue && g.panel != Panel::LevelUp && phase != BattlePhase::Waiting &&
       phase != BattlePhase::Manual) {
     for (unsigned i = 0; i < g.s->monsterCount; ++i) {
       const auto &m = g.s->monsters[i];
-      if (!m.hibernating && !m.sleeping && m.stage > m.growthShownStage) {
+      remember_deferrals(i);
+      const unsigned nextStage=std::max(1u,unsigned(m.growthShownStage))+1;
+      if (!m.hibernating && !m.sleeping && m.stage>=nextStage && !(g.deferredGrowth[i]&(1u<<nextStage))) {
         g.growthMonster = i;
         g.growthSpecies = m.species;
-        g.growthStage = m.growthShownStage + 1;
+        g.growthStage = nextStage;
         g.growthStart = now;
-        g.growthUntil = now + 6500;
+        g.growthUntil = now + 6500;if(!g.growthUntil)g.growthUntil=1;
         g.panel = Panel::None;
         g.dirty = true;
         cue(UiCue::Growth, m.species);
@@ -6046,7 +6072,7 @@ void hw_ui_tick() {
    open(Panel::LevelUp);g.levelSkillsPage=false;auto& notice=g.levels.notices[0];if(!notice.announced){notice.announced=true;cue(UiCue::Growth,notice.species);}
   }
   if(g.panel==Panel::None&&!g.growthUntil&&!g.s->pendingRecruitId&&!any_battle()&&g.s->event.type==EncounterType::None&&!g.setupActive&&!opening_active()&&!g.listening&&!ui_pointer_held()){
-    for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];if(g.deferredOwners[index]!=m.id){g.deferredOwners[index]=m.id;g.deferredSpells[index]=0;g.deferredLoadouts[index]=false;}if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit){if(!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}continue;}const auto pending=m.pendingSpells&~g.deferredSpells[index];if(pending){g.selected=index;g.pendingSpell=__builtin_ctz(pending);open(Panel::SpellDecision);break;}}
+    for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];remember_deferrals(index);if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit){if(!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}continue;}const auto pending=m.pendingSpells&~g.deferredSpells[index];if(pending){g.selected=index;g.pendingSpell=__builtin_ctz(pending);open(Panel::SpellDecision);break;}}
   }
   bool changed = model_changed();
   // Footsteps, care drift and the clock do not change a waiting traveler's
