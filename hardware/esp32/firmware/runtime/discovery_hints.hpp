@@ -35,7 +35,7 @@ inline DiscoveryHint discoveryHint(unsigned id) {
  {"Iona the breeder","Time together builds Team Bond. Any companions can become friends."},
  {"Iona the breeder","Breeding strengthens the next generation. Even a humble family can become formidable."},
  {"Iona the breeder","A gold star marks perfect potential. Closely bonded parents improve those rare odds."},
- {"Orrin the keeper","A Gear-family companion in your active party helps you cross open water to the south. The shore boardwalk is safe without one."},
+ {"Orrin the keeper","A Gear-family companion in your active party helps you cross open water to the south. Stay on the land until your team is ready."},
  {"Orrin the keeper","A bonded teammate may cheer a friend during battle."},
  {"Orrin the keeper","Separate companions slowly drift apart. Hibernation preserves their bonds."},
  {"Orrin the keeper","A monster learns three natural spells and can inherit up to three more."},

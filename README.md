@@ -1,6 +1,6 @@
 # Earthwild
 
-SD watch release **0.1.120** adds a southern coastline, eastern mountains, northeastern toxic wastes, northern paid arena cups, twelve supplies and timed boosts, and distinct three-spell/two-passive monster roles. Existing monsters, saves, ancestry and settings are retained. Card-free **0.1.113** is unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+SD watch release **0.1.121** adds a southern coastline, eastern mountains, northwestern toxic wastes, northern paid arena cups, twelve supplies and timed boosts, and distinct three-spell/two-passive monster roles. Existing monsters, saves, ancestry and settings are retained. Card-free **0.1.113** is unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) - printable US Letter sheet with screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 

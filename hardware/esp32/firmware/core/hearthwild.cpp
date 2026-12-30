@@ -43,7 +43,7 @@ const Species kSpecies[kSpeciesCount] = {
  {"HY06","Aurorook","An aurora-feathered guardian with a kindly glowing crown.",Family::Ember,Spell::Spark,5,1,98,38,23,23,29,22,180},
  {"HY07","Wishmane","A shy unicorn whose horn remembers a reunited world.",Family::Grove,Spell::Mend,6,1,96,40,18,22,30,24,1},
  {"HY08","Nythera","A secret crystal dragon with a midnight or pearly white sheen.",Family::Ember,Spell::CrystalFlare,6,1,100,44,28,27,32,24,1},
- {"GE03","Silverdrop","An elusive silver slime found in the northeastern toxic wastes.",Family::Gear,Spell::Shell,2,0,8,20,8,100,8,100,1}
+ {"GE03","Silverdrop","An elusive silver slime found in the northwestern toxic wastes.",Family::Gear,Spell::Shell,2,0,8,20,8,100,8,100,1}
 };
 // Three sequential cups at Lanternford; indices preserve old in-flight battles.
 const ArenaDefinition kTownArenas[3]={
@@ -155,7 +155,7 @@ bool knows(const Monster& m,unsigned spell){for(unsigned i=0;i<equippedSpellCoun
 template<class S> int findMonster(const S& s,EntityId id){for(unsigned i=0;i<s.monsterCount;i++)if(s.monsters[i].id==id)return static_cast<int>(i);return -1;}
 template<class S>bool inParty(const S& s,unsigned idx){for(unsigned i=0;i<s.partyCount;i++)if(s.party[i]==idx)return true;return false;}
 void reveal(State& s){const int x=s.world.x,y=s.world.y;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)if((i==0||j==0)&&x+i>=0&&x+i<9&&y+j>=0&&y+j<9)s.world.revealed[(y+j)*9+x+i]=1;s.world.visited[y*9+x]=1;}
-bool road(unsigned x,unsigned y){return (y==8&&x<=5)||x==4||y==4||(y==1&&x>=4&&x<=7)||(y==7&&x>=2&&x<=7)||(x==1&&y>=2&&y<=5);}
+bool road(unsigned x,unsigned y){return y<8&&(x==4||y==4||(y==1&&x>=4&&x<=7)||(y==7&&x>=2&&x<=7)||(x==1&&y>=2&&y<=5));}
 bool asleep(const Settings& s,std::uint64_t minute){const auto n=minute%1440;const auto bed=(s.bedMinute+30u)%1440u;return bed>s.wakeMinute?(n>=bed||n<s.wakeMinute):(n>=bed&&n<s.wakeMinute);}
 bool bedtimeGrace(const Settings& s,std::uint64_t minute){return (minute%1440+1440-s.bedMinute)%1440<30;}
 template<class M> Stats calculatedStats(const M& m,bool capped) {
@@ -548,10 +548,9 @@ std::uint8_t tileHabitat(std::uint8_t x,std::uint8_t y){return x>=6?(y<=3?1:2):y
 bool isTrailRoad(unsigned x,unsigned y){return x<9&&y<9&&road(x,y);}
 TrailLand trailLand(unsigned x,unsigned y){
  if((x==4&&(y==1||y==4))||(x==7&&y==4)||(x==2&&y==7))return TrailLand::Town;
- // A connected southern sea reaches Mossmarket and the eastern coast.
- // The shore boardwalk preserves the old southern meadow walking access.
+ // Open southern sea has no roads or boardwalk bypass.
  if(y==8)return TrailLand::Water;
- if((x==8&&y<=1)||(x==7&&y==0))return TrailLand::Toxic;
+ if((x==0&&y<=1)||(x==1&&y==0))return TrailLand::Toxic;
  if(x>=6)return TrailLand::Mountain;
  const unsigned h=tileHabitat(x,y);
  return h==1?(x==8?TrailLand::Mountain:TrailLand::Desert):h==2?TrailLand::Mountain:h==0&&((x+y)%3)?TrailLand::Forest:TrailLand::Meadow;

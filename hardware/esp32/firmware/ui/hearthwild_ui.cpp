@@ -1876,7 +1876,7 @@ const char* dex_flavor(unsigned id){
  "Aurorook makes room beneath its wings without being asked. Its crown glows softly when the whole flock is safe.",
  "Wishmane listens patiently to wishes whispered in secret. It never repeats them, even to its closest friends.",
  "Nythera polishes its crystal armor beneath the stars. The smallest friendly touch makes its grand, solemn pose wobble.",
- "Silverdrop flashes through the northeastern toxic wastes like a coin in moonlight. A patient team may land a lucky hit; very few persuade one to stay."
+ "Silverdrop flashes through the northwestern toxic wastes like a coin in moonlight. A patient team may land a lucky hit; very few persuade one to stay."
  };
  static_assert(sizeof(text)/sizeof(*text)==kSpeciesCount,"Write flavor for every species");return id<kSpeciesCount?text[id]:"";
 }

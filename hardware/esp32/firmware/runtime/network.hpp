@@ -29,5 +29,5 @@ bool network_activate_update();
 bool network_prepare_deep_sleep();
 // Bootstrap artwork download uses saved Wi-Fi and never changes game saves.
 bool network_prepare_graphics();
-constexpr std::uint32_t kReleaseBuild=120;
+constexpr std::uint32_t kReleaseBuild=121;
 }
