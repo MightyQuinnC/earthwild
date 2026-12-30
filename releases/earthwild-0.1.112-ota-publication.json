@@ -1,0 +1,65 @@
+{
+  "version": "0.1.112",
+  "source_commit": "3f7efb6438e243fd4a37006c040d85c4042413fc",
+  "site_source_commit": "0f5911f15b1231455498ce54cfe696a6bbd47ade",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_02eba17f16f88191b1b52eb05e39dfd8",
+  "deployment_id": "appgdep_6b349793ebc08191846c146a8a466abb",
+  "publication_status": "succeeded",
+  "verified_at_utc": "2026-12-30T05:39:07.673993+00:00",
+  "releases": [
+    {
+      "board": "waveshare-esp32-s3-touch-amoled-2.06",
+      "build": 112,
+      "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.112.bin",
+      "format": 1,
+      "sha256": "a80626f3243b5056172b10e1ab62e5c3ec2b4bacfd50f6d1cf84ceefa4ce8a83",
+      "size": 13620096,
+      "storage": "internal",
+      "version": "0.1.112"
+    },
+    {
+      "board": "waveshare-esp32-s3-touch-amoled-2.06",
+      "build": 112,
+      "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.112-sd.bin",
+      "format": 1,
+      "graphics_index_sha256": "27eee670c5957d78d5be658d6ccc0a6baa09cb7456e08eb1eb211620f55441c8",
+      "graphics_index_size": 18976,
+      "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-27eee670c5957d78d5be658d6ccc0a6baa09cb7456e08eb1eb211620f55441c8.bin",
+      "sha256": "7c00a9f0ab2b8de4b092bad89cc120303006adcec0bcbf2c3eff3d373db52641",
+      "size": 5934464,
+      "storage": "sd",
+      "version": "0.1.112"
+    }
+  ],
+  "cause": "Actual affected watch was0.1.109; Check verified the release, then Download requested8192 contiguous internal bytes with largest free block7680 and13655 total free bytes.",
+  "repair": [
+    "7168-byte internal OTA stack; signed release record kept in operation-owned global storage. SD install worker static frame1712->512 bytes. Flash operations retain internal stack.",
+    "Artwork Source is pointer-sized and format flag occupies existing padding. Host image metadata88->80 bytes; repaired bridge boot measured17203 internal free with largest9216.",
+    "No game-rule, artwork quality, save/profile schema or partition-map changes."
+  ],
+  "validation": [
+    "Actual failed old allocation reproduced with7680-byte fake heap limit; repaired worker launch passes.",
+    "Both native variants built and signed; installed bridge over application partition only, preserving data partitions.",
+    "699 image CRC/dimension/format records match across embedded/SD; source-kind, pointer-size and initializer compatibility regression passes.",
+    "Standard and SD real LVGL bootstrap/selector/fault tests pass; prior long-install and DMA reservation fixes retained.",
+    "Full host suite including save migration, archives, Link, audio, growth, XP, affection and radio session checks passes.",
+    "Anonymous live standard/SD manifest signatures, versions/builds/storage, full application hashes and SD index verified.",
+    "One-page Letter quick start and17-page strategy guide regenerated, checked and affected pages inspected."
+  ],
+  "physical_wireless_test": {
+    "initial_failure_captured": true,
+    "safety_copy_validated": true,
+    "bridge_running_existing_game_audio_voice_imu": true,
+    "wireless_0_1_112_download_reported_started": true,
+    "usb_diagnostic_connection_disconnected_during_transfer": true,
+    "completion": "Awaiting owner confirmation of restart, installed0.1.112 and retained monsters. No completed-OTA claim yet.",
+    "ota_stack_high_watermark": "Not captured after USB disconnected."
+  },
+  "save_compatibility": {
+    "state_version": 5,
+    "state_bytes": 13888,
+    "save_bank": 3,
+    "partition_changes": false,
+    "reset_or_erase": false
+  }
+}
