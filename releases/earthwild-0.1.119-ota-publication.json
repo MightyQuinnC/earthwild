@@ -1,0 +1,50 @@
+{
+  "version": "0.1.119",
+  "storage": "sd",
+  "source_commit": "e9724913f6f85a1ef9f062ed65bb2ba73c4753c2",
+  "guide_commit": "83589a13974345bf0db2f6330c8d4f2730cb1620",
+  "site_source_commit": "9166bdd01ebdd86b4629e6d24ab7c4f09e17cb8c",
+  "saved_version": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_344e92788af48191a228bb5f29dcf06a",
+  "deployment_id": "appgdep_6b35570caa408191b49f698df74016dd",
+  "status": "succeeded",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "firmware": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 119,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.119-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "ad5ec17f4a838f8426bd3dff5049bbaaa7164df5cdb5ecba9a5cdb8edd359712",
+    "graphics_index_size": 22136,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-ad5ec17f4a838f8426bd3dff5049bbaaa7164df5cdb5ecba9a5cdb8edd359712.bin",
+    "sha256": "7e1a6c5bba1c7295ad2caebfc1c43958ea58801aa1f2b0563d9a75307a9ee02d",
+    "size": 5968336,
+    "storage": "sd",
+    "version": "0.1.119"
+  },
+  "graphics": {
+    "entries": 553,
+    "total_bytes": 9887520,
+    "town_frames": 79,
+    "new_ground_frames": 6,
+    "new_service_frames": 2,
+    "additional_bytes": 1341549,
+    "tinted_ground_psram_bytes": 231104
+  },
+  "tests": [
+    "Native SD ESP32 build, signed identity and full host regression suite passed.",
+    "1200 real LVGL static town target pairs have >=12logical pixels gap and >=44pixel bounds across both heroes, all districts and repair stages.",
+    "Every navigable node reaches every service, passage and entry/exit; longest path26steps fits existing49slotbuffer.",
+    "Actual pointer shops, inn, boards, shrine, wrecks, residents, hall, passage and B exit tested across all repair stages.",
+    "Actual SD rendering checked for6districts at day/night; missing/corrupt art cannot reset saved data.",
+    "778 image format/dimension/pixel CRC records generated; real553asset provisioning, interrupted resume, corruption repair and unchanged-content reuse passed.",
+    "18page strategy and oneLetterpage quick start regenerated, checked and affected pages inspected.",
+    "Anonymous live signature, exact119firmware hash, required graphics index and all79townfiles verified; Built-in113downloads byte-identical."
+  ],
+  "save_compatibility": "No monster/save ABI or partition change; State13888bytes. All game_save and family_archive bytes compared equal before/after wired app-only flash.",
+  "physical_watch_validation": {
+    "firmware": "Boot log confirms0.1.119on board206.",
+    "sd_download": "Saved Wi-Fi connected automatically; all553files verified including8newartassets.",
+    "game": "Saved game opened, saves=1/archive=1/IMU=1/audio=1/voice=ESP_OK; UI ready setupComplete=1 and display awake.",
+    "limits": "Touch layout exercised through actual LVGL pointer tests; no physical taps were simulated on the watch."
+  }
+}
