@@ -1,0 +1,66 @@
+{
+  "version": "0.1.111",
+  "source_commit": "77733b1e242f75e41b1bf866a194d2c581197567",
+  "site_source_commit": "abeb80011a7186547d91be64bead3e3444c1a2ae",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_ebdf2b8249808191a944de24520d2253",
+  "deployment_id": "appgdep_6b3492c8ca308191ad905eea25b39faa",
+  "status": "succeeded",
+  "published_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "verified_at_utc": "2026-12-30T05:14:28.944140+00:00",
+  "releases": [
+    {
+      "board": "waveshare-esp32-s3-touch-amoled-2.06",
+      "build": 111,
+      "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.111.bin",
+      "format": 1,
+      "sha256": "25a013732cc7ba5715c7836e96db61a79b6a391f201e12edecb7047cc8c0df96",
+      "size": 13623808,
+      "storage": "internal",
+      "version": "0.1.111"
+    },
+    {
+      "board": "waveshare-esp32-s3-touch-amoled-2.06",
+      "build": 111,
+      "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.111-sd.bin",
+      "format": 1,
+      "graphics_index_sha256": "27eee670c5957d78d5be658d6ccc0a6baa09cb7456e08eb1eb211620f55441c8",
+      "graphics_index_size": 18976,
+      "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-27eee670c5957d78d5be658d6ccc0a6baa09cb7456e08eb1eb211620f55441c8.bin",
+      "sha256": "135f2a471fa689e38c403970588f675ac78c1ae2c161c9e5ba52d410d89ce58e",
+      "size": 5938432,
+      "storage": "sd",
+      "version": "0.1.111"
+    }
+  ],
+  "save_compatibility": {
+    "state_version": 5,
+    "state_bytes": 13888,
+    "save_bank": 3,
+    "partitions_changed": false,
+    "physical_roster_identity_names_sex_lineage_party_preserved": true,
+    "physical_family_archive_byte_identical": true,
+    "saves_settings_wifi_internal": true
+  },
+  "validation": [
+    "Both native watch builds fit the unchanged 13 MiB OTA slots; standard 13623808 bytes, SD 5938432 bytes.",
+    "699 image dimension/format/pixel CRC records match original embedded, compact standard and SD renderers; no artwork quality reduction.",
+    "Physical formatted-card auto Wi-Fi provisioning downloaded and verified all474 files,7790041 bytes; interrupted transfer reused completed files.",
+    "Physical testing caught a post-one-minute installer retry race; old code fails the97-second regression, fixed code passes without duplicate download jobs.",
+    "Physical runtime exposed missing DMA transfer memory after voice/UI startup; fixed by reserving2KiB SDMMC bounce memory before those allocations. Allocation-failure/retry is covered in device fake tests.",
+    "Final physical boot reports saves1 archive1 IMU1 audio1 voiceESP_OK; owner confirms sprites, monster menu, map, B return, buttons and swipes work.",
+    "Actual pre/post journal banks validate; roster IDs/names/species/genders/lineage and party match; entire family archive is byte-identical.",
+    "Graphics store/device fault, short body, bad hash, interrupted rename, resume/reuse and unrelated-file retention checks pass.",
+    "Actual HTTP fetcher checks pass for connection reuse, server-closed retry, wrong/short lengths, unplug cancellation and cleanup.",
+    "Actual410x502 bootstrap Wi-Fi scan pagination/Caps/symbol keyboard/buttons, storage selector pointer tests and76-panel628-action layout audit pass.",
+    "Automatic update track isolation, explicit same-version SD migration/return, no downgrade and normal upgrades pass.",
+    "Existing host core/save migration/archive/Link/wizard/growth/XP/affection/audio regressions pass; radio harness updated for track capture.",
+    "Anonymous live standard and SD manifest signatures, build/version/storage, full app size/SHA and SD graphics index verified.",
+    "Strategy guide17 pages and one-page US Letter quick start regenerated and checked; affected layouts visually reviewed."
+  ],
+  "limits": [
+    "Audio and offline voice remain internal in this release.",
+    "SD artwork requires a mounted FAT32 card; never remove it during play. No automatic formatting.",
+    "A cold boot verifies the full graphics set and took about36 seconds on the test card.",
+    "Physical testing used the SD build; standard native build and actual LVGL UI/pixel/save checks were completed."
+  ]
+}
