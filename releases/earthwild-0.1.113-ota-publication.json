@@ -1,0 +1,28 @@
+{
+  "version": "0.1.113",
+  "build": 113,
+  "source_commit": "69f943b188f32de3ef3637683f6b4c493711da4c",
+  "guide_commit": "8c8d8f51909f5547ccfe4d2bb3421dea09df40a6",
+  "site_source_commit": "cfad063cd236d6e9f6d0efdd124a337d71f87e04",
+  "site_version": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_d70cfd0a5b348191bfb52339d19485e3",
+  "deployment_id": "appgdep_6b34a0f8f2648191b8191755bca9e18f",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "status": "succeeded",
+  "changes": [
+    "Swipeable Device information pages with flash capacity, running app footprint and unused slot space, free and total PSRAM/internal RAM, installed graphics mode and mounted SD capacity/free space.",
+    "SD filesystem values sampled once at startup outside GUI; Built-in reports not mounted without claiming no card is physically present.",
+    "Explicit Wi-Fi setup keeps a two-minute radio lease on battery; downloads close radio afterward. Saved credentials unchanged."
+  ],
+  "validation": [
+    "Both native firmware builds passed; signatures and app descriptor identity validated during packaging.",
+    "Full host suite passed, including existing save ABI/migrations and parent history.",
+    "Actual 410x502 LVGL memory-page swipe, unchanged save and Wi-Fi/storage-selector tests passed.",
+    "Strategy guide 17 pages and quick start one Letter page regenerated, checked and visually inspected.",
+    "Anonymous live manifests verified for both tracks; full app sizes/SHA256, SD index, Built-in default alias and retained previous firmware passed."
+  ],
+  "watch_validation": {
+    "version_112": "USB-connected SD watch booted published 0.1.112, loaded saved game and family archive, verified artwork and successfully connected Wi-Fi, acquired IP and reached signed feed with HTTPS certificate validated.",
+    "version_113": "Not yet installed on physical watch; OTA published for wireless installation."
+  },
+  "save_policy": "No partition changes, save reset, restore, format, monster migration or artwork changes."
+}
