@@ -25,6 +25,20 @@ for name,cols,rows,count,size,alpha in [('damaged-buildings-v2',4,4,12,72,True),
   raw=convert(atlas,rect,size,size,alpha,alpha);encoded=rle_pixels(raw,alpha)
   lines+=['static const unsigned char townPixels'+str(i)+'[]={'+','.join(map(str,encoded))+'};',f'static constexpr codec::Asset townSeed{i}{{townPixels{i},sizeof(townPixels{i}),{size},{size},{str(alpha).lower()}}};']
   records.append({'index':i,'role':name,'source':str(sourceFile.relative_to(root)),'source_sha256':hashlib.sha256(sourceFile.read_bytes()).hexdigest(),'crop':rect,'encoded_bytes':len(encoded),'pixels_sha256':hashlib.sha256(raw).hexdigest()})
+# Six full-resolution, route-aligned district paintings; never crop buildings into terrain.
+sourceFile=root/'assets/towns/earthwild-town-district-grounds-v3.png';atlas=png(sourceFile);aw,ah=atlas[:2]
+for town in range(3):
+ for side in range(2):
+  i=len(records);rect=(town*aw//3,side*ah//2,(town+1)*aw//3-town*aw//3,(side+1)*ah//2-side*ah//2)
+  raw=convert(atlas,rect,368,314,False,False);encoded=rle_pixels(raw,False)
+  lines+=['static const unsigned char townPixels'+str(i)+'[]={'+','.join(map(str,encoded))+'};',f'static constexpr codec::Asset townSeed{i}{{townPixels{i},sizeof(townPixels{i}),368,314,false}};']
+  records.append({'index':i,'role':'district-ground-v3','town':town,'monsters':bool(side),'source':str(sourceFile.relative_to(root)),'source_sha256':hashlib.sha256(sourceFile.read_bytes()).hexdigest(),'crop':rect,'encoded_bytes':len(encoded),'pixels_sha256':hashlib.sha256(raw).hexdigest()})
+sourceFile=root/'assets/towns/earthwild-town-services-v3.png';atlas=png(sourceFile);aw,ah=atlas[:2]
+for n in range(2):
+ i=len(records);rect=alpha_bounds(atlas,(n*aw//2,0,(n+1)*aw//2-n*aw//2,ah))
+ raw=convert(atlas,rect,64,72,True,True);encoded=rle_pixels(raw,True)
+ lines+=['static const unsigned char townPixels'+str(i)+'[]={'+','.join(map(str,encoded))+'};',f'static constexpr codec::Asset townSeed{i}{{townPixels{i},sizeof(townPixels{i}),64,72,true}};']
+ records.append({'index':i,'role':'town-service-v3','service':['board','shrine'][n],'source':str(sourceFile.relative_to(root)),'source_sha256':hashlib.sha256(sourceFile.read_bytes()).hexdigest(),'crop':rect,'encoded_bytes':len(encoded),'pixels_sha256':hashlib.sha256(raw).hexdigest()})
 N=len(records)
 lines+=['static const codec::Asset* const townSeeds[]={'+','.join('&townSeed'+str(i)for i in range(N))+'};','static codec::Asset* townAssets=nullptr;',
 f'codec::Asset* town_asset(unsigned index){{if(index>={N})return nullptr;if(!townAssets){{',
@@ -37,8 +51,10 @@ f'if(!bytes){{return nullptr;}}townAssets=static_cast<codec::Asset*>(bytes);for(
 'const lv_image_dsc_t* town_monster_building(unsigned town,unsigned i,bool damaged){return town<3&&i<4?town_frame(31+town*8+(damaged?4:0)+i):nullptr;}',
 'const lv_image_dsc_t* town_material(unsigned i){return i<8?town_frame(55+i):nullptr;}',
 'const lv_image_dsc_t* town_prop(unsigned i){return i<8?town_frame(63+i):nullptr;}',
+'const lv_image_dsc_t* town_service(unsigned i){return i<2?town_frame(77+i):nullptr;}',
+'const lv_image_dsc_t* town_district_ground(unsigned town,bool monsters){return town<3?town_frame(71+town*2+unsigned(monsters)):nullptr;}',
 f'void trim_town_cache(unsigned keep){{if(!townAssets){{return;}}codec::Asset* all[{N}];for(unsigned i=0;i<{N};++i)all[i]=townAssets+i;codec::trim_pointers(all,keep);}}','}']
 (fw/'ui/generated/town-assets.cpp').write_text('\n'.join(lines)+'\n')
-(fw/'ui/generated/town-assets.h').write_text('#pragma once\n#include "lvgl.h"\nnamespace hearthwild::art {\nconst lv_image_dsc_t* town_building(unsigned);\nconst lv_image_dsc_t* town_ground_image(unsigned);\nconst lv_image_dsc_t* town_frame(unsigned);\nconst lv_image_dsc_t* town_damaged_building(unsigned);\nconst lv_image_dsc_t* town_monster_building(unsigned,unsigned,bool);\nconst lv_image_dsc_t* town_material(unsigned);\nconst lv_image_dsc_t* town_prop(unsigned);\nvoid trim_town_cache(unsigned);\n}\n')
+(fw/'ui/generated/town-assets.h').write_text('#pragma once\n#include "lvgl.h"\nnamespace hearthwild::art {\nconst lv_image_dsc_t* town_building(unsigned);\nconst lv_image_dsc_t* town_ground_image(unsigned);\nconst lv_image_dsc_t* town_frame(unsigned);\nconst lv_image_dsc_t* town_damaged_building(unsigned);\nconst lv_image_dsc_t* town_monster_building(unsigned,unsigned,bool);\nconst lv_image_dsc_t* town_material(unsigned);\nconst lv_image_dsc_t* town_prop(unsigned);\nconst lv_image_dsc_t* town_district_ground(unsigned,bool);\nconst lv_image_dsc_t* town_service(unsigned);\nvoid trim_town_cache(unsigned);\n}\n')
 (root/'assets/towns/town-buildings-manifest.json').write_text(json.dumps({'generator':'built-in image_gen','source':str(source.relative_to(root)),'sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'ground_source':str(groundSource.relative_to(root)),'ground_sha256':hashlib.sha256(groundSource.read_bytes()).hexdigest(),'frame_size':72,'frames':records},indent=2)+'\n')
 print('Town sprites:',len(records),'frames,',sum(r['encoded_bytes']for r in records),'encoded bytes; PNG masters preserved')

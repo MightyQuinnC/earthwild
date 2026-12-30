@@ -945,6 +945,132 @@
       ],
       "encoded_bytes": 5250,
       "pixels_sha256": "ecd58b2ca71788d512efc3e0b06457515ab29079d514acab0d07bd9732adbe1e"
+    },
+    {
+      "index": 71,
+      "role": "district-ground-v3",
+      "town": 0,
+      "monsters": false,
+      "source": "assets/towns/earthwild-town-district-grounds-v3.png",
+      "source_sha256": "af0072724ff39346878a20545f5f7f4d6dac66a6d2b66736bf9bedc4c9589830",
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "encoded_bytes": 223289,
+      "pixels_sha256": "c75572c019256b49ace806c3b3b7413d80fc7a86a6203193331fa94407aab8c6"
+    },
+    {
+      "index": 72,
+      "role": "district-ground-v3",
+      "town": 0,
+      "monsters": true,
+      "source": "assets/towns/earthwild-town-district-grounds-v3.png",
+      "source_sha256": "af0072724ff39346878a20545f5f7f4d6dac66a6d2b66736bf9bedc4c9589830",
+      "crop": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "encoded_bytes": 223311,
+      "pixels_sha256": "954173beba7e2cf959402d444f23ef18fc05d997246f968e8876a929b8a09c2b"
+    },
+    {
+      "index": 73,
+      "role": "district-ground-v3",
+      "town": 1,
+      "monsters": false,
+      "source": "assets/towns/earthwild-town-district-grounds-v3.png",
+      "source_sha256": "af0072724ff39346878a20545f5f7f4d6dac66a6d2b66736bf9bedc4c9589830",
+      "crop": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "encoded_bytes": 219381,
+      "pixels_sha256": "ef364ed7b9d127f67338dcfdafc6e430b76cec8ea157f4c821a6dedb73b948bd"
+    },
+    {
+      "index": 74,
+      "role": "district-ground-v3",
+      "town": 1,
+      "monsters": true,
+      "source": "assets/towns/earthwild-town-district-grounds-v3.png",
+      "source_sha256": "af0072724ff39346878a20545f5f7f4d6dac66a6d2b66736bf9bedc4c9589830",
+      "crop": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "encoded_bytes": 220722,
+      "pixels_sha256": "a14724aa9ebe3b55faebb1b95acfedfe5d8daee0ae5d2bd173a64d2ae1d33bac"
+    },
+    {
+      "index": 75,
+      "role": "district-ground-v3",
+      "town": 2,
+      "monsters": false,
+      "source": "assets/towns/earthwild-town-district-grounds-v3.png",
+      "source_sha256": "af0072724ff39346878a20545f5f7f4d6dac66a6d2b66736bf9bedc4c9589830",
+      "crop": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "encoded_bytes": 219300,
+      "pixels_sha256": "1e215706a4961942d08f8319d886c43b76b34238eb37ae744a0ee1e6d2ab4bc8"
+    },
+    {
+      "index": 76,
+      "role": "district-ground-v3",
+      "town": 2,
+      "monsters": true,
+      "source": "assets/towns/earthwild-town-district-grounds-v3.png",
+      "source_sha256": "af0072724ff39346878a20545f5f7f4d6dac66a6d2b66736bf9bedc4c9589830",
+      "crop": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "encoded_bytes": 221029,
+      "pixels_sha256": "e6b484ac3f85dd9abdff7a2786befa7885a1f249b9ba3242ae6495a72b2adbca"
+    },
+    {
+      "index": 77,
+      "role": "town-service-v3",
+      "service": "board",
+      "source": "assets/towns/earthwild-town-services-v3.png",
+      "source_sha256": "16c9fb8bbf424d14631f6dad76f8032bb6b078f2a1e0dedd9b6526b093300265",
+      "crop": [
+        69,
+        93,
+        652,
+        821
+      ],
+      "encoded_bytes": 6628,
+      "pixels_sha256": "4cb4767467ee2d97db2d0a3ef9b7865555b74761fc628498602e6ab1cdf02d66"
+    },
+    {
+      "index": 78,
+      "role": "town-service-v3",
+      "service": "shrine",
+      "source": "assets/towns/earthwild-town-services-v3.png",
+      "source_sha256": "16c9fb8bbf424d14631f6dad76f8032bb6b078f2a1e0dedd9b6526b093300265",
+      "crop": [
+        812,
+        94,
+        647,
+        819
+      ],
+      "encoded_bytes": 7889,
+      "pixels_sha256": "4174ccb0573cc4949136d0493538af9a94a40650cd633f1bd889eecbf969b8b7"
     }
   ]
 }

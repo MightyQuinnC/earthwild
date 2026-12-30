@@ -1,6 +1,6 @@
 # Earthwild
 
-SD watch release **0.1.118** shows artwork-check/loading progress, retries interrupted overnight OTA checks and disables Built-in updates on SD installations. Saves, monsters and Wi-Fi remain internal. The card-free watch release remains **0.1.113**, unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+SD watch release **0.1.119** adds six cohesive, full-resolution town districts with woodland lanes, mountain terraces and coastal quays. Residents, buildings and passages have clear tap spacing; noticeboards and the egg shrine have matching pixel artwork. Loading and overnight OTA fixes remain. Monsters and saves are retained. Card-free **0.1.113** is unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) - printable US Letter sheet with screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 

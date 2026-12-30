@@ -8,5 +8,7 @@ const lv_image_dsc_t* town_damaged_building(unsigned);
 const lv_image_dsc_t* town_monster_building(unsigned,unsigned,bool);
 const lv_image_dsc_t* town_material(unsigned);
 const lv_image_dsc_t* town_prop(unsigned);
+const lv_image_dsc_t* town_district_ground(unsigned,bool);
+const lv_image_dsc_t* town_service(unsigned);
 void trim_town_cache(unsigned);
 }

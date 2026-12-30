@@ -1,0 +1,13 @@
+#define main prior_spacing_suite
+#include "town_district_ui_tests.cpp"
+#undef main
+bool static_action(lv_obj_t* o){for(unsigned n=0;n<lv_obj_get_event_count(o);++n){auto* e=lv_obj_get_event_dsc(o,n);if(lv_event_dsc_get_cb(e)!=event)continue;auto* b=static_cast<Binding*>(lv_event_dsc_get_user_data(e));switch(b->command){case Command::TownObjectTap:case Command::TownWreckTap:case Command::TownHallTap:case Command::ShrineTap:case Command::DistrictDoor:case Command::TownVisitorTap:return true;default:break;}}return false;}
+int main(){setbuf(stdout,nullptr);lv_init();auto*d=lv_display_create(410,502);std::vector<unsigned char> pixels(410*502*4);lv_display_set_buffers(d,pixels.data(),nullptr,pixels.size(),LV_DISPLAY_RENDER_MODE_FULL);lv_display_set_flush_cb(d,[](lv_display_t*d,const lv_area_t*,unsigned char*){lv_display_flush_ready(d);});unsigned pairs=0;
+ for(unsigned t=0;t<3;++t)for(unsigned goals:{0u,1u,7u,14u})for(bool monsters:{false,true})for(unsigned hero=0;hero<2;++hero){
+ auto s=createGame(17,720);s.settings.setupComplete=1;s.monsters[0].growthShownStage=s.monsters[0].stage;const unsigned xs[]={4,7,2},ys[]={1,4,7};s.world.x=xs[t];s.world.y=ys[t];s.world.inTown=1;for(unsigned n=0;n<3;++n){s.world.guardianDefeated[n]=s.world.townDiscovered[n]=1;s.world.revealed[ys[n]*9+xs[n]]=s.world.visited[ys[n]*9+xs[n]]=1;}s.quests[t].completions=goals;sealState(s);const auto before=s;hw_ui_init(&s,{});g.playerProfile.avatar=hero;render();if(monsters){change_district();render();}lv_obj_update_layout(g.root);
+ std::vector<lv_obj_t*> hits;for(unsigned n=0;n<lv_obj_get_child_count(g.scene);++n){auto* o=lv_obj_get_child(g.scene,n);if(static_action(o)){assert(lv_obj_get_width(o)>=44&&lv_obj_get_height(o)>=44);assert(lv_obj_get_x(o)>=0&&lv_obj_get_y(o)>=0&&lv_obj_get_x(o)+lv_obj_get_width(o)<=W&&lv_obj_get_y(o)+lv_obj_get_height(o)<=SCENE_H);hits.push_back(o);}}
+ for(unsigned i=0;i<hits.size();++i)for(unsigned j=i+1;j<hits.size();++j){auto*a=hits[i],*b=hits[j];int gap=std::max({int(lv_obj_get_x(b)-lv_obj_get_x(a)-lv_obj_get_width(a)),int(lv_obj_get_x(a)-lv_obj_get_x(b)-lv_obj_get_width(b)),int(lv_obj_get_y(b)-lv_obj_get_y(a)-lv_obj_get_height(a)),int(lv_obj_get_y(a)-lv_obj_get_y(b)-lv_obj_get_height(b))});if(gap<12)printf("Crowding town%u side%u: %d,%d vs %d,%d gap%d\n",t,monsters,int(lv_obj_get_x(a)),int(lv_obj_get_y(a)),int(lv_obj_get_x(b)),int(lv_obj_get_y(b)),gap);assert(gap>=12);++pairs;}
+ assert(!std::memcmp(&s,&before,sizeof(s)));
+ }
+ printf("PASS %u real town target pairs: >=12px empty gap, >=44px target, all heroes/districts/repair stages; saves unchanged\n",pairs);
+}
