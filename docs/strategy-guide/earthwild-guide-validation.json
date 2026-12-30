@@ -6,7 +6,7 @@
   "cookbook_pages": 7,
   "ordinary_bag_items": 15,
   "version": "0.1.111",
-  "source_commit": "d4d8f93a4f9e53d9fb29028229bcd9bdb9c5e90e",
+  "source_commit": "77733b1e242f75e41b1bf866a194d2c581197567",
   "inputs_sha256": {
     "assets/title/earthwild-cover-chapter-1.png": "f61f3191ef6a2e0f0bf4d9e028220455d28d59a6ec7bf1804556596b499e1cee",
     "assets/travelers/trail-travelers.png": "f000029494273840262a9bbb78276e9de0f68237996c22620388c26427a15c06",
@@ -45,7 +45,7 @@
     "hardware/esp32/firmware/runtime/factory_reset.hpp": "f5792170fa096950bce4e92b727c3a7797ceabe14bfd8c134f757daf7d90e199",
     "hardware/esp32/firmware/runtime/graphics_bootstrap.cpp": "b479af5351d53ff8e423718a43281dffd09446ba569de94133cb763e0172a8dd",
     "hardware/esp32/firmware/runtime/graphics_bootstrap.hpp": "2cce4e8552117dbb15a7267c6846924e4ffba0ee16b9f009934ef3b7e3055492",
-    "hardware/esp32/firmware/runtime/graphics_device.cpp": "ba84b8b06c5dd5c5445f34c4385ba791fae09130a6e2bfd4ff57d81d0ca9a56a",
+    "hardware/esp32/firmware/runtime/graphics_device.cpp": "a470921e5af352b650189b3d13eaa9065b00c479b1db286495cdf33008dcdcf7",
     "hardware/esp32/firmware/runtime/graphics_device.hpp": "6e74232364a1095ed9cdebdaaa3413e832b1bf1c9d6784eae3e86ae311674d38",
     "hardware/esp32/firmware/runtime/graphics_store.cpp": "2881e7d123bf36be8151e27cc3c6a554d25b5d911546b683fba29beba6792ac1",
     "hardware/esp32/firmware/runtime/graphics_store.hpp": "7db5d3cd32af93bd8901e34cffc4eaf30ba8bc58c0785afe82c47e25bdae628f",
@@ -125,5 +125,5 @@
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
     "hardware/esp32/firmware/web/wasm_main.cpp": "cf184c6a667a7d5294131c9dd375d725431952da92baecd1ac6904c6a208408f"
   },
-  "pdf_sha256": "72a6d5047b2d5698e6033f49929d0276ef6638674c390ad1fa6e000dafa8f0eb"
+  "pdf_sha256": "289eb08e6f545368215f4b403ba0a0afd46cdc5e1d3374248877ee962350c410"
 }

@@ -5,7 +5,7 @@
     612,
     792
   ],
-  "pdf_sha256": "6786ff94fe71866ead222e7da49d171cb240f77b52742e4cb82be8c1ff6be1ef",
+  "pdf_sha256": "9e52e3f3c1d77244cc6f6864e7040e6a763d5a40a2c210c1485197bfd025f5f3",
   "inputs_sha256": {
     "hardware/esp32/firmware/CMakeLists.txt": "e59cd514fa867ebaca4bd265dc222a71a193834b94ab84cfd565596eb031fef0",
     "hardware/esp32/firmware/board/hw_board.cpp": "dfab6d05556046cd491a2322d9ed898a340b05166e61f32d2c6fcfe06404fea8",
@@ -43,7 +43,7 @@
     "hardware/esp32/firmware/runtime/factory_reset.hpp": "f5792170fa096950bce4e92b727c3a7797ceabe14bfd8c134f757daf7d90e199",
     "hardware/esp32/firmware/runtime/graphics_bootstrap.cpp": "b479af5351d53ff8e423718a43281dffd09446ba569de94133cb763e0172a8dd",
     "hardware/esp32/firmware/runtime/graphics_bootstrap.hpp": "2cce4e8552117dbb15a7267c6846924e4ffba0ee16b9f009934ef3b7e3055492",
-    "hardware/esp32/firmware/runtime/graphics_device.cpp": "ba84b8b06c5dd5c5445f34c4385ba791fae09130a6e2bfd4ff57d81d0ca9a56a",
+    "hardware/esp32/firmware/runtime/graphics_device.cpp": "a470921e5af352b650189b3d13eaa9065b00c479b1db286495cdf33008dcdcf7",
     "hardware/esp32/firmware/runtime/graphics_device.hpp": "6e74232364a1095ed9cdebdaaa3413e832b1bf1c9d6784eae3e86ae311674d38",
     "hardware/esp32/firmware/runtime/graphics_store.cpp": "2881e7d123bf36be8151e27cc3c6a554d25b5d911546b683fba29beba6792ac1",
     "hardware/esp32/firmware/runtime/graphics_store.hpp": "7db5d3cd32af93bd8901e34cffc4eaf30ba8bc58c0785afe82c47e25bdae628f",
@@ -137,7 +137,7 @@
     "docs/quick-start/check.py": "5f2c19c19b884e335c60a481576b75d1b8c0cab36b2797e32197ece6f25a6a38",
     "docs/quick-start/capture.py": "65492522b42040305025d2713a64977ec33e40f9991c90bbec0f854d5f62e265",
     "docs/quick-start/capture.cpp": "5fb210654108e0315fb2d64b47c75f5ce0f8247d9dc32d5ed263e9914a701d03",
-    "docs/quick-start/screenshots/capture.json": "e09b0b3b1e49699359f6a1b898b25ed62b31da53b1a578ccd4391cf5c7bddd3a",
+    "docs/quick-start/screenshots/capture.json": "35b002b6e1bc27f2e8c3c87bf0f896754ab14220480659aa26d134e9bdf6a659",
     "docs/quick-start/screenshots/adventure.png": "b8bcecb049843e0551960fb81fe7498f331f6187e2b136fa4621b40f2d97c29f",
     "docs/quick-start/screenshots/map.png": "f4a55e9a9be33d701f3c708540ec07f145806ccfafa5ea9a94a18c91de801cb9",
     "docs/quick-start/screenshots/stats.png": "f3a46f9a709335a5f593b99893d0e395f4746e31a9f289d26aac0b79e8354288"
