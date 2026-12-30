@@ -443,7 +443,7 @@ bool network_prepare_deep_sleep(){
 namespace hw {
 bool network_prepare_graphics(){
 #ifdef HW_SD_GRAPHICS
- if(!externalPower||!graphics::mounted()||!network_status().configured||!claimWorker())return false;
+ if(!externalPower||graphics::ready()||!graphics::mounted()||!network_status().configured||!claimWorker())return false;
  autoJob=true;stage(UpdateStage::Downloading,"Connecting for artwork");
  if(xTaskCreateWithCaps(graphicsTask,"graphics_setup",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS){finishWorker();stage(UpdateStage::Failed,"Not enough setup memory");return false;}return true;
 #else

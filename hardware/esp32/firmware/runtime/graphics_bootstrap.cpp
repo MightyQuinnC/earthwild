@@ -59,7 +59,7 @@ void graphics_bootstrap(bool networkAvailable){
   if(pressed>=100&&pressed<112){const auto scan=network_scan_status();if(unsigned(pressed-100)<scan.count){std::snprintf(ssid,sizeof(ssid),"%s",scan.rows[pressed-100].ssid);secret[0]=0;page=2;}}
   if(pressed==3&&!busy){network_connect(ssid,secret);std::memset(secret,0,sizeof(secret));page=0;retry=true;nextAuto=now+2000000;}
   if(!mounted&&retry&&!busy){mounted=graphics::mount();if(mounted)verified=graphics::verifyCurrent();retry=false;}
-  if(mounted&&!busy&&plugged&&net.configured&&now>=nextAuto){retry=false;nextAuto=now+60000000;network_prepare_graphics();}
+  if(mounted&&!busy&&!graphics::ready()&&plugged&&net.configured&&now>=nextAuto){retry=false;nextAuto=now+60000000;network_prepare_graphics();}
   verified=verified||graphics::ready();
   if(hw_board_gui_lock(50)){
    if(lv_display_get_inactive_time(lv_display_get_default())<1000)lastTouch=now;
