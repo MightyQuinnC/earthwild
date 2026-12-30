@@ -1,6 +1,6 @@
 {
-  "version": "0.1.119",
-  "game_sha256": "38dffec077ab2d7dbb2499676c43ab8f4bc03f15eb2d5c721a1e0db167071e75",
+  "version": "0.1.120",
+  "game_sha256": "f417d3cb090b1ddb1e66639351fae084e55bd2ff80b15f30f96795d49458f6df",
   "size_pixels": [
     410,
     502
@@ -9,6 +9,6 @@
   "images_sha256": {
     "adventure": "b8bcecb049843e0551960fb81fe7498f331f6187e2b136fa4621b40f2d97c29f",
     "map": "f4a55e9a9be33d701f3c708540ec07f145806ccfafa5ea9a94a18c91de801cb9",
-    "stats": "f3a46f9a709335a5f593b99893d0e395f4746e31a9f289d26aac0b79e8354288"
+    "stats": "e8633fb684af3613f9d68652448689bd7925fa11250db3b577a1204fa6bc8181"
   }
 }
