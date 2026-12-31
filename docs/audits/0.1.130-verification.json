@@ -1,0 +1,80 @@
+{
+  "version": "0.1.130",
+  "recorded_utc": "2026-12-31T18:54:22.928719+00:00",
+  "source_commit": "abafb6d5d746fd8a230e773c99633caf191ee12e",
+  "status": "USB-installed; cached startup/save validated; physical Wi-Fi unresolved; public OTA held",
+  "firmware_bytes": 6027280,
+  "firmware_sha256": "8123066c3fc4e05fb4b9b67c06c43891e58f1d51e0e0227c5b1d760eca3f7732",
+  "application_offset": "0x20000",
+  "write_end_exclusive": "0x5df810",
+  "flash_verification": "Hash of data verified",
+  "bootloader_partition_table_otadata_or_saves_flashed": false,
+  "format_or_reset_game_performed": false,
+  "save_schema": 5,
+  "state_bytes": 13888,
+  "monster_bytes": 128,
+  "hardware_loaded": {
+    "residents": 14,
+    "party": 3,
+    "lifetime_steps": 59089,
+    "archive_root": 51,
+    "ui_ready_ms": 4106
+  },
+  "internal_bss_relocated_bytes": 60388,
+  "dma_before": {
+    "free": 39,
+    "largest": 16
+  },
+  "dma_after": {
+    "free": 48859,
+    "largest": 25600
+  },
+  "hardware_wifi": "Management-frame allocation warnings resolved. Four-way handshake still fails with reason15, without intervening app reconnects and with stable DMA. Stored secret/AP compatibility remains unverified; no credentials reset.",
+  "final_capture_observed_uptime_ms": 87593,
+  "final_capture_panic_markers": false,
+  "usb_recovery": "Target ESP32-S3 USB interface re-enumerated after host transport stopped responding; read-only flash-ID/reset probe restored complete app log; no further firmware/save write",
+  "physical_not_tested": [
+    "rapid touch/gesture feel",
+    "audio listening and microphone recognition",
+    "physical cable detach/reattach",
+    "multiple routers/router restart",
+    "battery endurance",
+    "live interrupted saves",
+    "two-watch Link radio"
+  ],
+  "automated_regressions": "Inherited full129 core/storage/UI/soak tests plus130 cached boot, missing art, bounded cancellation,200kmetadata transitions,5network/markergroups,physical-maskcorner and78panel/639actiongeometry tests pass",
+  "guides": {
+    "strategy_pages": 23,
+    "strategy_pdf_sha256": "87788a1647cc1987bbac111ed8cdcda4b4d905796008e50ec6222d1f73b58cee",
+    "quick_start_pages": 1,
+    "quick_start_page_points": [
+      612,
+      792
+    ],
+    "quick_start_pdf_sha256": "0bcef9603f3aedff4a2bfb456493e69ba0d756a8128480453b93e1b805747561",
+    "visual_review": "All23pages contact sheet, connectivity page and complete one-page quick start inspected"
+  },
+  "ota": {
+    "published": false,
+    "live_sd": "0.1.127",
+    "live_builtin": "0.1.113",
+    "signed_130_package_verified": true,
+    "reason_held": "Current hardware Wi-Fi handshake not verified successful"
+  },
+  "logs_sha256": {
+    "ew130-release-build.log": "799503e6da007a17283e3df539655a52d3b90553d96338bdcfbbb707de581e5d",
+    "ew130-release-flash.log": "2af9fa8a0942a884e7e6d2f2fd95b877fcc668735df02da0bf7e38c522f817b6",
+    "ew130-network.log": "310b423922876c5d3930240fe0d24a536a012a2133046ba52d7da277524acd00",
+    "ew130-release-network.log": "490c21bfa5be563a27a37d598c4bbdb0fcb2c2c9f11011bb83f72fc5e7ca1557",
+    "ew130-ui.log": "b8fc9d9155156519212f62d36d72137df642cf35d7db6d4900d0f02ea15afaae",
+    "ew130-bootstrap-final.log": "9d76aec464f062b010b907607528f008361aa97dba2fdabf66d47b84848093f0",
+    "ew130-final-sd-ui.log": "6194cde765847ae48949919248fbd221826899e38344bc2bfedaabb50cfa7425",
+    "ew130-canonical-graphics.log": "746aec92b2f67e90bb90852db42275ca32c4a1d732297347dcb7b3a04513db67",
+    "ew130-ui-psram-current.log": "f4c6d58932594483b5db50a678a997c128badea2c156db64d90625707daeff37",
+    "ew130-current-corners.log": "82cd3be9a70bea9a49f83573ae932d585fa89006699feb4ce5035ece0ca8a12e",
+    "ew130-recovered-usb.log": "f458337b689cfb1bb2043df7227a1321d20491bb15d31d41f55dd88a72c0bc28",
+    "ew130-probe-watch.log": "b5e9f23cba650a6aa4364a5d2f132076582a12a83c22b467cbb89bf9a3683f98",
+    "ew130-final-watch-live.log": "20d71a1a53f1bdad9766aa1fcad1cf283d520f2915cb381ef1b6be81870d0892",
+    "ew130-ram-watch-live.log": "4ba2d2a0d0c668e1c072eebf004c6b69937c6b6ddc9e8f87df052f6163dfbd64"
+  }
+}

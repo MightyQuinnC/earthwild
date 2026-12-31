@@ -72,7 +72,7 @@ python3 docs/quick-start/check.py
 
 The UI runner uses the pinned LVGL sources and capture cache; the guide READMEs describe Python dependencies. Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
 
-Automated tests use synthetic saves and cover rule/storage recovery, input bursts and gestures, screen layouts, cached-art startup, missing-resource fallback, Wi-Fi policies, cancellation and transaction regressions. Hardware has been used for development and application installs. **Final physical acceptance for 0.1.130 remains pending its release receipt**; see the audit for the exact dated results. A successful build, flash or simulated test does not establish router compatibility, battery endurance, touch feel or two-watch radio reliability.
+Automated tests use synthetic saves and cover rule/storage recovery, input bursts and gestures, screen layouts, cached-art startup, missing-resource fallback, Wi-Fi policies, cancellation and transaction regressions. The connected watch's final 0.1.130 image passed application-write verification, reached its interface in 4.106 seconds and loaded the existing collection. Internal DMA headroom is restored, but the current saved network still fails its four-way handshake; **public OTA is held at SD 0.1.127 / Built-in 0.1.113**. See the audit and verification receipt for exact results. Router compatibility, physical touch/audio feel, battery endurance and two-watch radio have separate test limits.
 
 ## Browser and legacy reference
 
