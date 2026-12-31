@@ -10,7 +10,7 @@
   "save_partition_written": false,
   "format_or_reset_performed": false,
   "physical_flash_verification": "independent programmer verify OK digest matched",
-  "hardware_wifi": "reason15 observed before final repeated-ON fix; retest pending",
+  "hardware_wifi": "Final verified image reaches router association, then four-way handshake timeout reason15. Not proof of wrong password; connection unresolved. No panic markers observed. Artwork/game-open checks pending.",
   "logs_sha256": {
     "ew129-host-final.log": "27d3093d95ea81c362730e8465666ba5c122631c576cece37b4189a7adfd5b1f",
     "ew129-host-remaining.log": "e3e4560bad8028ef2f45bab552bd341ce6f3f7a4f2ee6daa3add6841fabe0256",
@@ -20,5 +20,6 @@
     "ew129-voice-final.log": "c5d8a511bb114621c11f94152f31e20a72a23e3a88d6aad31907ddd73a6adf0d",
     "ew129-build-final.log": "36ed92d0e9f3a8e61ec8d11cc719a54b90fdfe6ea2c491c60ea81b0a2736eade",
     "ew129-verify-flash.log": "51a4fd2e19bbd38f0052f30db1d0faed083a54cbf3011a4cb866dbcd5370fcca"
-  }
+  },
+  "hardware_artwork": "verification reaches400/606; missing artwork requires connection before saved game opens"
 }
