@@ -1,5 +1,6 @@
 #pragma once
 #include "platform_clock.hpp"
+#include "riding.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <limits>
@@ -16,17 +17,25 @@ inline constexpr CatalogItem catalogItems[]={
  {"Revival Bloom","Revives one KO party monster at half HP.",3,2,220},
  {"Phoenix Fruit","Revives one KO party monster at full HP.",4,2,750},
  {"Miracle Dew","Fully restores party HP and MP, including KO monsters.",4,2,2500},
- {"Trail Charm","2x steps for 1 hour. Refresh, not stack.",2,4,75},
- {"Wildcall","2x encounters for 1 hour. Replaces Quiet Mist.",2,4,60},
- {"Scholar Tea","2x walking and battle XP for 1 hour.",3,4,190},
- {"Quiet Mist","Half encounters for 1 hour. Replaces Wildcall.",2,4,60},
+ {"Trail Charm","2x steps for 1,200 walking steps. Refresh, not stack.",2,4,75},
+ {"Wildcall","2x encounters for 1,200 walking steps. Replaces Quiet Mist.",2,4,60},
+ {"Scholar Tea","2x walking and battle XP for 1,200 walking steps.",3,4,190},
+ {"Quiet Mist","Half encounters for 1,200 walking steps. Replaces Wildcall or Trail Lure.",2,4,60},
  {"Trail Lure","2x encounters for 1,200 walking steps. Refresh, not stack.",2,4,120},
  {"Scholar Biscuit","2x walking and battle XP for 1,200 walking steps.",3,4,250},
  {"Companion Feast","Fills HP, MP, Food, Play, Talk, Walk and Bath. Living party only; affection stays earned.",4,1,1200}
 };
 inline constexpr unsigned kCatalogItems=sizeof(catalogItems)/sizeof(*catalogItems);
-inline bool catalogBoostActive(const PlatformProfile& p,const hearthwild::State& s,unsigned boost){return boost<4&&(p.boostUntil[boost]>s.elapsedSecond||(boost==1&&p.lureSteps)||(boost==2&&p.xpSteps));}
-inline unsigned catalogBoostSeconds(const PlatformProfile& p,const hearthwild::State& s,unsigned boost){return boost<4&&p.boostUntil[boost]>s.elapsedSecond?unsigned(std::min<std::uint64_t>(3600,p.boostUntil[boost]-s.elapsedSecond)):0;}
+// Four canonical effect slots: credited steps, extra encounters, XP, quiet.
+// Both item variants for encounters/XP refresh the same remaining-step balance.
+inline unsigned catalogBoostSteps(const PlatformProfile& p,unsigned boost){
+ return boost==0?p.stepCharmSteps:boost==1?p.lureSteps:boost==2?p.xpSteps:boost==3?p.quietMistSteps:0;
+}
+inline bool catalogBoostSeen(const PlatformProfile& p,unsigned boost){return boost<4&&((p.boostSeen&(1u<<boost))||catalogBoostSteps(p,boost));}
+inline bool catalogBoostActive(const PlatformProfile& p,const hearthwild::State&,unsigned boost){return catalogBoostSteps(p,boost)!=0;}
+// Compatibility for callers being migrated to the canonical step-count hook.
+// There are no clock-based catalog effects, so no seconds are ever reported.
+inline unsigned catalogBoostSeconds(const PlatformProfile&,const hearthwild::State&,unsigned){return 0;}
 inline unsigned catalogStepCredit(const PlatformProfile& p,const hearthwild::State& s,unsigned raw){return catalogBoostActive(p,s,0)?unsigned(std::min<std::uint64_t>(2000000u,raw*std::uint64_t(2))):raw;}
 inline unsigned catalogEncounterRate(const PlatformProfile& p,const hearthwild::State& s){return catalogBoostActive(p,s,1)?200:catalogBoostActive(p,s,3)?50:100;}
 inline hearthwild::Result catalogError(hearthwild::Error error,const char* message){hearthwild::Result r{};r.error=error;std::snprintf(r.message,sizeof(r.message),"%s",message);return r;}
@@ -52,8 +61,15 @@ inline hearthwild::Result catalogUse(hearthwild::State& s,PlatformProfile& p,uns
  using namespace hearthwild;if(item>=kCatalogItems||!p.catalogItems[item])return catalogError(Error::NeedItem,"You do not have this item.");const bool combat=s.battle.phase==BattlePhase::Manual||s.battle.phase==BattlePhase::Waiting;
  if(combat&&(s.battle.arena||item<2||item>=8))return catalogError(Error::Locked,"That item cannot be used in this battle.");
  if(combat&&(battleItemUsed(s)||needsReplacement(s)||(s.battle.commandMask&7)))return catalogError(Error::Busy,"One item per turn. Choose an available fighter first.");
- if(item==12||item==13){if(item==12){p.lureSteps=1200;p.boostUntil[1]=p.boostUntil[3]=0;}else{p.xpSteps=1200;p.boostUntil[2]=0;}--p.catalogItems[item];auto r=catalogError(Error::None,"Boost active for 1,200 walking steps.");r.events=Changed;sealState(s);return r;}
- if(item>=8&&item<12){if(item==9||item==11)p.lureSteps=0;if(item==10)p.xpSteps=0;const unsigned boost=item==8?0:item==9?1:item==10?2:3;if(item==9)p.boostUntil[3]=0;if(item==11)p.boostUntil[1]=0;p.boostUntil[boost]=s.elapsedSecond+3600;--p.catalogItems[item];auto r=catalogError(Error::None,"Boost active for 1 hour.");r.events=Changed;sealState(s);return r;}
+ if(item>=8&&item<=13){
+  migrateLegacyCatalogBoosts(p);
+  const unsigned boost=item==8?0:(item==9||item==12)?1:(item==10||item==13)?2:3;
+  std::uint16_t* steps[]={&p.stepCharmSteps,&p.lureSteps,&p.xpSteps,&p.quietMistSteps};
+  if(boost==1)p.quietMistSteps=0;
+  if(boost==3)p.lureSteps=0;
+  *steps[boost]=1200;p.boostSeen|=1u<<boost;
+  --p.catalogItems[item];auto r=catalogError(Error::None,"Boost active for 1,200 walking steps.");r.events=Changed;sealState(s);return r;
+ }
  bool fit=false;if(item==7){for(unsigned i=0;i<s.partyCount;++i)fit|=catalogTargetFit(s,item,s.party[i])>=0;}else fit=catalogTargetFit(s,item,target)>=0;
  if(!fit)return catalogError(Error::NoTarget,"No party monster needs this item.");
  if(combat){auto control=act(s,{ActionKind::ChooseCommands});if(!control)return control;}
@@ -81,18 +97,37 @@ inline bool applyCatalogProgress(const hearthwild::State& before,hearthwild::Sta
 }
 
 namespace hw {
-// Physical accepted steps spend the new boosts, independently of Trail Charm's
+// Physical accepted steps spend every boost, independently of Trail Charm's
 // credited-step multiplier. Per-step progress gives exact expiry and batch parity.
 inline hearthwild::Result catalogAddSteps(hearthwild::State& s,PlatformProfile& p,unsigned raw,const hearthwild::FamilyArchive* archive=nullptr,bool paused=false){
  using namespace hearthwild;
- if(!p.lureSteps&&!p.xpSteps)return addSteps(s,catalogStepCredit(p,s,raw),archive,paused,catalogEncounterRate(p,s));
  if(raw>2000000u)return catalogError(Error::Invalid,"Too many steps in one batch.");
  if(!raw)return {};
- std::unique_ptr<State> before(new(std::nothrow) State);if(!before)return catalogError(Error::Capacity,"Not enough memory for walking. Steps remain queued.");Result total{};
- while(raw){*before=s;const bool counted=p.lureSteps||p.xpSteps;const unsigned batch=counted?1:raw;
-  auto r=addSteps(s,catalogStepCredit(p,s,batch),archive,paused,catalogEncounterRate(p,s));if(!r)return r;
-  applyCatalogProgress(*before,s,p,r);
-  if(s.totalSteps>before->totalSteps&&counted){if(p.lureSteps)--p.lureSteps;if(p.xpSteps)--p.xpSteps;}
+ const auto boosted=[&p](){return p.stepCharmSteps||p.lureSteps||p.xpSteps||p.quietMistSteps;};
+ bool rideAware=p.rideMonsterId!=0;
+ for(unsigned slot=0;slot<std::min<unsigned>(s.partyCount,kPartySize);++slot)rideAware|=canRide(s,s.party[slot]);
+ if(!boosted()&&!rideAware)return addSteps(s,raw,archive,paused,100,1);
+ // A full-state snapshot is required only for boosted XP/loot calculations.
+ // Riding alone tracks a scalar cursor; it does not allocate or clone State.
+ std::unique_ptr<State> before;
+ if(boosted()){before.reset(new(std::nothrow) State);if(!before)return catalogError(Error::Capacity,"Not enough memory for walking. Steps remain queued.");}
+ Result total{};
+ while(raw){
+  const bool counted=boosted();
+  const bool ridingCanChange=rideAware&&!paused&&!s.world.inTown&&!s.world.camp&&s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None;
+  const unsigned batch=(counted||ridingCanChange)?1:raw;
+  const auto priorSteps=s.totalSteps;
+  if(counted)*before=s;
+  const unsigned speed=activeRideSpeed(s,p);
+  auto r=addSteps(s,catalogStepCredit(p,s,batch),archive,paused,catalogEncounterRate(p,s),speed);if(!r)return r;
+  if(counted)applyCatalogProgress(*before,s,p,r);
+  if(s.totalSteps>priorSteps&&counted){
+   for(unsigned i=0;i<4;++i)if(catalogBoostSteps(p,i))p.boostSeen|=1u<<i;
+   if(p.stepCharmSteps)--p.stepCharmSteps;
+   if(p.lureSteps)--p.lureSteps;
+   if(p.xpSteps)--p.xpSteps;
+   if(p.quietMistSteps)--p.quietMistSteps;
+  }
   total.events|=r.events;if(r.message[0])std::snprintf(total.message,sizeof(total.message),"%s",r.message);raw-=batch;
  }
  sealState(s);return total;

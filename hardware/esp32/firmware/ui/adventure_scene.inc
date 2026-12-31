@@ -37,14 +37,14 @@ void scenery(lv_obj_t* p,int height,bool campsite=false){
  if(campsite)landscape_picture(p,&campSceneImage,0,kind==Landscape::Water?54:0,W,tint/2);
  if(home)landscape_picture(p,&homeExteriorImage,122,70,124,tint);
  if(rain)for(int i=0;i<28;++i)box(p,(i*53)%366,15+(i*37)%(height-20),1,8,0xacc4cb);
- if(dark&&town>=0&&!campsite)hud_label(p,"A town waiting for its light",14,29,320);
+ if(dark&&town>=0&&!campsite&&!boost_hud_visible())hud_label(p,"A town waiting for its light",14,29,320);
 }
 void animate_position(lv_obj_t* o,int from,int to,bool horizontal){
  lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,o);lv_anim_set_values(&a,from,to);lv_anim_set_duration(&a,420);lv_anim_set_path_cb(&a,lv_anim_path_ease_in_out);
  lv_anim_set_exec_cb(&a,horizontal?+[](void* p,int32_t v){lv_obj_set_x(static_cast<lv_obj_t*>(p),v);}: +[](void* p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
 }
 void draw_companions(bool camp=false){
- const unsigned featured=featuredPartySlot(*g.s);
+ const unsigned carrier=camp?kNoIndex:current_ride();const unsigned featured=featuredPartySlot(*g.s);
  const auto position=[&](unsigned slot,unsigned lead){return slot==lead?0:slot<lead?slot+1:slot;};
  for(unsigned depth=1;depth<=g.s->partyCount;++depth){const unsigned rank=depth==g.s->partyCount?0:depth;
   for(unsigned slot=0;slot<g.s->partyCount;++slot){if(position(slot,featured)!=rank)continue;
@@ -52,6 +52,7 @@ void draw_companions(bool camp=false){
    const int size=camp?(rank?96:144):(rank?116:168),x=rank==1?8:rank==2?(camp?264:244):(camp?112:96),y=camp?(rank?184:158):(rank?118:137);
    auto* hit=box(g.scene,x,y,size,size,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(hit,LV_OBJ_FLAG_OVERFLOW_VISIBLE);bind(hit,Command::PetTap,idx);
    auto* im=companion_picture(hit,idx,0,0,size);track_pet(im,idx);
+   if(idx==carrier){const int heroSize=size*96/168;lv_obj_add_event_cb(hit,[](lv_event_t* e){lv_event_set_ext_draw_size(e,36);},LV_EVENT_REFR_EXT_DRAW_SIZE,nullptr);lv_obj_refresh_ext_draw_size(hit);g.riderIndex=idx;g.riderImage=landscape_picture(hit,art::rider(g.profileLoaded?g.playerProfile.avatar:0),(size-heroSize)/2,-26*heroSize/96,heroSize);}
    if(!m.hp){lv_obj_set_style_image_opa(im,110,0);hud_label(hit,"KO",size/2-16,8,40);}
    if(!rank){g.petImage=im;char info[80];std::snprintf(info,sizeof(info),"%s  Lv %u  HP %u%s",m.nickname,m.level,m.hp,!m.hp?"  KO":"");hud_label(g.scene,info,8,SCENE_H-24,W-16,LV_TEXT_ALIGN_CENTER);}
    if(rank){char hp[48];std::snprintf(hp,sizeof(hp),"HP %u%s",m.hp,!m.hp?"  KO":"");hud_label(g.scene,hp,rank==1?8:274,camp?282:254,86,LV_TEXT_ALIGN_CENTER);}

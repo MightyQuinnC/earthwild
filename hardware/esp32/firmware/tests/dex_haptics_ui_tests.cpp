@@ -13,7 +13,14 @@ int main(){lv_init();auto*d=lv_display_create(410,502);std::vector<unsigned char
  assert(babyForms==3);shot("/tmp/ew104-baby-dex.bgra");command(Command::Back,0,0);render();assert(g.panel==Panel::Book);bool babyPortrait=false;for(unsigned i=0;i<lv_obj_get_child_count(g.body);++i){auto* cell=lv_obj_get_child(g.body,i);for(unsigned j=0;j<lv_obj_get_child_count(cell);++j){auto* image=lv_obj_get_child(cell,j);if(lv_obj_check_type(image,&lv_image_class)&&lv_image_get_src(image)==art::monster(kSpecies[0].id,1,0))babyPortrait=true;}}assert(babyPortrait);
  command(Command::DexInspect,0,0);s=original;render();
 assert(content_swipe(LV_DIR_LEFT));render();shot("/tmp/ew197-dex-flavor.bgra");command(Command::Back,0,0);render();assert(g.panel==Panel::Book);command(Command::DexInspect,1,0);assert(g.panel==Panel::Book&&!hasText(g.root,"Spriggle"));assert(!std::memcmp(&s,&original,sizeof(s)));
- for(unsigned i=0;i<kSpeciesCount;++i)assert(std::strlen(dex_flavor(i))>30&&std::strstr(dex_flavor(i),kSpecies[i].name));assert(speciesFieldGuide(5).periods==2&&speciesFieldGuide(3).habitats==0&&speciesFieldGuide(kNoIndex).habitats==0);
+ for(unsigned i=0;i<kSpeciesCount;++i)assert(std::strlen(dex_flavor(i))>30&&std::strstr(dex_flavor(i),kSpecies[i].name));
+ // Wickwyrm's reachable dry edge now supports every time period. Bellibloom
+ // stays breed-only, while the coastal climber must describe the new shore.
+ assert(speciesFieldGuide(5).periods==7&&speciesFieldGuide(3).habitats==0&&speciesFieldGuide(kNoIndex).habitats==0);
+ assert(speciesFieldGuide(8).habitats==(kShoreHabitat|(1u<<unsigned(TrailLand::Water)))&&speciesFieldGuide(8).periods==7);
+ assert(speciesTravelSkills(8)&unsigned(RideSkill::Climb));
+ s.catalog[8]=1;command(Command::DexInspect,8,0);render();assert(g.panel==Panel::DexEntry&&hasText(g.root,"Shoreline"));
+ s=original;command(Command::Back,0,0);render();assert(g.panel==Panel::Book&&!std::memcmp(&s,&original,sizeof(s)));
  // A held, disabled or dragged-off button never emits extra feedback.
  auto*buttonObject=button(g.root,"Read",80,80,120,60,Command::DexInspect,0);lv_obj_update_layout(g.root);lv_area_t area;lv_obj_get_coords(buttonObject,&area);lv_obj_get_transformed_area(buttonObject,&area,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);px=(area.x1+area.x2)/2;py=(area.y1+area.y2)/2;const auto held=presses;down=true;for(unsigned i=0;i<60;++i)pump();assert(presses==held);down=false;pump();assert(presses==held&&g.panel==Panel::DexEntry);command(Command::Back,0,0);render();buttonObject=button(g.root,"Disabled",80,80,120,60,Command::DexInspect,0);lv_obj_add_state(buttonObject,LV_STATE_DISABLED);const auto disabled=presses;tap(buttonObject);assert(presses==disabled&&g.panel==Panel::Book);
  // Real large keyboard key: one accepted pulse and one character on release,

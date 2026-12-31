@@ -412,7 +412,7 @@ void playerTurn(State& s,unsigned slot,Result& r){
  else if(command==5){auto& target=s.monsters[s.party[arg]];if(!target.hp){target.hp=std::max<unsigned>(1,stats(target).hp/3);target.persistentShield=0;target.persistentShieldTurns=0;}return;}
  else if(command==4){auto& target=s.monsters[s.party[arg]];if(target.hp)target.mp=std::min<unsigned>(stats(target).mp,target.mp+14);return;}
  if(command==0){unsigned bond=0,buddy=kNoIndex;for(unsigned i=0;i<s.partyCount;++i)if(i!=slot){const auto& friendPet=s.monsters[s.party[i]];if(friendPet.hp&&!friendPet.sleeping&&!friendPet.hibernating){const unsigned strength=affection(s,m.id,friendPet.id);if(strength>bond){bond=strength;buddy=i;}}}if(bond>=40&&random(s)%100<bond/5){damage+=std::max(1u,damage/10);r.cheerSlot=buddy;}}
- if(silverWild(b)){if(random(s)%100>=(command==0?25u:10u)){r.battleFeedback|=8;r.hitSpecies=b.enemySpecies;std::snprintf(r.message,sizeof(r.message),"Silverdrop slipped past the attack!");return;}damage=damage?1:0;}
+ if(silverWild(b)){if(random(s)%100>=(command==0?65u:50u)){r.battleFeedback|=8;r.hitSpecies=b.enemySpecies;std::snprintf(r.message,sizeof(r.message),"Silverdrop slipped past the attack!");return;}damage=damage?1:0;}
  if(enemySkillsReady(b)){const unsigned stopped=std::min<unsigned>(damage,b.enemyShield);b.enemyShield-=stopped;damage-=stopped;}
  r.battleFeedback|=1;r.damageDealt=std::min<unsigned>(damage,b.enemyHp);r.hitSpecies=b.enemySpecies;
  b.enemyHp=damage>=b.enemyHp?0:b.enemyHp-damage;
@@ -457,7 +457,7 @@ void resolveRound(State& s,Result& r){
  m.persistentShield=b.shields[slot];m.persistentShieldTurns=b.shieldRounds[slot];m.conditionTag=(m.persistentShieldTurns&0xfc)?0xa7:0xa5;
 }
 Result startEncounter(State& s,int guardian=-1,bool arena=false,unsigned arenaTier=0){if(s.pendingRecruitId||s.battle.phase!=BattlePhase::None||s.event.type!=EncounterType::None)return result(Error::Busy,"Finish the current encounter first.");if(!s.partyCount)return result(Error::NoParty,"Choose a trail team at home.");if(!partyAwake(s))return result(Error::Sleeping,"Your companions are sleeping.");if(allDown(s))return result(Error::NoTarget,"Your team needs revival or a full rest.");if(guardian<0&&!arena&&!s.encounterTickets)return result(Error::NeedItem,"Keep exploring to meet another monster.");Result r=result(Error::None,"A wild companion appeared!",Changed|Encounter);if(guardian<0&&!arena&&s.completedEncounters>=3){const unsigned roll=random(s)%100;if(roll>=65){--s.encounterTickets;s.event={};s.event.id=s.nextBattleId++;s.event.type=roll<75?EncounterType::Cache:roll<88?EncounterType::Clue:EncounterType::Merchant;s.event.detail=roll>=75&&roll<88?std::min(4u,(roll-75)/3):0;s.interactUntilSecond=s.elapsedSecond+15;std::snprintf(r.message,112,"%s",s.event.type==EncounterType::Cache?"An old road cache bears a faded lantern crest.":s.event.type==EncounterType::Merchant?"A traveling merchant stops to offer supplies.":travelerOffer(s.event.detail));return r;}}s.world.guardianState=0xa0|((s.world.guardianState&0xf0)==0xa0?(s.world.guardianState&7):0)|(guardian>=0&&s.world.guardianDefeated[guardian]?8:0);unsigned level=0;for(unsigned i=0;i<s.partyCount;i++){auto& m=s.monsters[s.party[i]];level+=m.level;m.hunger=std::min<unsigned>(100,m.hunger+4);m.playNeed=std::min<unsigned>(100,m.playNeed+2);if(m.hunger>80)m.bond=m.bond>3?m.bond-3:0;}level=std::max(1u,level/s.partyCount- (level/s.partyCount>2?2:0));enableCompanionRules(s);auto& b=s.battle;b={};b.reserved[0]=featuredPartySlot(s);b.reserved[1]=0xd1;for(unsigned i=0;i<s.partyCount;++i){const auto& m=s.monsters[s.party[i]];if((m.conditionTag==0xa5||m.conditionTag==0xa7)){b.shields[i]=m.persistentShield;b.shieldRounds[i]=m.persistentShieldTurns;}}if(!s.monsters[s.party[b.reserved[0]]].hp)b.reserved[1]=0xd2;b.id=s.nextBattleId++;b.phase=(guardian<0&&!arena)?BattlePhase::Waiting:BattlePhase::Manual;b.arena=arena;b.autoAtSecond=s.elapsedSecond+15;b.round=1;b.guardian=guardian>=0;b.guardianIndex=guardian>=0?guardian:0;
- if(guardian>=0){b.enemySpecies=guardians[guardian];b.enemyLevel=guardianLevels[guardian];b.recruitEligible=1;}else if(arena){const auto& cup=kTownArenas[arenaTier];b.guardianIndex=arenaTier;b.benchCount=2;b.enemySpecies=cup.opponents[0];b.benchSpecies[0]=cup.opponents[1];b.benchSpecies[1]=cup.opponents[2];b.enemyLevel=b.benchLevels[0]=b.benchLevels[1]=cup.level;b.recruitEligible=0;std::snprintf(r.message,sizeof(r.message),"%s: three opponents. Win for %u party XP.",cup.name,cup.xp);}else{const unsigned h=tileHabitat(s.world.x,s.world.y),floor[]={1,6,12,18};level=std::min(100u,floor[h]+(road(s.world.x,s.world.y)?0u:2u)+(s.world.x+s.world.y)%3);--s.encounterTickets;std::uint8_t pool[3];const unsigned n=nearbySpecies(s,pool);unsigned total=0;for(unsigned i=0;i<n;++i)total+=wildEncounterWeight(pool[i]);unsigned pick=random(s)%std::max(1u,total);b.enemySpecies=1;for(unsigned i=0;i<n;++i){const unsigned weight=wildEncounterWeight(pool[i]);if(pick<weight){b.enemySpecies=pool[i];break;}pick-=weight;}unsigned weakest=100000;for(unsigned slot=0;slot<s.partyCount;++slot){const auto& pet=s.monsters[s.party[slot]];if(!pet.hp||pet.sleeping||pet.hibernating)continue;const auto st=stats(pet);weakest=std::min(weakest,unsigned(st.hp)+st.attack+st.magic+st.defense);}
+ if(guardian>=0){b.enemySpecies=guardians[guardian];b.enemyLevel=guardianLevels[guardian];b.recruitEligible=1;}else if(arena){const auto& cup=kTownArenas[arenaTier];b.guardianIndex=arenaTier;b.benchCount=2;b.enemySpecies=cup.opponents[0];b.benchSpecies[0]=cup.opponents[1];b.benchSpecies[1]=cup.opponents[2];b.enemyLevel=b.benchLevels[0]=b.benchLevels[1]=cup.level;b.recruitEligible=0;std::snprintf(r.message,sizeof(r.message),"%s: three opponents. Win for %u party XP.",cup.name,cup.xp);}else{const unsigned h=tileHabitat(s.world.x,s.world.y),floor[]={1,6,12,18};level=std::min(100u,floor[h]+(road(s.world.x,s.world.y)?0u:2u)+(s.world.x+s.world.y)%3);--s.encounterTickets;std::uint8_t pool[3];const unsigned n=nearbySpecies(s,pool);unsigned total=0;for(unsigned i=0;i<n;++i)total+=wildEncounterWeight(s,pool[i]);unsigned pick=random(s)%std::max(1u,total);b.enemySpecies=1;for(unsigned i=0;i<n;++i){const unsigned weight=wildEncounterWeight(s,pool[i]);if(pick<weight){b.enemySpecies=pool[i];break;}pick-=weight;}unsigned weakest=100000;for(unsigned slot=0;slot<s.partyCount;++slot){const auto& pet=s.monsters[s.party[slot]];if(!pet.hp||pet.sleeping||pet.hibernating)continue;const auto st=stats(pet);weakest=std::min(weakest,unsigned(st.hp)+st.attack+st.magic+st.defense);}
  // Roll a growth stage within the existing habitat/time species pool.
  // Terrain still raises the level within that stage; the party power budget
  // below protects weak teams instead of forcing every wild catch to adulthood.
@@ -511,9 +511,12 @@ bool atHome(const State& s){return s.world.x==4&&s.world.y==4;}
 int currentTown(const State& s){for(int i=0;i<3;i++)if(s.world.x==townX[i]&&s.world.y==townY[i])return i;return -1;}
 bool canPitchCamp(const State& s) {
  const unsigned cell=s.world.y*9+s.world.x;
- return cell!=70&&!(s.world.x==8&&s.world.y>=4)&&!s.world.inTown && currentTown(s)<0 && s.battle.phase==BattlePhase::None &&
+ // A carrier becoming KO must not strand a saved team on restricted terrain.
+ // Emergency rest is only on the already occupied tile, never an entry pass.
+ const bool emergency=tileRideSkill(s.world.x,s.world.y)&&rideCarrierForTile(s,s.world.x,s.world.y)==kNoIndex;
+ return ((cell!=70&&!(s.world.x==8&&s.world.y>=4))||emergency)&&!s.world.inTown && currentTown(s)<0 && s.battle.phase==BattlePhase::None &&
         s.event.type==EncounterType::None && !s.pendingRecruitId &&
-        canEnterTile(s,s.world.x,s.world.y);
+        (canEnterTile(s,s.world.x,s.world.y)||emergency);
 }
 
 unsigned shopItemStars(ShopItem item){static constexpr unsigned stars[]={1,1,2,3,1,2,1,3,1};const auto i=unsigned(item);return i<unsigned(ShopItem::Count)?stars[i]:0;}
@@ -571,6 +574,64 @@ TrailLand trailLand(unsigned x,unsigned y){
  const unsigned h=tileHabitat(x,y);
  return h==1?(x==8?TrailLand::Mountain:TrailLand::Desert):h==2?TrailLand::Mountain:h==0&&((x+y)%3)?TrailLand::Forest:TrailLand::Meadow;
 }
+RideSkills speciesTravelSkills(unsigned species){
+ constexpr RideSkills surf=unsigned(RideSkill::Surf),climb=unsigned(RideSkill::Climb),dune=unsigned(RideSkill::Dune),mire=unsigned(RideSkill::Mire);
+ // Gear's historic water/mountain/toxic access and Ember's desert access are
+ // retained at every growth stage. Abacrab is a starting-area wild catch.
+ static constexpr RideSkills skills[kSpeciesCount]={
+  0,0,climb,mire,climb,dune,dune|climb,dune|climb,
+  surf|climb|mire,surf|climb|mire,surf|mire,mire,surf,
+  dune|surf,surf|climb|mire,climb,climb,surf|mire,
+  dune|climb,climb,surf|climb|dune|mire,surf|climb|mire
+ };
+ return species<kSpeciesCount?skills[species]:0;
+}
+unsigned rideSpeedMultiplier(const Monster& m){return m.species==6?2u:1u;}
+const char* rideSkillName(RideSkill skill){
+ switch(skill){case RideSkill::Surf:return "Surf";case RideSkill::Climb:return "Climb";case RideSkill::Dune:return "Dune";case RideSkill::Mire:return "Mire";}
+ return "Ride";
+}
+const char* rideSkillDescription(RideSkill skill){
+ switch(skill){
+ case RideSkill::Surf:return "Carries you across open water while awake and healthy in your party.";
+ case RideSkill::Climb:return "Carries you over rocky mountain paths and the Copperbell approach. Abacrab knows this from any age.";
+ case RideSkill::Dune:return "Carries you safely over desert sands while awake and healthy in your party.";
+ case RideSkill::Mire:return "Carries you through the toxic wastes while awake and healthy in your party.";
+ }
+ return "A travel ability separate from combat passives.";
+}
+RideSkills tileRideSkill(unsigned x,unsigned y){
+ if(x>8||y>8)return 0;
+ // Copperbell's rocky entrance needs Climb; other marked roads retain their
+ // historical safe access. Story gates are checked separately.
+ if(y==4&&(x==6||x==7))return unsigned(RideSkill::Climb);
+ if(road(x,y)||(x==1&&y==2)||(x==7&&y==7))return 0;
+ switch(trailLand(x,y)){
+ case TrailLand::Water:return unsigned(RideSkill::Surf);
+ case TrailLand::Mountain:return unsigned(RideSkill::Climb);
+ case TrailLand::Desert:return unsigned(RideSkill::Dune);
+ case TrailLand::Toxic:return unsigned(RideSkill::Mire);
+ default:return 0;
+ }
+}
+bool canRide(const State& s,unsigned resident){
+ if(resident>=s.monsterCount||resident>=kMaxMonsters)return false;
+ const auto& m=s.monsters[resident];
+ if(!m.hp||m.sleeping||m.hibernating||isEgg(m)||!speciesTravelSkills(m.species))return false;
+ for(unsigned slot=0;slot<std::min<unsigned>(s.partyCount,kPartySize);++slot)if(s.party[slot]==resident)return true;
+ return false;
+}
+std::uint8_t rideCarrierForTile(const State& s,unsigned x,unsigned y,EntityId preferred){
+ if(x>8||y>8)return kNoIndex;
+ const auto required=tileRideSkill(x,y);
+ const auto eligible=[&](unsigned resident){return canRide(s,resident)&&(!required||(speciesTravelSkills(s.monsters[resident].species)&required));};
+ if(preferred)for(unsigned slot=0;slot<std::min<unsigned>(s.partyCount,kPartySize);++slot){const unsigned resident=s.party[slot];if(resident<s.monsterCount&&s.monsters[resident].id==preferred&&eligible(resident))return resident;}
+ if(!required)return kNoIndex;
+ const unsigned featured=featuredPartySlot(s);
+ if(featured<s.partyCount&&featured<kPartySize&&eligible(s.party[featured]))return s.party[featured];
+ for(unsigned slot=0;slot<std::min<unsigned>(s.partyCount,kPartySize);++slot)if(eligible(s.party[slot]))return s.party[slot];
+ return kNoIndex;
+}
 namespace {
 void trailSupplies(State& s,std::uint64_t before,unsigned steps){
  // Absolute step milestones retain progress across tiny batches and save/reload.
@@ -604,37 +665,57 @@ static_assert(offsetof(World,guardianState)==5&&offsetof(World,stepRemainder)==6
 bool canEnterTile(const State& s,std::uint8_t x,std::uint8_t y){
  if(x>8||y>8)return false;
  if(x==2&&y==7&&(!s.world.guardianDefeated[0]||!s.world.guardianDefeated[1]))return false;
- if(road(x,y)||(x==1&&y==2)||(x==7&&y==7))return true;
- // Navigation follows the visible terrain, not the encounter-species pool.
- // Ordinary meadow/forest squares must not become hidden party-family gates.
- const auto land=trailLand(x,y);
- if(land==TrailLand::Meadow||land==TrailLand::Forest||land==TrailLand::Town)return true;
- const auto required=land==TrailLand::Desert?Family::Ember:Family::Gear;
- for(unsigned i=0;i<s.partyCount;++i)
-  if(kSpecies[s.monsters[s.party[i]].species].family==required)return true;
- return false;
+ // Old saves could reach Copperbell over a road with no climber. They may
+ // leave west, but cannot use that one-way recovery to enter from the west.
+ if(s.world.x==7&&s.world.y==4&&x==6&&y==4)return true;
+ return !tileRideSkill(x,y)||rideCarrierForTile(s,x,y)!=kNoIndex;
 }
- static constexpr std::uint8_t wildPools[4][3][3]={
-  {{1,8,255},{5,8,255},{10,8,255}},{{8,1,255},{5,8,255},{6,10,8}},
-  {{8,1,255},{8,5,255},{8,6,10}},{{1,8,255},{5,8,255},{10,6,8}}};
+bool isTrailShore(unsigned x,unsigned y){return x<9&&y==7&&trailLand(x,y)!=TrailLand::Town;}
+namespace {
+struct WildPool {std::uint8_t species[3],weights[3];};
+unsigned wildPeriod(const State& s){const unsigned hour=s.wallMinute%1440/60;return hour>=6&&hour<10?0:hour>=10&&hour<20?1:2;}
+WildPool habitatPool(unsigned x,unsigned y,unsigned period){
+ if(x>8||y>8)return {{255,255,255},{0,0,0}};
+ static constexpr WildPool meadow[]={{{0,1,11},{35,55,10}},{{1,0,11},{40,40,20}},{{11,0,1},{55,35,10}}};
+ static constexpr WildPool forest[]={{{1,2,11},{60,30,10}},{{2,1,11},{45,35,20}},{{11,2,1},{55,25,20}}};
+ static constexpr WildPool mountain[]={{{1,6,255},{60,40,0}},{{6,1,255},{60,40,0}},{{9,6,1},{55,35,10}}};
+ static constexpr WildPool desert[]={{{5,6,255},{65,35,0}},{{5,6,255},{75,25,0}},{{6,5,255},{60,40,0}}};
+ static constexpr WildPool dryEdge[]={{{5,1,0},{50,35,15}},{{5,0,11},{65,20,15}},{{5,11,1},{35,50,15}}};
+ static constexpr WildPool shore[]={{{10,8,0},{54,16,30}},{{10,8,11},{60,16,24}},{{10,8,9},{60,16,24}}};
+ if(isTrailShore(x,y))return shore[period];
+ // Warm meadow edges beside the eastern foothills host Wickwyrm before any
+ // travel ability is needed; no new desert tiles or progression gate added.
+ if(x==5&&trailLand(x,y)==TrailLand::Meadow)return dryEdge[period];
+ switch(trailLand(x,y)){
+ case TrailLand::Toxic:return {{0,kSilverdrop,255},{12,1,0}};
+ case TrailLand::Water:return {{10,8,255},{84,16,0}};
+ case TrailLand::Forest:return forest[period];
+ case TrailLand::Mountain:return mountain[period];
+ case TrailLand::Desert:return desert[period];
+ default:return meadow[period];
+ }
+}
+}
 SpeciesFieldGuide speciesFieldGuide(std::uint8_t species){
  SpeciesFieldGuide info{};if(species>=kSpeciesCount)return info;
- if(species==kSilverdrop){info.habitats=1u<<unsigned(TrailLand::Toxic);info.periods=7;return info;}
- for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){const auto land=trailLand(x,y);if(land==TrailLand::Town)continue;const auto zone=tileHabitat(x,y);
-  for(unsigned time=0;time<3;++time)for(auto sp:wildPools[zone][time])if(sp==species){info.habitats|=1u<<unsigned(land);info.periods|=1u<<time;}
-  if(species==0&&zone==0&&(x+3*y)%7==0){info.habitats|=1u<<unsigned(land);info.periods=7;}
+ for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){
+  const unsigned habitat=isTrailShore(x,y)?kShoreHabitat:1u<<unsigned(trailLand(x,y));
+  for(unsigned period=0;period<3;++period){const auto pool=habitatPool(x,y,period);for(unsigned i=0;i<3;++i)if(pool.weights[i]&&pool.species[i]==species){info.habitats|=habitat;info.periods|=1u<<period;}}
  }
  return info;
 }
 std::uint8_t nearbySpecies(const State& s,std::uint8_t out[3]){
- const unsigned hour=s.wallMinute%1440/60,period=hour>=6&&hour<10?0:hour>=10&&hour<20?1:2;
-
- const auto h=tileHabitat(s.world.x,s.world.y);unsigned count=0;
- for(unsigned i=0;i<3;++i)if(wildPools[h][period][i]!=255)out[count++]=wildPools[h][period][i];
- if(h==0&&experiencedTrail(s)&&(s.world.x+3*s.world.y)%7==0){if(count<3)out[count++]=0;else out[2]=0;}
- if(trailLand(s.world.x,s.world.y)==TrailLand::Toxic){if(count<3)out[count++]=kSilverdrop;else out[2]=kSilverdrop;}
+ if(!out)return 0;
+ const auto pool=habitatPool(s.world.x,s.world.y,wildPeriod(s));unsigned count=0;
+ for(unsigned i=0;i<3;++i)if(pool.weights[i]&&pool.species[i]<kSpeciesCount)out[count++]=pool.species[i];
  return count;
 }
+std::uint8_t wildEncounterWeight(const State& s,std::uint8_t species){
+ const auto pool=habitatPool(s.world.x,s.world.y,wildPeriod(s));
+ for(unsigned i=0;i<3;++i)if(pool.species[i]==species)return pool.weights[i];
+ return 0;
+}
+
 namespace { template<class S> bool relatedImpl(const S& s,EntityId a,EntityId b){const int ai=findMonster(s,a),bi=findMonster(s,b);if(ai<0||bi<0)return true;std::uint8_t aa[sizeof(s.lineage)/sizeof(s.lineage[0])+1]={},bb[sizeof(s.lineage)/sizeof(s.lineage[0])+1]={};aa[s.monsters[ai].lineageId]=1;bb[s.monsters[bi].lineageId]=1;for(int i=s.lineageCount;i>0;i--){const auto& n=s.lineage[i-1];if(aa[n.id]){aa[n.parentA]=n.parentA?1:aa[0];aa[n.parentB]=n.parentB?1:aa[0];}if(bb[n.id]){bb[n.parentA]=n.parentA?1:bb[0];bb[n.parentB]=n.parentB?1:bb[0];}}for(unsigned i=1;i<=s.lineageCount;i++)if(aa[i]&&bb[i])return true;return false;} }
 namespace {
 bool residentRelated(const State& s,EntityId a,EntityId b,bool& complete){
@@ -770,50 +851,65 @@ unsigned nextEncounterSteps(State& s){
 }
 }
 
-Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pauseTravel,unsigned encounterPercent){if(n&&n<=2000000&&s.partyCount&&!partyAwake(s))return result(Error::None,"Your companions are sleeping. Steps and travel are paused.");if(s.archiveHead.sequence){for(unsigned i=0;i<s.partyCount;++i)for(unsigned j=i+1;j<s.partyCount;++j){CoupleRecord bond{};const auto status=lookupBond(s,s.monsters[s.party[i]].id,s.monsters[s.party[j]].id,archive,bond);if(status!=ArchiveStatus::Ok&&status!=ArchiveStatus::Missing)return result(Error::ArchiveUnavailable,"Friendship records are unavailable. Steps were not consumed.");}}if(!n||n>2000000||s.totalSteps>1000000000000ull-n)return result(Error::Invalid,"Invalid new step credit.");Result r=result(Error::None,"Your walking brought supplies.",Changed);const auto before=s.totalSteps;s.totalSteps+=n;s.encounterTickets=std::min<std::uint64_t>(60,s.encounterTickets+s.totalSteps/kEncounterSteps-before/kEncounterSteps);
+Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pauseTravel,unsigned encounterPercent,unsigned travelMultiplier){if(n&&n<=2000000&&s.partyCount&&!partyAwake(s))return result(Error::None,"Your companions are sleeping. Steps and travel are paused.");if(s.archiveHead.sequence){for(unsigned i=0;i<s.partyCount;++i)for(unsigned j=i+1;j<s.partyCount;++j){CoupleRecord bond{};const auto status=lookupBond(s,s.monsters[s.party[i]].id,s.monsters[s.party[j]].id,archive,bond);if(status!=ArchiveStatus::Ok&&status!=ArchiveStatus::Missing)return result(Error::ArchiveUnavailable,"Friendship records are unavailable. Steps were not consumed.");}}if(!n||n>2000000||s.totalSteps>1000000000000ull-n)return result(Error::Invalid,"Invalid new step credit.");Result r=result(Error::None,"Your walking brought supplies.",Changed);const auto before=s.totalSteps;s.totalSteps+=n;s.encounterTickets=std::min<std::uint64_t>(60,s.encounterTickets+s.totalSteps/kEncounterSteps-before/kEncounterSteps);
  const unsigned activity=s.totalSteps/30-before/30;
  if(activity)for(unsigned slot=0;slot<s.partyCount;++slot){auto& m=s.monsters[s.party[slot]];if(!m.sleeping&&!m.hibernating&&m.hp)setCareReserve(m.awakePlayMinutes,careReserve(m.awakePlayMinutes)+activity);}
- unsigned progressed=0;std::uint32_t travelEvents=0;
+ unsigned progressed=0,encounterLeft=0;std::uint32_t travelEvents=0;
  const bool travelling=!pauseTravel&&!s.pendingRecruitId&&!s.world.inTown&&!s.world.camp&&s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None&&partyAwake(s)&&!allDown(s)&&s.elapsedSecond>=s.interactUntilSecond;
  if(travelling){
-  unsigned remaining=n;const int dx[4]={0,1,0,-1},dy[4]={-1,0,1,0};
+  const unsigned speed=travelMultiplier==2?2:1;
+  const auto training=[&](){
+   for(unsigned i=0;i<s.partyCount;++i){auto& m=s.monsters[s.party[i]];if(!m.sleeping&&!m.hibernating&&m.hp){levelUp(m,6);grow(m,0,r);gainAffection(m,1);}}
+   stableExperience(s,6,r);
+   for(unsigned i=0;i<s.partyCount;i++)for(unsigned j=i+1;j<s.partyCount;j++){
+    const auto& a=s.monsters[s.party[i]];const auto& b=s.monsters[s.party[j]];
+    if(a.hibernating||b.hibernating)continue;
+    auto* p=pair(s,a.id,b.id,true,archive);if(p){p->value=std::min<unsigned>(100,p->value+5);p->separatedAwakeMinutes=0;}
+   }
+  };
+  unsigned remaining=n,rawUntilEncounter=n;bool deadlineReady=false;const int dx[4]={0,1,0,-1},dy[4]={-1,0,1,0};
   while(remaining){
+   if(deadlineReady&&progressed>=rawUntilEncounter)break;
    // Quiet clockwise detour. Keep earned tile progress and count each step
    // once; a fully enclosed tile must not spin or generate an alarm loop.
    unsigned turns=0;
    while(turns<4&&!canEnterTile(s,s.world.x+dx[s.world.direction],s.world.y+dy[s.world.direction])){
     s.world.direction=(s.world.direction+1)%4;++turns;
    }
-   if(turns==4){trailSupplies(s,before+n-remaining,remaining);break;}
-   const int x=s.world.x+dx[s.world.direction],y=s.world.y+dy[s.world.direction];
-   const unsigned needed=300-s.world.stepRemainder;
-   trailSupplies(s,before+n-remaining,std::min(remaining,needed));
-   if(remaining<needed){progressed+=remaining;s.world.stepRemainder+=remaining;break;}
-   progressed+=needed;remaining-=needed;s.world.stepRemainder=0;s.world.x=x;s.world.y=y;reveal(s);
-   for(unsigned i=0;i<s.partyCount;++i){auto& m=s.monsters[s.party[i]];if(!m.sleeping&&!m.hibernating&&m.hp){levelUp(m,6);grow(m,0,r);gainAffection(m,1);}}
-   stableExperience(s,6,r);
-   const int town=currentTown(s);if(town>=0)s.world.townDiscovered[town]=1;
-   for(unsigned i=0;i<s.partyCount;i++)for(unsigned j=i+1;j<s.partyCount;j++){
-    const auto& a=s.monsters[s.party[i]];const auto& b=s.monsters[s.party[j]];
-    if(a.hibernating||b.hibernating)continue;
-    auto* p=pair(s,a.id,b.id,true,archive);if(p){p->value=std::min<unsigned>(100,p->value+5);p->separatedAwakeMinutes=0;}
+   if(turns==4){trailSupplies(s,before+n-remaining,remaining);remaining=0;break;}
+   if(!deadlineReady){
+    encounterLeft=(s.encounterPacing&0xfc00)==0xb000?(s.encounterPacing&0x3ff):0;
+    if(!encounterLeft||encounterLeft>600)encounterLeft=nextEncounterSteps(s);
+    rawUntilEncounter=encounterPercent==200?(encounterLeft+1)/2:encounterPercent==50?encounterLeft*2-(before&1):encounterLeft;
+    deadlineReady=true;
    }
+   const int x=s.world.x+dx[s.world.direction],y=s.world.y+dy[s.world.direction];
+   const unsigned distance=300-s.world.stepRemainder,needed=(distance+speed-1)/speed,budget=std::min(remaining,rawUntilEncounter-progressed);
+   trailSupplies(s,before+n-remaining,std::min(budget,needed));
+   if(budget<needed){progressed+=budget;s.world.stepRemainder+=budget*speed;remaining-=budget;break;}
+   progressed+=needed;remaining-=needed;s.world.stepRemainder=s.world.stepRemainder+needed*speed-300;s.world.x=x;s.world.y=y;reveal(s);
+   const int town=currentTown(s);if(town>=0)s.world.townDiscovered[town]=1;
   }
+  // Accepted sensor credit after the first encounter still counts once, but
+  // cannot walk through that encounter into a different habitat or earn XP.
+  if(remaining)trailSupplies(s,before+n-remaining,remaining);
+  // One clock for all movement: mounting/dismounting cannot collect both a
+  // map-tile reward and a separate step reward. Only the progressing prefix
+  // pays; paused credit and steps after the first encounter never grant XP.
+  for(auto count=(before+progressed)/300-before/300;count;--count)training();
  }
  if(!travelling)trailSupplies(s,before,n);
  // The exterior adventure screen at Hearth is wilderness too. Town
  // interiors and camping are already excluded by the travelling predicate.
  if(encounterPercent==200)progressed*=2;
- else if(encounterPercent==50)progressed=progressed/2+((progressed&1)&&!(s.totalSteps&1));
+ else if(encounterPercent==50)progressed=(before+progressed)/2-before/2;
  if(travelling&&progressed){
-  unsigned left=(s.encounterPacing&0xfc00)==0xb000?(s.encounterPacing&0x3ff):0;
-  if(!left||left>600)left=nextEncounterSteps(s);
-  if(progressed>=left){
+  if(progressed>=encounterLeft){
    // Only one new encounter per credit; no backlog encounter chain.
    s.encounterPacing=0xb000|nextEncounterSteps(s);
    if(!s.encounterTickets)++s.encounterTickets;
    r=startEncounter(s);r.events|=Changed;
-  }else s.encounterPacing=0xb000|(left-progressed);
+  }else s.encounterPacing=0xb000|(encounterLeft-progressed);
  }
  r.events|=travelEvents;
  finishResult(s,r);return r;}

@@ -33,7 +33,7 @@ text(34,694,'Start at home. Meet your companion. Follow the trail.',12,'Helvetic
 
 col=544/3
 for i,(name,title,caption) in enumerate([
-    ('adventure','ADVENTURE','Tap a monster for Care.'),
+    ('adventure','ADVENTURE','Tap a monster for Care / Ride.'),
     ('map','WORLD MAP','Choose your travel direction.'),
     ('stats','MONSTER INFO','Compare your team\'s stats.')]):
     cx=34+col*(i+.5);c.setFillColor(GREEN);c.setFont('Helvetica-Bold',10.5);c.drawCentredString(cx,675,title)
@@ -45,7 +45,7 @@ for i,(name,title,caption) in enumerate([
 text(34,423,'EIGHT BUTTONS. ONE ADVENTURE.',14,'Helvetica-Bold',DARK)
 text(34,404,'TOP ROW - LEFT TO RIGHT',8.8,'Helvetica-Bold',GREEN)
 text(316,404,'BOTTOM ROW - LEFT TO RIGHT',8.8,'Helvetica-Bold',GREEN)
-left=[('TEAM','Stats, spell memory, equip 3; family.'),('BAG','Story, food, meds, ingredients, boosts.'),('QUESTS','Active quests and your journal.'),('GEAR','Settings, saved Wi-Fi and updates.')]
+left=[('TEAM','Stats, 3 spells, combat traits; Ride.'),('BAG','Story, food, meds, ingredients, boosts.'),('QUESTS','Active quests and your journal.'),('GEAR','Settings, saved Wi-Fi and updates.')]
 right=[('A','Interact / continue dialogue.'),('TENT','Camp outside towns; disabled in towns.'),('GLOBE','Open the map; choose a direction.'),('B','Back / close. In town, walk to the exit and leave automatically.')]
 for i in range(4):
     y=386-i*28
@@ -63,7 +63,7 @@ text(34,198,'YOUR FIRST WALK',14,'Helvetica-Bold',DARK)
 steps=[
  'Finish setup; use Caps/Symbols to type. Name your slime, then explore home.',
  'Meet Pip inside Hearth. Open the map, choose North, then use B to leave town.',
- 'Walk to explore. Every 300 progressing steps moves you one map tile.'
+ 'Walk: 300 steps/tile; mounted Coalcoat: 150. Boosts: 1,200 physical steps.'
 ]
 for i,s in enumerate(steps):
     y=181-i*22;c.setFillColor(GREEN);c.circle(42,y-1,8,fill=1,stroke=0);c.setFillColor(white);c.setFont('Helvetica-Bold',9);c.drawCentredString(42,y-4,str(i+1));para(58,y+5,520,s,10.5,13)

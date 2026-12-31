@@ -73,7 +73,9 @@ struct UiHooks {
   Result (*catalog_buy)(unsigned item,unsigned quantity) = nullptr;
   Result (*catalog_discard)(unsigned item,unsigned quantity) = nullptr;
   unsigned (*boost_steps)(unsigned)=nullptr;
-  unsigned (*boost_seconds)(unsigned boost) = nullptr;
+  bool (*boost_seen)(unsigned)=nullptr;
+  EntityId (*ride_monster)()=nullptr;
+  Result (*set_ride_monster)(EntityId)=nullptr;
   unsigned (*bond_gift_count)(unsigned tier) = nullptr;
   Result (*buy_bond_gift)(unsigned tier,unsigned quantity) = nullptr;
   Result (*breed)(unsigned char, unsigned char, const Inheritance &) = nullptr;

@@ -248,6 +248,8 @@ SpellMask naturalSpellMask(std::uint8_t species);
 SpellMask naturalHistoryMask(const Monster&);
 std::uint8_t speciesStars(std::uint8_t species);
 std::uint8_t wildEncounterWeight(std::uint8_t species);
+// Actual local habitat/time weight, independent of rarity/star labels.
+std::uint8_t wildEncounterWeight(const State&,std::uint8_t species);
 bool speciesVisibleInCatalog(const State&, std::uint8_t species);
 SpellPlan breedingSpellOptions(const Monster&, const Monster&,unsigned pureA=0,unsigned pureB=0);
 SpellPlan breedingSpellOptions(const State&, std::uint8_t parentA, std::uint8_t parentB,const FamilyArchive* archive=nullptr);
@@ -260,7 +262,7 @@ Result breed(State&, std::uint8_t parentA, std::uint8_t parentB,
              const Inheritance&, const FamilyArchive* archive=nullptr); // explicit bounded inheritance choices
 // Caller supplies actual accepted NEW steps; no elapsed-time walking is invented.
 void grantBonusExperience(Monster&, unsigned amount, Result&);
-Result addSteps(State&, std::uint32_t acceptedSteps, const FamilyArchive* archive=nullptr, bool pauseTravel=false, unsigned encounterPercent=100);
+Result addSteps(State&, std::uint32_t acceptedSteps, const FamilyArchive* archive=nullptr, bool pauseTravel=false, unsigned encounterPercent=100, unsigned travelMultiplier=1);
 // Monotonic elapsed seconds controls the 15s encounter deadline. Local wall
 // minutes control bedtime; caller handles timezone/RTC validity and persistence.
 Result advanceTime(State&, std::uint64_t wallMinute, std::uint64_t elapsedSecond);
@@ -300,10 +302,27 @@ const char* travelerOffer(unsigned);
 enum class TrailLand { Meadow, Forest, Mountain, Desert, Water, Town, Toxic };
 TrailLand trailLand(unsigned x,unsigned y);
 bool isTrailRoad(unsigned x,unsigned y);
+// Species-derived travel abilities, separate from the two combat passives.
+// No Monster/State bytes or inherited combat traits are repurposed.
+enum class RideSkill : std::uint8_t { Surf=1, Climb=2, Dune=4, Mire=8 };
+using RideSkills=std::uint8_t;
+RideSkills speciesTravelSkills(unsigned species);
+unsigned rideSpeedMultiplier(const Monster&);
+const char* rideSkillName(RideSkill);
+const char* rideSkillDescription(RideSkill);
+// Zero means ordinary ground/marked road; canEnterTile also checks story gates.
+RideSkills tileRideSkill(unsigned x,unsigned y);
+bool canRide(const State&,unsigned residentIndex);
+// Resident index, not party slot. Ordinary ground selects only an explicit
+// preference; restricted terrain falls back to a suitable healthy carrier.
+// All queries are read-only and return kNoIndex when no carrier is available.
+std::uint8_t rideCarrierForTile(const State&,unsigned x,unsigned y,EntityId preferred=0);
 bool canEnterTile(const State&, std::uint8_t x, std::uint8_t y);
 bool canPitchCamp(const State&);
 std::uint8_t tileHabitat(std::uint8_t x, std::uint8_t y);
 struct SpeciesFieldGuide {std::uint8_t habitats,periods;};
+constexpr unsigned kShoreHabitat=1u<<7;
+bool isTrailShore(unsigned x,unsigned y);
 SpeciesFieldGuide speciesFieldGuide(std::uint8_t species);
 // At most three local wild species; caller may show silhouettes without cataloging.
 std::uint8_t nearbySpecies(const State&, std::uint8_t out[3]);

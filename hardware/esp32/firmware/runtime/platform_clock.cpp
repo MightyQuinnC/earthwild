@@ -115,12 +115,26 @@ bool normalizePlayerName(const char* input,char (&out)[20]){
  for(auto i=begin;i<end;++i){const auto c=static_cast<unsigned char>(input[i]);if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c==' '||c=='\''||c=='-'||c=='.'))return false;}
  std::memset(out,0,20);std::memcpy(out,input+begin,end-begin);return true;
 }
+void migrateLegacyCatalogBoosts(PlatformProfile& p){
+ std::uint16_t* steps[]={&p.stepCharmSteps,&p.lureSteps,&p.xpSteps,&p.quietMistSteps};
+ for(unsigned i=0;i<4;++i){
+  // The paired checkpoint tells whether a legacy timer was still active at
+  // its last save. Existing physical-step counters always retain their value.
+  if(p.boostUntil[i])p.boostSeen|=1u<<i;
+  if(!*steps[i]&&p.boostUntil[i]>p.checkpointElapsedSecond)*steps[i]=1200;
+  p.boostUntil[i]=0;
+  if(*steps[i])p.boostSeen|=1u<<i;
+ }
+ // Wildcall/Trail Lure and Quiet Mist are mutually exclusive. A surviving
+ // positive-encounter step balance takes precedence over legacy quiet time.
+ if(p.lureSteps)p.quietMistSteps=0;
+}
 bool validPlatformProfile(const PlatformProfile& p){
  if(p.linkQuest>4||p.linkLesson>12||(p.linkQuest>=3&&!p.mindlink)||(p.linkQuest==4&&!p.linkDevice))return false;
  if(p.lastBondCycle>1000000000000ull/1440+2)return false;
  for(auto count:p.chestItems)if(count>60000)return false;
  for(auto count:p.rareBondGifts)if(count>60000)return false;
- if(p.lureSteps>1200||p.xpSteps>1200)return false;
+ if(p.stepCharmSteps>1200||p.lureSteps>1200||p.xpSteps>1200||p.quietMistSteps>1200||p.boostSeen>15||(p.lureSteps&&p.quietMistSteps))return false;
  for(auto count:p.catalogItems)if(count>60000)return false;
  for(auto expiry:p.boostUntil)if(expiry>1000000000003600ull)return false;
  if(p.itemAwardSteps>1000000000000ull||p.arenaExtras>7)return false;
@@ -135,13 +149,15 @@ bool validPlatformProfile(const PlatformProfile& p){
  if(local<0||p.checkpointLocalMinute!=static_cast<std::uint64_t>(local))return false;
  return true;
 }
-bool encodePlatformProfile(const PlatformProfile& p,std::vector<std::uint8_t>& out){
+bool encodePlatformProfile(const PlatformProfile& profile,std::vector<std::uint8_t>& out){
+ if(!validPlatformProfile(profile))return false;
+ auto p=profile;migrateLegacyCatalogBoosts(p);
  if(!validPlatformProfile(p))return false;
  const bool extended=p.rareBondGifts[0]||p.rareBondGifts[1]||p.rareBondGifts[2];
- bool stepItems=p.lureSteps||p.xpSteps||p.catalogItems[12]||p.catalogItems[13]||p.catalogItems[14];
- bool catalog=stepItems||p.itemAwardBattle||p.itemAwardSteps||p.arenaExtras;for(auto n:p.catalogItems)catalog|=n!=0;for(auto n:p.boostUntil)catalog|=n!=0;
+ bool stepItems=p.stepCharmSteps||p.lureSteps||p.xpSteps||p.quietMistSteps||p.boostSeen||p.catalogItems[12]||p.catalogItems[13]||p.catalogItems[14];
+ bool catalog=stepItems||p.rideMonsterId||p.itemAwardBattle||p.itemAwardSteps||p.arenaExtras;for(auto n:p.catalogItems)catalog|=n!=0;
  out.assign(catalog?280:extended?200:kPlatformProfileBytes,0);auto* d=out.data();
- put(d,0x31505745,4);put(d+4,stepItems?10:catalog?9:extended?8:(p.linkQuest||p.linkLesson||p.mindlink)?7:p.lastBondCycle?6:p.linkDevice?5:4,2);put(d+6,out.size(),2);
+ put(d,0x31505745,4);put(d+4,catalog?11:extended?8:(p.linkQuest||p.linkLesson||p.mindlink)?7:p.lastBondCycle?6:p.linkDevice?5:4,2);put(d+6,out.size(),2);
  d[8]=p.timeZone;d[9]=p.automaticDst;d[10]=p.birthdayMonth;d[11]=p.birthdayDay;d[12]=p.setupMonth;d[13]=p.setupDay;d[14]=p.avatar;d[15]=p.configured;d[16]=static_cast<std::uint8_t>(p.source);d[17]=p.clockValid;
  std::memcpy(d+18,p.playerName,20);std::memcpy(d+38,p.birthdayYears,13);
  put(d+51,p.lastBondCycle,4);
@@ -153,13 +169,23 @@ bool encodePlatformProfile(const PlatformProfile& p,std::vector<std::uint8_t>& o
  for(unsigned i=0;i<12;++i)put(d+161+i*2,p.chestItems[i],2);
  d[185]=p.linkDevice?1:0;d[186]=p.linkQuest;d[187]=p.mindlink?1:0;d[55]=p.linkLesson;
  if(extended||catalog)for(unsigned i=0;i<3;++i)put(d+188+i*2,p.rareBondGifts[i],2);
- if(catalog){for(unsigned i=0;i<12;++i)put(d+196+i*2,p.catalogItems[i],2);for(unsigned i=0;i<4;++i)put(d+220+i*8,p.boostUntil[i],8);put(d+252,p.itemAwardBattle,4);put(d+256,p.itemAwardSteps,8);d[264]=p.arenaExtras;if(stepItems){for(unsigned i=12;i<15;++i)put(d+265+(i-12)*2,p.catalogItems[i],2);put(d+271,p.lureSteps,2);put(d+273,p.xpSteps,2);}}
+ if(catalog){
+  for(unsigned i=0;i<12;++i)put(d+196+i*2,p.catalogItems[i],2);
+  const std::uint16_t steps[]={p.stepCharmSteps,p.lureSteps,p.xpSteps,p.quietMistSteps};
+  for(unsigned i=0;i<4;++i)put(d+220+i*2,steps[i],2);
+  d[228]=p.boostSeen;
+  put(d+232,p.rideMonsterId,8); // Preferred ride uses existing reserved v11 space.
+  put(d+252,p.itemAwardBattle,4);put(d+256,p.itemAwardSteps,8);d[264]=p.arenaExtras;
+  for(unsigned i=12;i<15;++i)put(d+265+(i-12)*2,p.catalogItems[i],2);
+  // Keep the v10 lure/XP fields as checked mirrors for safe paired-sidecar reuse.
+  put(d+271,p.lureSteps,2);put(d+273,p.xpSteps,2);
+ }
  put(d+out.size()-4,crc32(d,out.size()-4),4);return true;
 }
 bool decodePlatformProfile(const void* ptr,std::size_t size,PlatformProfile& out){
  if(!ptr||(size!=kPlatformProfileBytes&&size!=200&&size!=280))return false;
  const auto* d=static_cast<const std::uint8_t*>(ptr);
- if(get(d,4)!=0x31505745||(get(d+4,2)<1||get(d+4,2)>10)||get(d+6,2)!=size||get(d+size-4,4)!=crc32(d,size-4))return false;
+ if(get(d,4)!=0x31505745||(get(d+4,2)<1||get(d+4,2)>11)||get(d+6,2)!=size||get(d+size-4,4)!=crc32(d,size-4))return false;
  if((get(d+4,2)<=7&&size!=192)||(get(d+4,2)==8&&size!=200)||(get(d+4,2)>=9&&size!=280))return false;
  for(unsigned i=get(d+4,2)>=7?56:get(d+4,2)>=6?55:51;i<56;++i)if(d[i])return false;
  for(unsigned i=get(d+4,2)==1?112:get(d+4,2)==2?144:get(d+4,2)==3?161:get(d+4,2)==4?185:get(d+4,2)>=7?188:186;i<188;++i)if(d[i])return false;
@@ -172,7 +198,25 @@ bool decodePlatformProfile(const void* ptr,std::size_t size,PlatformProfile& out
  if(get(d+4,2)>=5){if(d[185]>1)return false;p.linkDevice=d[185];}
  if(get(d+4,2)>=7){if(d[187]>1)return false;p.linkQuest=d[186];p.mindlink=d[187];p.linkLesson=d[55];}
  if(get(d+4,2)>=8){if(d[194]||d[195])return false;for(unsigned i=0;i<3;++i)p.rareBondGifts[i]=get(d+188+i*2,2);}
- if(get(d+4,2)>=9){for(unsigned i=0;i<12;++i)p.catalogItems[i]=get(d+196+i*2,2);for(unsigned i=0;i<4;++i)p.boostUntil[i]=get(d+220+i*8,8);p.itemAwardBattle=get(d+252,4);p.itemAwardSteps=get(d+256,8);p.arenaExtras=d[264];if(get(d+4,2)==10){for(unsigned i=12;i<15;++i)p.catalogItems[i]=get(d+265+(i-12)*2,2);p.lureSteps=get(d+271,2);p.xpSteps=get(d+273,2);if(d[275])return false;}else for(unsigned i=265;i<276;++i)if(d[i])return false;}
+ if(get(d+4,2)>=9){
+  const unsigned version=get(d+4,2);
+  for(unsigned i=0;i<12;++i)p.catalogItems[i]=get(d+196+i*2,2);
+  if(version==11){
+   p.stepCharmSteps=get(d+220,2);p.lureSteps=get(d+222,2);p.xpSteps=get(d+224,2);p.quietMistSteps=get(d+226,2);p.boostSeen=d[228];
+   p.rideMonsterId=get(d+232,8);
+   for(unsigned i=229;i<232;++i)if(d[i])return false;
+   for(unsigned i=240;i<252;++i)if(d[i])return false;
+  }else for(unsigned i=0;i<4;++i)p.boostUntil[i]=get(d+220+i*8,8);
+  p.itemAwardBattle=get(d+252,4);p.itemAwardSteps=get(d+256,8);p.arenaExtras=d[264];
+  if(version>=10){
+   for(unsigned i=12;i<15;++i)p.catalogItems[i]=get(d+265+(i-12)*2,2);
+   const unsigned lure=get(d+271,2),xp=get(d+273,2);
+   if(version==11&&(lure!=p.lureSteps||xp!=p.xpSteps))return false;
+   p.lureSteps=lure;p.xpSteps=xp;if(d[275])return false;
+  }else for(unsigned i=265;i<276;++i)if(d[i])return false;
+  if(!validPlatformProfile(p))return false;
+  migrateLegacyCatalogBoosts(p);
+ }
  if(!validPlatformProfile(p))return false;
  out=p;return true;
 }

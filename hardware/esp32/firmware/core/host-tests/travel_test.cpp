@@ -4,7 +4,7 @@
 #include <cstring>
 #include <cstdio>
 using namespace hearthwild;
-State ready(){auto s=createBabyFixture(17,720);s.settings.setupComplete=1;s.world.camp=s.world.inTown=0;s.battle={};s.event={};s.interactUntilSecond=0;for(unsigned c=0;c<81;++c)s.world.revealed[c]=s.world.visited[c]=1;return s;}
+State ready(){auto s=createBabyFixture(17,720);s.settings.setupComplete=1;s.world.camp=s.world.inTown=0;s.battle={};s.event={};s.interactUntilSecond=0;s.encounterPacing=0xb000|600;for(unsigned c=0;c<81;++c)s.world.revealed[c]=s.world.visited[c]=1;return s;}
 int main(){
  for(unsigned town=0;town<3;++town){auto s=ready();const unsigned x[]={4,7,2},y[]={1,4,7};s.world.x=x[town];s.world.y=y[town];s.world.guardianDefeated[0]=s.world.guardianDefeated[1]=1;s.world.camp=1;s.world.townDiscovered[0]=s.world.townDiscovered[1]=1;sealState(s);assert(act(s,{ActionKind::EnterTown}));assert(!s.world.camp&&s.world.inTown);s.world.camp=1;sealState(s);assert(act(s,{ActionKind::LeaveTown}));assert(!s.world.inTown&&!s.world.camp);assert(act(s,{ActionKind::SetDirection,static_cast<unsigned short>(town==0?2:town==1?3:1)}));assert(addSteps(s,300));assert(s.world.x!=x[town]||s.world.y!=y[town]);assert(validateState(s));}
  // A blocked north edge turns east immediately, retaining partial progress.

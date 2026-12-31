@@ -50,8 +50,12 @@ struct PlatformProfile {
   std::uint8_t linkQuest=0,linkLesson=0;
   bool mindlink=false;
   std::uint16_t catalogItems[15]{};
+  // Legacy v9/v10 timestamps are accepted only for migration. New gameplay
+  // consumes physical accepted steps and never uses clock time for boosts.
   std::uint64_t boostUntil[4]{};
-  std::uint16_t lureSteps=0,xpSteps=0;
+  std::uint16_t stepCharmSteps=0,lureSteps=0,xpSteps=0,quietMistSteps=0;
+  std::uint8_t boostSeen=0; // One persistent ever-used bit for each canonical effect.
+  hearthwild::EntityId rideMonsterId=0; // Preferred ride; availability is resolved against the live party.
   std::uint32_t itemAwardBattle=0;
   std::uint64_t itemAwardSteps=0;
   std::uint8_t arenaExtras=0;
@@ -65,6 +69,7 @@ inline void syncDailySteps(PlatformProfile& p,const hearthwild::State& s){
 inline std::uint64_t dailySteps(const PlatformProfile& p,const hearthwild::State& s){
  return p.stepCounterReady&&p.stepDay==s.wallMinute/1440&&s.totalSteps>=p.stepDayBaseline?s.totalSteps-p.stepDayBaseline:0;
 }
+void migrateLegacyCatalogBoosts(PlatformProfile&);
 bool validPlatformProfile(const PlatformProfile&);
 bool encodePlatformProfile(const PlatformProfile&,std::vector<std::uint8_t>&);
 bool decodePlatformProfile(const void*,std::size_t,PlatformProfile&);

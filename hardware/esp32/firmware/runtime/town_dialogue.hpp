@@ -4,8 +4,8 @@ namespace hw {
 // Existing town milestones drive conversations. No new saved flags or spoilers.
 inline const char* townTravelLesson(unsigned source){
  if(source==2)return "Lanternford hosts the arena. The monster-side passage leads there. Entry costs gold; no items are allowed. Each cup win unlocks the next, and its rare first-win prize is only awarded once.";
- if(source==4)return "Beyond our marked roads, the eastern mountains need a Gear-family monster in your active party. Try Abacrab. The toxic wastes lie in the far northeast; silver slimes hide there.";
- if(source==7)return "The sea lies south of Mossmarket. Bring a Gear-family monster in your active party to cross open water. Stay on land until your team is ready.";
+ if(source==4)return "The eastern mountain approach needs Climb. A wild Abacrab from the southern shore can carry you; breeding is not required. The toxic wastes are northwest, where slimes gather.";
+ if(source==7)return "The sea lies south of Mossmarket. Catch a Socktopus on the shore and choose Ride for Surf. You can meet one from dry land; keep your carrier healthy and awake.";
  return "";
 }
 inline const char* townConversation(const hearthwild::State& s,unsigned source){

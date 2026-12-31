@@ -3,8 +3,13 @@
 #include "lvgl.h"
 namespace hearthwild::art {
 const lv_image_dsc_t* player(unsigned avatar);
+const lv_image_dsc_t* rider(unsigned avatar);
 constexpr unsigned player_frame_width = 64;
 constexpr unsigned player_frame_height = 80;
 constexpr unsigned player_frame_count = 2;
 constexpr unsigned player_bitmap_bytes = 30720; // Const flash; no decoded RAM cache.
+constexpr unsigned rider_frame_width = 96;
+constexpr unsigned rider_frame_height = 96;
+constexpr unsigned rider_frame_count = 2;
+constexpr unsigned rider_bitmap_bytes = 55296;
 } // namespace hearthwild::art

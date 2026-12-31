@@ -49,15 +49,26 @@ def build(output):
   if name=='worldSceneImage.inc':lines+=['struct SdWorldFrames{const lv_image_dsc_t* operator[](unsigned n)const{art::codec::Asset* a[]={'+','.join('&sd_worldSceneImage'+str(i) for i in range(9))+'};return n<9?art::codec::image(*a[n]):nullptr;}};static SdWorldFrames worldSceneImageFrames;']
   (generated/name).write_text('\n'.join(lines)+'\n')
  # Player sprites are exact RGB565+alpha planes too.
- name='player-assets.cpp';text,rows=arrays(name);assert len(rows)==2;lines=['#include "player-assets.h"','#include "asset_codec.hpp"','namespace hearthwild::art {','namespace {']
- for i,(symbol,(match,data)) in enumerate(rows.items()):
+ name='player-assets.cpp';text,rows=arrays(name);assert len(rows)==4;lines=['#include "player-assets.h"','#include "asset_codec.hpp"','namespace hearthwild::art {','namespace {']
+ for i,(symbol,(match,data)) in enumerate(list(rows.items())[:2]):
   idx=add(name+'::'+symbol,data);assert len(data)==64*80*3
   lines+=[f'codec::Asset p{i}{{codec::Source::external({idx}),{len(data)},64,80,true,nullptr,{{}},0,2}};']
- lines+=['}','const lv_image_dsc_t* player(unsigned n){return n==0?codec::image(p0):n==1?codec::image(p1):nullptr;}','}']
- (generated/name).write_text('\n'.join(lines)+'\n')
+ rider_rows=list(rows.items())[2:]
  text,rows=arrays('title-cover.inc');assert len(rows)==1
  symbol,(match,data)=next(iter(rows.items()));idx=add('title-cover.inc::'+symbol,data)
  (generated/'title-cover.inc').write_text(f'static constexpr codec::Source titleCoverEncoded=codec::Source::external({idx});\nstatic constexpr unsigned titleCoverEncodedSize={len(data)};\n'+text[match.end():])
+ # Append after all released entries so existing cache IDs remain unchanged.
+ for i,(symbol,(match,data)) in enumerate(rider_rows):
+  idx=add('player-assets.cpp::'+symbol,data);assert len(data)==96*96*3
+  lines+=[f'codec::Asset r{i}{{codec::Source::external({idx}),{len(data)},96,96,true,nullptr,{{}},0,2}};']
+  # Exact const fallbacks keep the new mandatory poses usable immediately,
+  # including offline, while their SD copies are being repaired.
+  lines+=[match.group(0)]
+ lines+=['constexpr lv_image_dsc_t riderFallback(const unsigned char* pixels){lv_image_dsc_t d{};d.header.magic=LV_IMAGE_HEADER_MAGIC;d.header.cf=LV_COLOR_FORMAT_RGB565A8;d.header.w=96;d.header.h=96;d.header.stride=192;d.data_size=27648;d.data=pixels;return d;}',
+         'static constexpr lv_image_dsc_t riderFallbacks[]={riderFallback(rider_0_pixels),riderFallback(rider_1_pixels)};']
+ lines+=['}','const lv_image_dsc_t* player(unsigned n){return n==0?codec::image(p0):n==1?codec::image(p1):nullptr;}',
+         'const lv_image_dsc_t* rider(unsigned n){if(n>1)return nullptr;const auto* image=n==0?codec::image(r0):codec::image(r1);return image?image:&riderFallbacks[n];}','}']
+ (generated/'player-assets.cpp').write_text('\n'.join(lines)+'\n')
  # Raw scene eviction is only called after deleting the old LVGL object tree.
  (generated/'scene-cache.inc').write_text('inline void trim_sd_scenes(unsigned keep){art::codec::Asset* all[]={'+','.join('&'+a for a in raw_assets)+'};art::codec::trim_pointers(all,keep);}\n')
  binary=b'EWGI'+struct.pack('<III',1,len(entries),40)+b''.join(struct.pack('<II',e['id'],e['size'])+bytes.fromhex(e['sha256']) for e in entries)

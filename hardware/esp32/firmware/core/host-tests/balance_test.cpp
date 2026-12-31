@@ -21,7 +21,7 @@ int main(){
    auto loaded=createBabyFixture();assert(importStatePayload(&s,sizeof(s),loaded));assert(!std::memcmp(&s,&loaded,sizeof(s)));
   }
  }
- auto s=createBabyFixture(9,720);const auto gold=s.inventory.gold;assert(addSteps(s,1200));assert(s.inventory.gold==gold&&s.inventory.wood==3&&s.inventory.food==8&&s.inventory.treats[0]==5);
+ auto s=createBabyFixture(9,720);s.world.x=4;s.world.y=3;s.world.revealed[31]=s.world.visited[31]=1;sealState(s);assert(act(s,{ActionKind::SetCamp,1}));const auto gold=s.inventory.gold;assert(addSteps(s,1200));assert(s.inventory.gold==gold&&s.inventory.wood==4&&s.inventory.food==8&&s.inventory.treats[0]==5);
  auto old=createBabyFixture(17,720);old.monsters[0].stage=3;old.monsters[0].growth=100;old.monsters[0].naturalLearnLevels[0]=15;old.monsters[0].naturalLearnLevels[1]=45;sealState(old);
  auto loaded=createBabyFixture();assert(importStatePayload(&old,sizeof(old),loaded));assert(!std::memcmp(&loaded,&old,sizeof(old)));
  assert(act(loaded,{ActionKind::Train,0}));assert(loaded.monsters[0].stage==3&&loaded.monsters[0].id==old.monsters[0].id);

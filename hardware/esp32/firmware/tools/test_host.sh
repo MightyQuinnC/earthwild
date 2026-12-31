@@ -185,12 +185,18 @@ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Irunti
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore tests/species_balance_tests.cpp core/hearthwild.cpp core/family_archive.cpp -o "$out/species-balance-tests"
 "$out/species-balance-tests"
 
+for name in ride_travel habitat_pools ride_speed; do
+ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/${name}_tests.cpp -o "$out/${name}-tests"
+ "$out/${name}-tests"
+done
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime core/hearthwild.cpp core/family_archive.cpp runtime/platform_clock.cpp runtime/save_journal.cpp tests/riding_profile_tests.cpp -o "$out/riding-profile-tests"
+"$out/riding-profile-tests"
 python3 tests/repair_preflight_tests.py
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Iruntime tests/graphics_store_tests.cpp runtime/graphics_store.cpp runtime/save_journal.cpp -o "$out/graphics-store-tests"
 "$out/graphics-store-tests"
 
 # Stability129: allocation pressure, extended gameplay and streaming verification.
-for name in item_memory step_items; do
+for name in item_memory step_items boost_step_migration; do
  clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime tests/${name}_tests.cpp core/hearthwild.cpp core/family_archive.cpp runtime/platform_clock.cpp runtime/save_journal.cpp -o "$out/${name}-tests"
  "$out/${name}-tests"
 done

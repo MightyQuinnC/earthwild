@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "format": "LVGL9 RGB565A8",
+  "conversion": "alpha>=16 bounds; aspect fit; four-pixel padding; nearest neighbor; preserve A8",
+  "total_bitmap_bytes": 55296,
+  "frames": [
+    {
+      "avatar": 0,
+      "label": "boy",
+      "source": "assets/players/hero-riders-v1.png",
+      "source_sha256": "db36bad1b46516aae3185bf69a5f13907909a6fad149a154037809e682c5f156",
+      "crop": [
+        203,
+        18,
+        522,
+        842
+      ],
+      "width": 96,
+      "height": 96,
+      "padding": 4,
+      "bytes": 27648,
+      "sha256": "e2d4a8dff4a982822f424e6e419b8c11343827bf0d94c367ec1686599f859f54"
+    },
+    {
+      "avatar": 1,
+      "label": "girl",
+      "source": "assets/players/hero-riders-v1.png",
+      "source_sha256": "db36bad1b46516aae3185bf69a5f13907909a6fad149a154037809e682c5f156",
+      "crop": [
+        1047,
+        14,
+        517,
+        847
+      ],
+      "width": 96,
+      "height": 96,
+      "padding": 4,
+      "bytes": 27648,
+      "sha256": "f2ea9e9f0d351e7bba7d972df01d3ebe4d11a836fbe692bfcd09c419dd442f81"
+    }
+  ]
+}

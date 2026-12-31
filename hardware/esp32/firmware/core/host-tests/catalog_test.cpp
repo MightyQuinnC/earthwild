@@ -32,8 +32,8 @@ int main(){
     if(phase){s.monsters[0].stage=2;s.monsters[0].growth=40;s.monsters[0].bond=80;s.completedEncounters=3;}
     for(unsigned hour: {8u,14u,22u})for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){s.wallMinute=hour*60;
       s.world.x=x;s.world.y=y;unsigned char pool[3];const auto count=nearbySpecies(s,pool);check(count>=2&&count<=3);
-      for(unsigned i=0;i<count;++i)if(const auto sp=pool[i];true){check(sp<kSpeciesCount);check(sp!=2&&sp!=9&&sp!=11);check(!kSpecies[sp].breedOnly);
-        if(!phase)check(sp!=0);else if(sp==0)foundDewdrop=true;
+      for(unsigned i=0;i<count;++i)if(const auto sp=pool[i];true){check(sp<kSpeciesCount);check(!kSpecies[sp].breedOnly);
+        if(sp==0)foundDewdrop=true;
         accessible[sp]=true;families[static_cast<unsigned>(kSpecies[sp].family)]=true;
       }
     }
@@ -53,5 +53,5 @@ int main(){
     check(bool(r)&&r.quantity==1&&n.monsters[count].species==recipe[2]);check(n.monsters[a].bred&&n.monsters[b].bred);
     check(validateState(n));
   }
-  std::printf("Hearthwild catalog: %u checks passed; guardians stay special and all20 species remain obtainable\n",checks);
+  std::printf("Hearthwild catalog: %u checks passed; habitat/time pools exclude breed-only forms and all species remain obtainable\n",checks);
 }

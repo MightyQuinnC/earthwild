@@ -264,7 +264,7 @@ enum class Command {
   BirthdayClose,
   BirthdayShare,
   HearthGate, HearthCottage, TownWreckTap, TownHallTap,
-  BirthdayScroll, EncounterPause, LevelNext, LevelDismiss, BattleAuto
+  BirthdayScroll, EncounterPause, LevelNext, LevelDismiss, BattleAuto, RideToggle
 };
 enum class SetupStep : unsigned char { Wifi, Profile, Name, Date, Time, Zone, Dst, Sleep, Wake, Birthday, Sound, Ready };
 enum class SetupField : unsigned char {
@@ -346,6 +346,9 @@ struct Context {
   UiBattery battery{};
   std::uint32_t batteryAt=0;
   lv_obj_t* batteryLabel=nullptr;
+  lv_obj_t* boostRow=nullptr,*boostIcons[4]{},*boostLabels[4]{};unsigned boostValues[4]{};bool boostWasSeen[4]{};
+  lv_obj_t* stepHud[5]{},*mapDailyHud[5]{},*mapLifetimeHud[5]{};
+  lv_obj_t* riderImage=nullptr;unsigned riderIndex=kNoIndex;EntityId renderedRide=0;
   unsigned wifiStatusAt = 0;
   lv_obj_t *wifiNextLabel = nullptr;
   bool setupActive = false, setupReturning = false, setupLoaded = false;
@@ -735,6 +738,39 @@ lv_obj_t* hud_label(lv_obj_t* parent,const char* text,int x,int y,int width,lv_t
   return foreground;
 }
 void dot(lv_obj_t *parent, int x, int y) { box(parent, x, y, 7, 7, 0xf07475, 4); }
+bool boost_hud_visible(){for(unsigned i=0;i<4;++i)if((g.hooks.boost_seen&&g.hooks.boost_seen(i))||(g.hooks.boost_steps&&g.hooks.boost_steps(i)))return true;return false;}
+void patch_boost_hud(){
+  if(!g.boostRow)return;
+  for(unsigned i=0;i<4;++i){const unsigned left=g.hooks.boost_steps?g.hooks.boost_steps(i):0;const bool seen=(g.hooks.boost_seen&&g.hooks.boost_seen(i))||left;
+    if(seen!=g.boostWasSeen[i]){for(auto* object:{g.boostIcons[i],g.boostLabels[i]})if(object){if(seen)lv_obj_remove_flag(object,LV_OBJ_FLAG_HIDDEN);else lv_obj_add_flag(object,LV_OBJ_FLAG_HIDDEN);}g.boostWasSeen[i]=seen;}
+    if(left==g.boostValues[i])continue;
+    g.boostValues[i]=left;
+    if(g.boostLabels[i]){char text[16];std::snprintf(text,sizeof(text),"%u",left);lv_label_set_text(g.boostLabels[i],text);lv_obj_set_style_text_color(g.boostLabels[i],lv_color_hex(left?0xffedbd:0x9aa5a4),0);}
+    if(g.boostIcons[i]){lv_obj_set_style_image_recolor(g.boostIcons[i],lv_color_hex(0x929e9d),0);lv_obj_set_style_image_recolor_opa(g.boostIcons[i],left?LV_OPA_TRANSP:LV_OPA_COVER,0);lv_obj_set_style_image_opa(g.boostIcons[i],left?LV_OPA_COVER:150,0);}
+  }
+}
+void draw_boost_hud(lv_obj_t* parent,int y){
+  if(!boost_hud_visible())return;
+  const int width=std::min(W-16,int(lv_obj_get_width(parent))-8);
+  g.boostRow=box(parent,4,y,width,24,Ink,3);lv_obj_set_style_bg_opa(g.boostRow,220,0);
+  static const unsigned items[4]={8,12,13,11};
+  for(unsigned i=0;i<4;++i){const int x=int(i)*width/4;auto* icon=lv_image_create(g.boostRow);safe_image_source(icon,art::catalog_item_image(items[i]));lv_image_set_pivot(icon,0,0);if(const auto* source=static_cast<const lv_image_dsc_t*>(lv_image_get_src(icon));source&&source->header.w)lv_image_set_scale(icon,22*256/source->header.w);lv_image_set_antialias(icon,false);lv_obj_set_pos(icon,x+4,1);lv_obj_remove_flag(icon,LV_OBJ_FLAG_CLICKABLE);g.boostIcons[i]=icon;g.boostLabels[i]=label(g.boostRow,"",x+29,4,width/4-30);lv_obj_set_style_text_font(g.boostLabels[i],&lv_font_montserrat_14,0);lv_obj_set_height(g.boostLabels[i],18);lv_label_set_long_mode(g.boostLabels[i],LV_LABEL_LONG_CLIP);g.boostValues[i]=~0u;g.boostWasSeen[i]=!((g.hooks.boost_seen&&g.hooks.boost_seen(i))||(g.hooks.boost_steps&&g.hooks.boost_steps(i)));}
+  patch_boost_hud();
+}
+EntityId preferred_ride(){return g.hooks.ride_monster?g.hooks.ride_monster():0;}
+unsigned current_ride(){
+  if(!g.s||g.s->world.inTown||g.homeTown||g.homeRoom||g.innRoom||g.s->world.camp)return kNoIndex;
+  return rideCarrierForTile(*g.s,g.s->world.x,g.s->world.y,preferred_ride());
+}
+bool must_keep_riding(){return g.s&&!g.s->world.inTown&&!g.s->world.camp&&!atHome(*g.s)&&tileRideSkill(g.s->world.x,g.s->world.y);}
+const char* travel_block_reason(unsigned x,unsigned y){
+ const auto need=tileRideSkill(x,y);
+ if(need&unsigned(RideSkill::Climb))return "These rocky paths need Climb. Catch an Abacrab and choose Ride; any age can carry you. No breeding or Link is needed.";
+ if(need&unsigned(RideSkill::Surf))return "Open water needs Surf. Bring an awake, healthy Surf companion in your party and ride across.";
+ if(need&unsigned(RideSkill::Dune))return "The desert needs Dune. Bring an awake, healthy Dune companion in your party.";
+ if(need&unsigned(RideSkill::Mire))return "The toxic wastes need Mire. Bring an awake, healthy Mire companion in your party.";
+ return "This route is not open yet. Ask the townspeople about the next lantern.";
+}
 lv_obj_t *button(lv_obj_t *p, const char *text, int x, int y, int w, int h, Command c, int a = 0,
                  int b = 0, bool attention = false) {
   auto *o = box(p, x, y, w, h, 0x314d4c, 5);
@@ -1198,7 +1234,7 @@ void draw_world() {
  if(location){
    lv_point_t size{};lv_text_get_size(&size,location,&lv_font_montserrat_18,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
    const int width=std::max(112,std::min(W-32,int(size.x)+32));
-   auto* sign=box(g.root,(W-width)/2,TOP+(atHome(*g.s)?28:54),width,34,0x614631,3);
+   auto* sign=box(g.root,(W-width)/2,TOP+(atHome(*g.s)&&!boost_hud_visible()?28:54),width,34,0x614631,3);
    lv_obj_set_style_border_width(sign,1,0);lv_obj_set_style_border_color(sign,lv_color_hex(0xb39560),0);
    box(sign,4,12,3,3,0xc8ab6c,1);box(sign,width-8,12,3,3,0xc8ab6c,1);
    hud_label(sign,location,10,5,width-20,LV_TEXT_ALIGN_CENTER);
@@ -1206,7 +1242,7 @@ void draw_world() {
  const char* directions[]={"North","East","South","West"};
  char heading[32];std::snprintf(heading,sizeof(heading),"%s  %u,%u",directions[g.s->world.direction%4],g.s->world.x,g.s->world.y);hud_label(g.scene,heading,W-128,SCENE_H-45,120);
  char steps[40];std::snprintf(steps,sizeof(steps),"Steps %llu",static_cast<unsigned long long>(g.hooks.daily_steps?g.hooks.daily_steps():g.s->totalSteps));
- hud_label(g.scene,steps,8,SCENE_H-45,168);
+ const unsigned first=lv_obj_get_child_count(g.root);hud_label(g.scene,steps,8,SCENE_H-45,168);for(unsigned i=0;i<5;++i)g.stepHud[i]=lv_obj_get_child(g.root,first+i);
  const int cell=g.s->world.y*9+g.s->world.x;
  if(g.previousWorldTile!=cell){if(g.previousWorldTile>=0)g.walkingUntil=lv_tick_get()+1600;g.previousWorldTile=cell;}
 }
@@ -1448,7 +1484,7 @@ void draw_town() {
     box(door,5,5,34,43,0x172d31);box(door,9,9,26,35,lit?0x8fae7c:0x826743);
     if(!lit){box(door,10,12,5,28,0x4b4539);box(door,27,12,5,28,0x4b4539);box(door,10,23,22,4,0xc6ac73);}
     else{box(door,9,9,5,35,0xc3a572);box(door,30,9,5,35,0xc3a572);}
-    auto* name=hud_label(g.scene,hw::districtName(t,g.monsterDistrict),t==2&&!g.monsterDistrict?34:68,29,t==2&&!g.monsterDistrict?124:232,LV_TEXT_ALIGN_CENTER);lv_obj_set_style_text_font(name,&lv_font_montserrat_18,0);
+    auto* name=hud_label(g.scene,hw::districtName(t,g.monsterDistrict),t==2&&!g.monsterDistrict?34:68,boost_hud_visible()?55:29,t==2&&!g.monsterDistrict?124:232,LV_TEXT_ALIGN_CENTER);lv_obj_set_style_text_font(name,&lv_font_montserrat_18,0);
     hud_label(passage,g.monsterDistrict?"Town":"Passage",0,7,76,LV_TEXT_ALIGN_CENTER);
     town_decoration(passage);
     if(hw::townAtPeace(*g.s,t)){
@@ -1576,6 +1612,19 @@ void care_hud(lv_obj_t* p,const Monster& m,bool play=true){
 }
 hw::CareValues play_goal(const Monster& m){auto copy=m;copy.playNeed=copy.playNeed>35?copy.playNeed-35:0;copy.hunger=std::min(100u,unsigned(copy.hunger)+5);if(copy.playsToday<3)copy.bond=std::min(100u,unsigned(copy.bond)+2);return care_values(copy);}
 void game_care_progress(unsigned done,unsigned total){if(!selected()||!total)return;hw::CareValues target{};for(unsigned i=0;i<4;++i)target[i]=static_cast<unsigned>(std::int64_t(g.gameCareBase[i])+(std::int64_t(g.gameCareGoal[i])-g.gameCareBase[i])*std::min(done,total)/total);tween_to(*selected(),target,600);}
+const char* ride_unavailable(unsigned index){
+  if(!g.s||index>=g.s->monsterCount)return "Choose a party monster";
+  const auto& m=g.s->monsters[index];
+  if(isEgg(m))return "This egg must hatch first";
+  if(!speciesTravelSkills(m.species))return "No Ride travel ability";
+  if(!m.hp)return "Needs revival before riding";
+  if(m.sleeping||m.hibernating)return "Wake this monster first";
+  bool party=false;for(unsigned i=0;i<g.s->partyCount;++i)party|=g.s->party[i]==index;
+  if(!party)return "Move into your party first";
+  if(must_keep_riding()){const auto need=tileRideSkill(g.s->world.x,g.s->world.y);if(!(speciesTravelSkills(m.species)&need))return need==unsigned(RideSkill::Climb)?"Climb needed on this path":need==unsigned(RideSkill::Surf)?"Surf needed on this path":need==unsigned(RideSkill::Dune)?"Dune needed on this path":"Mire needed on this path";}
+  if(!g.hooks.set_ride_monster)return "Riding is unavailable here";
+  return nullptr;
+}
 void draw_care(lv_obj_t *p) {
   if (!atHome(*g.s)) {
     bool local = false;
@@ -1588,25 +1637,28 @@ void draw_care(lv_obj_t *p) {
   if (!m)
     return;
   care_hud(p,*m);
-  track_pet(companion_picture(p,g.selected,7,78,80),g.selected);
-  auto* name=label(p,m->nickname,110,86,176);lv_label_set_long_mode(name,LV_LABEL_LONG_DOT);gender_symbol(p,m->sex,302,87);
-  if(!m->pendingSpells)label(p,m->hp?stage_name(m->stage):"KO - needs revival",110,112,200);
-  if(m->pendingSpells)button(p,"Learn spell",110,118,195,32,Command::Open,static_cast<int>(Panel::Abilities),0,true);
+  track_pet(companion_picture(p,g.selected,7,78,56),g.selected);
+  if(m->pendingSpells){char text[64];std::snprintf(text,sizeof(text),"%s\nLearn spell",m->nickname);auto* learn=button(p,text,110,80,211,50,Command::Open,static_cast<int>(Panel::Abilities),0,true);lv_obj_set_style_text_font(lv_obj_get_child(learn,0),&lv_font_montserrat_14,0);}
+  else{auto* name=label(p,m->nickname,110,86,176);lv_label_set_long_mode(name,LV_LABEL_LONG_DOT);gender_symbol(p,m->sex,302,87);label(p,m->hp?stage_name(m->stage):"KO - needs revival",110,112,200);}
   auto care_button=[&](Icon icon,const char* caption,int x,int y,Command c,int a,bool attention){
-    auto* o=button(p,"",x,y,148,52,c,a,0,attention);
+    auto* o=button(p,"",x,y,148,44,c,a,0,attention);
     auto* im=lv_image_create(o);safe_image_source(im,&icons[static_cast<int>(icon)].d);lv_image_set_scale(im,384);lv_obj_set_pos(im,66,4);
-    auto* name=label(o,caption,4,std::strchr(caption,'\n')?23:31,140);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);return o;
+    auto* name=label(o,caption,4,std::strchr(caption,'\n')?17:25,140);lv_obj_set_style_text_font(name,&lv_font_montserrat_14,0);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);return o;
   };
-  care_button(Icon::Food,"Food",5,164,Command::CareAction,static_cast<int>(ActionKind::Feed),care_notices(*m)&Hungry);
-  care_button(Icon::Play,"Games",173,164,Command::Open,static_cast<int>(Panel::Games),care_notices(*m)&(WantsPlay|NeedsBond));
+  care_button(Icon::Food,"Food",5,136,Command::CareAction,static_cast<int>(ActionKind::Feed),care_notices(*m)&Hungry);
+  care_button(Icon::Play,"Games",173,136,Command::Open,static_cast<int>(Panel::Games),care_notices(*m)&(WantsPlay|NeedsBond));
   const bool bondReady=!g.hooks.bond_time_available||g.hooks.bond_time_available();
-  auto* bond=care_button(Icon::Heart,bondReady?"Bond Time":"Bonded today",5,224,Command::PlaytimeStart,0,false);
+  auto* bond=care_button(Icon::Heart,bondReady?"Bond Time":"Bonded today",5,186,Command::PlaytimeStart,0,false);
   if(!bondReady)lv_obj_add_state(bond,LV_STATE_DISABLED);
-  if(g.innRoom)care_button(Icon::Wash,"Bath",173,224,Command::CareAction,static_cast<int>(ActionKind::Wash),care_notices(*m)&NeedsWash);
+  if(g.innRoom)care_button(Icon::Wash,"Bath",173,186,Command::CareAction,static_cast<int>(ActionKind::Wash),care_notices(*m)&NeedsWash);
   else { // Future accessories: flowers/hats/glasses, drag to place, then Accept. Not active yet.
-    auto* soon=care_button(Icon::Accessories,"Accessories\nComing soon",173,224,Command::Open,static_cast<int>(Panel::Care),false);lv_obj_add_state(soon,LV_STATE_DISABLED);
+    auto* soon=care_button(Icon::Accessories,"Coming soon",173,186,Command::Open,static_cast<int>(Panel::Care),false);lv_obj_add_state(soon,LV_STATE_DISABLED);
   }
-
+  const bool riding=preferred_ride()==m->id||current_ride()==g.selected;
+  const char* reason=riding&&must_keep_riding()?"Reach normal ground to dismount":riding?nullptr:ride_unavailable(g.selected);
+  char rideText[120];std::snprintf(rideText,sizeof(rideText),"%s%s%s",riding?"Dismount":rideSpeedMultiplier(*m)>1?"Ride - 2x travel":"Ride",reason?" - ":"",reason?reason:"");
+  auto* ride=button(p,rideText,5,236,316,44,Command::RideToggle);
+  if(reason){lv_obj_add_state(ride,LV_STATE_DISABLED);lv_obj_set_style_text_font(lv_obj_get_child(ride,0),&lv_font_montserrat_14,0);}
 }
 void stop_bond_time_animation(){
  if(g.playtimeTimer){lv_timer_delete(g.playtimeTimer);g.playtimeTimer=nullptr;}
@@ -1831,7 +1883,7 @@ void draw_bag_action(lv_obj_t *p) {
   std::snprintf(text,sizeof(text),"x%u",bag_count(g.bagItem));
   auto* amount=label(p,text,248,4,64);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_RIGHT,0);
   auto* detail=label(p,bag_detail(g.bagItem),8,36,230);inventory_sprite(p,g.bagItem,254,38,56);
-  if(g.bagItem>=15){const unsigned item=g.bagItem-15;lv_obj_set_width(detail,230);if(item>=8&&item<12&&g.hooks.boost_seconds){const auto seconds=g.hooks.boost_seconds(item==8?0:item==9?1:item==10?2:3);char time[64];std::snprintf(time,sizeof(time),"Active: %um %us",seconds/60,seconds%60);large_text(label(p,time,8,96,300,Mint));}if((item==12||item==13)&&g.hooks.boost_steps){char steps[64];std::snprintf(steps,sizeof(steps),"Remaining: %u steps",g.hooks.boost_steps(item-12));label(p,steps,8,96,300,Mint);}button(p,(item==7||(item>=8&&item<14))?"Use":"Give",8,128,304,44,Command::BagAction,0);button(p,"Delete",8,184,304,44,Command::BagAction,1);return;}
+  if(g.bagItem>=15){const unsigned item=g.bagItem-15;lv_obj_set_width(detail,230);if(item>=8&&item<14&&g.hooks.boost_steps){const unsigned type=item==8?0:(item==9||item==12)?1:(item==10||item==13)?2:3;char steps[64];std::snprintf(steps,sizeof(steps),"Remaining: %u walking steps",g.hooks.boost_steps(type));label(p,steps,8,96,300,Mint);}button(p,(item==7||(item>=8&&item<14))?"Use":"Give",8,128,304,44,Command::BagAction,0);button(p,"Delete",8,184,304,44,Command::BagAction,1);return;}
   if(g.bagItem==7||(g.bagItem>=12&&g.bagItem<15)){label(p,"Select this gift just before breeding.",8,178,304,Mint);return;}
   if(g.bagItem==0||g.bagItem==1||g.bagItem==4||g.bagItem==5||g.bagItem==11)
     button(p,"Give",8,128,304,44,Command::BagAction,0);
@@ -1943,8 +1995,8 @@ void draw_dex_entry(lv_obj_t* p){
  std::snprintf(text,sizeof(text),"Dex no. %02u | %u star%s",id+1,speciesStars(id),speciesStars(id)==1?"":"s");label(p,text,4,462,316);
  const auto guide=speciesFieldGuide(id);
  if(guide.habitats){
-  static const char* const lands[]={"Grasslands","Forest","Mountains","Desert","Water","Town","Toxic wastes"};std::snprintf(text,sizeof(text),"Habitat: ");
-  for(unsigned i=0;i<7;++i){if(guide.habitats&(1u<<i)){const auto n=std::strlen(text);std::snprintf(text+n,sizeof(text)-n,"%s%s",n>9?", ":"",lands[i]);}}
+  static const char* const lands[]={"Grasslands","Forest","Mountains","Desert","Water","Town","Toxic wastes","Shoreline"};std::snprintf(text,sizeof(text),"Habitat: ");
+  for(unsigned i=0;i<8;++i){if(guide.habitats&(1u<<i)){const auto n=std::strlen(text);std::snprintf(text+n,sizeof(text)-n,"%s%s",n>9?", ":"",lands[i]);}}
   label(p,text,4,520,316);
   std::snprintf(text,sizeof(text),"Active: ");static const char* const times[]={"Morning","Day","Dusk / night"};
   for(unsigned i=0;i<3;++i){if(guide.periods&(1u<<i)){const auto n=std::strlen(text);std::snprintf(text+n,sizeof(text)-n,"%s%s",n>8?", ":"",times[i]);}}
@@ -2026,30 +2078,31 @@ void draw_map(lv_obj_t *p) {
   auto* direction=button(p,text,54,controls,106,44,Command::Open,static_cast<int>(Panel::Directions));
   lv_obj_set_style_text_font(direction,&lv_font_montserrat_18,0);lv_obj_set_style_text_color(direction,lv_color_hex(0xffffff),0);
   std::snprintf(text,sizeof(text),"Today: %llu steps",static_cast<unsigned long long>(g.hooks.daily_steps?g.hooks.daily_steps():0));
-  hud_label(p,text,8,8,W-16);
+  unsigned first=lv_obj_get_child_count(p);hud_label(p,text,8,8,W-16);for(unsigned i=0;i<5;++i)g.mapDailyHud[i]=lv_obj_get_child(p,first+i);
   std::snprintf(text,sizeof(text),"Lifetime: %llu steps",static_cast<unsigned long long>(g.s->totalSteps));
-  hud_label(p,text,8,34,W-16);
-
+  first=lv_obj_get_child_count(p);hud_label(p,text,8,34,W-16);for(unsigned i=0;i<5;++i)g.mapLifetimeHud[i]=lv_obj_get_child(p,first+i);
+  draw_boost_hud(p,60);
 }
 void draw_map_info(lv_obj_t *p) {
+  const bool boosts=boost_hud_visible();if(boosts)draw_boost_hud(p,0);
   char text[64];
   std::snprintf(text, sizeof(text), "Current square: %u, %u",
       static_cast<unsigned>(g.s->world.x)+1, static_cast<unsigned>(g.s->world.y)+1);
-  label(p, text, 8, 0, 310, Mint);
+  label(p, text, 8, boosts?32:0, 310, Mint);
   if (g.s->world.inTown || currentTown(*g.s)>=0 || atHome(*g.s)) {
-    label(p, "Town / home tile. See local trail species below.", 8, 23, 310);
+    auto* detail=label(p, "Town / home tile. See local trail species below.", 8, boosts?56:23, 310);if(boosts)lv_obj_set_style_text_font(detail,&lv_font_montserrat_14,0);
   } else {
-    label(p, "Wild monsters on this square", 8, 23, 310);
+    auto* detail=label(p, "Wild monsters on this square", 8, boosts?56:23, 310);if(boosts)lv_obj_set_style_text_font(detail,&lv_font_montserrat_14,0);
   }
   unsigned char local[3]{};
   const unsigned n = nearbySpecies(*g.s, local);
   for (unsigned i=0; i<n; ++i) {
     const unsigned species=local[i];
     const bool known=g.s->catalog[species];
-    const int y=65+i*58;
-    auto *entry=box(p, 4, y, 320, 54, 0x294443, 4);
-    picture(entry, species, 3, 4, 2, 48, !known);
-    label(entry, known?kSpecies[species].name:"Undiscovered", 64, 5, 250);
+    const int y=boosts?96+i*50:65+i*58;
+    auto *entry=box(p, 4, y, 320, boosts?46:54, 0x294443, 4);
+    picture(entry, species, 3, 4, 2, boosts?40:48, !known);
+    auto* name=label(entry, known?kSpecies[species].name:"Undiscovered", 64, 5, 250);if(boosts)lv_obj_set_style_text_font(name,&lv_font_montserrat_14,0);
     if (known) star_badges(entry, speciesStars(species), 64, 28);
     else label(entry, "Unknown species", 64, 28, 245, Mint);
   }
@@ -3340,6 +3393,8 @@ void draw_abilities(lv_obj_t *p) {
   spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::SkillInspect,(m->pendingSpells&(1u<<spell))!=0);
  }
  for(unsigned i=0;i<m->passiveCount;++i)if(m->passives[i]<kPassiveCount)button(p,passive_names[m->passives[i]],4,28+row++*74,316,68,Command::SkillInspect,kSpellCount+m->passives[i]);
+ const auto travel=speciesTravelSkills(m->species);
+ if(travel){button(p,rideSpeedMultiplier(*m)>1?"Ride - 2x travel":"Ride - travel passive",4,28+row++*74,316,68,Command::SkillInspect,kSpellCount+kPassiveCount);for(unsigned i=0;i<4;++i)if(travel&(1u<<i)){char text[72];std::snprintf(text,sizeof(text),"%s - travel passive",rideSkillName(static_cast<RideSkill>(1u<<i)));button(p,text,4,28+row++*74,316,68,Command::SkillInspect,kSpellCount+kPassiveCount+1+i);}}
  if(!row)label(p,"No remembered spells yet.",8,40,310);
 
 }
@@ -3352,7 +3407,18 @@ const char* skill_flavor(unsigned skill){
  return skill<kSpellCount+kPassiveCount?flavor[skill]:"";
 }
 void draw_skill_detail(lv_obj_t* p){
- const auto* m=selected();if(!m)return;const unsigned skill=g.inspectedSkill;if(skill>=kSpellCount+kPassiveCount)return;
+ const auto* m=selected();if(!m)return;const unsigned skill=g.inspectedSkill;
+ if(skill>=kSpellCount+kPassiveCount){
+  const unsigned travel=skill-(kSpellCount+kPassiveCount);if(travel>4||!speciesTravelSkills(m->species))return;
+  large_text(label(p,travel?rideSkillName(static_cast<RideSkill>(1u<<(travel-1))):"Ride",4,0,316));
+  label(p,travel?rideSkillDescription(static_cast<RideSkill>(1u<<(travel-1))):"A trusted companion carries you along the trail. Tap this monster, then choose Ride.",4,48,316,Mint);
+  label(p,"Travel passive - no MP or spell slot",4,146,316);
+  label(p,"Works at every growth stage. The carrier must be awake, alive and in your party.",4,190,316);
+  if(travel==2)label(p,"Abacrab can climb the eastern mountains. It is an ordinary wild catch; breeding and Link are not required.",4,264,316,Mint);
+  else label(p,"Choose Ride from Care. On restricted ground, an available capable teammate carries you automatically. Return to normal ground to dismount.",4,264,316,Mint);
+  if(rideSpeedMultiplier(*m)>1)label(p,"2x map travel: 150 physical steps per tile without a step item. Item charges and walking XP still use physical steps.",4,362,316,Mint);
+  return;
+ }
  const bool passive=skill>=kSpellCount;
  large_text(label(p,passive?passive_names[skill-kSpellCount]:spellDefinition(skill).name,4,0,316));
  label(p,skill_flavor(skill),4,46,316,Mint);
@@ -3881,6 +3947,7 @@ void draw_panel() {
     button(p, LV_SYMBOL_RIGHT, 214, 72, 84, 58, Command::Direction, 1);
     button(p, LV_SYMBOL_DOWN, 122, 140, 84, 58, Command::Direction, 2);
     button(p, LV_SYMBOL_LEFT, 30, 72, 84, 58, Command::Direction, 3);
+    {auto* hint=label(p,"Eastern mountain paths need Climb. A wild Abacrab can carry you at any age.",8,208,312,Mint);lv_obj_set_style_text_font(hint,&lv_font_montserrat_14,0);}
     break;
   case Panel::Settings:
     draw_settings(p);
@@ -4010,7 +4077,6 @@ void draw_panel() {
       std::snprintf(n, sizeof(n), "%u", i + 1);
       button(p, n, 7 + i * 108, 48, 98, 125, Command::PartySlot, i);
       if (i < g.s->partyCount) {
-        auto &m = g.s->monsters[g.s->party[i]];
         companion_picture(p,g.s->party[i],7+i*108,66,96);
       }
     }
@@ -4162,7 +4228,6 @@ void draw_guardian_story() {
   avatar_picture(scene,g.playerProfile.avatar,42,104,64);
   picture(scene,b.enemySpecies,3,208,65,112,false,0);
   if(g.s->partyCount) {
-    const auto &m=g.s->monsters[g.s->party[0]];
     companion_picture(scene,g.s->party[featuredPartySlot(*g.s)],112,128,48);
   }
   auto *dialogue=box(scene,8,146,W-16,164,Ink,5);lv_obj_add_flag(dialogue,LV_OBJ_FLAG_CLICKABLE);bind(dialogue,Command::TextNext);
@@ -4433,6 +4498,11 @@ void render() {
     return;
   g.battleTimerLabel=nullptr;g.waitingBattleId=0;
   g.batteryLabel=nullptr;for(auto& layer:g.batteryLayers)layer=nullptr;g.quantityLabel=g.totalLabel=nullptr;
+  g.boostRow=nullptr;for(auto*& icon:g.boostIcons)icon=nullptr;for(auto*& text:g.boostLabels)text=nullptr;
+  for(auto*& text:g.stepHud)text=nullptr;
+  for(auto*& text:g.mapDailyHud)text=nullptr;
+  for(auto*& text:g.mapLifetimeHud)text=nullptr;
+  g.riderImage=nullptr;g.riderIndex=kNoIndex;g.renderedRide=preferred_ride();
   g.dirty = false;
   for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER)lv_indev_set_scroll_limit(input,g.panel==Panel::Map?8:20);
   layout_watch_canvas();g.voiceOverlayLabel=nullptr;g.innTimerLabel=nullptr;g.eventTimerLabel=nullptr;
@@ -4559,6 +4629,7 @@ void render() {
     hud_label(g.root,timeText,8,TOP+3,136);
     hud_label(g.root,goldText,222,TOP+3,W-230,LV_TEXT_ALIGN_RIGHT);
     draw_battery_hud();
+    draw_boost_hud(g.root,TOP+26);
   }
   g.renderedPanel = g.panel;
 
@@ -4763,6 +4834,21 @@ bool model_changed() {
     return true;
   return (g.s->battle.phase == BattlePhase::Waiting) &&
          g.s->elapsedSecond != g.observed.elapsedSecond;
+}
+bool stable_exploration_view(){
+ if(!g.s||!g.observedValid||g.renderedPanel!=g.panel||(g.panel!=Panel::None&&g.panel!=Panel::Map)||g.setupActive||!g.titleDismissed||opening_active()||g.listening||g.growthUntil||g.levels.count||g.s->pendingRecruitId||any_battle()||g.s->event.type!=EncounterType::None)return false;
+ const auto& a=*g.s;const auto& b=g.observed;
+ if(a.wallMinute!=b.wallMinute||a.partyCount!=b.partyCount||a.featuredSlot!=b.featuredSlot||a.monsterCount!=b.monsterCount||a.sleepy!=b.sleepy||a.breederUnlocked!=b.breederUnlocked||a.knownRecipeHints!=b.knownRecipeHints||a.reportCount!=b.reportCount||std::memcmp(a.party,b.party,sizeof(a.party))||std::memcmp(&a.settings,&b.settings,sizeof(a.settings))||std::memcmp(&a.inventory,&b.inventory,sizeof(a.inventory))||std::memcmp(a.catalog,b.catalog,sizeof(a.catalog))||std::memcmp(a.quests,b.quests,sizeof(a.quests))||std::memcmp(a.reports,b.reports,sizeof(a.reports)))return false;
+ World first=a.world,second=b.world;first.stepRemainder=second.stepRemainder=0;if(std::memcmp(&first,&second,sizeof(first)))return false;
+ for(unsigned i=0;i<3;++i)if((questProgress(a,i)>=kQuests[i].target)!=(questProgress(b,i)>=kQuests[i].target))return false;
+ if(g.panel==Panel::None&&(g.renderedRide!=preferred_ride()||g.riderIndex!=current_ride()))return false;
+ for(unsigned slot=0;slot<a.partyCount;++slot){const unsigned index=a.party[slot];Monster current=a.monsters[index],old=b.monsters[index];
+  // Walking XP/progress and tagged satisfaction clocks do not alter these
+  // scene sprites. Levels, forms, HP, mood thresholds, names and skills do.
+  current.xp=old.xp=0;current.growth=old.growth=0;current.awakeHungerMinutes=old.awakeHungerMinutes=0;current.awakePlayMinutes=old.awakePlayMinutes=0;current.masterAwayAwakeMinutes=old.masterAwayAwakeMinutes=0;
+  if(std::memcmp(&current,&old,sizeof(current)))return false;
+ }
+ return true;
 }
 bool stable_waiting_battle_view(){
  if(!g.s||g.panel!=Panel::None||g.renderedPanel!=Panel::None||!g.observedValid||!g.battleTimerLabel||g.waitingBattleId!=g.s->battle.id||g.s->battle.phase!=BattlePhase::Waiting||needsReplacement(*g.s)||g.s->partyCount!=g.observed.partyCount||std::memcmp(g.s->party,g.observed.party,sizeof(g.s->party))||std::memcmp(&g.s->battle,&g.observed.battle,sizeof(Battle)))return false;
@@ -5528,6 +5614,7 @@ void command(Command c, int a, int b) {
     open(Panel::Travel);
     break;
   case Command::Zoom: {
+    if(a>=0&&a<81&&!canEnterTile(*g.s,a%9,a/9)){hw_ui_notice("Travel",travel_block_reason(a%9,a/9));break;}
     const auto result = dispatch({ActionKind::Zoom, static_cast<unsigned short>(a)});
     if (result) {
       g.homeTown=g.homeRoom=false;g.town=-1;g.pathCount=g.pathCursor=0;
@@ -5926,12 +6013,20 @@ void command(Command c, int a, int b) {
   }
   case Command::LarkPick:
     if(g.panel!=Panel::LarkMap||a<0||a>=81)break;
-    if(!canEnterTile(*g.s,a%9,a/9)||unsigned(a)==g.s->world.y*9+g.s->world.x){cue(UiCue::Error);break;}g.larkDestination=a;open(Panel::LarkConfirm);break;
+    if(!canEnterTile(*g.s,a%9,a/9)){hw_ui_notice("Travel",travel_block_reason(a%9,a/9));break;}if(unsigned(a)==g.s->world.y*9+g.s->world.x){cue(UiCue::Error);break;}g.larkDestination=a;open(Panel::LarkConfirm);break;
   case Command::LarkConfirm:{if(g.panel!=Panel::LarkConfirm)break;const auto r=dispatch({ActionKind::LarkTravel,static_cast<unsigned short>(g.larkDestination)});if(r){g.homeTown=g.homeRoom=g.innRoom=false;g.town=-1;close();hw_ui_notice("Lark",r.message);}else hw_ui_notice("Lark",r.message);break;}
   case Command::DexInspect:
     if(a>=0&&a<int(kSpeciesCount)&&g.s->catalog[a]&&at_desk()){g.inspectedSpecies=a;open(Panel::DexEntry);}break;
   case Command::SkillInspect:
-    if(a>=0&&a<int(kSpellCount+kPassiveCount)){if(a<int(kSpellCount)&&selected()&&(selected()->pendingSpells&(1u<<a)))dispatch({ActionKind::DeclineSpell,g.selected,static_cast<unsigned short>(a)});g.inspectedSkill=a;open(Panel::SkillDetail);}break;
+    if(a>=0&&a<int(kSpellCount+kPassiveCount+5)){if(a<int(kSpellCount)&&selected()&&(selected()->pendingSpells&(1u<<a)))dispatch({ActionKind::DeclineSpell,g.selected,static_cast<unsigned short>(a)});if(a>=int(kSpellCount+kPassiveCount)&&(!selected()||!speciesTravelSkills(selected()->species)||(a>int(kSpellCount+kPassiveCount)&&!(speciesTravelSkills(selected()->species)&(1u<<(a-kSpellCount-kPassiveCount-1))))))break;g.inspectedSkill=a;open(Panel::SkillDetail);}break;
+  case Command::RideToggle:{
+    const auto* m=selected();if(!m||any_battle())break;
+    const bool riding=preferred_ride()==m->id||current_ride()==g.selected;
+    if((riding&&must_keep_riding())||(!riding&&ride_unavailable(g.selected))||!g.hooks.set_ride_monster){cue(UiCue::Error);break;}
+    const auto result=g.hooks.set_ride_monster(riding?0:m->id);hw_ui_result(result);
+    if(result){close();g.walkingUntil=lv_tick_get()+1500;}else hw_ui_notice("Ride",result.message);
+    break;
+  }
   case Command::LearnSpell:
     g.pendingSpell=a;if(selected()&&selected()->activeCount>kEquippedSpellLimit)open(Panel::Abilities);else open(Panel::SpellDecision);break;
   case Command::SpellKeep:
@@ -6381,6 +6476,14 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
+  patch_boost_hud();
+  const bool exploring=g.titleDismissed&&!g.setupActive&&!opening_active()&&!g.growthUntil&&!g.levels.count&&!g.listening&&!g.s->pendingRecruitId&&!any_battle();
+  if(exploring&&(g.panel==Panel::None||g.panel==Panel::Map||g.panel==Panel::MapInfo)&&!g.boostRow&&boost_hud_visible())g.dirty=true;
+  if(exploring&&g.panel==Panel::None&&g.renderedRide!=preferred_ride())g.dirty=true;
+  char walking[64];const auto today=g.hooks.daily_steps?g.hooks.daily_steps():g.s->totalSteps;
+  std::snprintf(walking,sizeof(walking),"Steps %llu",static_cast<unsigned long long>(today));for(auto* text:g.stepHud)if(text&&std::strcmp(lv_label_get_text(text),walking))lv_label_set_text(text,walking);
+  std::snprintf(walking,sizeof(walking),"Today: %llu steps",static_cast<unsigned long long>(today));for(auto* text:g.mapDailyHud)if(text&&std::strcmp(lv_label_get_text(text),walking))lv_label_set_text(text,walking);
+  std::snprintf(walking,sizeof(walking),"Lifetime: %llu steps",static_cast<unsigned long long>(g.s->totalSteps));for(auto* text:g.mapLifetimeHud)if(text&&std::strcmp(lv_label_get_text(text),walking))lv_label_set_text(text,walking);
   post_battle_tick(now);
   if(g.panel==Panel::TravelerShow&&(g.s->event.id!=g.travelerEventId||g.s->event.type==EncounterType::None||now-g.travelerAt>=3000))finish_traveler();
   if(g.panel==Panel::Eating){const unsigned elapsed=now-g.eatingAt;if(elapsed>=(g.eatingRefused?2200u:3200u))finish_eating();else {const unsigned phase=g.eatingRefused?2:std::min(2u,elapsed/800);if(phase!=g.eatingPhase){g.eatingPhase=phase;g.dirty=true;}}}
@@ -6545,6 +6648,7 @@ void hw_ui_tick() {
   // Footsteps, care drift and the clock do not change a waiting traveler's
   // controls. Preserve its objects; only the countdown label updates in place.
   if(stable_encounter_view()||stable_waiting_battle_view()){g.observed=*g.s;g.dirty=false;changed=false;}
+  else if(stable_exploration_view()){g.observed=*g.s;changed=false;}
   if (changed && !g.setupActive && g.panel != Panel::Wifi && g.panel != Panel::Clock)
     g.dirty = true;
   // Keep the touched LVGL objects alive until the physical release. Deleting
@@ -6576,8 +6680,9 @@ void hw_ui_tick() {
       const auto targetScale=static_cast<unsigned>(g.petScales[i]*scale);
       // Paused poses must not keep invalidating and repainting the sprite.
       if(lv_image_get_rotation(g.petImages[i])!=angle)lv_image_set_rotation(g.petImages[i],angle);
-      if(lv_image_get_scale_x(g.petImages[i])!=targetScale)lv_image_set_scale(g.petImages[i],targetScale);
+      if(lv_image_get_scale_x(g.petImages[i])!=static_cast<int>(targetScale))lv_image_set_scale(g.petImages[i],targetScale);
       if(lv_obj_get_style_translate_y(g.petImages[i],LV_PART_MAIN)!=lift)lv_obj_set_style_translate_y(g.petImages[i],lift,0);
+      if(g.riderImage&&g.petIndices[i]==g.riderIndex){if(lv_obj_get_style_translate_y(g.riderImage,0)!=lift)lv_obj_set_style_translate_y(g.riderImage,lift,0);if(lv_image_get_rotation(g.riderImage)!=angle/4)lv_image_set_rotation(g.riderImage,angle/4);}
     }
   }
 }
@@ -6604,7 +6709,7 @@ void hw_ui_result(const Result &r) {
   }
   if(g.lastEventId&&g.s->event.type==EncounterType::None&&(g.panel==Panel::Event||g.panel==Panel::LarkMap||g.panel==Panel::LarkConfirm||g.panel==Panel::ShopAmount||g.panel==Panel::Shop)){g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}
   if(g.lastEventId&&g.s->event.type==EncounterType::None){g.lastEventId=0;if((r.events&Found)&&r.message[0])hw_ui_notice("On the trail",r.message);}
-  if(stable_encounter_view()||stable_waiting_battle_view())g.observed=*g.s;else g.dirty = g.dirty || model_changed();
+  if(stable_encounter_view()||stable_waiting_battle_view()||stable_exploration_view())g.observed=*g.s;else g.dirty = g.dirty || model_changed();
   if((r.events&Encounter)&&g.linkSessionActive)end_link_session();
   if ((r.events & Encounter) && g.panel!=Panel::Birthday)
     g.panel = Panel::None;
