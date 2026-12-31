@@ -1,0 +1,52 @@
+{
+  "version": "0.1.126",
+  "source_commit": "5d9a7d788064c201ca73e78b17ad24df09a1b3b5",
+  "guide_commit": "b673092d46d60c6197e690d630e2ddbdb06af22e",
+  "site_source_commit": "9b7b7b558500304ddf556cd813eef06d9bd057e6",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_ff8e9f0ded648191bb06529fa8711687",
+  "deployment_id": "appgdep_6b365a75c8b88191af73f08f3fbdb293",
+  "deployment_status": "succeeded",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "items": [
+    {
+      "name": "Trail Lure",
+      "effect": "2x encounters",
+      "duration_physical_steps": 1200
+    },
+    {
+      "name": "Scholar Biscuit",
+      "effect": "2x walking and battle XP",
+      "duration_physical_steps": 1200
+    },
+    {
+      "name": "Companion Feast",
+      "effect": "Fill one living awake party monster's HP, MP, Food, Play, Talk, Walk and Bath; affection unchanged; cannot revive or be used in battle"
+    }
+  ],
+  "save_compatibility": {
+    "state_version": 5,
+    "state_bytes": 13888,
+    "monster_bytes": 128,
+    "profile_bytes": 280,
+    "profile_version_with_new_items": 10,
+    "old_profile_versions": "1 through 9 supported",
+    "player_saves_accessed": false
+  },
+  "validation": {
+    "native_build": "passed",
+    "step_item_ubsan_tests": "passed; exact 1200 physical-step expiry, batch parity, Trail Charm independence, persistence and CRC, full care, unchanged affection, atomic rejection",
+    "catalog_ubsan_tests": "passed; migration, rarity, party items, combat restrictions, XP and idempotent awards",
+    "lvgl_ui": "passed; 76 panels, 631 actions, zero geometry issues",
+    "strategy_guide": "22 pages; freshness check and affected-page visual review passed",
+    "quick_start": "one US Letter page; refreshed synthetic screenshots, freshness and full-page visual review passed",
+    "live_downloads": "signed manifest and full firmware hash, both graphics indexes and 132 artwork hashes verified anonymously; Built-in113 firmware and all metadata unchanged",
+    "physical_watch": "not tested; no player saves modified"
+  },
+  "graphics": {
+    "new_art_bytes": 0,
+    "index_entries": 606,
+    "item_town_effect_frames": 132,
+    "notes": "New items reuse existing art; all SD recovery artwork retained"
+  },
+  "built_in_113": "unchanged"
+}
