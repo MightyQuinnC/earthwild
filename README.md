@@ -72,7 +72,7 @@ python3 docs/quick-start/check.py
 
 The UI runner uses the pinned LVGL sources and capture cache; the guide READMEs describe Python dependencies. Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
 
-Automated tests use synthetic saves and cover rule/storage recovery, input bursts, gestures, screen layouts, habitats, mounted travel, physical-step items, cached artwork and existing connectivity policies. All38UI suites and4SD suites passed; the layout audit found zero issues across78panels and648controls. The connected watch loaded its existing11-monster save after the production0.1.132 application-only USB install. [The release report](docs/audits/0.1.132-travel-and-boosts.md) and [verification receipt](docs/audits/0.1.132-verification.json) distinguish hardware startup evidence from host simulations. Production firmware excludes the local diagnostic console.
+Automated tests use synthetic saves and cover rule/storage recovery, input bursts, gestures, screen layouts, habitats, mounted travel, physical-step items, cached artwork and existing connectivity policies. All 38 UI suites and 4 SD suites passed; the layout audit found zero issues across 78 panels and 648 controls. The connected watch loaded its existing 11-monster save after the production 0.1.132 application-only USB install. [The release report](docs/audits/0.1.132-travel-and-boosts.md) and [verification receipt](docs/audits/0.1.132-verification.json) distinguish hardware startup evidence from host simulations. Production firmware excludes the local diagnostic console.
 
 ## Browser and legacy reference
 

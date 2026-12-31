@@ -98,5 +98,20 @@
     "No new physical multi-network/router-restart/two-watch radio qualification; Wi-Fi implementation unchanged from131",
     "No IP acquisition was observed during35-second production boot capture; offline cached game startup succeeded",
     "Wireless delivery verified separately by public signature/index/hash checks; connected watch installed by application-only USB"
-  ]
+  ],
+  "publication": {
+    "ota_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+    "site_version": 97,
+    "site_source_commit": "58f5c71361ec4385ad7c9c04112857da8d115e3f",
+    "version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_7399b54329648191a67361e9d0a0bd81",
+    "deployment_id": "appgdep_6b36da5df01081918d90cebc87da8bd4",
+    "deployment_status": "succeeded",
+    "anonymous_full_firmware_hash": "passed",
+    "signed_manifest": "passed",
+    "preflight_prefix_and_full608_index": "passed",
+    "two_live_rider_payloads": "passed",
+    "previous606_artwork_entries": "byte-identical",
+    "built_in_113": "byte-identical",
+    "live_log_sha256": "5d4fbeb31e90b3f1e50d3adc7394010c07d649a6e7173ec0bd4169f1064f31c3"
+  }
 }
