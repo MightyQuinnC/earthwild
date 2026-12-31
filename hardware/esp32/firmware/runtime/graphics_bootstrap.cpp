@@ -68,6 +68,9 @@ void graphics_bootstrap(bool networkAvailable){
  // Local cached files are decoded and hash-checked on demand. Never require
  // Wi-Fi or a complete newer pack before the player can open their save.
  graphics::mount();graphics::enableOffline();
+ // Keep the full immutable index pin in the application for release-package
+ // validation even when the optional Help routine is removed by the linker.
+ ESP_LOGI("hw_graphics","Cached artwork %.12s; files validated on demand",graphics::requiredIndexSha());
 }
 void graphics_bootstrap_help(bool networkAvailable){
  if(graphics::complete())return;
