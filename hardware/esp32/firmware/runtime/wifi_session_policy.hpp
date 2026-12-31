@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 namespace hw {
-constexpr std::int64_t wifiConnectBudgetMs=30000,wifiSetupWindowMs=120000;
+constexpr std::int64_t wifiConnectBudgetMs=90000,wifiSetupWindowMs=120000;
 // One check per sleep period, during bedtime while the display sleeps.
 // A persisted night key prevents repeated checks after reboot or clock changes.
 inline bool automaticUpdateNight(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,std::uint64_t last,std::uint64_t& night){

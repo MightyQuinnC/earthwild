@@ -70,6 +70,7 @@ struct UiHooks {
   Result (*breed)(unsigned char, unsigned char, const Inheritance &) = nullptr;
   void (*set_clock)(unsigned short hour, unsigned short minute) = nullptr;
   void (*wifi_connect)(const char *ssid, const char *password) = nullptr;
+  bool (*wifi_join)(const char *ssid, const char *password) = nullptr;
   void (*check_updates)() = nullptr;
   void (*install_update)() = nullptr;
   bool (*update_sd_selected)() = nullptr;

@@ -62,6 +62,24 @@ std::atomic<bool> radioReady{false},idleRadio{false};
 std::atomic<int> appliedRadioMode{-1};
 std::atomic<std::int64_t> setupDeadline{0};
 bool sntpReady=false;
+std::atomic<unsigned> disconnectReason{0};
+void wifiDetail(const char* text){portENTER_CRITICAL(&guard);std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",text);portEXIT_CRITICAL(&guard);}
+const char* joinFailure(){
+ switch(disconnectReason.load()){
+ case WIFI_REASON_AUTH_FAIL:case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:case WIFI_REASON_HANDSHAKE_TIMEOUT:return "Login failed. Check password / router security.";
+ case WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY:case WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD:return "Router security is incompatible. Check Wi-Fi settings.";
+ case WIFI_REASON_NO_AP_FOUND:case WIFI_REASON_NO_AP_FOUND_IN_RSSI_THRESHOLD:case WIFI_REASON_BEACON_TIMEOUT:return "Network unavailable. Move closer and retry.";
+ case WIFI_REASON_ASSOC_TOOMANY:return "Router is full. Retry shortly.";
+ default:return "Could not get a connection / address. Retry Wi-Fi.";
+ }
+}
+// Preserve credentials and security settings; remove stale AP/channel pinning.
+bool prepareSavedStation(){
+ wifi_config_t cfg{};if(esp_wifi_get_config(WIFI_IF_STA,&cfg)!=ESP_OK)return false;
+ if(cfg.sta.scan_method==WIFI_ALL_CHANNEL_SCAN&&cfg.sta.sort_method==WIFI_CONNECT_AP_BY_SIGNAL&&!cfg.sta.bssid_set&&!cfg.sta.channel&&cfg.sta.failure_retry_cnt==2&&cfg.sta.sae_pwe_h2e==WPA3_SAE_PWE_BOTH)return true;
+ cfg.sta.scan_method=WIFI_ALL_CHANNEL_SCAN;cfg.sta.sort_method=WIFI_CONNECT_AP_BY_SIGNAL;cfg.sta.bssid_set=false;cfg.sta.channel=0;cfg.sta.failure_retry_cnt=2;cfg.sta.sae_pwe_h2e=WPA3_SAE_PWE_BOTH;
+ return esp_wifi_set_config(WIFI_IF_STA,&cfg)==ESP_OK;
+}
 void applyRadioPower(){
  if(!radioReady||worker)return;
  const auto mode=idleRadio.load()?WIFI_PS_MAX_MODEM:WIFI_PS_MIN_MODEM;
@@ -69,11 +87,12 @@ void applyRadioPower(){
 }
 bool stopRadio(){
  if(!radioReady)return true;
+ const bool wasConnected=network_status().connected;
  esp_wifi_disconnect();const auto err=esp_wifi_stop();
  if(err!=ESP_OK&&err!=ESP_ERR_WIFI_NOT_STARTED){ESP_LOGW("hw_wifi","Radio stop failed: %s",esp_err_to_name(err));return false;}
  if(sntpReady){esp_netif_sntp_deinit();sntpReady=false;}
  radioReady=false;setupDeadline=0;appliedRadioMode=-1;
- portENTER_CRITICAL(&guard);status.connected=false;status.radioActive=false;retry.manual();portEXIT_CRITICAL(&guard);return true;
+ portENTER_CRITICAL(&guard);status.connected=false;status.radioActive=false;retry.manual();portEXIT_CRITICAL(&guard);if(wasConnected)wifiDetail("Password saved. Wi-Fi off to save power.");return true;
 }
 void finishWorker(){
  appliedRadioMode=-1;
@@ -172,24 +191,35 @@ bool startRadio(){
  radioReady=true;portENTER_CRITICAL(&guard);status.radioActive=true;portEXIT_CRITICAL(&guard);applyRadioPower();return true;
 }
 bool connectSaved(){
- if(!network_status().configured||!startRadio())return false;
- esp_wifi_set_ps(WIFI_PS_MIN_MODEM);appliedRadioMode=WIFI_PS_MIN_MODEM;
+ if(!network_status().configured){wifiDetail("Choose a Wi-Fi network first.");return false;}
+ if(network_status().connected)return true;
+ if(!prepareSavedStation()||!startRadio()){wifiDetail("Could not start Wi-Fi. Retry.");return false;}
+ // Keep beacons/handshakes/DHCP responsive during this bounded join only.
+ esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;
+ disconnectReason=0;wifiDetail("Connecting saved Wi-Fi...");
  stage(UpdateStage::Checking,"Connecting saved Wi-Fi...");
  portENTER_CRITICAL(&guard);retry.manual();portEXIT_CRITICAL(&guard);
  const auto deadline=esp_timer_get_time()/1000+wifiConnectBudgetMs;
+ unsigned attempts=0;
  while(esp_timer_get_time()/1000<deadline){
-  if(autoJob&&!externalPower)return false;
+  if(autoJob&&!externalPower){wifiDetail("Automatic connection cancelled: charger unplugged.");return false;}
   if(network_status().connected)return true;
-  const auto now=esp_timer_get_time()/1000;bool attempt=false;
-  portENTER_CRITICAL(&guard);if(retry.expired(now))retry.disconnected(now);if(retry.due(now)){retry.started(now);attempt=true;}portEXIT_CRITICAL(&guard);
-  if(attempt&&esp_wifi_connect()!=ESP_OK){portENTER_CRITICAL(&guard);retry.disconnected(now);portEXIT_CRITICAL(&guard);}
+  const auto now=esp_timer_get_time()/1000;
+  portENTER_CRITICAL(&guard);const auto action=retry.poll(now);portEXIT_CRITICAL(&guard);
+  if(action==WifiJoinAction::Reset){esp_wifi_disconnect();wifiDetail("Connection stalled. Trying again...");}
+  if(action==WifiJoinAction::Connect){
+   char detail[96];std::snprintf(detail,sizeof(detail),"Connecting Wi-Fi, attempt %u...",++attempts);wifiDetail(detail);
+   const auto err=esp_wifi_connect();
+   if(err!=ESP_OK){ESP_LOGW("hw_wifi","Join request: %s",esp_err_to_name(err));portENTER_CRITICAL(&guard);retry.disconnected(now);portEXIT_CRITICAL(&guard);}
+  }
   vTaskDelay(pdMS_TO_TICKS(100));
  }
- return network_status().connected;
+ if(network_status().connected)return true;
+ wifiDetail(joinFailure());esp_wifi_disconnect();return false;
 }
-void chargeConnectTask(void*){const auto previous=network_status().update;const bool ok=connectSaved();stage(ok?(previous==UpdateStage::Checking?UpdateStage::Idle:previous):UpdateStage::Failed,ok?"Connected while on external power":"Saved Wi-Fi unavailable; retrying while plugged in");finishWorker();vTaskDeleteWithCaps(nullptr);}
+void chargeConnectTask(void*){const auto previous=network_status().update;const bool ok=connectSaved();const auto net=network_status();stage(ok?(previous==UpdateStage::Checking?UpdateStage::Idle:previous):UpdateStage::Failed,ok?"Connected while on external power":net.wifiDetail);finishWorker();vTaskDeleteWithCaps(nullptr);}
 void checkTask(void*) {
-  if(!connectSaved()){stage(UpdateStage::Failed,"Wi-Fi unavailable. Radio off; tap Check to retry.");finishWorker();vTaskDeleteWithCaps(nullptr);return;}
+  if(!connectSaved()){stage(UpdateStage::Failed,network_status().wifiDetail);finishWorker();vTaskDeleteWithCaps(nullptr);return;}
   stage(UpdateStage::Checking,"Checking for updates");
   ESP_LOGI("hw_update","Checking signed release feed");
   if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
@@ -249,7 +279,7 @@ void graphicsTask(void*){
 }
 #endif
 void installTask(void*) {
-  if(!connectSaved()){stage(UpdateStage::Failed,"Wi-Fi unavailable. Radio off; tap Check to retry.");finishWorker();vTaskDelete(nullptr);return;}
+  if(!connectSaved()){stage(UpdateStage::Failed,network_status().wifiDetail);finishWorker();vTaskDelete(nullptr);return;}
   stage(UpdateStage::Checking,"Refreshing update offer");staged=nullptr;
   Release& latest=release;latest={};
   if(!fetchRelease(latest)){stage(UpdateStage::Failed,"Cannot check latest release. Retry.");finishWorker();vTaskDelete(nullptr);return;}
@@ -310,7 +340,7 @@ void reconnect(void*) {
  if(scanning){esp_wifi_scan_stop();scanning=false;portENTER_CRITICAL(&guard);scanStatus.scanning=false;scanStatus.failed=true;++scanStatus.revision;portEXIT_CRITICAL(&guard);}
  finishWorker();
 }
-void event(void*,esp_event_base_t base,int32_t id,void*) {
+void event(void*,esp_event_base_t base,int32_t id,void* data) {
   if(base==WIFI_EVENT&&id==WIFI_EVENT_SCAN_DONE) {
     static wifi_ap_record_t records[32]; uint16_t count=32;
     const bool ok=esp_wifi_scan_get_ap_records(&count,records)==ESP_OK;
@@ -331,10 +361,22 @@ void event(void*,esp_event_base_t base,int32_t id,void*) {
     scanning=false;
   } else if(base==IP_EVENT&&id==IP_EVENT_STA_GOT_IP) {
     if(!radioReady)return;
+    disconnectReason=0;
     portENTER_CRITICAL(&guard);status.connected=true;retry.connected();portEXIT_CRITICAL(&guard);
+    wifiDetail("Connected. Password saved.");
+    ESP_LOGI("hw_wifi","Router joined; IP address acquired");
     if(!worker&&!externalPower)network_check_update();
-  } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_DISCONNECTED) {
+  } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_CONNECTED) {
+    wifiDetail("Router joined. Waiting for IP address...");
+    portENTER_CRITICAL(&guard);retry.started(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
+  } else if(base==IP_EVENT&&id==IP_EVENT_STA_LOST_IP) {
+    if(!radioReady)return;
     portENTER_CRITICAL(&guard);status.connected=false;retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
+    wifiDetail("IP address lost. Reconnect Wi-Fi.");
+  } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_DISCONNECTED) {
+    const auto reason=data?static_cast<wifi_event_sta_disconnected_t*>(data)->reason:0;
+    if(reason!=WIFI_REASON_ASSOC_LEAVE&&radioReady){disconnectReason=reason;wifiDetail(joinFailure());ESP_LOGW("hw_wifi","Router disconnect reason %u",unsigned(reason));}
+    portENTER_CRITICAL(&guard);status.connected=false;if(reason!=WIFI_REASON_ASSOC_LEAVE)retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
   }
 }
 }
@@ -359,7 +401,7 @@ bool network_init() {
   if(!esp_netif_create_default_wifi_sta()) return false;
   wifi_init_config_t init=WIFI_INIT_CONFIG_DEFAULT();if(esp_wifi_init(&init)!=ESP_OK) return false;
   if(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,event,nullptr)!=ESP_OK ||
-     esp_event_handler_register(IP_EVENT,IP_EVENT_STA_GOT_IP,event,nullptr)!=ESP_OK) return false;
+     esp_event_handler_register(IP_EVENT,ESP_EVENT_ANY_ID,event,nullptr)!=ESP_OK) return false;
   // Preserve the driver's saved SSID/password across OTA and power cycles.
   if(esp_wifi_set_storage(WIFI_STORAGE_FLASH)!=ESP_OK)return false;
   if(esp_wifi_set_mode(WIFI_MODE_STA)!=ESP_OK)return false;
@@ -411,7 +453,8 @@ void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,boo
  }
 }
 bool network_connect(const char* ssid,const char* password) {
-  if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>63||worker||scanning) return false;
+  if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>63)return false;
+  if(worker||scanning){wifiDetail("Wi-Fi is busy. Wait for this attempt, then retry.");return false;}
   // A blank field for the same secured network must never erase its secret.
   wifi_config_t saved{};
   if(!password[0]&&esp_wifi_get_config(WIFI_IF_STA,&saved)==ESP_OK&&saved.sta.password[0]&&

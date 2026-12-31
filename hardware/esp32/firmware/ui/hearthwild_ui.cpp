@@ -2278,6 +2278,7 @@ void update_wifi_status() {
                                     : "Wi-Fi optional",
                   detail && *detail ? "\n" : "", detail ? detail : "");
   }
+  if(g.wifiSavedView&&g.hooks.network_status)std::snprintf(text,sizeof(text),"%s",g.hooks.network_status());
   if (std::strcmp(lv_label_get_text(g.wifiStatus), text))
     lv_label_set_text(g.wifiStatus, text);
   if (g.wifiNextLabel) {
@@ -2391,6 +2392,9 @@ void draw_wifi(lv_obj_t *p) {
     g.wifiSavedView=true;
     label(p,saved,6,8,310,Mint);
     label(p,"Password saved. Reconnects automatically.",6,46,310);
+    g.wifiStatus=label(p,g.hooks.network_status?g.hooks.network_status():"",6,76,310,Mint);
+    lv_obj_set_style_text_font(g.wifiStatus,&lv_font_montserrat_14,0);
+    lv_obj_set_height(g.wifiStatus,34);
     button(p,"Reconnect",0,116,324,58,Command::WifiReconnect);
     button(p,"Change password",0,184,324,58,Command::WifiPasswordEdit);
     button(p,"Other network",0,252,324,58,Command::WifiScan);
@@ -5711,10 +5715,11 @@ void command(Command c, int a, int b) {
     g.wifiChosen=g.wifiTyping=g.wifiEditingPassword=true;g.wifiSavedView=false;g.dirty=true;break;
   }
   case Command::WifiConnect:
-    if (g.hooks.wifi_setup_available && g.hooks.wifi_connect && g.wifiPassword &&
+    if (g.hooks.wifi_setup_available && (g.hooks.wifi_join||g.hooks.wifi_connect) && g.wifiPassword &&
         (g.wifiChosen?g.wifiName[0]:(g.wifiSsid&&*lv_textarea_get_text(g.wifiSsid)))) {
       capture_wifi_input();
-      g.hooks.wifi_connect(g.wifiName, g.wifiSecret);
+      if(g.hooks.wifi_join){if(!g.hooks.wifi_join(g.wifiName,g.wifiSecret)){cue(UiCue::Error);update_wifi_status();break;}}
+      else g.hooks.wifi_connect(g.wifiName, g.wifiSecret);
       g.wifiSubmitted = true;
       g.wifiTyping=false;
       const char* saved=g.hooks.wifi_saved_ssid?g.hooks.wifi_saved_ssid():"";

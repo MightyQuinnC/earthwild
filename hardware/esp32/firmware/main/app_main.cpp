@@ -152,7 +152,7 @@ hw::LinkSession linkSession;
 std::uint64_t linkGreetingDoneMs=0;
 nvs_handle_t journalPreferences=0;
 std::uint32_t journalReceipt=0;
-char wifiCaption[96]{},updateCaption[128]{};
+char wifiCaption[160]{},updateCaption[128]{};
 
 bool validatePayloadVersion(const void* p,std::size_t size,std::uint16_t expected,std::size_t expectedSize) {
   if(!p||size!=expectedSize) return false;
@@ -519,12 +519,13 @@ void cue(UiCue value,unsigned char species) {
     hw::audio_banter(species,index<game.monsterCount?game.monsters[index].stage:2,static_cast<hw::PetMood>(static_cast<unsigned>(value)-13),variant++%4);
   }else hw::audio_play(static_cast<hw::Sound>(value),species);
 }
-void connectWifi(const char* ssid,const char* password) {
-  if(!networkReady||!hw::network_connect(ssid,password)) hw::audio_play(hw::Sound::Error);
+bool connectWifi(const char* ssid,const char* password) {
+  return networkReady&&hw::network_connect(ssid,password);
 }
 const char* wifiStatus() {
   const auto net=hw::network_status();
   std::snprintf(wifiCaption,sizeof(wifiCaption),"%s%s%s",net.connected?"Wi-Fi: ":net.configured?(net.radioActive?"Wi-Fi session: ":"Saved / radio off: "):"Wi-Fi not set",net.configured?net.ssid:"",networkReady?"":" (unavailable)");
+  if(net.wifiDetail[0])std::snprintf(wifiCaption,sizeof(wifiCaption),"%s",net.wifiDetail);
   return wifiCaption;
 }
 const char* updateStatus() {
@@ -763,7 +764,7 @@ extern "C" void app_main() {
   }
   {
     UiHooks hooks{};hooks.responsive_input=true;hooks.monotonic_us=[]()->std::uint64_t{return esp_timer_get_time();};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.breed_options=[](unsigned char a,unsigned char b){return breedingSpellOptions(game,a,b,archiveAvailable?&familyArchive:nullptr);};hooks.set_clock=setClock;
-    hooks.wifi_connect=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
+    hooks.wifi_join=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
     hooks.update_sd_selected=hw::network_sd_selected;hooks.update_select_sd=hw::network_select_sd;hooks.update_storage_allowed=hw::network_storage_allowed;hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;
     hooks.display_brightness=[](){return hw_board_get_brightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){const auto status=hw_board_set_brightness(percent,persist);return status==ESP_OK?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved. Try again.");};

@@ -7,6 +7,7 @@ struct NetworkStatus {
   UpdateStage update;
   unsigned percent;
   char ssid[33], version[32], detail[96];
+  char wifiDetail[96]{};
 };
 struct WifiScanRow { char ssid[33]{}; int8_t signal=0; bool secured=false; };
 struct WifiScan { WifiScanRow rows[12]{}; uint32_t revision=0; uint8_t count=0; bool scanning=false, failed=false; };
@@ -29,5 +30,5 @@ bool network_activate_update();
 bool network_prepare_deep_sleep();
 // Bootstrap artwork download uses saved Wi-Fi and never changes game saves.
 bool network_prepare_graphics(bool automatic=false);
-constexpr std::uint32_t kReleaseBuild=126;
+constexpr std::uint32_t kReleaseBuild=127;
 }
