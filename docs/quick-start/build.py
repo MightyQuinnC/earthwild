@@ -45,7 +45,7 @@ for i,(name,title,caption) in enumerate([
 text(34,423,'EIGHT BUTTONS. ONE ADVENTURE.',14,'Helvetica-Bold',DARK)
 text(34,404,'TOP ROW - LEFT TO RIGHT',8.8,'Helvetica-Bold',GREEN)
 text(316,404,'BOTTOM ROW - LEFT TO RIGHT',8.8,'Helvetica-Bold',GREEN)
-left=[('TEAM','Stats, spell memory, equip 3; family.'),('BAG','Story, food, meds, ingredients, boosts.'),('QUESTS','Active quests and your journal.'),('GEAR','Settings, Wi-Fi and updates.')]
+left=[('TEAM','Stats, spell memory, equip 3; family.'),('BAG','Story, food, meds, ingredients, boosts.'),('QUESTS','Active quests and your journal.'),('GEAR','Settings, saved Wi-Fi and updates.')]
 right=[('A','Interact / continue dialogue.'),('TENT','Camp outside towns; disabled in towns.'),('GLOBE','Open the map; choose a direction.'),('B','Back / close. In town, walk to the exit and leave automatically.')]
 for i in range(4):
     y=386-i*28
@@ -61,7 +61,7 @@ para(34,235,544,'<b>SIDE BUTTONS</b>  <b>PWR:</b> short press to sleep/wake; lon
 
 text(34,198,'YOUR FIRST WALK',14,'Helvetica-Bold',DARK)
 steps=[
- 'Finish setup. Meet and name your slime, then explore your home.',
+ 'Finish setup; use Caps/Symbols to type. Name your slime, then explore home.',
  'Meet Pip inside Hearth. Open the map, choose North, then use B to leave town.',
  'Walk to explore. Every 300 progressing steps moves you one map tile.'
 ]
