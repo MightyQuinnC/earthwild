@@ -1,0 +1,40 @@
+{
+  "version": "0.1.123",
+  "release": {
+    "artwork_preparation": "finish-after-repair-boot",
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 123,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.123-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484",
+    "graphics_index_size": 56,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484.bin",
+    "sha256": "201542979f46943aed45840ba9c34d644cbb9a86faf78a1326f5acb72b0de176",
+    "size": 5983664,
+    "startup_graphics_index_sha256": "ee1ed770b4bb5031cb96d4d09aca93cd24a0e08e749a8bb7001db4f40858390a",
+    "startup_graphics_index_size": 22656,
+    "startup_graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-ee1ed770b4bb5031cb96d4d09aca93cd24a0e08e749a8bb7001db4f40858390a.bin",
+    "storage": "sd",
+    "version": "0.1.123"
+  },
+  "source_commit": "a2b0a02",
+  "repair_policy_commit": "6adf3c6",
+  "guide_commit": "ba77140",
+  "site_source_commit": "658c03a92ced4d2e3de37bd50f420f46d30de49f",
+  "deployment_id": "appgdep_6b35f1adc35c81919fd4b42876b84593",
+  "deployment_status": "succeeded",
+  "repair_preflight_entries": 1,
+  "startup_pinned_entries": 566,
+  "manual_battery_artwork_setup": true,
+  "automatic_overnight_requires_charger": true,
+  "save_partitions_changed": false,
+  "hardware_confirmation": "Pending owner wireless retry; original SD-vs-transport failure not established without a device log. No USB required for this repair flow.",
+  "tests": [
+    "Actual HTTP fetcher, fresh partial-file retries, atomic store and hash rejection passed",
+    "Real566-asset provisioning and451-installed/one-entry-preflight recovery with truncated first new asset passed",
+    "Actual LVGL no-USB battery startup and unchanged synthetic game state passed",
+    "Native watch build, signed packaging and old-client payload bounds passed",
+    "Both guides rebuilt, fingerprint checked and affected pages visually reviewed",
+    "Public signed manifest and firmware hash verified; repair index URL warmed and verified on ordinary URL"
+  ]
+}
