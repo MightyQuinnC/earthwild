@@ -1,6 +1,6 @@
 # EarthWild
 
-SD firmware **0.1.131** improves Wi-Fi reliability and keyboard input. It retains six saved networks, charger/manual radio control and cached offline startup; Symbols, Caps, cursor position and drafts survive background refreshes. Network task memory, credential validation and stale connection events are corrected. Existing monsters, save formats, artwork, sound and gameplay remain compatible. The card-free OTA stays at **0.1.113**. See [the stability audit](docs/audits/0.1.131-stability-audit.md) for tests, measurements and hardware limits.
+SD firmware **0.1.132** adds mounted travel, visible ongoing-item counters and terrain-specific wild monsters. All six ongoing consumables last **1,200 physical steps**. Coalcoat doubles map travel; coastal Abacrab provides early Climb, and Socktopus provides Surf. Silverdrop is easier to hit while retaining its rare capture chance and XP reward. Existing monsters, ancestry, saves, settings and Wi-Fi remain compatible. The card-free OTA stays at **0.1.113**. See [the release verification](docs/audits/0.1.132-travel-and-boosts.md) and [the earlier Wi-Fi stability audit](docs/audits/0.1.131-stability-audit.md).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) — printable US Letter sheet with current-game screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
@@ -72,7 +72,7 @@ python3 docs/quick-start/check.py
 
 The UI runner uses the pinned LVGL sources and capture cache; the guide READMEs describe Python dependencies. Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
 
-Automated tests use synthetic saves and cover rule/storage recovery, input bursts and gestures, screen layouts, cached-art startup, missing-resource fallback, Wi-Fi policies, cancellation and transaction regressions. The connected watch retained its 14-monster collection through testing, reconnected three times without password entry and verified the signed HTTPS update feed. It completed the 0.1.131 wireless installation, reloaded the same save and reconnected after a second normal restart; persisted OTA metadata is VALID. Production 0.1.131 excludes the local diagnostic console. The audit and verification receipt distinguish physical tests from host simulations and record the final OTA installation result. Physical battery endurance, router restarts and two-watch radio have separate test limits.
+Automated tests use synthetic saves and cover rule/storage recovery, input bursts, gestures, screen layouts, habitats, mounted travel, physical-step items, cached artwork and existing connectivity policies. All38UI suites and4SD suites passed; the layout audit found zero issues across78panels and648controls. The connected watch loaded its existing11-monster save after the production0.1.132 application-only USB install. [The release report](docs/audits/0.1.132-travel-and-boosts.md) and [verification receipt](docs/audits/0.1.132-verification.json) distinguish hardware startup evidence from host simulations. Production firmware excludes the local diagnostic console.
 
 ## Browser and legacy reference
 

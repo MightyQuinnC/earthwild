@@ -1,0 +1,102 @@
+{
+  "version": "0.1.132",
+  "production_code_commit": "77ca84957da9004cdbc548b61d9e103a99a9d6ff",
+  "guide_commit": "5a71a74a2a30fa1563e99f29d6991ed7811a0721",
+  "release": {
+    "artwork_preparation": "finish-after-repair-boot",
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 132,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.132-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484",
+    "graphics_index_size": 56,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484.bin",
+    "sha256": "2e8cd70322e879e9a84074cafc35c3e65724c8ace7376cae84ed2ed969e25100",
+    "size": 6096992,
+    "startup_graphics_index_sha256": "5fb66969b889e20e8af187a560661b9651b07f5efa8f5844c653b8adb1458970",
+    "startup_graphics_index_size": 24336,
+    "startup_graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-5fb66969b889e20e8af187a560661b9651b07f5efa8f5844c653b8adb1458970.bin",
+    "storage": "sd",
+    "version": "0.1.132"
+  },
+  "save_abi": {
+    "State": 13888,
+    "Monster": 128,
+    "schema": 5,
+    "profile_extended_bytes": 280,
+    "profile_version": 11
+  },
+  "automated": {
+    "core_and_canonical_host": "passed; recovered fixture stops and remaining runner completed; see report",
+    "ui_suites": 38,
+    "sd_ui_suites": 4,
+    "layout_panels": 78,
+    "layout_controls": 648,
+    "layout_issues": 0,
+    "soak_actions": 20000,
+    "soak_save_reload_boundaries": 200,
+    "graphics_entries": 608,
+    "previous_graphics_entries_byte_identical": 606,
+    "strategy_pages": 24,
+    "quick_start_letter_pages": 1,
+    "native_build": "passed diagnostics OFF",
+    "wasm_build": "passed; browser deployment separate"
+  },
+  "hardware": {
+    "before": {
+      "version": "0.1.131",
+      "selected_app_offset": "0x1000000",
+      "partition_bytes": 13631488,
+      "no_player_regions_read_or_written": true,
+      "health": {
+        "schema": 5,
+        "residents": 11,
+        "party": 3,
+        "steps": 35608,
+        "archive_root": 15
+      },
+      "setup_complete": 1,
+      "crash_detected": false
+    },
+    "after": {
+      "installed_version": "0.1.132",
+      "app_offset": "0x1000000",
+      "bytes": 6096992,
+      "firmware_sha256": "2e8cd70322e879e9a84074cafc35c3e65724c8ace7376cae84ed2ed969e25100",
+      "flash_hash_verified": true,
+      "health": {
+        "schema": 5,
+        "residents": 11,
+        "party": 3,
+        "steps": 35608,
+        "archive_root": 15
+      },
+      "setup_complete": 1,
+      "ui_ready_ms": 4050,
+      "wifi_got_ip": false,
+      "crash_detected": false,
+      "no_save_erase_or_reset": true,
+      "bootloader_partition_table_otadata_nvs_or_save_regions_flashed": false,
+      "collection_counters_preserved": true
+    },
+    "scope": "Application-only USB upgrade and ordinary production boot logs; no raw player save or credential dump"
+  },
+  "log_sha256": {
+    "ew132-host-final.log": "2983e34707f961775b41ce2fac6cd09a0695acacb9545cde91522c74058721d0",
+    "ew132-host-remainder.log": "06c947cb602bab2050fb2b5e9189c4ba8e9544a287fd44cb12c74fa33eb3c16b",
+    "ew132-host-rest.log": "4a00fc1f36e840b6984a0cc5386e54dc75ad8dbf476ec45381e97a8516c44944",
+    "ew132-ui-full-combined.log": "e9170045efbf34067b34aafa50601aa2cb1e6f2143064c8df75fd557aea26749",
+    "ew132-ui-remaining-combined.log": "8c22090e8e7ff856daf745e9d77847dde6b6392b68c3445a47a8c1073fc4c26d",
+    "ew132-ui-sd-combined.log": "b55620906b18cc2e9731b8086a3a62cacd8fd3a65eb14a7d2972c3d2292603fd",
+    "ew132-independent-ui.log": "df4bba0b8cabd7ff75600f576e73ee87b251c7edeb4ace8e3568138d0c1fb7f8",
+    "ew132-build-final.log": "3d1dd6388de4e5dba4e96b4a951aa49d6e027d5749c1f70a2e229cc9529db5b9",
+    "ew132-wasm-final.log": "fd1a2930c802e414438514330e0a1fec471cbdf7a337bea557f637e99b9727c6",
+    "ew132-graphics-tests.log": "350f00a2cfbeb167ce70388d51e48e016058afcc6ddd5275bed2618d03d081b1"
+  },
+  "limits": [
+    "No physical walking endurance, touchscreen feel or mounted-pose photograph measured in this release",
+    "No new physical multi-network/router-restart/two-watch radio qualification; Wi-Fi implementation unchanged from131",
+    "No IP acquisition was observed during35-second production boot capture; offline cached game startup succeeded",
+    "Wireless delivery verified separately by public signature/index/hash checks; connected watch installed by application-only USB"
+  ]
+}
