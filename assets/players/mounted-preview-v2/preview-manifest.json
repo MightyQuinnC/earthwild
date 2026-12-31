@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "method": "built-in image_gen",
+  "frames": [
+    {
+      "hero": "boy",
+      "species": "Cogglefin",
+      "stage": "Adult",
+      "source": "cogglefin-adult-boy-v2.png",
+      "source_sha256": "c110a71edebd1c4663be6ce21d795a9a9c371ccfcf3d4bf3582d3a59d76bdd5b",
+      "native_frame": [
+        96,
+        128
+      ],
+      "conversion": "whole-canvas nearest-neighbor RGB565A8; no artwork retouching",
+      "native_bytes": 36864,
+      "native_sha256": "f289621fba1f76a5b765d998f4c5bb1bd8a115ff867fd4c92753aa02d031229a",
+      "status": "preview only; not deployed",
+      "mount_origin": [
+        0,
+        28
+      ],
+      "pivot": [
+        48,
+        76
+      ],
+      "original_body_baseline": 91
+    },
+    {
+      "hero": "girl",
+      "species": "Cogglefin",
+      "stage": "Adult",
+      "source": "cogglefin-adult-girl-v2.png",
+      "source_sha256": "f25e55375f538f292f2485fbe4de3b6fd3fabee82d2d848c7173af38ddce9dff",
+      "native_frame": [
+        96,
+        128
+      ],
+      "conversion": "whole-canvas nearest-neighbor RGB565A8; no artwork retouching",
+      "native_bytes": 36864,
+      "native_sha256": "50db99e028679a3ad342c398f52ef9b5f9252450661709c057954939c884b2f6",
+      "status": "preview only; not deployed",
+      "mount_origin": [
+        0,
+        28
+      ],
+      "pivot": [
+        48,
+        76
+      ],
+      "original_body_baseline": 91
+    }
+  ]
+}

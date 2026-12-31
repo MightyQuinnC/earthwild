@@ -1,0 +1,52 @@
+{
+  "preview_only": true,
+  "production_modified": false,
+  "asset_retouching": false,
+  "mount_origin_y": 28,
+  "pivot": [
+    48,
+    76
+  ],
+  "object_y_offset": -28,
+  "native_baseline": {
+    "old": 91,
+    "composite": 119,
+    "assertion": "119 - 28 == 91"
+  },
+  "render_scale_front": 448,
+  "render_scale_rear": 309,
+  "all_three_ranks_per_avatar_passed": true,
+  "files": {
+    "/tmp/ew134-cogglefin-boy-aligned-old-rank0.png": "ff7827ee7617af7f5f0da88b725dbf5b935ffe4b845adce76e40d7b7f70ba38b",
+    "/tmp/ew134-cogglefin-boy-aligned-mounted-rank0.png": "1fc03064d614b907c756a03ea1b294cd3b18a31d2f7c49e55b97aa16410bb6e8",
+    "/tmp/ew134-cogglefin-boy-aligned-mounted-motion-rank0.png": "5cd2163c809d67e1356af19409aa31d5e062918f3d9baeb9c7b30d4c978ea046",
+    "/tmp/ew134-cogglefin-boy-aligned-old-rank1.png": "49c1dc1ab079bbc62e4c5a9635eaf37d000f1a3a6c51de9dcbb2d52a2d97d248",
+    "/tmp/ew134-cogglefin-boy-aligned-mounted-rank1.png": "ac6992026b7a3e72f01b98120d52db3af560c475fbec7eba4d33da479d1cc69c",
+    "/tmp/ew134-cogglefin-boy-aligned-mounted-motion-rank1.png": "b1494615a525167c8f207261b7a8ba739813c19049bc9d2dad45ab4db78f69c9",
+    "/tmp/ew134-cogglefin-boy-aligned-old-rank2.png": "60bdc838aa1658274b048d7bf403638f7eb66be810241e533a794837e6e8ecab",
+    "/tmp/ew134-cogglefin-boy-aligned-mounted-rank2.png": "340ee5dd34d9d0d6b75e663abeaa74f61de3ba513acb77bd84a4f94dbd5c1cb5",
+    "/tmp/ew134-cogglefin-boy-aligned-mounted-motion-rank2.png": "b950aa4fb52ba5c274e0d0a28d49ac3e98ebc304a6b04f91ee0d25a6bb7c0d64",
+    "/tmp/ew134-cogglefin-boy-aligned.png": "1fc03064d614b907c756a03ea1b294cd3b18a31d2f7c49e55b97aa16410bb6e8",
+    "/tmp/ew134-cogglefin-girl-aligned-old-rank0.png": "0d558e1adb70ffe2911dd96e5c8d15db29d1283c62b865010045205b03a1ca73",
+    "/tmp/ew134-cogglefin-girl-aligned-mounted-rank0.png": "9dd620bbf3d2a4bfbc4a13b92d4113b8617cbe85dd29a4cab6fcec5df6664792",
+    "/tmp/ew134-cogglefin-girl-aligned-mounted-motion-rank0.png": "c68d6f8c4a8fca324bc27c37c328f924ba14e2c8607a8115361dcd2a93ddb939",
+    "/tmp/ew134-cogglefin-girl-aligned-old-rank1.png": "02deee2ba0fbdba534fe9120a993dd61ca38441ff06c6cd2ef7a71d4ec5eb7e3",
+    "/tmp/ew134-cogglefin-girl-aligned-mounted-rank1.png": "0c73a8679370c3158e6bd194cb75f6af31e201c071b65146889cad36160062c7",
+    "/tmp/ew134-cogglefin-girl-aligned-mounted-motion-rank1.png": "c929768613bb2177f1b682072e27be06c1f2023c4e10a2e5d2684f91283a23f1",
+    "/tmp/ew134-cogglefin-girl-aligned-old-rank2.png": "9ce5d310207efaaa517dd8e732bfe38960ce65c3fd31a1f9aaaf6333d4341432",
+    "/tmp/ew134-cogglefin-girl-aligned-mounted-rank2.png": "7caacae0fb0cf967ca0338883358028cc16f155926069f9aa34dc7e7f51eba3f",
+    "/tmp/ew134-cogglefin-girl-aligned-mounted-motion-rank2.png": "92df0a585ff070390be238934bc56e7b02fbe05509cfcaf4ddc2bd8be7b9f3e4",
+    "/tmp/ew134-cogglefin-girl-aligned.png": "9dd620bbf3d2a4bfbc4a13b92d4113b8617cbe85dd29a4cab6fcec5df6664792",
+    "/tmp/ew134-mounted-game-comparison-aligned.png": "91d87983d2460ee45a668ebd242e1000b2d0bc92347dcc4f0bfefd9c2b154f74"
+  },
+  "assets": {
+    "boy": "f289621fba1f76a5b765d998f4c5bb1bd8a115ff867fd4c92753aa02d031229a",
+    "girl": "50db99e028679a3ad342c398f52ef9b5f9252450661709c057954939c884b2f6"
+  },
+  "harness_sha256": "00e29ccb2370367a9c1e032ee69642cb50d3cdd949aa685a1072a5bd7000911e",
+  "trace_previous_harness": "/tmp/earthwild-mounted-preview-origin32.cpp",
+  "logs": [
+    "/tmp/ew134-cogglefin-boy-aligned.log",
+    "/tmp/ew134-cogglefin-girl-aligned.log"
+  ]
+}
