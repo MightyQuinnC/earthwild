@@ -1,0 +1,35 @@
+{
+  "version": "0.1.122",
+  "release": {
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 122,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.122-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "ee1ed770b4bb5031cb96d4d09aca93cd24a0e08e749a8bb7001db4f40858390a",
+    "graphics_index_size": 22656,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-ee1ed770b4bb5031cb96d4d09aca93cd24a0e08e749a8bb7001db4f40858390a.bin",
+    "sha256": "bcf3444175c448f8198d218d805e3a270f5ddd44d3d38e1af1e082532a4e8f4d",
+    "size": 5983120,
+    "storage": "sd",
+    "version": "0.1.122"
+  },
+  "source_commit": "40ed4df",
+  "guide_commit": "7b21b78",
+  "site_source_commit": "a8c0de0fabf83e8d84a27bff3ba359d0e77cc0a1",
+  "deployment_id": "appgdep_6b35ebd52a9c8191840793d72a4520b4",
+  "deployment_status": "succeeded",
+  "normal_startup_text": "EarthWild\nLoading",
+  "normal_startup_controls": [],
+  "normal_startup_progress_bar": false,
+  "failure_recovery_separate": true,
+  "graphics_index_unchanged": true,
+  "save_partitions_changed": false,
+  "verification": [
+    "Actual LVGL bootstrap test: only one centered label through verification, download and game handoff; no Retry/Wi-Fi/Previous game buttons or progress bar",
+    "Saved-Wi-Fi provisioning, recovery network choices/keyboard, overnight dark startup, 15-second dim and 30-second sleep passed",
+    "Synthetic game bytes unchanged during startup tests",
+    "Native watch build and signed package passed",
+    "Both guides rebuilt, freshness checked and affected pages visually inspected",
+    "Anonymous public SD122 signature, complete firmware SHA-256 and pinned graphics index verified"
+  ]
+}
