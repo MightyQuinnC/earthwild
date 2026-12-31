@@ -1,6 +1,6 @@
 # EarthWild
 
-SD firmware **0.1.132** adds mounted travel, visible ongoing-item counters and terrain-specific wild monsters. All six ongoing consumables last **1,200 physical steps**. Coalcoat doubles map travel; coastal Abacrab provides early Climb, and Socktopus provides Surf. Silverdrop is easier to hit while retaining its rare capture chance and XP reward. Existing monsters, ancestry, saves, settings and Wi-Fi remain compatible. The card-free OTA stays at **0.1.113**. See [the release verification](docs/audits/0.1.132-travel-and-boosts.md) and [the earlier Wi-Fi stability audit](docs/audits/0.1.131-stability-audit.md).
+SD firmware **0.1.133** adds TALK start/stop beeps and short vibrations when Sound is OFF, keeping the monster scene visible. Riders now sit on each mount’s body and stay attached while it moves, including fish and all growth forms. Existing monsters, saves, artwork, settings and Wi-Fi remain compatible. Riding, habitat and 1,200-step boost improvements are retained. The card-free OTA stays at **0.1.113**. See [the release verification](docs/audits/0.1.133-talk-and-riding.md).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) — printable US Letter sheet with current-game screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
@@ -72,7 +72,7 @@ python3 docs/quick-start/check.py
 
 The UI runner uses the pinned LVGL sources and capture cache; the guide READMEs describe Python dependencies. Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
 
-Automated tests use synthetic saves and cover rule/storage recovery, input bursts, gestures, screen layouts, habitats, mounted travel, physical-step items, cached artwork and existing connectivity policies. All 38 UI suites and 4 SD suites passed; the layout audit found zero issues across 78 panels and 648 controls. The connected watch loaded its existing 11-monster save after the production 0.1.132 application-only USB install. [The release report](docs/audits/0.1.132-travel-and-boosts.md) and [verification receipt](docs/audits/0.1.132-verification.json) distinguish hardware startup evidence from host simulations. Production firmware excludes the local diagnostic console.
+Targeted automated tests cover 1,000 voice lifecycles, codec failures, rapid session admission, silent UI updates, 378 rider scenes and 3,780 animation extremes. The layout audit found zero issues across 78 panels and 648 controls. [The release report](docs/audits/0.1.133-talk-and-riding.md) and [verification receipt](docs/audits/0.1.133-verification.json) distinguish host tests from hardware evidence: the watch was disconnected for this patch. Save compatibility and the earlier 0.1.132 hardware test remain documented. Production firmware excludes the local diagnostic console.
 
 ## Browser and legacy reference
 

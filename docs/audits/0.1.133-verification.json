@@ -1,0 +1,66 @@
+{
+  "version": "0.1.133",
+  "production_code_commit": "fa0f27886922fbe40df26711fe270f22a5e1b361",
+  "guide_commit": "20e4d2b9fc668f7f7c0d6209d0f57350662088d8",
+  "release": {
+    "artwork_preparation": "finish-after-repair-boot",
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 133,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.133-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484",
+    "graphics_index_size": 56,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484.bin",
+    "sha256": "0344816ef91c1db5fece63f768d37bba7d2ff7e75595e7ac1f865155cdbc11b8",
+    "size": 6100288,
+    "startup_graphics_index_sha256": "5fb66969b889e20e8af187a560661b9651b07f5efa8f5844c653b8adb1458970",
+    "startup_graphics_index_size": 24336,
+    "startup_graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-5fb66969b889e20e8af187a560661b9651b07f5efa8f5844c653b8adb1458970.bin",
+    "storage": "sd",
+    "version": "0.1.133"
+  },
+  "save_compatibility": {
+    "State_bytes": 13888,
+    "Monster_bytes": 128,
+    "schema": 5,
+    "profile_version": 11,
+    "save_formats_changed": false,
+    "frozen_migration_checks": 99
+  },
+  "automated": {
+    "voice_actual_worker_sessions": 1000,
+    "voice_application_admission_and_care": "passed; old session/target preserved across bounce and delayed UI",
+    "actual_audio_codec_and_feedback_faults": "passed",
+    "routine_voice_UI_poll_cases": 1000,
+    "rider_scenes": 378,
+    "rider_transform_cases": 3780,
+    "layout_panels": 78,
+    "layout_controls": 648,
+    "layout_issues": 0,
+    "artwork_entries": 608,
+    "all_artwork_byte_identical_to_132": true,
+    "strategy_pages": 24,
+    "quick_start_letter_pages": 1,
+    "native_build": "passed; USB diagnostics OFF",
+    "wasm_build": "passed; phone publication separate"
+  },
+  "hardware": {
+    "tested_133": false,
+    "reason": "The watch was disconnected during this patch. No USB or player-data operations were performed. Physical cue latency, acoustic onset and vibration feel are not claimed verified."
+  },
+  "known_preexisting_issue": "Female Nythera Baby/Young artwork contains small neighboring-atlas fragments. Present before this seating patch; unchanged artwork retained. Seating is attached for both forms.",
+  "log_sha256": {
+    "ew133-voice-async-final.log": "b767c6be6356cb0a41fc5d1d3a709864df51b614c33c45fc102702b7bd7c4319",
+    "ew133-voice-final-ui.log": "4175b626a8735b4d7ca8b1b12ea30e8377fbc13286270abdb84cb0896e1ea5df",
+    "ew133-voice-care-ui.log": "415dcb9f04049046e54dff46f8ef7941ab30d8c2208a6fdec03ca693706270c5",
+    "ew133-rider-qualified-ui.log": "2f40790499fff9a5de7881e23ac791a36ffeddf27513566dac5fb38935f74169",
+    "ew133-rider-qualified-sd-ui.log": "cd89a8709214c445ec16fe52936ec325a72c6c44126b4c76362d2637b9e6a947",
+    "ew133-rider-captures-final.log": "4a3071731edd44bedcf72065fc5c61cf5d3590509aaff698cc93160141c97ee4",
+    "ew133-native-release.log": "7095d4f14cab69cd4d5dfd097f49187a18d0de3ac2f38376009961003fbe66b2",
+    "ew133-wasm-release.log": "fd1a2930c802e414438514330e0a1fec471cbdf7a337bea557f637e99b9727c6",
+    "ew133-save-compat.log": "698b3581c35bab8e8a1cccf787c82533cbceadf6e40071b65eb2d661a2e88aa7"
+  },
+  "publication": {
+    "status": "prepared; live verification pending"
+  }
+}
