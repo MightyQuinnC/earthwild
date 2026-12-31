@@ -1,6 +1,6 @@
 # Earthwild
 
-SD watch release **0.1.123** repairs wireless artwork updates stalled at 79%. Repair firmware installs using existing verified files, then its startup downloader completes the full artwork on the watch. Manual updates and artwork setup work on battery; automatic overnight updates remain charger-only. Monsters and saves are retained. Card-free **0.1.113** is unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+SD watch release **0.1.124** adds a forward-moving loading bar and a separate Help page for Wi-Fi, retry and recovery. The wireless repair path from 0.1.123 remains available, including battery-powered artwork setup. Monsters and saves are retained. Card-free **0.1.113** is unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) - printable US Letter sheet with screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
