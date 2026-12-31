@@ -418,7 +418,7 @@ struct Context {
   unsigned lastEventId = 0, dismissedEventId = 0;
   unsigned terminalBattleId = 0, terminalSince = 0;
   unsigned postBattleId=0,postPage=0,postTimerKind=0,postTimerId=0,postTimerAt=0;
-  unsigned rewardGold=0,rewardXp=0,rewardItems[27]{},rewardSnapshot[27]{},rewardGoldSnapshot=0;
+  unsigned rewardGold=0,rewardXp=0,rewardItems[30]{},rewardSnapshot[30]{},rewardGoldSnapshot=0;
   bool rewardArena=false,rewardFirst=false;
   std::uint32_t journalReadReceipt = 0;
   unsigned journalPage = 0;
@@ -1458,7 +1458,7 @@ bool recipe_ready(unsigned index){
   return bag_count(r.output)-consumed+r.quantity<=60000;
 }
 void inventory_sprite(lv_obj_t* p,unsigned item,int x,int y,unsigned size){landscape_picture(p,art::inventory_item_image(item),x,y,size);}
-unsigned shop_bag_id(unsigned item){static const unsigned ids[]={0,1,2,3,4,5,7,11,6};return item<9?ids[item]:item>=200?item-185:item>=102&&item<=104?item-90:27;}
+unsigned shop_bag_id(unsigned item){static const unsigned ids[]={0,1,2,3,4,5,7,11,6};return item<9?ids[item]:item>=200?item-185:item>=102&&item<=104?item-90:30;}
 void draw_kitchen(lv_obj_t* p){
   unsigned choices[hw::kHomeRecipeCount],count=0;
   for(unsigned i=0;i<hw::kHomeRecipeCount;++i)if(recipe_ready(i))choices[count++]=i;
@@ -1776,7 +1776,7 @@ void draw_bag(lv_obj_t* p){
 void draw_bag_items(lv_obj_t *p) {
  char header[48];std::snprintf(header,sizeof(header),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));label(p,header,8,0,312);
  if(g.bagCategory==0){
-  if(g.hooks.link_owned&&g.hooks.link_owned()){auto* link=button(p,"",4,34,320,54,Command::LinkOpen);inventory_sprite(link,27,4,3,48);item_name(link,"Link",4,62,16);label(p,"Permanent story item",8,104,312,Mint);}
+  if(g.hooks.link_owned&&g.hooks.link_owned()){auto* link=button(p,"",4,34,320,54,Command::LinkOpen);inventory_sprite(link,30,4,3,48);item_name(link,"Link",4,62,16);label(p,"Permanent story item",8,104,312,Mint);}
   else label(p,"No story items yet.",8,44,312);
   return;
  }
@@ -1794,8 +1794,8 @@ void draw_bag_action(lv_obj_t *p) {
   item_name(p,bag_name(g.bagItem),bag_stars(g.bagItem),8,4);
   std::snprintf(text,sizeof(text),"x%u",bag_count(g.bagItem));
   auto* amount=label(p,text,248,4,64);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_RIGHT,0);
-  label(p,bag_detail(g.bagItem),8,36,230);inventory_sprite(p,g.bagItem,254,38,56);
-  if(g.bagItem>=15){const unsigned item=g.bagItem-15;auto* detail=lv_obj_get_child(p,lv_obj_get_child_count(p)-1);lv_obj_set_width(detail,230);large_text(detail);if(item>=8&&g.hooks.boost_seconds){const auto seconds=g.hooks.boost_seconds(item==8?0:item==9?1:item==10?2:3);char time[64];std::snprintf(time,sizeof(time),"Active: %um %us",seconds/60,seconds%60);large_text(label(p,time,8,96,300,Mint));}button(p,item>=7?"Use":"Give",8,128,304,44,Command::BagAction,0);button(p,"Delete",8,184,304,44,Command::BagAction,1);return;}
+  auto* detail=label(p,bag_detail(g.bagItem),8,36,230);inventory_sprite(p,g.bagItem,254,38,56);
+  if(g.bagItem>=15){const unsigned item=g.bagItem-15;lv_obj_set_width(detail,230);if(item>=8&&item<12&&g.hooks.boost_seconds){const auto seconds=g.hooks.boost_seconds(item==8?0:item==9?1:item==10?2:3);char time[64];std::snprintf(time,sizeof(time),"Active: %um %us",seconds/60,seconds%60);large_text(label(p,time,8,96,300,Mint));}if((item==12||item==13)&&g.hooks.boost_steps){char steps[64];std::snprintf(steps,sizeof(steps),"Remaining: %u steps",g.hooks.boost_steps(item-12));label(p,steps,8,96,300,Mint);}button(p,(item==7||(item>=8&&item<14))?"Use":"Give",8,128,304,44,Command::BagAction,0);button(p,"Delete",8,184,304,44,Command::BagAction,1);return;}
   if(g.bagItem==7||(g.bagItem>=12&&g.bagItem<15)){label(p,"Select this gift just before breeding.",8,178,304,Mint);return;}
   if(g.bagItem==0||g.bagItem==1||g.bagItem==4||g.bagItem==5||g.bagItem==11)
     button(p,"Give",8,128,304,44,Command::BagAction,0);
@@ -3002,7 +3002,7 @@ unsigned reward_pages(){unsigned count=0;for(unsigned n:g.rewardItems)if(n)++cou
 void draw_battle_rewards(lv_obj_t* p){
  char text[100];std::snprintf(text,sizeof(text),"Gold +%u | Base XP %u",g.rewardGold,g.rewardXp);large_text(label(p,text,4,4,316));
  label(p,g.rewardArena?(g.rewardFirst?"First-clear prizes":"Replay: first prizes already claimed"):"All rewards are kept automatically",4,34,316,Mint);
- unsigned row=0,visible=0;for(unsigned item=0;item<27;++item)if(g.rewardItems[item]){const unsigned n=row++;if(n/2!=g.postPage)continue;auto* card=box(p,4,74+visible++*70,316,62,0x2b4545,4);inventory_sprite(card,item,4,6,48);std::snprintf(text,sizeof(text),"%s x%u",bag_name(item),g.rewardItems[item]);large_text(label(card,text,58,5,250));star_badges(card,bag_stars(item),58,35,10);}
+ unsigned row=0,visible=0;for(unsigned item=0;item<30;++item)if(g.rewardItems[item]){const unsigned n=row++;if(n/2!=g.postPage)continue;auto* card=box(p,4,74+visible++*70,316,62,0x2b4545,4);inventory_sprite(card,item,4,6,48);std::snprintf(text,sizeof(text),"%s x%u",bag_name(item),g.rewardItems[item]);large_text(label(card,text,58,5,250));star_badges(card,bag_stars(item),58,35,10);}
  if(!visible)label(p,g.rewardArena?"XP earned. No additional item prizes.":"Your adventure progress is saved.",4,96,316);
  std::snprintf(text,sizeof(text),"%u / %u   Tap / A: Next   B: Close",g.postPage+1,reward_pages());label(p,text,4,222,316,Mint);bind(p,Command::TextNext);
 }
@@ -5075,7 +5075,7 @@ void command(Command c, int a, int b) {
     break;
   case Command::BagAction:
     if(!bag_count(g.bagItem)||g.bagItem==7||(g.bagItem>=12&&g.bagItem<15)) break;
-    if(g.bagItem>=15){if(a==1){g.bagQuantity=1;open(Panel::BagDelete);}else if(g.bagItem>=22){if(g.hooks.catalog_use){const auto r=g.hooks.catalog_use(g.bagItem-15,255);hw_ui_result(r);if(r)finish_pet_game(Panel::BagItems);else hw_ui_notice("Item",r.message);}}else open(Panel::BagGive);break;}
+    if(g.bagItem>=15){if(a==1){g.bagQuantity=1;open(Panel::BagDelete);}else if(g.bagItem>=22&&g.bagItem!=29){if(g.hooks.catalog_use){const auto r=g.hooks.catalog_use(g.bagItem-15,255);hw_ui_result(r);if(r)finish_pet_game(Panel::BagItems);else hw_ui_notice("Item",r.message);}}else open(Panel::BagGive);break;}
     if(a==1){g.bagQuantity=1;open(Panel::BagDelete);}
     else if(g.bagItem==6) open(Panel::Map);
     else if(g.bagItem==7) command(Command::PairChoose, 0, 0);
@@ -5970,7 +5970,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
   g.hooks = hooks;g.titleDismissed=!hooks.show_title;
-  if(state){for(unsigned i=0;i<27;++i)g.rewardSnapshot[i]=bag_count(i);g.rewardGoldSnapshot=state->inventory.gold;}
+  if(state){for(unsigned i=0;i<30;++i)g.rewardSnapshot[i]=bag_count(i);g.rewardGoldSnapshot=state->inventory.gold;}
   if(state)g.levels.seed(*state);
   for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){lv_indev_remove_event_cb_with_user_data(input,battle_screen_contact,nullptr);lv_indev_add_event_cb(input,battle_screen_contact,LV_EVENT_PRESSED,nullptr);}
 
@@ -6302,9 +6302,9 @@ void hw_ui_result(const Result &r) {
     g.postBattleId=g.s->battle.id;g.postPage=g.postTimerKind=0;g.rewardGold=g.s->inventory.gold>g.rewardGoldSnapshot?g.s->inventory.gold-g.rewardGoldSnapshot:0;
     g.rewardArena=g.s->battle.arena;g.rewardFirst=g.rewardArena&&g.s->battle.recruitmentTried;
     g.rewardXp=g.rewardArena?kTownArenas[g.s->battle.guardianIndex].xp:g.s->battle.guardian?35:g.s->battle.enemySpecies==kSilverdrop?2500:25;
-    for(unsigned i=0;i<27;++i){const unsigned count=bag_count(i);g.rewardItems[i]=count>g.rewardSnapshot[i]?count-g.rewardSnapshot[i]:0;}
+    for(unsigned i=0;i<30;++i){const unsigned count=bag_count(i);g.rewardItems[i]=count>g.rewardSnapshot[i]?count-g.rewardSnapshot[i]:0;}
   }
-  for(unsigned i=0;i<27;++i){g.rewardSnapshot[i]=bag_count(i);}
+  for(unsigned i=0;i<30;++i){g.rewardSnapshot[i]=bag_count(i);}
   g.rewardGoldSnapshot=g.s->inventory.gold;
   if(g.levels.observe(*g.s)&&g.panel==Panel::LevelUp)g.dirty=true;
   if(r.battleFeedback&&any_battle()){

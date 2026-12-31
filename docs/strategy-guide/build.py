@@ -57,7 +57,7 @@ def box(text):
 story.append(Paragraph('EARTHWILD',styles['TitleEW']));story.append(Paragraph('CHAPTER ONE\nSTRATEGY GUIDE'.replace('\n','<br/>'),styles['SectionEW']))
 cover=ROOT/'assets/title/earthwild-cover-chapter-1.png';story.append(Image(str(cover),width=390,height=390,kind='proportional'));story.append(Spacer(1,8))
 add('Your first companion. Three troubled towns. A search for Gondwanaland.',False)
-box('<b>Complete reference - spoilers included.</b> All 27 bag items, 7 cooking recipes, 15 recipe pairings plus Silverdrop’s pure-family rule, 22 species and 31 spells in the current build.')
+box('<b>Complete reference - spoilers included.</b> All 30 bag items, 7 cooking recipes, 15 recipe pairings plus Silverdrop’s pure-family rule, 22 species and 31 spells in the current build.')
 add('Use the PDF bookmarks to jump to towns, items, breeding, monsters, spell memory, tactical battles, care and Link play.',True)
 add(f'Verified against EarthWild {VERSION}, source commit {SOURCE_COMMIT[:7]}. Prepared {SOURCE_DATE}. This is a guide to the playable build; the final page clearly labels future story plans.',True)
 # 2
@@ -167,13 +167,14 @@ table(['Monster','Family','Rank','Obtain','3 natural spells'],rows,[94,48,48,96,
 add('Nythera is one secret four-star species: males wear black crystal armor and females pearl-white armor with pink reflections. The gender symbol distinguishes them; their species name and baseline strength are the same. Rank indicates rarity and baseline potential, not current level. Coalcoat is the normal 2-star wild species in this build. Mallow, Ticktock and Ruckus use special guardian battle tuning; recruited babies use their ordinary species progression.',True)
 box('<b>Recruitment is an invitation after victory, not a guaranteed catch.</b> Treats improve willingness, stronger teams can impress a monster, and repeated copies of a species become harder to recruit. Guardian invitation odds are reduced. Failures leave the guardian available for another rematch.')
 add('Offer Meat, Glazed Meat or Star Roast before the final hit; each offering uses your one item allowance; you can still attack or cast that turn. Keep your own monster healthy while inviting the opponent to trust you. After level and new-skill information, the game attempts the invitation automatically. A successful recruit stays after its welcome page expires. A good meal improves the chance, but never guarantees agreement.',True)
-page('New trail supplies and boosts','11 / Twelve additional items')
+page('New trail supplies and boosts','11 / Fifteen additional items')
 catalog=(FW/'runtime/item_catalog.hpp').read_text()
 items=re.findall(r'\{"([^"\n]+)","([^"\n]+)",(\d+),(\d+),(\d+)\}',catalog)
-assert len(items)==12
+assert len(items)==15
 table(['Item','Stars','Gold','Effect'],[[n,rank,price,detail] for n,detail,rank,category,price in items],[103,38,43,320],True)
 add('Ordinary town shops sell only one-star supplies in Lanternford and up to two-star supplies in later relit towns. Three- and four-star purchases are exclusive to the wandering merchant. Walking may uncover these supplies at 1,200-step milestones: forest and grassland favor Sunberries, water favors Moon Ether and toxic terrain favors Scholar Tea. Miracle Dew is extremely rare: one roll in 10,000 at a milestone. Normal terrain supplies and cooking ingredients remain available.',True)
 add('Boost timers run for one real hour, including sleep. Reusing refreshes the timer, never stacks it. Wildcall and Quiet Mist replace each other. Trail Charm doubles credited walking steps; Scholar Tea doubles walking and battle XP, including eligible stable XP. No extra boost types are introduced. Medicines target the party anywhere after battle; ordinary heals never revive. Arena and Link PvP prohibit items.',True)
+add('Trail Lure doubles encounters for 1,200 physical walking steps; Scholar Biscuit doubles walking and battle XP for 1,200 physical walking steps. Waiting and sleep do not consume them. Remaining steps survive restart; refreshing replaces, never stacks. Trail Charm still spends just one boost step per real step. Each replaces its matching hour-based boost. Companion Feast fills one awake living party monster’s HP, MP, Food, Play, Talk, Walk and Bath; affection stays earned. It cannot revive KO monsters or be used in battle. Find these supplies while walking or buy them from eligible shops; high-rarity items stay with merchants.',True)
 page('Distinct companion roles','12 / Two passive skills each')
 roles=re.findall(r'"([^"]+)"',src.split('static const char* roles[kSpeciesCount]=')[1].split('};')[0])
 traits=['Stout','Fleet','Kindle','Kindheart','Ironhide','Fierce','Deep Well','Focus']
@@ -299,5 +300,5 @@ doc.build(story,onFirstPage=decoration,onLaterPages=decoration)
 reader=PdfReader(str(path));texts=[p.extract_text() for p in reader.pages];alltext='\n'.join(texts)
 assert len(reader.pages)==22,(len(reader.pages),[t[:60] for t in texts])
 for name in [s['name'] for s in species]+[s['name'] for s in spells]+['Revival seed','Trail stew','Glazed Meat','Star Roast','Gondwanaland','Compatibility']:assert name in alltext,name
-(OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':len(species),'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':27,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
+(OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':len(species),'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':30,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
 print(path);print('Validated',len(reader.pages),'pages, 22 species, 15 special breeding recipes, 31 spells and 7 cookbook pages.')

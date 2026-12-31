@@ -313,7 +313,7 @@ bool addAccepted(unsigned count) {
   if(!savesEnabled||!game.settings.setupComplete) return false;
   if(hw_ui_growth_active()) game.interactUntilSecond=game.elapsedSecond+2;
   Result clock{};if(!beginCandidate(clock))return false;
-  auto r=addSteps(candidate,hw::catalogStepCredit(candidateProfile,candidate,count),&familyArchive,pauseBufferedLinkSteps||linkSession.active()||hw::openingPending(candidateProfile),hw::catalogEncounterRate(candidateProfile,candidate));if(r)r.events|=clock.events;
+  auto r=hw::catalogAddSteps(candidate,candidateProfile,count,&familyArchive,pauseBufferedLinkSteps||linkSession.active()||hw::openingPending(candidateProfile));if(r)r.events|=clock.events;
   const bool accepted=publishCandidate(r);if(accepted)pauseBufferedLinkSteps=false;hw_ui_result(r);return accepted;
 }
 // Sensor sampling never waits for the GUI, flash transactions or artwork.
@@ -797,7 +797,7 @@ extern "C" void app_main() {
     hooks.player_settings=playerSettings;hooks.save_player_settings=savePlayerSettings;
     hooks.preview_player_settings=previewPlayerSettings;
     hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_answer=[](unsigned phase){return hw::openingAnswer(playerPlatform.profile(),phase);};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
-    hooks.catalog_count=[](unsigned i)->unsigned{return i<hw::kCatalogItems?playerPlatform.profile().catalogItems[i]:0;};hooks.catalog_use=useCatalogItem;hooks.catalog_buy=buyCatalogItem;hooks.catalog_discard=discardCatalogItem;hooks.boost_seconds=[](unsigned i){return hw::catalogBoostSeconds(playerPlatform.profile(),game,i);};
+    hooks.catalog_count=[](unsigned i)->unsigned{return i<hw::kCatalogItems?playerPlatform.profile().catalogItems[i]:0;};hooks.catalog_use=useCatalogItem;hooks.catalog_buy=buyCatalogItem;hooks.catalog_discard=discardCatalogItem;hooks.boost_steps=[](unsigned i){return i==0?unsigned(playerPlatform.profile().lureSteps):unsigned(playerPlatform.profile().xpSteps);};hooks.boost_seconds=[](unsigned i){return hw::catalogBoostSeconds(playerPlatform.profile(),game,i);};
     hooks.bond_gift_count=[](unsigned tier){return hw::bondGiftCount(game,playerPlatform.profile(),tier);};hooks.buy_bond_gift=buyBreedingGift;hooks.rename_pet=renamePet;hooks.cook_home=cookHome;hooks.bond_time_available=[](){return hw::bondTimeAvailable(playerPlatform.profile(),game);};hooks.complete_bond_time=completeBondTime;hooks.chest_count=[](unsigned item)->unsigned{return item<12?playerPlatform.profile().chestItems[item]:0;};hooks.chest_transfer=chestTransfer;
     hooks.daily_steps=[](){return hw::dailySteps(playerPlatform.profile(),game);};
     hooks.learned_hints=[](){return playerPlatform.profile().learnedHints&(((1ull<<46)-1)|(1ull<<49));};hooks.claim_hint=claimHint;

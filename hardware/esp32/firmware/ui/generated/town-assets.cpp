@@ -285,8 +285,8 @@ const lv_image_dsc_t* town_damaged_building(unsigned i){return i<12?town_frame(1
 const lv_image_dsc_t* town_monster_building(unsigned town,unsigned i,bool damaged){return town<3&&i<4?town_frame(31+town*8+(damaged?4:0)+i):nullptr;}
 const lv_image_dsc_t* town_material(unsigned i){return i<8?town_frame(55+i):nullptr;}
 const lv_image_dsc_t* town_prop(unsigned i){return i<8?town_frame(63+i):nullptr;}
-const lv_image_dsc_t* catalog_item_image(unsigned i){return i<12?town_frame(80+i):nullptr;}
-const lv_image_dsc_t* inventory_item_image(unsigned i){return i<15?town_frame(92+i):i<27?town_frame(80+i-15):i==27?town_frame(107):nullptr;}
+const lv_image_dsc_t* catalog_item_image(unsigned i){return i<12?town_frame(80+i):i==12?town_frame(89):i==13?town_frame(90):i==14?town_frame(95):nullptr;}
+const lv_image_dsc_t* inventory_item_image(unsigned i){return i<15?town_frame(92+i):i<27?town_frame(80+i-15):i==27?town_frame(89):i==28?town_frame(90):i==29?town_frame(95):i==30?town_frame(107):nullptr;}
 const lv_image_dsc_t* spell_fx_image(unsigned effect,unsigned frame){return effect<6&&frame<4?town_frame(108+effect*4+frame):nullptr;}
 const lv_image_dsc_t* toxic_landscape(){return town_frame(79);}
 const lv_image_dsc_t* town_service(unsigned i){return i<2?town_frame(77+i):nullptr;}

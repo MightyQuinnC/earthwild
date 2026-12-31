@@ -505,6 +505,7 @@ unsigned enemyShieldStrength(const Battle& b){return enemySkillsReady(b)?b.enemy
 bool playerDrowsy(const Battle& b){return enemySkillsReady(b)&&(b.enemySkillFlags&4);}
 std::uint8_t battleEnemyStage(const Battle& b){return b.guardian||b.arena?3:b.enemyLevel>=20?3:b.enemyLevel>=10?2:1;}
 Stats stats(const Monster& m){return calculatedStats(m,true);}
+void restoreCare(Monster& m){const auto st=stats(m);m.hp=st.hp;m.mp=st.mp;m.hunger=m.playNeed=0;m.cleanliness=100;setCareReserve(m.awakeHungerMinutes,100);setCareReserve(m.awakePlayMinutes,100);m.persistentShield=0;m.persistentShieldTurns=0;m.conditionTag=0xa5;}
 CareMeters careMeters(const Monster& m){return {100u-std::min(100u,unsigned(m.hunger)),100u-std::min(100u,unsigned(m.playNeed)),careReserve(m.awakeHungerMinutes),careReserve(m.awakePlayMinutes),std::min(100u,unsigned(m.cleanliness)),std::min(100u,unsigned(m.bond))};}
 bool atHome(const State& s){return s.world.x==4&&s.world.y==4;}
 int currentTown(const State& s){for(int i=0;i<3;i++)if(s.world.x==townX[i]&&s.world.y==townY[i])return i;return -1;}

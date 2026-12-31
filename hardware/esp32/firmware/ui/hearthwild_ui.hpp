@@ -63,6 +63,7 @@ struct UiHooks {
   Result (*catalog_use)(unsigned item,unsigned monster) = nullptr;
   Result (*catalog_buy)(unsigned item,unsigned quantity) = nullptr;
   Result (*catalog_discard)(unsigned item,unsigned quantity) = nullptr;
+  unsigned (*boost_steps)(unsigned)=nullptr;
   unsigned (*boost_seconds)(unsigned boost) = nullptr;
   unsigned (*bond_gift_count)(unsigned tier) = nullptr;
   Result (*buy_bond_gift)(unsigned tier,unsigned quantity) = nullptr;

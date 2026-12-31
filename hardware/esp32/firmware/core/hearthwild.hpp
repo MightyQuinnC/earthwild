@@ -104,6 +104,7 @@ void naturalPassivePlan(unsigned species,std::uint8_t out[2]);
 const char* speciesCombatRole(unsigned species);
 struct CareMeters {unsigned hunger,play,talking,walking,bath,affection;};
 CareMeters careMeters(const Monster&);
+void restoreCare(Monster&);
 // Warm resident cache only; the archive keeps every ancestor permanently.
 struct Lineage { EntityId id, parentA, parentB; std::uint64_t generation; };
 struct Affection {
