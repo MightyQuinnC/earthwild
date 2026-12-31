@@ -61,6 +61,18 @@
     "ew133-save-compat.log": "698b3581c35bab8e8a1cccf787c82533cbceadf6e40071b65eb2d661a2e88aa7"
   },
   "publication": {
-    "status": "prepared; live verification pending"
+    "status": "succeeded",
+    "ota_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+    "site_version": 98,
+    "site_source_commit": "8819a34a433c1e3195f48f9625e5625c2420c19c",
+    "version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_2bc9affcdf448191b5f990ade2aa08b4",
+    "deployment_id": "appgdep_6b36e69baa408191bdc3d0388eae102b",
+    "signed_manifest": "passed",
+    "entire_firmware_sha256": "passed",
+    "one_file_preflight_and_full608_index": "passed",
+    "all608_artwork_entries": "unchanged",
+    "live_rider_samples": "passed",
+    "built_in_113": "byte-identical",
+    "live_verification_log_sha256": "476e112af8fc71cbc80574282b33f4b438a865f350aad3aa7889622a8d6f26b0"
   }
 }
