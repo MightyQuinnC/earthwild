@@ -217,6 +217,26 @@ void run_session(uint32_t token, uint32_t session_id) {
     }
     portEXIT_CRITICAL(&state_lock);
 }
+// Codec calls may wait for an in-flight DMA chunk or I2C. Only this
+// background worker performs them; BOOT/sleep callbacks only post requests.
+void service_request(){
+    portENTER_CRITICAL(&state_lock);
+    const Request next=request;
+    const uint32_t token=generation,id=status.session_id;
+    portEXIT_CRITICAL(&state_lock);
+    if(next==Request::Starting){
+        hw::audio_set_listening(true);
+        portENTER_CRITICAL(&state_lock);
+        const bool active=generation==token&&request==Request::Starting;
+        const bool captureReady=hw::audio_capture_active();
+        if(active&&captureReady){request=Request::Hold;status.listening=true;message(status.message,"Listening while BOOT is held.");}
+        else if(active){pending_result={};pending_result.session_id=id;message(pending_result.message,"The microphone could not start. Try again.");has_result=true;request=Request::Idle;status.listening=status.finishing=false;message(status.message,pending_result.message);}
+        portEXIT_CRITICAL(&state_lock);
+        if(!active||!captureReady)hw::audio_set_listening(false);
+    }
+    const auto pending=current(token);
+    if(pending==Request::Hold||pending==Request::Finish||pending==Request::Cancel)run_session(token,id);
+}
 void voice_worker(void *) {
     const esp_err_t result = initialize_model();
     portENTER_CRITICAL(&state_lock);
@@ -230,11 +250,7 @@ void voice_worker(void *) {
     if (!ready) { vTaskDelete(nullptr); return; }
     for (;;) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-        portENTER_CRITICAL(&state_lock);
-        const Request next = request;
-        const uint32_t token = generation, id = status.session_id;
-        portEXIT_CRITICAL(&state_lock);
-        if (next == Request::Hold || next == Request::Finish || next == Request::Cancel) run_session(token, id);
+        service_request();
     }
 }
 }
@@ -250,7 +266,7 @@ extern "C" esp_err_t hw_voice_init(void) {
     message(status.message, "Loading offline pet phrases.");
     portEXIT_CRITICAL(&state_lock);
     startup_done = xSemaphoreCreateBinary();
-    if (!startup_done || xTaskCreatePinnedToCore(voice_worker, "pet_voice", 8192, nullptr, 4, &worker, 1) != pdPASS) {
+    if (!startup_done || xTaskCreatePinnedToCore(voice_worker, "pet_voice", 8192, nullptr, 2, &worker, 1) != pdPASS) {
         if (startup_done) vSemaphoreDelete(startup_done);
         startup_done = nullptr;
         portENTER_CRITICAL(&state_lock);
@@ -284,28 +300,18 @@ extern "C" esp_err_t hw_voice_init(void) {
 }
 extern "C" bool hw_voice_start(uint32_t session_id) {
     if (!session_id) return false;
-    uint32_t token = 0;
     portENTER_CRITICAL(&state_lock);
     if (!status.initialized || !status.available || request != Request::Idle) { portEXIT_CRITICAL(&state_lock); return false; }
     if (++generation == 0) ++generation;
-    token = generation;
     request = Request::Starting;
     has_result = false;
     status.session_id = session_id;
-    status.listening = true;
-    status.finishing = false;
-    message(status.message, "Listening while BOOT is held.");
+    status.listening = status.finishing = false;
+    message(status.message, "Preparing microphone. Hold BOOT.");
     portEXIT_CRITICAL(&state_lock);
-    hw::audio_set_listening(true);
-    // A stale task notification must not start decoding before RX setup has
-    // finished, and a concurrent cancel must not be overwritten by this start.
-    portENTER_CRITICAL(&state_lock);
-    const bool active = generation == token && request == Request::Starting;
-    if (active) request = Request::Hold;
-    portEXIT_CRITICAL(&state_lock);
-    if (!active) hw::audio_set_listening(false);
+    hw::audio_request_listening(true);
     xTaskNotifyGive(worker);
-    return active;
+    return true;
 }
 extern "C" void hw_voice_finish(void) {
     portENTER_CRITICAL(&state_lock);
@@ -317,7 +323,7 @@ extern "C" void hw_voice_finish(void) {
         message(status.message, "Finishing the pet phrase.");
     }
     portEXIT_CRITICAL(&state_lock);
-    if (active) { ESP_LOGI(TAG,"finish requested");hw::audio_set_listening(false); xTaskNotifyGive(worker); }
+    if (active) { ESP_LOGI(TAG,"finish requested");hw::audio_request_listening(false); xTaskNotifyGive(worker); }
 }
 extern "C" void hw_voice_cancel(void) {
     portENTER_CRITICAL(&state_lock);
@@ -329,7 +335,11 @@ extern "C" void hw_voice_cancel(void) {
         message(status.message, "Voice input canceled.");
     }
     portEXIT_CRITICAL(&state_lock);
-    if (active) { hw::audio_set_listening(false); xTaskNotifyGive(worker); }
+    if (active) { hw::audio_request_listening(false); xTaskNotifyGive(worker); }
+}
+extern "C" bool hw_voice_quiescent(void) {
+    portENTER_CRITICAL(&state_lock);const bool idle=request==Request::Idle;portEXIT_CRITICAL(&state_lock);
+    return idle&&!hw::audio_capture_active();
 }
 extern "C" bool hw_voice_poll(hw_voice_result_t *result) {
     if (!result) return false;
@@ -352,6 +362,7 @@ extern "C" esp_err_t hw_voice_init(void) { return ESP_ERR_NOT_SUPPORTED; }
 extern "C" bool hw_voice_start(uint32_t) { return false; }
 extern "C" void hw_voice_finish(void) {}
 extern "C" void hw_voice_cancel(void) {}
+extern "C" bool hw_voice_quiescent(void) { return true; }
 extern "C" bool hw_voice_poll(hw_voice_result_t *) { return false; }
 extern "C" hw_voice_status_t hw_voice_status(void) {
     hw_voice_status_t status{};

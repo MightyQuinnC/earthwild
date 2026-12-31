@@ -736,6 +736,7 @@ hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
 }
 
 extern "C" void app_main() {
+  vTaskPrioritySet(nullptr,4); // Input dispatch/game integrity precede rendering, audio and networking.
   hw_board_overnight_boot();
   hw::power_init();
   (void)std::time(nullptr); // Initialize the small libc clock lock before radio/model allocations.
@@ -762,6 +763,7 @@ extern "C" void app_main() {
   const bool audioReady=hw::audio_init();hw::audio_enable(game.settings.soundEnabled);
   const auto voiceInit=hw_voice_init();
   ESP_LOGI(TAG,"Earthwild %s: board=%d saves=%d archive=%d IMU=%d audio=%d voice=%s",esp_app_get_description()->version,hw_board_status().revision,static_cast<int>(savesEnabled.load()),static_cast<int>(archiveAvailable),hw_board_status().imu_available,audioReady,esp_err_to_name(voiceInit));
+  ESP_LOGI(TAG,"Save health: schema=%u residents=%u party=%u lifetime_steps=%llu archive_root=%llu",unsigned(game.version),unsigned(game.monsterCount),unsigned(game.partyCount),static_cast<unsigned long long>(game.totalSteps),static_cast<unsigned long long>(game.archiveHead.sequence));
   if(nvsStatus==ESP_OK&&!networkReady) networkReady=hw::network_init();
   // Link sessions never resume automatically after restart.
   ESP_LOGI(TAG,"UI memory: internal=%u largest=%u PSRAM=%u",static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
@@ -771,10 +773,13 @@ extern "C" void app_main() {
   }
   {
     UiHooks hooks{};hooks.responsive_input=true;hooks.monotonic_us=[]()->std::uint64_t{return esp_timer_get_time();};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.breed_options=[](unsigned char a,unsigned char b){return breedingSpellOptions(game,a,b,archiveAvailable?&familyArchive:nullptr);};hooks.set_clock=setClock;
+    hooks.wifi_status=[](){const auto in=hw::network_status();UiWifiStatus out{};out.enabled=in.wifiEnabled;out.connecting=in.connecting;out.connected=in.connected;out.signal=in.signal;std::memcpy(out.ssid,in.ssid,sizeof(out.ssid));std::memcpy(out.detail,in.wifiDetail,sizeof(out.detail));return out;};
+    hooks.wifi_saved_networks=[](){const auto in=hw::network_saved_networks();UiWifiSaved out{};out.count=in.count;out.revision=in.revision;for(unsigned i=0;i<in.count&&i<6;++i){std::memcpy(out.rows[i].ssid,in.rows[i].ssid,33);out.rows[i].preferred=in.rows[i].preferred;out.rows[i].hidden=in.rows[i].hidden;out.rows[i].secured=in.rows[i].secured;}return out;};
+    hooks.wifi_set_enabled=hw::network_set_enabled;hooks.wifi_connect_saved=hw::network_connect_saved;hooks.wifi_forget_saved=hw::network_forget_saved;hooks.wifi_prefer_saved=hw::network_prefer_saved;hooks.wifi_save_network=[](const char* ssid,const char* password,bool hidden,bool preferred){return hw::network_save_network(ssid,password,hidden,preferred);};
     hooks.wifi_join=connectWifi;hooks.check_updates=[](){hw::network_check_update();};hooks.install_update=installUpdate;
     hooks.update_available=[](){return hw::network_status().update==hw::UpdateStage::Available;};
     hooks.update_sd_selected=hw::network_sd_selected;hooks.update_select_sd=hw::network_select_sd;hooks.update_storage_allowed=hw::network_storage_allowed;hooks.network_status=wifiStatus;hooks.update_status=updateStatus;hooks.cue=cue;
-    hooks.display_brightness=[](){return hw_board_get_brightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){const auto status=hw_board_set_brightness(percent,persist);return status==ESP_OK?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved. Try again.");};
+    hooks.display_brightness=[](){return hw_board_get_brightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){esp_err_t status; if(persist){hw::GuiStorageYield displayYield(hw_ui_begin_io,hw_board_gui_unlock,relockGuiAfterStorage,hw_ui_end_io);status=hw_board_set_brightness(percent,true);}else status=hw_board_set_brightness(percent,false);return status==ESP_OK?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved. Try again.");};
     hooks.display_sleep=[](){setScreen(false);};
     hooks.reset_game=[](){Result r{};if(linkTrades.pending()){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Reconnect your Link to resolve the saved trade first.");return r;}const auto updating=hw::network_status().update;
       if(updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready){r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Finish the update before resetting.");return r;}
@@ -834,6 +839,7 @@ extern "C" void app_main() {
     if(hw::graphics::faulted()){hw_voice_cancel();hw::audio_enable(false);hw_board_motion_pause(true);flushSave();hw::graphics_bootstrap(networkReady);esp_restart();}
     #endif
     if(factoryResetRequested)esp_restart();
+    if(hw::network_update_active()&&(voiceHeld||voiceFinishDeadline||hasPendingVoiceReply)){hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;}
     const auto micros=esp_timer_get_time();
     // Prioritize released touch actions before clock/motion/background work.
     if(hw_board_gui_lock(20)){hw_ui_process_input();hw_board_gui_unlock();}
@@ -862,7 +868,7 @@ extern "C" void app_main() {
           voiceMonster=hw_ui_selected_monster();
           bool nearbyMonster=atHome(game);
           for(unsigned i=0;i<game.partyCount;++i) nearbyMonster=nearbyMonster||game.party[i]==voiceMonster;
-          const bool mayTalk=!(liveLink&&liveLink->active())&&!linkTrades.pending()&&displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&voiceMonster<game.monsterCount&&!game.monsters[voiceMonster].sleeping&&!game.monsters[voiceMonster].hibernating;
+          const bool mayTalk=!hw::network_update_active()&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&voiceMonster<game.monsterCount&&!game.monsters[voiceMonster].sleeping&&!game.monsters[voiceMonster].hibernating;
           hw_board_gui_unlock();
           if(!mayTalk){ESP_LOGW(TAG,"Voice rejected: screen=%d setup=%u saved=%d",static_cast<int>(displayAwake.load()),game.settings.setupComplete,static_cast<int>(savesEnabled.load()));continue;}
           ++voiceSession;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceHeld=hw_voice_start(voiceSession);
@@ -928,14 +934,16 @@ extern "C" void app_main() {
         if(lead.species!=advertisedSpecies||lead.stage!=advertisedStage) {
           hw_nearby_set_pet(lead.species,lead.stage);advertisedSpecies=lead.species;advertisedStage=lead.stage;
         }
-        if(networkReady&&!powerOffRequested&&game.settings.setupComplete&&playerPlatform.profile().clockValid){hw_board_battery_t power{};const bool plugged=hw_board_battery(&power)==ESP_OK&&power.usb_present;const bool safe=releaseTrialConfirmed&&game.battle.phase==BattlePhase::None&&game.event.type==EncounterType::None&&!game.pendingRecruitId&&!hw_ui_growth_active()&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&savesEnabled;hw::network_tick(game.wallMinute,game.settings.bedMinute,game.settings.wakeMinute,!displayAwake,plugged,safe,nightRest);}
+        if(networkReady&&!powerOffRequested&&game.settings.setupComplete&&playerPlatform.profile().clockValid){hw_board_battery_t power{};const bool powerKnown=hw_board_battery(&power)==ESP_OK;const bool plugged=power.usb_present;const bool safe=releaseTrialConfirmed&&game.battle.phase==BattlePhase::None&&game.event.type==EncounterType::None&&!game.pendingRecruitId&&!hw_ui_growth_active()&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&savesEnabled;if(powerKnown)hw::network_tick(game.wallMinute,game.settings.bedMinute,game.settings.wakeMinute,!displayAwake,plugged,safe,nightRest);}
         hw_board_gui_unlock();
       }
+      if(networkReady){hw_board_battery_t external{};if(hw_board_battery(&external)==ESP_OK)hw::network_observe_power(external.usb_present);}
       const auto network=hw::network_status();
       if((network.update!=previousUpdate||network.percent!=previousUpdatePercent||std::strcmp(network.detail,previousUpdateDetail))&&hw_board_gui_lock(100)) {hw_ui_refresh();hw_board_gui_unlock();previousUpdate=network.update;previousUpdatePercent=network.percent;std::snprintf(previousUpdateDetail,sizeof(previousUpdateDetail),"%s",network.detail);}
     }
     if(hw_board_gui_lock(20)) {
       if(liveLink){static unsigned lastLinkRevision=0;liveLink->tick(micros/1000);if(lastLinkRevision!=liveLink->view().revision){lastLinkRevision=liveLink->view().revision;hw_ui_refresh();}}
+      if(voiceHeld){const auto voice=hw_voice_status();hw_ui_voice_status(true,voice.message);}
       hw_ui_tick();const auto updating=hw::network_status().update;
       if(displayAwake&&lv_display_get_default()){
         const bool busy=(liveLink&&liveLink->active())||voiceHeld||hw_ui_growth_active()||powerOffRequested||updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready;
@@ -962,12 +970,12 @@ extern "C" void app_main() {
       lastSaveAttempt=micros;flushSave();
     }
     if(powerOffRequested&&hw_board_gui_lock(100)) {
-      if(hw::powerOffReady(true,motionSteps.pending()!=0,savesEnabled,revision.load(),savedRevision.load())) {
+      if(hw_voice_quiescent()&&hw::powerOffReady(true,motionSteps.pending()!=0,savesEnabled,revision.load(),savedRevision.load())) {
         nearbyEnable(false);hw::audio_enable(false);hw_board_power_off();
       } else if(!savesEnabled) {powerOffRequested=false;hw::audio_play(hw::Sound::Error);}
       hw_board_gui_unlock();
     }
-    if(!(liveLink&&liveLink->active())&&!linkTrades.pending()&&hw::network_status().update==hw::UpdateStage::Ready&&!motionSteps.pending()&&flushSave()&&savedRevision==revision&&hw::network_activate_update()) esp_restart();
+    if(!(liveLink&&liveLink->active())&&!linkTrades.pending()&&hw::network_status().update==hw::UpdateStage::Ready&&hw_voice_quiescent()&&!motionSteps.pending()&&flushSave()&&savedRevision==revision&&hw::network_activate_update()) esp_restart();
     if(!trialConfirmed&&micros>=30000000) {
       esp_ota_img_states_t otaState{};
       const bool pending=esp_ota_get_state_partition(esp_ota_get_running_partition(),&otaState)==ESP_OK&&otaState==ESP_OTA_IMG_PENDING_VERIFY;
@@ -990,7 +998,7 @@ extern "C" void app_main() {
         if(networkReady&&powerKnown)hw::network_tick(game.wallMinute,game.settings.bedMinute,game.settings.wakeMinute,true,power.usb_present,game.battle.phase==BattlePhase::None&&game.event.type==EncounterType::None&&!game.pendingRecruitId&&releaseTrialConfirmed&&savesEnabled&&!(liveLink&&liveLink->active())&&!linkTrades.pending(),true);
         const auto update=hw::network_status();
         const bool networkBusy=update.update==hw::UpdateStage::Checking||update.update==hw::UpdateStage::Downloading||update.update==hw::UpdateStage::Ready;
-        const bool safe=releaseTrialConfirmed&&savesEnabled&&remaining&&playerPlatform.profile().clockValid&&playerPlatform.profile().source==hw::ClockSource::Rtc&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&!networkBusy&&!voiceHeld&&!hw::audio_busy();
+        const bool safe=releaseTrialConfirmed&&savesEnabled&&remaining&&playerPlatform.profile().clockValid&&playerPlatform.profile().source==hw::ClockSource::Rtc&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&!networkBusy&&!voiceHeld&&hw_voice_quiescent()&&!hw::audio_busy();
         if(safe&&flushSave()&&nightRest&&playerPlatform.profile().clockValid&&playerPlatform.profile().source==hw::ClockSource::Rtc&&savedRevision==revision&&hw::network_prepare_deep_sleep()){
           nearbyEnable(false);hw::audio_enable(false);
           const auto sleepResult=hw_board_overnight_sleep(hw::overnightRemainingMapped(game,candidateRawSecond,[](std::int64_t raw){const auto& profile=playerPlatform.profile();const auto utc=raw+profile.rawToUtcSecond;return std::uint64_t(utc/60+hw::utcOffsetMinutes(profile.timeZone,profile.automaticDst,utc));}),powerKnown&&power.usb_present);

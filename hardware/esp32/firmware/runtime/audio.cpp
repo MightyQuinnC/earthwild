@@ -32,12 +32,13 @@ const audio_codec_if_t* chipIf=nullptr;
 std::atomic<bool> enabled{true}, listening{false}, playing{false};
 std::atomic<std::uint32_t> generation{0};
 std::uint32_t currentGeneration=0;
+std::int16_t lastOutputSample=0;
 std::atomic<bool> captureRequested{false};
-bool rxEnabled=false,outputOpen=false;
+std::atomic<bool> rxEnabled{false};bool outputOpen=false;
 bool initialized=false,attempted=false;
 constexpr auto& toneTable=pcm::sine;
 bool combatSound(Sound s){return s==Sound::Hit||s==Sound::Hurt||s==Sound::Fire||s==Sound::Magic||s==Sound::Ice||s==Sound::Heal||s==Sound::Zap||s==Sound::Poison||s==Sound::Shield;}
-struct Cue {Sound sound;unsigned species;unsigned stage=2;PetMood mood=PetMood::Happy;unsigned variation=0;};
+struct Cue {Sound sound;unsigned species;unsigned stage=2;PetMood mood=PetMood::Happy;unsigned variation=0;std::uint32_t generation=0;};
 void releaseChannel(i2s_chan_handle_t& channel) {
   if(!channel) return;
   i2s_chan_info_t info{};
@@ -45,7 +46,7 @@ void releaseChannel(i2s_chan_handle_t& channel) {
   i2s_del_channel(channel);channel=nullptr;
 }
 bool initFailed() {
-  listening=false;captureRequested=false;initialized=false;
+  listening=false;captureRequested=false;initialized=false;outputOpen=false;playing=false;
 #if CONFIG_HEARTHWILD_BOARD_WATCH_206
   if(microphone){esp_codec_dev_delete(microphone);microphone=nullptr;}
   if(microphoneChip){audio_codec_delete_codec_if(microphoneChip);microphoneChip=nullptr;}
@@ -79,6 +80,7 @@ void note(float hz,unsigned duration,float amplitude=2200) {
       samples[i]=static_cast<std::int16_t>(scaled*static_cast<int>(envelope)/1024);
     }
     if(esp_codec_dev_write(codec,samples,count*sizeof(samples[0]))!=ESP_CODEC_DEV_OK) return;
+    lastOutputSample=samples[count-1];
   }
 }
 void impact(unsigned duration,bool hurt){
@@ -87,8 +89,9 @@ void impact(unsigned duration,bool hurt){
   for(unsigned n=0;n<total;n+=256){
     if(!enabled||listening||generation.load()!=currentGeneration)return;
     const unsigned count=std::min(256u,total-n);
-    for(unsigned i=0;i<count;++i){const unsigned t=n+i,left=total-t;random=random*1664525u+1013904223u;phase+=static_cast<std::uint32_t>((hurt?85:145)*(4294967296.0/rate));const int noise=int((random>>19)&8191)-4096;const int tone=toneTable[phase>>24]/12;const int envelope=static_cast<int>(left*1024/total);pcm[i]=static_cast<std::int16_t>((noise/3+tone)*envelope/1024*envelope/1024);}
+    for(unsigned i=0;i<count;++i){const unsigned t=n+i,left=total-t;random=random*1664525u+1013904223u;phase+=static_cast<std::uint32_t>((hurt?85:145)*(4294967296.0/rate));const int noise=int((random>>19)&8191)-4096;const int tone=toneTable[phase>>24]/12;const int envelope=static_cast<int>(std::min(left*1024/total,t*1024/32));pcm[i]=static_cast<std::int16_t>((noise/3+tone)*envelope/1024*envelope/1024);}
     if(esp_codec_dev_write(codec,pcm,count*sizeof(pcm[0]))!=ESP_CODEC_DEV_OK)return;
+    lastOutputSample=pcm[count-1];
   }
 }
 esp_codec_dev_sample_info_t audioFormat(){esp_codec_dev_sample_info_t f{};f.bits_per_sample=16;f.channel=1;f.sample_rate=16000;f.mclk_multiple=256;return f;}
@@ -105,6 +108,10 @@ bool voiceSilence(){
  std::int16_t zeros[240]{};
  for(unsigned i=0;i<7;++i)if(esp_codec_dev_write(codec,zeros,sizeof(zeros))!=ESP_CODEC_DEV_OK)return false;
  return true;
+}
+void finishEffect(){
+ if(lastOutputSample){std::int16_t ramp[128];for(unsigned i=0;i<128;++i)ramp[i]=std::int32_t(lastOutputSample)*(127-int(i))/128;esp_codec_dev_write(codec,ramp,sizeof(ramp));lastOutputSample=0;}
+ voiceSilence();
 }
 void playBanter(const Cue& cue){
  if(!voiceSilence())return;
@@ -157,11 +164,15 @@ void task(void*) {
   Cue cue{};
   for(;;) {
     if(xQueueReceive(queue,&cue,portMAX_DELAY)!=pdTRUE) continue;
-    if(!enabled || listening) continue;
+    if(!enabled || listening || cue.generation!=generation.load()) continue;
     hw::PowerBoost performance;
     xSemaphoreTake(captureMutex,portMAX_DELAY);
-    if(!enabled||listening||!openOutput(cue.sound==Sound::Banter||cue.sound==Sound::Title||cue.sound==Sound::KitchenDone)){xSemaphoreGive(captureMutex);continue;}
-    playing=true;currentGeneration=generation.load();
+    if(!enabled||listening||cue.generation!=generation.load()||!openOutput(true)){xSemaphoreGive(captureMutex);continue;}
+    // A Stop/screen transition may arrive while codec setup is in progress.
+    if(cue.generation!=generation.load()||!enabled||listening){closeOutput();xSemaphoreGive(captureMutex);continue;}
+    playing=true;currentGeneration=cue.generation;lastOutputSample=0;
+    const bool phrase=cue.sound==Sound::Banter||cue.sound==Sound::Title||cue.sound==Sound::KitchenDone;
+    if(!phrase)esp_codec_dev_set_out_mute(codec,false);
     const float voice=420.0f+(cue.species*83u)%620;
     switch(cue.sound) {
       case Sound::Banter:playBanter(cue);break;
@@ -188,6 +199,9 @@ void task(void*) {
         break;
       }
     }
+    // DAC writes are queued. Drain a full DMA ring before closing ordinary
+    // effects too, so short battle/level-up notes keep their complete tails.
+    if(!phrase){finishEffect();esp_codec_dev_set_out_mute(codec,true);}
     closeOutput();playing=false;
     xSemaphoreGive(captureMutex);
   }
@@ -252,19 +266,20 @@ bool audio_init() {
 #endif
   closeOutput();rxEnabled=false;
   captureMutex=xSemaphoreCreateMutex();
-  queue=xQueueCreate(8,sizeof(Cue));
+  queue=xQueueCreate(1,sizeof(Cue));
   if(!captureMutex||!queue) return initFailed();
-  initialized=xTaskCreate(task,"pet_audio",4096,nullptr,3,nullptr)==pdPASS;
+  initialized=xTaskCreate(task,"pet_audio",4096,nullptr,2,nullptr)==pdPASS;
   if(!initialized) return initFailed();
   return initialized;
 }
-void audio_enable(bool yes) { enabled=yes;if(!yes&&queue)xQueueReset(queue); }
-void audio_play(Sound sound,unsigned species) { if(sound==Sound::Stop){audio_stop();return;}if(enabled&&queue&&!listening){if(combatSound(sound)){++generation;xQueueReset(queue);}Cue cue{sound,species};xQueueSend(queue,&cue,0);} }
-void audio_banter(unsigned species,unsigned stage,PetMood mood,unsigned variation){if(enabled&&queue&&!listening&&!playing){Cue cue{Sound::Banter,species,stage,mood,variation};xQueueSend(queue,&cue,0);}}
+void audio_enable(bool yes) { enabled=yes;if(!yes)audio_stop(); }
+void audio_play(Sound sound,unsigned species) { if(sound==Sound::Stop){audio_stop();return;}if(enabled&&queue&&!listening){if(combatSound(sound)){++generation;xQueueReset(queue);}Cue cue{sound,species};cue.generation=generation.load();xQueueOverwrite(queue,&cue);} }
+void audio_banter(unsigned species,unsigned stage,PetMood mood,unsigned variation){if(enabled&&queue&&!listening&&!playing&&uxQueueMessagesWaiting(queue)==0){Cue cue{Sound::Banter,species,stage,mood,variation};cue.generation=generation.load();xQueueOverwrite(queue,&cue);}}
 void audio_stop() {++generation;if(queue)xQueueReset(queue);}
+void audio_request_listening(bool yes){captureRequested=yes;listening=yes&&initialized;if(yes)audio_stop();}
+bool audio_capture_active(){return rxEnabled.load();}
 void audio_set_listening(bool yes) {
-  captureRequested=yes;listening=yes&&initialized;
-  if(yes&&queue)xQueueReset(queue);
+  audio_request_listening(yes);
   if(!initialized) return;
   // No GUI/game/model lock is acquired here. The reader never holds this mutex.
   // IDF disable marks RX stopped before waiting for the current bounded read.

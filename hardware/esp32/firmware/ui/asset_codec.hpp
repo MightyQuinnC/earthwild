@@ -29,9 +29,12 @@ inline unsigned cached_bytes = 0,access_counter=0,decode_count=0,cache_hits=0;
 inline const lv_image_dsc_t *image(Asset &asset) {
   asset.last_use=++access_counter;
   if (asset.decoded){++cache_hits;return &asset.descriptor;}
-  const unsigned pixels = unsigned(asset.width) * asset.height;
-  const unsigned bytes = pixels * (asset.raw_format==3?4u:asset.alpha?3u:2u);
-  if (!pixels || bytes > runtime_bitmap_budget || cached_bytes > runtime_bitmap_budget - bytes)
+  const std::uint64_t pixelsWide=std::uint64_t(asset.width)*asset.height;
+  const auto bytesWide=pixelsWide*(asset.raw_format==3?4u:asset.alpha?3u:2u);
+  if (!pixelsWide || !asset.encoded_size || asset.raw_format>3 || bytesWide>runtime_bitmap_budget || cached_bytes>runtime_bitmap_budget-bytesWide)
+    return nullptr;
+  const unsigned pixels=static_cast<unsigned>(pixelsWide),bytes=static_cast<unsigned>(bytesWide);
+  if ((asset.raw_format==1&&asset.alpha)||(asset.raw_format==2&&!asset.alpha))
     return nullptr;
 #ifdef ESP_PLATFORM
   auto *data =
@@ -41,8 +44,15 @@ inline const lv_image_dsc_t *image(Asset &asset) {
 #endif
   if (!data)
     return nullptr;
-  SourceBytes source(asset.encoded,asset.encoded_size);
-  if(!source.data){
+  // Raw external frames can be read straight into their final PSRAM buffer.
+  // Keeping a second full encoded frame temporarily used twice their RAM.
+  bool direct=false,loaded=false;
+#ifdef HW_SD_GRAPHICS
+  direct=asset.raw_format&&asset.encoded.external_id();
+  if(direct&&asset.encoded_size==bytes)loaded=hw::graphics::read(asset.encoded.external_id(),data,bytes);
+#endif
+  SourceBytes source(direct?Source{}:asset.encoded,direct?0:asset.encoded_size);
+  if(direct?!loaded:!source.data){
 #ifdef ESP_PLATFORM
     heap_caps_free(data);
 #else
@@ -50,12 +60,12 @@ inline const lv_image_dsc_t *image(Asset &asset) {
 #endif
     return nullptr;
   }
-  const auto *cursor = source.data;
+  const auto *cursor = direct?data:source.data;
   const auto *end = cursor + asset.encoded_size;
   unsigned at = 0;
   const unsigned channels = asset.alpha ? 3u : 2u;
   bool valid = true;
-  if(asset.raw_format){if(asset.encoded_size==bytes){std::memcpy(data,cursor,bytes);cursor=end;at=pixels;}else valid=false;}
+  if(asset.raw_format){if(asset.encoded_size==bytes){if(!direct)std::memcpy(data,cursor,bytes);cursor=end;at=pixels;}else valid=false;}
   while (!asset.raw_format && cursor < end && at < pixels) {
     const unsigned tag = *cursor++, count = tag & 127u;
     const unsigned needed = (tag & 128u) ? channels : count * channels;

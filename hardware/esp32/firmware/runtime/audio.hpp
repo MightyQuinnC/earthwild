@@ -10,7 +10,10 @@ void audio_enable(bool);
 void audio_play(Sound,unsigned species=0);
 void audio_banter(unsigned species,unsigned stage,PetMood mood,unsigned variation);
 void audio_stop();
+// Request gate is nonblocking; codec setup/teardown stays in the voice worker.
+void audio_request_listening(bool);
 void audio_set_listening(bool);
+bool audio_capture_active();
 bool audio_busy();
 bool audio_read(std::int16_t* samples,std::size_t count);
 }

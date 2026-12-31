@@ -4,6 +4,7 @@ namespace hw {
 enum class UpdateStage : std::uint8_t { Unconfigured, Idle, Checking, Current, Available, Downloading, Ready, Failed };
 struct NetworkStatus {
   bool connected, configured, radioActive;
+  bool wifiEnabled=false,connecting=false;std::int8_t signal=-127;
   UpdateStage update;
   unsigned percent;
   char ssid[33], version[32], detail[96];
@@ -11,6 +12,15 @@ struct NetworkStatus {
 };
 struct WifiScanRow { char ssid[33]{}; int8_t signal=0; bool secured=false; };
 struct WifiScan { WifiScanRow rows[12]{}; uint32_t revision=0; uint8_t count=0; bool scanning=false, failed=false; };
+struct WifiSavedRow {char ssid[33]{};bool preferred=false,hidden=false,secured=false;};
+struct WifiSavedNetworks {WifiSavedRow rows[6]{};std::uint32_t revision=0;std::uint8_t count=0;};
+WifiSavedNetworks network_saved_networks();
+bool network_set_enabled(bool);
+void network_observe_power(bool);
+bool network_connect_saved(unsigned);
+bool network_forget_saved(unsigned);
+bool network_prefer_saved(unsigned);
+bool network_save_network(const char*,const char*,bool hidden,bool preferred=true);
 bool network_scan();
 WifiScan network_scan_status();
 // UI calls are nonblocking. One worker owns network/download operations.
@@ -34,5 +44,5 @@ bool network_activate_update();
 bool network_prepare_deep_sleep();
 // Bootstrap artwork download uses saved Wi-Fi and never changes game saves.
 bool network_prepare_graphics(bool automatic=false);
-constexpr std::uint32_t kReleaseBuild=128;
+constexpr std::uint32_t kReleaseBuild=129;
 }

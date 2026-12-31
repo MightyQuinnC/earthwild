@@ -1,98 +1,98 @@
-"""Exercise actual session helpers against a fake radio and clock."""
+"""Compile real manager/OTA entry points with a deterministic fake router and RTOS.
+Credentials in this fixture are synthetic; no hardware or saved player files are read.
+"""
 from pathlib import Path
 import subprocess,tempfile,sys
-root=Path(__file__).resolve().parents[1];source=(Path(sys.argv[1])if len(sys.argv)>1 else root/'runtime/network.cpp').read_text()
+root=Path(__file__).resolve().parents[1]
+source=(Path(sys.argv[1]) if len(sys.argv)>1 else root/'runtime/network.cpp').read_text()
 def take(name):
  start=source.index(name);begin=source.index('{',start);depth=1;end=begin+1
  while depth:depth+=(source[end]=='{')-(source[end]=='}');end+=1
  return source[start:end]
 code=r'''
+#include "network.hpp"
+#include "wifi_profiles.hpp"
+#include "wifi_retry.hpp"
+#include "wifi_session_policy.hpp"
+#include "update_activity.hpp"
+#include "update_track.hpp"
 #include <atomic>
 #include <cassert>
 #include <cstdio>
+#include <cstring>
+#include <string>
 #include <vector>
-#include "wifi_retry.hpp"
-#include "update_activity.hpp"
-using hw::WifiJoinAction;hw::UpdateActivity updateActivity;std::atomic<unsigned> disconnectReason{0};
-#include "update_track.hpp"
-#include "night_update_policy.hpp"
-using hw::updateTrack;using hw::updateStorageAllowed;using hw::NightUpdatePolicy;
-NightUpdatePolicy nightPolicy;std::uint64_t completedAutoSlot=~std::uint64_t(0);void* bsp_sdcard=nullptr;void* staged=nullptr;struct Release{} release;
-bool compiledSd=false,selectedSd=false,jobSd=false;
-#include "wifi_session_policy.hpp"
-using hw::WifiRetry;using hw::wifiConnectBudgetMs;using hw::automaticUpdateNight;
-std::atomic<bool> externalPower{false},autoJob{false},autoPending{false},autoInstallAllowed{false},stagedAutomatic{false};
-std::uint64_t lastAutoNight=~std::uint64_t(0),chargeRetryAt=0;
-bool network_check_update(bool automatic=false);bool network_install_update(bool automatic=false);
-int reconnectTimer=1;void esp_timer_stop(int){}
-using nvs_handle_t=int;constexpr int NVS_READWRITE=1;
-std::uint64_t storedSlot=~std::uint64_t(0);unsigned commits=0;int nvs_open(const char*,int,int*){return 0;}void nvs_set_u64(int,const char*,std::uint64_t value){storedSlot=value;}void nvs_commit(int){++commits;}void nvs_close(int){}
+namespace hw {
 #define portENTER_CRITICAL(...) ((void)0)
 #define portEXIT_CRITICAL(...) ((void)0)
+ #define ESP_LOGI(...) ((void)0)
 #define ESP_LOGW(...) ((void)0)
 #define ESP_LOGE(...) ((void)0)
 #define CONFIG_HW_UPDATE_URL "https://example.invalid/manifest.json"
 #define pdMS_TO_TICKS(x) (x)
 #define xTaskCreateWithCaps(...) launchMock()
-#define xTaskCreate(code,name,stack,...) launchInternalMock(stack)
-constexpr int ESP_OK=0,ESP_ERR_WIFI_NOT_STARTED=2,WIFI_PS_NONE=0,WIFI_PS_MIN_MODEM=1,WIFI_PS_MAX_MODEM=2,pdPASS=1;
-enum class UpdateStage {Idle,Checking,Current,Available,Failed,Downloading,Ready};
-struct NetworkStatus{bool connected=false,configured=true,radioActive=false;UpdateStage update=UpdateStage::Available;char wifiDetail[96]{};}status;
-struct Scan{bool scanning=false,failed=false;unsigned revision=0;}scanStatus;
-std::atomic<bool> radioReady{false},idleRadio{false},worker{false},scanning{false};
-std::atomic<int> appliedRadioMode{-1};std::atomic<std::int64_t> setupDeadline{0};bool sntpReady=false,restAutoChecked=false;
-WifiRetry retry;int mode=0,modeCalls=0,connectCalls=0,launches=0,scanStops=0;bool failStop=false,failLaunch=false,failPower=false;
-std::int64_t clockUs=0,connectAt=-1;std::vector<int> shutdown;
-int esp_wifi_set_ps(int value){++modeCalls;if(failPower)return -1;mode=value;return ESP_OK;}
-int esp_wifi_disconnect(){shutdown.push_back(1);return ESP_OK;}
-int esp_wifi_stop(){shutdown.push_back(2);return failStop?-7:ESP_OK;}
-void esp_netif_sntp_deinit(){shutdown.push_back(3);}
-int esp_wifi_scan_stop(){++scanStops;return ESP_OK;}
-int esp_wifi_connect(){++connectCalls;return ESP_OK;}
+#define xTaskCreate(...) launchMock()
+constexpr int ESP_OK=0,ESP_ERR_WIFI_NOT_STARTED=2,pdPASS=1,pdTRUE=1,WIFI_PS_NONE=0,WIFI_PS_MIN_MODEM=1,WIFI_PS_MAX_MODEM=2;
+WifiRetry retry;NetworkStatus status{};WifiScan scanStatus{};WifiBook savedWifi;WifiPowerPolicy wifiPower;UpdateActivity updateActivity;
+std::atomic<bool> externalPower{false},autoJob{false},autoPending{false},autoInstallAllowed{false},stagedAutomatic{false},updateRequestQueued{false},joinFailed{false},sleepPrepared{false},worker{false},scanning{false},radioReady{false},idleRadio{false};
+std::atomic<int> appliedRadioMode{-1};std::atomic<unsigned> managerEpoch{0},disconnectReason{0};bool sntpReady=false;
+std::uint32_t savedRevision=1;char forcedSsid[33]{};bool compiledSd=false,selectedSd=false,jobSd=false;void* bsp_sdcard=nullptr;void* staged=nullptr;struct Release{}release;
+enum class WifiCommandKind {Save,Forget,Prefer,Connect,Scan,Reconnect,CheckUpdate,InstallUpdate};struct WifiCommand{WifiCommandKind kind;char ssid[33]{},password[64]{};bool hidden=false,preferred=false,automatic=false;};
+std::vector<WifiCommand> commands;void* wifiCommands=&commands;
+int xQueueSend(void*,const WifiCommand* c,int){if(commands.size()==8)return 0;commands.push_back(*c);return pdTRUE;}
+std::int64_t clockUs=0,connectAt=-1;unsigned connectCalls=0,launches=0,shutdowns=0;bool failLaunch=false,routerFailure=false;
+std::string chosen;std::vector<std::string> attempted;
+struct wifi_scan_config_t{bool show_hidden=false;};
+int esp_wifi_scan_start(wifi_scan_config_t*,bool){return ESP_OK;}
+int esp_wifi_set_ps(int mode){appliedRadioMode=mode;return ESP_OK;}
+int esp_wifi_disconnect(){++shutdowns;status.connected=false;connectAt=-1;return ESP_OK;}
+int esp_wifi_stop(){radioReady=false;return ESP_OK;}
+void esp_netif_sntp_deinit(){}
+int esp_wifi_connect(){++connectCalls;attempted.push_back(chosen);joinFailed=routerFailure||chosen=="Bad";connectAt=!joinFailed?clockUs+300000:-1;return ESP_OK;}
+const char* esp_err_to_name(int){return "fake error";}
 std::int64_t esp_timer_get_time(){return clockUs;}
 void vTaskDelay(unsigned ticks){clockUs+=ticks*1000;}
 int launchMock(){++launches;return failLaunch?0:pdPASS;}
-int launchInternalMock(unsigned bytes){return bytes<=7680?launchMock():0;}
-NetworkStatus network_status(){if(connectAt>=0&&clockUs/1000>=connectAt)status.connected=true;return status;}
-void stage(UpdateStage next,const char*){status.update=next;}
-void wifiDetail(const char* text){std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",text);}
-bool prepareSavedStation(){return true;}
-const char* joinFailure(){return "Router unavailable";}
-const char* esp_err_to_name(int){return "fake SDK error";}
 bool startRadio(){radioReady=true;sntpReady=true;status.radioActive=true;return true;}
-'''+ '\n'.join(take(x)for x in ['void applyRadioPower()', 'bool stopRadio()', 'void finishWorker()', 'bool claimWorker()', 'bool connectSaved()', 'void reconnect(void*)', 'void network_set_idle(bool idle)', 'bool network_storage_allowed(bool sd)', 'bool network_select_sd(bool sd)', 'bool network_check_update(bool automatic)', 'bool network_install_update(bool automatic)', 'void network_tick(', 'bool network_prepare_deep_sleep()']).replace('bool overnightRest){','bool overnightRest=false){')+r'''
-int main(){
- hw::StepInbox steps;updateActivity.bind(steps);
- network_set_idle(true);assert(!modeCalls);radioReady=true;network_set_idle(false);assert(mode==WIFI_PS_MIN_MODEM);network_set_idle(true);assert(mode==WIFI_PS_MAX_MODEM);const auto before=modeCalls;network_set_idle(true);assert(modeCalls==before);
- worker=true;status.connected=status.radioActive=true;sntpReady=true;finishWorker();assert(!worker&&!radioReady&&!status.connected&&!status.radioActive&&status.configured&&status.update==UpdateStage::Available);assert((shutdown==std::vector<int>{1,2,3}));const auto count=shutdown.size();stopRadio();assert(shutdown.size()==count);
- worker=true;connectAt=300;clockUs=0;assert(connectSaved()&&clockUs==300000);finishWorker();assert(!radioReady&&status.configured);
- status.connected=false;connectAt=-1;clockUs=0;worker=true;const auto previous=connectCalls;assert(!connectSaved()&&clockUs==wifiConnectBudgetMs*1000&&connectCalls==previous+3);finishWorker();assert(!radioReady);
- worker=true;radioReady=true;sntpReady=true;failStop=true;finishWorker();assert(!worker&&radioReady&&sntpReady);failStop=false;reconnect(nullptr);assert(!radioReady&&!sntpReady);
- radioReady=true;setupDeadline=1000;clockUs=500000;reconnect(nullptr);assert(radioReady);worker=true;clockUs=2000000;reconnect(nullptr);assert(radioReady);worker=false;scanning=true;scanStatus.scanning=true;reconnect(nullptr);assert(scanStops==1&&!scanning&&!scanStatus.scanning&&scanStatus.failed&&!radioReady);
- status.update=UpdateStage::Available;assert(network_install_update()&&worker&&updateActivity.paused());steps.credit();assert(!steps.pending());assert(!network_install_update());finishWorker();assert(!updateActivity.paused());assert(!radioReady);status.connected=false;assert(network_check_update()&&worker&&updateActivity.paused());finishWorker();assert(!updateActivity.paused());assert(!radioReady);failLaunch=true;assert(!network_check_update()&&!worker&&!radioReady&&status.update==UpdateStage::Failed&&!updateActivity.paused());failLaunch=false;
- // Explicit Wi-Fi setup remains connected until its short setup lease expires.
- externalPower=false;autoJob=false;clockUs=1000000;setupDeadline=120000;radioReady=true;worker=true;status.connected=true;finishWorker();assert(radioReady&&status.connected&&!worker);reconnect(nullptr);assert(radioReady);
- externalPower=true;network_tick(20000*1440ull+840,1320,360,false,false,true);assert(radioReady&&!externalPower);
- clockUs=121000000;reconnect(nullptr);assert(!radioReady&&!setupDeadline);
- // Automatic work never inherits a manual setup lease; deep sleep always closes it.
- clockUs=0;setupDeadline=120000;autoJob=true;worker=true;radioReady=true;finishWorker();assert(!radioReady&&!setupDeadline);autoJob=false;
- setupDeadline=120000;radioReady=true;status.update=UpdateStage::Idle;assert(network_prepare_deep_sleep()&&!radioReady&&!setupDeadline);
- status.update=UpdateStage::Available;setupDeadline=120000;assert(network_install_update()&&worker&&!setupDeadline);finishWorker();assert(!radioReady);
- status.configured=false;assert(!network_check_update()&&!worker);status.configured=true;scanning=true;assert(!network_check_update()&&!worker);scanning=false;
- externalPower=true;worker=true;radioReady=true;status.connected=status.radioActive=true;finishWorker();assert(!worker&&radioReady&&status.connected);externalPower=false;reconnect(nullptr);assert(!radioReady);
- status.configured=true;status.update=UpdateStage::Idle;clockUs=0;chargeRetryAt=0;network_tick(20000*1440ull+840,1320,360,false,true,true);assert(worker&&externalPower&&!autoJob);finishWorker();status.connected=true;radioReady=true;status.radioActive=true;network_tick(20000*1440ull+1320,1320,360,true,true,true);assert(worker&&autoJob&&autoPending&&completedAutoSlot==~std::uint64_t(0));finishWorker();status.update=UpdateStage::Available;network_tick(20000*1440ull+1321,1320,360,true,true,true);assert(worker&&autoJob&&autoPending);network_tick(20000*1440ull+1322,1320,360,true,false,true);finishWorker();assert(!radioReady&&!externalPower);assert(network_check_update(false)&&worker&&!autoJob);finishWorker();
-
- // Failed checks are not marked complete or allowed to sleep away retries.
- autoPending=false;worker=false;compiledSd=true;bsp_sdcard=reinterpret_cast<void*>(1);selectedSd=false;status.configured=true;status.connected=true;status.update=UpdateStage::Idle;clockUs=0;nightPolicy={};completedAutoSlot=~std::uint64_t(0);
- network_tick(20001*1440ull+1320,1320,360,true,true,true);assert(worker&&autoPending&&jobSd);finishWorker();status.update=UpdateStage::Failed;network_tick(20001*1440ull+1320,1320,360,true,true,true);assert(!worker&&autoPending&&!network_prepare_deep_sleep());const auto retryAt=nightPolicy.retryAt;clockUs=59000000;network_tick(20001*1440ull+1320,1320,360,true,true,true);assert(!worker&&nightPolicy.retryAt==retryAt);clockUs=60000000;network_tick(20001*1440ull+1321,1320,360,true,true,true);assert(worker&&jobSd);finishWorker();status.update=UpdateStage::Available;network_tick(20001*1440ull+1321,1320,360,true,true,true);assert(worker&&autoPending);finishWorker();status.update=UpdateStage::Failed;network_tick(20001*1440ull+1321,1320,360,true,true,true);assert(!worker&&!network_prepare_deep_sleep());clockUs=240000000;network_tick(20001*1440ull+1324,1320,360,true,true,true);assert(worker);finishWorker();status.update=UpdateStage::Current;network_tick(20001*1440ull+1324,1320,360,true,true,true);assert(!autoPending&&completedAutoSlot==(20001*1440ull+1324)/30);assert(network_prepare_deep_sleep());assert(storedSlot==completedAutoSlot&&commits==1);nightPolicy={};completedAutoSlot=storedSlot;status.update=UpdateStage::Idle;status.connected=true;network_tick(20001*1440ull+1325,1320,360,true,true,true);assert(!worker&&!autoPending&&commits==1);network_tick(20001*1440ull+1350,1320,360,true,true,true);assert(worker&&autoPending);finishWorker();network_tick(20001*1440ull+1350,1320,360,true,false,true);assert(!autoPending&&!radioReady);
- // Wrong storage is rejected in the updater even if a caller bypasses the UI.
- assert(!network_storage_allowed(false)&&network_storage_allowed(true)&&!network_select_sd(false));bsp_sdcard=nullptr;assert(!network_storage_allowed(false)&&!network_storage_allowed(true));status.update=UpdateStage::Available;assert(!network_install_update(false)&&status.update==UpdateStage::Failed);compiledSd=false;assert(network_storage_allowed(false)&&!network_storage_allowed(true));autoPending=false;autoInstallAllowed=false;
- // A complete image must remain Ready until save/activation, never rechecked.
- compiledSd=true;bsp_sdcard=reinterpret_cast<void*>(1);worker=false;autoPending=true;stagedAutomatic=true;staged=reinterpret_cast<void*>(2);status.update=UpdateStage::Ready;updateActivity.begin(clockUs);worker=true;finishWorker();assert(updateActivity.paused());const auto beforeReady=launches;network_tick(20001*1440ull+1352,1320,360,true,true,true);assert(status.update==UpdateStage::Ready&&!worker&&launches==beforeReady&&staged);assert(!network_check_update());network_tick(20001*1440ull+1352,1320,360,true,false,true);assert(status.update==UpdateStage::Available&&!staged&&!autoPending&&!stagedAutomatic&&!updateActivity.paused()&&network_prepare_deep_sleep());compiledSd=false;bsp_sdcard=nullptr;
-
- worker=true;assert(!network_prepare_deep_sleep());worker=false;status.update=UpdateStage::Downloading;assert(!network_prepare_deep_sleep());status.update=UpdateStage::Idle;radioReady=true;assert(network_prepare_deep_sleep()&&!radioReady&&!worker);
- puts("PASS half-hour night checks, failed-check/download backoff and retry, deferred sleep until completion, SD-only guard; charger connection retained, unplug shuts down, bedtime auto check/install gates, manual battery checks, actual session radio shutdown/idempotence/retry, saved credentials and offer retained; offline manual check/install launch; bounded 90-second connection with three stalled-attempt resets; update begin/finish/failure/Ready motion pause, setup timeout/hung scan cleanup and no shutdown during worker");
-}
+bool configureStation(const WifiCredential& profile){chosen=profile.ssid;return true;}
+void wifiDetail(const char* s){std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",s);}
+const char* joinFailure(){return "Router unavailable";}
+NetworkStatus network_status(){if(connectAt>=0&&clockUs>=connectAt)status.connected=true;auto copy=status;copy.wifiEnabled=wifiPower.enabled();return copy;}
+WifiScan network_scan_status(){return scanStatus;}
+bool wifiWanted(){return wifiPower.enabled();}
+void stage(UpdateStage next,const char*,unsigned=0){status.update=next;}
 '''
-with tempfile.TemporaryDirectory()as d:
- p=Path(d);(p/'test.cpp').write_text(code);subprocess.run(['clang++','-std=c++17','-Wall','-Wextra','-Werror','-I'+str(root/'runtime'),str(p/'test.cpp'),'-o',str(p/'test')],check=True);subprocess.run([str(p/'test')],check=True)
+code+='\n'.join(take(name) for name in ['bool enqueueWifi(', 'bool queueUpdate(', 'void applyRadioPower()', 'bool stopRadio()', 'void finishWorker()', 'bool claimWorker()', 'bool connectSaved()', 'WifiSavedNetworks network_saved_networks()', 'bool network_set_enabled(', 'void network_observe_power(', 'bool network_scan()', 'bool network_save_network(', 'bool savedCommand(', 'bool network_connect_saved(', 'bool network_forget_saved(', 'bool network_prefer_saved(', 'bool network_reconnect()', 'bool network_storage_allowed(', 'bool network_select_sd(', 'bool network_check_update(', 'bool network_install_update('])
+code+=r'''
+int exercise(){
+ StepInbox inbox;updateActivity.bind(inbox);status.configured=true;status.update=UpdateStage::Idle;
+ network_observe_power(true);assert(network_status().wifiEnabled&&externalPower);network_observe_power(false);assert(!network_status().wifiEnabled);
+ assert(network_set_enabled(true));for(unsigned i=0;i<1000;++i){clockUs+=1000000;network_observe_power(false);}assert(network_status().wifiEnabled);network_observe_power(true);network_observe_power(false);assert(!network_status().wifiEnabled);
+ assert(network_set_enabled(false));network_observe_power(true);assert(network_status().wifiEnabled);assert(network_set_enabled(false)&&!network_status().wifiEnabled);network_observe_power(false);network_observe_power(true);assert(network_status().wifiEnabled);
+ assert(savedWifi.save("Bad","synthetic-secret",false,true)&&savedWifi.save("Good","synthetic-other",false,false));scanStatus.count=2;std::strcpy(scanStatus.rows[0].ssid,"Bad");scanStatus.rows[0].signal=-30;std::strcpy(scanStatus.rows[1].ssid,"Good");scanStatus.rows[1].signal=-40;
+ worker=true;assert(connectSaved()&&attempted.size()==2&&attempted[0]=="Bad"&&attempted[1]=="Good");assert(!status.connecting&&savedWifi.count==2&&!std::strcmp(savedWifi.rows[0].password,"synthetic-secret"));finishWorker();assert(radioReady&&!worker);
+ network_observe_power(false);worker=true;finishWorker();assert(!radioReady&&!status.connected&&savedWifi.count==2);
+ auto snapshot=network_saved_networks();assert(snapshot.count==2&&snapshot.rows[0].preferred&&snapshot.rows[0].secured);assert(network_connect_saved(1)&&!std::strcmp(commands.back().ssid,"Good"));savedWifi.forget("Bad");assert(!std::strcmp(commands.back().ssid,"Good"));assert(!network_connect_saved(5));
+ commands.clear();assert(network_save_network("Hidden","synthetic-password",true,true));assert(commands.back().kind==WifiCommandKind::Save&&commands.back().hidden&&commands.back().preferred);assert(network_scan()&&scanStatus.scanning);assert(network_reconnect());assert(network_prefer_saved(0));assert(network_forget_saved(0));
+ for(unsigned i=0;i<3;++i)assert(network_reconnect());const auto pending=commands.size();assert(pending==8&&!network_reconnect()&&commands.size()==pending);commands.clear();
+ assert(network_set_enabled(false));status.update=UpdateStage::Idle;assert(network_check_update()&&worker&&updateActivity.paused());inbox.credit();assert(!inbox.pending());status.update=UpdateStage::Available;finishWorker();assert(!worker&&!updateActivity.paused()&&network_status().wifiEnabled);
+ assert(network_install_update()&&worker&&updateActivity.paused());status.update=UpdateStage::Ready;finishWorker();assert(updateActivity.paused()&&!worker&&!network_set_enabled(true)&&!network_save_network("X","",false));assert(!network_check_update());updateActivity.finish(clockUs);status.update=UpdateStage::Failed;
+ failLaunch=true;assert(!network_check_update()&&!worker&&!updateActivity.paused());failLaunch=false;
+ // A temporary router failure leaves both the secret and enabled intent intact.
+ network_set_enabled(true);status.connected=false;connectAt=-1;worker=true;routerFailure=true;assert(!connectSaved());finishWorker();assert(network_status().wifiEnabled&&savedWifi.count==1);routerFailure=false;worker=true;assert(connectSaved());finishWorker();assert(status.connected);
+
+ status.connected=false;connectAt=-1;commands.clear();status.update=UpdateStage::Idle;worker=true;inbox.credit();assert(network_check_update()&&updateRequestQueued&&updateActivity.paused()&&!inbox.pending());assert(commands.size()==1&&commands.back().kind==WifiCommandKind::CheckUpdate);assert(network_check_update()&&commands.size()==1);finishWorker();assert(!worker&&updateActivity.paused());assert(updateRequestQueued.exchange(false));assert(network_check_update()&&worker&&updateActivity.paused());status.update=UpdateStage::Available;finishWorker();assert(!updateActivity.paused());commands.clear();
+ worker=true;assert(network_install_update()&&updateRequestQueued&&updateActivity.paused());finishWorker();assert(updateActivity.paused());assert(updateRequestQueued.exchange(false));assert(network_install_update()&&worker);status.update=UpdateStage::Failed;finishWorker();assert(!updateActivity.paused());commands.clear();
+ worker=true;status.update=UpdateStage::Idle;assert(network_check_update()&&updateActivity.paused());assert(network_set_enabled(false)&&!updateRequestQueued&&!updateActivity.paused());finishWorker();assert(!radioReady&&!network_status().wifiEnabled);commands.clear();
+ puts("PASS real Wi-Fi manager API: preferred failure falls back to available network; incorrect password/recovery retains credentials; charger/manual ON/OFF semantics; redacted saved list, stable queued SSIDs, bounded queue, hidden networks, low-memory OTA failure and motion pause lifecycle");return 0;
+}
+}
+int main(){return hw::exercise();}
+'''
+with tempfile.TemporaryDirectory() as d:
+ p=Path(d);(p/'test.cpp').write_text(code)
+ subprocess.run(['clang++','-std=c++17','-Wall','-Wextra','-Werror','-fsanitize=undefined','-I'+str(root/'runtime'),str(p/'test.cpp'),'-o',str(p/'test')],check=True)
+ subprocess.run([str(p/'test')],check=True)
+ subprocess.run(['clang++','-std=c++17','-O1','-Wall','-Wextra','-Werror','-fsanitize=undefined',str(root/'tests/wifi_profiles_tests.cpp'),'-o',str(p/'profiles')],check=True)
+ subprocess.run([str(p/'profiles')],check=True)
+subprocess.run([sys.executable,str(root/'tests/wifi_init_tests.py')],check=True)

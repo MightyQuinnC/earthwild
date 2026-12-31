@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <limits>
 #include <memory>
+#include <new>
 namespace hw {
 struct CatalogItem {const char* name;const char* detail;unsigned stars,category,price;};
 inline constexpr CatalogItem catalogItems[]={
@@ -86,7 +87,8 @@ inline hearthwild::Result catalogAddSteps(hearthwild::State& s,PlatformProfile& 
  using namespace hearthwild;
  if(!p.lureSteps&&!p.xpSteps)return addSteps(s,catalogStepCredit(p,s,raw),archive,paused,catalogEncounterRate(p,s));
  if(raw>2000000u)return catalogError(Error::Invalid,"Too many steps in one batch.");
- std::unique_ptr<State> before(new State);Result total{};
+ if(!raw)return {};
+ std::unique_ptr<State> before(new(std::nothrow) State);if(!before)return catalogError(Error::Capacity,"Not enough memory for walking. Steps remain queued.");Result total{};
  while(raw){*before=s;const bool counted=p.lureSteps||p.xpSteps;const unsigned batch=counted?1:raw;
   auto r=addSteps(s,catalogStepCredit(p,s,batch),archive,paused,catalogEncounterRate(p,s));if(!r)return r;
   applyCatalogProgress(*before,s,p,r);

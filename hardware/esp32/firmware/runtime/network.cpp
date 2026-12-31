@@ -6,6 +6,7 @@
 #error "Updates must never format an SD card"
 #endif
 #include "wifi_retry.hpp"
+#include "wifi_profiles.hpp"
 #include "update_activity.hpp"
 #include "wifi_session_policy.hpp"
 #include "nvs.h"
@@ -33,8 +34,10 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_wifi.h"
+#include "esp_wifi_default.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/queue.h"
 #include "freertos/idf_additions.h"
 #include "mbedtls/base64.h"
 #include "mbedtls/pk.h"
@@ -53,16 +56,49 @@ NetworkStatus status{};
 UpdateActivity updateActivity;
 WifiScan scanStatus{};
 std::atomic<bool> externalPower{false},autoJob{false},autoPending{false},autoInstallAllowed{false},stagedAutomatic{false};
-std::uint64_t chargeRetryAt=0;
+WifiBook savedWifi;
+WifiPowerPolicy wifiPower;
+std::uint32_t savedRevision=0;
+std::atomic<unsigned> managerEpoch{0};
+std::atomic<bool> joinFailed{false},sleepPrepared{false},updateRequestQueued{false};
+char forcedSsid[33]{};
+unsigned connectionFailures=0;
+std::uint64_t reconnectAt=0;
+enum class WifiCommandKind { Save, Forget, Prefer, Connect, Scan, Reconnect, CheckUpdate, InstallUpdate };
+struct WifiCommand {WifiCommandKind kind;char ssid[33]{},password[64]{};bool hidden=false,preferred=false,automatic=false;};
+QueueHandle_t wifiCommands=nullptr;
+nvs_handle_t wifiMemory=0;
+esp_netif_t* stationNetif=nullptr;
+TaskHandle_t managerHandle=nullptr;
+bool wifiInitialized=false,wifiEventRegistered=false,ipEventRegistered=false,managerInitialized=false;
+struct WifiNvs {
+ bool anyPresent=false,readError=false;
+ bool read(unsigned slot,std::vector<std::uint8_t>& bytes){std::size_t size=0;const char* key=slot?"net_b":"net_a";if(!wifiMemory){readError=true;return false;}const auto err=nvs_get_blob(wifiMemory,key,nullptr,&size);if(err==ESP_ERR_NVS_NOT_FOUND)return false;if(err!=ESP_OK){readError=true;return false;}anyPresent=true;if(size!=608)return false;bytes.resize(size);if(nvs_get_blob(wifiMemory,key,bytes.data(),&size)!=ESP_OK){readError=true;return false;}return true;}
+ bool write(unsigned slot,const std::vector<std::uint8_t>& bytes){return wifiMemory&&nvs_set_blob(wifiMemory,slot?"net_b":"net_a",bytes.data(),bytes.size())==ESP_OK;}
+ bool commit(){return wifiMemory&&nvs_commit(wifiMemory)==ESP_OK;}
+} wifiNvs;
+WifiJournal<WifiNvs> wifiJournal(wifiNvs);
+bool wifiWanted(){portENTER_CRITICAL(&guard);const bool on=wifiPower.enabled();portEXIT_CRITICAL(&guard);return on;}
+void managerTask(void*);
+bool enqueueWifi(const WifiCommand& command){if(!wifiCommands||updateActivity.paused())return false;return xQueueSend(wifiCommands,&command,0)==pdTRUE;}
+bool queueUpdate(bool install,bool automatic){
+ if(updateRequestQueued)return true;
+ if(!wifiCommands||updateActivity.paused())return false;
+ bool expected=false;if(!updateRequestQueued.compare_exchange_strong(expected,true))return true;
+ updateActivity.begin(esp_timer_get_time());
+ WifiCommand command{install?WifiCommandKind::InstallUpdate:WifiCommandKind::CheckUpdate};command.automatic=automatic;
+ if(xQueueSend(wifiCommands,&command,0)!=pdTRUE){updateRequestQueued=false;updateActivity.finish(esp_timer_get_time());return false;}
+ ++managerEpoch;return true;
+}
+
+
 NightUpdatePolicy nightPolicy;
 std::uint64_t completedAutoSlot=~std::uint64_t(0);
 std::atomic<bool> scanning{false};
 std::atomic<bool> worker{false};
-esp_timer_handle_t reconnectTimer=nullptr;
 WifiRetry retry;
 std::atomic<bool> radioReady{false},idleRadio{false};
 std::atomic<int> appliedRadioMode{-1};
-std::atomic<std::int64_t> setupDeadline{0};
 bool sntpReady=false;
 std::atomic<unsigned> disconnectReason{0};
 void wifiDetail(const char* text){portENTER_CRITICAL(&guard);std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",text);portEXIT_CRITICAL(&guard);}
@@ -75,11 +111,10 @@ const char* joinFailure(){
  default:return "Could not get a connection / address. Retry Wi-Fi.";
  }
 }
-// Preserve credentials and security settings; remove stale AP/channel pinning.
-bool prepareSavedStation(){
- wifi_config_t cfg{};if(esp_wifi_get_config(WIFI_IF_STA,&cfg)!=ESP_OK)return false;
- if(cfg.sta.scan_method==WIFI_ALL_CHANNEL_SCAN&&cfg.sta.sort_method==WIFI_CONNECT_AP_BY_SIGNAL&&!cfg.sta.bssid_set&&!cfg.sta.channel&&cfg.sta.failure_retry_cnt==2&&cfg.sta.sae_pwe_h2e==WPA3_SAE_PWE_BOTH)return true;
- cfg.sta.scan_method=WIFI_ALL_CHANNEL_SCAN;cfg.sta.sort_method=WIFI_CONNECT_AP_BY_SIGNAL;cfg.sta.bssid_set=false;cfg.sta.channel=0;cfg.sta.failure_retry_cnt=2;cfg.sta.sae_pwe_h2e=WPA3_SAE_PWE_BOTH;
+bool configureStation(const WifiCredential& profile){
+ wifi_config_t cfg{};std::memcpy(cfg.sta.ssid,profile.ssid,std::strlen(profile.ssid));std::memcpy(cfg.sta.password,profile.password,std::strlen(profile.password));
+ cfg.sta.scan_method=WIFI_ALL_CHANNEL_SCAN;cfg.sta.sort_method=WIFI_CONNECT_AP_BY_SIGNAL;cfg.sta.bssid_set=false;cfg.sta.channel=0;cfg.sta.failure_retry_cnt=1;cfg.sta.sae_pwe_h2e=WPA3_SAE_PWE_BOTH;
+ cfg.sta.threshold.authmode=profile.password[0]?WIFI_AUTH_WPA2_PSK:WIFI_AUTH_OPEN;
  return esp_wifi_set_config(WIFI_IF_STA,&cfg)==ESP_OK;
 }
 void applyRadioPower(){
@@ -93,15 +128,13 @@ bool stopRadio(){
  esp_wifi_disconnect();const auto err=esp_wifi_stop();
  if(err!=ESP_OK&&err!=ESP_ERR_WIFI_NOT_STARTED){ESP_LOGW("hw_wifi","Radio stop failed: %s",esp_err_to_name(err));return false;}
  if(sntpReady){esp_netif_sntp_deinit();sntpReady=false;}
- radioReady=false;setupDeadline=0;appliedRadioMode=-1;
+ radioReady=false;appliedRadioMode=-1;
  portENTER_CRITICAL(&guard);status.connected=false;status.radioActive=false;retry.manual();portEXIT_CRITICAL(&guard);if(wasConnected)wifiDetail("Password saved. Wi-Fi off to save power.");return true;
 }
 void finishWorker(){
  appliedRadioMode=-1;
- const auto now=esp_timer_get_time()/1000;
- const bool setupOpen=!autoJob&&setupDeadline.load()>now;
- if(!externalPower&&!setupOpen)stopRadio();
- updateActivity.finish(esp_timer_get_time(),network_status().update==UpdateStage::Ready);
+ if(!wifiWanted())stopRadio();
+ updateActivity.finish(esp_timer_get_time(),network_status().update==UpdateStage::Ready||updateRequestQueued.load());
  worker=false;applyRadioPower();
 }
 bool claimWorker(){
@@ -194,33 +227,42 @@ bool startRadio(){
  radioReady=true;portENTER_CRITICAL(&guard);status.radioActive=true;portEXIT_CRITICAL(&guard);applyRadioPower();return true;
 }
 bool connectSaved(){
- if(!network_status().configured){wifiDetail("Choose a Wi-Fi network first.");return false;}
+ if(!network_status().configured){wifiDetail("Add a saved Wi-Fi network first.");return false;}
  if(network_status().connected)return true;
- if(!prepareSavedStation()||!startRadio()){wifiDetail("Could not start Wi-Fi. Retry.");return false;}
- // Keep beacons/handshakes/DHCP responsive during this bounded join only.
+ if(!startRadio()){wifiDetail("Could not start Wi-Fi. Retry.");return false;}
+ const unsigned epoch=managerEpoch.load();
  esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;
- disconnectReason=0;wifiDetail("Connecting saved Wi-Fi...");
- stage(UpdateStage::Checking,"Connecting saved Wi-Fi...");
- portENTER_CRITICAL(&guard);retry.manual();portEXIT_CRITICAL(&guard);
+ portENTER_CRITICAL(&guard);status.connecting=true;portEXIT_CRITICAL(&guard);
+ WifiBook book;char forced[33];portENTER_CRITICAL(&guard);book=savedWifi;std::memcpy(forced,forcedSsid,sizeof(forced));forcedSsid[0]=0;portEXIT_CRITICAL(&guard);
+ std::array<int,maxSavedWifi> signal;signal.fill(-127);
+ // Discovery runs on this background worker; normal touch rendering never waits.
+ wifi_scan_config_t scan{};scan.show_hidden=true;
+ if(esp_wifi_scan_start(&scan,true)==ESP_OK){const auto visible=network_scan_status();for(unsigned i=0;i<book.count;++i)for(unsigned j=0;j<visible.count;++j)if(!std::strcmp(book.rows[i].ssid,visible.rows[j].ssid))signal[i]=visible.rows[j].signal;}
+ const auto order=wifiOrder(book,signal,book.find(forced));
  const auto deadline=esp_timer_get_time()/1000+wifiConnectBudgetMs;
- unsigned attempts=0;
- while(esp_timer_get_time()/1000<deadline){
-  if(autoJob&&!externalPower){wifiDetail("Automatic connection cancelled: charger unplugged.");return false;}
-  if(network_status().connected)return true;
-  const auto now=esp_timer_get_time()/1000;
-  portENTER_CRITICAL(&guard);const auto action=retry.poll(now);portEXIT_CRITICAL(&guard);
-  if(action==WifiJoinAction::Reset){esp_wifi_disconnect();wifiDetail("Connection stalled. Trying again...");}
-  if(action==WifiJoinAction::Connect){
-   char detail[96];std::snprintf(detail,sizeof(detail),"Connecting Wi-Fi, attempt %u...",++attempts);wifiDetail(detail);
-   const auto err=esp_wifi_connect();
-   if(err!=ESP_OK){ESP_LOGW("hw_wifi","Join request: %s",esp_err_to_name(err));portENTER_CRITICAL(&guard);retry.disconnected(now);portEXIT_CRITICAL(&guard);}
+ bool connected=false;
+ for(unsigned choice=0;choice<book.count&&!connected&&esp_timer_get_time()/1000<deadline;++choice){
+  if((autoJob&&!externalPower)||managerEpoch.load()!=epoch||!wifiWanted())break;
+  const auto& profile=book.rows[order[choice]];
+  esp_wifi_disconnect();vTaskDelay(pdMS_TO_TICKS(50));
+  if(!configureStation(profile))continue;
+  disconnectReason=0;joinFailed=false;
+  portENTER_CRITICAL(&guard);status.connected=false;std::snprintf(status.ssid,sizeof(status.ssid),"%s",profile.ssid);portEXIT_CRITICAL(&guard);
+  char progress[96];std::snprintf(progress,sizeof(progress),"Connecting saved network %u / %u...",choice+1,book.count);wifiDetail(progress);
+  const auto err=esp_wifi_connect();if(err!=ESP_OK){ESP_LOGW("hw_wifi","Join request: %s",esp_err_to_name(err));continue;}
+  const auto attemptDeadline=std::min<std::int64_t>(deadline,esp_timer_get_time()/1000+15000);
+  while(esp_timer_get_time()/1000<attemptDeadline){
+   if(network_status().connected){connected=true;break;}
+   if(joinFailed||managerEpoch.load()!=epoch||(autoJob&&!externalPower)||!wifiWanted())break;
+   vTaskDelay(pdMS_TO_TICKS(100));
   }
-  vTaskDelay(pdMS_TO_TICKS(100));
  }
- if(network_status().connected)return true;
- wifiDetail(joinFailure());esp_wifi_disconnect();return false;
+ portENTER_CRITICAL(&guard);status.connecting=false;portEXIT_CRITICAL(&guard);
+ if(!connected){wifiDetail(managerEpoch.load()!=epoch?"Connection request changed.":joinFailure());esp_wifi_disconnect();}
+ // Secrets are stack-local only during joining; never passed to the UI/logger.
+ volatile unsigned char* secret=reinterpret_cast<volatile unsigned char*>(&book);for(unsigned i=0;i<sizeof(book);++i)secret[i]=0;
+ return connected;
 }
-void chargeConnectTask(void*){const auto previous=network_status().update;const bool ok=connectSaved();const auto net=network_status();stage(ok?(previous==UpdateStage::Checking?UpdateStage::Idle:previous):UpdateStage::Failed,ok?"Connected while on external power":net.wifiDetail);finishWorker();vTaskDeleteWithCaps(nullptr);}
 void checkTask(void*) {
   if(!connectSaved()){stage(UpdateStage::Failed,network_status().wifiDetail);finishWorker();vTaskDeleteWithCaps(nullptr);return;}
   stage(UpdateStage::Checking,"Checking for updates");
@@ -256,7 +298,7 @@ struct GraphicsFetch:graphics::Fetch {
    if(!ok)close();
   }
   std::unique_ptr<unsigned char,decltype(&heap_caps_free)> buffer(static_cast<unsigned char*>(heap_caps_malloc(4096,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)),heap_caps_free);ok=ok&&bool(buffer);unsigned received=0;
-  while(ok&&received<entry.size){if(autoJob&&!externalPower){ok=false;break;}const auto n=esp_http_client_read(client,reinterpret_cast<char*>(buffer.get()),std::min<unsigned>(4096,entry.size-received));if(n<=0){ok=false;break;}ok=sink.write(buffer.get(),n);received+=n;vTaskDelay(1);}
+  while(ok&&received<entry.size){if(!wifiWanted()||(autoJob&&!externalPower)){ok=false;break;}const auto n=esp_http_client_read(client,reinterpret_cast<char*>(buffer.get()),std::min<unsigned>(4096,entry.size-received));if(n<=0){ok=false;break;}ok=sink.write(buffer.get(),n);received+=n;vTaskDelay(1);}
   if(ok){unsigned char extra;ok=received==entry.size&&esp_http_client_read(client,reinterpret_cast<char*>(&extra),1)==0&&esp_http_client_is_complete_data_received(client);}
   if(!ok){close();}
   return ok;
@@ -313,7 +355,7 @@ void installTask(void*) {
     const int n=esp_http_client_read(client,reinterpret_cast<char*>(buffer),std::min<std::size_t>(bufferSize,release.size-received));
     if(n<=0) {ok=false;break;}
     ok=writeOtaChunk(buffer,static_cast<std::size_t>(n),[&](const unsigned char* page,std::size_t length){const auto err=esp_ota_write(ota,page,length);if(err!=ESP_OK)ESP_LOGE("hw_update","OTA write: %s",esp_err_to_name(err));return err==ESP_OK;})&&mbedtls_sha256_update(&hash,buffer,n)==0;
-    if(autoJob&&!externalPower){ok=false;failure="Cable unplugged. Automatic update cancelled safely.";break;}
+    if(!wifiWanted()||(autoJob&&!externalPower)){ok=false;failure="Wi-Fi disabled. Update cancelled safely.";break;}
     received+=n;const unsigned percent=received*100u/release.size;stage(UpdateStage::Downloading,"Downloading update",percent);
     if(percent/10>loggedPercent/10){loggedPercent=percent;ESP_LOGI("hw_update","Download %u%% (%lu bytes)",percent,static_cast<unsigned long>(received));}
     vTaskDelay(1); // Let idle/radio tasks run between bounded flash writes.
@@ -333,15 +375,6 @@ void installTask(void*) {
   else stage(UpdateStage::Failed,failure);
   ESP_LOGI("hw_update","Update worker stack remaining: %u bytes",unsigned(uxTaskGetStackHighWaterMark(nullptr)));
   finishWorker();vTaskDelete(nullptr);
-}
-void reconnect(void*) {
- // Expired setup windows acquire the same operation slot as update jobs,
- // so a timer can never stop a radio underneath a newly started download.
- const auto now=esp_timer_get_time()/1000;
- if(externalPower||!radioReady||(setupDeadline&&now<setupDeadline))return;
- portENTER_CRITICAL(&guard);if(worker){portEXIT_CRITICAL(&guard);return;}worker=true;portEXIT_CRITICAL(&guard);
- if(scanning){esp_wifi_scan_stop();scanning=false;portENTER_CRITICAL(&guard);scanStatus.scanning=false;scanStatus.failed=true;++scanStatus.revision;portEXIT_CRITICAL(&guard);}
- finishWorker();
 }
 void event(void*,esp_event_base_t base,int32_t id,void* data) {
   if(base==WIFI_EVENT&&id==WIFI_EVENT_SCAN_DONE) {
@@ -368,69 +401,133 @@ void event(void*,esp_event_base_t base,int32_t id,void* data) {
     portENTER_CRITICAL(&guard);status.connected=true;retry.connected();portEXIT_CRITICAL(&guard);
     wifiDetail("Connected. Password saved.");
     ESP_LOGI("hw_wifi","Router joined; IP address acquired");
-    if(!worker&&!externalPower)network_check_update();
+
   } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_CONNECTED) {
     wifiDetail("Router joined. Waiting for IP address...");
     portENTER_CRITICAL(&guard);retry.started(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
   } else if(base==IP_EVENT&&id==IP_EVENT_STA_LOST_IP) {
     if(!radioReady)return;
     portENTER_CRITICAL(&guard);status.connected=false;retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
-    wifiDetail("IP address lost. Reconnect Wi-Fi.");
+    joinFailed=true;wifiDetail("IP address lost. Reconnecting...");
   } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_DISCONNECTED) {
     const auto reason=data?static_cast<wifi_event_sta_disconnected_t*>(data)->reason:0;
-    if(reason!=WIFI_REASON_ASSOC_LEAVE&&radioReady){disconnectReason=reason;wifiDetail(joinFailure());ESP_LOGW("hw_wifi","Router disconnect reason %u",unsigned(reason));}
+    if(reason!=WIFI_REASON_ASSOC_LEAVE&&radioReady){disconnectReason=reason;joinFailed=true;wifiDetail(joinFailure());ESP_LOGW("hw_wifi","Router disconnect reason %u",unsigned(reason));}
     portENTER_CRITICAL(&guard);status.connected=false;if(reason!=WIFI_REASON_ASSOC_LEAVE)retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
   }
+}
+void managerTask(void*){
+ WifiCommand command{};bool pending=false;
+ for(;;){
+  if(!pending)pending=xQueueReceive(wifiCommands,&command,pdMS_TO_TICKS(100))==pdTRUE;
+  if(pending){
+   // Hold one local command until it can execute. Requeueing can lose a secret
+   // if another producer refills the freed queue slot in the meantime.
+   if(worker||(updateActivity.paused()&&!updateRequestQueued)){vTaskDelay(pdMS_TO_TICKS(100));continue;}
+   bool processed=false;
+   if(command.kind==WifiCommandKind::CheckUpdate||command.kind==WifiCommandKind::InstallUpdate){
+    if(updateRequestQueued.exchange(false)){
+     const bool ok=command.kind==WifiCommandKind::CheckUpdate?network_check_update(command.automatic):network_install_update(command.automatic);
+     if(!ok)updateActivity.finish(esp_timer_get_time(),network_status().update==UpdateStage::Ready);
+    }
+    processed=true;
+   }else if(command.kind==WifiCommandKind::Scan){
+    if(claimWorker()){
+     scanning=true;const bool ok=startRadio()&&esp_wifi_scan_start(nullptr,true)==ESP_OK;scanning=false;
+     if(!ok){portENTER_CRITICAL(&guard);scanStatus.scanning=false;scanStatus.failed=true;++scanStatus.revision;portEXIT_CRITICAL(&guard);wifiDetail("Scan failed. Try again.");}finishWorker();processed=true;
+    }
+   }else if(claimWorker()){
+    WifiBook candidate;portENTER_CRITICAL(&guard);candidate=savedWifi;portEXIT_CRITICAL(&guard);bool changed=false;
+    if(command.kind==WifiCommandKind::Save)changed=candidate.save(command.ssid,command.password,command.hidden,command.preferred);
+    else if(command.kind==WifiCommandKind::Forget)changed=candidate.forget(command.ssid);
+    else if(command.kind==WifiCommandKind::Prefer)changed=candidate.prefer(command.ssid);
+    if(changed){if(wifiJournal.save(candidate)){portENTER_CRITICAL(&guard);savedWifi=candidate;status.configured=savedWifi.count!=0;++savedRevision;portEXIT_CRITICAL(&guard);}else wifiDetail("Could not save Wi-Fi. Existing networks kept.");}
+    if(command.kind==WifiCommandKind::Connect||command.kind==WifiCommandKind::Save){portENTER_CRITICAL(&guard);std::snprintf(forcedSsid,sizeof(forcedSsid),"%s",command.ssid);portEXIT_CRITICAL(&guard);esp_wifi_disconnect();}
+    if(command.kind==WifiCommandKind::Reconnect){portENTER_CRITICAL(&guard);forcedSsid[0]=0;portEXIT_CRITICAL(&guard);esp_wifi_disconnect();}
+    if(command.kind==WifiCommandKind::Forget&&!std::strcmp(network_status().ssid,command.ssid))esp_wifi_disconnect();
+    reconnectAt=0;connectionFailures=0;finishWorker();processed=true;
+    volatile unsigned char* secret=reinterpret_cast<volatile unsigned char*>(&candidate);for(unsigned i=0;i<sizeof(candidate);++i)secret[i]=0;
+   }
+   if(processed){volatile unsigned char* secret=reinterpret_cast<volatile unsigned char*>(&command);for(unsigned i=0;i<sizeof(command);++i)secret[i]=0;pending=false;}
+   else{vTaskDelay(pdMS_TO_TICKS(100));continue;}
+  }
+  if(sleepPrepared||worker||scanning||updateRequestQueued||updateActivity.paused())continue;
+  applyRadioPower();
+  if(!wifiWanted()){if(claimWorker()){stopRadio();finishWorker();}continue;}
+  const auto net=network_status();
+  if(net.connected){wifi_ap_record_t ap{};if(esp_wifi_sta_get_ap_info(&ap)==ESP_OK){portENTER_CRITICAL(&guard);status.signal=ap.rssi;portEXIT_CRITICAL(&guard);}connectionFailures=0;continue;}
+  const auto now=std::uint64_t(esp_timer_get_time()/1000);
+  if(!net.configured||now<reconnectAt||!claimWorker())continue;
+  autoJob=false;const bool ok=connectSaved();
+  if(ok){connectionFailures=0;reconnectAt=0;}else{connectionFailures=std::min(4u,connectionFailures+1);const unsigned delays[]={5000,15000,30000,60000};reconnectAt=esp_timer_get_time()/1000+delays[connectionFailures-1];}
+  finishWorker();
+ }
 }
 }
 void network_bind_motion_steps(StepInbox& steps){updateActivity.bind(steps);}
 bool network_update_active(){return updateActivity.paused();}
 std::uint64_t network_update_motion_cutoff(){return updateActivity.cutoffUs();}
-void network_set_idle(bool idle){idleRadio=idle;applyRadioPower();}
-NetworkStatus network_status() {portENTER_CRITICAL(&guard);auto copy=status;portEXIT_CRITICAL(&guard);return copy;}
+void network_set_idle(bool idle){idleRadio=idle;}
+NetworkStatus network_status() {portENTER_CRITICAL(&guard);auto copy=status;copy.wifiEnabled=wifiPower.enabled();portEXIT_CRITICAL(&guard);return copy;}
 WifiScan network_scan_status() {portENTER_CRITICAL(&guard);auto copy=scanStatus;portEXIT_CRITICAL(&guard);return copy;}
-bool network_scan() {
-  portENTER_CRITICAL(&guard);if(worker||scanning){portEXIT_CRITICAL(&guard);return false;}scanning=true;setupDeadline=esp_timer_get_time()/1000+wifiSetupWindowMs;portEXIT_CRITICAL(&guard);
-  portENTER_CRITICAL(&guard);scanStatus.scanning=true;scanStatus.failed=false;++scanStatus.revision;portEXIT_CRITICAL(&guard);
-  if(!startRadio()){scanning=false;portENTER_CRITICAL(&guard);scanStatus.scanning=false;scanStatus.failed=true;portEXIT_CRITICAL(&guard);return false;}
-  setupDeadline=esp_timer_get_time()/1000+wifiSetupWindowMs;
-  wifi_scan_config_t cfg{};cfg.show_hidden=false;
-  if(esp_wifi_scan_start(&cfg,false)==ESP_OK)return true;
-  stopRadio();scanning=false;
-  portENTER_CRITICAL(&guard);scanStatus.scanning=false;scanStatus.failed=true;++scanStatus.revision;portEXIT_CRITICAL(&guard);
-  return false;
+WifiSavedNetworks network_saved_networks(){WifiSavedNetworks result;portENTER_CRITICAL(&guard);result.count=savedWifi.count;result.revision=savedRevision;for(unsigned i=0;i<result.count;++i){std::strcpy(result.rows[i].ssid,savedWifi.rows[i].ssid);result.rows[i].preferred=i==savedWifi.preferred;result.rows[i].hidden=savedWifi.rows[i].hidden;result.rows[i].secured=savedWifi.rows[i].password[0];}portEXIT_CRITICAL(&guard);return result;}
+bool network_set_enabled(bool on){if(updateActivity.paused()&&on)return false;if(!on&&updateRequestQueued.exchange(false))updateActivity.finish(esp_timer_get_time());portENTER_CRITICAL(&guard);wifiPower.enable(on);status.wifiEnabled=wifiPower.enabled();portEXIT_CRITICAL(&guard);++managerEpoch;sleepPrepared=false;return true;}
+void network_observe_power(bool plugged){const bool changed=externalPower.exchange(plugged)!=plugged;portENTER_CRITICAL(&guard);wifiPower.power(plugged);status.wifiEnabled=wifiPower.enabled();portEXIT_CRITICAL(&guard);if(changed){++managerEpoch;sleepPrepared=false;ESP_LOGI("hw_wifi","External power=%u; Wi-Fi enabled=%u",unsigned(plugged),unsigned(wifiWanted()));}}
+bool network_scan(){WifiCommand command{WifiCommandKind::Scan};if(!enqueueWifi(command))return false;network_set_enabled(true);portENTER_CRITICAL(&guard);scanStatus.scanning=true;scanStatus.failed=false;++scanStatus.revision;portEXIT_CRITICAL(&guard);return true;}
+bool network_save_network(const char* ssid,const char* password,bool hidden,bool preferred){if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>63)return false;{portENTER_CRITICAL(&guard);const bool full=savedWifi.count==maxSavedWifi&&savedWifi.find(ssid)<0;portEXIT_CRITICAL(&guard);if(full){wifiDetail("Six networks saved. Forget one before adding.");return false;}}WifiCommand command{WifiCommandKind::Save};std::strcpy(command.ssid,ssid);std::strcpy(command.password,password);command.hidden=hidden;command.preferred=preferred;if(!enqueueWifi(command))return false;network_set_enabled(true);++managerEpoch;wifiDetail("Saving network and connecting...");return true;}
+bool savedCommand(unsigned index,WifiCommandKind kind){WifiCommand command{kind};portENTER_CRITICAL(&guard);const bool valid=index<savedWifi.count;if(valid)std::strcpy(command.ssid,savedWifi.rows[index].ssid);portEXIT_CRITICAL(&guard);if(!valid||!enqueueWifi(command))return false;if(kind==WifiCommandKind::Connect)network_set_enabled(true);++managerEpoch;return true;}
+bool network_connect_saved(unsigned i){return savedCommand(i,WifiCommandKind::Connect);}
+bool network_forget_saved(unsigned i){return savedCommand(i,WifiCommandKind::Forget);}
+bool network_prefer_saved(unsigned i){return savedCommand(i,WifiCommandKind::Prefer);}
+void cleanupNetworkInit(){
+ if(managerHandle){vTaskDeleteWithCaps(managerHandle);managerHandle=nullptr;}
+ if(wifiCommands){vQueueDelete(wifiCommands);wifiCommands=nullptr;}
+ if(wifiMemory){nvs_close(wifiMemory);wifiMemory=0;}
+ if(ipEventRegistered){esp_event_handler_unregister(IP_EVENT,ESP_EVENT_ANY_ID,event);ipEventRegistered=false;}
+ if(wifiEventRegistered){esp_event_handler_unregister(WIFI_EVENT,ESP_EVENT_ANY_ID,event);wifiEventRegistered=false;}
+ if(wifiInitialized){esp_wifi_deinit();wifiInitialized=false;}
+ if(stationNetif){esp_netif_destroy_default_wifi(stationNetif);stationNetif=nullptr;}
 }
+struct NetworkInitGuard {bool done=false;~NetworkInitGuard(){if(!done)cleanupNetworkInit();}};
 bool network_init() {
+  if(managerInitialized)return true;
+  NetworkInitGuard cleanup;
   stage(CONFIG_HW_UPDATE_URL[0]?UpdateStage::Idle:UpdateStage::Unconfigured,CONFIG_HW_UPDATE_URL[0]?"Wi-Fi off. Check connects automatically.":"Release hosting not configured");
-  if(esp_netif_init()!=ESP_OK) return false;
+  const auto netifResult=esp_netif_init();if(netifResult!=ESP_OK&&netifResult!=ESP_ERR_INVALID_STATE)return false;
   auto loop=esp_event_loop_create_default();if(loop!=ESP_OK&&loop!=ESP_ERR_INVALID_STATE) return false;
-  if(!esp_netif_create_default_wifi_sta()) return false;
-  wifi_init_config_t init=WIFI_INIT_CONFIG_DEFAULT();if(esp_wifi_init(&init)!=ESP_OK) return false;
-  if(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,event,nullptr)!=ESP_OK ||
-     esp_event_handler_register(IP_EVENT,ESP_EVENT_ANY_ID,event,nullptr)!=ESP_OK) return false;
-  // Preserve the driver's saved SSID/password across OTA and power cycles.
-  if(esp_wifi_set_storage(WIFI_STORAGE_FLASH)!=ESP_OK)return false;
+  stationNetif=esp_netif_create_default_wifi_sta();if(!stationNetif)return false;
+  wifi_init_config_t init=WIFI_INIT_CONFIG_DEFAULT();if(esp_wifi_init(&init)!=ESP_OK)return false;
+  wifiInitialized=true;
+  if(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,event,nullptr)!=ESP_OK)return false;
+  wifiEventRegistered=true;
+  if(esp_event_handler_register(IP_EVENT,ESP_EVENT_ANY_ID,event,nullptr)!=ESP_OK)return false;
+  ipEventRegistered=true;
   if(esp_wifi_set_mode(WIFI_MODE_STA)!=ESP_OK)return false;
   nvs_handle_t memory;if(nvs_open("hw_net",NVS_READONLY,&memory)==ESP_OK){nvs_get_u64(memory,"last_slot",&completedAutoSlot);nvs_close(memory);}
-  wifi_config_t cfg{};
-  if(esp_wifi_get_config(WIFI_IF_STA,&cfg)==ESP_OK&&cfg.sta.ssid[0]) {
-    portENTER_CRITICAL(&guard);status.configured=true;
-    std::snprintf(status.ssid,sizeof(status.ssid),"%.32s",reinterpret_cast<char*>(cfg.sta.ssid));portEXIT_CRITICAL(&guard);
+  if(nvs_open("hw_wifi",NVS_READWRITE,&wifiMemory)!=ESP_OK)return false;
+  wifiNvs.anyPresent=wifiNvs.readError=false;
+  const bool loaded=wifiJournal.load(savedWifi);
+  if(!loaded&&(wifiNvs.anyPresent||wifiNvs.readError)){wifiDetail("Saved Wi-Fi could not be read. Records preserved.");return false;}
+  wifi_config_t legacy{};
+  if(!loaded&&esp_wifi_get_config(WIFI_IF_STA,&legacy)==ESP_OK&&legacy.sta.ssid[0]){
+   char ssid[33]{};std::memcpy(ssid,legacy.sta.ssid,32);char password[65]{};std::memcpy(password,legacy.sta.password,64);
+   WifiBook migrated;if(!migrated.save(ssid,password,false,true)||!wifiJournal.save(migrated)){std::memset(password,0,sizeof(password));std::memset(&legacy,0,sizeof(legacy));wifiDetail("Could not migrate Wi-Fi; original password kept.");return false;}savedWifi=migrated;
+   std::memset(password,0,sizeof(password));std::memset(&legacy,0,sizeof(legacy));
   }
-  esp_timer_create_args_t timer{};timer.callback=reconnect;timer.name="wifi_retry";
-  if(esp_timer_create(&timer,&reconnectTimer)==ESP_OK) esp_timer_start_periodic(reconnectTimer,5000000);
-  return true;
+  // The credential journal owns persistence; joining never rewrites driver NVS.
+  if(esp_wifi_set_storage(WIFI_STORAGE_RAM)!=ESP_OK)return false;
+  status.configured=savedWifi.count!=0;++savedRevision;
+  if(savedWifi.count)std::strcpy(status.ssid,savedWifi.rows[savedWifi.preferred].ssid);
+  wifiCommands=xQueueCreate(8,sizeof(WifiCommand));if(!wifiCommands)return false;
+  if(xTaskCreateWithCaps(managerTask,"wifi_manager",8192,nullptr,1,&managerHandle,MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)!=pdPASS)return false;
+  managerInitialized=true;cleanup.done=true;return true;
 }
-bool network_reconnect() {
- setupDeadline=esp_timer_get_time()/1000+wifiSetupWindowMs;
- return network_check_update();
-}
+bool network_reconnect(){WifiCommand command{WifiCommandKind::Reconnect};if(!enqueueWifi(command))return false;return network_set_enabled(true);}
 void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,bool plugged,bool safeToUpdate,bool overnightRest){
- const bool unplugged=externalPower.exchange(plugged)&&!plugged;
+ const bool unplugged=externalPower&&!plugged;network_observe_power(plugged);
  const unsigned duration=(wake+1440-bed)%1440,offset=(local%1440+1440-bed)%1440;
  const bool bedtime=asleep&&(overnightRest||(duration&&offset<duration));
- autoInstallAllowed=plugged&&bedtime&&safeToUpdate;
- if(unplugged&&!worker&&!scanning&&setupDeadline.load()<=esp_timer_get_time()/1000)stopRadio();
+ autoInstallAllowed=plugged&&wifiWanted()&&bedtime&&safeToUpdate;
+
  if(!network_status().configured||worker||scanning)return;
  const auto current=network_status().update;
  if(!plugged&&stagedAutomatic&&current==UpdateStage::Ready){staged=nullptr;stagedAutomatic=false;autoPending=false;updateActivity.finish(esp_timer_get_time());stage(UpdateStage::Available,"Reconnect charger to retry the automatic update.");return;}
@@ -452,26 +549,9 @@ void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,boo
   }
  }
  if(unplugged){autoPending=false;}
- const auto now=std::uint64_t(esp_timer_get_time()/1000);
- if(plugged&&!network_status().connected&&now>=chargeRetryAt&&claimWorker()){
-  chargeRetryAt=now+60000;autoJob=false;
-  if(xTaskCreateWithCaps(chargeConnectTask,"charge_wifi",6144,nullptr,2,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS)finishWorker();
- }
+
 }
-bool network_connect(const char* ssid,const char* password) {
-  if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>63)return false;
-  if(worker||scanning){wifiDetail("Wi-Fi is busy. Wait for this attempt, then retry.");return false;}
-  // A blank field for the same secured network must never erase its secret.
-  wifi_config_t saved{};
-  if(!password[0]&&esp_wifi_get_config(WIFI_IF_STA,&saved)==ESP_OK&&saved.sta.password[0]&&
-     !std::strncmp(reinterpret_cast<const char*>(saved.sta.ssid),ssid,32))return network_reconnect();
-  wifi_config_t cfg{};std::memcpy(cfg.sta.ssid,ssid,std::strlen(ssid));std::memcpy(cfg.sta.password,password,std::strlen(password));
-  cfg.sta.threshold.authmode=WIFI_AUTH_OPEN;
-  esp_wifi_disconnect();if(esp_wifi_set_config(WIFI_IF_STA,&cfg)!=ESP_OK) return false;
-  portENTER_CRITICAL(&guard);status.configured=true;retry.manual();std::snprintf(status.ssid,sizeof(status.ssid),"%s",ssid);portEXIT_CRITICAL(&guard);
-  setupDeadline=esp_timer_get_time()/1000+wifiSetupWindowMs;
-  return network_check_update();
-}
+bool network_connect(const char* ssid,const char* password){return network_save_network(ssid,password,false,true);}
 bool network_sd_selected(){return updateTrack(false,compiledSd,selectedSd,bsp_sdcard!=nullptr);}
 bool network_storage_allowed(bool sd){bool present=bsp_sdcard!=nullptr;
 #ifdef HW_SD_GRAPHICS
@@ -483,26 +563,30 @@ bool network_select_sd(bool sd){
  selectedSd=sd;autoPending=false;release={};stage(UpdateStage::Idle,sd?"microSD: insert FAT32 card.":"Built-in graphics: no card needed.");return true;
 }
 bool network_check_update(bool automatic) {
+  if(!automatic&&!updateActivity.paused())network_set_enabled(true);
+  if(automatic&&!wifiWanted())return false;
   if(!CONFIG_HW_UPDATE_URL[0]||network_status().update==UpdateStage::Ready)return false;
   if(!network_status().configured){stage(UpdateStage::Idle,"Save Wi-Fi in Settings first.");return false;}
-  if(scanning)return false;
+  if(scanning)return queueUpdate(false,automatic);
   if(updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr)&&!network_storage_allowed(true)){stage(UpdateStage::Failed,"Insert a readable microSD card to update.");return false;}
-  if(!claimWorker())return false;
+  if(!claimWorker())return queueUpdate(false,automatic);
   updateActivity.begin(esp_timer_get_time());
   jobSd=updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr);autoJob=automatic;if(!automatic)autoPending=false;
-  if(xTaskCreateWithCaps(checkTask,"update_check",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS) {
+  if(xTaskCreateWithCaps(checkTask,"update_check",12288,nullptr,1,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS) {
     finishWorker();stage(UpdateStage::Failed,"Not enough update memory");
     ESP_LOGE("hw_update","Check task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
   }return true;
 }
 bool network_install_update(bool automatic) {
-  if(network_status().update!=UpdateStage::Available||!network_status().configured||scanning) return false;
+  if(!automatic&&!updateActivity.paused())network_set_enabled(true);
+  if(automatic&&!wifiWanted())return false;
+  if(network_status().update!=UpdateStage::Available||!network_status().configured)return false;
+  if(scanning)return queueUpdate(true,automatic);
   if(updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr)&&!network_storage_allowed(true)){stage(UpdateStage::Failed,"Insert a readable microSD card to update.");return false;}
-  if(!claimWorker())return false;
+  if(!claimWorker())return queueUpdate(true,automatic);
   updateActivity.begin(esp_timer_get_time());
-  setupDeadline=0; // Installing consumes the setup lease; radio closes when done on battery.
   jobSd=updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr);autoJob=automatic;stagedAutomatic=automatic;if(!automatic)autoPending=false;
-  if(xTaskCreate(installTask,"update_install",7168,nullptr,3,nullptr)!=pdPASS) {
+  if(xTaskCreate(installTask,"update_install",7168,nullptr,1,nullptr)!=pdPASS) {
     finishWorker();stage(UpdateStage::Failed,"Not enough download memory");
     ESP_LOGE("hw_update","Download task allocation failed: internal=%u largest=%u",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)));return false;
   }return true;
@@ -514,19 +598,20 @@ bool network_activate_update() {
 
 namespace hw {
 bool network_prepare_deep_sleep(){
- if(autoInstallAllowed&&autoPending)return false;
+ if((autoInstallAllowed&&autoPending)||updateActivity.paused())return false;
  if(!claimWorker())return false;
  const auto update=network_status().update;if(update==UpdateStage::Checking||update==UpdateStage::Downloading||update==UpdateStage::Ready){worker=false;return false;}
- externalPower=false;if(reconnectTimer)esp_timer_stop(reconnectTimer);const bool stopped=stopRadio();worker=false;return stopped;
+ sleepPrepared=true;const bool stopped=stopRadio();worker=false;return stopped;
 }
 }
 
 namespace hw {
 bool network_prepare_graphics(bool automatic){
 #ifdef HW_SD_GRAPHICS
+ if(!automatic&&!updateActivity.paused())network_set_enabled(true);
  if((automatic&&!externalPower)||graphics::ready()||!graphics::mounted()||!network_status().configured||!claimWorker())return false;
  updateActivity.begin(esp_timer_get_time());autoJob=automatic;stage(UpdateStage::Downloading,"Connecting for artwork");
- if(xTaskCreateWithCaps(graphicsTask,"graphics_setup",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS){finishWorker();stage(UpdateStage::Failed,"Not enough setup memory");return false;}return true;
+ if(xTaskCreateWithCaps(graphicsTask,"graphics_setup",12288,nullptr,1,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS){finishWorker();stage(UpdateStage::Failed,"Not enough setup memory");return false;}return true;
 #else
  return false;
 #endif

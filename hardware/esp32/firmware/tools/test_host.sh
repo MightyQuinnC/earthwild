@@ -187,3 +187,16 @@ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore tests/s
 python3 tests/repair_preflight_tests.py
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Iruntime tests/graphics_store_tests.cpp runtime/graphics_store.cpp runtime/save_journal.cpp -o "$out/graphics-store-tests"
 "$out/graphics-store-tests"
+
+# Stability129: allocation pressure, extended gameplay and streaming verification.
+for name in item_memory step_items; do
+ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime tests/${name}_tests.cpp core/hearthwild.cpp core/family_archive.cpp runtime/platform_clock.cpp runtime/save_journal.cpp -o "$out/${name}-tests"
+ "$out/${name}-tests"
+done
+clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore tests/stability_soak_tests.cpp core/hearthwild.cpp core/family_archive.cpp runtime/save_journal.cpp -o "$out/stability-soak-tests"
+"$out/stability-soak-tests"
+python3 tests/voice_async_tests.py
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/payload_hash_stream_tests.cpp runtime/save_journal.cpp runtime/graphics_store.cpp -o "$out/payload-hash-stream-tests"
+"$out/payload-hash-stream-tests"
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/wifi_profiles_tests.cpp -o "$out/wifi-profiles-tests"
+"$out/wifi-profiles-tests"

@@ -48,6 +48,8 @@ bool hw_voice_start(uint32_t session_id);
  */
 void hw_voice_finish(void);
 void hw_voice_cancel(void);
+// True only after the worker has closed capture; use before deep power-off.
+bool hw_voice_quiescent(void);
 /* One-result mailbox; a new session or cancellation discards an old result.
  * The application must match session_id before applying any cosmetic intent.
  */

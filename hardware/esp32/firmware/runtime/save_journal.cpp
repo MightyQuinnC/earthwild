@@ -1,5 +1,6 @@
 #include "save_journal.hpp"
 #include <cstring>
+#include <algorithm>
 #include <limits>
 
 namespace hw {
@@ -30,7 +31,7 @@ std::uint32_t crc32(const void* ptr, std::size_t size) {
 }
 // SHA-256 binds a sidecar to the complete game payload. CRC-over-a-State's
 // embedded CRC has a fixed residue and cannot identify distinct game states.
-PayloadDigest payloadDigest(const void* source,std::size_t size) {
+void PayloadHasher::transform(const std::uint8_t* block) {
   constexpr std::uint32_t constants[64]={
     0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
     0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
@@ -40,23 +41,32 @@ PayloadDigest payloadDigest(const void* source,std::size_t size) {
     0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
     0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
     0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2};
-  std::uint32_t h[8]={0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
+  auto& h=state_;
   const auto rotate=[](std::uint32_t x,unsigned n){return (x>>n)|(x<<(32-n));};
-  const auto transform=[&](const std::uint8_t* block) {
     std::uint32_t w[64]{};
     for(unsigned i=0;i<16;++i)w[i]=(std::uint32_t(block[i*4])<<24)|(std::uint32_t(block[i*4+1])<<16)|(std::uint32_t(block[i*4+2])<<8)|block[i*4+3];
     for(unsigned i=16;i<64;++i){const auto a=w[i-15],b=w[i-2];w[i]=w[i-16]+(rotate(a,7)^rotate(a,18)^(a>>3))+w[i-7]+(rotate(b,17)^rotate(b,19)^(b>>10));}
     auto a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],v=h[7];
     for(unsigned i=0;i<64;++i){const auto t1=v+(rotate(e,6)^rotate(e,11)^rotate(e,25))+((e&f)^(~e&g))+constants[i]+w[i];const auto t2=(rotate(a,2)^rotate(a,13)^rotate(a,22))+((a&b)^(a&c)^(b&c));v=g;g=f;f=e;e=d+t1;d=c;c=b;b=a;a=t1+t2;}
     h[0]+=a;h[1]+=b;h[2]+=c;h[3]+=d;h[4]+=e;h[5]+=f;h[6]+=g;h[7]+=v;
-  };
-  const auto* bytes=static_cast<const std::uint8_t*>(source);const auto originalSize=size;
-  while(size>=64){transform(bytes);bytes+=64;size-=64;}
-  std::uint8_t tail[128]{};if(size)std::memcpy(tail,bytes,size);tail[size]=0x80;
-  const unsigned finalBytes=size<56?64:128;const auto bits=static_cast<std::uint64_t>(originalSize)*8;
-  for(unsigned i=0;i<8;++i)tail[finalBytes-1-i]=bits>>(8*i);
-  transform(tail);if(finalBytes==128)transform(tail+64);
-  PayloadDigest result{};for(unsigned i=0;i<8;++i)for(unsigned j=0;j<4;++j)result[i*4+j]=h[i]>>(24-8*j);return result;
+}
+void PayloadHasher::update(const void* source,std::size_t size) {
+ if(!size)return;
+ const auto* bytes=static_cast<const std::uint8_t*>(source);total_+=size;
+ if(buffered_){const auto count=std::min(size,sizeof(pending_)-buffered_);std::memcpy(pending_+buffered_,bytes,count);buffered_+=count;bytes+=count;size-=count;if(buffered_==sizeof(pending_)){transform(pending_);buffered_=0;}}
+ while(size>=64){transform(bytes);bytes+=64;size-=64;}
+ if(size){std::memcpy(pending_,bytes,size);buffered_=size;}
+}
+PayloadDigest PayloadHasher::finish()const {
+ auto copy=*this;std::uint8_t tail[128]{};
+ if(copy.buffered_)std::memcpy(tail,copy.pending_,copy.buffered_);
+ tail[copy.buffered_]=0x80;const unsigned finalBytes=copy.buffered_<56?64:128;const auto bits=copy.total_*8;
+ for(unsigned i=0;i<8;++i)tail[finalBytes-1-i]=bits>>(8*i);
+ copy.transform(tail);if(finalBytes==128)copy.transform(tail+64);
+ PayloadDigest result{};for(unsigned i=0;i<8;++i)for(unsigned j=0;j<4;++j)result[i*4+j]=copy.state_[i]>>(24-8*j);return result;
+}
+PayloadDigest payloadDigest(const void* source,std::size_t size) {
+ PayloadHasher hash;hash.update(source,size);return hash.finish();
 }
 LoadStatus SaveJournal::load(void* payload, std::size_t capacity, std::size_t& size, PayloadValidator check) {
   size=0; sequence_=0; latestSlot_=-1;retained_[0]={};retained_[1]={};

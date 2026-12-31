@@ -1,5 +1,6 @@
 #include "graphics_store.hpp"
 #include <cstring>
+#include <array>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <cerrno>
@@ -12,9 +13,12 @@ bool dir(const std::string& p){struct stat st{};if(!stat(p.c_str(),&st))return S
 enum class FileState{Missing,Valid,Invalid,IoError};
 FileState inspect(const std::string& path,const Entry& e){
  FILE* f=std::fopen(path.c_str(),"rb");if(!f)return errno==ENOENT?FileState::Missing:FileState::IoError;
- std::vector<unsigned char> bytes(e.size);const auto read=std::fread(bytes.data(),1,bytes.size(),f);const auto extra=std::fgetc(f);const bool io=std::ferror(f)!=0;std::fclose(f);
+ std::array<unsigned char,2048> bytes{};PayloadHasher hash;unsigned total=0;
+ while(total<e.size){const auto wanted=std::min<unsigned>(bytes.size(),e.size-total);const auto got=std::fread(bytes.data(),1,wanted,f);if(!got)break;hash.update(bytes.data(),got);total+=got;}
+ const auto extra=std::fgetc(f);const bool io=std::ferror(f)!=0;std::fclose(f);
  if(io)return FileState::IoError;
- return read==bytes.size()&&extra==EOF&&match(e,bytes.data(),bytes.size())?FileState::Valid:FileState::Invalid;
+ const auto digest=hash.finish();
+ return total==e.size&&extra==EOF&&!std::memcmp(digest.data(),e.sha,32)?FileState::Valid:FileState::Invalid;
 }
 struct FileSink:Sink{FILE* f;unsigned expected,received=0;bool failed=false;FileSink(FILE* file,unsigned size):f(file),expected(size){}bool write(const void* p,unsigned size)override{if(failed||size>expected-received){failed=true;return false;}if(size&&std::fwrite(p,1,size,f)!=size){failed=true;return false;}received+=size;return true;}};
 }
@@ -31,7 +35,7 @@ bool Store::read(const Entry& e,unsigned char* out,unsigned size)const{
  FILE* f=std::fopen(path(e).c_str(),"rb");if(!f)return false;
  const bool complete=std::fread(out,1,size,f)==size&&std::fgetc(f)==EOF&&!std::ferror(f);std::fclose(f);return complete&&match(e,out,size);
 }
-bool Store::valid(const Entry& e)const{if(!e.size||e.size>max_asset_bytes)return false;std::vector<unsigned char> bytes(e.size);return read(e,bytes.data(),bytes.size());}
+bool Store::valid(const Entry& e)const{if(!e.size||e.size>max_asset_bytes)return false;return inspect(path(e),e)==FileState::Valid;}
 bool Store::install(const Entry& e,Fetch& fetch){
  error_="";
  if(!e.size||e.size>max_asset_bytes)return fail("Invalid artwork size");

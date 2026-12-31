@@ -30,6 +30,15 @@ struct UiWifiScan {
   struct Row { char ssid[33]{}; signed char signal=0; bool secured=false; } rows[12]{};
   std::uint32_t revision=0; unsigned char count=0; bool scanning=false, failed=false;
 };
+struct UiWifiStatus {
+  bool enabled=false,connecting=false,connected=false;
+  signed char signal=0;
+  char ssid[33]{},detail[96]{};
+};
+struct UiWifiSaved {
+  struct Row {char ssid[33]{};bool preferred=false,hidden=false,secured=false;} rows[6]{};
+  std::uint32_t revision=0;unsigned char count=0;
+};
 struct UiHooks {
   SpellPlan (*breed_options)(unsigned char,unsigned char) = nullptr;
   bool show_title=false;
@@ -104,6 +113,13 @@ struct UiHooks {
   // Native boards collect Wi-Fi credentials. Browsers use the phone's internet
   // and must never show or submit a router-password form.
   bool wifi_setup_available = false;
+  UiWifiStatus (*wifi_status)() = nullptr;
+  UiWifiSaved (*wifi_saved_networks)() = nullptr;
+  bool (*wifi_set_enabled)(bool) = nullptr;
+  bool (*wifi_connect_saved)(unsigned) = nullptr;
+  bool (*wifi_forget_saved)(unsigned) = nullptr;
+  bool (*wifi_prefer_saved)(unsigned) = nullptr;
+  bool (*wifi_save_network)(const char*,const char*,bool hidden,bool preferred) = nullptr;
   bool (*wifi_connected)() = nullptr;
   const char* (*wifi_saved_ssid)() = nullptr;
   bool (*wifi_reconnect)() = nullptr;

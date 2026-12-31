@@ -208,6 +208,7 @@ extern "C" esp_err_t hw_board_init(void){
     // Rounded/clipped map layers require more than the BSP default 7 KiB.
     // Keep the stack internal: UI hooks can perform flash-backed checkpoints.
     displayConfig.lvgl_port_cfg.task_stack=16*1024;
+    displayConfig.lvgl_port_cfg.task_priority=3; // Input/logic tasks can preempt drawing.
     displayConfig.buffer_size=BSP_LCD_DRAW_BUFF_SIZE;
     displayConfig.double_buffer=BSP_LCD_DRAW_BUFF_DOUBLE;
     displayConfig.flags.buff_dma=true;displayConfig.flags.buff_spiram=true;
@@ -263,7 +264,7 @@ extern "C" esp_err_t hw_board_init(void){
     gpio_config_t input{};input.pin_bit_mask=1ULL<<BOOT_PIN;input.mode=GPIO_MODE_INPUT;input.pull_up_en=GPIO_PULLUP_ENABLE;
     ret=gpio_config(&input);if(ret!=ESP_OK)return ret;
     initialized=true;
-    if(xTaskCreate(poll_inputs,"hw_inputs",3072,nullptr,4,nullptr)!=pdPASS){initialized=false;return ESP_ERR_NO_MEM;}
+    if(xTaskCreate(poll_inputs,"hw_inputs",3072,nullptr,6,nullptr)!=pdPASS){initialized=false;return ESP_ERR_NO_MEM;}
     ESP_LOGI(TAG,"Board ready: revision=%d PMU=%d RTC=%d IMU=%d",status.revision,status.pmu_available,status.rtc_available,status.imu_available);
     return ESP_OK;
 }

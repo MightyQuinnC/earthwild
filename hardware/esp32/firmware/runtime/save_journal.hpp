@@ -19,6 +19,18 @@ constexpr bool canCreateFreshGame(LoadStatus active,LoadStatus legacy) {
 }
 using PayloadValidator = bool (*)(const void*, std::size_t);
 using PayloadDigest = std::array<std::uint8_t,32>;
+// Incremental form of the same payload SHA-256. Bounded file verification
+// must not allocate a whole artwork merely to check its digest.
+class PayloadHasher {
+ std::uint32_t state_[8]={0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
+ std::uint8_t pending_[64]{};
+ std::size_t buffered_=0;
+ std::uint64_t total_=0;
+ void transform(const std::uint8_t*);
+public:
+ void update(const void* bytes,std::size_t size);
+ PayloadDigest finish()const;
+};
 PayloadDigest payloadDigest(const void* bytes,std::size_t size);
 struct JournalRootIdentity {
   std::uint64_t sequence=0;
