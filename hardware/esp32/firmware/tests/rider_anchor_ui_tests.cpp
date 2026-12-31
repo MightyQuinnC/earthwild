@@ -52,7 +52,7 @@ int main(){
    lv_obj_t* mount=nullptr;for(unsigned i=0;i<g.petCount;++i)if(g.petIndices[i]==1)mount=g.petImages[i];assert(mount);
    assert(lv_image_get_scale_x(mount)==(rank?116:168)*256/96);
    const auto* source=static_cast<const lv_image_dsc_t*>(lv_image_get_src(mount));assert(source&&source->header.cf==LV_COLOR_FORMAT_RGB565A8);
-   if(speciesTravelSkills(species)&unsigned(RideSkill::Surf))assert(source->data[source->header.stride*source->header.h+g.riderAnchor.y*source->header.w+g.riderAnchor.x]>=96);
+   assert(source->data[source->header.stride*source->header.h+g.riderAnchor.y*source->header.w+g.riderAnchor.x]>=96);
    attached(mount);const auto decodes=art::codec::decode_count;const auto normalScale=lv_image_get_scale_x(mount);
    for(int angle:{-80,-20,0,20,80})for(int lift:{-7,5}){
     lv_image_set_rotation(mount,angle);lv_image_set_scale(mount,normalScale+(angle<0?-3:3));lv_obj_set_style_translate_y(mount,lift,0);lv_image_set_rotation(g.riderImage,angle/4);position_rider(mount);attached(mount);++motions;
@@ -73,5 +73,5 @@ int main(){
    ++cases;
   }
  }
- std::printf("PASS %u rider scenes and %u breathing/walk/jiggle extremes: every mount/stage/avatar/front/rear, aquatic opaque seat support, attached pivots within2px, no clipping or per-frame decoding, hidden/missing mount suppresses hero, automatic fallback preserves battle frontline and byte-exact synthetic saves\n",cases,motions);
+ std::printf("PASS %u rider scenes and %u breathing/walk/jiggle extremes: every mount/stage/avatar/front/rear has opaque seat support, attached pivots within2px, no clipping or per-frame decoding, hidden/missing mount suppresses hero, automatic fallback preserves battle frontline and byte-exact synthetic saves\n",cases,motions);
 }

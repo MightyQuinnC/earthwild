@@ -50,20 +50,26 @@ lv_point_t riding_anchor(const Monster& m){
  // These calibrated points are compiled data; animation never reads/scans SD.
  struct Seat{unsigned char x,y;};
  static constexpr Seat seats[kSpeciesCount][3]={
-  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
-  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
-  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
-  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
+  {{48,24},{48,24},{48,24}}, // Dewdrop (not a mount)
+  {{48,24},{48,24},{48,24}}, // Spriggle (not a mount)
+  {{48,24},{48,24},{48,24}}, // Mossmellow
+  {{48,24},{48,24},{48,24}}, // Bellibloom
+  {{48,24},{48,24},{48,30}}, // Bramblebuck: below adult antlers
+  {{48,24},{48,24},{48,24}}, // Wickwyrm
+  {{48,24},{48,29},{48,24}}, // Coalcoat: young forehead
+  {{48,24},{48,24},{48,24}}, // Kilnram
   {{48,32},{48,37},{48,27}}, // Abacrab: head / abacus frame
   {{48,34},{48,46},{48,45}}, // Bytebat: between the ears
   {{48,26},{48,26},{48,20}}, // Socktopus: soft head
-  {{48,24},{48,24},{48,24}},
+  {{48,24},{48,24},{48,24}}, // Turnipunk
   {{48,29},{48,31},{48,31}}, // Jellyjester: hat, below its stem
   {{55,36},{56,28},{58,31}}, // Lanternoodle: head, below antennae
   {{52,41},{54,40},{50,55}}, // Cogglefin: actual back, below the raised tail
-  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
+  {{48,35},{48,24},{48,24}}, // Hushmallow: baby fleece
+  {{48,24},{48,24},{48,24}}, // Prismantler
   {{54,43},{49,29},{49,40}}, // Orbitoad: head, below the orbiting pebbles
-  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
+  {{48,24},{48,24},{48,24}}, // Aurorook
+  {{48,24},{48,24},{48,24}}, // Wishmane
   {{48,46},{48,37},{52,32}}, // Nythera: shoulders, not horns or wings
   {{45,31},{48,37},{48,35}}  // Silverdrop: jelly, below the crest
  };
