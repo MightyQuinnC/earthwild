@@ -4,7 +4,9 @@
 #include <cstdio>
 #include <initializer_list>
 using namespace hearthwild;
-State ready(){auto s=createGame(17,720);s.settings.setupComplete=1;upgradeProgression(s);return s;}
+// Navigation/camp fixtures reserve600 steps before an encounter; encounter
+// timing and batch/sensor boundary parity are tested in encounter_spacing.
+State ready(){auto s=createGame(17,720);s.settings.setupComplete=1;upgradeProgression(s);s.encounterPacing=0xb000|600;sealState(s);return s;}
 void visit(State& s,unsigned cell){s.world.visited[cell]=s.world.revealed[cell]=1;sealState(s);}
 int main(){
  const unsigned cells[]={13,43,65},directions[]={2,3,1};
