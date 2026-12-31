@@ -36,8 +36,9 @@ bool Store::read(const Entry& e,unsigned char* out,unsigned size)const{
  const bool complete=std::fread(out,1,size,f)==size&&std::fgetc(f)==EOF&&!std::ferror(f);std::fclose(f);return complete&&match(e,out,size);
 }
 bool Store::valid(const Entry& e)const{if(!e.size||e.size>max_asset_bytes)return false;return inspect(path(e),e)==FileState::Valid;}
-bool Store::install(const Entry& e,Fetch& fetch){
+bool Store::install(const Entry& e,Fetch& fetch,bool(*continueWork)()){
  error_="";
+ if(continueWork&&!continueWork())return fail("Artwork repair paused");
  if(!e.size||e.size>max_asset_bytes)return fail("Invalid artwork size");
  const auto partial=path(e,true),final=path(e);const auto old=inspect(final,e);
  if(old==FileState::Valid)return true;
@@ -46,6 +47,7 @@ bool Store::install(const Entry& e,Fetch& fetch){
  if(pending!=FileState::Valid){
   bool completed=false;
   for(unsigned attempt=0;attempt<3&&!completed;++attempt){
+   if(continueWork&&!continueWork())return fail("Artwork repair paused");
    FILE* f=std::fopen(partial.c_str(),"wb");if(!f)return fail("SD file creation failed");
    FileSink sink(f,e.size);const bool transfer=fetch.fetch(e,sink);bool ok=transfer&&!sink.failed&&sink.received==e.size;
    const bool diskFailed=sink.failed;bool syncFailed=false;

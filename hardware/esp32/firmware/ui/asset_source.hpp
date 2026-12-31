@@ -9,6 +9,7 @@ namespace hw::graphics {
 // Implemented by the SD store on the watch. The signed firmware pins each
 // content hash; callers never choose a filesystem path or download URL.
 bool read(std::uint16_t id,unsigned char* output,unsigned size);
+bool isKnownMissing(std::uint16_t id);
 }
 namespace hearthwild::art::codec {
 // One pointer-sized word, so every image does not cost extra internal RAM.
@@ -32,7 +33,7 @@ struct SourceBytes {
  const unsigned char* data=nullptr;unsigned char* owned=nullptr;
  SourceBytes(Source source,unsigned size):data(source.data()){
 #ifdef HW_SD_GRAPHICS
-  if(!data&&source.external_id()){
+  if(!data&&source.external_id()&&!hw::graphics::isKnownMissing(source.external_id())){
 #ifdef ESP_PLATFORM
    owned=static_cast<unsigned char*>(heap_caps_malloc(size,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
 #else

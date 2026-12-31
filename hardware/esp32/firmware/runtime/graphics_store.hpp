@@ -23,7 +23,7 @@ public:
  bool read(const Entry&,unsigned char* out,unsigned size)const;
  // A failed or interrupted transfer never replaces a verified file. Previously
  // used content-addressed artwork is retained for the previous firmware.
- bool install(const Entry&,Fetch&);
+ bool install(const Entry&,Fetch&,bool(*continueWork)()=nullptr);
  const char* error()const{return error_;}
 };
 }

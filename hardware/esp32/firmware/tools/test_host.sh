@@ -200,3 +200,5 @@ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/payload_
 "$out/payload-hash-stream-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/wifi_profiles_tests.cpp -o "$out/wifi-profiles-tests"
 "$out/wifi-profiles-tests"
+
+python3 tools/test_graphics_recovery.py

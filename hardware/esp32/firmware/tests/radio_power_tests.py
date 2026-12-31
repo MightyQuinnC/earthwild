@@ -41,6 +41,8 @@ enum class WifiCommandKind {Save,Forget,Prefer,Connect,Scan,Reconnect,CheckUpdat
 std::vector<WifiCommand> commands;void* wifiCommands=&commands;
 int xQueueSend(void*,const WifiCommand* c,int){if(commands.size()==8)return 0;commands.push_back(*c);return pdTRUE;}
 std::int64_t clockUs=0,connectAt=-1;unsigned connectCalls=0,launches=0,shutdowns=0;bool failLaunch=false,routerFailure=false;
+bool frameMemory=true;
+bool wifiHasFrameMemory(){return frameMemory;}
 bool repeatBootstrapEnable=false;
 std::string chosen;std::vector<std::string> attempted;
 struct wifi_scan_config_t{bool show_hidden=false;};
@@ -56,6 +58,7 @@ void vTaskDelay(unsigned ticks){clockUs+=ticks*1000;if(repeatBootstrapEnable){co
 int launchMock(){++launches;return failLaunch?0:pdPASS;}
 bool startRadio(){radioReady=true;sntpReady=true;status.radioActive=true;return true;}
 bool configureStation(const WifiCredential& profile){chosen=profile.ssid;return true;}
+void wifiHeap(const char*){}
 void wifiDetail(const char* s){std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",s);}
 const char* joinFailure(){return "Router unavailable";}
 NetworkStatus network_status(){if(connectAt>=0&&clockUs>=connectAt)status.connected=true;auto copy=status;copy.wifiEnabled=wifiPower.enabled();return copy;}
@@ -80,6 +83,8 @@ int exercise(){
  assert(network_set_enabled(false));status.update=UpdateStage::Idle;assert(network_check_update()&&worker&&updateActivity.paused());inbox.credit();assert(!inbox.pending());status.update=UpdateStage::Available;finishWorker();assert(!worker&&!updateActivity.paused()&&network_status().wifiEnabled);
  assert(network_install_update()&&worker&&updateActivity.paused());status.update=UpdateStage::Ready;finishWorker();assert(updateActivity.paused()&&!worker&&!network_set_enabled(true)&&!network_save_network("X","",false));assert(!network_check_update());updateActivity.finish(clockUs);status.update=UpdateStage::Failed;
  failLaunch=true;assert(!network_check_update()&&!worker&&!updateActivity.paused());failLaunch=false;
+ // DMA exhaustion is reported before contacting the router and can recover.
+ network_set_enabled(true);status.connected=false;connectAt=-1;frameMemory=false;const auto noMemoryCalls=connectCalls;worker=true;assert(!connectSaved()&&connectCalls==noMemoryCalls&&std::strstr(status.wifiDetail,"memory"));finishWorker();frameMemory=true;
  // A temporary router failure leaves both the secret and enabled intent intact.
  network_set_enabled(true);status.connected=false;connectAt=-1;worker=true;routerFailure=true;assert(!connectSaved());finishWorker();assert(network_status().wifiEnabled&&savedWifi.count==1);routerFailure=false;worker=true;assert(connectSaved());finishWorker();assert(status.connected);
 
@@ -98,3 +103,5 @@ with tempfile.TemporaryDirectory() as d:
  subprocess.run(['clang++','-std=c++17','-O1','-Wall','-Wextra','-Werror','-fsanitize=undefined',str(root/'tests/wifi_profiles_tests.cpp'),'-o',str(p/'profiles')],check=True)
  subprocess.run([str(p/'profiles')],check=True)
 subprocess.run([sys.executable,str(root/'tests/wifi_init_tests.py')],check=True)
+subprocess.run([sys.executable,str(root/'tests/graphics_network_errors_tests.py')],check=True)
+subprocess.run([sys.executable,str(root/'tests/wifi_night_marker_tests.py')],check=True)

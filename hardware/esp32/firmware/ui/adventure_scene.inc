@@ -15,7 +15,7 @@ unsigned mix_sky(unsigned a,unsigned b,unsigned step,unsigned total){
  unsigned out=0;for(unsigned shift:{0u,8u,16u}){const unsigned first=(a>>shift)&255,last=(b>>shift)&255;out|=((first*(total-step)+last*step)/total)<<shift;}return out;
 }
 lv_obj_t* landscape_picture(lv_obj_t* parent,const lv_image_dsc_t* source,int x,int y,unsigned size,unsigned tint=0){
- auto* image=lv_image_create(parent);lv_obj_set_pos(image,x,y);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);if(!source||!source->header.w)return image;lv_image_set_src(image,source);lv_image_set_pivot(image,0,0);lv_image_set_scale(image,size*256/source->header.w);lv_image_set_antialias(image,false);lv_obj_set_pos(image,x,y);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
+ auto* image=lv_image_create(parent);lv_obj_set_pos(image,x,y);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);if(!source||!source->header.w){safe_image_source(image,nullptr);return image;}safe_image_source(image,source);lv_image_set_pivot(image,0,0);lv_image_set_scale(image,size*256/source->header.w);lv_image_set_antialias(image,false);lv_obj_set_pos(image,x,y);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
  if(tint){lv_obj_set_style_image_recolor(image,lv_color_hex(0x18283f),0);lv_obj_set_style_image_recolor_opa(image,tint,0);}return image;
 }
 void scenery(lv_obj_t* p,int height,bool campsite=false){

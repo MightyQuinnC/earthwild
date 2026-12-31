@@ -1,117 +1,81 @@
-# Earthwild
+# EarthWild
 
-SD watch release **0.1.129** focuses on stability and responsiveness: a centralized six-network Wi-Fi manager, charger/manual radio control, consistent tap/swipe handling, update-time motion pause, safer audio/microphone cancellation and lower graphics memory peaks. Existing monsters, save formats, art quality and gameplay remain compatible. The card-free OTA stays at 0.1.113. See [the stability audit](docs/audits/0.1.129-stability-audit.md) for tests, measurements and hardware limits.
+SD firmware **0.1.130** opens cached artwork without requiring a full-pack download or internet connection. Missing optional artwork repairs in the background, with clean cached-frame fallbacks and a Repair action. This version includes the stability audit: a centralized six-network Wi-Fi manager, charger/manual radio control, consistent tap/swipe handling, update-time motion pause, safer audio/microphone cancellation and lower graphics memory peaks. Existing monsters, save formats, art quality and gameplay remain compatible. The card-free OTA stays at **0.1.113**. See [the stability audit](docs/audits/0.1.130-stability-audit.md) for tests, measurements and hardware limits.
 
-[One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) - printable US Letter sheet with screenshots. [Quick-start maintenance](docs/quick-start/README.md).
+[One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) — printable US Letter sheet with current-game screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
-[Chapter One Strategy Guide (PDF)](docs/strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) - items, cooking, breeding, monsters, spells and story. **Contains spoilers.** [Guide maintenance](docs/strategy-guide/README.md).
+[Chapter One Strategy Guide (PDF)](docs/strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) — items, cooking, breeding, monsters, spells and story. **Contains spoilers.** [Guide maintenance](docs/strategy-guide/README.md).
 
-Play the phone demo: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play?build=0.1.23
+[Phone demo](https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play) · [Handheld browser preview](https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/handheld.html) · [Signed watch firmware downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site)
 
-ESP32 handheld preview: https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/handheld.html?build=0.1.23
+The watch firmware and browser adapter share the C++17 game core and LVGL interface in [hardware/esp32/firmware](hardware/esp32/firmware). Browser and OTA deployments are published separately; check each displayed version or signed update offer for its installed release.
 
-The current game uses the shared C++17 core and LVGL touchscreen in
-[hardware/esp32/firmware](hardware/esp32/firmware/README.md). ESP32 firmware and the
-browser playtest compile the same rules, art, and interface. There are 22 species,
-15 special breeding recipes, an Adult Lv 30 slime starter, three towns, walking
-encounters, care games, sleep schedules and lifelong breeding families. Monsters
-reach level 100 and learn natural spells at saved, randomized levels; breeding
-lets you choose inherited spells. All 26 spells have fixed base power and MP costs.
-Species and spells carry one-to-four-star rarity ranks, including a secret
-unicorn and its exclusive spell.
+## Chapter One
 
-Every monster's Stats page opens a permanent Family Tree with parents, partner,
-children and the true generation count. The tree has no gameplay depth limit.
-Hibernating pets can move to the hometown's frozen roster to free resident care
-slots while preserving full monster data, family links and ownership. Saved
-history grows with available storage; full or failed writes never trim ancestors.
+Start at home, meet and name your slime, and follow the search for Gondwanaland. Pip lives inside Hearth. The three neighboring towns have separated human and monster districts, distinct guardians and stories, and shared rebuilding goals. Later regions and the ship journeys belong to future chapters.
 
-The first region's intro, townspeople, guardian stories, trail notes and recurring
-requests follow the search for Gondwanaland. Human and monster neighbors rebuild
-trust through shared work; conflicting maps and unfinished inventions point
-beyond the current region. Existing saves keep their progress and hear the story
-through updated NPC conversations. The final mystery remains for later chapters.
+The current game includes 22 species, 15 special breeding formulas, an Adult Lv 30 starter, mixed-age wild encounters, a three-monster party, care games, cooking, exploration, town requests and the northern arena. Monsters grow from Baby through Young to Adult and can reach level 100. Each species has two passive skills. Monsters remember learned and inherited spells and equip three unlocked spells from the 31-spell catalog; changing the equipped set does not discard remembered spells.
 
-First-start setup introduces the story, native Wi-Fi, a cute anime-inspired Boy/Girl character and
-player name, date/time/region and automatic daylight saving, bedtime/wake time,
-player birthday, and sound. Leaving birthday blank uses the original setup
-month/day; no birth year is collected. Settings → Setup revisits these choices
-without restarting an existing game. Birthday parties show every currently owned
-monster, including the frozen stable, with the player in the center. Browser
-players can save the complete card as a PNG; larger collections extend the card.
+Tap a companion to open care. Monster Info provides stats, care meters and a separate actions page for renaming, skills, compatibility and family history. The desk at home holds the Monster Dex and cookbook. The stable keeper manages the full roster, party swaps and deep sleep. Family records retain parents, partners, descendants and generation counts; archived companions keep their saved data and ancestry.
 
-The exploration controls stay in eight fixed positions (left to right):
+The permanent Link is already part of Chapter One. A bred adult Hushmallow teaches Mindlink; Neri helps build the device. Create Link shares a three-digit code, Join Link uses a number pad, and the host accepts the joining player. Link supports friendly battles, trading and breeding. PvP has no items. Trades require both confirmations, retain monster data and ancestry, and use saved interruption recovery. Bluetooth closes when a session completes, is cancelled or expires. Two-watch behavior requires compatible firmware and its own hardware testing.
+
+First-start setup asks for Wi-Fi, hero appearance, player name, date/time/region, daylight saving, bedtime/wake time, birthday and sound. Birthday is month/day only; leaving it blank uses the original setup date. Birthday cards remain displayed until closed and are stored at the home desk afterward. Settings offers individual name/clock/schedule options, brightness and sound, Wi-Fi, updates, device information and a confirmed **Reset Game** action. It does not expose the old full-setup, appearance or birthday editors.
+
+## Controls
+
+The exploration interface keeps eight fixed buttons, left to right:
 
 | Row | 1 | 2 | 3 | 4 |
 | --- | --- | --- | --- | --- |
-| Top | Slime: team, stats, care | Bag: all items/materials | Quests | Wrench: settings |
-| Bottom | A: local interaction | Tent: pitch/pack camp | World map | B: back/exit |
+| Top | Team: Monster Info | Bag: item categories | Quests and journal | Gear: settings |
+| Bottom | A: interact / continue | Tent: camping | Globe: world map | B: back / close |
 
-Swipe quests left for completed and right for active; both lists also have tap tabs.
-Completed town milestones and repeat-request counts come from the existing save.
-Use the map's Direction button to choose your heading. The in-scene house button
-has been removed: A enters the town or Hearth only when standing at that location.
-B returns through nested panels; in town it walks to the exit, then exits on the
-next press, and at camp it packs up. It never teleports home. Camping is disabled
-in towns, on town tiles, and during encounters, battles, or pending recruitment.
-Food and play remain in monster care. Battle and first-start setup retain their
-specialized screens and explicit actions.
+Swipe left/right to change pages. Monster Info also uses up/down swipes to change party companions. The world map opens at your location and supports panning, zoom and direction selection. The journal keeps adventure, breeding and gameplay information in separate chapters.
 
-The phone demo presents that same game in a single-screen touch layout. More
-contains simulated walking controls; Talk offers pet phrases without requiring
-a microphone. Progress stays in that browser/profile, shared with the handheld
-preview on the same site; there is no cross-device cloud sync. The real handheld
-provides physical step sensing and nearby device greetings. Connected trading,
-friend battles/chat, invention gameplay, and later regions remain future work.
+Tap people, buildings and passages to walk to them and interact on arrival. In town, **B walks to the exit and leaves automatically**. A enters an available location and advances dialogue; B closes it. Camping is disabled in towns and other restricted locations. The map handles navigation; the adventure screen shows your traveling companions.
 
-- `hardware/esp32/firmware/core`: deterministic game rules and family/quest state.
-- `hardware/esp32/firmware/ui`: the current eight-icon game and native touch tests.
-- `hardware/esp32/firmware/web`: browser adapter and player page template.
-- `hardware/esp32/firmware/runtime`: autosave journal, detector, audio, Wi-Fi/OTA.
-- `hardware/esp32/firmware/board`, `voice`, `nearby`: native device integrations.
-- `dist/index.html`, `dist/handheld.html`, `dist/earthwild.{js,wasm}`: current playtest.
+**PWR:** short press sleeps/wakes the screen; long press powers down. **TALK / BOOT:** hold to speak, then release. Normal screen sleep supports tap wake and continued step sensing. Overnight deep sleep uses PWR to wake. Charge before a long walk or outing. Gameplay milestones, including tile changes and completed battles, own autosaves.
 
-Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
-Run native rule/storage checks with
-`bash hardware/esp32/firmware/tools/test_host.sh`; native UI and BLE checks are
-documented in their component READMEs. Build ESP32 firmware with the firmware
-bootstrap/build scripts. Hardware has been ordered; real board behavior remains
-to be validated. No device has been flashed by this development session.
+## Wi-Fi, updates and artwork
 
-The current browser has a separate persistent save and labeled walking overrides.
-The previous JavaScript game, its tests, and the iPhone wrapper remain as legacy
-reference material; [the archived browser guide](README.browser-reference.md)
-describes that older implementation. Those files do not power the current player
-page. Existing legacy save keys are retained rather than silently converted.
+Settings → Wi-Fi provides ON/OFF, current connection and signal, available networks, up to six saved networks, preference, password editing, hidden-network entry and confirmed forgetting. Selecting a known network reuses its saved password. Temporary failures keep saved credentials. Saved passwords are not returned to the UI or written to logs; the current development configuration does not enable flash/NVS encryption against physical flash access.
 
-The current deployment source is also retained in the adjacent
-`earthwild-web-rename` Site checkout. Its published commit and matching source
-fingerprint are recorded in `output/hearthwild/earthwild-v21-deployment.json` in
-the parent workspace. Keep browser distribution files synchronized from the
-shared native sources before publishing updates.
+Connecting external power enables Wi-Fi and attempts an available saved network. The manager prefers the chosen network when available, falls back to other saved networks and uses controlled retry intervals. Wi-Fi can be switched off while charging. Unplugging switches it off; on battery, manually enabling it keeps it active until switched off or the next charger-disconnection event. Power management uses the external-power signal rather than battery percentage.
 
+Manual firmware checks/downloads work on battery, with charging recommended. Plugged-in bedtime updates check periodically while the display sleeps and install when gameplay is safe. Firmware checks, downloads and verified-restart preparation pause walking progress and new walking encounters; update-period steps are discarded rather than replayed. Saves are confirmed before firmware activation.
 
-Watch OTA release: **0.1.110** — [signed firmware downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+The **microSD** build uses a FAT32 card for original graphics. Cached files open offline immediately. Requested artwork is validated before decoding; missing optional frames use detailed cached frames or a clean fallback. Settings → Updates → **Repair artwork** repairs missing content using an already connected network, and connected external power can trigger background repair. Optional artwork repair does not pause play. Verified files survive interrupted downloads.
 
-The permanent Link is built with Neri after a bred adult Hushmallow teaches Mindlink. Create Link displays a three-digit code; Join Link uses a large number pad, and the host accepts the joining player. Friendly battles prohibit items. Trades require both confirmations and retain names, spells, stats and family history, with saved interruption recovery.
+Keep the card inserted during play. Game saves, monsters, ancestry, settings and Wi-Fi remain internal; the game never formats the card. SD installations disable the older Built-in update track to prevent accidental downgrade. Sound and offline voice remain internal. Both storage builds use the existing watch partition map; compile the SD option with `HEARTHWILD_SD_GRAPHICS=ON`.
 
-Saved Wi-Fi stays connected on external power and turns off after unplugging. Automatic signed updates run while plugged in during bedtime; manual update checks remain available on battery. Food and Affection stay in fixed positions across the care, feeding and game screens.
+## Source, builds and verification
 
-0.1.110 fixes Wizzle’s blessing/growth/level/spell handoff, legacy growth-marker loops, duplicate completion during slow saves, and adds tap/A/B growth exits. Failed confirmations show an error rather than restarting the animation. It retains 0.1.109’s change of the level-up/growth sound to two quick beeps (250 ms total), retaining the level-up screen. It retains 0.1.108’s two-monster-per-page Dex with Baby/Young/Adult columns, mixed wild growth stages, about 25% more encounters, 10% stable XP sharing and slower overall affection that improves perfect-IV breeding odds. Both guides are current. Existing monsters, affection and saves are retained without a reset or partition change. All graphics remain built in; SD expansion is separate and not released.
+- `hardware/esp32/firmware/core`: game rules, battles, family and quest state.
+- `hardware/esp32/firmware/ui`: the shared interface, artwork and native UI tests.
+- `hardware/esp32/firmware/runtime`: save journals, motion, audio, connectivity and OTA.
+- `hardware/esp32/firmware/board`, `voice`, `nearby`: physical device integrations.
+- `hardware/esp32/firmware/web`: browser adapter and page template.
+- `dist`: checked-in browser build output; rebuild before publishing browser changes.
 
+The main watch application is [main/app_main.cpp](hardware/esp32/firmware/main/app_main.cpp), built with the pinned ESP-IDF toolchain. Bootstrap and build scripts live in [firmware/scripts](hardware/esp32/firmware/scripts). They do not flash a watch merely by building it. Application-only update procedures must preserve the partition table, bootloader and saved-data regions.
 
-### Graphics storage options (0.1.112)
+From the repository root:
 
-The standard OTA keeps artwork built in and requires no card. In Settings → Updates,
-choose **microSD**, insert a FAT32 card and keep the charger attached to migrate.
-The SD build downloads original, hash-verified graphics over saved Wi-Fi before
-starting the game. Saves, monsters, Wi-Fi and ancestry remain internal. Automatic
-updates remain on the installed storage track. On SD installations, **Built-in**
-is disabled to prevent switching to older card-free software. Existing 0.1.110 watches first install the standard update to
-receive the selector. Never remove the card during gameplay. The game never
-formats cards. Missing or damaged artwork opens recovery instead of resetting saves.
+```sh
+bash hardware/esp32/firmware/tools/test_host.sh
+python3 docs/quick-start/capture.py
+python3 hardware/esp32/firmware/ui/tools/test_touch_controls.py
+python3 docs/strategy-guide/check.py
+python3 docs/quick-start/check.py
+```
 
-Build the SD option with `-DHEARTHWILD_SD_GRAPHICS=ON`; omit it or use `OFF` for
-standard. Both use the unchanged watch partition map. Sound and voice remain built in.
+The UI runner uses the pinned LVGL sources and capture cache; the guide READMEs describe Python dependencies. Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
 
-The 0.1.112 updater repair reduces internal artwork metadata and downloader stack use, retaining both OTA tracks and unchanged saves.
+Automated tests use synthetic saves and cover rule/storage recovery, input bursts and gestures, screen layouts, cached-art startup, missing-resource fallback, Wi-Fi policies, cancellation and transaction regressions. Hardware has been used for development and application installs. **Final physical acceptance for 0.1.130 remains pending its release receipt**; see the audit for the exact dated results. A successful build, flash or simulated test does not establish router compatibility, battery endurance, touch feel or two-watch radio reliability.
+
+## Browser and legacy reference
+
+The phone demo supplies simulated walking through More and pet phrases through Talk. Its save belongs to that browser/profile/site, shared with the handheld preview on the same site; there is no cross-device cloud save synchronization. Locked-phone physical walking and native Bluetooth sessions require the watch hardware.
+
+The previous JavaScript game, tests and iPhone wrapper remain as legacy reference. [The archived browser guide](README.browser-reference.md) describes that implementation. Legacy save keys are retained rather than silently converted. The current player uses the shared C++/LVGL sources; older release notes in component documents are historical context, not the current feature list.

@@ -26,7 +26,7 @@ void button(const char* words,int y,int value,int x=30,int width=350){auto* b=lv
 void draw(){
  lv_obj_set_style_pad_all(screen,0,0);lv_obj_clean(screen);password=nullptr;message=nullptr;loadingBar=nullptr;
  if(page==0){message=lv_label_create(screen);lv_obj_set_width(message,330);lv_obj_set_style_text_font(message,&lv_font_montserrat_24,0);lv_obj_set_style_text_align(message,LV_TEXT_ALIGN_CENTER,0);lv_label_set_text(message,"EarthWild\nLoading");lv_obj_align(message,LV_ALIGN_CENTER,0,-20);loadingBar=lv_bar_create(screen);lv_obj_set_pos(loadingBar,60,290);lv_obj_set_size(loadingBar,290,14);lv_bar_set_range(loadingBar,0,100);lv_obj_set_style_bg_color(loadingBar,lv_color_hex(0x315351),LV_PART_MAIN);lv_obj_set_style_bg_color(loadingBar,lv_color_hex(0xffedbd),LV_PART_INDICATOR);lv_obj_set_style_radius(loadingBar,7,LV_PART_MAIN);lv_obj_set_style_radius(loadingBar,7,LV_PART_INDICATOR);lv_obj_remove_flag(loadingBar,LV_OBJ_FLAG_CLICKABLE);lv_bar_set_value(loadingBar,loadProgress,LV_ANIM_OFF);button("Help",365,7,120,170);return;}
- if(page==3){text("Loading Help",25);message=lv_label_create(screen);lv_obj_set_pos(message,30,90);lv_obj_set_size(message,350,100);lv_obj_set_style_text_font(message,&lv_font_montserrat_18,0);button("Retry loading",200,1);button("Wi-Fi",265,2);if(previousGame)button("Previous version",330,4);button("Back to loading",395,6);return;}
+ if(page==3){text("Loading Help",25);message=lv_label_create(screen);lv_obj_set_pos(message,30,90);lv_obj_set_size(message,350,100);lv_obj_set_style_text_font(message,&lv_font_montserrat_18,0);button("Retry loading",200,1);button("Wi-Fi",265,2);if(previousGame)button("Previous version",330,4);button("B: Play offline",395,6);return;}
  if(page==1){text("Choose Wi-Fi",25,44);shownScan=network_scan_status();unsigned row=0;for(unsigned i=wifiPage*2;i<shownScan.count&&row<2;++i)button(shownScan.rows[i].ssid,80+row++*70,100+i);if(!shownScan.count)text(shownScan.scanning?"Searching...":"No networks found.",90,100);button("Scan again",230,2,35,160);button("Next networks",230,5,215,160);button("Saved networks",310,9,35,160);button("Add hidden",310,8,215,160);button("B: Back",400,6);return;}
  if(page==4){text("Saved Wi-Fi",25,44);shownSaved=network_saved_networks();unsigned row=0;for(unsigned i=wifiPage*3;i<shownSaved.count&&row<3;++i)button(shownSaved.rows[i].ssid,80+row++*70,200+i);if(!shownSaved.count)text("No saved networks.",95,100);button("Next saved",310,10,35,160);button("Other network",310,2,215,160);button("B: Back",400,6);return;}
  const bool nameEntry=page==5;
@@ -57,14 +57,20 @@ void updateProgress(unsigned value){loadProgress=std::max(loadProgress,std::min(
 void verifyProgress(unsigned done,unsigned total){
  if(!done||done==total||done%100==0)ESP_LOGI("hw_graphics","Checking artwork %u/%u",done,total);
  hw_board_event_t event{};while(hw_board_poll_event(&event,0)){if(event.type==HW_BOARD_PWR_LONG){hw_board_power_off();}else if(event.type==HW_BOARD_PWR_SHORT||event.type==HW_BOARD_TOUCH_WAKE){bootAwake=event.type==HW_BOARD_TOUCH_WAKE||!bootAwake;hw_board_set_screen_awake(bootAwake);}}
- if(hw_board_gui_lock(100)){const int pressed=action.exchange(0);if(pressed==7){page=3;draw();}else if(pressed==6&&page==3){page=0;draw();}else if(pressed)action=pressed;char words[160];std::snprintf(words,sizeof(words),"Checking artwork %u%%\n%u of %u files\nYour save stays safe.",total?done*100/total:0,done,total);show(words);updateProgress(total?done*95/total:0);controlsBusy(true);hw_board_gui_unlock();}
+ if(hw_board_gui_lock(100)){const int pressed=action.exchange(0);if(pressed==7){page=3;draw();}else if(pressed==6&&page==3){graphics::cancelVerification();graphics::enableOffline();page=0;action=13;draw();}else if(pressed)action=pressed;char words[160];std::snprintf(words,sizeof(words),"Checking artwork %u%%\n%u of %u files\nYour save stays safe.",total?done*100/total:0,done,total);show(words);updateProgress(total?done*95/total:0);controlsBusy(true);hw_board_gui_unlock();}
  // Verification is active work, not a blank unresponsive startup.
  vTaskDelay(pdMS_TO_TICKS(1));
 }
 
 }
 void graphics_bootstrap(bool networkAvailable){
- if(graphics::ready())return;
+ (void)networkAvailable;
+ // Local cached files are decoded and hash-checked on demand. Never require
+ // Wi-Fi or a complete newer pack before the player can open their save.
+ graphics::mount();graphics::enableOffline();
+}
+void graphics_bootstrap_help(bool networkAvailable){
+ if(graphics::complete())return;
  ESP_LOGI("hw_graphics","Required artwork index %.12s",graphics::requiredIndexSha());
  while(!hw_board_gui_lock(1000))vTaskDelay(pdMS_TO_TICKS(20));
  previousScreen=lv_screen_active();screen=lv_obj_create(nullptr);lv_obj_set_style_bg_color(screen,lv_color_hex(0x183734),0);lv_obj_set_style_text_color(screen,lv_color_hex(0xffedbd),0);lv_obj_remove_flag(screen,LV_OBJ_FLAG_SCROLLABLE);lv_screen_load(screen);action=0;recoveryShown=false;loadProgress=0;page=0;draw();show("Checking graphics card...\nYour saved game stays internal.");hw_board_gui_unlock();
@@ -82,6 +88,7 @@ void graphics_bootstrap(bool networkAvailable){
    if(input.type==HW_BOARD_TOUCH_WAKE||input.type==HW_BOARD_PWR_SHORT){awake=input.type==HW_BOARD_TOUCH_WAKE||!awake;hw_board_set_screen_awake(awake);bootAwake=awake;lastTouch=now;}
   }
   const int pressed=action.exchange(0);if(pressed){lastTouch=now;if(!awake){awake=true;hw_board_set_screen_awake(true);}}
+  if((pressed==6&&page==3)||pressed==13){graphics::enableOffline();break;}
   const auto net=network_status();const bool busy=net.update==UpdateStage::Checking||net.update==UpdateStage::Downloading||net.update==UpdateStage::Ready;
   if(powerDown&&!busy){hw_board_power_off();}
   if(pressed==4&&!busy&&previousGame&&esp_ota_set_boot_partition(previousGame)==ESP_OK)esp_restart();
@@ -89,8 +96,8 @@ void graphics_bootstrap(bool networkAvailable){
   if(pressed==7){page=3;}
   wifiAction(pressed,busy,networkAvailable,now,retry,nextAuto);
   if(!mounted&&retry&&!busy){mounted=graphics::mount();if(mounted){if(hw_board_gui_lock(1000)){page=0;draw();hw_board_gui_unlock();}hw_board_set_screen_awake(true);bootAwake=true;verified=graphics::verifyCurrent(verifyProgress);}retry=false;}
-  if((page==0||page==3)&&mounted&&!busy&&!graphics::ready()&&(plugged||!hw_board_overnight_maintenance_boot())&&net.configured&&now>=nextAuto){retry=false;nextAuto=now+60000000;network_prepare_graphics(hw_board_overnight_maintenance_boot());}
-  verified=verified||graphics::ready();
+  if((page==0||page==3)&&mounted&&!busy&&!graphics::complete()&&(plugged||!hw_board_overnight_maintenance_boot())&&net.configured&&now>=nextAuto){retry=false;const bool accepted=network_prepare_graphics(hw_board_overnight_maintenance_boot());nextAuto=now+(accepted?60000000:1000000);}
+  verified=verified||graphics::complete();
   if(hw_board_gui_lock(50)){
    if(lv_display_get_inactive_time(lv_display_get_default())<1000)lastTouch=now;
    const auto scan=network_scan_status();if(pressed||(page==1&&scan.revision!=scanRevision)){scanRevision=scan.revision;draw();}
@@ -104,7 +111,7 @@ void graphics_bootstrap(bool networkAvailable){
   vTaskDelay(pdMS_TO_TICKS(50));
  }
  while(!hw_board_gui_lock(1000)){vTaskDelay(pdMS_TO_TICKS(20));}
- ESP_LOGI("hw_graphics","All artwork verified; starting saved game");
+ ESP_LOGI("hw_graphics","%s",graphics::complete()?"All artwork verified; starting saved game":"Returning to cached/offline play; artwork repair can resume later");
  page=0;draw();updateProgress(95);controlsBusy(true);previousGame=nullptr;hw_board_gui_unlock();hw_board_set_screen_awake(!hw_board_overnight_maintenance_boot());hw_board_set_screen_dimmed(false);
 }
 void graphics_bootstrap_finish(){

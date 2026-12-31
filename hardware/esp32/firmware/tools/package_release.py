@@ -36,7 +36,7 @@ def main():
     parser.add_argument('--build', required=True, type=int)
     parser.add_argument('--firmware-url', required=True)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--repair-preflight-count',type=int,default=0,help='One-time wireless repair: preflight an already-installed prefix; signed firmware verifies its full pinned index at boot')
+    parser.add_argument('--repair-preflight-count',type=int,default=0,help='Preflight an already-installed prefix; cached-play firmware validates requested files and repairs its pinned artwork pack in the background')
     parser.add_argument('--storage',choices=['internal','sd'],default='internal')
     parser.add_argument('--graphics-dir', type=Path, help='Prepared SD artwork; never published by this command')
     args = parser.parse_args()

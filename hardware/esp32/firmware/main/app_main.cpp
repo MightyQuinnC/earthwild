@@ -101,7 +101,10 @@ constexpr bool voiceRequired=true;
 #else
 constexpr bool voiceRequired=false;
 #endif
-State game{},snapshot{};
+// Pure task-owned game/save buffers do not need DMA/internal RAM. Keep that
+// scarce heap for radio management frames, codecs and driver task stacks.
+// NVS receives their bytes through its normal copying API; no ISR uses them.
+EXT_RAM_BSS_ATTR State game{},snapshot{};
 std::size_t originalPayloadSize=0;
 EXT_RAM_BSS_ATTR State candidate{};
 alignas(ArchiveBatch) EXT_RAM_BSS_ATTR unsigned char archiveScratchBytes[sizeof(ArchiveBatch)]{};
@@ -773,6 +776,20 @@ extern "C" void app_main() {
   }
   {
     UiHooks hooks{};hooks.responsive_input=true;hooks.monotonic_us=[]()->std::uint64_t{return esp_timer_get_time();};hooks.show_title=true;hooks.dispatch=dispatch;hooks.breed=breedPair;hooks.breed_options=[](unsigned char a,unsigned char b){return breedingSpellOptions(game,a,b,archiveAvailable?&familyArchive:nullptr);};hooks.set_clock=setClock;
+    hooks.artwork_status=[]()->const char*{
+#ifdef HW_SD_GRAPHICS
+      static char text[160]{};
+      if(hw::graphics::complete())return "";
+      const auto status=hw::network_status();
+      if(status.artworkRepairing)std::snprintf(text,sizeof(text),"Repairing artwork %u%%. Cached art works.",status.artworkPercent);
+      else if(hw::graphics::missingCount())std::snprintf(text,sizeof(text),"Some artwork is offline. %s",status.connected?"Repair is available.":"Connect Wi-Fi to repair.");
+      else std::snprintf(text,sizeof(text),"Artwork check pending. Cached art works.");
+      return text;
+#else
+      return "";
+#endif
+    };
+    hooks.repair_artwork=[](){return networkReady&&hw::network_repair_graphics();};
     hooks.wifi_status=[](){const auto in=hw::network_status();UiWifiStatus out{};out.enabled=in.wifiEnabled;out.connecting=in.connecting;out.connected=in.connected;out.signal=in.signal;std::memcpy(out.ssid,in.ssid,sizeof(out.ssid));std::memcpy(out.detail,in.wifiDetail,sizeof(out.detail));return out;};
     hooks.wifi_saved_networks=[](){const auto in=hw::network_saved_networks();UiWifiSaved out{};out.count=in.count;out.revision=in.revision;for(unsigned i=0;i<in.count&&i<6;++i){std::memcpy(out.rows[i].ssid,in.rows[i].ssid,33);out.rows[i].preferred=in.rows[i].preferred;out.rows[i].hidden=in.rows[i].hidden;out.rows[i].secured=in.rows[i].secured;}return out;};
     hooks.wifi_set_enabled=hw::network_set_enabled;hooks.wifi_connect_saved=hw::network_connect_saved;hooks.wifi_forget_saved=hw::network_forget_saved;hooks.wifi_prefer_saved=hw::network_prefer_saved;hooks.wifi_save_network=[](const char* ssid,const char* password,bool hidden,bool preferred){return hw::network_save_network(ssid,password,hidden,preferred);};
@@ -836,7 +853,10 @@ extern "C" void app_main() {
   unsigned previousUpdatePercent=~0u;char previousUpdateDetail[96]{};
   for(;;) {
     #ifdef HW_SD_GRAPHICS
-    if(hw::graphics::faulted()){hw_voice_cancel();hw::audio_enable(false);hw_board_motion_pause(true);flushSave();hw::graphics_bootstrap(networkReady);esp_restart();}
+    // Missing optional artwork uses cached/fallback frames; never restart a saved game into a download loop.
+    static bool artworkComplete=false;
+    const bool completeNow=hw::graphics::complete();
+    if(completeNow!=artworkComplete&&hw_board_gui_lock(20)){artworkComplete=completeNow;hw_ui_artwork_ready();hw_board_gui_unlock();}
     #endif
     if(factoryResetRequested)esp_restart();
     if(hw::network_update_active()&&(voiceHeld||voiceFinishDeadline||hasPendingVoiceReply)){hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;}
@@ -939,6 +959,10 @@ extern "C" void app_main() {
       }
       if(networkReady){hw_board_battery_t external{};if(hw_board_battery(&external)==ESP_OK)hw::network_observe_power(external.usb_present);}
       const auto network=hw::network_status();
+#ifdef HW_SD_GRAPHICS
+      static std::int64_t repairAttemptAt=0;
+      if(networkReady&&!powerOffRequested&&network.connected&&!hw::graphics::complete()&&micros>=repairAttemptAt){hw_board_battery_t charging{};if(hw_board_battery(&charging)==ESP_OK&&charging.usb_present){repairAttemptAt=micros+(hw::network_repair_graphics()?60000000:1000000);}}
+#endif
       if((network.update!=previousUpdate||network.percent!=previousUpdatePercent||std::strcmp(network.detail,previousUpdateDetail))&&hw_board_gui_lock(100)) {hw_ui_refresh();hw_board_gui_unlock();previousUpdate=network.update;previousUpdatePercent=network.percent;std::snprintf(previousUpdateDetail,sizeof(previousUpdateDetail),"%s",network.detail);}
     }
     if(hw_board_gui_lock(20)) {

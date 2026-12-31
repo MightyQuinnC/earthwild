@@ -34,6 +34,12 @@
 #include <cstring>
 #include <new>
 #include <type_traits>
+#ifdef ESP_PLATFORM
+#include "esp_attr.h"
+#define HW_UI_PIXEL_CACHE EXT_RAM_BSS_ATTR
+#else
+#define HW_UI_PIXEL_CACHE
+#endif
 
 namespace hearthwild {
 namespace {
@@ -186,7 +192,7 @@ enum class Command {
   WifiConnect, WifiReconnect, WifiPasswordEdit, WifiScan, WifiChoose, WifiManual, WifiToggle, WifiSaved, WifiSavedSelect, WifiSavedConnect, WifiSavedPrefer, WifiSavedForget, WifiForgetConfirm, WifiPage,
   UpdateStorage,
   UpdateCheck,
-  UpdateInstall,
+  UpdateInstall, ArtworkRepair,
   Sound,
   ShopBuy, ShopQuantity, ShopConfirm, TravelerAccept, LarkPick, LarkConfirm,
   Challenge,
@@ -326,6 +332,7 @@ struct Context {
   unsigned lastPetFrame = 0;
   lv_obj_t *wifiSsid = nullptr;
   lv_obj_t *wifiPassword = nullptr, *wifiStatus = nullptr;
+  lv_obj_t *artworkStatusLabel=nullptr;unsigned artworkStatusAt=0;
   char wifiName[33]{}, wifiSecret[64]{};
   unsigned wifiPage=0,wifiView=0,wifiSelected=0;
   bool wifiHidden=false;UiWifiSaved wifiSaved{};UiWifiStatus wifiManagerStatus{};
@@ -517,12 +524,25 @@ struct IconAsset {
   unsigned char data[16 * 16 * 4]{};
   lv_image_dsc_t d{};
 };
-IconAsset icons[static_cast<int>(Icon::Count)];
-IconAsset directionIcons[4];
-IconAsset bondHearts[2];
+// CPU-rendered icon pixels/descriptors need no internal/DMA allocation.
+HW_UI_PIXEL_CACHE IconAsset icons[static_cast<int>(Icon::Count)];
+HW_UI_PIXEL_CACHE IconAsset directionIcons[4];
+HW_UI_PIXEL_CACHE IconAsset bondHearts[2];
+#undef HW_UI_PIXEL_CACHE
+// Missing optional artwork must not erase a detailed frame already in use.
+// A newly created empty image stays invisible, leaving names/hit areas usable.
+void safe_image_source(lv_obj_t* image,const void* source){
+  if(source&&lv_image_src_get_type(source)==LV_IMAGE_SRC_VARIABLE){const auto* d=static_cast<const lv_image_dsc_t*>(source);if(!d->header.w||!d->header.h||!d->data||!d->data_size)source=nullptr;}
+  if(!source){
+    if(!lv_image_get_src(image))lv_obj_add_flag(image,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_HIDDEN|LV_OBJ_FLAG_USER_4));
+    return;
+  }
+  lv_image_set_src(image,source);
+  if(lv_obj_has_flag(image,LV_OBJ_FLAG_USER_4))lv_obj_remove_flag(image,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_HIDDEN|LV_OBJ_FLAG_USER_4));
+}
 lv_obj_t *avatar_picture(lv_obj_t *parent, unsigned avatar, int x, int y, int width) {
   auto *image = lv_image_create(parent);
-  lv_image_set_src(image, art::player(avatar == 1 ? 1 : 0));
+  safe_image_source(image, art::player(avatar == 1 ? 1 : 0));
   lv_image_set_pivot(image, 0, 0);
   lv_image_set_scale(image, width * 256 / art::player_frame_width);
   lv_image_set_antialias(image, false);
@@ -733,7 +753,7 @@ lv_obj_t *icon_button(lv_obj_t *p, Icon icon, int x, int y, Command c, int a = 0
                       bool attention = false) {
   auto *o = button(p, "", x, y, 84, 44, c, a, b, attention);
   auto *im = lv_image_create(o);
-  lv_image_set_src(im, &icons[static_cast<int>(icon)].d);
+  safe_image_source(im, &icons[static_cast<int>(icon)].d);
   lv_image_set_scale(im, 512);
   lv_obj_center(im);
   return o;
@@ -780,7 +800,7 @@ void curve_corner_button(lv_obj_t* target,int corner){
 void star_badges(lv_obj_t *parent, unsigned count, int x, int y, int size = 12) {
   for (unsigned i = 0; i < std::min(4u, count); ++i) {
     auto *star = lv_image_create(parent);
-    lv_image_set_src(star, &icons[static_cast<int>(Icon::Star)].d);
+    safe_image_source(star, &icons[static_cast<int>(Icon::Star)].d);
     lv_image_set_scale(star, size * 256 / 16);
     lv_image_set_antialias(star, false);
     lv_obj_set_pos(star, x + i * (size + 2) + (size - 16) / 2, y + (size - 16) / 2);
@@ -818,14 +838,16 @@ lv_obj_t *spell_card(lv_obj_t *p, const char *name, const char *detail, unsigned
 void direction_button(lv_obj_t *parent) {
   auto *target = icon_button(parent, Icon::Compass, 281, 7, Command::Open,
                              static_cast<int>(Panel::Directions));
-  lv_image_set_src(lv_obj_get_child(target, -1), &directionIcons[g.s->world.direction % 4].d);
+  safe_image_source(lv_obj_get_child(target, -1), &directionIcons[g.s->world.direction % 4].d);
 }
 lv_obj_t *picture(lv_obj_t *parent, unsigned char species, int stage, int x, int y, int size,
                   bool silhouette = false, int pose = 0, bool moodFrame = false,unsigned sex=1) {
   if (species >= kSpeciesCount)
     species = 0;
   auto *image = lv_image_create(parent);
-  lv_image_set_src(image, species==kSilverdrop?art::silverdrop(stage,moodFrame?static_cast<art::Mood>(pose):art::Mood::Happy):species==20?art::nythera(stage,sex,moodFrame?static_cast<art::Mood>(pose):art::Mood::Happy):moodFrame ? art::monster_mood(kSpecies[species].id, stage, static_cast<art::Mood>(pose)) : art::monster(kSpecies[species].id, stage, pose));
+  const auto* source=species==kSilverdrop?art::silverdrop(stage,moodFrame?static_cast<art::Mood>(pose):art::Mood::Happy):species==20?art::nythera(stage,sex,moodFrame?static_cast<art::Mood>(pose):art::Mood::Happy):moodFrame ? art::monster_mood(kSpecies[species].id, stage, static_cast<art::Mood>(pose)) : art::monster(kSpecies[species].id, stage, pose);
+  if(!source)source=species==kSilverdrop?art::silverdrop(stage,art::Mood::Happy):species==20?art::nythera(stage,sex,art::Mood::Happy):art::monster(kSpecies[species].id,stage,0);
+  safe_image_source(image,source);
   lv_image_set_antialias(image,false);
   lv_image_set_scale(image, size * 256 / 96);
   lv_obj_set_pos(image, x + (size - 96) / 2, y + (size - 96) / 2);
@@ -1072,7 +1094,7 @@ lv_obj_t *sheet(const char *name) {
     auto *tab = button(outer, "", 236, 3, 52, 40, Command::Open,
                        static_cast<int>(cold ? Panel::Roster : Panel::ColdStable));
     auto *symbol = lv_image_create(tab);
-    lv_image_set_src(symbol, &icons[static_cast<int>(cold ? Icon::Roster : Icon::Moon)].d);
+    safe_image_source(symbol, &icons[static_cast<int>(cold ? Icon::Roster : Icon::Moon)].d);
     lv_obj_center(symbol);
   }
   lv_obj_update_layout(outer);
@@ -1152,7 +1174,7 @@ void tile(lv_obj_t *p, const char *category, int index, int x, int y, int size) 
   if (!d)
     return;
   auto *im = lv_image_create(p);
-  lv_image_set_src(im, d);
+  safe_image_source(im, d);
   lv_image_set_scale(im, size * 256 / 48);
   lv_obj_set_pos(im, x + (size - 48) / 2, y + (size - 48) / 2);
 }
@@ -1202,7 +1224,7 @@ void town_actor_outline(lv_obj_t* image){
  lv_obj_update_layout(image);auto* parent=lv_obj_get_parent(image);lv_point_t pivot;lv_image_get_pivot(image,&pivot);
  const int x=lv_obj_get_x(image),y=lv_obj_get_y(image);
  for(const auto offset:{Position{-2,0},Position{2,0},Position{0,-2},Position{0,2}}){
-  auto* edge=lv_image_create(parent);lv_image_set_src(edge,lv_image_get_src(image));lv_image_set_pivot(edge,pivot.x,pivot.y);lv_image_set_scale_x(edge,lv_image_get_scale_x(image));lv_image_set_scale_y(edge,lv_image_get_scale_y(image));lv_image_set_antialias(edge,false);lv_obj_set_pos(edge,x+offset.x,y+offset.y);lv_obj_set_style_image_recolor(edge,lv_color_hex(0xffefbe),0);lv_obj_set_style_image_recolor_opa(edge,LV_OPA_COVER,0);lv_obj_remove_flag(edge,LV_OBJ_FLAG_CLICKABLE);
+  auto* edge=lv_image_create(parent);safe_image_source(edge,lv_image_get_src(image));lv_image_set_pivot(edge,pivot.x,pivot.y);lv_image_set_scale_x(edge,lv_image_get_scale_x(image));lv_image_set_scale_y(edge,lv_image_get_scale_y(image));lv_image_set_antialias(edge,false);lv_obj_set_pos(edge,x+offset.x,y+offset.y);lv_obj_set_style_image_recolor(edge,lv_color_hex(0xffefbe),0);lv_obj_set_style_image_recolor_opa(edge,LV_OPA_COVER,0);lv_obj_remove_flag(edge,LV_OBJ_FLAG_CLICKABLE);
  }
  lv_obj_move_foreground(image);
 }
@@ -1219,11 +1241,11 @@ void draw_sleep_scene(){
   const bool home=g.homeRoom||(atHome(*g.s)&&!g.s->world.camp),first=!g.sleepSceneActive;g.sleepSceneActive=true;
   g.pathCount=g.pathCursor=0;
   if(innSecondsRemaining(*g.s)||g.innRoom){
-    auto* background=lv_image_create(g.scene);lv_image_set_src(background,&innRoomImage);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
+    auto* background=lv_image_create(g.scene);safe_image_source(background,&innRoomImage);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
     auto* pillow=box(g.scene,83,66,35,18,0);lv_obj_set_style_bg_opa(pillow,LV_OPA_TRANSP,0);avatar_picture(pillow,g.playerProfile.avatar,0,0,35);
     for(unsigned slot=0;slot<g.s->partyCount;++slot){const unsigned index=g.s->party[slot];auto* pet=companion_picture(g.scene,index,226+slot*32,246,34);track_pet(pet,index);}
   }else if(home){
-    auto* background=lv_image_create(g.scene);lv_image_set_src(background,&homeRoomImage);lv_obj_set_pos(background,0,0);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
+    auto* background=lv_image_create(g.scene);safe_image_source(background,&homeRoomImage);lv_obj_set_pos(background,0,0);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
     auto* human=box(g.scene,first?168:80,first?208:65,32,23,0);lv_obj_set_style_bg_opa(human,LV_OPA_TRANSP,0);
     // The quilt in the room artwork covers the body; a clipped portrait rests on the pillow.
     avatar_picture(human,g.playerProfile.avatar,0,0,32);
@@ -1437,7 +1459,7 @@ void draw_town() {
   for(unsigned i=4;i<6;++i)if(g.townObjects[i])lv_obj_move_foreground(g.townObjects[i]);
 }
 void draw_inn_room(){
- auto* background=lv_image_create(g.scene);lv_image_set_src(background,&innRoomImage);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
+ auto* background=lv_image_create(g.scene);safe_image_source(background,&innRoomImage);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
  struct Service{int x,y,w,h,id;const char* name;};
  for(const auto& service:{Service{58,52,94,82,0,"Rest"},Service{216,48,116,88,1,"Kitchen"},Service{55,238,86,44,2,"Storage"},Service{224,242,108,42,3,"Care"}}){
   auto* hit=box(g.scene,service.x,service.y,service.w,service.h,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_ext_click_area(hit,4);bind(hit,Command::InnService,service.id);
@@ -1448,7 +1470,7 @@ void draw_inn_room(){
  hud_label(g.scene,"Town Inn",102,24,164,LV_TEXT_ALIGN_CENTER);
 }
 void draw_home_room(){
-  auto* background=lv_image_create(g.scene);lv_image_set_src(background,&homeRoomImage);lv_obj_set_pos(background,0,0);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
+  auto* background=lv_image_create(g.scene);safe_image_source(background,&homeRoomImage);lv_obj_set_pos(background,0,0);lv_obj_remove_flag(background,LV_OBJ_FLAG_CLICKABLE);
   // Artwork replaces scenery only. Original paths and approach cells remain; furniture taps interact on arrival.
   for(int y=0;y<7;++y)for(int x=0;x<7;++x)if(!town_blocked(x,y)){auto* hit=box(g.scene,30+x*44,12+y*44,44,44,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TownTap,x,y);}
   struct FurnitureHit{int x,y,w,h,dx,dy;};
@@ -1567,7 +1589,7 @@ void draw_care(lv_obj_t *p) {
   if(m->pendingSpells)button(p,"Learn spell",110,118,195,32,Command::Open,static_cast<int>(Panel::Abilities),0,true);
   auto care_button=[&](Icon icon,const char* caption,int x,int y,Command c,int a,bool attention){
     auto* o=button(p,"",x,y,148,52,c,a,0,attention);
-    auto* im=lv_image_create(o);lv_image_set_src(im,&icons[static_cast<int>(icon)].d);lv_image_set_scale(im,384);lv_obj_set_pos(im,66,4);
+    auto* im=lv_image_create(o);safe_image_source(im,&icons[static_cast<int>(icon)].d);lv_image_set_scale(im,384);lv_obj_set_pos(im,66,4);
     auto* name=label(o,caption,4,std::strchr(caption,'\n')?23:31,140);lv_obj_set_style_text_align(name,LV_TEXT_ALIGN_CENTER,0);return o;
   };
   care_button(Icon::Food,"Food",5,164,Command::CareAction,static_cast<int>(ActionKind::Feed),care_notices(*m)&Hungry);
@@ -1609,7 +1631,7 @@ void draw_playtime(lv_obj_t* p){
   for(unsigned a=0;a<count;++a)for(unsigned b=a+1;b<count;++b){const auto& x=g.s->monsters[indices[a]];const auto& y=g.s->monsters[indices[b]];if(x.sex==y.sex)continue;const unsigned value=compatibility_score(indices[a],indices[b]);g.parkLinkValues[g.parkLinkCount++]=value;
     auto* link=box(park,(xs[a]+xs[b])/2+32-44,(ys[a]+ys[b])/2+24,88,18,0);lv_obj_set_style_bg_opa(link,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(link,0,0);lv_obj_remove_flag(link,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLLABLE|LV_OBJ_FLAG_CLICKABLE));
     const unsigned bondIndex=g.parkLinkCount-1;const unsigned shown=std::min(100u,value+6*std::min(6000u,unsigned(lv_tick_get()-g.playtimeAt))/6000);
-    for(unsigned heart=0;heart<5;++heart){auto* empty=lv_image_create(link);lv_image_set_src(empty,&bondHearts[0].d);lv_obj_set_pos(empty,heart*18,0);const unsigned part=shown>heart*20?std::min(20u,shown-heart*20):0;auto* clip=box(link,heart*18,0,std::max(1u,16*part/20),16,0);g.bondClips[bondIndex][heart]=clip;lv_obj_set_style_bg_opa(clip,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(clip,0,0);lv_obj_set_style_radius(clip,0,0);lv_obj_remove_flag(clip,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLLABLE|LV_OBJ_FLAG_CLICKABLE));auto* fill=lv_image_create(clip);lv_image_set_src(fill,&bondHearts[1].d);if(!part)lv_obj_add_flag(clip,LV_OBJ_FLAG_HIDDEN);}
+    for(unsigned heart=0;heart<5;++heart){auto* empty=lv_image_create(link);safe_image_source(empty,&bondHearts[0].d);lv_obj_set_pos(empty,heart*18,0);const unsigned part=shown>heart*20?std::min(20u,shown-heart*20):0;auto* clip=box(link,heart*18,0,std::max(1u,16*part/20),16,0);g.bondClips[bondIndex][heart]=clip;lv_obj_set_style_bg_opa(clip,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(clip,0,0);lv_obj_set_style_radius(clip,0,0);lv_obj_remove_flag(clip,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLLABLE|LV_OBJ_FLAG_CLICKABLE));auto* fill=lv_image_create(clip);safe_image_source(fill,&bondHearts[1].d);if(!part)lv_obj_add_flag(clip,LV_OBJ_FLAG_HIDDEN);}
 
   }
   hud_label(park,"Team Bond",8,4,180);
@@ -1623,7 +1645,7 @@ void draw_eating(lv_obj_t* p){
  auto* pet=active?picture(p,m.species,m.stage,96,96,128,false,static_cast<int>(g.eatingRefused||g.eatingPhase<2?art::Mood::NotHappy:art::Mood::Happy),true,m.sex):companion_picture(p,index,96,96,128);
  if(active&&!g.eatingRefused&&g.eatingPhase<2){lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,pet);lv_anim_set_values(&a,96,99);lv_anim_set_duration(&a,140);lv_anim_set_playback_duration(&a,140);lv_anim_set_repeat_count(&a,2);lv_anim_set_exec_cb(&a,[](void*p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);}
  box(p,112,236,104,12,0xa8c4be,3);box(p,120,233,88,4,Cream,1);
- if(!g.eatingRefused&&g.eatingPhase<2){auto* food=lv_image_create(p);lv_image_set_src(food,&icons[static_cast<unsigned>(Icon::Food)].d);lv_image_set_pivot(food,0,0);lv_image_set_scale(food,g.eatingPhase?384:768);lv_obj_set_pos(food,g.eatingPhase?152:140,g.eatingPhase?214:197);}
+ if(!g.eatingRefused&&g.eatingPhase<2){auto* food=lv_image_create(p);safe_image_source(food,&icons[static_cast<unsigned>(Icon::Food)].d);lv_image_set_pivot(food,0,0);lv_image_set_scale(food,g.eatingPhase?384:768);lv_obj_set_pos(food,g.eatingPhase?152:140,g.eatingPhase?214:197);}
  char status[64];if(!m.hp)std::snprintf(status,sizeof(status),"Still needs revival");else if(g.eatingRefused)std::snprintf(status,sizeof(status),"Already full - no food used");else if(g.eatingPhase<2)std::snprintf(status,sizeof(status),"Eating...");else std::snprintf(status,sizeof(status),m.hunger?"Fed: %u / 100":"Full! %u / 100",100u-m.hunger);
  auto* result=label(p,status,8,258,312);lv_obj_set_style_text_align(result,LV_TEXT_ALIGN_CENTER,0);
 
@@ -1971,7 +1993,7 @@ void draw_map(lv_obj_t *p) {
   const auto townMarker=[&](int cell,Command command,int target){
     auto* marker=button(canvas,"",(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,command,target);
     lv_obj_add_event_cb(marker,map_pan,LV_EVENT_ALL,nullptr);
-    auto* image=lv_image_create(marker);lv_image_set_src(image,&icons[static_cast<int>(Icon::Town)].d);
+    auto* image=lv_image_create(marker);safe_image_source(image,&icons[static_cast<int>(Icon::Town)].d);
     lv_image_set_antialias(image,false);lv_obj_center(image);
   };
   for(int t=0;t<3;++t)if(g.s->world.townDiscovered[t])townMarker(towns[t][1]*9+towns[t][0],Command::MapTown,t);
@@ -1981,7 +2003,7 @@ void draw_map(lv_obj_t *p) {
     else {auto* marker=button(canvas,LV_SYMBOL_GPS,(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,Command::MapCheckpoint,cell);lv_obj_add_event_cb(marker,map_pan,LV_EVENT_ALL,nullptr);}
   }
   auto *location = lv_image_create(canvas);
-  lv_image_set_src(location, &icons[static_cast<int>(Icon::Location)].d);
+  safe_image_source(location, &icons[static_cast<int>(Icon::Location)].d);
   const int scale = std::min(512, g.mapScale * 8);
   lv_image_set_pivot(location, 0, 0);
   lv_image_set_scale(location, scale);
@@ -2058,7 +2080,7 @@ void draw_pair(lv_obj_t *p) {
   auto *first = companion_picture(p,g.parentA,12,8,100);
   auto *second = companion_picture(p,g.parentB,218,8,100);
   auto *heart = lv_image_create(p);
-  lv_image_set_src(heart, &icons[static_cast<int>(Icon::Heart)].d);
+  safe_image_source(heart, &icons[static_cast<int>(Icon::Heart)].d);
   lv_image_set_scale(heart, 512);
   lv_obj_set_pos(heart, 156, 44);
   heart_meter(p, compatibility_score(g.parentA, g.parentB), 28, 125, 272);
@@ -3114,7 +3136,7 @@ void draw_family_tree(lv_obj_t *p) {
     box(p, 165, 98, 2, 8, 0x6d806a);
   } else {
     auto *symbol = lv_image_create(p);
-    lv_image_set_src(symbol, &icons[static_cast<int>(Icon::Family)].d);
+    safe_image_source(symbol, &icons[static_cast<int>(Icon::Family)].d);
     lv_image_set_scale(symbol, 512);
     lv_obj_set_pos(symbol, 158, 44);
     auto *founder = label(p, "Founder", 104, 78, 124, Mint);
@@ -3161,7 +3183,7 @@ void draw_family_tree(lv_obj_t *p) {
   if (focus.partnerId) {
     box(p, 221, 144, 31, 2, 0x6d806a);
     auto *heart = lv_image_create(p);
-    lv_image_set_src(heart, &icons[static_cast<int>(Icon::Heart)].d);
+    safe_image_source(heart, &icons[static_cast<int>(Icon::Heart)].d);
     lv_obj_set_pos(heart, 233, 136);
     label(p, "Partner", 252, 90, 72, Mint);
     node(focus.partnerId, 252, 108, 72, 70, false);
@@ -3372,7 +3394,7 @@ void draw_event(lv_obj_t *p) {
  if(g.s->event.type==EncounterType::None)return;
  bind(p,Command::EncounterPause);
  const bool merchant=g.s->event.type==EncounterType::Merchant,traveler=g.s->event.type==EncounterType::Clue;
- if(traveler||merchant){const unsigned who=traveler?g.s->event.detail%5:1;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,0,24);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);large_text(label(p,merchant?"Traveling supplier":travelerName(who),120,28,200));label(p,merchant?"Fresh supplies for the road. Take a look?":travelerOffer(who),120,78,200);auto* accept=button(p,merchant?"Shop":who==3?"Choose destination":"Accept",4,164,320,80,merchant?Command::Open:Command::TravelerAccept,merchant?int(Panel::Shop):0);lv_obj_set_ext_click_area(accept,10);}
+ if(traveler||merchant){const unsigned who=traveler?g.s->event.detail%5:1;auto* image=lv_image_create(p);safe_image_source(image,travelerImages[who]);lv_obj_set_pos(image,0,24);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);large_text(label(p,merchant?"Traveling supplier":travelerName(who),120,28,200));label(p,merchant?"Fresh supplies for the road. Take a look?":travelerOffer(who),120,78,200);auto* accept=button(p,merchant?"Shop":who==3?"Choose destination":"Accept",4,164,320,80,merchant?Command::Open:Command::TravelerAccept,merchant?int(Panel::Shop):0);lv_obj_set_ext_click_area(accept,10);}
  else{tile(p,"care",10,126,24,76);large_text(label(p,"A roadside supply cache",8,110,310));auto* collect=button(p,"Collect",4,164,320,80,Command::InteractEvent);lv_obj_set_ext_click_area(collect,10);}
  char timer[64];if(g.s->interactUntilSecond)std::snprintf(timer,sizeof(timer),"Touch to pause: %llus",static_cast<unsigned long long>(g.s->interactUntilSecond>g.s->elapsedSecond?g.s->interactUntilSecond-g.s->elapsedSecond:0));else std::snprintf(timer,sizeof(timer),"Take your time");g.eventTimerLabel=label(p,timer,8,0,310,Mint);
 }
@@ -3380,7 +3402,7 @@ void draw_berry(lv_obj_t *p) {
   if(selected())care_hud(p,*selected());
   for (int i = 0; i < 3; ++i) {
     auto *im = lv_image_create(p);
-    lv_image_set_src(im, &icons[static_cast<int>(Icon::Heart)].d);
+    safe_image_source(im, &icons[static_cast<int>(Icon::Heart)].d);
     lv_obj_set_pos(im, 124 + i * 28, 80);
     if (i >= g.gameScore)
       lv_obj_set_style_opa(im, 70, 0);
@@ -3404,7 +3426,7 @@ void draw_memory(lv_obj_t *p) {
       tile(card, "care", item[g.memoryCards[i]], 14, 14, 48);
     else {
       auto *im = lv_image_create(card);
-      lv_image_set_src(im, &icons[static_cast<int>(Icon::Star)].d);
+      safe_image_source(im, &icons[static_cast<int>(Icon::Star)].d);
       lv_image_set_scale(im, 512);
       lv_obj_center(im);
     }
@@ -3834,6 +3856,7 @@ void draw_panel() {
     button(p, LV_SYMBOL_REFRESH, 6, 160, 145, 48, Command::UpdateCheck);
     if (g.hooks.update_available && g.hooks.update_available())
       button(p, LV_SYMBOL_DOWNLOAD, 173, 160, 145, 48, Command::UpdateInstall, 0, 0, true);
+    if(g.hooks.artwork_status){const auto* status=g.hooks.artwork_status();if(status&&status[0]){g.artworkStatusLabel=label(p,status,8,224,310,Mint);lv_obj_set_style_text_font(g.artworkStatusLabel,&lv_font_montserrat_14,0);lv_obj_set_height(g.artworkStatusLabel,52);if(g.hooks.repair_artwork)button(p,"Repair artwork",6,284,312,48,Command::ArtworkRepair);}}
     break;
   case Panel::CompatibilityList:
     draw_compatibility_list(p);
@@ -3857,7 +3880,7 @@ void draw_panel() {
   case Panel::Inheritance:
     draw_inheritance(p);
     break;
-  case Panel::TravelerShow:{const unsigned who=g.s->event.detail%5;auto* image=lv_image_create(p);lv_image_set_src(image,travelerImages[who]);lv_obj_set_pos(image,108,20);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);lv_anim_t anim;lv_anim_init(&anim);lv_anim_set_var(&anim,image);lv_anim_set_values(&anim,who==0?96:108,who==0?120:111);lv_anim_set_duration(&anim,who==0?260:600);lv_anim_set_playback_duration(&anim,who==0?260:600);lv_anim_set_repeat_count(&anim,who==0?5:2);lv_anim_set_exec_cb(&anim,[](void*p,int32_t x){lv_obj_set_x(static_cast<lv_obj_t*>(p),x);});lv_anim_start(&anim);large_text(label(p,who==0?"Mira dances for your party":"Wizzle raises his staff...",8,195,312));bind(p,Command::InteractEvent);break;}
+  case Panel::TravelerShow:{const unsigned who=g.s->event.detail%5;auto* image=lv_image_create(p);safe_image_source(image,travelerImages[who]);lv_obj_set_pos(image,108,20);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);lv_anim_t anim;lv_anim_init(&anim);lv_anim_set_var(&anim,image);lv_anim_set_values(&anim,who==0?96:108,who==0?120:111);lv_anim_set_duration(&anim,who==0?260:600);lv_anim_set_playback_duration(&anim,who==0?260:600);lv_anim_set_repeat_count(&anim,who==0?5:2);lv_anim_set_exec_cb(&anim,[](void*p,int32_t x){lv_obj_set_x(static_cast<lv_obj_t*>(p),x);});lv_anim_start(&anim);large_text(label(p,who==0?"Mira dances for your party":"Wizzle raises his staff...",8,195,312));bind(p,Command::InteractEvent);break;}
   case Panel::ShopAmount:draw_shop_amount(p);break;
   case Panel::LarkMap:draw_lark_map(p);break;
   case Panel::LarkConfirm:draw_lark_confirm(p);break;
@@ -4228,7 +4251,7 @@ void draw_welcome(unsigned index) {
 }
 void draw_intro() {
   box(g.root,0,0,W,H,Ink);
-  auto* room=lv_image_create(g.root);lv_image_set_src(room,&homeRoomImage);lv_obj_set_pos(room,0,48);lv_obj_remove_flag(room,LV_OBJ_FLAG_CLICKABLE);
+  auto* room=lv_image_create(g.root);safe_image_source(room,&homeRoomImage);lv_obj_set_pos(room,0,48);lv_obj_remove_flag(room,LV_OBJ_FLAG_CLICKABLE);
   tile(g.root,"town",10,48,90,80);picture(g.root,0,1,220,91,88);
   label(g.root,"Welcome to Hearth",60,20,280);
   auto* dialogue=box(g.root,12,190,344,174,Ink,5);lv_obj_add_flag(dialogue,LV_OBJ_FLAG_CLICKABLE);bind(dialogue,Command::TextNext);lv_obj_set_style_bg_opa(dialogue,LV_OPA_90,0);
@@ -4239,7 +4262,8 @@ void draw_intro() {
   button(g.root,"A",272,380,84,56,Command::Intro);
 }
 void draw_title(){
- auto* image=lv_image_create(g.root);lv_image_set_src(image,art::title_cover());lv_obj_set_pos(image,0,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
+ const auto* cover=art::title_cover();auto* image=lv_image_create(g.root);safe_image_source(image,cover);lv_obj_set_pos(image,0,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
+ if(!cover){auto* title=label(g.root,"EARTHWILD",40,120,288,Cream);lv_obj_set_style_text_font(title,dialogue_font(),0);lv_obj_set_style_text_align(title,LV_TEXT_ALIGN_CENTER,0);auto* chapter=label(g.root,"CHAPTER 1",60,166,248,Mint);lv_obj_set_style_text_align(chapter,LV_TEXT_ALIGN_CENTER,0);}
  auto* prompt=box(g.root,68,H-48,232,30,Ink,8);lv_obj_set_style_bg_opa(prompt,LV_OPA_80,0);label(prompt,g.s->settings.setupComplete?"Tap to continue":"Tap to begin",20,5,210,Cream);
  auto* hit=box(g.root,0,0,W,H,Ink);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(hit,0,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TitleContinue);
 }
@@ -4407,7 +4431,7 @@ void render() {
   g.playerNameInput = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
-  g.wifiSsid = g.wifiPassword = g.wifiStatus = g.wifiNextLabel = nullptr;
+  g.wifiSsid = g.wifiPassword = g.wifiStatus = g.wifiNextLabel = nullptr;g.artworkStatusLabel=nullptr;
   if(!g.titleDismissed){draw_title();return;}
   if (g.setupActive) {
     draw_setup();
@@ -4497,7 +4521,7 @@ void render() {
     auto *guest = box(g.root, 255, TOP + 15, 98, 108, 0x35514c, 7);
     picture(guest, g.guestSpecies, g.guestStage, 1, 0, 96);
     auto *heart = lv_image_create(guest);
-    lv_image_set_src(heart, &icons[static_cast<int>(Icon::Heart)].d);
+    safe_image_source(heart, &icons[static_cast<int>(Icon::Heart)].d);
     lv_obj_set_pos(heart, 75, 86);
   }
   if(g.talkUntil>lv_tick_get()&&g.panel==Panel::None&&selected()){
@@ -5808,6 +5832,9 @@ void command(Command c, int a, int b) {
     g.wifiSsid = g.wifiPassword = nullptr;
     open(Panel::Settings);
     break;
+  case Command::ArtworkRepair:
+    if(g.hooks.repair_artwork&&!g.hooks.repair_artwork())cue(UiCue::Error);
+    g.dirty=true;break;
   case Command::UpdateStorage:
     if(g.hooks.update_select_sd&&(!g.hooks.update_storage_allowed||g.hooks.update_storage_allowed(a!=0))){g.hooks.update_select_sd(a!=0);}
     g.dirty=true;break;
@@ -6094,6 +6121,9 @@ void hw_ui_init(State *state, UiHooks hooks) {
   render();
 }
 void hw_ui_refresh() { g.dirty = true; }
+void hw_ui_artwork_ready(){
+  if(g.s&&g.displayAwake&&g.titleDismissed&&!g.setupActive&&!opening_active()&&g.panel==Panel::None&&!g.listening&&!g.growthUntil&&!g.s->pendingRecruitId&&g.s->battle.phase==BattlePhase::None)g.dirty=true;
+}
 UiPerformance hw_ui_performance(){return g.performance;}
 bool hw_ui_encounter_contact_pending(std::uint32_t eventId){return g.s&&eventId&&g.encounterTouchId==eventId&&g.panel==Panel::Event&&g.s->event.id==eventId;}
 bool hw_ui_battle_contact_pending(std::uint32_t battleId){return g.s&&battleId&&g.battleTouchId==battleId&&g.panel==Panel::None&&g.s->battle.id==battleId;}
@@ -6220,6 +6250,7 @@ void hw_ui_tick() {
       g.panel == Panel::None && !g.growthUntil && !g.listening && !g.s->pendingRecruitId &&
       !any_battle() && g.s->event.type == EncounterType::None)
     open_birthday(true);
+  if(g.panel==Panel::Updates&&g.artworkStatusLabel&&g.hooks.artwork_status&&now-g.artworkStatusAt>=250){g.artworkStatusAt=now;const auto* text=g.hooks.artwork_status();if(std::strcmp(lv_label_get_text(g.artworkStatusLabel),text?text:""))lv_label_set_text(g.artworkStatusLabel,text?text:"");}
   if (g.wifiStatus && now - g.wifiStatusAt >= 250) {
     g.wifiStatusAt = now;
     update_wifi_status();

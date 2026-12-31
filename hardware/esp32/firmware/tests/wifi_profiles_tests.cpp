@@ -10,6 +10,7 @@ struct Storage {
  bool commit(){if(failCommit){pending.clear();return false;}for(auto& e:pending)committed[e.first]=e.second;pending.clear();return true;}
 };
 int main(){
+ assert(!wifiFrameHeadroom(4095,2048)&&!wifiFrameHeadroom(4096,2047)&&wifiFrameHeadroom(4096,2048));
  WifiPowerPolicy p;assert(!p.enabled());p.enable(true);for(unsigned i=0;i<1000;++i)p.power(false);assert(p.enabled());p.power(true);assert(p.enabled());p.power(false);assert(!p.enabled());p.power(true);assert(p.enabled());p.enable(false);assert(!p.enabled());p.power(true);assert(!p.enabled());p.power(false);p.power(true);assert(p.enabled());
  WifiBook b;assert(b.save("Home","test-secret",false,true));assert(b.save("Home","",true,true)&&!std::strcmp(b.rows[0].password,"test-secret")&&b.rows[0].hidden);assert(b.save("Cafe","",false,false));assert(b.save("Cabin","second-secret",true,false));assert(b.count==3);assert(!b.save("","secret",false,true));assert(!b.save("this-network-name-is-more-than-thirty-two-characters","x",false,false));
  std::array<int,maxSavedWifi> signal;signal.fill(-127);signal[1]=-30;signal[2]=-70;auto order=wifiOrder(b,signal);assert(order[0]==0);b.rows[0].hidden=false;order=wifiOrder(b,signal);assert(order[0]==1&&order[1]==2&&order[2]==0);signal[0]=-80;order=wifiOrder(b,signal);assert(order[0]==0);order=wifiOrder(b,signal,2);assert(order[0]==2);

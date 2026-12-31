@@ -5,6 +5,7 @@ enum class UpdateStage : std::uint8_t { Unconfigured, Idle, Checking, Current, A
 struct NetworkStatus {
   bool connected, configured, radioActive;
   bool wifiEnabled=false,connecting=false;std::int8_t signal=-127;
+  bool artworkRepairing=false;unsigned artworkPercent=0;char artworkDetail[96]{};
   UpdateStage update;
   unsigned percent;
   char ssid[33], version[32], detail[96];
@@ -44,5 +45,7 @@ bool network_activate_update();
 bool network_prepare_deep_sleep();
 // Bootstrap artwork download uses saved Wi-Fi and never changes game saves.
 bool network_prepare_graphics(bool automatic=false);
-constexpr std::uint32_t kReleaseBuild=129;
+// Opportunistic card repair: only already-enabled, connected Wi-Fi; never pauses play.
+bool network_repair_graphics();
+constexpr std::uint32_t kReleaseBuild=130;
 }

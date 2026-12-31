@@ -6,6 +6,8 @@
 #include <vector>
 namespace hw {
 constexpr unsigned maxSavedWifi=6;
+// Conservative admission budget for ~1.6KiB DMA frames, not a throughput promise.
+inline bool wifiFrameHeadroom(std::size_t free,std::size_t largest){return free>=4096&&largest>=2048;}
 struct WifiCredential {char ssid[33]{},password[64]{};bool hidden=false;};
 struct WifiBook {
  std::array<WifiCredential,maxSavedWifi> rows{};std::uint8_t count=0,preferred=0;

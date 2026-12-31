@@ -61,6 +61,8 @@ WifiPowerPolicy wifiPower;
 std::uint32_t savedRevision=0;
 std::atomic<unsigned> managerEpoch{0};
 std::atomic<bool> joinFailed{false},sleepPrepared{false},updateRequestQueued{false};
+std::atomic<bool> artworkBackground{false};
+std::atomic<std::uint64_t> repairRetryAtMs{0};
 char forcedSsid[33]{};
 unsigned connectionFailures=0;
 std::uint64_t reconnectAt=0;
@@ -94,6 +96,8 @@ bool queueUpdate(bool install,bool automatic){
 
 NightUpdatePolicy nightPolicy;
 std::uint64_t completedAutoSlot=~std::uint64_t(0);
+constexpr std::uint64_t noCheckMarker=~std::uint64_t(0);
+std::atomic<std::uint64_t> pendingCheckMarker{noCheckMarker},attemptedCheckMarker{noCheckMarker},checkMarkerRetryAt{0};
 std::atomic<bool> scanning{false};
 std::atomic<bool> worker{false};
 WifiRetry retry;
@@ -101,6 +105,8 @@ std::atomic<bool> radioReady{false},idleRadio{false};
 std::atomic<int> appliedRadioMode{-1};
 bool sntpReady=false;
 std::atomic<unsigned> disconnectReason{0};
+bool wifiHasFrameMemory(){return wifiFrameHeadroom(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_DMA|MALLOC_CAP_8BIT),heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_DMA|MALLOC_CAP_8BIT));}
+void wifiHeap(const char* phase){ESP_LOGI("hw_wifi","%s heap: internal free=%u largest=%u min=%u; DMA free=%u largest=%u; SPIRAM free=%u",phase,unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_free_size(MALLOC_CAP_DMA)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_DMA)),unsigned(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));}
 void wifiDetail(const char* text){portENTER_CRITICAL(&guard);std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",text);portEXIT_CRITICAL(&guard);}
 const char* joinFailure(){
  switch(disconnectReason.load()){
@@ -230,6 +236,7 @@ bool connectSaved(){
  if(!network_status().configured){wifiDetail("Add a saved Wi-Fi network first.");return false;}
  if(network_status().connected)return true;
  if(!startRadio()){wifiDetail("Could not start Wi-Fi. Retry.");return false;}
+ if(!wifiHasFrameMemory()){wifiDetail("Wi-Fi needs more memory. Try again shortly.");wifiHeap("Low DMA headroom");return false;}
  const unsigned epoch=managerEpoch.load();
  esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;
  portENTER_CRITICAL(&guard);status.connecting=true;portEXIT_CRITICAL(&guard);
@@ -240,7 +247,7 @@ bool connectSaved(){
  if(esp_wifi_scan_start(&scan,true)==ESP_OK){const auto visible=network_scan_status();for(unsigned i=0;i<book.count;++i)for(unsigned j=0;j<visible.count;++j)if(!std::strcmp(book.rows[i].ssid,visible.rows[j].ssid))signal[i]=visible.rows[j].signal;}
  const auto order=wifiOrder(book,signal,book.find(forced));
  const auto deadline=esp_timer_get_time()/1000+wifiConnectBudgetMs;
- bool connected=false;
+ bool connected=false,lowMemory=false;
  for(unsigned choice=0;choice<book.count&&!connected&&esp_timer_get_time()/1000<deadline;++choice){
   if((autoJob&&!externalPower)||managerEpoch.load()!=epoch||!wifiWanted())break;
   const auto& profile=book.rows[order[choice]];
@@ -249,7 +256,8 @@ bool connectSaved(){
   disconnectReason=0;joinFailed=false;
   portENTER_CRITICAL(&guard);status.connected=false;std::snprintf(status.ssid,sizeof(status.ssid),"%s",profile.ssid);portEXIT_CRITICAL(&guard);
   char progress[96];std::snprintf(progress,sizeof(progress),"Connecting saved network %u / %u...",choice+1,book.count);wifiDetail(progress);
-  const auto err=esp_wifi_connect();if(err!=ESP_OK){ESP_LOGW("hw_wifi","Join request: %s",esp_err_to_name(err));continue;}
+  if(!wifiHasFrameMemory()){lowMemory=true;wifiHeap("Low DMA headroom");break;}
+  wifiHeap("Before join");const auto err=esp_wifi_connect();if(err!=ESP_OK){ESP_LOGW("hw_wifi","Join request: %s",esp_err_to_name(err));continue;}
   const auto attemptDeadline=std::min<std::int64_t>(deadline,esp_timer_get_time()/1000+15000);
   while(esp_timer_get_time()/1000<attemptDeadline){
    if(network_status().connected){connected=true;break;}
@@ -258,7 +266,7 @@ bool connectSaved(){
   }
  }
  portENTER_CRITICAL(&guard);status.connecting=false;portEXIT_CRITICAL(&guard);
- if(!connected){wifiDetail(managerEpoch.load()!=epoch?"Connection request changed.":joinFailure());esp_wifi_disconnect();}
+ if(!connected){wifiDetail(lowMemory?"Wi-Fi needs more memory. Try again shortly.":managerEpoch.load()!=epoch?"Connection request changed.":joinFailure());esp_wifi_disconnect();}
  // Secrets are stack-local only during joining; never passed to the UI/logger.
  volatile unsigned char* secret=reinterpret_cast<volatile unsigned char*>(&book);for(unsigned i=0;i<sizeof(book);++i)secret[i]=0;
  return connected;
@@ -282,11 +290,14 @@ void checkTask(void*) {
 }
 #ifdef HW_SD_GRAPHICS
 std::string graphicsBase(){std::string base=CONFIG_HW_UPDATE_URL;const auto slash=base.find_last_of('/');return slash==std::string::npos?std::string{}:base.substr(0,slash+1)+"graphics/";}
+bool continueArtworkTransfer(){return wifiWanted()&&(!autoJob||externalPower)&&!(artworkBackground&&updateRequestQueued);}
+void artworkStatus(bool active,const char* detail,unsigned percent=0){portENTER_CRITICAL(&guard);status.artworkRepairing=active;status.artworkPercent=percent;std::snprintf(status.artworkDetail,sizeof(status.artworkDetail),"%s",detail);portEXIT_CRITICAL(&guard);}
 struct GraphicsFetch:graphics::Fetch {
  esp_http_client_handle_t client=nullptr;
  void close(){if(client){esp_http_client_close(client);esp_http_client_cleanup(client);client=nullptr;}}
  ~GraphicsFetch(){close();}
  bool fetch(const graphics::Entry& entry,graphics::Sink& sink)override{
+  if(!continueArtworkTransfer())return false;
   const auto url=graphicsBase()+graphics::hex(entry.sha)+".bin";bool ok=false;
   // Reuse a TLS connection only after the preceding response was fully read.
   // A server-closed idle connection is retried before writing any file bytes.
@@ -298,15 +309,16 @@ struct GraphicsFetch:graphics::Fetch {
    if(!ok)close();
   }
   std::unique_ptr<unsigned char,decltype(&heap_caps_free)> buffer(static_cast<unsigned char*>(heap_caps_malloc(4096,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)),heap_caps_free);ok=ok&&bool(buffer);unsigned received=0;
-  while(ok&&received<entry.size){if(!wifiWanted()||(autoJob&&!externalPower)){ok=false;break;}const auto n=esp_http_client_read(client,reinterpret_cast<char*>(buffer.get()),std::min<unsigned>(4096,entry.size-received));if(n<=0){ok=false;break;}ok=sink.write(buffer.get(),n);received+=n;vTaskDelay(1);}
+  while(ok&&received<entry.size){if(!continueArtworkTransfer()){ok=false;break;}const auto n=esp_http_client_read(client,reinterpret_cast<char*>(buffer.get()),std::min<unsigned>(4096,entry.size-received));if(n<=0){ok=false;break;}ok=sink.write(buffer.get(),n);received+=n;vTaskDelay(1);}
   if(ok){unsigned char extra;ok=received==entry.size&&esp_http_client_read(client,reinterpret_cast<char*>(&extra),1)==0&&esp_http_client_is_complete_data_received(client);}
   if(!ok){close();}
   return ok;
  }
 };
-void graphicsProgress(unsigned done,unsigned count){if(done==1||done==count||done%50==0)ESP_LOGI("hw_graphics","Verified artwork %u/%u",done,count);stage(UpdateStage::Downloading,"Downloading / verifying artwork",count?done*100/count:0);}
+void graphicsProgress(unsigned done,unsigned count){if(done==1||done==count||done%50==0)ESP_LOGI("hw_graphics","Verified artwork %u/%u",done,count);artworkStatus(true,"Downloading / verifying artwork",count?done*100/count:0);if(!artworkBackground)stage(UpdateStage::Downloading,"Downloading / verifying artwork",count?done*100/count:0);}
 bool preloadGraphics(const Release& next){
- if(!graphics::mounted()||!next.graphicsUrl[0])return false;
+ if(!graphics::mounted()||!next.graphicsUrl[0]){artworkStatus(false,"Required artwork is unavailable.");return false;}
+ artworkStatus(true,"Checking required artwork");
  stage(UpdateStage::Downloading,"Checking required artwork");auto client=clientFor(next.graphicsUrl);bool ok=client&&esp_http_client_open(client,0)==ESP_OK;
  if(ok){const auto size=esp_http_client_fetch_headers(client);ok=esp_http_client_get_status_code(client)==200&&(size<0||size==next.graphicsSize);}
  std::vector<unsigned char> data(next.graphicsSize);unsigned received=0;
@@ -315,12 +327,23 @@ bool preloadGraphics(const Release& next){
  if(client){esp_http_client_close(client);esp_http_client_cleanup(client);}
  std::array<unsigned char,32> expected{};for(unsigned i=0;i<32;++i){char pair[3]={next.graphicsSha[i*2],next.graphicsSha[i*2+1],0};expected[i]=std::strtoul(pair,nullptr,16);}
  std::vector<graphics::Entry> entries;ok=ok&&graphics::decodeIndex(data,expected.data(),entries);
- if(ok){esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;GraphicsFetch fetch;ok=graphics::install(entries,fetch,graphicsProgress);}return ok;
+ if(ok){esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;GraphicsFetch fetch;ok=graphics::install(entries,fetch,graphicsProgress);}
+ artworkStatus(false,ok?"Required artwork ready":"Required artwork check failed. Retry.",ok?100:network_status().artworkPercent);return ok;
 }
 void graphicsTask(void*){
- bool ok=(!autoJob||externalPower)&&graphics::mounted()&&connectSaved();
- if(ok){if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;GraphicsFetch fetch;stage(UpdateStage::Downloading,"Preparing artwork");ok=graphics::installCurrent(fetch,graphicsProgress);}
- stage(ok?UpdateStage::Idle:UpdateStage::Failed,ok?"Artwork ready":graphics::lastError(),ok?100:0);finishWorker();vTaskDeleteWithCaps(nullptr);
+ const bool background=artworkBackground.load();bool ok=false;char failure[96]{};artworkStatus(true,background?"Repairing artwork in background":"Preparing artwork");
+ if(autoJob&&!externalPower)std::snprintf(failure,sizeof(failure),"Charger unplugged. Artwork setup cancelled safely.");
+ else if(!graphics::mounted())std::snprintf(failure,sizeof(failure),"microSD unavailable. Insert the card, then retry artwork.");
+ else if(background&&(!wifiWanted()||!network_status().connected))std::snprintf(failure,sizeof(failure),"Waiting for enabled Wi-Fi.");
+ else if(!background&&!connectSaved()){const auto net=network_status();std::snprintf(failure,sizeof(failure),"%s",net.wifiDetail[0]?net.wifiDetail:"Wi-Fi could not connect. Open Wi-Fi and retry.");}
+ else{
+  if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
+  esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;GraphicsFetch fetch;if(!background)stage(UpdateStage::Downloading,"Preparing artwork");ok=graphics::installCurrent(fetch,graphicsProgress,background?continueArtworkTransfer:nullptr);
+  if(!ok)std::snprintf(failure,sizeof(failure),"%s",graphics::lastError()[0]?graphics::lastError():"Artwork download failed. Retry verified files.");
+ }
+ if(background){repairRetryAtMs=esp_timer_get_time()/1000+60000;ESP_LOGI("hw_graphics","Background artwork %s",ok?"ready":"deferred");}
+ else stage(ok?UpdateStage::Idle:UpdateStage::Failed,ok?"Artwork ready":failure,ok?100:0);
+ artworkStatus(false,ok?"Artwork ready":failure,ok?100:network_status().artworkPercent);artworkBackground=false;finishWorker();vTaskDeleteWithCaps(nullptr);
 }
 #endif
 void installTask(void*) {
@@ -411,9 +434,19 @@ void event(void*,esp_event_base_t base,int32_t id,void* data) {
     joinFailed=true;wifiDetail("IP address lost. Reconnecting...");
   } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_DISCONNECTED) {
     const auto reason=data?static_cast<wifi_event_sta_disconnected_t*>(data)->reason:0;
-    if(reason!=WIFI_REASON_ASSOC_LEAVE&&radioReady){disconnectReason=reason;joinFailed=true;wifiDetail(joinFailure());ESP_LOGW("hw_wifi","Router disconnect reason %u",unsigned(reason));}
+    if(reason!=WIFI_REASON_ASSOC_LEAVE&&radioReady){disconnectReason=reason;joinFailed=true;wifiDetail(joinFailure());ESP_LOGW("hw_wifi","Router disconnect reason %u",unsigned(reason));wifiHeap("Disconnected");}
     portENTER_CRITICAL(&guard);status.connected=false;if(reason!=WIFI_REASON_ASSOC_LEAVE)retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
   }
+}
+void persistCompletedCheck(){
+ const auto slot=pendingCheckMarker.load(),now=std::uint64_t(esp_timer_get_time()/1000);
+ if(slot==noCheckMarker||now<checkMarkerRetryAt||!claimWorker())return;
+ nvs_handle_t memory=0;bool ok=false;
+ if(nvs_open("hw_net",NVS_READWRITE,&memory)==ESP_OK){ok=nvs_set_u64(memory,"last_slot",slot)==ESP_OK&&nvs_commit(memory)==ESP_OK;nvs_close(memory);}
+ attemptedCheckMarker=slot;
+ if(ok){auto expected=slot;pendingCheckMarker.compare_exchange_strong(expected,noCheckMarker);checkMarkerRetryAt=0;}
+ else{checkMarkerRetryAt=pendingCheckMarker.load()==slot?now+60000:0;ESP_LOGW("hw_update","Check marker save deferred; previous marker retained");}
+ finishWorker();
 }
 void managerTask(void*){
  WifiCommand command{};bool pending=false;
@@ -451,6 +484,7 @@ void managerTask(void*){
    else{vTaskDelay(pdMS_TO_TICKS(100));continue;}
   }
   if(sleepPrepared||worker||scanning||updateRequestQueued||updateActivity.paused())continue;
+  persistCompletedCheck();
   applyRadioPower();
   if(!wifiWanted()){if(claimWorker()){stopRadio();finishWorker();}continue;}
   const auto net=network_status();
@@ -538,7 +572,7 @@ void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,boo
  if(autoInstallAllowed){
   if(autoPending&&current==UpdateStage::Current){
    completedAutoSlot=slot;autoPending=false;nightPolicy.complete();
-   nvs_handle_t memory;if(nvs_open("hw_net",NVS_READWRITE,&memory)==ESP_OK){nvs_set_u64(memory,"last_slot",completedAutoSlot);nvs_commit(memory);nvs_close(memory);}
+   pendingCheckMarker=completedAutoSlot;checkMarkerRetryAt=0;
   }
   if(autoPending&&current==UpdateStage::Failed){nightPolicy.failed(retryNow);}
   if(current==UpdateStage::Available){
@@ -599,6 +633,7 @@ bool network_activate_update() {
 namespace hw {
 bool network_prepare_deep_sleep(){
  if((autoInstallAllowed&&autoPending)||updateActivity.paused())return false;
+ const auto pendingMarker=pendingCheckMarker.load();if(pendingMarker!=noCheckMarker&&attemptedCheckMarker.load()!=pendingMarker)return false;
  if(!claimWorker())return false;
  const auto update=network_status().update;if(update==UpdateStage::Checking||update==UpdateStage::Downloading||update==UpdateStage::Ready){worker=false;return false;}
  sleepPrepared=true;const bool stopped=stopRadio();worker=false;return stopped;
@@ -608,10 +643,28 @@ bool network_prepare_deep_sleep(){
 namespace hw {
 bool network_prepare_graphics(bool automatic){
 #ifdef HW_SD_GRAPHICS
+ if(graphics::complete())return false;
  if(!automatic&&!updateActivity.paused())network_set_enabled(true);
- if((automatic&&!externalPower)||graphics::ready()||!graphics::mounted()||!network_status().configured||!claimWorker())return false;
- updateActivity.begin(esp_timer_get_time());autoJob=automatic;stage(UpdateStage::Downloading,"Connecting for artwork");
+ if((automatic&&!externalPower)||graphics::complete()||!graphics::mounted()||!network_status().configured||!claimWorker())return false;
+ artworkBackground=false;updateActivity.begin(esp_timer_get_time());autoJob=automatic;stage(UpdateStage::Downloading,"Connecting for artwork");
  if(xTaskCreateWithCaps(graphicsTask,"graphics_setup",12288,nullptr,1,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS){finishWorker();stage(UpdateStage::Failed,"Not enough setup memory");return false;}return true;
+#else
+ return false;
+#endif
+}
+bool network_repair_graphics(){
+#ifdef HW_SD_GRAPHICS
+ if(artworkBackground)return true;
+ if(graphics::complete()){artworkStatus(false,"Artwork is up to date.",100);return false;}
+ if(!graphics::mounted()){artworkStatus(false,"Insert a readable microSD card to repair artwork.");return false;}
+ if(!wifiWanted()||!network_status().connected){artworkStatus(false,"Connect Wi-Fi first to repair artwork.");return false;}
+ if(updateActivity.paused()){artworkStatus(false,"Artwork waits until the update finishes.");return false;}
+ const auto now=std::uint64_t(esp_timer_get_time()/1000);
+ if(now<repairRetryAtMs)return false;
+ if(!claimWorker()){artworkStatus(false,"Wi-Fi busy. Artwork repair is waiting.");return false;}
+ artworkBackground=true;autoJob=false;repairRetryAtMs=now+60000;artworkStatus(true,"Repairing artwork in background");
+ if(xTaskCreateWithCaps(graphicsTask,"artwork_repair",12288,nullptr,1,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS){artworkBackground=false;worker=false;artworkStatus(false,"Not enough memory. Artwork repair deferred.");return false;}
+ return true;
 #else
  return false;
 #endif
