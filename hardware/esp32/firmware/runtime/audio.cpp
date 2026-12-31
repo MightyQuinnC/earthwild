@@ -36,7 +36,7 @@ std::atomic<bool> captureRequested{false};
 bool rxEnabled=false,outputOpen=false;
 bool initialized=false,attempted=false;
 constexpr auto& toneTable=pcm::sine;
-bool combatSound(Sound s){return s==Sound::Hit||s==Sound::Hurt||s==Sound::Fire||s==Sound::Magic||s==Sound::Ice||s==Sound::Heal;}
+bool combatSound(Sound s){return s==Sound::Hit||s==Sound::Hurt||s==Sound::Fire||s==Sound::Magic||s==Sound::Ice||s==Sound::Heal||s==Sound::Zap||s==Sound::Poison||s==Sound::Shield;}
 struct Cue {Sound sound;unsigned species;unsigned stage=2;PetMood mood=PetMood::Happy;unsigned variation=0;};
 void releaseChannel(i2s_chan_handle_t& channel) {
   if(!channel) return;
@@ -177,6 +177,9 @@ void task(void*) {
       case Sound::Hit: impact(70,false);break;
       case Sound::Hurt: impact(90,true);break;
       case Sound::Fire: for(unsigned i=0;i<4;++i)note(170+i*120,25,2000-i*180);break;
+      case Sound::Zap: note(2200,25,1100);note(900,25,1400);note(1800,35,1000);break;
+      case Sound::Poison:note(240,35,1100);note(320,35,1000);note(190,45,850);break;
+      case Sound::Shield:note(784,35,1000);note(1568,60,850);break;
       case Sound::Magic: note(440,35);note(880,35);note(1320,55);break;
       case Sound::Ice: note(1760,35,1400);note(2093,65,1300);break;
       case Sound::Heal: note(523,40);note(659,40);note(1047,70);break;

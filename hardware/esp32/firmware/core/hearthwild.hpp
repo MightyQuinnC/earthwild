@@ -8,7 +8,7 @@
 namespace hearthwild {
 constexpr std::uint16_t kSaveVersion = 5;
 constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 22, kCatalogCapacity = 24, kSilverdrop = 21;
-constexpr std::uint8_t kSpellCount = 26, kNaturalSpellLimit = 3, kInheritedSpellLimit = 3, kMaxActiveSpells = 6;
+constexpr std::uint8_t kSpellCount = 31, kNaturalSpellLimit = 3, kInheritedSpellLimit = 3, kMaxActiveSpells = 6;
 // Six storage entries remain for old saves; gameplay equips at most three.
 constexpr std::uint8_t kEquippedSpellLimit=3;
 constexpr std::uint16_t kMaxLineage = 64, kMaxAffection = 96;
@@ -24,8 +24,8 @@ enum class Sex : std::uint8_t { Female, Male };
 enum class Direction : std::uint8_t { North, East, South, West };
 enum class Spell : std::uint8_t { Pounce, Spark, Mend, Shell, Gust, Drowse,
   Rend, Blaze, Heal, Ward, Gale, Slumber, Ravage, Inferno, Renew, Sanctuary,
-  Tempest, Dreamfall, VerdantGrace, CinderCrown, ClockworkAegis, Moonlullaby, Hearthwish, CrystalFlare, PearlWard, AstralRequiem };
-enum class SpellEffect : std::uint8_t { Damage, Heal, Shield, Sleep, PartyHeal };
+  Tempest, Dreamfall, VerdantGrace, CinderCrown, ClockworkAegis, Moonlullaby, Hearthwish, CrystalFlare, PearlWard, AstralRequiem, VenomMist, Frostnip, Rally, Wardbreak, Siphon };
+enum class SpellEffect : std::uint8_t { Damage, Heal, Shield, Sleep, PartyHeal, Poison, Chill, Rally, Drain };
 struct SpellDefinition {
   const char* name; SpellEffect effect;
   std::uint8_t power, mpCost, minLearnLevel, maxLearnLevel, duration, stars;
@@ -49,7 +49,7 @@ enum class ActionKind : std::uint8_t {
   BattleEther, Run, Recruit, DeclineRecruit, BuyFood, BuyTreat, BuyMedicine,
   RestoreTown, SetSleepSchedule, SetSound, SetCamp, PetTap, Zoom, ChooseCommands,
   CourtshipGift, BuyGift, Sleep, Wake, InteractEvent, Arena, AcceptQuest, ClaimQuest,
-  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent, BlessEgg, HatchEgg, DeclineSpell, SelectSpellLoadout, BuyWing
+  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent, BlessEgg, HatchEgg, DeclineSpell, SelectSpellLoadout, BuyWing, AutoBattle
 };
 enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   NeedTown, Locked, Capacity, NotAdult, Related, AlreadyPaired, NeedAffection,
@@ -96,6 +96,9 @@ struct Monster {
 };
 inline unsigned equippedSpellCount(const Monster& m){return m.activeCount<kEquippedSpellLimit?m.activeCount:kEquippedSpellLimit;}
 
+// Permanent memory uses the existing saved spellHistory; equipped slots stay separate.
+unsigned spellRequiredLevel(const Monster&,unsigned spell);
+bool spellUnlocked(const Monster&,unsigned spell);
 void ensureMonsterPassives(Monster&);
 void naturalPassivePlan(unsigned species,std::uint8_t out[2]);
 const char* speciesCombatRole(unsigned species);

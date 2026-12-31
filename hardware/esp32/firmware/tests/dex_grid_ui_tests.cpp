@@ -13,7 +13,7 @@ int main(){
  assert(g.contentPages==(kSpeciesCount+1)/2);
  for(unsigned n=0;n<kSpeciesCount;++n){auto* row=lv_obj_get_child(g.body,n);assert(lv_obj_get_y(row)==int(n/2)*g.contentStride+int(n%2)*(g.contentStride-18)/2);
  unsigned images=0,captions=0;for(unsigned i=0;i<lv_obj_get_child_count(row);++i){auto* child=lv_obj_get_child(row,i);if(lv_obj_check_type(child,&lv_image_class))++images;if(lv_obj_check_type(child,&lv_label_class)){const auto*t=lv_label_get_text(child);if(!std::strcmp(t,"Baby")||!std::strcmp(t,"Young")||!std::strcmp(t,"Adult"))++captions;}}
- assert(images==3&&captions==3);assert(lv_obj_get_y(row)+lv_obj_get_height(row)<=int(n/2+1)*g.contentStride-18);
+ assert(images==3+speciesStars(n)&&captions==3);assert(lv_obj_get_y(row)+lv_obj_get_height(row)<=int(n/2+1)*g.contentStride-18);
  }
  lv_refr_now(d);auto*f=std::fopen("/tmp/ew108-dex-grid.bgra","wb");assert(f);std::fwrite(pixels.data(),1,pixels.size(),f);std::fclose(f);
  assert(content_swipe(LV_DIR_LEFT));assert(g.bodyScroll==g.contentStride);assert(content_swipe(LV_DIR_RIGHT));assert(!g.bodyScroll);

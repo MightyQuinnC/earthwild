@@ -4,6 +4,10 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="${HEARTHWILD_TEST_OUTPUT:-$(mktemp -d -t hearthwild-tests)}"
 mkdir -p "$out"
 cd "$root"
+for suite in spell_memory tactical_battle; do
+ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore "tests/${suite}_tests.cpp" core/hearthwild.cpp core/family_archive.cpp -o "$out/$suite"
+ "$out/$suite"
+done
 clang++ -std=c++17 -Wall -Wextra -Werror tests/device_memory_tests.cpp -o "$out/device-memory-tests"
 "$out/device-memory-tests"
 clang++ -std=c++17 -Wall -Wextra -Werror -Icore -Iruntime tests/town_rebuilding_tests.cpp core/hearthwild.cpp core/family_archive.cpp -o "$out/town-rebuilding-tests"

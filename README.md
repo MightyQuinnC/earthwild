@@ -1,6 +1,6 @@
 # Earthwild
 
-SD watch release **0.1.124** adds a forward-moving loading bar and a separate Help page for Wi-Fi, retry and recovery. The wireless repair path from 0.1.123 remains available, including battery-powered artwork setup. Monsters and saves are retained. Card-free **0.1.113** is unchanged. [OTA downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site).
+SD watch release **0.1.125** adds permanent spell memory with three equipped spells, tactical skills and passives, intelligent wild/arena battles with an Auto option, animated spell effects, complete item artwork, Dex rarity stars and timed post-battle rewards. Existing monsters and saves are preserved; update both Link watches for the new battle rules. The card-free OTA remains 0.1.113. Wireless artwork repair, the loading bar and Help page are retained.
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) - printable US Letter sheet with screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 

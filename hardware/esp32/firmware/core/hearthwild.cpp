@@ -1,6 +1,7 @@
 #include "legacy_v4.hpp"
 #include "slime_lineage.hpp"
 #include "hearthwild.hpp"
+#include "combat_rules.hpp"
 #include "legacy_v1.hpp"
 #include "legacy_v2.hpp"
 #include "legacy_v3.hpp"
@@ -140,7 +141,12 @@ const SpellDefinition spells[kSpellCount]={
  {"Hearthwish",SpellEffect::PartyHeal,70,26,90,100,0,4,true},
  {"Crystal Flare",SpellEffect::Damage,36,13,21,39,0,3,false},
  {"Pearl Ward",SpellEffect::Shield,48,14,41,65,2,3,false},
- {"Astral Requiem",SpellEffect::Damage,50,24,90,100,0,4,true}
+ {"Astral Requiem",SpellEffect::Damage,50,24,90,100,0,4,true},
+ {"Venom Mist",SpellEffect::Poison,8,6,11,19,3,2,false},
+ {"Frostnip",SpellEffect::Chill,12,7,11,19,2,2,false},
+ {"Rally",SpellEffect::Rally,25,5,11,19,2,2,false},
+ {"Wardbreak",SpellEffect::Damage,14,6,11,19,0,2,false},
+ {"Siphon",SpellEffect::Drain,16,9,21,39,0,3,false}
 };
 constexpr std::uint32_t kMagic=0x48575431u;
 constexpr std::uint8_t townX[3]={4,7,2},townY[3]={1,4,7};
@@ -202,9 +208,10 @@ Stats encounterStats(unsigned species,unsigned level){Monster m{};m.species=spec
 bool silverWild(const Battle& b){return b.enemySpecies==kSilverdrop&&!b.guardian&&!b.arena&&b.recruitEligible;}
 Stats battleEnemyStats(const Battle& b){auto v=encounterStats(b.enemySpecies,b.enemyLevel);if(silverWild(b)){v.hp=3;v.mp=0;v.attack=8;v.defense=100;v.speed=100;}if(b.guardian){v.hp=std::min(500u,std::max(35u,unsigned(v.hp)*5/4));v.attack=std::min(150u,unsigned(v.attack)*60/100);v.defense=v.defense*4/5;}return v;}
 unsigned encounterPower(unsigned species,unsigned level) {
- const auto& p=kSpecies[species];const unsigned scale=100+8*(std::max(1u,level)-1);const auto capped=encounterStats(species,level);
- const unsigned removed=(p.attack*scale/100-capped.attack)+(p.magic*scale/100-capped.magic)+(p.defense*scale/100-capped.defense);
- return std::min<unsigned>(3*kStatCap,(p.attack+p.magic+p.defense)*scale/100-removed);
+ const auto st=encounterStats(species,level);
+ // Match the same HP + offensive/defensive budget used for the weakest ally.
+ // Counting only ATK/MAG/DEF previously let durable wild tanks overpower babies.
+ return unsigned(st.hp)+st.attack+st.magic+st.defense;
 }
 bool clampStatCaps(State& s) {
  bool changed=false;
@@ -225,10 +232,10 @@ void plannedLegacyNaturalSpells(unsigned species,std::uint8_t out[kNaturalSpellL
 }
 void plannedNaturalSpells(unsigned species,std::uint8_t out[kNaturalSpellLimit]) {
  static constexpr std::uint8_t plans[kSpeciesCount][3]={
-  {0,8,15},{4,6,16},{2,9,18},{5,8,18},{0,6,18},{1,10,13},
-  {0,7,12},{3,7,19},{3,6,15},{4,11,20},{5,10,14},{0,6,21},
-  {4,11,21},{1,8,19},{3,8,20},{2,11,21},{4,10,18},{5,9,21},
-  {4,7,19},{2,9,22},{23,24,25},{3,10,20}};
+  {0,8,15},{4,26,16},{2,9,18},{5,8,18},{0,28,18},{1,10,13},
+  {0,7,12},{3,7,19},{3,6,15},{4,29,20},{5,26,14},{0,6,21},
+  {4,27,21},{1,8,19},{3,8,20},{2,27,21},{4,10,18},{5,30,21},
+  {4,7,19},{2,9,22},{23,24,25},{3,29,20}};
  for(unsigned i=0;i<3;++i)out[i]=species<kSpeciesCount?plans[species][i]:kNoIndex;
 }
 std::uint32_t mixedRandom(std::uint32_t& seed){if(!seed)seed=742801;seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;return seed;}
@@ -332,64 +339,73 @@ void endBattle(State& s,bool won,Result& r){
  auto& b=s.battle;const bool rematch=guardianRematch(s);b.phase=won?BattlePhase::Won:BattlePhase::Lost;b.commandMask=0;r.events|=won?Victory:Defeat;
  if(!b.guardian&&!b.arena){++s.completedEncounters;if(won)++s.wildVictories;}if(won){if(!b.arena&&!rematch)s.inventory.gold=std::min<unsigned>(1000000000,s.inventory.gold+(b.guardian?30+25*b.guardianIndex:12+b.enemyLevel*2));for(unsigned i=0;i<s.partyCount&&!rematch;i++){auto& m=s.monsters[s.party[i]];levelUp(m,b.arena?kTownArenas[b.guardianIndex].xp:b.guardian?35:silverWild(b)?2500:25);grow(m,b.arena?4:8,r);gainAffection(m,1);if(b.arena)m.arenaToday=std::min<unsigned>(255,m.arenaToday+1);}if(!rematch)stableExperience(s,b.arena?kTownArenas[b.guardianIndex].xp:b.guardian?35:silverWild(b)?2500:25,r);if(b.guardian&&!rematch){s.world.guardianDefeated[b.guardianIndex]=1;r.events|=TownLit;if(s.world.guardianDefeated[0]&&s.world.guardianDefeated[1]&&s.world.guardianDefeated[2])r.events|=ChapterComplete;}addReport(s,b.arena?"Your companions won an Arena match and earned XP.":b.guardian?(rematch?"The guardian enjoyed your rematch. Your invitation still awaits.":guardianReports[b.guardianIndex]):"Your companions won a walking encounter.",1);
  }else{for(unsigned i=0;i<s.partyCount;i++){auto& m=s.monsters[s.party[i]];(void)m;}s.world.x=4;s.world.y=4;s.world.inTown=0;s.world.camp=1;reveal(s);addReport(s,"Your companions returned home together. The search can wait while they rest.",2);}
- if(won&&b.arena){const unsigned cup=b.guardianIndex,mask=arenaClearedMask(s);const bool first=arenaCupUnlocked(s,cup)&&!(mask&(1u<<cup));if(first){s.arenaProgress=0xa1200000u|mask|(1u<<cup);auto& prize=cup==0?s.inventory.treats[1]:cup==1?s.inventory.treats[2]:s.inventory.revivals;prize=std::min<unsigned>(60000,prize+1);r.events|=Found;}std::snprintf(r.message,sizeof(r.message),"%s won! %u XP each.%s%s",kTownArenas[cup].name,kTownArenas[cup].xp,first?" First prize: ":"",first?kTownArenas[cup].prize:"");}
+ if(won&&b.arena){const unsigned cup=b.guardianIndex,mask=arenaClearedMask(s);const bool first=arenaCupUnlocked(s,cup)&&!(mask&(1u<<cup));b.recruitmentTried=first?1:0;if(first){s.arenaProgress=0xa1200000u|mask|(1u<<cup);auto& prize=cup==0?s.inventory.treats[1]:cup==1?s.inventory.treats[2]:s.inventory.revivals;prize=std::min<unsigned>(60000,prize+1);r.events|=Found;}std::snprintf(r.message,sizeof(r.message),"%s won! %u XP each.%s%s",kTownArenas[cup].name,kTownArenas[cup].xp,first?" First prize: ":"",first?kTownArenas[cup].prize:"");}
  else std::snprintf(r.message,sizeof(r.message),"%s",won?"Victory! Offer a home, or continue your journey.":"Your companions returned safely. Rest at home before the journey.");
 }
 bool allDown(const State& s){for(unsigned i=0;i<s.partyCount;i++)if(s.monsters[s.party[i]].hp&&!s.monsters[s.party[i]].sleeping)return false;return true;}
 bool enemySkillsReady(const Battle& b){return b.enemySkillTag==0xa6&&b.enemyShield<=100&&!(b.enemySkillFlags&0xe0)&&(b.enemySkillFlags&3)<=2;}
 void prepareEnemySkills(Battle& b){if(!enemySkillsReady(b)){b.enemyShield=0;b.enemySkillFlags=0;b.enemySkillTag=0xa6;}}
-int enemySpellChoice(const Battle& b,unsigned roll){
- std::uint8_t plan[3];plannedNaturalSpells(b.enemySpecies,plan);int attack=-1;unsigned best=0;
- const auto enemy=battleEnemyStats(b);
- for(auto spell:plan){if(spell>=kSpellCount)continue;const auto& def=spells[spell];if(b.enemyLevel<def.minLearnLevel||b.enemyMp<def.mpCost)continue;
-  const unsigned power=def.power*(100+enemy.magic)/100;
-  if((def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal)&&b.enemyHp*2<b.enemyMaxHp&&b.round%3==0)return spell;
-  if(def.effect==SpellEffect::Shield&&!enemyShieldStrength(b)&&(b.round==1||(roll<30&&b.enemyHp*2<b.enemyMaxHp)))return spell;
-  if(def.effect==SpellEffect::Sleep&&!(b.enemySkillFlags&0x18)&&b.round%3==2)return spell;
-  if(def.effect==SpellEffect::Damage&&(attack<0||(roll&1?power>best:power<best))){attack=spell;best=power;}
- }
- return roll<55?attack:-1;
+int enemySpellChoice(const State& s,unsigned roll){
+ const auto& b=s.battle;if(!b.guardian&&!b.arena&&roll>=55)return -1;const unsigned slot=activeBattleSlot(s);if(slot>=s.partyCount)return -1;const auto& target=s.monsters[s.party[slot]];
+ TacticalView view{battleEnemyStats(b),stats(target),kSpecies[target.species].family,b.enemyHp,target.hp,naturalPassiveMask(b.enemySpecies),passiveMask(target),b.enemyDrowsy,b.shieldRounds[slot],enemyShieldStrength(b),b.shields[slot],unsigned((b.enemySkillFlags>>3)&3)};
+ view.own.hp=b.enemyMaxHp;
+ std::uint8_t plan[3];plannedNaturalSpells(b.enemySpecies,plan);int best=tacticalScore(view,kNoIndex),choice=-1;
+ for(unsigned spell:plan){if(spell>=kSpellCount)continue;const auto& def=spells[spell];if(b.enemyLevel<def.minLearnLevel||b.enemyMp<def.mpCost)continue;const int score=tacticalScore(view,spell);if(score>best||(score==best&&score>0&&((roll+spell)%3==0))){best=score;choice=spell;}}
+ return choice;
 }
-void enemyTurn(State& s,Result& r){
- auto& b=s.battle;if(!b.enemyHp)return;prepareEnemySkills(b);if(b.enemySkillFlags&3){b.enemySkillFlags=(b.enemySkillFlags&~3)|((b.enemySkillFlags&3)-1);if(!(b.enemySkillFlags&3))b.enemyShield=0;}if(b.enemyDrowsy){b.enemyDrowsy=0;return;}
+void enemyTurn(State& s,Result& r,int planned=-2){
+ auto& b=s.battle;if(!b.enemyHp)return;prepareEnemySkills(b);if(b.enemySkillFlags&3){b.enemySkillFlags=(b.enemySkillFlags&~3)|((b.enemySkillFlags&3)-1);if(!(b.enemySkillFlags&3))b.enemyShield=0;}if(b.enemyDrowsy&1){b.enemyDrowsy&=~1;return;}
  if(silverWild(b)&&random(s)%100<20){b.phase=BattlePhase::EnemyFled;b.recruitEligible=0;b.recruitmentTried=1;++s.completedEncounters;addReport(s,"Silverdrop darted away before the fight was over.",3);std::snprintf(r.message,sizeof(r.message),"Silverdrop darted away! No XP was earned.");r.events|=Changed;return;}
  const unsigned target=activeBattleSlot(s);if(target>=s.partyCount)return;
  auto& m=s.monsters[s.party[target]];if(!m.hp||m.sleeping)return;
- const auto st=stats(m);const unsigned attack=battleEnemyStats(b).attack;
- unsigned damage=std::max(2,static_cast<int>(attack*3/4)-static_cast<int>(st.defense/3));
- const int chosen=(b.guardian||b.arena)?enemySpellChoice(b,random(s)%100):-1;
+ const auto st=stats(m);
+ unsigned damage=tacticalDamage(battleEnemyStats(b),naturalPassiveMask(b.enemySpecies),b.enemyDrowsy,kSpecies[m.species].family,st,passiveMask(m),kNoIndex);
+ const int chosen=planned!=-2?planned:!silverWild(b)?enemySpellChoice(s,random(s)%100):-1;
  if(chosen>=0){const auto& def=spells[chosen];b.enemyMp-=def.mpCost;r.battleFeedback|=4;r.battleSpell=chosen;const unsigned power=def.power*(100+battleEnemyStats(b).magic)/100;std::snprintf(r.message,sizeof(r.message),"%s used %s.",kSpecies[b.enemySpecies].name,def.name);
-  if(def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal){b.enemyHp=std::min<unsigned>(b.enemyMaxHp,b.enemyHp+power);return;}
+  if(def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal){b.enemyHp=std::min<unsigned>(b.enemyMaxHp,b.enemyHp+tacticalHealing(def.power,battleEnemyStats(b).magic,naturalPassiveMask(b.enemySpecies),b.enemyMaxHp));b.enemyDrowsy=withCondition(b.enemyDrowsy,2,0);return;}
   if(def.effect==SpellEffect::Shield){b.enemyShield=std::min(100u,power);b.enemySkillFlags=(b.enemySkillFlags&~3)|std::min(2u,unsigned(def.duration));return;}
   if(def.effect==SpellEffect::Sleep&&!(b.enemySkillFlags&0x18))b.enemySkillFlags=(b.enemySkillFlags&3)|4|(3<<3);
-  damage=power;
+  if(def.effect==SpellEffect::Poison){b.shieldRounds[target]=withCondition(b.shieldRounds[target],2,3);return;}
+  if(def.effect==SpellEffect::Rally){b.enemyDrowsy=withCondition(b.enemyDrowsy,6,3);return;}
+  if(def.effect==SpellEffect::Chill)b.shieldRounds[target]=withCondition(b.shieldRounds[target],4,frostDuration(passiveMask(m)));
+  if(breaksShield(chosen))b.shields[target]=0;
+  damage=tacticalDamage(battleEnemyStats(b),naturalPassiveMask(b.enemySpecies),b.enemyDrowsy,kSpecies[m.species].family,st,passiveMask(m),chosen);
  }
+ if(!b.guardian&&!b.arena)damage=std::max(2u,damage*75/100);
  const unsigned absorbed=std::min<unsigned>(damage,b.shields[target]);b.shields[target]-=absorbed;
- const unsigned actual=damage-absorbed;if(actual){r.battleFeedback|=2;r.damageTaken=std::min<unsigned>(actual,m.hp);}m.hp=actual>=m.hp?0:m.hp-actual;
- m.persistentShield=m.hp?b.shields[target]:0;m.persistentShieldTurns=m.hp?b.shieldRounds[target]:0;m.conditionTag=0xa5;
+ const unsigned actual=damage-absorbed;if(chosen==30&&actual)b.enemyHp=std::min<unsigned>(b.enemyMaxHp,b.enemyHp+std::min<unsigned>(actual,m.hp)/2);if(chosen==12&&actual)b.enemyHp=std::max(1,int(b.enemyHp)-int(std::min<unsigned>(actual,m.hp)/4));if(actual){r.battleFeedback|=2;r.damageTaken=std::min<unsigned>(actual,m.hp);}m.hp=actual>=m.hp?0:m.hp-actual;
+ m.persistentShield=m.hp?b.shields[target]:0;m.persistentShieldTurns=m.hp?b.shieldRounds[target]:0;m.conditionTag=(m.persistentShieldTurns&0xfc)?0xa7:0xa5;
  if(allDown(s))endBattle(s,false,r);
  else if(!m.hp){b.reserved[1]=0xd2;b.phase=BattlePhase::Manual;b.commandMask=0;}
 }
 unsigned medicineHealing(const Monster& m){return hasPassive(m,Passive::Kindheart)?54u:45u;}
+bool nextBattleEnemy(Battle& b){
+ if((b.reserved[1]!=0xd1&&b.reserved[1]!=0xd2)||!b.benchCount)return false;
+ b.enemySpecies=b.benchSpecies[0];b.enemyLevel=b.benchLevels[0];b.benchSpecies[0]=b.benchSpecies[1];b.benchLevels[0]=b.benchLevels[1];--b.benchCount;
+ const auto st=encounterStats(b.enemySpecies,b.enemyLevel);b.enemyHp=b.enemyMaxHp=st.hp;b.enemyMp=st.mp;b.enemyDrowsy=0;b.enemyControlImmune=0;b.enemyShield=0;b.enemySkillFlags&=~3;return true;
+}
 void playerTurn(State& s,unsigned slot,Result& r){
  auto& b=s.battle;auto& m=s.monsters[s.party[slot]];if(!m.hp||m.sleeping||!b.enemyHp)return;
  if(b.commands[slot]<=1&&enemySkillsReady(b)){const bool dozing=playerDrowsy(b);const unsigned immunity=(b.enemySkillFlags>>3)&3;b.enemySkillFlags=(b.enemySkillFlags&3)|((immunity?immunity-1:0)<<3);if(dozing){std::snprintf(r.message,sizeof(r.message),"%s dozed through this turn.",m.nickname);return;}}
  const auto st=stats(m);const unsigned command=b.commands[slot],arg=b.commandArgs[slot];
- const unsigned ed=battleEnemyStats(b).defense;
- unsigned damage=std::max(2,static_cast<int>(st.attack)-static_cast<int>(ed/3));
+ unsigned damage=tacticalDamage(st,passiveMask(m),b.shieldRounds[slot],kSpecies[b.enemySpecies].family,battleEnemyStats(b),naturalPassiveMask(b.enemySpecies),kNoIndex);
  if(command==1&&arg<kSpellCount){
   const auto& def=spells[arg];
   if(m.mp>=def.mpCost){
    m.mp-=def.mpCost;r.battleFeedback|=4;r.battleSpell=arg;
    if(def.effect==SpellEffect::Heal){
     unsigned target=slot;
-    auto& other=s.monsters[s.party[target]];other.hp=std::min<unsigned>(stats(other).hp,other.hp+magicPower(m,def.power));return;
+    auto& other=s.monsters[s.party[target]];other.hp=std::min<unsigned>(stats(other).hp,other.hp+tacticalHealing(def.power,st.magic,passiveMask(m),stats(other).hp));b.shieldRounds[target]=withCondition(b.shieldRounds[target],2,0);return;
    }
-   if(def.effect==SpellEffect::PartyHeal){for(unsigned i=0;i<s.partyCount;++i){auto& other=s.monsters[s.party[i]];if(other.hp)other.hp=std::min<unsigned>(stats(other).hp,other.hp+magicPower(m,def.power));}return;}
-   if(def.effect==SpellEffect::Shield){b.shields[slot]=std::min(100u,magicPower(m,def.power));b.shieldRounds[slot]=def.duration;return;}
-   if(def.effect==SpellEffect::Sleep&&silverWild(b)){if(random(s)%100<90){r.battleFeedback|=8;r.hitSpecies=b.enemySpecies;return;}if(!b.enemyControlImmune){b.enemyDrowsy=1;b.enemyControlImmune=3;}return;}
-   if(def.effect==SpellEffect::Sleep&&!b.enemyControlImmune){b.enemyDrowsy=1;b.enemyControlImmune=3;}
-   damage=magicPower(m,def.power);
+   if(def.effect==SpellEffect::PartyHeal){for(unsigned i=0;i<s.partyCount;++i){auto& other=s.monsters[s.party[i]];if(other.hp)other.hp=std::min<unsigned>(stats(other).hp,other.hp+tacticalHealing(def.power,st.magic,passiveMask(m),stats(other).hp));b.shieldRounds[i]=withCondition(b.shieldRounds[i],2,0);}return;}
+   if(def.effect==SpellEffect::Shield){b.shields[slot]=std::min(100u,magicPower(m,def.power));b.shieldRounds[slot]=withCondition(b.shieldRounds[slot],0,def.duration);return;}
+   if(def.effect==SpellEffect::Sleep&&silverWild(b)){if(random(s)%100<90){r.battleFeedback|=8;r.hitSpecies=b.enemySpecies;return;}if(!b.enemyControlImmune){b.enemyDrowsy|=1;b.enemyControlImmune=3;}return;}
+   if(def.effect==SpellEffect::Sleep&&!b.enemyControlImmune){b.enemyDrowsy|=1;b.enemyControlImmune=3;}
+   if(def.effect==SpellEffect::Poison){if(!silverWild(b))b.enemyDrowsy=withCondition(b.enemyDrowsy,2,3);return;}
+   if(def.effect==SpellEffect::Rally){b.shieldRounds[slot]=withCondition(b.shieldRounds[slot],6,3);return;}
+   if(def.effect==SpellEffect::Chill)b.enemyDrowsy=withCondition(b.enemyDrowsy,4,frostDuration(naturalPassiveMask(b.enemySpecies)));
+   if(breaksShield(arg))b.enemyShield=0;
+   damage=tacticalDamage(st,passiveMask(m),b.shieldRounds[slot],kSpecies[b.enemySpecies].family,battleEnemyStats(b),naturalPassiveMask(b.enemySpecies),arg);
   }
  }else if(command==2){const unsigned base=std::max(1u,90u>>std::min<unsigned>(6,b.treatsUsed));b.treatBonus=std::min<unsigned>(300,b.treatBonus+base*(100+40*arg)/100);++b.treatsUsed;++b.treatTiers[arg];return;}
  else if(command==3){auto& target=s.monsters[s.party[arg]];if(target.hp)target.hp=std::min<unsigned>(stats(target).hp,target.hp+medicineHealing(target));return;}
@@ -400,48 +416,47 @@ void playerTurn(State& s,unsigned slot,Result& r){
  if(enemySkillsReady(b)){const unsigned stopped=std::min<unsigned>(damage,b.enemyShield);b.enemyShield-=stopped;damage-=stopped;}
  r.battleFeedback|=1;r.damageDealt=std::min<unsigned>(damage,b.enemyHp);r.hitSpecies=b.enemySpecies;
  b.enemyHp=damage>=b.enemyHp?0:b.enemyHp-damage;
+ if(command==1&&arg==30&&damage)m.hp=std::min<unsigned>(stats(m).hp,m.hp+r.damageDealt/2);
+ if(command==1&&arg==12&&damage)m.hp=std::max(1,int(m.hp)-int(r.damageDealt/4));
  if(!b.enemyHp){
-  if((b.reserved[1]==0xd1||b.reserved[1]==0xd2)&&b.benchCount){
-   b.enemySpecies=b.benchSpecies[0];b.enemyLevel=b.benchLevels[0];b.benchSpecies[0]=b.benchSpecies[1];b.benchLevels[0]=b.benchLevels[1];--b.benchCount;
-   const auto st=encounterStats(b.enemySpecies,b.enemyLevel);b.enemyHp=b.enemyMaxHp=st.hp;b.enemyMp=st.mp;b.enemyDrowsy=0;b.enemyControlImmune=0;b.enemyShield=0;b.enemySkillFlags&=~3;
-  }else endBattle(s,true,r);
+  if(!nextBattleEnemy(b))endBattle(s,true,r);
  }
 }
 unsigned autoSpell(const State& s,unsigned slot){
- const auto& m=s.monsters[s.party[slot]];if(!m.activeCount||!m.hp||m.sleeping)return kNoIndex;
- unsigned missing=0,totalMissing=0;bool critical=false;
- for(unsigned i=0;i<s.partyCount;++i){const auto& other=s.monsters[s.party[i]];if(!other.hp)continue;const unsigned gap=stats(other).hp-other.hp;missing=std::max(missing,gap);totalMissing+=gap;critical|=other.hp*2<stats(other).hp;}
- unsigned healing=kNoIndex,benefit=0,cost=1;
- for(unsigned i=0;i<equippedSpellCount(m);++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp<def.mpCost)continue;if(critical&&(def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal)&&(def.effect!=SpellEffect::Heal||m.hp*2<stats(m).hp)){const unsigned value=def.effect==SpellEffect::Heal?std::min<unsigned>(stats(m).hp-m.hp,def.power):std::min<unsigned>(totalMissing,def.power*s.partyCount);if(value*cost>benefit*def.mpCost){healing=spell;benefit=value;cost=def.mpCost;}}}
- if(healing!=kNoIndex)return healing;
- const unsigned defense=encounterStats(s.battle.enemySpecies,s.battle.enemyLevel).defense;
- const unsigned attack=std::max(2,static_cast<int>(stats(m).attack)-static_cast<int>(defense/3));
- unsigned best=kNoIndex,power=attack;
- for(unsigned i=0;i<equippedSpellCount(m);++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp>=def.mpCost&&def.effect==SpellEffect::Damage&&def.power>power){best=spell;power=def.power;}}
- if(best!=kNoIndex)return best;
- for(unsigned i=0;i<equippedSpellCount(m);++i){const unsigned spell=m.activeSpells[i];const auto& def=spells[spell];if(m.mp<def.mpCost||s.battle.enemyHp<=attack)continue;if(def.effect==SpellEffect::Sleep&&!s.battle.enemyControlImmune)return spell;if(def.effect==SpellEffect::Shield&&!s.battle.shields[slot]&&!s.battle.shieldRounds[slot])return spell;}
- return kNoIndex;
+ const auto& m=s.monsters[s.party[slot]];const auto& b=s.battle;if(!m.activeCount||!m.hp||m.sleeping)return kNoIndex;
+ TacticalView view{stats(m),battleEnemyStats(b),kSpecies[b.enemySpecies].family,m.hp,b.enemyHp,passiveMask(m),naturalPassiveMask(b.enemySpecies),b.shieldRounds[slot],b.enemyDrowsy,b.shields[slot],enemyShieldStrength(b),b.enemyControlImmune};
+ view.foe.hp=b.enemyMaxHp;
+ int best=tacticalScore(view,kNoIndex);unsigned choice=kNoIndex;
+ for(unsigned i=0;i<equippedSpellCount(m);++i){const unsigned spell=m.activeSpells[i];if(!spellUnlocked(m,spell)||m.mp<spells[spell].mpCost)continue;const int score=tacticalScore(view,spell);if(score>best){best=score;choice=spell;}}
+ return choice;
 }
 void resolveRound(State& s,Result& r){
  auto& b=s.battle;if(needsReplacement(s))return;adoptDuel(s);
  const unsigned slot=activeBattleSlot(s);if(slot>=s.partyCount)return;
  // Supplies are applied before retaliation, so a faster guardian cannot make
  // a correctly selected healing item unusable at low health.
- const bool enemyFirst=b.commands[slot]<3&&battleEnemyStats(b).speed>stats(s.monsters[s.party[slot]]).speed;
- if(enemyFirst)enemyTurn(s,r);
+ const int plannedEnemy=!silverWild(b)?enemySpellChoice(s,random(s)%100):-1;
+ const bool enemyGuard=plannedEnemy>=0&&(spells[plannedEnemy].effect==SpellEffect::Shield||plannedEnemy==0);
+ const bool guarding=b.commands[slot]==1&&(spells[b.commandArgs[slot]].effect==SpellEffect::Shield||b.commandArgs[slot]==0);
+ const bool enemyFirst=b.commands[slot]<3&&((enemyGuard&&!guarding)||(enemyGuard==guarding&&combatSpeed(battleEnemyStats(b),b.enemyDrowsy)>combatSpeed(stats(s.monsters[s.party[slot]]),b.shieldRounds[slot])));
+ if(enemyFirst)enemyTurn(s,r,plannedEnemy);
  if(!needsReplacement(s)&&(b.phase==BattlePhase::Manual||b.phase==BattlePhase::Waiting))playerTurn(s,slot,r);
- if(!enemyFirst&&!needsReplacement(s)&&(b.phase==BattlePhase::Manual||b.phase==BattlePhase::Waiting))enemyTurn(s,r);
+ if(!enemyFirst&&!needsReplacement(s)&&(b.phase==BattlePhase::Manual||b.phase==BattlePhase::Waiting))enemyTurn(s,r,plannedEnemy);
  b.commandMask=0;
  auto& m=s.monsters[s.party[slot]];
  if(b.phase==BattlePhase::Manual||b.phase==BattlePhase::Waiting){
   ++b.round;if(b.enemyControlImmune)--b.enemyControlImmune;
-  if(b.shieldRounds[slot]&&!--b.shieldRounds[slot])b.shields[slot]=0;
+  if(poisonTurns(b.enemyDrowsy)){const unsigned loss=poisonDamage(b.enemyMaxHp,naturalPassiveMask(b.enemySpecies));b.enemyHp=loss>=b.enemyHp?0:b.enemyHp-loss;}
+  for(unsigned i=0;i<s.partyCount;++i){auto& pet=s.monsters[s.party[i]];if(pet.hp&&poisonTurns(b.shieldRounds[i])){const unsigned loss=poisonDamage(stats(pet).hp,passiveMask(pet));pet.hp=loss>=pet.hp?0:pet.hp-loss;}b.shieldRounds[i]=tickConditions(b.shieldRounds[i]);if(!(b.shieldRounds[i]&3))b.shields[i]=0;pet.persistentShield=b.shields[i];pet.persistentShieldTurns=b.shieldRounds[i];pet.conditionTag=(pet.persistentShieldTurns&0xfc)?0xa7:0xa5;}
+  b.enemyDrowsy=(b.enemyDrowsy&1)|(tickConditions(b.enemyDrowsy&~3)&~3);
+  if(!b.enemyHp&&!nextBattleEnemy(b))endBattle(s,true,r);else if(allDown(s))endBattle(s,false,r);else if(!m.hp){b.reserved[1]=0xd2;b.phase=BattlePhase::Manual;}
+
   if(m.hp)m.mp=std::min<unsigned>(stats(m).mp,m.mp+1);
-  if(b.round>60)endBattle(s,false,r);
+  if(b.round>60&&(b.phase==BattlePhase::Manual||b.phase==BattlePhase::Waiting))endBattle(s,false,r);
  }
- m.persistentShield=b.shields[slot];m.persistentShieldTurns=b.shieldRounds[slot];m.conditionTag=0xa5;
+ m.persistentShield=b.shields[slot];m.persistentShieldTurns=b.shieldRounds[slot];m.conditionTag=(m.persistentShieldTurns&0xfc)?0xa7:0xa5;
 }
-Result startEncounter(State& s,int guardian=-1,bool arena=false,unsigned arenaTier=0){if(s.pendingRecruitId||s.battle.phase!=BattlePhase::None||s.event.type!=EncounterType::None)return result(Error::Busy,"Finish the current encounter first.");if(!s.partyCount)return result(Error::NoParty,"Choose a trail team at home.");if(!partyAwake(s))return result(Error::Sleeping,"Your companions are sleeping.");if(allDown(s))return result(Error::NoTarget,"Your team needs revival or a full rest.");if(guardian<0&&!arena&&!s.encounterTickets)return result(Error::NeedItem,"Keep exploring to meet another monster.");Result r=result(Error::None,"A wild companion appeared!",Changed|Encounter);if(guardian<0&&!arena&&s.completedEncounters>=3){const unsigned roll=random(s)%100;if(roll>=65){--s.encounterTickets;s.event={};s.event.id=s.nextBattleId++;s.event.type=roll<75?EncounterType::Cache:roll<88?EncounterType::Clue:EncounterType::Merchant;s.event.detail=roll>=75&&roll<88?std::min(4u,(roll-75)/3):0;s.interactUntilSecond=s.elapsedSecond+15;std::snprintf(r.message,112,"%s",s.event.type==EncounterType::Cache?"An old road cache bears a faded lantern crest.":s.event.type==EncounterType::Merchant?"A traveling merchant stops to offer supplies.":travelerOffer(s.event.detail));return r;}}s.world.guardianState=0xa0|((s.world.guardianState&0xf0)==0xa0?(s.world.guardianState&7):0)|(guardian>=0&&s.world.guardianDefeated[guardian]?8:0);unsigned level=0;for(unsigned i=0;i<s.partyCount;i++){auto& m=s.monsters[s.party[i]];level+=m.level;m.hunger=std::min<unsigned>(100,m.hunger+4);m.playNeed=std::min<unsigned>(100,m.playNeed+2);if(m.hunger>80)m.bond=m.bond>3?m.bond-3:0;}level=std::max(1u,level/s.partyCount- (level/s.partyCount>2?2:0));enableCompanionRules(s);auto& b=s.battle;b={};b.reserved[0]=featuredPartySlot(s);b.reserved[1]=0xd1;for(unsigned i=0;i<s.partyCount;++i){const auto& m=s.monsters[s.party[i]];if(m.conditionTag==0xa5){b.shields[i]=m.persistentShield;b.shieldRounds[i]=m.persistentShieldTurns;}}if(!s.monsters[s.party[b.reserved[0]]].hp)b.reserved[1]=0xd2;b.id=s.nextBattleId++;b.phase=(guardian<0&&!arena)?BattlePhase::Waiting:BattlePhase::Manual;b.arena=arena;b.autoAtSecond=s.elapsedSecond+15;b.round=1;b.guardian=guardian>=0;b.guardianIndex=guardian>=0?guardian:0;
+Result startEncounter(State& s,int guardian=-1,bool arena=false,unsigned arenaTier=0){if(s.pendingRecruitId||s.battle.phase!=BattlePhase::None||s.event.type!=EncounterType::None)return result(Error::Busy,"Finish the current encounter first.");if(!s.partyCount)return result(Error::NoParty,"Choose a trail team at home.");if(!partyAwake(s))return result(Error::Sleeping,"Your companions are sleeping.");if(allDown(s))return result(Error::NoTarget,"Your team needs revival or a full rest.");if(guardian<0&&!arena&&!s.encounterTickets)return result(Error::NeedItem,"Keep exploring to meet another monster.");Result r=result(Error::None,"A wild companion appeared!",Changed|Encounter);if(guardian<0&&!arena&&s.completedEncounters>=3){const unsigned roll=random(s)%100;if(roll>=65){--s.encounterTickets;s.event={};s.event.id=s.nextBattleId++;s.event.type=roll<75?EncounterType::Cache:roll<88?EncounterType::Clue:EncounterType::Merchant;s.event.detail=roll>=75&&roll<88?std::min(4u,(roll-75)/3):0;s.interactUntilSecond=s.elapsedSecond+15;std::snprintf(r.message,112,"%s",s.event.type==EncounterType::Cache?"An old road cache bears a faded lantern crest.":s.event.type==EncounterType::Merchant?"A traveling merchant stops to offer supplies.":travelerOffer(s.event.detail));return r;}}s.world.guardianState=0xa0|((s.world.guardianState&0xf0)==0xa0?(s.world.guardianState&7):0)|(guardian>=0&&s.world.guardianDefeated[guardian]?8:0);unsigned level=0;for(unsigned i=0;i<s.partyCount;i++){auto& m=s.monsters[s.party[i]];level+=m.level;m.hunger=std::min<unsigned>(100,m.hunger+4);m.playNeed=std::min<unsigned>(100,m.playNeed+2);if(m.hunger>80)m.bond=m.bond>3?m.bond-3:0;}level=std::max(1u,level/s.partyCount- (level/s.partyCount>2?2:0));enableCompanionRules(s);auto& b=s.battle;b={};b.reserved[0]=featuredPartySlot(s);b.reserved[1]=0xd1;for(unsigned i=0;i<s.partyCount;++i){const auto& m=s.monsters[s.party[i]];if((m.conditionTag==0xa5||m.conditionTag==0xa7)){b.shields[i]=m.persistentShield;b.shieldRounds[i]=m.persistentShieldTurns;}}if(!s.monsters[s.party[b.reserved[0]]].hp)b.reserved[1]=0xd2;b.id=s.nextBattleId++;b.phase=(guardian<0&&!arena)?BattlePhase::Waiting:BattlePhase::Manual;b.arena=arena;b.autoAtSecond=s.elapsedSecond+15;b.round=1;b.guardian=guardian>=0;b.guardianIndex=guardian>=0?guardian:0;
  if(guardian>=0){b.enemySpecies=guardians[guardian];b.enemyLevel=guardianLevels[guardian];b.recruitEligible=1;}else if(arena){const auto& cup=kTownArenas[arenaTier];b.guardianIndex=arenaTier;b.benchCount=2;b.enemySpecies=cup.opponents[0];b.benchSpecies[0]=cup.opponents[1];b.benchSpecies[1]=cup.opponents[2];b.enemyLevel=b.benchLevels[0]=b.benchLevels[1]=cup.level;b.recruitEligible=0;std::snprintf(r.message,sizeof(r.message),"%s: three opponents. Win for %u party XP.",cup.name,cup.xp);}else{const unsigned h=tileHabitat(s.world.x,s.world.y),floor[]={1,6,12,18};level=std::min(100u,floor[h]+(road(s.world.x,s.world.y)?0u:2u)+(s.world.x+s.world.y)%3);--s.encounterTickets;std::uint8_t pool[3];const unsigned n=nearbySpecies(s,pool);unsigned total=0;for(unsigned i=0;i<n;++i)total+=wildEncounterWeight(pool[i]);unsigned pick=random(s)%std::max(1u,total);b.enemySpecies=1;for(unsigned i=0;i<n;++i){const unsigned weight=wildEncounterWeight(pool[i]);if(pick<weight){b.enemySpecies=pool[i];break;}pick-=weight;}unsigned weakest=100000;for(unsigned slot=0;slot<s.partyCount;++slot){const auto& pet=s.monsters[s.party[slot]];if(!pet.hp||pet.sleeping||pet.hibernating)continue;const auto st=stats(pet);weakest=std::min(weakest,unsigned(st.hp)+st.attack+st.magic+st.defense);}
  // Roll a growth stage within the existing habitat/time species pool.
  // Terrain still raises the level within that stage; the party power budget
@@ -643,6 +658,19 @@ std::uint16_t questProgress(const State& s,std::uint8_t town){if(town>=3||!s.que
 const SpellDefinition& spellDefinition(std::uint8_t spell){static const SpellDefinition unknown{"Unknown",SpellEffect::Damage,0,0,0,0,0,0,false};return spell<kSpellCount?spells[spell]:unknown;}
 void naturalSpellPlan(std::uint8_t species,std::uint8_t out[kNaturalSpellLimit]){plannedNaturalSpells(species,out);}
 SpellMask naturalSpellMask(std::uint8_t species){std::uint8_t plan[kNaturalSpellLimit];plannedNaturalSpells(species,plan);SpellMask mask=0;for(const auto spell:plan)if(spell<kSpellCount)mask|=1u<<spell;return mask;}
+unsigned spellRequiredLevel(const Monster& m,unsigned spell){
+ if(spell>=kSpellCount)return 101;
+ // First-tier inherited spells are available to babies; higher tiers retain
+ // their minimum level, including the species' randomized natural schedule.
+ unsigned level=spells[spell].minLearnLevel<10?1:spells[spell].minLearnLevel;
+ if(m.naturalHistory&(1u<<spell)){std::uint8_t plan[kNaturalSpellLimit];plannedNaturalSpells(m.species,plan);for(unsigned i=0;i<kNaturalSpellLimit;++i)if(plan[i]==spell&&m.naturalLearnLevels[i])level=std::max(level,unsigned(m.naturalLearnLevels[i]));}
+ return level;
+}
+bool spellUnlocked(const Monster& m,unsigned spell){
+ if(spell>=kSpellCount||!(m.spellHistory&(1u<<spell)))return false;
+ const unsigned level=spellRequiredLevel(m,spell),stage=level>=20?3:level>=10?2:1;
+ return m.level>=level&&m.stage>=stage;
+}
 SpellMask naturalHistoryMask(const Monster& m){return m.naturalHistory;}
 std::uint8_t speciesStars(std::uint8_t species){if(species>=kSpeciesCount)return 0;if(species>=19)return 4;if(kSpecies[species].breedOnly||species==2||species==9||species==11)return 3;return kSpecies[species].tier<=1?1:2;}
 std::uint8_t wildEncounterWeight(std::uint8_t species){if(species==kSilverdrop)return 1;const auto stars=speciesStars(species);return stars==1?6:stars==2?2:0;}
@@ -653,7 +681,7 @@ SpellPlan breedingSpellOptions(const Monster& x,const Monster& y,unsigned pureA,
  // Both complete families must have nine pure Dewdrop breeding generations.
  if(x.species==0&&y.species==0&&std::min(pureA,pureB)>=9)result.childSpecies=kSilverdrop;
  plannedNaturalSpells(result.childSpecies,result.naturalSpells);
- result.inheritedMask=(activeSpellMask(x)|activeSpellMask(y))&~naturalSpellMask(result.childSpecies);for(unsigned spell=0;spell<kSpellCount;++spell)if(spells[spell].signature||(result.childSpecies==20&&spells[spell].stars<3))result.inheritedMask&=~(1u<<spell);
+ result.inheritedMask=(x.spellHistory|y.spellHistory);for(unsigned spell=0;spell<kSpellCount;++spell)if(spells[spell].signature||(result.childSpecies==20&&spells[spell].stars<3))result.inheritedMask&=~(1u<<spell);
  result.needsSelection=bitCount(result.inheritedMask)>kInheritedSpellLimit;return result;
 }
 SpellPlan breedingSpellOptions(const State& s,std::uint8_t a,std::uint8_t b,const FamilyArchive* archive){
@@ -688,6 +716,7 @@ bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask
  naturalPassivePlan(m.species,m.passives);m.passiveCount=2;
  const auto& local=ordinal?guest:host;if(local.passiveCount&&!hasPassive(m,static_cast<Passive>(local.passives[0])))m.passives[1]=local.passives[0];
  for(unsigned spell=0;spell<kSpellCount;++spell)if(inherited&(1u<<spell)){m.activeSpells[m.activeCount++]=spell;m.spellHistory|=1u<<spell;}
+ m.spellHistory|=plan.inheritedMask;
  std::snprintf(m.nickname,sizeof(m.nickname),"%s",kSpecies[m.species].name);m.hibernating=1;m.conditionTag=0xe6;m.persistentShield=0xe661;
  const auto st=stats(m);m.hp=m.sleepStartHp=st.hp;m.mp=m.sleepStartMp=st.mp;out=m;return true;
 }
@@ -709,7 +738,7 @@ Result breed(State& s,std::uint8_t a,std::uint8_t b,const Inheritance& choices,c
  }
  if(selected.spellCount>kInheritedSpellLimit||selected.passiveCount>1)return result(Error::Invalid,"Choose at most three inherited spells and one passive.");
  unsigned chosen=0;
- for(unsigned i=0;i<selected.spellCount;++i){const unsigned spell=selected.spells[i];if(spell>=kSpellCount||!(plan.inheritedMask&(1u<<spell))||(chosen&(1u<<spell)))return result(Error::Invalid,"Choose distinct inherited spells outside the child's natural plan.");chosen|=1u<<spell;}
+ for(unsigned i=0;i<selected.spellCount;++i){const unsigned spell=selected.spells[i];if(spell>=kSpellCount||!(plan.inheritedMask&(1u<<spell))||(chosen&(1u<<spell)))return result(Error::Invalid,"Choose distinct spells from parental memory.");chosen|=1u<<spell;}
  for(unsigned i=0;i<selected.passiveCount;++i)if(selected.passives[i]>=kPassiveCount||(!hasPassive(x,static_cast<Passive>(selected.passives[i]))&&!hasPassive(y,static_cast<Passive>(selected.passives[i]))))return result(Error::Invalid,"Choose a passive known by a parent.");
  CoupleRecord courtship{};const auto bondStatus=lookupBond(s,x.id,y.id,archive,courtship);if(bondStatus!=ArchiveStatus::Ok&&bondStatus!=ArchiveStatus::Missing)return result(Error::ArchiveUnavailable,"Friendship records are unavailable. Nothing was spent.");
  const unsigned child=plan.childSpecies,fertility=kFertilityBasePermille+affection(s,x.id,y.id,archive)*kFertilityAffectionPermille/100;
@@ -722,6 +751,7 @@ Result breed(State& s,std::uint8_t a,std::uint8_t b,const Inheritance& choices,c
   const unsigned team=affection(s,x.id,y.id,archive),chance=perfectBreedChance(x,y,team,choices.giftTier);
   baby.grade=0x80|depth|(random(s)%10000<chance?0x40:0);
   for(unsigned j=0;j<selected.spellCount;++j){baby.activeSpells[baby.activeCount++]=selected.spells[j];baby.spellHistory|=1u<<selected.spells[j];}
+  baby.spellHistory|=plan.inheritedMask;
   for(unsigned j=0;j<selected.passiveCount;++j)if(!hasPassive(baby,static_cast<Passive>(selected.passives[j])))baby.passives[1]=selected.passives[j];
   const auto st=stats(baby);baby.hp=st.hp;baby.mp=st.mp;baby.hibernating=1;baby.conditionTag=0xe6;baby.persistentShield=0xe661;baby.persistentShieldTurns=0;r.monsterId=baby.id;
  }
@@ -847,11 +877,15 @@ void resolveTimeDeadline(State& s,Result& r){
  finishInnRest(s,s.elapsedSecond,s.wallMinute,r);
  synchronizeCompanionSleep(s,s.wallMinute,r);
  if(s.battle.phase==BattlePhase::Waiting&&s.elapsedSecond>=s.battle.autoAtSecond&&partyAwake(s)){
+  const bool stepwise=s.battle.autoControlled!=0;
   s.battle.autoControlled=1;
-  while(s.battle.phase==BattlePhase::Waiting&&s.battle.round<=60&&!needsReplacement(s)){
+  do { // Explicit Auto shows one round at a time; unattended legacy catch-up is retained.
+  if(s.battle.phase==BattlePhase::Waiting&&s.battle.round<=60&&!needsReplacement(s)){
    const unsigned i=activeBattleSlot(s);const auto spell=autoSpell(s,i);s.battle.commands[i]=spell==kNoIndex?0:1;s.battle.commandArgs[i]=spell==kNoIndex?0:spell;
    resolveRound(s,r);
   }
+  if(stepwise&&s.battle.phase==BattlePhase::Waiting)s.battle.autoAtSecond=s.elapsedSecond+2;
+  }while(!stepwise&&s.battle.phase==BattlePhase::Waiting&&s.battle.round<=60&&!needsReplacement(s));
  }
 }
 }
@@ -975,10 +1009,10 @@ Result act(State& s,Action a,const FamilyArchive* archive){
   enableCompanionRules(s);s.featuredSlot=a.a;s.battle.reserved[0]=a.a;s.battle.reserved[1]=0xd1;s.battle.commandMask=0;s.battle.autoControlled=0;s.battle.phase=BattlePhase::Manual;
   auto selected=result(Error::None,"Your companion steps forward.",Changed);finishResult(s,selected);return selected;
  }
- Result r=result();auto fail=[&](Error e,const char* text){return result(e,text);};const bool combatAction=a.kind==ActionKind::Attack||a.kind==ActionKind::CastSpell||a.kind==ActionKind::BattleTreat||a.kind==ActionKind::BattleMedicine||a.kind==ActionKind::BattleEther||a.kind==ActionKind::BattleRevival||a.kind==ActionKind::Run||a.kind==ActionKind::ChooseCommands;if(busy(s)&&!combatAction&&a.kind!=ActionKind::Wake)return fail(Error::Busy,"Finish your battle first.");
+ Result r=result();auto fail=[&](Error e,const char* text){return result(e,text);};const bool combatAction=a.kind==ActionKind::Attack||a.kind==ActionKind::CastSpell||a.kind==ActionKind::BattleTreat||a.kind==ActionKind::BattleMedicine||a.kind==ActionKind::BattleEther||a.kind==ActionKind::BattleRevival||a.kind==ActionKind::Run||a.kind==ActionKind::ChooseCommands;if(busy(s)&&!combatAction&&a.kind!=ActionKind::Wake&&a.kind!=ActionKind::AutoBattle)return fail(Error::Busy,"Finish your battle first.");
  if(s.event.type!=EncounterType::None&&a.kind!=ActionKind::InteractEvent&&a.kind!=ActionKind::BuyFood&&a.kind!=ActionKind::BuyTreat&&a.kind!=ActionKind::BuyMedicine&&a.kind!=ActionKind::BuyGift&&a.kind!=ActionKind::BuyEther&&a.kind!=ActionKind::BuyRevival&&a.kind!=ActionKind::BuyWing&&a.kind!=ActionKind::EngageEvent&&a.kind!=ActionKind::LarkTravel&&a.kind!=ActionKind::SkipEvent)return fail(Error::Busy,"Make a choice in your walking encounter first.");
  if(busy(s)&&s.battle.arena&&(a.kind==ActionKind::BattleTreat||a.kind==ActionKind::BattleMedicine||a.kind==ActionKind::BattleEther||a.kind==ActionKind::BattleRevival))return fail(Error::Locked,"Arena rules: no items. Use an attack or spell.");
- if(combatAction){if(needsReplacement(s))return fail(Error::NoTarget,"Choose a replacement monster first.");if(!busy(s))return fail(Error::Busy,"There is no active battle.");auto& b=s.battle;if(a.kind==ActionKind::ChooseCommands){adoptDuel(s);b.phase=BattlePhase::Manual;r=result(Error::None,"You are in command.");finishResult(s,r);return r;}if(a.kind==ActionKind::Run){if((b.commandMask&7)&&b.reserved[1]==0xd1)return fail(Error::Busy,"Complete this round before retreating.");adoptDuel(s);unsigned speed=stats(s.monsters[s.party[activeBattleSlot(s)]]).speed;const int enemySpeed=encounterStats(b.enemySpecies,b.enemyLevel).speed;unsigned chance=cap(550+(static_cast<int>(speed)-enemySpeed)*8,150,b.guardian?750:900);b.phase=BattlePhase::Manual;if(random(s)%1000<chance){b.phase=BattlePhase::Fled;addReport(s,"Your party retreated safely from an encounter.",3);r=result(Error::None,"Your companions slipped away safely.");}else{r=result(Error::None,"The retreat failed. The opponent takes its turn.");enemyTurn(s,r);if(b.phase==BattlePhase::Manual){b.commandMask=0;if(++b.round>60)endBattle(s,false,r);}}finishResult(s,r);return r;}unsigned slot=a.a,command=0,arg=0;if(a.kind==ActionKind::BattleTreat){slot=a.b;arg=a.a;command=2;if(arg>2)return fail(Error::Invalid,"Choose a treat tier.");if(!s.inventory.treats[arg])return fail(Error::NeedItem,"No treats of this tier remain.");}else if(a.kind==ActionKind::CastSpell){command=1;arg=a.b;}else if(a.kind==ActionKind::BattleRevival){command=5;arg=a.b;if(arg>=s.partyCount||s.monsters[s.party[arg]].hp)return fail(Error::NoTarget,"Choose a knocked-out party companion.");if(!revivalCount(s))return fail(Error::NeedItem,"No revival seeds remain.");}else if(a.kind==ActionKind::BattleMedicine||a.kind==ActionKind::BattleEther){command=a.kind==ActionKind::BattleMedicine?3:4;arg=a.b;if(arg>=s.partyCount||!s.monsters[s.party[arg]].hp)return fail(Error::NoTarget,"Choose a living companion target.");if((command==3&&!s.inventory.medicine)||(command==4&&!s.inventory.ether))return fail(Error::NeedItem,"That battle item is empty.");}if(slot!=activeBattleSlot(s))return fail(Error::NoTarget,"Only your active monster can act.");if(slot>=s.partyCount||!s.monsters[s.party[slot]].hp||s.monsters[s.party[slot]].sleeping)return fail(Error::NoTarget,"Choose a living companion.");if((b.commandMask&(1<<slot))&&b.reserved[1]==0xd1)return fail(Error::Invalid,"This companion already chose a command.");if(command==1&&(!knows(s.monsters[s.party[slot]],arg)||arg>=kSpellCount))return fail(Error::Invalid,"Choose a known spell.");if(command==1&&s.monsters[s.party[slot]].mp<spells[arg].mpCost)return fail(Error::NotEnoughMP,"Not enough MP for that spell.");if(command>=2&&battleItemUsed(s))return fail(Error::Locked,"Only one item per turn. Choose an attack or spell.");adoptDuel(s);b.reserved[0]=slot;b.reserved[1]=0xd1;b.phase=BattlePhase::Manual;if(command==5)--s.inventory.revivals;if(command==2)--s.inventory.treats[arg];if(command==3)--s.inventory.medicine;if(command==4)--s.inventory.ether;b.commands[slot]=command;b.commandArgs[slot]=arg;if(command>=2){playerTurn(s,slot,r);b.commandMask|=0x80;r=result(Error::None,"Item used. Choose your attack or spell.",r.events);finishResult(s,r);return r;}b.commandMask|=1<<slot;unsigned required=1u<<slot;if((b.commandMask&required)==required)resolveRound(s,r);finishResult(s,r);return r;}
+ if(combatAction){if(needsReplacement(s))return fail(Error::NoTarget,"Choose a replacement monster first.");if(!busy(s))return fail(Error::Busy,"There is no active battle.");auto& b=s.battle;if(a.kind==ActionKind::ChooseCommands){adoptDuel(s);b.phase=BattlePhase::Manual;b.autoControlled=0;r=result(Error::None,"You are in command.");finishResult(s,r);return r;}if(a.kind==ActionKind::Run){if((b.commandMask&7)&&b.reserved[1]==0xd1)return fail(Error::Busy,"Complete this round before retreating.");adoptDuel(s);unsigned speed=stats(s.monsters[s.party[activeBattleSlot(s)]]).speed;const int enemySpeed=encounterStats(b.enemySpecies,b.enemyLevel).speed;unsigned chance=cap(550+(static_cast<int>(speed)-enemySpeed)*8,150,b.guardian?750:900);b.phase=BattlePhase::Manual;if(random(s)%1000<chance){b.phase=BattlePhase::Fled;addReport(s,"Your party retreated safely from an encounter.",3);r=result(Error::None,"Your companions slipped away safely.");}else{r=result(Error::None,"The retreat failed. The opponent takes its turn.");enemyTurn(s,r);if(b.phase==BattlePhase::Manual){b.commandMask=0;if(++b.round>60)endBattle(s,false,r);}}finishResult(s,r);return r;}unsigned slot=a.a,command=0,arg=0;if(a.kind==ActionKind::BattleTreat){slot=a.b;arg=a.a;command=2;if(arg>2)return fail(Error::Invalid,"Choose a treat tier.");if(!s.inventory.treats[arg])return fail(Error::NeedItem,"No treats of this tier remain.");}else if(a.kind==ActionKind::CastSpell){command=1;arg=a.b;}else if(a.kind==ActionKind::BattleRevival){command=5;arg=a.b;if(arg>=s.partyCount||s.monsters[s.party[arg]].hp)return fail(Error::NoTarget,"Choose a knocked-out party companion.");if(!revivalCount(s))return fail(Error::NeedItem,"No revival seeds remain.");}else if(a.kind==ActionKind::BattleMedicine||a.kind==ActionKind::BattleEther){command=a.kind==ActionKind::BattleMedicine?3:4;arg=a.b;if(arg>=s.partyCount||!s.monsters[s.party[arg]].hp)return fail(Error::NoTarget,"Choose a living companion target.");if((command==3&&!s.inventory.medicine)||(command==4&&!s.inventory.ether))return fail(Error::NeedItem,"That battle item is empty.");}if(slot!=activeBattleSlot(s))return fail(Error::NoTarget,"Only your active monster can act.");if(slot>=s.partyCount||!s.monsters[s.party[slot]].hp||s.monsters[s.party[slot]].sleeping)return fail(Error::NoTarget,"Choose a living companion.");if((b.commandMask&(1<<slot))&&b.reserved[1]==0xd1)return fail(Error::Invalid,"This companion already chose a command.");if(command==1&&(!knows(s.monsters[s.party[slot]],arg)||arg>=kSpellCount))return fail(Error::Invalid,"Choose a known spell.");if(command==1&&!spellUnlocked(s.monsters[s.party[slot]],arg))return fail(Error::Locked,"That remembered spell needs more growth first.");if(command==1&&s.monsters[s.party[slot]].mp<spells[arg].mpCost)return fail(Error::NotEnoughMP,"Not enough MP for that spell.");if(command>=2&&battleItemUsed(s))return fail(Error::Locked,"Only one item per turn. Choose an attack or spell.");adoptDuel(s);b.reserved[0]=slot;b.reserved[1]=0xd1;b.phase=BattlePhase::Manual;if(command==5)--s.inventory.revivals;if(command==2)--s.inventory.treats[arg];if(command==3)--s.inventory.medicine;if(command==4)--s.inventory.ether;b.commands[slot]=command;b.commandArgs[slot]=arg;if(command>=2){playerTurn(s,slot,r);b.commandMask|=0x80;r=result(Error::None,"Item used. Choose your attack or spell.",r.events);finishResult(s,r);return r;}b.commandMask|=1<<slot;unsigned required=1u<<slot;if((b.commandMask&required)==required)resolveRound(s,r);finishResult(s,r);return r;}
  if(innSecondsRemaining(s)&&(a.kind==ActionKind::LeaveTown||a.kind==ActionKind::Zoom||a.kind==ActionKind::SetParty||a.kind==ActionKind::SetHibernation||a.kind==ActionKind::EnterHome))return fail(Error::Busy,"Finish your inn stay or leave rest early first.");
  switch(a.kind){
  case ActionKind::InnRest:{
@@ -1096,12 +1130,18 @@ Result act(State& s,Action a,const FamilyArchive* archive){
  if(!s.interactUntilSecond||s.elapsedSecond+1<s.interactUntilSecond)return fail(Error::Busy,"Let the play fight finish first.");
  auto* friendship=pair(s,x.id,y.id,true,archive);if(!friendship)return fail(Error::ArchiveUnavailable,"Friendship record unavailable.");friendship->value=std::min(100u,unsigned(friendship->value)+6);friendship->separatedAwakeMinutes=0;s.interactUntilSecond=0;++x.playsToday;++y.playsToday;gainAffection(x,1);gainAffection(y,1);x.playNeed=x.playNeed>10?x.playNeed-10:0;y.playNeed=y.playNeed>10?y.playNeed-10:0;break;}
  case ActionKind::CourtshipGift:return fail(Error::Locked,"Bond Gifts are used only just before breeding; they do not increase Team Bond.");
+ case ActionKind::AutoBattle:{
+  if(!busy(s)||needsReplacement(s))return fail(Error::Busy,"Choose an available fighter first.");
+  s.battle.phase=BattlePhase::Waiting;s.battle.autoControlled=1;s.battle.autoAtSecond=s.elapsedSecond+1;s.battle.commandMask&=0x80;r=result(Error::None,"Auto battle. Tap Commands to take control.");break;
+ }
  case ActionKind::LearnSpell: {
   if(a.a>=s.monsterCount||a.b>=kSpellCount)return fail(Error::Invalid,"Choose a learned spell.");
   auto& m=s.monsters[a.a];const SpellMask bit=1u<<a.b;
   if(m.sleeping||m.hibernating)return fail(Error::Sleeping,"Let your companion wake first.");
   if(m.activeCount>kEquippedSpellLimit)return fail(Error::NeedSpellChoice,"Choose your three spells first.");
-  if(!(m.pendingSpells&bit)||knows(m,a.b))return fail(Error::Invalid,"Choose a newly learned spell.");
+  if(!(m.spellHistory&bit)||knows(m,a.b))return fail(Error::Invalid,"Choose a remembered spell not already equipped.");
+  if(busy(s)||s.event.type!=EncounterType::None)return fail(Error::Busy,"Change equipped spells outside encounters.");
+  if(!spellUnlocked(m,a.b))return fail(Error::Locked,"This remembered spell needs more growth first.");
   const bool natural=(m.naturalHistory&bit)!=0;
   if(a.c==kNoIndex){
    if(m.activeCount>=kEquippedSpellLimit)return fail(Error::NeedSpellChoice,"Choose an old spell to replace.");
@@ -1117,14 +1157,16 @@ Result act(State& s,Action a,const FamilyArchive* archive){
  case ActionKind::DeclineSpell:{
   if(a.a>=s.monsterCount||a.b>=kSpellCount)return fail(Error::Invalid,"Choose a new spell.");
   auto& m=s.monsters[a.a];const SpellMask bit=1u<<a.b;if(!(m.pendingSpells&bit))return fail(Error::Invalid,"That spell choice is already resolved.");
-  m.pendingSpells&=~bit;r=result(Error::None,"New spell declined. Current spells kept.");break;
+  m.pendingSpells&=~bit;r=result(Error::None,"Spell kept in memory. Equipped spells unchanged.");break;
  }
  case ActionKind::SelectSpellLoadout:{
   if(a.a>=s.monsterCount)return fail(Error::Invalid,"Choose a companion.");
-  auto& m=s.monsters[a.a];const SpellMask mask=SpellMask(a.b)|(SpellMask(a.c)<<16);if(bitCount(mask)>kEquippedSpellLimit||(mask&~activeSpellMask(m)))return fail(Error::Invalid,"Choose up to three of your equipped spells.");
-  unsigned count=0;for(unsigned i=0;i<m.activeCount;++i)if(mask&(1u<<m.activeSpells[i]))m.activeSpells[count++]=m.activeSpells[i];
+  auto& m=s.monsters[a.a];const SpellMask mask=SpellMask(a.b)|(SpellMask(a.c)<<16);if(bitCount(mask)>kEquippedSpellLimit||(mask&~m.spellHistory))return fail(Error::Invalid,"Choose up to three remembered spells.");
+  if(busy(s)||s.event.type!=EncounterType::None)return fail(Error::Busy,"Change equipped spells outside encounters.");
+  for(unsigned spell=0;spell<kSpellCount;++spell)if((mask&(1u<<spell))&&!spellUnlocked(m,spell))return fail(Error::Locked,"A selected spell needs more growth first.");
+  unsigned count=0;SpellMask remaining=mask;for(unsigned i=0;i<m.activeCount;++i)if(remaining&(1u<<m.activeSpells[i])){remaining&=~(1u<<m.activeSpells[i]);m.activeSpells[count++]=m.activeSpells[i];}for(unsigned spell=0;spell<kSpellCount;++spell)if(remaining&(1u<<spell))m.activeSpells[count++]=spell;
   for(unsigned i=count;i<kMaxActiveSpells;++i){m.activeSpells[i]=0;}
-  m.activeCount=count;m.naturalSpells=mask&m.naturalHistory;r=result(Error::None,"Three-slot spell selection saved.");break;
+  m.activeCount=count;m.naturalSpells=mask&m.naturalHistory;m.pendingSpells&=~mask;r=result(Error::None,"Three-slot spell selection saved.");break;
  }
  case ActionKind::SetSound:s.settings.soundEnabled=a.a?1:0;break;
  case ActionKind::PetTap:{const unsigned tile=s.world.y*9+s.world.x;if(a.a>=s.monsterCount||!inParty(s,a.a))return fail(Error::Invalid,"Tap a trail companion.");s.interactUntilSecond=s.elapsedSecond+2;if(s.world.tileTaps[tile]<8)++s.world.tileTaps[tile];const unsigned threshold=2+(tile*17+s.rng%7)%5;if(!s.world.tileFinds[tile]&&s.world.tileTaps[tile]>=threshold){s.world.tileFinds[tile]=1;s.inventory.food=std::min<unsigned>(60000,s.inventory.food+1);r.events|=Found;std::snprintf(r.message,112,"Your companion found a tucked-away meal!");}break;}
@@ -1248,7 +1290,7 @@ template<class S> bool validateStateImpl(const S& s,bool legacyCaps){
     s.reportCount>5||s.wallMinute>1000000000000ull||s.elapsedSecond>1000000000000000ull||
     s.totalSteps>1000000000000ull){return false;}
  if(checksum(s)!=s.crc){return false;}
- if constexpr(!legacyLayout){if(s.companionRulesTag==kCompanionRulesTag){if(s.inventory.revivals>60000||s.featuredSlot>=kPartySize)return false;for(unsigned i=0;i<s.monsterCount;++i){const auto& m=s.monsters[i];if(m.conditionTag==0xa5&&(m.persistentShield>100||m.persistentShieldTurns>2))return false;}}
+ if constexpr(!legacyLayout){if(s.companionRulesTag==kCompanionRulesTag){if(s.inventory.revivals>60000||s.featuredSlot>=kPartySize)return false;for(unsigned i=0;i<s.monsterCount;++i){const auto& m=s.monsters[i];if((m.conditionTag==0xa5&&(m.persistentShield>100||m.persistentShieldTurns>2))||(m.conditionTag==0xa7&&(m.persistentShield>100||(m.persistentShieldTurns&3)>2)))return false;}}
  if(s.battle.reserved[1]==0xd1||s.battle.reserved[1]==0xd2){if(s.battle.reserved[0]>=s.partyCount||s.battle.benchCount>2)return false;for(unsigned i=0;i<s.battle.benchCount;++i)if(s.battle.benchSpecies[i]>=kSpeciesCount||s.battle.benchLevels[i]<1||s.battle.benchLevels[i]>100)return false;}}
  if(s.pendingRecruitId&&findMonster(s,s.pendingRecruitId)<0){return false;}
  for(unsigned i=0;i<s.lineageCount;i++){const auto& n=s.lineage[i];if(!n.id||(legacyLayout&&n.id!=i+1)||n.parentA>=n.id||n.parentB>=n.id||((n.parentA==0)!=(n.parentB==0))||(n.parentA&&n.parentA==n.parentB))return false;if constexpr(!legacyLayout){if(!n.generation||n.id>=s.nextMonsterId)return false;for(unsigned j=0;j<i;++j)if(s.lineage[j].id>=n.id)return false;}}

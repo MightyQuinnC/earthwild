@@ -49,6 +49,21 @@ for n in range(12):
  raw=convert(atlas,rect,64,64,True,True);encoded=rle_pixels(raw,True)
  lines+=['static const unsigned char townPixels'+str(i)+'[]={'+','.join(map(str,encoded))+'};',f'static constexpr codec::Asset townSeed{i}{{townPixels{i},sizeof(townPixels{i}),64,64,true}};']
  records.append({'index':i,'role':'catalog-item','item':n,'source':str(sourceFile.relative_to(root)),'source_sha256':hashlib.sha256(sourceFile.read_bytes()).hexdigest(),'crop':rect,'encoded_bytes':len(encoded),'pixels_sha256':hashlib.sha256(raw).hexdigest()})
+# Sixteen remaining inventory icons, appended after the original catalog art.
+sourceFile=root/'assets/items/core-items-v1.png';atlas=png(sourceFile);aw,ah=atlas[:2]
+for n in range(16):
+ i=len(records);x=n%4*aw//4;y=n//4*ah//4;rect=alpha_bounds(atlas,(x,y,(n%4+1)*aw//4-x,(n//4+1)*ah//4-y))
+ raw=convert(atlas,rect,64,64,True,True);encoded=rle_pixels(raw,True)
+ lines+=['static const unsigned char townPixels'+str(i)+'[]={'+','.join(map(str,encoded))+'};',f'static constexpr codec::Asset townSeed{i}{{townPixels{i},sizeof(townPixels{i}),64,64,true}};']
+ records.append({'index':i,'role':'inventory-item','item':n if n<15 else 27,'source':str(sourceFile.relative_to(root)),'source_sha256':hashlib.sha256(sourceFile.read_bytes()).hexdigest(),'crop':rect,'encoded_bytes':len(encoded),'pixels_sha256':hashlib.sha256(raw).hexdigest()})
+# Original six-effect, four-keyframe atlas. Append IDs so old artwork stays stable.
+sourceFile=root/'assets/effects/spell-effects-v1.png';sheet=png(sourceFile);sw,sh=sheet[:2]
+for effect in range(6):
+ for frame in range(4):
+  rect=(effect*sw//6,frame*sh//4,sw//6,sh//4)
+  raw=convert(sheet,rect,96,96,True,True);encoded=rle_pixels(raw,3);i=len(records)
+  lines+=['static const unsigned char townPixels'+str(i)+'[]={'+','.join(map(str,encoded))+'};',f'static constexpr codec::Asset townSeed{i}{{townPixels{i},sizeof(townPixels{i}),96,96,true}};']
+  records.append({'index':i,'role':'spell-effect','effect':effect,'frame':frame,'source':str(sourceFile.relative_to(root)),'source_sha256':hashlib.sha256(sourceFile.read_bytes()).hexdigest(),'crop':rect,'encoded_bytes':len(encoded),'pixels_sha256':hashlib.sha256(raw).hexdigest()})
 N=len(records)
 lines+=['static const codec::Asset* const townSeeds[]={'+','.join('&townSeed'+str(i)for i in range(N))+'};','static codec::Asset* townAssets=nullptr;',
 f'codec::Asset* town_asset(unsigned index){{if(index>={N})return nullptr;if(!townAssets){{',
@@ -62,11 +77,13 @@ f'if(!bytes){{return nullptr;}}townAssets=static_cast<codec::Asset*>(bytes);for(
 'const lv_image_dsc_t* town_material(unsigned i){return i<8?town_frame(55+i):nullptr;}',
 'const lv_image_dsc_t* town_prop(unsigned i){return i<8?town_frame(63+i):nullptr;}',
 'const lv_image_dsc_t* catalog_item_image(unsigned i){return i<12?town_frame(80+i):nullptr;}',
+'const lv_image_dsc_t* inventory_item_image(unsigned i){return i<15?town_frame(92+i):i<27?town_frame(80+i-15):i==27?town_frame(107):nullptr;}',
+'const lv_image_dsc_t* spell_fx_image(unsigned effect,unsigned frame){return effect<6&&frame<4?town_frame(108+effect*4+frame):nullptr;}',
 'const lv_image_dsc_t* toxic_landscape(){return town_frame(79);}',
 'const lv_image_dsc_t* town_service(unsigned i){return i<2?town_frame(77+i):nullptr;}',
 'const lv_image_dsc_t* town_district_ground(unsigned town,bool monsters){return town<3?town_frame(71+town*2+unsigned(monsters)):nullptr;}',
 f'void trim_town_cache(unsigned keep){{if(!townAssets){{return;}}codec::Asset* all[{N}];for(unsigned i=0;i<{N};++i)all[i]=townAssets+i;codec::trim_pointers(all,keep);}}','}']
 (fw/'ui/generated/town-assets.cpp').write_text('\n'.join(lines)+'\n')
-(fw/'ui/generated/town-assets.h').write_text('#pragma once\n#include "lvgl.h"\nnamespace hearthwild::art {\nconst lv_image_dsc_t* town_building(unsigned);\nconst lv_image_dsc_t* town_ground_image(unsigned);\nconst lv_image_dsc_t* town_frame(unsigned);\nconst lv_image_dsc_t* town_damaged_building(unsigned);\nconst lv_image_dsc_t* town_monster_building(unsigned,unsigned,bool);\nconst lv_image_dsc_t* town_material(unsigned);\nconst lv_image_dsc_t* town_prop(unsigned);\nconst lv_image_dsc_t* town_district_ground(unsigned,bool);\nconst lv_image_dsc_t* town_service(unsigned);\nconst lv_image_dsc_t* toxic_landscape();\nconst lv_image_dsc_t* catalog_item_image(unsigned);\nvoid trim_town_cache(unsigned);\n}\n')
+(fw/'ui/generated/town-assets.h').write_text('#pragma once\n#include "lvgl.h"\nnamespace hearthwild::art {\nconst lv_image_dsc_t* town_building(unsigned);\nconst lv_image_dsc_t* town_ground_image(unsigned);\nconst lv_image_dsc_t* town_frame(unsigned);\nconst lv_image_dsc_t* town_damaged_building(unsigned);\nconst lv_image_dsc_t* town_monster_building(unsigned,unsigned,bool);\nconst lv_image_dsc_t* town_material(unsigned);\nconst lv_image_dsc_t* town_prop(unsigned);\nconst lv_image_dsc_t* town_district_ground(unsigned,bool);\nconst lv_image_dsc_t* town_service(unsigned);\nconst lv_image_dsc_t* toxic_landscape();\nconst lv_image_dsc_t* catalog_item_image(unsigned);\nconst lv_image_dsc_t* inventory_item_image(unsigned);\nconst lv_image_dsc_t* spell_fx_image(unsigned,unsigned);\nvoid trim_town_cache(unsigned);\n}\n')
 (root/'assets/towns/town-buildings-manifest.json').write_text(json.dumps({'generator':'built-in image_gen','source':str(source.relative_to(root)),'sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'ground_source':str(groundSource.relative_to(root)),'ground_sha256':hashlib.sha256(groundSource.read_bytes()).hexdigest(),'frame_size':72,'frames':records},indent=2)+'\n')
 print('Town sprites:',len(records),'frames,',sum(r['encoded_bytes']for r in records),'encoded bytes; PNG masters preserved')

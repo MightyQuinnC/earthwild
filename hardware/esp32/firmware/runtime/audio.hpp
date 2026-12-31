@@ -3,7 +3,7 @@
 #include <cstdint>
 namespace hw {
 enum class PetMood : unsigned char;
-enum class Sound : std::uint8_t { Error, Happy, Grumpy, Discovery, Growth, Encounter, Stop, Hit, Fire, Magic, Ice, Heal, Hurt, Banter, Blocked=18, Title=19, KitchenDone=20 };
+enum class Sound : std::uint8_t { Error, Happy, Grumpy, Discovery, Growth, Encounter, Stop, Hit, Fire, Magic, Ice, Heal, Hurt, Banter, Blocked=18, Title=19, KitchenDone=20, Zap=21, Poison=22, Shield=23 };
 // One shared 16kHz/16bit/mono duplex codec; no continuously processed microphone.
 bool audio_init();
 void audio_enable(bool);

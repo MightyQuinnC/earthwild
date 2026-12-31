@@ -1,4 +1,5 @@
 #include "care_tween.hpp"
+#include "../core/combat_rules.hpp"
 #include "../runtime/town_layout.hpp"
 #include "../runtime/town_routes.hpp"
 #include "../runtime/town_rebuilding.hpp"
@@ -121,7 +122,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts, SpellDecision, SkillDetail, DexEntry, LevelUp
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts, SpellDecision, SkillDetail, DexEntry, LevelUp, BattleRewards
 };
 enum class Icon {
   Pet,
@@ -256,7 +257,7 @@ enum class Command {
   BirthdayClose,
   BirthdayShare,
   HearthGate, HearthCottage, TownWreckTap, TownHallTap,
-  BirthdayScroll, EncounterPause, LevelNext, LevelDismiss
+  BirthdayScroll, EncounterPause, LevelNext, LevelDismiss, BattleAuto
 };
 enum class SetupStep : unsigned char { Wifi, Profile, Name, Date, Time, Zone, Dst, Sleep, Wake, Birthday, Sound, Ready };
 enum class SetupField : unsigned char {
@@ -416,6 +417,9 @@ struct Context {
   unsigned char growthMonster = 0;
   unsigned lastEventId = 0, dismissedEventId = 0;
   unsigned terminalBattleId = 0, terminalSince = 0;
+  unsigned postBattleId=0,postPage=0,postTimerKind=0,postTimerId=0,postTimerAt=0;
+  unsigned rewardGold=0,rewardXp=0,rewardItems[27]{},rewardSnapshot[27]{},rewardGoldSnapshot=0;
+  bool rewardArena=false,rewardFirst=false;
   std::uint32_t journalReadReceipt = 0;
   unsigned journalPage = 0;
   unsigned settingsPage = 0;
@@ -780,6 +784,10 @@ void spell_metadata(unsigned spell, char *out, std::size_t capacity) {
                        : definition.effect == SpellEffect::Heal      ? "Heal"
                        : definition.effect == SpellEffect::PartyHeal ? "Heal all"
                        : definition.effect == SpellEffect::Shield    ? "Shield"
+                       : definition.effect == SpellEffect::Poison ? "Poison"
+                       : definition.effect == SpellEffect::Chill ? "Chill"
+                       : definition.effect == SpellEffect::Rally ? "Rally"
+                       : definition.effect == SpellEffect::Drain ? "Drain"
                                                                      : "Sleep";
   std::snprintf(out, capacity, "%s %u  MP %u", effect,
                 definition.effect == SpellEffect::Sleep ? definition.duration : definition.power,
@@ -1449,12 +1457,14 @@ bool recipe_ready(unsigned index){
   for(unsigned i=0;i<3;++i){if(bag_count(r.item[i])<r.amount[i])return false;if(r.item[i]==r.output)consumed+=r.amount[i];}
   return bag_count(r.output)-consumed+r.quantity<=60000;
 }
+void inventory_sprite(lv_obj_t* p,unsigned item,int x,int y,unsigned size){landscape_picture(p,art::inventory_item_image(item),x,y,size);}
+unsigned shop_bag_id(unsigned item){static const unsigned ids[]={0,1,2,3,4,5,7,11,6};return item<9?ids[item]:item>=200?item-185:item>=102&&item<=104?item-90:27;}
 void draw_kitchen(lv_obj_t* p){
   unsigned choices[hw::kHomeRecipeCount],count=0;
   for(unsigned i=0;i<hw::kHomeRecipeCount;++i)if(recipe_ready(i))choices[count++]=i;
   // Prefer the output in shortest supply; ties preserve the familiar recipe order.
   std::stable_sort(choices,choices+count,[](unsigned a,unsigned b){return bag_count(hw::homeRecipes[a].output)<bag_count(hw::homeRecipes[b].output);});
-  for(unsigned row=0;row<count;++row){unsigned i=choices[row];const auto& recipe=hw::homeRecipes[i];auto* card=button(p,"",4,row*76,320,68,Command::RecipeSelect,i);large_text(label(card,recipe.name,12,8,296));char detail[64];std::snprintf(detail,sizeof(detail),"Makes %u %s",recipe.quantity,hw::homeItemNames[recipe.output]);label(card,detail,12,38,296);}
+  for(unsigned row=0;row<count;++row){unsigned i=choices[row];const auto& recipe=hw::homeRecipes[i];auto* card=button(p,"",4,row*76,320,68,Command::RecipeSelect,i);inventory_sprite(card,recipe.output,6,8,48);large_text(label(card,recipe.name,64,8,246));char detail[64];std::snprintf(detail,sizeof(detail),"Makes %u %s",recipe.quantity,hw::homeItemNames[recipe.output]);label(card,detail,64,38,246);}
   if(!count)large_text(label(p,"No recipes ready. Bring ingredients from your trips or chest.",8,12,310));
 }
 void draw_cookbook(lv_obj_t* p){
@@ -1462,23 +1472,23 @@ void draw_cookbook(lv_obj_t* p){
  char count[48];std::snprintf(count,sizeof(count),"Collected %u / %u pages",found,hw::kHomeRecipeCount);large_text(label(p,count,8,0,312));
  for(unsigned i=0;i<hw::kHomeRecipeCount;++i){const bool known=g.hooks.recipe_known?g.hooks.recipe_known(i):i<2;
   char title[64];std::snprintf(title,sizeof(title),"Page %02u - %s",i+1,known?hw::homeRecipes[i].name:"Missing");
-  auto* card=button(p,"",4,34+i*76,320,68,Command::CookbookSelect,i);large_text(label(card,title,10,8,300));char progress[80];std::snprintf(progress,sizeof(progress),"Map %u%% / %u%% required",hw::revealedMapPercent(*g.s),hw::homeRecipeMapPercent[i]);label(card,known?"Collected":progress,10,38,300,Mint);
+  auto* card=button(p,"",4,34+i*76,320,68,Command::CookbookSelect,i);if(known)inventory_sprite(card,hw::homeRecipes[i].output,4,10,44);label(card,title,known?56:10,8,known?252:300);char progress[80];std::snprintf(progress,sizeof(progress),"Map %u%% / %u%% required",hw::revealedMapPercent(*g.s),hw::homeRecipeMapPercent[i]);label(card,known?"Collected":progress,known?56:10,38,known?252:300,Mint);
   if(!known){lv_obj_remove_flag(card,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(card,LV_OPA_60,0);}
  }
 }
 void draw_cook_recipe(lv_obj_t* p){
   const auto& recipe=hw::homeRecipes[std::min(hw::kHomeRecipeCount-1,g.recipeIndex)];large_text(label(p,recipe.name,8,0,312));bool ready=g.hooks.cook_home;unsigned row=0;
-  for(unsigned i=0;i<3;++i)if(recipe.amount[i]){const auto have=bag_count(recipe.item[i]);char line[100];std::snprintf(line,sizeof(line),"%s %u   Have %u",hw::homeItemNames[recipe.item[i]],recipe.amount[i],have);auto* text=label(p,line,8,34+row++*32,312,have>=recipe.amount[i]?Cream:0xf4a59a);large_text(text);ready=ready&&have>=recipe.amount[i];}
-  char output[64];std::snprintf(output,sizeof(output),"Makes %u %s",recipe.quantity,hw::homeItemNames[recipe.output]);large_text(label(p,output,8,138,312));
+  for(unsigned i=0;i<3;++i)if(recipe.amount[i]){const auto have=bag_count(recipe.item[i]);char line[100];std::snprintf(line,sizeof(line),"%s %u   Have %u",hw::homeItemNames[recipe.item[i]],recipe.amount[i],have);inventory_sprite(p,recipe.item[i],8,30+row*32,24);auto* text=label(p,line,42,34+row++*32,276,have>=recipe.amount[i]?Cream:0xf4a59a);large_text(text);ready=ready&&have>=recipe.amount[i];}
+  char output[64];std::snprintf(output,sizeof(output),"Makes %u %s",recipe.quantity,hw::homeItemNames[recipe.output]);inventory_sprite(p,recipe.output,8,132,32);large_text(label(p,output,48,138,268));
   auto* cook=button(p,"Cook",4,168,320,62,Command::CookConfirm);lv_obj_set_style_text_font(cook,&lv_font_montserrat_24,0);if(!ready||!recipe_ready(g.recipeIndex)){lv_obj_remove_flag(cook,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(cook,LV_OPA_40,0);}
 }
 void draw_chest(lv_obj_t* p){
   button(p,g.chestDeposit?"Store *":"Store",4,0,156,44,Command::ChestMode,1);button(p,g.chestDeposit?"Take":"Take *",168,0,156,44,Command::ChestMode,0);unsigned row=0;
-  for(unsigned i=0;i<12;++i){const unsigned count=g.chestDeposit?bag_count(i):stored_count(i);if(!count)continue;auto* card=button(p,"",4,54+row++*62,320,56,Command::ChestSelect,i);large_text(label(card,hw::homeItemNames[i],12,5,220));char countText[32];std::snprintf(countText,sizeof(countText),"%u",count);large_text(label(card,countText,240,5,72));}
+  for(unsigned i=0;i<12;++i){const unsigned count=g.chestDeposit?bag_count(i):stored_count(i);if(!count)continue;auto* card=button(p,"",4,54+row++*62,320,56,Command::ChestSelect,i);inventory_sprite(card,i,4,4,44);large_text(label(card,hw::homeItemNames[i],56,5,182));char countText[32];std::snprintf(countText,sizeof(countText),"%u",count);large_text(label(card,countText,240,5,72));}
   if(!row)large_text(label(p,g.chestDeposit?"Your bag is empty.":"Your chest is empty.",8,66,310));
 }
 void draw_chest_amount(lv_obj_t* p){
-  large_text(label(p,hw::homeItemNames[g.chestItem],8,0,310));char text[96];std::snprintf(text,sizeof(text),"Bag %u   Chest %u",bag_count(g.chestItem),stored_count(g.chestItem));large_text(label(p,text,8,34,310));
+  large_text(label(p,hw::homeItemNames[g.chestItem],8,0,258));inventory_sprite(p,g.chestItem,276,0,40);char text[96];std::snprintf(text,sizeof(text),"Bag %u   Chest %u",bag_count(g.chestItem),stored_count(g.chestItem));large_text(label(p,text,8,34,310));
   std::snprintf(text,sizeof(text),"Move %u",g.chestQuantity);auto* amount=label(p,text,8,72,310);lv_obj_set_style_text_font(amount,&lv_font_montserrat_24,0);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_CENTER,0);
   button(p,"-1",4,112,100,50,Command::ChestQty,-1);button(p,"+1",114,112,100,50,Command::ChestQty,1);button(p,"All",224,112,100,50,Command::ChestQty,0);
   auto* move=button(p,g.chestDeposit?"Store":"Take",4,174,320,56,Command::ChestConfirm);lv_obj_set_style_text_font(move,&lv_font_montserrat_24,0);if(!chest_limit()||!g.hooks.chest_transfer){lv_obj_remove_flag(move,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_style_opa(move,LV_OPA_40,0);}
@@ -1734,7 +1744,7 @@ void draw_bond_gifts(lv_obj_t* p,bool link){
  g.giftForLink=link;label(p,"Choose a Bond Gift",8,0,312);
  button(p,"No gift",4,30,320,44,Command::GiftSelect,0);
  unsigned row=0;for(unsigned tier=1;tier<=4;++tier){const auto have=gift_count(tier);if(!have)continue;
-  auto* card=button(p,"",4+(row%2)*164,82+(row/2)*74,156,66,Command::GiftSelect,tier);label(card,hw::bondGiftName(tier),6,2,144);char details[64];const auto bonus=bondGiftBonus(tier);std::snprintf(details,sizeof(details),"%u-star +%u.%02u%%",tier,bonus/100,bonus%100);label(card,details,6,24,144,Mint);std::snprintf(details,sizeof(details),"Owned %u",have);label(card,details,6,44,144,Mint);++row;
+  auto* card=button(p,"",4+(row%2)*164,82+(row/2)*74,156,66,Command::GiftSelect,tier);inventory_sprite(card,tier==1?7:10+tier,4,22,32);label(card,hw::bondGiftName(tier),42,2,108);char details[64];const auto bonus=bondGiftBonus(tier);std::snprintf(details,sizeof(details),"%u-star +%u.%02u%%",tier,bonus/100,bonus%100);label(card,details,42,24,108,Mint);std::snprintf(details,sizeof(details),"Owned %u",have);label(card,details,42,44,108,Mint);++row;
  }
  label(p,"Chance only. No guarantee.",8,224,312,Mint);
 }
@@ -1766,14 +1776,14 @@ void draw_bag(lv_obj_t* p){
 void draw_bag_items(lv_obj_t *p) {
  char header[48];std::snprintf(header,sizeof(header),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));label(p,header,8,0,312);
  if(g.bagCategory==0){
-  if(g.hooks.link_owned&&g.hooks.link_owned()){auto* link=button(p,"",4,34,320,54,Command::LinkOpen);item_name(link,"Link",4,8,16);label(p,"Permanent story item",8,104,312,Mint);}
+  if(g.hooks.link_owned&&g.hooks.link_owned()){auto* link=button(p,"",4,34,320,54,Command::LinkOpen);inventory_sprite(link,27,4,3,48);item_name(link,"Link",4,62,16);label(p,"Permanent story item",8,104,312,Mint);}
   else label(p,"No story items yet.",8,44,312);
   return;
  }
  if(g.bagCategory==5){label(p,"More items are on the way.",8,44,312,Mint);return;}
  static const unsigned groups[]={1,1,1,1,2,2,3,3,3,3,3,2,3,3,3};unsigned row=0;
  for(unsigned i=0;i<15;++i){if(groups[i]!=g.bagCategory||!bag_count(i))continue;
-  auto* card=button(p,"",4,34+row*54,320,48,Command::BagSelect,i);item_name(card,bag_name(i),bag_stars(i),8,12);char count[24];std::snprintf(count,sizeof(count),"x%u",bag_count(i));auto* amount=label(card,count,238,12,70,Mint);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_RIGHT,0);++row;
+  auto* card=button(p,"",4,34+row++*72,320,60,Command::BagSelect,i);inventory_sprite(card,i,4,4,48);large_text(label(card,bag_name(i),56,3,240));star_badges(card,bag_stars(i),56,33,10);char count[24];std::snprintf(count,sizeof(count),"x%u",bag_count(i));large_text(label(card,count,252,29,60,Mint));
  }
  for(unsigned i=0;i<hw::kCatalogItems;++i){const auto& item=hw::catalogItems[i];const auto count=catalog_count(i);if(item.category!=g.bagCategory||!count)continue;auto* card=button(p,"",4,34+row++*72,320,60,Command::BagSelect,15+i);landscape_picture(card,art::catalog_item_image(i),4,4,48);large_text(label(card,item.name,56,3,240));star_badges(card,item.stars,56,33,10);char amount[24];std::snprintf(amount,sizeof(amount),"x%u",count);large_text(label(card,amount,252,29,60,Mint));}
  if(!row)label(p,"Nothing in this category yet.",8,44,312,Mint);
@@ -1784,14 +1794,14 @@ void draw_bag_action(lv_obj_t *p) {
   item_name(p,bag_name(g.bagItem),bag_stars(g.bagItem),8,4);
   std::snprintf(text,sizeof(text),"x%u",bag_count(g.bagItem));
   auto* amount=label(p,text,248,4,64);lv_obj_set_style_text_align(amount,LV_TEXT_ALIGN_RIGHT,0);
-  label(p,bag_detail(g.bagItem),8,36,310);
-  if(g.bagItem>=15){const unsigned item=g.bagItem-15;auto* detail=lv_obj_get_child(p,lv_obj_get_child_count(p)-1);lv_obj_set_width(detail,230);large_text(detail);landscape_picture(p,art::catalog_item_image(item),254,38,56);if(item>=8&&g.hooks.boost_seconds){const auto seconds=g.hooks.boost_seconds(item==8?0:item==9?1:item==10?2:3);char time[64];std::snprintf(time,sizeof(time),"Active: %um %us",seconds/60,seconds%60);large_text(label(p,time,8,96,300,Mint));}button(p,item>=7?"Use":"Give",8,128,304,44,Command::BagAction,0);button(p,"Delete",8,184,304,44,Command::BagAction,1);return;}
-  if(g.bagItem==7||(g.bagItem>=12&&g.bagItem<15)){label(p,"Select this gift just before breeding.",8,112,304,Mint);return;}
+  label(p,bag_detail(g.bagItem),8,36,230);inventory_sprite(p,g.bagItem,254,38,56);
+  if(g.bagItem>=15){const unsigned item=g.bagItem-15;auto* detail=lv_obj_get_child(p,lv_obj_get_child_count(p)-1);lv_obj_set_width(detail,230);large_text(detail);if(item>=8&&g.hooks.boost_seconds){const auto seconds=g.hooks.boost_seconds(item==8?0:item==9?1:item==10?2:3);char time[64];std::snprintf(time,sizeof(time),"Active: %um %us",seconds/60,seconds%60);large_text(label(p,time,8,96,300,Mint));}button(p,item>=7?"Use":"Give",8,128,304,44,Command::BagAction,0);button(p,"Delete",8,184,304,44,Command::BagAction,1);return;}
+  if(g.bagItem==7||(g.bagItem>=12&&g.bagItem<15)){label(p,"Select this gift just before breeding.",8,178,304,Mint);return;}
   if(g.bagItem==0||g.bagItem==1||g.bagItem==4||g.bagItem==5||g.bagItem==11)
-    button(p,"Give",8,112,304,44,Command::BagAction,0);
+    button(p,"Give",8,128,304,44,Command::BagAction,0);
   else if(g.bagItem==6)
-    button(p,"Use",8,112,304,44,Command::BagAction,0);
-  button(p,"Delete",8,166,304,44,Command::BagAction,1);
+    button(p,"Use",8,128,304,44,Command::BagAction,0);
+  button(p,"Delete",8,184,304,44,Command::BagAction,1);
 }
 int item_fit(unsigned i){
   if(g.bagItem>=15)return hw::catalogTargetFit(*g.s,g.bagItem-15,i);
@@ -1841,7 +1851,7 @@ void draw_book(lv_obj_t *p) {
     const unsigned page=visible/2,row=visible%2;++visible;
     auto* entry=box(p,0,page*stride+row*rowHeight,width,rowHeight-4,0x2b4545,4);
     char name[64];std::snprintf(name,sizeof(name),"%02u  %s",id+1,g.s->catalog[id]?kSpecies[id].name:"???");
-    label(entry,name,6,2,width-12);
+    auto* title=label(entry,name,6,2,width-12);lv_obj_set_width(title,LV_SIZE_CONTENT);lv_obj_update_layout(title);if(g.s->catalog[id])star_badges(entry,speciesStars(id),12+lv_obj_get_width(title),5,10);
     const int size=std::max(1,std::min(86,rowHeight-46));
     for(unsigned stage=1;stage<=3;++stage){
       const bool collected=dexStageCollected(*g.s,id,stage);
@@ -1889,8 +1899,7 @@ void draw_dex_entry(lv_obj_t* p){
   const int x=4+int(stage-1)*108;picture(p,id,stage,x,8,96,!collected);
   auto* caption=label(p,stage==1?"Baby":stage==2?"Young":"Adult",x,110,100,collected?Cream:Mint);lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);
  }
- large_text(label(p,species.name,4,146,316));
- star_badges(p,speciesStars(id),4,182,18);
+ auto* name=label(p,species.name,4,146,316);large_text(name);lv_obj_set_width(name,LV_SIZE_CONTENT);lv_obj_update_layout(name);star_badges(p,speciesStars(id),12+lv_obj_get_width(name),150,14);
  label(p,species.description,4,218,316,Mint);
  label(p,dex_flavor(id),4,294,316);
  static const char* const families[]={"Grove","Ember","Gear","Odd"};char text[160];
@@ -2104,11 +2113,11 @@ void draw_link_live(lv_obj_t* p){
  case LinkPage::Ready:label(p,v->peer,8,8,312);if(v->hosting){action("Battle",4,76,320,LinkOp::InviteBattle);action("Trade",4,138,320,LinkOp::InviteTrade);action("Breed",4,198,320,LinkOp::InviteBreed);}else label(p,"Connected! Your friend can invite you to battle, trade or breed.",8,78,312);label(p,"B ends Link and switches Bluetooth off.",8,262,312,Mint);break;
  case LinkPage::Invitation:label(p,v->detail,8,14,312);if(!v->hosting){action("Accept",4,176,156,LinkOp::AcceptInvite);action("Decline",172,176,152,LinkOp::Decline);}break;
  case LinkPage::Battle:{const auto& b=v->battle;const auto& mine=b.team[v->side][b.active[v->side]].monster;const auto& enemy=b.team[1-v->side][b.active[1-v->side]].monster;
-  if(b.replacing[v->side]||g.linkUiPage==3){label(p,"Choose your next monster",8,0,312);for(unsigned i=0;i<b.count[v->side];++i){const auto& m=b.team[v->side][i].monster;char text[80];std::snprintf(text,sizeof(text),"%s Lv%u HP%u%s",m.nickname,m.level,m.hp,m.hp?"":" KO");auto* choice=action(text,4,42+i*66,320,LinkOp::Replace,i);picture(choice,m.species,m.stage,6,0,44,false,-1,false,m.sex);if(!m.hp)lv_obj_add_state(choice,LV_STATE_DISABLED);}return;}
-  if(g.linkUiPage==2){char title[48];std::snprintf(title,sizeof(title),"Spells - MP %u",mine.mp);label(p,title,8,0,312);for(unsigned i=0;i<equippedSpellCount(mine);++i){const unsigned spell=mine.activeSpells[i];const auto& def=spellDefinition(spell);char text[80];std::snprintf(text,sizeof(text),"%s %u MP",def.name,def.mpCost);auto* cast=action(text,4,38+i*38,320,LinkOp::Spell,spell);lv_obj_set_height(cast,34);if(mine.mp<def.mpCost||b.chosen[v->side])lv_obj_add_state(cast,LV_STATE_DISABLED);}return;}
+  if(b.replacing[v->side]||g.linkUiPage==3){label(p,"Choose your next monster",8,0,312);for(unsigned i=0;i<b.count[v->side];++i){const auto& m=b.team[v->side][i].monster;char text[80];std::snprintf(text,sizeof(text),"%s Lv%u HP%u%s",m.nickname,m.level,m.hp,m.hp?"":" KO");auto* choice=action("",4,42+i*66,320,b.replacing[v->side]?LinkOp::Replace:LinkOp::Switch,i);label(choice,text,56,12,250);picture(choice,m.species,m.stage,6,0,44,false,-1,false,m.sex);if(!m.hp||(!b.replacing[v->side]&&i==b.active[v->side]))lv_obj_add_state(choice,LV_STATE_DISABLED);}return;}
+  if(g.linkUiPage==2){char title[48];std::snprintf(title,sizeof(title),"Spells - MP %u",mine.mp);label(p,title,8,0,312);for(unsigned i=0;i<equippedSpellCount(mine);++i){const unsigned spell=mine.activeSpells[i];const auto& def=spellDefinition(spell);char text[80];std::snprintf(text,sizeof(text),"%s %u MP",def.name,def.mpCost);auto* cast=action(text,4,38+i*62,320,LinkOp::Spell,spell);lv_obj_set_height(cast,54);if(!spellUnlocked(mine,spell)||mine.mp<def.mpCost||b.chosen[v->side])lv_obj_add_state(cast,LV_STATE_DISABLED);}return;}
   char title[72];std::snprintf(title,sizeof(title),"%s Lv%u HP%u",enemy.nickname,enemy.level,enemy.hp);label(p,title,8,0,312);heart_meter(p,enemy.hp*100/std::max(1u,unsigned(stats(enemy).hp)),8,31,312);g.enemySprite=picture(p,enemy.species,enemy.stage,80,42,154,false,-1,false,enemy.sex);draw_link_effects(p);
   std::snprintf(title,sizeof(title),"%s HP%u MP%u",mine.nickname,mine.hp,mine.mp);label(p,title,8,200,312);
-  if(b.chosen[v->side]||b.replacing[1-v->side])label(p,"Waiting for your friend...",8,242,312);else{action("Attack",4,234,156,LinkOp::Attack);button(p,"Spells",172,234,152,48,Command::LinkScreen,2);}break;}
+  if(b.chosen[v->side]||b.replacing[1-v->side])label(p,"Waiting for your friend...",8,242,312);else{action("Attack",4,234,100,LinkOp::Attack);button(p,"Spells",114,234,100,48,Command::LinkScreen,2);button(p,"Switch",224,234,100,48,Command::LinkScreen,3);}break;}
  case LinkPage::TradeSelect:{label(p,v->breeding?"Choose your adult parent":v->hasLocalOffer?"Offer sent. Waiting...":"Choose a monster to offer",8,0,312);unsigned ids[kMaxMonsters],count=0;for(unsigned i=0;i<g.s->monsterCount;++i){const auto& m=g.s->monsters[i];if(v->breeding?(hw::linkBreedEligible(*g.s,i)&&(!v->hasPeerOffer||m.sex!=v->peerOffer.sex)):!isEgg(m)&&!m.bred&&!m.partnerId&&!m.sleeping&&!m.hibernating&&m.hp)ids[count++]=i;}
   for(unsigned n=g.linkRosterPage*3;n<std::min(count,g.linkRosterPage*3+3);++n){const auto& m=g.s->monsters[ids[n]];char text[64];std::snprintf(text,sizeof(text),"%s %s Lv%u",m.nickname,m.sex==unsigned(Sex::Male)?"M":"F",m.level);auto* row=action(text,4,44+(n%3)*62,320,LinkOp::Offer,ids[n]);companion_picture(row,ids[n],4,0,44);}
   if(!count)label(p,v->breeding?"Bring an awake adult in your team and 1 Food. Keep a backup fighter, or use a home/nursery.":"No available companions to trade.",8,74,312);
@@ -2984,23 +2993,31 @@ void draw_level_up(lv_obj_t* p){
   label(p,n.skills?"New skills! A / Tap: View":"A / Tap: Continue",4,216,316,Mint);
  }else{
   large_text(label(p,"New skills",4,0,312));unsigned row=0;
-  for(unsigned spell=0;spell<kSpellCount;++spell)if(n.skills&(1u<<spell)){const auto& def=spellDefinition(spell);std::snprintf(text,sizeof(text),"%s   MP %u",def.name,def.mpCost);large_text(label(p,text,4,40+row*56,312));std::snprintf(text,sizeof(text),"Power %u - choose Keep or Dump next",def.power);label(p,text,4,68+row++*56,312,Mint);}
+  for(unsigned spell=0;spell<kSpellCount;++spell)if(n.skills&(1u<<spell)){const auto& def=spellDefinition(spell);std::snprintf(text,sizeof(text),"%s   MP %u",def.name,def.mpCost);large_text(label(p,text,4,40+row*56,312));std::snprintf(text,sizeof(text),"Power %u - saved in spell memory",def.power);label(p,text,4,68+row++*56,312,Mint);}
   label(p,"A / Tap: Continue",4,218,312,Mint);
  }
  bind(p,Command::LevelNext);
 }
+unsigned reward_pages(){unsigned count=0;for(unsigned n:g.rewardItems)if(n)++count;return std::max(1u,(count+1)/2);}
+void draw_battle_rewards(lv_obj_t* p){
+ char text[100];std::snprintf(text,sizeof(text),"Gold +%u | Base XP %u",g.rewardGold,g.rewardXp);large_text(label(p,text,4,4,316));
+ label(p,g.rewardArena?(g.rewardFirst?"First-clear prizes":"Replay: first prizes already claimed"):"All rewards are kept automatically",4,34,316,Mint);
+ unsigned row=0,visible=0;for(unsigned item=0;item<27;++item)if(g.rewardItems[item]){const unsigned n=row++;if(n/2!=g.postPage)continue;auto* card=box(p,4,74+visible++*70,316,62,0x2b4545,4);inventory_sprite(card,item,4,6,48);std::snprintf(text,sizeof(text),"%s x%u",bag_name(item),g.rewardItems[item]);large_text(label(card,text,58,5,250));star_badges(card,bag_stars(item),58,35,10);}
+ if(!visible)label(p,g.rewardArena?"XP earned. No additional item prizes.":"Your adventure progress is saved.",4,96,316);
+ std::snprintf(text,sizeof(text),"%u / %u   Tap / A: Next   B: Close",g.postPage+1,reward_pages());label(p,text,4,222,316,Mint);bind(p,Command::TextNext);
+}
 void draw_shop(lv_obj_t *p) {
   char text[100];std::snprintf(text,sizeof(text),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));large_text(label(p,text,8,0,312));int row=0;
   for(unsigned item=0;item<unsigned(ShopItem::Count);++item){const auto offer=shopOffer(*g.s,ShopItem(item));if(!offer.available)continue;
-    auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,item);large_text(label(card,offer.name,10,2,242));star_badges(card,item<100?shopItemStars(ShopItem(item)):item-100,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,shopOwned(*g.s,ShopItem(item)));label(card,text,10,30,300,Mint);
+    auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,item);inventory_sprite(card,shop_bag_id(item),4,3,46);label(card,offer.name,56,2,196);star_badges(card,item<100?shopItemStars(ShopItem(item)):item-100,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,shopOwned(*g.s,ShopItem(item)));label(card,text,56,30,258,Mint);
   }
-  if(g.hooks.buy_bond_gift)for(unsigned tier=2;tier<=4;++tier){const auto offer=hw::bondGiftOffer(*g.s,tier);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,100+tier);large_text(label(card,offer.name,10,2,242));star_badges(card,tier,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,gift_count(tier));label(card,text,10,30,300,Mint);}
-  if(g.hooks.catalog_buy)for(unsigned item=0;item<hw::kCatalogItems;++item){const auto offer=hw::catalogOffer(*g.s,item);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,200+item);landscape_picture(card,art::catalog_item_image(item),4,3,46);large_text(label(card,offer.name,56,1,240));star_badges(card,hw::catalogItems[item].stars,258,5,10);std::snprintf(text,sizeof(text),"%u G | Have %u",offer.price,catalog_count(item));large_text(label(card,text,56,29,240,Mint));}
+  if(g.hooks.buy_bond_gift)for(unsigned tier=2;tier<=4;++tier){const auto offer=hw::bondGiftOffer(*g.s,tier);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,100+tier);inventory_sprite(card,shop_bag_id(100+tier),4,3,46);label(card,offer.name,56,2,196);star_badges(card,tier,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,gift_count(tier));label(card,text,56,30,258,Mint);}
+  if(g.hooks.catalog_buy)for(unsigned item=0;item<hw::kCatalogItems;++item){const auto offer=hw::catalogOffer(*g.s,item);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,200+item);inventory_sprite(card,shop_bag_id(200+item),4,3,46);label(card,offer.name,56,1,196);star_badges(card,hw::catalogItems[item].stars,258,5,10);std::snprintf(text,sizeof(text),"%u G | Have %u",offer.price,catalog_count(item));large_text(label(card,text,56,29,240,Mint));}
   if(!row)large_text(label(p,"Visit a town shop.",8,42,304));
 }
 void draw_shop_amount(lv_obj_t* p){
  const auto item=g.shopItem;const auto offer=ui_shop_offer(item);const auto limit=ui_shop_limit(item);g.shopQuantity=limit?std::min(g.shopQuantity,limit):1;char text[100];
- large_text(label(p,offer.name,8,0,312));std::snprintf(text,sizeof(text),"Gold %lu   Have %u",static_cast<unsigned long>(g.s->inventory.gold),ui_shop_owned(item));large_text(label(p,text,8,30,312));
+ large_text(label(p,offer.name,8,0,258));inventory_sprite(p,shop_bag_id(item),276,0,40);std::snprintf(text,sizeof(text),"Gold %lu   Have %u",static_cast<unsigned long>(g.s->inventory.gold),ui_shop_owned(item));large_text(label(p,text,8,30,312));
  std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);auto* count=label(p,text,8,63,312);g.quantityLabel=count;lv_obj_set_style_text_font(count,&lv_font_montserrat_24,0);
  button(p,"-",4,99,100,48,Command::ShopQuantity,-1);button(p,"+",114,99,100,48,Command::ShopQuantity,1);button(p,"Max",224,99,100,48,Command::ShopQuantity,0);
  std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);g.totalLabel=label(p,text,8,153,312);large_text(g.totalLabel);
@@ -3175,7 +3192,7 @@ void draw_spells(lv_obj_t *p) {
       std::snprintf(detail, sizeof(detail), "MP %u", spellDefinition(sp).mpCost);
       auto *card = spell_card(p, spellDefinition(sp).name, detail, sp, 4 + (row % 2) * 164,
                               (row / 2) * 74, 156, Command::BattleSpell);
-      if (m.mp < spellDefinition(sp).mpCost) {
+      if (!spellUnlocked(m,sp)||m.mp < spellDefinition(sp).mpCost) {
         lv_obj_add_state(card, LV_STATE_DISABLED);
         lv_obj_set_style_opa(card, 145, LV_STATE_DISABLED);
       }
@@ -3189,19 +3206,24 @@ void draw_abilities(lv_obj_t *p) {
  const auto* m=selected();if(!m)return;
  if(m->activeCount>kEquippedSpellLimit){
   if(g.loadoutId!=m->id){g.loadoutId=m->id;g.loadoutMask=0;for(unsigned i=0;i<kEquippedSpellLimit;++i)g.loadoutMask|=1u<<m->activeSpells[i];}
-  large_text(label(p,"Keep up to 3; others are forgotten",4,0,320,Mint));
+  large_text(label(p,"Equip up to 3; memory keeps all",4,0,320,Mint));
   for(unsigned i=0;i<m->activeCount;++i){const auto spell=m->activeSpells[i];char text[64];std::snprintf(text,sizeof(text),"%s %s",g.loadoutMask&(1u<<spell)?LV_SYMBOL_OK:"",spellDefinition(spell).name);button(p,text,4+(i%2)*164,24+(i/2)*64,156,56,Command::LoadoutToggle,spell);}
-  button(p,"Keep chosen spells",4,212,320,40,Command::LoadoutSave);return;
+  button(p,"Equip chosen spells",4,212,320,40,Command::LoadoutSave);return;
  }
- char header[48];std::snprintf(header,sizeof(header),"Spells %u / 3",m->activeCount);label(p,header,4,0,320,Mint);unsigned row=0;
- for(unsigned i=0;i<m->activeCount;++i){char detail[64];const auto spell=m->activeSpells[i];spell_metadata(spell,detail,sizeof(detail));spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::SkillInspect);}
- for(unsigned spell=0;spell<kSpellCount;++spell)if(m->pendingSpells&(1u<<spell)){char detail[64];spell_metadata(spell,detail,sizeof(detail));spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::SkillInspect,true);}
+ char header[64];std::snprintf(header,sizeof(header),"Spell memory - %u / 3 equipped",equippedSpellCount(*m));label(p,header,4,0,320,Mint);unsigned row=0;
+ for(unsigned spell=0;spell<kSpellCount;++spell)if(m->spellHistory&(1u<<spell)){
+  bool equipped=false;for(unsigned i=0;i<equippedSpellCount(*m);++i)equipped|=m->activeSpells[i]==spell;
+  char detail[80];if(!spellUnlocked(*m,spell))std::snprintf(detail,sizeof(detail),"Locked - %s, Lv %u",spellRequiredLevel(*m,spell)>=20?"Adult":spellRequiredLevel(*m,spell)>=10?"Young":"Baby",spellRequiredLevel(*m,spell));else std::snprintf(detail,sizeof(detail),"%s - MP %u",equipped?"Equipped":"In memory",spellDefinition(spell).mpCost);
+  spell_card(p,spellDefinition(spell).name,detail,spell,4,28+row++*74,316,Command::SkillInspect,(m->pendingSpells&(1u<<spell))!=0);
+ }
  for(unsigned i=0;i<m->passiveCount;++i)if(m->passives[i]<kPassiveCount)button(p,passive_names[m->passives[i]],4,28+row++*74,316,68,Command::SkillInspect,kSpellCount+m->passives[i]);
- if(!row)label(p,"No equipped or new spells yet.",8,40,310);
+ if(!row)label(p,"No remembered spells yet.",8,40,310);
+
 }
 const char* skill_flavor(unsigned skill){
  static const char* const flavor[]={
  "A fearless little leap with a surprisingly firm landing.","A bright spark dances between eager paws.","A small kindness closes a painful wound.","A cozy shell turns courage into cover.","A playful breeze suddenly finds its strength.","Heavy eyelids follow a drifting whisper.","A practiced strike leaves no room to hesitate.","A hungry flame leaps toward its mark.","Warm light stitches strength back together.","An unseen wall answers a companion's resolve.","The wind gathers itself into a single fierce rush.","A quiet dream interrupts the noise of battle.","Wild determination becomes a devastating blow.","A roaring blaze fills the air with fierce light.","Fresh strength blooms where weariness had settled.","A sheltered circle holds back the coming storm.","Restless winds answer a thunderous call.","A deep dream pulls at the edges of waking.","The grove lends its oldest, gentlest kindness.","A crown of living embers burns with royal pride.","Patient gears turn to raise a tireless defense.","A moonlit melody invites the world to grow quiet.","One heartfelt wish reaches every standing friend.","Crystal light erupts in a dazzling burst.","A pearl-bright veil shelters its cherished bearer.","Distant stars answer a dragon's final refrain.",
+ "A mischievous green mist makes patience a dangerous opponent.","A crisp little snowflake steals the hurry from rushing feet.","A brave cry turns a quiet companion into a determined striker.","A ringing pulse scatters even a carefully woven ward.","A violet thread borrows a little strength from a rival.",
  "A steady heart stands firm when the road turns rough.","Quick feet are always ready for the next adventure.","A little inner fire makes every spell shine brighter.","A caring nature finds extra comfort in medicine.","A sturdy hide turns hard knocks aside.","Bold strikes carry the weight of fierce resolve.","A deep inner reserve sustains the longest journey.","A focused mind balances strength and magic."};
  static_assert(sizeof(flavor)/sizeof(*flavor)==kSpellCount+kPassiveCount,"Describe every skill");
  return skill<kSpellCount+kPassiveCount?flavor[skill]:"";
@@ -3213,23 +3235,28 @@ void draw_skill_detail(lv_obj_t* p){
  label(p,skill_flavor(skill),4,46,316,Mint);
  char text[160];
  if(passive){
-  static const char* const effects[]={"Max HP +10% before the stat cap.","Speed +10% before the stat cap.","Magic +10% before the stat cap.","Healing medicines +20%: Herb 54 HP, Battle Tonic 84 HP. Revival rates are unchanged.","Defense +10% before the stat cap.","Attack +10% before the stat cap.","Max MP +15% before the stat cap.","Attack and Magic +5% before the stat cap."};
+  static const char* const effects[]={"Max HP +10%; physical damage received -10%.","Speed +10%; Chill lasts 1 turn instead of 2.","Magic +10%; fire damage +10%.","Healing medicines +20%; healing spells +10%. Revival rates are unchanged.","Defense +10%; poison deals 5% max HP instead of 8%.","Attack +10%; physical damage +10%.","Max MP +15% before the stat cap.","Attack and Magic +5% before the stat cap."};
   label(p,"Passive - always active, no MP cost",4,146,316);
   label(p,effects[skill-kSpellCount],4,190,316);return;
  }
  const auto& def=spellDefinition(skill);spell_metadata(skill,text,sizeof(text));label(p,text,4,146,316);
  std::snprintf(text,sizeof(text),"%u star%s%s",def.stars,def.stars==1?"":"s",def.signature?" - signature spell":"");label(p,text,4,184,316,Mint);
  const unsigned power=magicPower(*m,def.power);
- const char* target=def.effect==SpellEffect::Heal?"Self":def.effect==SpellEffect::PartyHeal?"Standing party members":def.effect==SpellEffect::Shield?"Self":"One enemy";
+ const char* target=def.effect==SpellEffect::Heal?"Self":def.effect==SpellEffect::PartyHeal?"Standing party members":def.effect==SpellEffect::Shield||def.effect==SpellEffect::Rally?"Self":"One enemy";
  std::snprintf(text,sizeof(text),"Target: %s",target);label(p,text,4,244,316);
- std::snprintf(text,sizeof(text),"Base power %u | Magic %u (+%u%%)",def.power,stats(*m).magic,stats(*m).magic);label(p,text,4,286,316);
- const unsigned actual=def.effect==SpellEffect::Shield?std::min(100u,power):power;
- std::snprintf(text,sizeof(text),"With this monster: %u %s",actual,def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal?"HP restored":def.effect==SpellEffect::Shield?"damage absorbed":"damage before bonuses");label(p,text,4,344,316);
- const char* note=def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal?"Cannot revive KO monsters. Healing stops at max HP.":def.effect==SpellEffect::Shield?"Shield absorbs incoming damage; capped at 100. Does not stack.":def.effect==SpellEffect::Sleep?"Also skips the enemy's next action unless it is temporarily immune.":"Battle bonuses may change final damage. Spell base power does not grow with level.";
- label(p,note,4,402,316,Mint);
+ std::snprintf(text,sizeof(text),"Power %u | %s %u",def.power,physicalSpell(skill)?"Attack":"Magic",physicalSpell(skill)?stats(*m).attack:stats(*m).magic);label(p,text,4,286,316);
+ const unsigned actual=def.effect==SpellEffect::Poison?8:def.effect==SpellEffect::Rally?25:def.effect==SpellEffect::Shield?std::min(100u,power):def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal?tacticalHealing(def.power,stats(*m).magic,passiveMask(*m),stats(*m).hp):physicalSpell(skill)?stats(*m).attack*(80+def.power)/100:power;
+ std::snprintf(text,sizeof(text),"With this monster: %u %s",actual,def.effect==SpellEffect::Heal||def.effect==SpellEffect::PartyHeal?"HP restored":def.effect==SpellEffect::Shield?"damage absorbed":def.effect==SpellEffect::Poison?"percent HP per turn":def.effect==SpellEffect::Rally?"percent physical boost":"power before defense / counters");label(p,text,4,344,316);
+ label(p,tacticalDescription(skill),4,402,316,Mint);
+
  if(def.duration){std::snprintf(text,sizeof(text),"Duration: %u turn%s",def.duration,def.duration==1?"":"s");label(p,text,4,488,316);}
  std::snprintf(text,sizeof(text),"Learn level range: %u-%u",def.minLearnLevel,def.maxLearnLevel);label(p,text,4,530,316);
- if(m->pendingSpells&(1u<<skill))button(p,"Choose Keep / Dump",4,584,316,60,Command::LearnSpell,skill);
+ bool equipped=false;for(unsigned i=0;i<equippedSpellCount(*m);++i)equipped|=m->activeSpells[i]==skill;
+ if(m->spellHistory&(1u<<skill)){
+  if(!spellUnlocked(*m,skill)){std::snprintf(text,sizeof(text),"In memory - unlocks at Lv %u",spellRequiredLevel(*m,skill));label(p,text,4,104,316,Mint);}
+  else if(equipped)label(p,"Equipped - remembered permanently",4,104,316,Mint);
+  else button(p,"Equip spell",4,98,316,42,Command::LearnSpell,skill);
+ }
 }
 int battle_item_fit(unsigned item,unsigned slot){
   if(slot>=g.s->partyCount)return -1;
@@ -3254,9 +3281,9 @@ void draw_items(lv_obj_t *p) {
     if(!values[i]){continue;}
     if(i>=3){bool needed=false;for(unsigned slot=0;slot<g.s->partyCount;++slot)needed|=battle_item_fit(i,slot)>=0;if(!needed)continue;}
     std::snprintf(text, sizeof(text), "%s  %u", names[i], values[i]);
-    button(p, text, 4, row++ * 60, 320, 48, Command::BattleItem, i);
+    auto* card=button(p,"",4,row++*60,320,48,Command::BattleItem,i);static const unsigned ids[]={1,2,3,4,5,11};inventory_sprite(card,ids[i],4,4,40);label(card,text,52,13,258);
   }
-  for(unsigned i=2;i<=7;++i){if(!catalog_count(i))continue;bool fit=false;for(unsigned slot=0;slot<g.s->partyCount;++slot)fit|=hw::catalogTargetFit(*g.s,i,g.s->party[slot])>=0;if(!fit)continue;std::snprintf(text,sizeof(text),"%s  %u",hw::catalogItems[i].name,catalog_count(i));button(p,text,4,row++*60,320,48,Command::BattleItem,100+i);}
+  for(unsigned i=2;i<=7;++i){if(!catalog_count(i))continue;bool fit=false;for(unsigned slot=0;slot<g.s->partyCount;++slot)fit|=hw::catalogTargetFit(*g.s,i,g.s->party[slot])>=0;if(!fit)continue;std::snprintf(text,sizeof(text),"%s  %u",hw::catalogItems[i].name,catalog_count(i));auto* card=button(p,"",4,row++*60,320,48,Command::BattleItem,100+i);inventory_sprite(card,15+i,4,4,40);label(card,text,52,13,258);}
   if(!row)label(p,"Your battle supplies are empty.",8,12,310);
 }
 void draw_quest(lv_obj_t *p) {
@@ -3622,7 +3649,8 @@ void draw_panel() {
   case Panel::Targets:
     title = "Companion";
     break;
-  case Panel::SpellDecision:title="New spell";break;
+  case Panel::BattleRewards:title=g.rewardArena?"Arena victory":"Rewards";break;
+  case Panel::SpellDecision:title="Spell memory";break;
   case Panel::Abilities:
     title = "Skills";
     break;
@@ -3912,7 +3940,8 @@ void draw_panel() {
   case Panel::Abilities:
     draw_abilities(p);
     break;
-  case Panel::SpellDecision:{if(!selected()||g.pendingSpell>=kSpellCount)break;large_text(label(p,spellDefinition(g.pendingSpell).name,8,12,310));label(p,selected()->activeCount>=kEquippedSpellLimit?"Keep: choose an old spell to replace.":"Keep this spell in an empty slot?",8,68,310);button(p,"Keep",4,124,152,64,Command::SpellKeep);button(p,"Dump",168,124,152,64,Command::SpellDump);label(p,"B: decide later",8,212,310,Mint);break;}
+  case Panel::BattleRewards:draw_battle_rewards(p);break;
+  case Panel::SpellDecision:{if(!selected()||g.pendingSpell>=kSpellCount)break;large_text(label(p,spellDefinition(g.pendingSpell).name,8,12,310));label(p,selected()->activeCount>=kEquippedSpellLimit?"Equip: choose a slot to replace.":"Equip this remembered spell?",8,68,310);button(p,"Equip",4,124,152,64,Command::SpellKeep);button(p,"Store",168,124,152,64,Command::SpellDump);label(p,"B: decide later",8,212,310,Mint);break;}
   case Panel::ReplaceSpell:
     if(const auto* m=selected()){label(p,spellDefinition(g.pendingSpell).name,8,0,310,Mint);for(unsigned i=0;i<equippedSpellCount(*m);++i){char detail[64];spell_metadata(m->activeSpells[i],detail,sizeof(detail));spell_card(p,spellDefinition(m->activeSpells[i]).name,detail,m->activeSpells[i],4,30+i*74,316,Command::ReplaceSpell,false,i);}}
     break;
@@ -3944,7 +3973,7 @@ void draw_panel() {
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
   const bool paged=!(g.panel==Panel::Abilities&&selected()&&selected()->activeCount>kEquippedSpellLimit)&&g.panel!=Panel::Care&&g.panel!=Panel::BreedingGifts&&g.panel!=Panel::Nearby&&g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
-    g.panel!=Panel::LevelUp&&g.panel!=Panel::SpellDecision&&g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
+    g.panel!=Panel::LevelUp&&g.panel!=Panel::BattleRewards&&g.panel!=Panel::SpellDecision&&g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
     !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
   g.contentPages=1;g.pageLabel=nullptr;
   if(paged){paginate_content(p);
@@ -4042,8 +4071,8 @@ void draw_battle() {
     auto* n=label(card,name,6,36,164);lv_label_set_long_mode(n,LV_LABEL_LONG_DOT);
     std::snprintf(line,sizeof(line),"MP %u%s%s",mp,state[0]?"  ":"",state);label(card,line,6,58,164,Mint);
   };
-  combat_status(8,own.nickname,own.level,own.hp,stats(own).hp,own.mp,!own.hp?"KO":playerDrowsy(b)?"Drowsy":b.shields[g.actor]?"Shield":own.sleeping?"Asleep":"Ready");
-  combat_status(188,kSpecies[b.enemySpecies].name,b.enemyLevel,b.enemyHp,b.enemyMaxHp,b.enemyMp,b.enemyDrowsy?"Drowsy":enemyShieldStrength(b)?"Shield":b.enemyControlImmune?"Resist":"Ready");
+  combat_status(8,own.nickname,own.level,own.hp,stats(own).hp,own.mp,!own.hp?"KO":playerDrowsy(b)?"Drowsy":poisonTurns(b.shieldRounds[g.actor])?"Poison":chillTurns(b.shieldRounds[g.actor])?"Chill":rallyTurns(b.shieldRounds[g.actor])?"Rally":b.shields[g.actor]?"Shield":own.sleeping?"Asleep":"Ready");
+  combat_status(188,kSpecies[b.enemySpecies].name,b.enemyLevel,b.enemyHp,b.enemyMaxHp,b.enemyMp,(b.enemyDrowsy&1)?"Drowsy":poisonTurns(b.enemyDrowsy)?"Poison":chillTurns(b.enemyDrowsy)?"Chill":rallyTurns(b.enemyDrowsy)?"Rally":enemyShieldStrength(b)?"Shield":b.enemyControlImmune?"Resist":"Ready");
   draw_battle_effects(stage);
   if(g.panel!=Panel::None)return; // Submenus own the input surface; never leave Run underneath B.
   auto *commandBox = box(g.root, 8, 305, 352, 135, Ink, 4);
@@ -4092,16 +4121,17 @@ void draw_battle() {
     unsigned remain = b.autoAtSecond > g.s->elapsedSecond
                           ? static_cast<unsigned>(b.autoAtSecond - g.s->elapsedSecond)
                           : 0;
-    std::snprintf(n, sizeof(n), "Encounter   %us", remain);
+    std::snprintf(n, sizeof(n), b.autoControlled?"Auto battle   %us":"Encounter   %us", remain);
     g.waitingBattleId=b.id;g.battleTimerLabel=label(commandBox,n,12,8,325);
     auto* takeCommand=button(commandBox,"Commands",12,42,320,80,Command::BattleChoose,activeBattleSlot(*g.s));lv_obj_set_ext_click_area(takeCommand,10);
   } else {
     button(commandBox, "Attack", 8, 8, 164, 52, Command::BattleAttack);
     button(commandBox, "Spells", 180, 8, 164, 52, Command::Open, static_cast<int>(Panel::Spells));
-    if(b.arena)label(commandBox,"No items",8,86,164,Mint);
-    else {auto* items=button(commandBox, "Items", 8, 72, 164, 52, Command::Open, static_cast<int>(Panel::Items));
+    if(b.arena)label(commandBox,"No items",8,86,108,Mint);
+    else {auto* items=button(commandBox, "Items", 8, 72, 108, 52, Command::Open, static_cast<int>(Panel::Items));
       if(battleItemUsed(*g.s))lv_obj_add_state(items,LV_STATE_DISABLED);}
-    button(commandBox, "Run", 180, 72, 164, 52, Command::BattleRun);
+    button(commandBox,"Auto",122,72,108,52,Command::BattleAuto);
+    button(commandBox, "Run", 236, 72, 108, 52, Command::BattleRun);
   }
 }
 void draw_welcome(unsigned index) {
@@ -4347,7 +4377,7 @@ void render() {
     draw_welcome(recruit);
     return;
   }
-  if (g.growthUntil) {
+  if (g.growthUntil&&g.panel!=Panel::LevelUp) {
     draw_growth();
     return;
   }
@@ -4362,7 +4392,7 @@ void render() {
     g.lastEventId = g.s->event.id;
     g.panel = Panel::Event;
   }
-  if (guardian_story_pending()) {
+  if (guardian_story_pending()&&g.panel!=Panel::LevelUp) {
     g.growthUntil = g.growthStart = 0;
     draw_guardian_story();
     return;
@@ -4689,12 +4719,15 @@ void command(Command c, int a, int b) {
     return;
   }
   if(c==Command::TitleContinue)return;
-  if(g.growthUntil&&(c==Command::Interact||c==Command::Back||c==Command::TextNext)){finish_growth();return;}
+  if(g.growthUntil&&g.panel!=Panel::LevelUp&&(c==Command::Interact||c==Command::Back||c==Command::TextNext)){finish_growth();return;}
   if(g.s->pendingRecruitId&&g.panel!=Panel::Rename&&(c==Command::Interact||c==Command::Back||c==Command::TextNext)){
     if(g.goodbyeId==g.s->pendingRecruitId&&!g.goodbyeReady)return;
     c=Command::AckRecruit;
   }
   if(opening_active()&&opening_phase()==4&&g.homeRoom&&g.panel==Panel::None&&c==Command::Back){if(g.player.x==3&&g.player.y==6)leave_opening_room();else path_to({3,6});return;}
+  if(g.panel==Panel::BattleRewards&&(c==Command::TextNext||c==Command::Interact||c==Command::Back||c==Command::Close)){
+    if(c==Command::Back||c==Command::Close||++g.postPage>=reward_pages()){g.postBattleId=0;g.postPage=0;g.postTimerKind=0;close();}else{g.postTimerKind=0;g.dirty=true;}return;
+  }
   if(g.panel==Panel::LevelUp&&c!=Command::Interact&&c!=Command::Back&&c!=Command::LevelNext&&c!=Command::LevelDismiss&&c!=Command::TextNext)return;
   const bool textAdvance=c==Command::TextNext;
   if(textAdvance){
@@ -4730,7 +4763,7 @@ void command(Command c, int a, int b) {
       g.dirty=true;return;
     }
   }
-  if (guardian_story_pending()) {
+  if (guardian_story_pending()&&g.panel!=Panel::LevelUp) {
     if (c == Command::Interact) {
       if (g.guardianStoryId != g.s->battle.id) {g.guardianStoryId=g.s->battle.id;g.guardianStoryPage=0;g.storyStart=g.storyNext=0;g.storyMore=false;}
       if(g.storyMore){g.storyStart=g.storyNext;}
@@ -4739,12 +4772,12 @@ void command(Command c, int a, int b) {
     }
     return;
   }
-  if (g.growthUntil)
+  if (g.growthUntil&&g.panel!=Panel::LevelUp)
     return;
   if (g.resetConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
   if (g.restConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
   const bool battleCommand=c==Command::BattleAttack||c==Command::BattleSpell||c==Command::BattleItem||c==Command::BattleTarget||c==Command::BattleRun;
-  if(battleCommand&&g.battleFxUntil>lv_tick_get())return;
+  (void)battleCommand; // Spell art never locks the command buttons.
   switch (c) {
   case Command::MonsterPage:open(Panel::Monster);g.monsterInfoPage=std::min(2,std::max(0,a));g.dirty=true;break;
   case Command::RenameStart:
@@ -4830,7 +4863,7 @@ void command(Command c, int a, int b) {
     if(!g.levelSkillsPage&&g.levels.notices[0].skills){g.levelSkillsPage=true;g.dirty=true;break;}
     [[fallthrough]];
   case Command::LevelDismiss:
-    if(g.panel==Panel::LevelUp){g.levels.pop();g.levelSkillsPage=false;g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}break;
+    if(g.panel==Panel::LevelUp){const auto notice=g.levels.notices[0];for(unsigned i=0;i<g.s->monsterCount;++i)if(g.s->monsters[i].id==notice.id)for(unsigned spell=0;spell<kSpellCount;++spell)if((notice.skills&(1u<<spell))&&(g.s->monsters[i].pendingSpells&(1u<<spell)))dispatch({ActionKind::DeclineSpell,static_cast<unsigned short>(i),static_cast<unsigned short>(spell)});g.levels.pop();g.levelSkillsPage=false;g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}break;
   case Command::Interact:
     if(g.panel==Panel::TravelerShow){finish_traveler();break;}
     if(g.panel==Panel::LevelUp){command(Command::LevelNext,0,0);break;}
@@ -5739,13 +5772,13 @@ void command(Command c, int a, int b) {
   case Command::DexInspect:
     if(a>=0&&a<int(kSpeciesCount)&&g.s->catalog[a]&&at_desk()){g.inspectedSpecies=a;open(Panel::DexEntry);}break;
   case Command::SkillInspect:
-    if(a>=0&&a<int(kSpellCount+kPassiveCount)){g.inspectedSkill=a;open(Panel::SkillDetail);}break;
+    if(a>=0&&a<int(kSpellCount+kPassiveCount)){if(a<int(kSpellCount)&&selected()&&(selected()->pendingSpells&(1u<<a)))dispatch({ActionKind::DeclineSpell,g.selected,static_cast<unsigned short>(a)});g.inspectedSkill=a;open(Panel::SkillDetail);}break;
   case Command::LearnSpell:
     g.pendingSpell=a;if(selected()&&selected()->activeCount>kEquippedSpellLimit)open(Panel::Abilities);else open(Panel::SpellDecision);break;
   case Command::SpellKeep:
     if(const auto* m=selected()){if(m->activeCount>=kEquippedSpellLimit)open(Panel::ReplaceSpell);else if(dispatch({ActionKind::LearnSpell,g.selected,g.pendingSpell,kNoIndex})){g.historyCount=0;g.panel=Panel::Abilities;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}}break;
   case Command::SpellDump:
-    if(dispatch({ActionKind::DeclineSpell,g.selected,g.pendingSpell})){g.historyCount=0;g.panel=Panel::Abilities;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}break;
+    if(selected()&&(!(selected()->pendingSpells&(1u<<g.pendingSpell))||dispatch({ActionKind::DeclineSpell,g.selected,g.pendingSpell}))){g.historyCount=0;g.panel=Panel::Abilities;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}break;
   case Command::ReplaceSpell:
     if(dispatch({ActionKind::LearnSpell,g.selected,g.pendingSpell,static_cast<unsigned short>(a)})){g.historyCount=0;g.panel=Panel::Abilities;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}break;
   case Command::LoadoutToggle:{const auto next=g.loadoutMask^(1u<<a);if(__builtin_popcount(next)<=kEquippedSpellLimit){g.loadoutMask=next;g.dirty=true;}else cue(UiCue::Error);break;}
@@ -5779,6 +5812,7 @@ void command(Command c, int a, int b) {
     if(!chosen){hw_ui_notice("Battle",chosen.message);break;}
     g.actor=activeBattleSlot(*g.s);close();break;
   }
+  case Command::BattleAuto:if(dispatch({ActionKind::AutoBattle}))close();break;
   case Command::BattleAttack:
     dispatch({ActionKind::Attack, g.actor});
     next_actor();
@@ -5936,6 +5970,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
   g.hooks = hooks;g.titleDismissed=!hooks.show_title;
+  if(state){for(unsigned i=0;i<27;++i)g.rewardSnapshot[i]=bag_count(i);g.rewardGoldSnapshot=state->inventory.gold;}
   if(state)g.levels.seed(*state);
   for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){lv_indev_remove_event_cb_with_user_data(input,battle_screen_contact,nullptr);lv_indev_add_event_cb(input,battle_screen_contact,LV_EVENT_PRESSED,nullptr);}
 
@@ -6018,6 +6053,34 @@ bool ui_pointer_held(){
   return false;
 }
 bool hw_ui_input_busy(){return g.ioBusy||g.inputPending||ui_pointer_held()||(g.displayAwake&&lv_display_get_inactive_time(nullptr)<200);}
+bool information_due(unsigned kind,unsigned id,unsigned now){
+ if(g.postTimerKind!=kind||g.postTimerId!=id){g.postTimerKind=kind;g.postTimerId=id;g.postTimerAt=now;return false;}
+ if(ui_pointer_held()){g.postTimerAt=now;return false;}
+ return now-g.postTimerAt>=5000;
+}
+void post_battle_tick(unsigned now){
+ if(!g.postBattleId)return;
+ if(g.panel==Panel::Rename){g.postTimerKind=0;return;}
+ if(g.panel==Panel::Dialogue){if(information_due(5,g.noticeStart,now)){if(g.noticeMore)command(Command::Interact,0,0);else close();}return;}
+ if(g.panel==Panel::BattleRewards){if(information_due(4,g.postPage,now))command(Command::Interact,0,0);return;}
+ if(g.levels.count&&(g.panel==Panel::None||g.panel==Panel::LevelUp)){
+  if(g.panel!=Panel::LevelUp){g.panel=Panel::LevelUp;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.levelSkillsPage=false;g.dirty=true;auto& n=g.levels.notices[0];if(!n.announced){n.announced=true;cue(UiCue::Growth,n.species);}}
+  if(information_due(1,unsigned(g.levels.notices[0].id)*2+g.levelSkillsPage,now)){command(Command::LevelNext,0,0);}
+  return;
+ }
+ if(g.growthUntil)return;
+ if(guardian_story_pending()){if(information_due(2,g.guardianStoryPage*1024+g.storyStart,now))command(Command::Interact,0,0);return;}
+ const int recruit=pending_recruit();
+ if(recruit>=0){if(isEgg(g.s->monsters[recruit]))return;if(information_due(3,unsigned(g.s->pendingRecruitId),now)){command(Command::AckRecruit,0,0);if(g.goodbyeError[0])g.postBattleId=0;}return;}
+ if(g.panel!=Panel::None)return;
+ if(g.s->battle.phase==BattlePhase::Won){
+  const auto& b=g.s->battle;const bool invite=!b.arena&&b.recruitEligible&&!b.recruitmentTried&&g.s->monsterCount<kMaxMonsters&&g.s->lineageCount<kMaxLineage;
+  const bool guardian=b.guardian;const unsigned town=b.guardianIndex;
+  const auto r=dispatch({invite?ActionKind::Recruit:ActionKind::DeclineRecruit});if(!r){g.postBattleId=0;hw_ui_notice("Battle",r.message);}else if(invite&&!(r.events&Recruited)){hw_ui_notice("Invitation",guardian?guardianFoodClue(town):r.message);}
+  g.postTimerKind=0;return;
+ }
+ if(!any_battle()){g.postPage=0;g.postTimerKind=0;open(Panel::BattleRewards);}
+}
 void hw_ui_tick() {
   if(g.ioBusy||g.travelerCompleting)return;
   hw_ui_process_input();
@@ -6034,6 +6097,7 @@ void hw_ui_tick() {
       lv_indev_get_state(g.petGestureInput) == LV_INDEV_STATE_RELEASED)
     g.petGestureLatched = false;
   auto now = lv_tick_get();
+  post_battle_tick(now);
   if(g.panel==Panel::TravelerShow&&(g.s->event.id!=g.travelerEventId||g.s->event.type==EncounterType::None||now-g.travelerAt>=3000))finish_traveler();
   if(g.panel==Panel::Eating){const unsigned elapsed=now-g.eatingAt;if(elapsed>=(g.eatingRefused?2200u:3200u))finish_eating();else {const unsigned phase=g.eatingRefused?2:std::min(2u,elapsed/800);if(phase!=g.eatingPhase){g.eatingPhase=phase;g.dirty=true;}}}
   if(g.panel==Panel::Playtime&&!g.playtimeCompleting&&(g.playtimeElapsed||now-g.playtimeAt>=6000)){
@@ -6053,7 +6117,7 @@ void hw_ui_tick() {
     if(!on)g.linkSessionActive=false;
     if(status!=g.linkStatus){g.linkStatus=status;g.dirty=true;}
   }
-  if(g.panel==Panel::Nearby&&g.hooks.link_view){const auto* v=g.hooks.link_view();if(v&&v->page==hw::LinkPage::Battle){const auto& b=v->battle;if(b.turn!=g.lastLinkBattleTurn){if(g.lastLinkBattleTurn&&b.turn>1){const auto spell=b.lastSpell[v->side];g.battleFx=(b.lastDamage[v->side]?1:0)|(b.lastDamage[1-v->side]?2:0)|(spell<kSpellCount?4:0);g.battleFxSpell=spell;g.battleFxSpecies=b.team[1-v->side][b.active[1-v->side]].monster.species;g.battleDamage=b.lastDamage[v->side];g.battleFxUntil=now+720;const auto art=spell_effect(spell);cue(spell<kSpellCount?(art==BattleArt::Fire?UiCue::Fire:art==BattleArt::Ice?UiCue::Ice:art==BattleArt::Heal?UiCue::Heal:UiCue::Magic):UiCue::Hit);g.dirty=true;}g.lastLinkBattleTurn=b.turn;}}else g.lastLinkBattleTurn=0;}
+  if(g.panel==Panel::Nearby&&g.hooks.link_view){const auto* v=g.hooks.link_view();if(v&&v->page==hw::LinkPage::Battle){const auto& b=v->battle;if(b.turn!=g.lastLinkBattleTurn){if(g.lastLinkBattleTurn&&b.turn>1){const auto spell=b.lastSpell[v->side];g.battleFx=(b.lastDamage[v->side]?1:0)|(b.lastDamage[1-v->side]?2:0)|(spell<kSpellCount?4:0);g.battleFxSpell=spell;g.battleFxSpecies=b.team[1-v->side][b.active[1-v->side]].monster.species;g.battleDamage=b.lastDamage[v->side];g.battleFxUntil=now+480;const auto art=spell_effect(spell);cue(spell<kSpellCount?(art==BattleArt::Fire?UiCue::Fire:art==BattleArt::Ice?UiCue::Ice:art==BattleArt::Heal?UiCue::Heal:art==BattleArt::Zap?UiCue::Zap:art==BattleArt::Poison?UiCue::Poison:art==BattleArt::Shield?UiCue::Shield:UiCue::Magic):UiCue::Hit);g.dirty=true;}g.lastLinkBattleTurn=b.turn;}}else g.lastLinkBattleTurn=0;}
   if(g.hooks.battery_status&&now-g.batteryAt>=5000){
     g.batteryAt=now;const auto b=g.hooks.battery_status();
     if(b.available!=g.battery.available||b.charging!=g.battery.charging||b.percent!=g.battery.percent){
@@ -6080,7 +6144,7 @@ void hw_ui_tick() {
     update_wifi_status();
     if(g.wifiPicking&&g.hooks.wifi_scan_status&&g.hooks.wifi_scan_status().revision!=g.wifiScan.revision)g.dirty=true;
   }
-  if (finished_wild() && !g.s->pendingRecruitId) {
+  if (finished_wild() && !g.s->pendingRecruitId&&!g.postBattleId) {
     if (g.terminalBattleId != g.s->battle.id) {
       g.terminalBattleId = g.s->battle.id;
       g.terminalSince = now;
@@ -6188,7 +6252,8 @@ void hw_ui_tick() {
    open(Panel::LevelUp);g.levelSkillsPage=false;auto& notice=g.levels.notices[0];if(!notice.announced){notice.announced=true;cue(UiCue::Growth,notice.species);}
   }
   if(g.panel==Panel::None&&!g.growthUntil&&!g.s->pendingRecruitId&&!any_battle()&&g.s->event.type==EncounterType::None&&!g.setupActive&&!opening_active()&&!g.listening&&!ui_pointer_held()){
-    for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];remember_deferrals(index);if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit){if(!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}continue;}const auto pending=m.pendingSpells&~g.deferredSpells[index];if(pending){g.selected=index;g.pendingSpell=__builtin_ctz(pending);open(Panel::SpellDecision);break;}}
+    for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];remember_deferrals(index);if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit&&!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}}
+
   }
   bool changed = model_changed();
   // Footsteps, care drift and the clock do not change a waiting traveler's
@@ -6233,12 +6298,20 @@ void hw_ui_tick() {
 void hw_ui_result(const Result &r) {
   if (!g.s)
     return;
+  if(r.events&Victory){
+    g.postBattleId=g.s->battle.id;g.postPage=g.postTimerKind=0;g.rewardGold=g.s->inventory.gold>g.rewardGoldSnapshot?g.s->inventory.gold-g.rewardGoldSnapshot:0;
+    g.rewardArena=g.s->battle.arena;g.rewardFirst=g.rewardArena&&g.s->battle.recruitmentTried;
+    g.rewardXp=g.rewardArena?kTownArenas[g.s->battle.guardianIndex].xp:g.s->battle.guardian?35:g.s->battle.enemySpecies==kSilverdrop?2500:25;
+    for(unsigned i=0;i<27;++i){const unsigned count=bag_count(i);g.rewardItems[i]=count>g.rewardSnapshot[i]?count-g.rewardSnapshot[i]:0;}
+  }
+  for(unsigned i=0;i<27;++i){g.rewardSnapshot[i]=bag_count(i);}
+  g.rewardGoldSnapshot=g.s->inventory.gold;
   if(g.levels.observe(*g.s)&&g.panel==Panel::LevelUp)g.dirty=true;
   if(r.battleFeedback&&any_battle()){
     g.battleFx=r.battleFeedback;g.battleFxSpell=r.battleSpell;g.battleFxSpecies=r.hitSpecies;
-    g.battleDamage=r.damageDealt;g.battleFxUntil=lv_tick_get()+720;
+    g.battleDamage=r.damageDealt;g.battleFxUntil=lv_tick_get()+480;
     const auto kind=spell_effect(r.battleSpell);
-    if(r.battleFeedback&4)cue(kind==BattleArt::Fire?UiCue::Fire:kind==BattleArt::Ice?UiCue::Ice:kind==BattleArt::Heal?UiCue::Heal:kind==BattleArt::Strike?UiCue::Hit:UiCue::Magic);
+    if(r.battleFeedback&4)cue(kind==BattleArt::Fire?UiCue::Fire:kind==BattleArt::Ice?UiCue::Ice:kind==BattleArt::Heal?UiCue::Heal:kind==BattleArt::Strike?UiCue::Hit:kind==BattleArt::Zap?UiCue::Zap:kind==BattleArt::Poison?UiCue::Poison:kind==BattleArt::Shield?UiCue::Shield:UiCue::Magic);
     else if(r.battleFeedback&1)cue(UiCue::Hit);
     else if(r.battleFeedback&8)cue(UiCue::Error);
     if(r.battleFeedback&2)g.battleHurtAt=lv_tick_get()+((r.battleFeedback&5)?280:1);

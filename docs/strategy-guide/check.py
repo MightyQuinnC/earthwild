@@ -25,6 +25,8 @@ def current_inputs():
              fw / 'ui/generated/nythera-assets.h']
     paths.extend((fw / 'art/nythera').glob('*'))
     paths.extend((ROOT / 'assets/towns').glob('*'))
+    paths.extend((ROOT / 'assets/items').glob('*.png'))
+    paths.extend((ROOT / 'assets/effects').glob('*.png'))
     paths.extend((HERE / 'screenshots').glob('*.png'))
     paths.extend([fw / 'ui/generated/town-assets.cpp',fw / 'ui/generated/town-assets.h',fw / 'ui/tools/export_towns.py'])
     for directory in ['core', 'runtime', 'ui', 'web']:
