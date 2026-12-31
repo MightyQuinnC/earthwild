@@ -1,0 +1,39 @@
+{
+  "version": "0.1.127",
+  "source_commit": "329a9c8928a76e31db6d6a933d9c4cd171515c55",
+  "guide_commit": "2cb513c3140e1f3d34f93dee520e2f86f8bb4389",
+  "site_source_commit": "d93b8142b07c9784a2e3e52f71c2a8a9b0864085",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_e801841407588191a9c941b148ebcb4f",
+  "deployment_id": "appgdep_6b3693ef68a881919573fc8b538c2dd5",
+  "deployment_status": "succeeded",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "changes": [
+    "20-second stalled-attempt reset with disconnect before retry; 90-second overall budget",
+    "Search all channels, strongest matching AP, no stale AP/channel pinning; retain SSID/password and auth/PMF settings; WPA3 SAE supports both derivations",
+    "Keep radio awake only while joining; existing idle/charger policy retained",
+    "Display router-login/security/signal/IP errors and retry progress in saved-network screen",
+    "Reject busy UI joins without dismissing password editor or losing typed password"
+  ],
+  "validation": {
+    "wifi_retry_test": "passed: three complete stalled attempts within bounded budget, reset before retry, backoff and success recovery",
+    "wifi_ui": "passed: saved password reconnect/edit, busy-join editor retention, picker/keyboard and unchanged synthetic State",
+    "touch_audit": "76 panels, 631 visible actions, zero geometry issues",
+    "native_build": "passed; binary 6007664 bytes; 56% app partition remains free",
+    "live": "anonymous signed manifest, exact firmware bytes/hash, both original graphics indexes, sample artwork and unchanged Built-in113 files verified",
+    "guides": "22-page strategy guide and one-page Letter quick start refreshed, fingerprints and visual review passed",
+    "physical_watch": "not performed: no USB watch enumerated; user's router failure remains unconfirmed"
+  },
+  "save_compatibility": {
+    "state_version": 5,
+    "state_bytes": 13888,
+    "monster_bytes": 128,
+    "platform_profile_unchanged": true,
+    "partitions_unchanged": true,
+    "save_regions_written": false,
+    "player_credentials_read_into_logs": false
+  },
+  "firmware_sha256": "6381b7bdf9db1554d37819429efbcec2dab53bea6a7c0f4ca6f3d1287f8cde19",
+  "built_in_113": "unchanged",
+  "hosting_cleanup": "Removed only unreferenced obsolete Built-in0.1.105 download to remain below256MiB; exact bytes retained in Site Git history; all SD firmware and artwork retained",
+  "reference": "https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/api-guides/wifi.html"
+}
