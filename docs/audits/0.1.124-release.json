@@ -1,0 +1,47 @@
+{
+  "version": "0.1.124",
+  "release": {
+    "artwork_preparation": "finish-after-repair-boot",
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 124,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.124-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484",
+    "graphics_index_size": 56,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484.bin",
+    "sha256": "f3b0d3c047e992e5d17504d1242be3e516fc1b4eeff6630c9408a6e4a2507a75",
+    "size": 5984352,
+    "startup_graphics_index_sha256": "ee1ed770b4bb5031cb96d4d09aca93cd24a0e08e749a8bb7001db4f40858390a",
+    "startup_graphics_index_size": 22656,
+    "startup_graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-ee1ed770b4bb5031cb96d4d09aca93cd24a0e08e749a8bb7001db4f40858390a.bin",
+    "storage": "sd",
+    "version": "0.1.124"
+  },
+  "source_commit": "5840ead",
+  "guide_commit": "76de885",
+  "site_source_commit": "19863bc8d894cf6f73d88a700ab2e9bec469afd2",
+  "deployment_id": "appgdep_6b35f3e0c2588191b9a9c811efb7b73e",
+  "deployment_status": "succeeded",
+  "normal_loading": [
+    "EarthWild Loading",
+    "Monotonic artwork progress bar",
+    "Help button"
+  ],
+  "help_options": [
+    "Retry loading",
+    "Wi-Fi",
+    "Previous version when available",
+    "Back to loading"
+  ],
+  "wireless_repair_delivery_retained": true,
+  "save_partitions_changed": false,
+  "hardware_playtest": "Not connected; verification used actual LVGL pointer input, production asset blobs and the native watch build.",
+  "tests": [
+    "Loading bar reflects verified artwork/download progress, preserves high-water mark across redraw and lower repeated counts, reserves final phase for game startup",
+    "Actual pointer opens Help and returns during verification; Wi-Fi/Retry disabled while verification owns storage; keyboard/scan/recovery remain usable afterward",
+    "Battery-powered no-USB artwork setup, unchanged synthetic game data, dark overnight boot and retained display sleep behavior passed",
+    "Native SD build, signed repair package, legacy-client payload bounds and full566 startup pin passed",
+    "Both guides rebuilt, checked and affected pages reviewed",
+    "Anonymous live signature, complete firmware SHA-256, repair preflight and full startup graphics indexes verified"
+  ]
+}
