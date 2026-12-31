@@ -66,3 +66,22 @@ with tempfile.TemporaryDirectory()as d:
  p=Path(d);(p/'test.cpp').write_text(code)
  subprocess.run(['clang++','-std=c++17','-Wall','-Wextra','-Werror','-fsanitize=undefined','-I'+str(root/'runtime'),str(p/'test.cpp'),'-o',str(p/'test')],check=True)
  subprocess.run([str(p/'test')],check=True)
+ # Diagnostic builds must inspect the device's retained SDK record before RAM
+ # station storage is selected, even when the modern journal already loaded.
+ diagnostic=code[:code.index('void test(){')]
+ diagnostic=diagnostic.replace('NetworkStatus status{};', '''NetworkStatus status{};WifiCredential retainedLegacy;const WifiCredential* credentialProbe=nullptr;
+bool retainedLegacyExists=false,legacyVerified=false,legacyAdoptionPending=false,legacyAdopted=false;''')
+ diagnostic=diagnostic.replace('int esp_wifi_get_config(int,wifi_config_t*){++legacyReads;return -1;}', '''int esp_wifi_get_config(int,wifi_config_t* cfg){++legacyReads;std::memcpy(cfg->sta.ssid,"Synthetic",9);std::memcpy(cfg->sta.password,"factory-secret",14);return ESP_OK;}''')
+ diagnostic=diagnostic.replace('int esp_wifi_set_storage(int){return pass()?ESP_OK:-1;}', '''int esp_wifi_set_storage(int){assert(legacyReads==1&&retainedLegacyExists&&!std::strcmp(retainedLegacy.password,"factory-secret"));return pass()?ESP_OK:-1;}''')
+ diagnostic=diagnostic.replace('void cleanupNetworkInit(){',take('void captureLegacyCredential(')+'\nvoid cleanupNetworkInit(){')
+ diagnostic+=r'''
+void test(){
+ fail=0;phase=0;assert(network_init());assert(retainedLegacyExists&&!std::strcmp(retainedLegacy.ssid,"Synthetic")&&!std::strcmp(retainedLegacy.password,"factory-secret"));assert(!std::strcmp(savedWifi.rows[0].password,"fixture-secret")&&!writes);assert(network_init()&&legacyReads==1);cleanupNetworkInit();assert(!retainedLegacyExists&&!retainedLegacy.password[0]&&!credentialProbe);
+ puts("PASS diagnostic init captures retained SDK credential before RAM storage without changing modern journal; initialized call is idempotent and cleanup wipes retained candidate");
+}
+}
+int main(){hw::test();}
+'''
+ (p/'diag.cpp').write_text(diagnostic)
+ subprocess.run(['clang++','-std=c++17','-DHW_USB_DIAGNOSTICS=1','-Wall','-Wextra','-Werror','-fsanitize=undefined','-I'+str(root/'runtime'),str(p/'diag.cpp'),'-o',str(p/'diag')],check=True)
+ subprocess.run([str(p/'diag')],check=True)

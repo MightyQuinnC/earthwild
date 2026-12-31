@@ -16,6 +16,7 @@
 #include "../runtime/item_catalog.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hearthwild_ui.hpp"
+#include "wifi_input_validation.hpp"
 #include "generated/assets.h"
 #include "generated/mood-assets.h"
 #include "generated/player-assets.h"
@@ -332,10 +333,14 @@ struct Context {
   unsigned lastPetFrame = 0;
   lv_obj_t *wifiSsid = nullptr;
   lv_obj_t *wifiPassword = nullptr, *wifiStatus = nullptr;
+  lv_obj_t *wifiErrorLabel=nullptr,*wifiKeyboard=nullptr;int wifiKeyboardY=0,wifiKeyboardHeight=0;
+  lv_keyboard_mode_t wifiSsidMode=LV_KEYBOARD_MODE_TEXT_LOWER,wifiPasswordMode=LV_KEYBOARD_MODE_TEXT_LOWER,playerNameMode=LV_KEYBOARD_MODE_TEXT_LOWER;
+  int32_t wifiSsidCursor=LV_TEXTAREA_CURSOR_LAST,wifiPasswordCursor=LV_TEXTAREA_CURSOR_LAST,playerNameCursor=LV_TEXTAREA_CURSOR_LAST;
+  lv_obj_t* playerNameKeyboard=nullptr;
   lv_obj_t *artworkStatusLabel=nullptr;unsigned artworkStatusAt=0;
-  char wifiName[33]{}, wifiSecret[64]{};
+  char wifiName[33]{}, wifiSecret[65]{}, wifiError[80]{};
   unsigned wifiPage=0,wifiView=0,wifiSelected=0;
-  bool wifiHidden=false;UiWifiSaved wifiSaved{};UiWifiStatus wifiManagerStatus{};
+  bool wifiHidden=false,wifiSecured=false;UiWifiSaved wifiSaved{};UiWifiStatus wifiManagerStatus{};
   bool wifiPicking=false, wifiChosen=false, wifiTyping=false; UiWifiScan wifiScan{};
   bool wifiSubmitted = false, wifiEditingPassword = false, wifiSavedView=false, wifiUseManual=false;
   UiBattery battery{};
@@ -2273,20 +2278,28 @@ void draw_clock(lv_obj_t *p) {
   }
   button(p, LV_SYMBOL_OK, 76, 205, 176, 42, Command::ClockSave);
 }
+void capture_wifi_input();
 void keyboard_event(lv_event_t *e) {
   if(g.ioBusy)return;
   auto *keyboard = static_cast<lv_obj_t *>(lv_event_get_user_data(e));
   if (lv_event_get_code(e) == LV_EVENT_FOCUSED) {
     auto *target = static_cast<lv_obj_t *>(lv_event_get_target(e));
+    capture_wifi_input();
     g.wifiEditingPassword = target == g.wifiPassword;
     lv_keyboard_set_textarea(keyboard, target);
+    lv_keyboard_set_mode(keyboard,g.wifiEditingPassword?g.wifiPasswordMode:g.wifiSsidMode);
   }
 }
 void capture_wifi_input() {
-  if (g.wifiSsid)
+  if(g.wifiKeyboard){const auto mode=lv_keyboard_get_mode(g.wifiKeyboard);const auto* target=lv_keyboard_get_textarea(g.wifiKeyboard);if(target==g.wifiSsid)g.wifiSsidMode=mode;else if(target==g.wifiPassword)g.wifiPasswordMode=mode;}
+  if (g.wifiSsid){
     std::snprintf(g.wifiName, sizeof(g.wifiName), "%s", lv_textarea_get_text(g.wifiSsid));
-  if (g.wifiPassword)
+    g.wifiSsidCursor=lv_textarea_get_cursor_pos(g.wifiSsid);
+  }
+  if (g.wifiPassword){
     std::snprintf(g.wifiSecret, sizeof(g.wifiSecret), "%s", lv_textarea_get_text(g.wifiPassword));
+    g.wifiPasswordCursor=lv_textarea_get_cursor_pos(g.wifiPassword);
+  }
 }
 void forget_wifi_input() {
   std::memset(g.wifiName, 0, sizeof(g.wifiName));
@@ -2294,6 +2307,26 @@ void forget_wifi_input() {
   g.wifiSubmitted = g.wifiEditingPassword = false;
   g.wifiPicking=g.wifiChosen=g.wifiTyping=g.wifiSavedView=g.wifiUseManual=false;
   g.wifiView=g.wifiPage=0;g.wifiHidden=false;
+  g.wifiSecured=false;g.wifiError[0]=0;
+  g.wifiSsidMode=g.wifiPasswordMode=LV_KEYBOARD_MODE_TEXT_LOWER;g.wifiSsidCursor=g.wifiPasswordCursor=LV_TEXTAREA_CURSOR_LAST;
+}
+int wifi_saved_index(const char* name){
+  if(!g.hooks.wifi_saved_networks)return -1;
+  const auto saved=g.hooks.wifi_saved_networks();
+  for(unsigned i=0;i<saved.count;++i)if(!std::strcmp(saved.rows[i].ssid,name))return int(i);
+  return -1;
+}
+void wifi_input_reject(const char* error){
+  std::snprintf(g.wifiError,sizeof(g.wifiError),"%s",error);
+  g.wifiSubmitted=false;
+  // Error feedback must not recreate an editor or lose its active key/focus.
+  // Reserve a small message strip by resizing the existing keyboard in place.
+  if(g.wifiPassword&&g.wifiKeyboard&&lv_obj_is_valid(g.wifiPassword)&&lv_obj_is_valid(g.wifiKeyboard)){
+    if(!g.wifiErrorLabel){g.wifiErrorLabel=label(lv_obj_get_parent(g.wifiKeyboard),"",0,g.wifiKeyboardY,g.wifiTyping&&!g.hooks.wifi_status?360:328,0xf4a59a);lv_obj_set_style_text_font(g.wifiErrorLabel,&lv_font_montserrat_14,0);lv_obj_set_height(g.wifiErrorLabel,36);lv_label_set_long_mode(g.wifiErrorLabel,LV_LABEL_LONG_WRAP);}
+    lv_label_set_text(g.wifiErrorLabel,g.wifiError);
+    lv_obj_set_y(g.wifiKeyboard,g.wifiKeyboardY+40);lv_obj_set_height(g.wifiKeyboard,g.wifiKeyboardHeight-40);
+  }else g.dirty=true;
+  cue(UiCue::Error);
 }
 void update_wifi_status() {
   if (!g.wifiStatus)
@@ -2499,11 +2532,12 @@ void draw_wifi(lv_obj_t *p) {
   lv_textarea_set_max_length(g.wifiSsid, 32);
   lv_textarea_set_placeholder_text(g.wifiSsid, "Wi-Fi name");
   lv_textarea_set_text(g.wifiSsid, g.wifiName);
+  lv_textarea_set_cursor_pos(g.wifiSsid,g.wifiSsidCursor);
   }
   if(g.hooks.wifi_status&&g.wifiTyping&&!g.wifiEditingPassword){
     lv_obj_set_pos(g.wifiSsid,0,0);lv_obj_set_size(g.wifiSsid,240,56);
     button(p,"B",248,0,80,56,Command::WifiBack);
-    auto* kb=lv_keyboard_create(p);lv_obj_set_pos(kb,0,64);lv_obj_set_size(kb,328,336);configure_large_keyboard(kb);lv_keyboard_set_textarea(kb,g.wifiSsid);return;
+    auto* kb=lv_keyboard_create(p);g.wifiKeyboard=kb;lv_obj_set_align(kb,LV_ALIGN_TOP_LEFT);lv_obj_set_pos(kb,0,64);lv_obj_set_size(kb,328,336);configure_large_keyboard(kb);lv_keyboard_set_mode(kb,g.wifiSsidMode);lv_keyboard_set_textarea(kb,g.wifiSsid);return;
   }
   g.wifiPassword = lv_textarea_create(p);
   lv_obj_set_pos(g.wifiPassword, g.wifiTyping?0:3, g.wifiChosen?0:60);
@@ -2511,16 +2545,23 @@ void draw_wifi(lv_obj_t *p) {
   lv_textarea_set_one_line(g.wifiPassword, true);
   lv_obj_set_height(g.wifiPassword,g.wifiTyping?56:52);
   lv_textarea_set_password_mode(g.wifiPassword, true);
-  lv_textarea_set_max_length(g.wifiPassword, 63);
+  lv_textarea_set_max_length(g.wifiPassword, 64);
   lv_textarea_set_placeholder_text(g.wifiPassword, "Password");
   lv_textarea_set_text(g.wifiPassword, g.wifiSecret);
+  lv_textarea_set_cursor_pos(g.wifiPassword,g.wifiPasswordCursor);
   if(g.hooks.wifi_status&&g.wifiTyping)button(p,"B",248,0,80,56,Command::WifiBack);
   else button(p, "Join", g.wifiTyping?278:246, g.wifiChosen?0:60, g.wifiTyping?82:77, g.wifiTyping?56:52, Command::WifiConnect);
   auto *kb = lv_keyboard_create(p);
+  g.wifiKeyboard=kb;
   lv_obj_set_align(kb, LV_ALIGN_TOP_LEFT);
-  lv_obj_set_pos(kb, 0, g.wifiTyping?64:g.wifiChosen?60:118);
-  lv_obj_set_size(kb, g.wifiTyping?(g.hooks.wifi_status?328:360):328, g.wifiTyping?(g.hooks.wifi_status?336:376):g.wifiChosen?252:194);
+  const int keyboardY=g.wifiTyping?64:g.wifiChosen?60:118;
+  g.wifiKeyboardY=keyboardY;g.wifiKeyboardHeight=g.wifiTyping?(g.hooks.wifi_status?336:376):g.wifiChosen?252:194;
+  const int errorHeight=g.wifiError[0]?40:0;
+  if(errorHeight){g.wifiErrorLabel=label(p,g.wifiError,0,keyboardY,g.wifiTyping&&!g.hooks.wifi_status?360:328,0xf4a59a);lv_obj_set_style_text_font(g.wifiErrorLabel,&lv_font_montserrat_14,0);lv_obj_set_height(g.wifiErrorLabel,36);lv_label_set_long_mode(g.wifiErrorLabel,LV_LABEL_LONG_WRAP);}
+  lv_obj_set_pos(kb, 0, keyboardY+errorHeight);
+  lv_obj_set_size(kb, g.wifiTyping?(g.hooks.wifi_status?328:360):328,g.wifiKeyboardHeight-errorHeight);
   configure_large_keyboard(kb);
+  lv_keyboard_set_mode(kb,g.wifiEditingPassword?g.wifiPasswordMode:g.wifiSsidMode);
   lv_keyboard_set_textarea(kb, g.wifiEditingPassword ? g.wifiPassword : g.wifiSsid);
   if(g.wifiSsid)lv_obj_add_event_cb(g.wifiSsid, keyboard_event, LV_EVENT_FOCUSED, kb);
   lv_obj_add_event_cb(g.wifiPassword, keyboard_event, LV_EVENT_FOCUSED, kb);
@@ -2609,10 +2650,11 @@ void draw_setup() {
     lv_textarea_set_max_length(g.playerNameInput,19);
     lv_textarea_set_placeholder_text(g.playerNameInput,*g.setupError?"Enter your name":"Your name");
     lv_textarea_set_text(g.playerNameInput,draft.playerName);
+    lv_textarea_set_cursor_pos(g.playerNameInput,g.playerNameCursor);
     if(*g.setupError)lv_obj_set_style_border_color(g.playerNameInput,lv_color_hex(0xf07475),0);
     button(g.root,g.setupSingle?"Save":"Next",288,4,76,56,Command::SetupNext);
-    auto* kb=lv_keyboard_create(g.root);lv_obj_set_align(kb,LV_ALIGN_TOP_LEFT);lv_obj_set_pos(kb,4,68);lv_obj_set_size(kb,360,376);
-    configure_large_keyboard(kb);lv_keyboard_set_textarea(kb,g.playerNameInput);return;
+    auto* kb=lv_keyboard_create(g.root);g.playerNameKeyboard=kb;lv_obj_set_align(kb,LV_ALIGN_TOP_LEFT);lv_obj_set_pos(kb,4,68);lv_obj_set_size(kb,360,376);
+    configure_large_keyboard(kb);lv_keyboard_set_mode(kb,g.playerNameMode);lv_keyboard_set_textarea(kb,g.playerNameInput);return;
   }
   const char* titles[]={"Wi-Fi","Choose your character","Your name","Today's date","Local time","Time zone","Daylight saving","Bedtime","Wake-up time","Your birthday","Sound","Ready for adventure"};
   label(g.root,titles[static_cast<unsigned>(g.setupStep)],12,16,344);
@@ -4409,9 +4451,12 @@ void render() {
     g.mapScrollY = lv_obj_get_scroll_y(g.mapViewport);
   }
   capture_wifi_input();
-  if (g.playerNameInput)
+  if (g.playerNameInput){
     std::snprintf(g.setupDraft.playerName, sizeof(g.setupDraft.playerName), "%s",
                   lv_textarea_get_text(g.playerNameInput));
+    g.playerNameCursor=lv_textarea_get_cursor_pos(g.playerNameInput);
+    if(g.playerNameKeyboard)g.playerNameMode=lv_keyboard_get_mode(g.playerNameKeyboard);
+  }
   if(g.petNameInput){std::snprintf(g.renameDraft,sizeof(g.renameDraft),"%s",lv_textarea_get_text(g.petNameInput));g.petNameCursor=lv_textarea_get_cursor_pos(g.petNameInput);}
   for(auto& bar:g.careBars)bar=nullptr;
   for(auto& text:g.careLabels)text=nullptr;
@@ -4428,10 +4473,10 @@ void render() {
   trim_sd_scenes(2);
   #endif
   art::trim_town_cache(8);art::trim_silver_cache(3);art::trim_mood_cache(24);art::trim_nythera_cache(6);
-  g.playerNameInput = nullptr;
+  g.playerNameInput = g.playerNameKeyboard = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
-  g.wifiSsid = g.wifiPassword = g.wifiStatus = g.wifiNextLabel = nullptr;g.artworkStatusLabel=nullptr;
+  g.wifiSsid = g.wifiPassword = g.wifiStatus = g.wifiNextLabel = g.wifiErrorLabel = g.wifiKeyboard = nullptr;g.artworkStatusLabel=nullptr;
   if(!g.titleDismissed){draw_title();return;}
   if (g.setupActive) {
     draw_setup();
@@ -5765,19 +5810,19 @@ void command(Command c, int a, int b) {
     g.dirty = true;
     break;
   case Command::WifiScan:
-    capture_wifi_input();g.wifiSavedView=false;g.wifiPicking=true;g.wifiPage=0;
+    capture_wifi_input();g.wifiError[0]=0;g.wifiSavedView=false;g.wifiPicking=true;g.wifiPage=0;
     if(g.hooks.wifi_scan)g.hooks.wifi_scan();
     g.dirty=true;break;
   case Command::WifiManual:
-    g.wifiPicking=false;g.wifiChosen=false;g.wifiUseManual=true;g.wifiView=0;
+    g.wifiPicking=false;g.wifiChosen=false;g.wifiUseManual=true;g.wifiView=0;g.wifiSecured=false;g.wifiError[0]=0;
     if(g.hooks.wifi_status){g.wifiTyping=true;g.wifiEditingPassword=false;g.wifiHidden=true;g.wifiName[0]=g.wifiSecret[0]=0;}g.dirty=true;break;
   case Command::WifiChoose:
     if(a>=0 && a<g.wifiScan.count){
-      g.wifiUseManual=false;g.wifiHidden=false;
+      g.wifiUseManual=false;g.wifiHidden=false;g.wifiSecured=g.wifiScan.rows[a].secured;g.wifiError[0]=0;
       std::snprintf(g.wifiName,sizeof(g.wifiName),"%s",g.wifiScan.rows[a].ssid);
       std::memset(g.wifiSecret,0,sizeof(g.wifiSecret));g.wifiEditingPassword=true;
       g.wifiPicking=false;g.wifiChosen=true;g.wifiTyping=true;g.dirty=true;
-      if(g.hooks.wifi_saved_networks&&g.hooks.wifi_connect_saved){const auto saved=g.hooks.wifi_saved_networks();for(unsigned i=0;i<saved.count;++i)if(!std::strcmp(saved.rows[i].ssid,g.wifiName)){if(!g.hooks.wifi_connect_saved(i))cue(UiCue::Error);g.wifiChosen=g.wifiTyping=false;g.wifiSubmitted=true;g.wifiView=0;break;}}
+      if(g.hooks.wifi_saved_networks&&g.hooks.wifi_connect_saved){const int saved=wifi_saved_index(g.wifiName);if(saved>=0){if(g.hooks.wifi_connect_saved(unsigned(saved))){g.wifiChosen=g.wifiTyping=false;g.wifiSubmitted=true;g.wifiView=0;}else wifi_input_reject("Request busy. Password kept. Try again.");}}
       const char* saved=g.hooks.wifi_saved_ssid?g.hooks.wifi_saved_ssid():"";
       if(!g.hooks.wifi_status&&saved&&*saved&&!std::strcmp(saved,g.wifiName)&&g.hooks.wifi_reconnect){
         g.hooks.wifi_reconnect();g.wifiChosen=g.wifiTyping=false;g.wifiSubmitted=true;
@@ -5799,18 +5844,26 @@ void command(Command c, int a, int b) {
   case Command::WifiForgetConfirm:if(g.hooks.wifi_forget_saved&&!g.hooks.wifi_forget_saved(g.wifiSelected))cue(UiCue::Error);g.wifiView=1;g.dirty=true;break;
   case Command::WifiPage:wifi_swipe(a<0?LV_DIR_RIGHT:LV_DIR_LEFT);break;
   case Command::WifiPasswordEdit:{
-    if(g.hooks.wifi_status&&g.wifiView==2&&g.wifiSelected<g.wifiSaved.count){const auto& row=g.wifiSaved.rows[g.wifiSelected];std::snprintf(g.wifiName,sizeof(g.wifiName),"%s",row.ssid);g.wifiHidden=row.hidden;g.wifiSecret[0]=0;g.wifiUseManual=false;g.wifiChosen=g.wifiTyping=g.wifiEditingPassword=true;g.wifiSavedView=false;g.dirty=true;break;}
+    if(g.hooks.wifi_status&&g.wifiView==2&&g.wifiSelected<g.wifiSaved.count){const auto& row=g.wifiSaved.rows[g.wifiSelected];std::snprintf(g.wifiName,sizeof(g.wifiName),"%s",row.ssid);g.wifiHidden=row.hidden;g.wifiSecured=row.secured;g.wifiSecret[0]=g.wifiError[0]=0;g.wifiUseManual=false;g.wifiChosen=g.wifiTyping=g.wifiEditingPassword=true;g.wifiSavedView=false;g.dirty=true;break;}
     const char* saved=g.hooks.wifi_saved_ssid?g.hooks.wifi_saved_ssid():"";
     if(!saved||!*saved)break;
     std::snprintf(g.wifiName,sizeof(g.wifiName),"%s",saved);std::memset(g.wifiSecret,0,sizeof(g.wifiSecret));
+    g.wifiSecured=true;g.wifiError[0]=0;
     g.wifiChosen=g.wifiTyping=g.wifiEditingPassword=true;g.wifiSavedView=false;g.dirty=true;break;
   }
   case Command::WifiConnect:
     if (g.hooks.wifi_setup_available && (g.hooks.wifi_save_network||g.hooks.wifi_join||g.hooks.wifi_connect) && g.wifiPassword &&
         (g.wifiChosen?g.wifiName[0]:(g.wifiSsid&&*lv_textarea_get_text(g.wifiSsid)))) {
       capture_wifi_input();
-      if(g.hooks.wifi_save_network){if(!g.hooks.wifi_save_network(g.wifiName,g.wifiSecret,g.wifiHidden,true)){cue(UiCue::Error);update_wifi_status();break;}}
-      else if(g.hooks.wifi_join){if(!g.hooks.wifi_join(g.wifiName,g.wifiSecret)){cue(UiCue::Error);update_wifi_status();break;}}
+      const int savedIndex=wifi_saved_index(g.wifiName);
+      const char* legacySaved=g.hooks.wifi_saved_ssid?g.hooks.wifi_saved_ssid():"";
+      const bool existing=savedIndex>=0||(legacySaved&&*legacySaved&&!std::strcmp(legacySaved,g.wifiName));
+      if(const auto* error=hw::wifiInputPasswordError(g.wifiSecret,g.wifiSecured&&!existing)){wifi_input_reject(error);break;}
+      g.wifiError[0]=0;
+      if(!g.wifiSecret[0]&&savedIndex>=0&&g.hooks.wifi_connect_saved){if(!g.hooks.wifi_connect_saved(unsigned(savedIndex))){wifi_input_reject("Request busy. Password kept. Try again.");break;}}
+      else if(!g.wifiSecret[0]&&existing&&g.hooks.wifi_reconnect){if(!g.hooks.wifi_reconnect()){wifi_input_reject("Request busy. Password kept. Try again.");break;}}
+      else if(g.hooks.wifi_save_network){if(!g.hooks.wifi_save_network(g.wifiName,g.wifiSecret,g.wifiHidden,true)){wifi_input_reject("Request busy. Password kept. Try again.");break;}}
+      else if(g.hooks.wifi_join){if(!g.hooks.wifi_join(g.wifiName,g.wifiSecret)){wifi_input_reject("Request busy. Password kept. Try again.");break;}}
       else g.hooks.wifi_connect(g.wifiName, g.wifiSecret);
       g.wifiSubmitted = true;
       g.wifiTyping=false;
@@ -5823,6 +5876,7 @@ void command(Command c, int a, int b) {
       cue(UiCue::Error);
     break;
   case Command::WifiBack:
+    g.wifiError[0]=0;
     if(g.hooks.wifi_status&&(g.wifiView||g.wifiPicking||g.wifiChosen||g.wifiTyping||g.wifiUseManual)){
       capture_wifi_input();g.wifiSsid=g.wifiPassword=nullptr;g.wifiTyping=g.wifiChosen=g.wifiUseManual=g.wifiPicking=false;
       if(g.wifiView==3)g.wifiView=2;else if(g.wifiView==2)g.wifiView=1;else g.wifiView=0;g.dirty=true;break;
@@ -6120,11 +6174,130 @@ void hw_ui_init(State *state, UiHooks hooks) {
   if(state&&!state->settings.setupComplete&&hooks.opening_phase){g.introShown=true;if(!hooks.show_title)begin_setup();}
   render();
 }
-void hw_ui_refresh() { g.dirty = true; }
+void hw_ui_refresh() {
+  // Network/progress and Link notifications are cosmetic while typing. Keep
+  // the actual editor, selected key map and cursor alive until it is closed.
+  if(g.wifiSsid||g.wifiPassword||g.playerNameInput||g.petNameInput)return;
+  g.dirty = true;
+}
 void hw_ui_artwork_ready(){
   if(g.s&&g.displayAwake&&g.titleDismissed&&!g.setupActive&&!opening_active()&&g.panel==Panel::None&&!g.listening&&!g.growthUntil&&!g.s->pendingRecruitId&&g.s->battle.phase==BattlePhase::None)g.dirty=true;
 }
 UiPerformance hw_ui_performance(){return g.performance;}
+#ifdef HW_USB_DIAGNOSTICS
+bool ui_pointer_held();
+unsigned hw_ui_usb_diagnostic_blocks(){
+  unsigned blocks=0;
+  const bool validRoot=g.root&&lv_obj_is_valid(g.root);
+  if(!g.s||!validRoot||(validRoot&&lv_obj_get_screen(g.root)!=lv_screen_active()))blocks|=UiUsbSurface;
+  if(!g.displayAwake)blocks|=UiUsbDisplay;
+  if(g.setupActive||(g.s&&(!g.s->settings.setupComplete||opening_active())))blocks|=UiUsbSetupStory;
+  if(g.listening||g.noticeOpen||g.resetConfirm||g.restConfirm)blocks|=UiUsbNoticeVoice;
+  if(g.growthUntil||g.levels.count||g.postBattleId||(g.s&&g.s->pendingRecruitId))blocks|=UiUsbGrowthRewards;
+  if(g.s&&(any_battle()||g.s->event.type!=EncounterType::None))blocks|=UiUsbBattleEvent;
+  if(g.s&&(party_sleeping()||g.s->sleepy))blocks|=UiUsbSleeping;
+  if(g.ioBusy)blocks|=UiUsbIo;
+  if(g.inputPending||g.encounterTouchId||g.battleTouchId||g.gestureClaimed||g.petGestureLatched||(validRoot&&ui_pointer_held()))blocks|=UiUsbInput;
+  if(g.pathCursor!=g.pathCount||g.arrival!=Context::Arrival::None)blocks|=UiUsbPath;
+  if(g.dirty||g.renderedPanel!=g.panel)blocks|=UiUsbRender;
+  if(!g.hooks.responsive_input)blocks|=UiUsbNotQueued;
+  return blocks;
+}
+namespace {
+bool usb_diagnostic_idle_context(){
+  return g.s&&g.root&&lv_obj_is_valid(g.root)&&
+    lv_obj_get_screen(g.root)==lv_screen_active()&&g.displayAwake&&
+    g.hooks.responsive_input&&g.s->settings.setupComplete&&!g.setupActive&&
+    !opening_active()&&!g.listening&&!g.noticeOpen&&!g.resetConfirm&&!g.restConfirm&&
+    !g.growthUntil&&!g.levels.count&&!g.postBattleId&&!g.s->pendingRecruitId&&
+    !any_battle()&&g.s->event.type==EncounterType::None&&!party_sleeping()&&
+    !g.s->sleepy&&!g.ioBusy&&!g.inputPending&&!g.encounterTouchId&&!g.battleTouchId&&
+    !g.gestureClaimed&&!g.petGestureLatched&&!ui_pointer_held()&&
+    g.pathCursor==g.pathCount&&g.arrival==Context::Arrival::None&&
+    !g.dirty&&g.renderedPanel==g.panel;
+}
+bool usb_diagnostic_test_panel(Panel panel){
+  return panel==Panel::Monster||panel==Panel::Bag||panel==Panel::Settings||panel==Panel::Map;
+}
+lv_obj_t* usb_diagnostic_control(lv_obj_t* object,Command command,int a){
+  if(!object||lv_obj_has_flag(object,LV_OBJ_FLAG_HIDDEN)||lv_obj_has_state(object,LV_STATE_DISABLED))return nullptr;
+  for(unsigned i=0;i<lv_obj_get_event_count(object);++i){
+    auto* descriptor=lv_obj_get_event_dsc(object,i);
+    if(lv_event_dsc_get_cb(descriptor)!=event)continue;
+    const auto* binding=static_cast<const Binding*>(lv_event_dsc_get_user_data(descriptor));
+    if(binding&&binding->command==command&&binding->a==a&&binding->owner==g.panel)return object;
+  }
+  for(unsigned i=0;i<lv_obj_get_child_count(object);++i)
+    if(auto* found=usb_diagnostic_control(lv_obj_get_child(object,i),command,a))return found;
+  return nullptr;
+}
+}
+bool hw_ui_usb_diagnostic_safe(){
+  return usb_diagnostic_idle_context()&&g.titleDismissed&&
+    (g.panel==Panel::None||usb_diagnostic_test_panel(g.panel));
+}
+bool hw_ui_usb_diagnostic_nav(const char* name){
+  if(!name)return false;
+  Command action=Command::Navigate;int argument=0;
+  if(!std::strcmp(name,"start")){
+    if(!usb_diagnostic_idle_context()||g.titleDismissed||g.panel!=Panel::None)return false;
+    action=Command::TitleContinue;
+  }else{
+    if(!hw_ui_usb_diagnostic_safe())return false;
+    if(!std::strcmp(name,"team")){if(!g.s->partyCount)return false;argument=0;}
+    else if(!std::strcmp(name,"bag"))argument=1;
+    else if(!std::strcmp(name,"settings"))argument=3;
+    else if(!std::strcmp(name,"map"))argument=4;
+    else if(!std::strcmp(name,"back")){
+      // B on adventure can walk out of town or stop camping. Only close a
+      // read-only test page whose complete history is the adventure screen.
+      if(!usb_diagnostic_test_panel(g.panel)||g.historyCount!=1||g.history[0].panel!=Panel::None)return false;
+      action=Command::Back;
+    }else return false;
+  }
+  auto* target=usb_diagnostic_control(g.root,action,argument);
+  if(!target)return false;
+  lv_obj_send_event(target,LV_EVENT_CLICKED,nullptr);
+  return g.inputPending&&g.pendingInput.command==action&&g.pendingInput.a==argument;
+}
+const char* hw_ui_usb_diagnostic_panel(){
+  if(!g.s||!g.root)return "uninitialized";
+  if(!g.titleDismissed)return "title";
+  if(g.setupActive)return "setup";
+  if(g.growthUntil)return "growth";
+  if(any_battle())return "battle";
+  if(opening_active())return "opening";
+  switch(g.panel){
+    case Panel::None:return "adventure";
+    case Panel::Monster:return "team";
+    case Panel::Bag:return "bag";
+    case Panel::Settings:return "settings";
+    case Panel::Map:return "map";
+#define HW_USB_PANEL_NAME(name) case Panel::name:return #name;
+    HW_USB_PANEL_NAME(HearthFriend) HW_USB_PANEL_NAME(HearthGuide) HW_USB_PANEL_NAME(Desk) HW_USB_PANEL_NAME(BirthdayAlbum)
+    HW_USB_PANEL_NAME(Rename) HW_USB_PANEL_NAME(Nearby) HW_USB_PANEL_NAME(Care) HW_USB_PANEL_NAME(Roster)
+    HW_USB_PANEL_NAME(BagItems) HW_USB_PANEL_NAME(Book) HW_USB_PANEL_NAME(Directions) HW_USB_PANEL_NAME(Clock)
+    HW_USB_PANEL_NAME(Wifi) HW_USB_PANEL_NAME(Updates) HW_USB_PANEL_NAME(CompatibilityList) HW_USB_PANEL_NAME(PairChoose)
+    HW_USB_PANEL_NAME(Pair) HW_USB_PANEL_NAME(Inheritance) HW_USB_PANEL_NAME(Shop) HW_USB_PANEL_NAME(Journal)
+    HW_USB_PANEL_NAME(Dialogue) HW_USB_PANEL_NAME(Spells) HW_USB_PANEL_NAME(Items) HW_USB_PANEL_NAME(Travel)
+    HW_USB_PANEL_NAME(Games) HW_USB_PANEL_NAME(Playtime) HW_USB_PANEL_NAME(Eating) HW_USB_PANEL_NAME(Berry)
+    HW_USB_PANEL_NAME(Memory) HW_USB_PANEL_NAME(Diagnostics) HW_USB_PANEL_NAME(Party) HW_USB_PANEL_NAME(Event)
+    HW_USB_PANEL_NAME(Quest) HW_USB_PANEL_NAME(Arena) HW_USB_PANEL_NAME(Targets) HW_USB_PANEL_NAME(Abilities)
+    HW_USB_PANEL_NAME(ReplaceSpell) HW_USB_PANEL_NAME(Quests) HW_USB_PANEL_NAME(FamilyTree) HW_USB_PANEL_NAME(ColdStable)
+    HW_USB_PANEL_NAME(Birthday) HW_USB_PANEL_NAME(BagActions) HW_USB_PANEL_NAME(BagGive) HW_USB_PANEL_NAME(BagDelete)
+    HW_USB_PANEL_NAME(MapInfo) HW_USB_PANEL_NAME(StableKeeper) HW_USB_PANEL_NAME(StableSelect) HW_USB_PANEL_NAME(StableSwap)
+    HW_USB_PANEL_NAME(HomeKitchen) HW_USB_PANEL_NAME(CookRecipe) HW_USB_PANEL_NAME(Cookbook) HW_USB_PANEL_NAME(Inn)
+    HW_USB_PANEL_NAME(Display) HW_USB_PANEL_NAME(HomeChest) HW_USB_PANEL_NAME(ChestAmount) HW_USB_PANEL_NAME(ShopAmount)
+    HW_USB_PANEL_NAME(LarkMap) HW_USB_PANEL_NAME(LarkConfirm) HW_USB_PANEL_NAME(TravelerShow) HW_USB_PANEL_NAME(BreedPreview)
+    HW_USB_PANEL_NAME(Eggs) HW_USB_PANEL_NAME(Egg) HW_USB_PANEL_NAME(EggBlessConfirm) HW_USB_PANEL_NAME(Shrine)
+    HW_USB_PANEL_NAME(LinkQuest) HW_USB_PANEL_NAME(LinkTeach) HW_USB_PANEL_NAME(LinkHowTo) HW_USB_PANEL_NAME(BreedingGifts)
+    HW_USB_PANEL_NAME(SpellDecision) HW_USB_PANEL_NAME(SkillDetail) HW_USB_PANEL_NAME(DexEntry) HW_USB_PANEL_NAME(LevelUp)
+    HW_USB_PANEL_NAME(BattleRewards)
+#undef HW_USB_PANEL_NAME
+  }
+  return "unknown";
+}
+#endif
 bool hw_ui_encounter_contact_pending(std::uint32_t eventId){return g.s&&eventId&&g.encounterTouchId==eventId&&g.panel==Panel::Event&&g.s->event.id==eventId;}
 bool hw_ui_battle_contact_pending(std::uint32_t battleId){return g.s&&battleId&&g.battleTouchId==battleId&&g.panel==Panel::None&&g.s->battle.id==battleId;}
 void hw_ui_process_input(){

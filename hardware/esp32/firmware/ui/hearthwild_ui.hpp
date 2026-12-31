@@ -154,6 +154,31 @@ void hw_ui_refresh();
 void hw_ui_artwork_ready();
 struct UiPerformance {std::uint32_t accepted=0,stale=0,maxCallbackUs=0,maxQueueUs=0,maxCommandUs=0,maxRenderUs=0,renders=0,storageYields=0;};
 UiPerformance hw_ui_performance();
+#ifdef HW_USB_DIAGNOSTICS
+// Temporary on-device UI checks only. Caller owns the GUI lock. Navigation
+// clicks existing controls and queues their normal handlers; it never ticks
+// the game, enters setup, or exposes labels, names, or network credentials.
+bool hw_ui_usb_diagnostic_nav(const char *name);
+const char *hw_ui_usb_diagnostic_panel();
+bool hw_ui_usb_diagnostic_safe();
+enum UiUsbDiagnosticBlock : unsigned {
+  UiUsbSurface=1u<<0, // Missing State/root, invalid object, or another active screen.
+  UiUsbDisplay=1u<<1, // Display is asleep.
+  UiUsbSetupStory=1u<<2, // Setup incomplete/active or opening story active.
+  UiUsbNoticeVoice=1u<<3, // Listening, notice, reset or rest confirmation.
+  UiUsbGrowthRewards=1u<<4, // Growth/level/reward/recruit flow pending.
+  UiUsbBattleEvent=1u<<5, // Battle or walking encounter active.
+  UiUsbSleeping=1u<<6, // Party sleeping or bedtime state active.
+  UiUsbIo=1u<<7, // Unlocked storage interval active.
+  UiUsbInput=1u<<8, // Queued input/contact, gesture latch, or held pointer.
+  UiUsbPath=1u<<9, // Town path or arrival interaction pending.
+  UiUsbRender=1u<<10, // Dirty scene or requested panel not yet rendered.
+  UiUsbNotQueued=1u<<11 // Responsive queued input hook disabled.
+};
+// Read-only idle-context blockers. A zero mask does not override title/panel
+// whitelists or B-history checks. No labels, credentials or entity IDs included.
+unsigned hw_ui_usb_diagnostic_blocks();
+#endif
 void hw_ui_process_input();
 bool hw_ui_encounter_contact_pending(std::uint32_t eventId);
 bool hw_ui_battle_contact_pending(std::uint32_t battleId);

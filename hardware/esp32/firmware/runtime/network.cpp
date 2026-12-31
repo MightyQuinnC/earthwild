@@ -66,8 +66,31 @@ std::atomic<std::uint64_t> repairRetryAtMs{0};
 char forcedSsid[33]{};
 unsigned connectionFailures=0;
 std::uint64_t reconnectAt=0;
-enum class WifiCommandKind { Save, Forget, Prefer, Connect, Scan, Reconnect, CheckUpdate, InstallUpdate };
-struct WifiCommand {WifiCommandKind kind;char ssid[33]{},password[64]{};bool hidden=false,preferred=false,automatic=false;};
+enum class WifiCommandKind { Save, Forget, Prefer, Connect, Scan, Reconnect, CheckUpdate, InstallUpdate
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+ , Probe, ProbeLegacy, AdoptLegacy, ProbeSavedAp
+#endif
+};
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+const WifiCredential* credentialProbe=nullptr; // Only the current manager-owned join reads this pointer.
+WifiProbeStatus credentialProbeStatus;
+WifiCredential retainedLegacy;
+bool retainedLegacyExists=false,legacyVerified=false,legacyAdoptionPending=false,legacyAdopted=false;
+std::uint32_t legacyVerifiedRevision=0;
+unsigned legacyVerifiedEpoch=0;
+std::array<WifiApStatus,maxSavedWifi> savedApStatus{};
+std::uint32_t savedApRevision=~std::uint32_t(0);
+struct PrivateSavedAp {std::uint8_t savedIndex=0,channel=0,bssid[6]{};};
+std::array<PrivateSavedAp,32> privateSavedAps{};
+unsigned privateSavedApCount=0;
+const std::uint8_t* pinnedProbeBssid=nullptr;
+std::uint8_t pinnedProbeChannel=0;
+#endif
+struct WifiCommand {WifiCommandKind kind;char ssid[33]{},password[65]{};bool hidden=false,preferred=false,automatic=false;
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+ std::uint8_t probeBssid[6]{},probeChannel=0;std::uint32_t probeRevision=0;
+#endif
+};
 QueueHandle_t wifiCommands=nullptr;
 nvs_handle_t wifiMemory=0;
 esp_netif_t* stationNetif=nullptr;
@@ -105,6 +128,11 @@ std::atomic<bool> radioReady{false},idleRadio{false};
 std::atomic<int> appliedRadioMode{-1};
 bool sntpReady=false;
 std::atomic<unsigned> disconnectReason{0};
+std::atomic<unsigned> pendingWifiEvent{0},eventStackMinimum{~0u};
+void reportWifiEvents(){
+ const auto notice=pendingWifiEvent.exchange(0);if(!notice)return;
+ ESP_LOGI("hw_wifi","Network event=%u; event task stack minimum=%u bytes",notice,eventStackMinimum.load());
+}
 bool wifiHasFrameMemory(){return wifiFrameHeadroom(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_DMA|MALLOC_CAP_8BIT),heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_DMA|MALLOC_CAP_8BIT));}
 void wifiHeap(const char* phase){ESP_LOGI("hw_wifi","%s heap: internal free=%u largest=%u min=%u; DMA free=%u largest=%u; SPIRAM free=%u",phase,unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_free_size(MALLOC_CAP_DMA)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_DMA)),unsigned(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));}
 void wifiDetail(const char* text){portENTER_CRITICAL(&guard);std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",text);portEXIT_CRITICAL(&guard);}
@@ -121,6 +149,9 @@ bool configureStation(const WifiCredential& profile){
  wifi_config_t cfg{};std::memcpy(cfg.sta.ssid,profile.ssid,std::strlen(profile.ssid));std::memcpy(cfg.sta.password,profile.password,std::strlen(profile.password));
  cfg.sta.scan_method=WIFI_ALL_CHANNEL_SCAN;cfg.sta.sort_method=WIFI_CONNECT_AP_BY_SIGNAL;cfg.sta.bssid_set=false;cfg.sta.channel=0;cfg.sta.failure_retry_cnt=1;cfg.sta.sae_pwe_h2e=WPA3_SAE_PWE_BOTH;
  cfg.sta.threshold.authmode=profile.password[0]?WIFI_AUTH_WPA2_PSK:WIFI_AUTH_OPEN;
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+ if(pinnedProbeBssid){cfg.sta.bssid_set=true;std::memcpy(cfg.sta.bssid,pinnedProbeBssid,6);cfg.sta.channel=pinnedProbeChannel;}
+#endif
  return esp_wifi_set_config(WIFI_IF_STA,&cfg)==ESP_OK;
 }
 void applyRadioPower(){
@@ -234,13 +265,25 @@ bool startRadio(){
 }
 bool connectSaved(){
  if(!network_status().configured){wifiDetail("Add a saved Wi-Fi network first.");return false;}
- if(network_status().connected)return true;
+ if(network_status().connected){
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+  if(!credentialProbe)return true;
+#else
+  return true;
+#endif
+ }
  if(!startRadio()){wifiDetail("Could not start Wi-Fi. Retry.");return false;}
  if(!wifiHasFrameMemory()){wifiDetail("Wi-Fi needs more memory. Try again shortly.");wifiHeap("Low DMA headroom");return false;}
  const unsigned epoch=managerEpoch.load();
  esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;
  portENTER_CRITICAL(&guard);status.connecting=true;portEXIT_CRITICAL(&guard);
- WifiBook book;char forced[33];portENTER_CRITICAL(&guard);book=savedWifi;std::memcpy(forced,forcedSsid,sizeof(forced));forcedSsid[0]=0;portEXIT_CRITICAL(&guard);
+ WifiBook book;char forced[33]{};portENTER_CRITICAL(&guard);
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+ if(credentialProbe){book.count=1;book.rows[0]=*credentialProbe;}
+ else
+#endif
+ {book=savedWifi;std::memcpy(forced,forcedSsid,sizeof(forced));forcedSsid[0]=0;}
+ portEXIT_CRITICAL(&guard);
  std::array<int,maxSavedWifi> signal;signal.fill(-127);
  // Discovery runs on this background worker; normal touch rendering never waits.
  wifi_scan_config_t scan{};scan.show_hidden=true;
@@ -399,10 +442,33 @@ void installTask(void*) {
   ESP_LOGI("hw_update","Update worker stack remaining: %u bytes",unsigned(uxTaskGetStackHighWaterMark(nullptr)));
   finishWorker();vTaskDelete(nullptr);
 }
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+void captureSavedApMetadata(const wifi_ap_record_t* records,unsigned count,bool ok){
+ std::array<WifiApStatus,maxSavedWifi> next{};
+ portENTER_CRITICAL(&guard);
+ privateSavedAps={};privateSavedApCount=0;
+ if(ok)for(unsigned i=0;i<count;++i)for(unsigned j=0;j<savedWifi.count;++j){
+  if(std::strncmp(savedWifi.rows[j].ssid,reinterpret_cast<const char*>(records[i].ssid),32))continue;
+  auto& ap=next[j];++ap.matchCount;
+  if(privateSavedApCount<privateSavedAps.size()){auto& target=privateSavedAps[privateSavedApCount++];target.savedIndex=j;target.channel=records[i].primary;std::memcpy(target.bssid,records[i].bssid,6);}
+  if(!ap.visible||records[i].rssi>ap.rssi){ap.visible=true;ap.rssi=records[i].rssi;ap.channel=records[i].primary;ap.authmode=records[i].authmode;ap.pairwise=records[i].pairwise_cipher;ap.group=records[i].group_cipher;}
+ }
+ savedApStatus=next;savedApRevision=savedRevision;
+ portEXIT_CRITICAL(&guard);
+}
+#endif
+bool wifiEventTargetLocked(const std::uint8_t* ssid=nullptr,unsigned length=0){
+ if(!radioReady||!wifiPower.enabled()||!status.configured||!status.ssid[0]||savedWifi.find(status.ssid)<0)return false;
+ return !ssid||(length==std::strlen(status.ssid)&&!std::memcmp(ssid,status.ssid,length));
+}
 void event(void*,esp_event_base_t base,int32_t id,void* data) {
+  const unsigned remaining=uxTaskGetStackHighWaterMark(nullptr);auto minimum=eventStackMinimum.load();while(remaining<minimum&&!eventStackMinimum.compare_exchange_weak(minimum,remaining)){}
   if(base==WIFI_EVENT&&id==WIFI_EVENT_SCAN_DONE) {
     static wifi_ap_record_t records[32]; uint16_t count=32;
     const bool ok=esp_wifi_scan_get_ap_records(&count,records)==ESP_OK;
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+    captureSavedApMetadata(records,count,ok);
+#endif
     WifiScan next{}; next.failed=!ok;
     if(ok) {
       std::sort(records,records+count,[](const auto&a,const auto&b){return a.rssi>b.rssi;});
@@ -419,23 +485,29 @@ void event(void*,esp_event_base_t base,int32_t id,void* data) {
     portENTER_CRITICAL(&guard);next.revision=scanStatus.revision+1;scanStatus=next;portEXIT_CRITICAL(&guard);
     scanning=false;
   } else if(base==IP_EVENT&&id==IP_EVENT_STA_GOT_IP) {
-    if(!radioReady)return;
-    disconnectReason=0;
-    portENTER_CRITICAL(&guard);status.connected=true;retry.connected();portEXIT_CRITICAL(&guard);
-    wifiDetail("Connected. Password saved.");
-    ESP_LOGI("hw_wifi","Router joined; IP address acquired");
+    portENTER_CRITICAL(&guard);if(!wifiEventTargetLocked()){portEXIT_CRITICAL(&guard);return;}
+    disconnectReason=0;status.connected=true;retry.connected();std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"Connected. Password saved.");portEXIT_CRITICAL(&guard);
+    pendingWifiEvent=1;
 
   } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_CONNECTED) {
-    wifiDetail("Router joined. Waiting for IP address...");
-    portENTER_CRITICAL(&guard);retry.started(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
+    const auto* connected=static_cast<wifi_event_sta_connected_t*>(data);
+    portENTER_CRITICAL(&guard);if(!wifiEventTargetLocked(connected?connected->ssid:nullptr,connected?connected->ssid_len:0)){portEXIT_CRITICAL(&guard);return;}
+    retry.started(esp_timer_get_time()/1000);std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"Router joined. Waiting for IP address...");portEXIT_CRITICAL(&guard);
   } else if(base==IP_EVENT&&id==IP_EVENT_STA_LOST_IP) {
-    if(!radioReady)return;
-    portENTER_CRITICAL(&guard);status.connected=false;retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
-    joinFailed=true;wifiDetail("IP address lost. Reconnecting...");
+    portENTER_CRITICAL(&guard);if(!wifiEventTargetLocked()||!status.connected){portEXIT_CRITICAL(&guard);return;}
+    status.connected=false;retry.disconnected(esp_timer_get_time()/1000);joinFailed=true;std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"IP address lost. Reconnecting...");
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+    legacyVerified=false;
+#endif
+    portEXIT_CRITICAL(&guard);
   } else if(base==WIFI_EVENT&&id==WIFI_EVENT_STA_DISCONNECTED) {
-    const auto reason=data?static_cast<wifi_event_sta_disconnected_t*>(data)->reason:0;
-    if(reason!=WIFI_REASON_ASSOC_LEAVE&&radioReady){disconnectReason=reason;joinFailed=true;wifiDetail(joinFailure());ESP_LOGW("hw_wifi","Router disconnect reason %u",unsigned(reason));wifiHeap("Disconnected");}
-    portENTER_CRITICAL(&guard);status.connected=false;if(reason!=WIFI_REASON_ASSOC_LEAVE)retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
+    const auto* disconnected=static_cast<wifi_event_sta_disconnected_t*>(data);const auto reason=disconnected?disconnected->reason:0;
+    portENTER_CRITICAL(&guard);if(!wifiEventTargetLocked(disconnected?disconnected->ssid:nullptr,disconnected?disconnected->ssid_len:0)){portEXIT_CRITICAL(&guard);return;}
+    if(reason!=WIFI_REASON_ASSOC_LEAVE){disconnectReason=reason;joinFailed=true;std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",joinFailure());pendingWifiEvent=unsigned(reason)+2;}
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+    legacyVerified=false;
+#endif
+    status.connected=false;if(reason!=WIFI_REASON_ASSOC_LEAVE)retry.disconnected(esp_timer_get_time()/1000);portEXIT_CRITICAL(&guard);
   }
 }
 void persistCompletedCheck(){
@@ -448,9 +520,97 @@ void persistCompletedCheck(){
  else{checkMarkerRetryAt=pendingCheckMarker.load()==slot?now+60000:0;ESP_LOGW("hw_update","Check marker save deferred; previous marker retained");}
  finishWorker();
 }
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+void captureLegacyCredential(const wifi_config_t* config){
+ portENTER_CRITICAL(&guard);
+ retainedLegacy={};retainedLegacyExists=config&&config->sta.ssid[0];legacyVerified=legacyAdoptionPending=legacyAdopted=false;
+ if(retainedLegacyExists){std::memcpy(retainedLegacy.ssid,config->sta.ssid,32);std::memcpy(retainedLegacy.password,config->sta.password,64);}
+ portEXIT_CRITICAL(&guard);
+}
+bool legacyProofValid(){
+ return legacyVerified&&legacyVerifiedRevision==savedRevision&&legacyVerifiedEpoch==managerEpoch.load()&&wifiPower.enabled()&&status.connected&&!std::strcmp(status.ssid,retainedLegacy.ssid);
+}
+bool runCredentialProbe(const WifiCommand& command){
+ bool known=false;portENTER_CRITICAL(&guard);known=savedWifi.find(command.ssid)>=0;portEXIT_CRITICAL(&guard);
+ bool connected=false;unsigned reason=0;
+ if(worker&&wifiWanted()&&known){
+  WifiCredential temporary{};std::strcpy(temporary.ssid,command.ssid);std::strcpy(temporary.password,command.password);temporary.hidden=command.hidden;
+  credentialProbe=&temporary;esp_wifi_disconnect();portENTER_CRITICAL(&guard);status.connected=false;portEXIT_CRITICAL(&guard);
+  connected=connectSaved()&&wifiWanted();if(!connected)reason=disconnectReason.load();credentialProbe=nullptr;
+  volatile unsigned char* wipe=reinterpret_cast<volatile unsigned char*>(&temporary);for(unsigned i=0;i<sizeof(temporary);++i)wipe[i]=0;
+  if(connected)wifiDetail("Diagnostic connection verified; saved networks unchanged.");
+ }else wifiDetail(known?"Diagnostic connection cancelled.":"Diagnostic target is not saved.");
+ portENTER_CRITICAL(&guard);credentialProbeStatus.pending=false;credentialProbeStatus.finished=true;credentialProbeStatus.connected=connected;credentialProbeStatus.disconnectReason=reason;portEXIT_CRITICAL(&guard);
+ return connected;
+}
+bool runLegacyCredentialProbe(){
+ WifiCommand command{WifiCommandKind::Probe};std::uint32_t revision;unsigned epoch;
+ portENTER_CRITICAL(&guard);
+ const int index=savedWifi.find(retainedLegacy.ssid);
+ const bool allowed=retainedLegacyExists&&index>=0&&wifiPersonalPassword(retainedLegacy.password)&&std::strcmp(savedWifi.rows[index].password,retainedLegacy.password);
+ revision=savedRevision;epoch=managerEpoch.load();
+ if(allowed){std::strcpy(command.ssid,retainedLegacy.ssid);std::strcpy(command.password,retainedLegacy.password);command.hidden=savedWifi.rows[index].hidden;}
+ portEXIT_CRITICAL(&guard);
+ const bool connected=allowed&&runCredentialProbe(command);
+ portENTER_CRITICAL(&guard);
+ legacyVerified=connected&&savedRevision==revision&&managerEpoch.load()==epoch&&wifiPower.enabled()&&status.connected;
+ legacyVerifiedRevision=revision;legacyVerifiedEpoch=epoch;
+ if(!allowed){credentialProbeStatus.pending=false;credentialProbeStatus.finished=true;credentialProbeStatus.connected=false;credentialProbeStatus.disconnectReason=0;}
+ portEXIT_CRITICAL(&guard);
+ volatile unsigned char* wipe=reinterpret_cast<volatile unsigned char*>(&command);for(unsigned i=0;i<sizeof(command);++i)wipe[i]=0;
+ return connected;
+}
+bool runSavedApCredentialProbe(const WifiCommand& command){
+ WifiCommand probe{WifiCommandKind::Probe};
+ portENTER_CRITICAL(&guard);const int index=savedWifi.find(command.ssid);
+ const bool allowed=worker&&wifiPower.enabled()&&index>=0&&savedRevision==command.probeRevision;
+ if(allowed){std::strcpy(probe.ssid,savedWifi.rows[index].ssid);std::strcpy(probe.password,savedWifi.rows[index].password);probe.hidden=savedWifi.rows[index].hidden;}
+ portEXIT_CRITICAL(&guard);
+ bool connected=false;
+ if(allowed){
+  pinnedProbeBssid=command.probeBssid;pinnedProbeChannel=command.probeChannel;autoJob=false;
+  connected=runCredentialProbe(probe);pinnedProbeBssid=nullptr;pinnedProbeChannel=0;
+ }else{
+  portENTER_CRITICAL(&guard);credentialProbeStatus.pending=false;credentialProbeStatus.finished=true;credentialProbeStatus.connected=false;credentialProbeStatus.disconnectReason=0;portEXIT_CRITICAL(&guard);
+  wifiDetail("Saved AP diagnostic cancelled; scan and retry.");
+ }
+ volatile unsigned char* wipe=reinterpret_cast<volatile unsigned char*>(&probe);for(unsigned i=0;i<sizeof(probe);++i)wipe[i]=0;
+ return connected;
+}
+bool adoptVerifiedLegacy(){
+ WifiBook candidate;bool allowed;
+ portENTER_CRITICAL(&guard);allowed=worker&&legacyProofValid();candidate=savedWifi;
+ const int index=candidate.find(retainedLegacy.ssid);
+ if(allowed&&index>=0){std::memset(candidate.rows[index].password,0,sizeof(candidate.rows[index].password));std::strcpy(candidate.rows[index].password,retainedLegacy.password);}else allowed=false;
+ portEXIT_CRITICAL(&guard);
+ const bool committed=allowed&&wifiJournal.save(candidate);
+ portENTER_CRITICAL(&guard);
+ if(committed){savedWifi=candidate;++savedRevision;legacyVerified=false;legacyAdopted=true;}
+ legacyAdoptionPending=false;
+ portEXIT_CRITICAL(&guard);
+ volatile unsigned char* wipe=reinterpret_cast<volatile unsigned char*>(&candidate);for(unsigned i=0;i<sizeof(candidate);++i)wipe[i]=0;
+ wifiDetail(committed?"Verified Wi-Fi credential saved.":allowed?"Could not save Wi-Fi. Existing networks kept.":"Legacy adoption cancelled; probe again.");
+ return committed;
+}
+#endif
+bool commitSavedWifiBook(const WifiBook& candidate){
+ if(!wifiJournal.save(candidate)){wifiDetail("Could not save Wi-Fi. Existing networks kept.");return false;}
+ portENTER_CRITICAL(&guard);
+ const bool targetRemoved=status.ssid[0]&&candidate.find(status.ssid)<0;
+ savedWifi=candidate;status.configured=savedWifi.count!=0;++savedRevision;
+ if(forcedSsid[0]&&savedWifi.find(forcedSsid)<0)forcedSsid[0]=0;
+ if(targetRemoved||!status.configured){
+  status.connected=false;status.connecting=false;status.ssid[0]=0;status.signal=-127;disconnectReason=0;joinFailed=false;retry.manual();
+  std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",status.configured?"Saved networks updated.":"No saved Wi-Fi. Add a network.");
+ }
+ portEXIT_CRITICAL(&guard);
+ if(targetRemoved)esp_wifi_disconnect();
+ return true;
+}
 void managerTask(void*){
  WifiCommand command{};bool pending=false;
  for(;;){
+  reportWifiEvents();
   if(!pending)pending=xQueueReceive(wifiCommands,&command,pdMS_TO_TICKS(100))==pdTRUE;
   if(pending){
    // Hold one local command until it can execute. Requeueing can lose a secret
@@ -463,7 +623,14 @@ void managerTask(void*){
      if(!ok)updateActivity.finish(esp_timer_get_time(),network_status().update==UpdateStage::Ready);
     }
     processed=true;
-   }else if(command.kind==WifiCommandKind::Scan){
+   }
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+   else if(command.kind==WifiCommandKind::Probe){if(claimWorker()){runCredentialProbe(command);finishWorker();processed=true;}}
+   else if(command.kind==WifiCommandKind::ProbeLegacy){if(claimWorker()){runLegacyCredentialProbe();finishWorker();processed=true;}}
+   else if(command.kind==WifiCommandKind::AdoptLegacy){if(claimWorker()){adoptVerifiedLegacy();finishWorker();processed=true;}}
+   else if(command.kind==WifiCommandKind::ProbeSavedAp){if(claimWorker()){runSavedApCredentialProbe(command);finishWorker();processed=true;}}
+#endif
+   else if(command.kind==WifiCommandKind::Scan){
     if(claimWorker()){
      scanning=true;const bool ok=startRadio()&&esp_wifi_scan_start(nullptr,true)==ESP_OK;scanning=false;
      if(!ok){portENTER_CRITICAL(&guard);scanStatus.scanning=false;scanStatus.failed=true;++scanStatus.revision;portEXIT_CRITICAL(&guard);wifiDetail("Scan failed. Try again.");}finishWorker();processed=true;
@@ -473,10 +640,9 @@ void managerTask(void*){
     if(command.kind==WifiCommandKind::Save)changed=candidate.save(command.ssid,command.password,command.hidden,command.preferred);
     else if(command.kind==WifiCommandKind::Forget)changed=candidate.forget(command.ssid);
     else if(command.kind==WifiCommandKind::Prefer)changed=candidate.prefer(command.ssid);
-    if(changed){if(wifiJournal.save(candidate)){portENTER_CRITICAL(&guard);savedWifi=candidate;status.configured=savedWifi.count!=0;++savedRevision;portEXIT_CRITICAL(&guard);}else wifiDetail("Could not save Wi-Fi. Existing networks kept.");}
+    if(changed)commitSavedWifiBook(candidate);
     if(command.kind==WifiCommandKind::Connect||command.kind==WifiCommandKind::Save){portENTER_CRITICAL(&guard);std::snprintf(forcedSsid,sizeof(forcedSsid),"%s",command.ssid);portEXIT_CRITICAL(&guard);esp_wifi_disconnect();}
     if(command.kind==WifiCommandKind::Reconnect){portENTER_CRITICAL(&guard);forcedSsid[0]=0;portEXIT_CRITICAL(&guard);esp_wifi_disconnect();}
-    if(command.kind==WifiCommandKind::Forget&&!std::strcmp(network_status().ssid,command.ssid))esp_wifi_disconnect();
     reconnectAt=0;connectionFailures=0;finishWorker();processed=true;
     volatile unsigned char* secret=reinterpret_cast<volatile unsigned char*>(&candidate);for(unsigned i=0;i<sizeof(candidate);++i)secret[i]=0;
    }
@@ -507,12 +673,70 @@ WifiSavedNetworks network_saved_networks(){WifiSavedNetworks result;portENTER_CR
 bool network_set_enabled(bool on){if(updateActivity.paused()&&on)return false;if(!on&&updateRequestQueued.exchange(false))updateActivity.finish(esp_timer_get_time());portENTER_CRITICAL(&guard);const bool before=wifiPower.enabled();wifiPower.enable(on);status.wifiEnabled=wifiPower.enabled();const bool changed=before!=status.wifiEnabled;portEXIT_CRITICAL(&guard);if(changed)++managerEpoch;sleepPrepared=false;return true;}
 void network_observe_power(bool plugged){const bool changed=externalPower.exchange(plugged)!=plugged;portENTER_CRITICAL(&guard);wifiPower.power(plugged);status.wifiEnabled=wifiPower.enabled();portEXIT_CRITICAL(&guard);if(changed){++managerEpoch;sleepPrepared=false;ESP_LOGI("hw_wifi","External power=%u; Wi-Fi enabled=%u",unsigned(plugged),unsigned(wifiWanted()));}}
 bool network_scan(){WifiCommand command{WifiCommandKind::Scan};if(!enqueueWifi(command))return false;network_set_enabled(true);++managerEpoch;portENTER_CRITICAL(&guard);scanStatus.scanning=true;scanStatus.failed=false;++scanStatus.revision;portEXIT_CRITICAL(&guard);return true;}
-bool network_save_network(const char* ssid,const char* password,bool hidden,bool preferred){if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>63)return false;{portENTER_CRITICAL(&guard);const bool full=savedWifi.count==maxSavedWifi&&savedWifi.find(ssid)<0;portEXIT_CRITICAL(&guard);if(full){wifiDetail("Six networks saved. Forget one before adding.");return false;}}WifiCommand command{WifiCommandKind::Save};std::strcpy(command.ssid,ssid);std::strcpy(command.password,password);command.hidden=hidden;command.preferred=preferred;if(!enqueueWifi(command))return false;network_set_enabled(true);++managerEpoch;wifiDetail("Saving network and connecting...");return true;}
+bool network_save_network(const char* ssid,const char* password,bool hidden,bool preferred){if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||std::strlen(password)>64)return false;if(!wifiPersonalPassword(password)){wifiDetail("Use 8-63 characters, or 64 hexadecimal digits.");return false;}{portENTER_CRITICAL(&guard);const bool full=savedWifi.count==maxSavedWifi&&savedWifi.find(ssid)<0;portEXIT_CRITICAL(&guard);if(full){wifiDetail("Six networks saved. Forget one before adding.");return false;}}WifiCommand command{WifiCommandKind::Save};std::strcpy(command.ssid,ssid);std::strcpy(command.password,password);command.hidden=hidden;command.preferred=preferred;if(!enqueueWifi(command))return false;network_set_enabled(true);++managerEpoch;wifiDetail("Saving network and connecting...");return true;}
 bool savedCommand(unsigned index,WifiCommandKind kind){WifiCommand command{kind};portENTER_CRITICAL(&guard);const bool valid=index<savedWifi.count;if(valid)std::strcpy(command.ssid,savedWifi.rows[index].ssid);portEXIT_CRITICAL(&guard);if(!valid||!enqueueWifi(command))return false;if(kind==WifiCommandKind::Connect)network_set_enabled(true);++managerEpoch;return true;}
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+WifiProbeStatus network_probe_status(){portENTER_CRITICAL(&guard);const auto result=credentialProbeStatus;portEXIT_CRITICAL(&guard);return result;}
+WifiApStatus network_saved_ap_status(unsigned savedIndex){
+ WifiApStatus result;portENTER_CRITICAL(&guard);
+ if(savedIndex<savedWifi.count&&savedApRevision==savedRevision)result=savedApStatus[savedIndex];
+ portEXIT_CRITICAL(&guard);return result;
+}
+bool network_probe_saved_ap(unsigned savedIndex,unsigned apIndex){
+ if(updateActivity.paused())return false;
+ WifiCommand command{WifiCommandKind::ProbeSavedAp};bool found=false;unsigned ordinal=0;
+ portENTER_CRITICAL(&guard);
+ if(savedIndex<savedWifi.count&&savedApRevision==savedRevision&&!credentialProbeStatus.pending&&!legacyAdoptionPending){
+  for(unsigned i=0;i<privateSavedApCount;++i){const auto& target=privateSavedAps[i];if(target.savedIndex!=savedIndex)continue;if(ordinal++!=apIndex)continue;
+   std::strcpy(command.ssid,savedWifi.rows[savedIndex].ssid);std::memcpy(command.probeBssid,target.bssid,6);command.probeChannel=target.channel;command.probeRevision=savedRevision;found=true;break;
+  }
+  if(found){legacyVerified=false;++credentialProbeStatus.id;credentialProbeStatus.pending=true;credentialProbeStatus.finished=credentialProbeStatus.connected=false;credentialProbeStatus.disconnectReason=0;}
+ }
+ portEXIT_CRITICAL(&guard);if(!found)return false;
+ if(!enqueueWifi(command)){portENTER_CRITICAL(&guard);credentialProbeStatus.pending=false;portEXIT_CRITICAL(&guard);return false;}
+ network_set_enabled(true);++managerEpoch;wifiDetail("Saved AP diagnostic queued; saved networks unchanged.");return true;
+}
+bool network_probe_credentials(const char* ssid,const char* password,bool hidden){
+ if(!ssid||!password||!ssid[0]||std::strlen(ssid)>32||!wifiPersonalPassword(password)||updateActivity.paused())return false;
+ portENTER_CRITICAL(&guard);const bool allowed=savedWifi.find(ssid)>=0&&!credentialProbeStatus.pending&&!legacyAdoptionPending;if(allowed){legacyVerified=false;++credentialProbeStatus.id;credentialProbeStatus.pending=true;credentialProbeStatus.finished=credentialProbeStatus.connected=false;credentialProbeStatus.disconnectReason=0;}portEXIT_CRITICAL(&guard);
+ if(!allowed)return false;
+ WifiCommand command{WifiCommandKind::Probe};std::strcpy(command.ssid,ssid);std::strcpy(command.password,password);command.hidden=hidden;
+ const bool accepted=enqueueWifi(command);
+ volatile unsigned char* wipe=reinterpret_cast<volatile unsigned char*>(command.password);for(unsigned i=0;i<sizeof(command.password);++i)wipe[i]=0;
+ if(!accepted){portENTER_CRITICAL(&guard);credentialProbeStatus.pending=false;portEXIT_CRITICAL(&guard);return false;}
+ network_set_enabled(true);++managerEpoch;wifiDetail("Diagnostic connection queued; saved networks unchanged.");return true;
+}
+WifiLegacyStatus network_legacy_status(){
+ WifiLegacyStatus result;portENTER_CRITICAL(&guard);
+ result.exists=retainedLegacyExists;const int index=savedWifi.find(retainedLegacy.ssid);
+ result.sameSavedSsid=result.exists&&index>=0;result.validFormat=result.exists&&wifiPersonalPassword(retainedLegacy.password);
+ result.equalsSavedSecret=result.sameSavedSsid&&!std::strcmp(savedWifi.rows[index].password,retainedLegacy.password);
+ result.verified=legacyProofValid();result.adoptionPending=legacyAdoptionPending;result.adopted=legacyAdopted;
+ portEXIT_CRITICAL(&guard);const auto minimum=eventStackMinimum.load();result.eventStackMinimum=minimum==~0u?0:minimum;return result;
+}
+bool network_probe_legacy_credentials(){
+ if(updateActivity.paused())return false;
+ const auto metadata=network_legacy_status();if(!metadata.exists||!metadata.sameSavedSsid||!metadata.validFormat||metadata.equalsSavedSecret)return false;
+ portENTER_CRITICAL(&guard);const bool allowed=!credentialProbeStatus.pending&&!legacyAdoptionPending;
+ if(allowed){legacyVerified=false;++credentialProbeStatus.id;credentialProbeStatus.pending=true;credentialProbeStatus.finished=credentialProbeStatus.connected=false;credentialProbeStatus.disconnectReason=0;}portEXIT_CRITICAL(&guard);if(!allowed)return false;
+ WifiCommand command{WifiCommandKind::ProbeLegacy};
+ if(!enqueueWifi(command)){portENTER_CRITICAL(&guard);credentialProbeStatus.pending=false;portEXIT_CRITICAL(&guard);return false;}
+ network_set_enabled(true);++managerEpoch;wifiDetail("Retained Wi-Fi diagnostic queued; saved networks unchanged.");return true;
+}
+bool network_adopt_verified_legacy(){
+ if(updateActivity.paused())return false;
+ portENTER_CRITICAL(&guard);const bool allowed=legacyProofValid()&&!legacyAdoptionPending&&!credentialProbeStatus.pending;if(allowed)legacyAdoptionPending=true;portEXIT_CRITICAL(&guard);if(!allowed)return false;
+ WifiCommand command{WifiCommandKind::AdoptLegacy};if(enqueueWifi(command))return true;
+ portENTER_CRITICAL(&guard);legacyAdoptionPending=false;portEXIT_CRITICAL(&guard);return false;
+}
+#endif
 bool network_connect_saved(unsigned i){return savedCommand(i,WifiCommandKind::Connect);}
 bool network_forget_saved(unsigned i){return savedCommand(i,WifiCommandKind::Forget);}
 bool network_prefer_saved(unsigned i){return savedCommand(i,WifiCommandKind::Prefer);}
 void cleanupNetworkInit(){
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+ captureLegacyCredential(nullptr);credentialProbe=nullptr;
+#endif
  if(managerHandle){vTaskDeleteWithCaps(managerHandle);managerHandle=nullptr;}
  if(wifiCommands){vQueueDelete(wifiCommands);wifiCommands=nullptr;}
  if(wifiMemory){nvs_close(wifiMemory);wifiMemory=0;}
@@ -541,12 +765,18 @@ bool network_init() {
   wifiNvs.anyPresent=wifiNvs.readError=false;
   const bool loaded=wifiJournal.load(savedWifi);
   if(!loaded&&(wifiNvs.anyPresent||wifiNvs.readError)){wifiDetail("Saved Wi-Fi could not be read. Records preserved.");return false;}
-  wifi_config_t legacy{};
-  if(!loaded&&esp_wifi_get_config(WIFI_IF_STA,&legacy)==ESP_OK&&legacy.sta.ssid[0]){
+  wifi_config_t legacy{};bool haveLegacy=false;
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+  haveLegacy=esp_wifi_get_config(WIFI_IF_STA,&legacy)==ESP_OK;captureLegacyCredential(haveLegacy?&legacy:nullptr);
+#else
+  if(!loaded)haveLegacy=esp_wifi_get_config(WIFI_IF_STA,&legacy)==ESP_OK;
+#endif
+  if(!loaded&&haveLegacy&&legacy.sta.ssid[0]){
    char ssid[33]{};std::memcpy(ssid,legacy.sta.ssid,32);char password[65]{};std::memcpy(password,legacy.sta.password,64);
-   WifiBook migrated;if(!migrated.save(ssid,password,false,true)||!wifiJournal.save(migrated)){std::memset(password,0,sizeof(password));std::memset(&legacy,0,sizeof(legacy));wifiDetail("Could not migrate Wi-Fi; original password kept.");return false;}savedWifi=migrated;
+   WifiBook migrated;if(!migrated.importLegacy(ssid,password)||!wifiJournal.save(migrated)){std::memset(password,0,sizeof(password));std::memset(&legacy,0,sizeof(legacy));wifiDetail("Could not migrate Wi-Fi; original password kept.");return false;}savedWifi=migrated;
    std::memset(password,0,sizeof(password));std::memset(&legacy,0,sizeof(legacy));
   }
+  std::memset(&legacy,0,sizeof(legacy));
   // The credential journal owns persistence; joining never rewrites driver NVS.
   if(esp_wifi_set_storage(WIFI_STORAGE_RAM)!=ESP_OK)return false;
   status.configured=savedWifi.count!=0;++savedRevision;

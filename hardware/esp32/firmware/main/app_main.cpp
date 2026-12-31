@@ -31,6 +31,9 @@
 #include "screen_policy.hpp"
 #include "lvgl.h"
 #include "network.hpp"
+#ifdef HW_USB_DIAGNOSTICS
+#include "usb_diagnostics.hpp"
+#endif
 #include "device_memory.hpp"
 #include "town_rebuilding.hpp"
 #include "esp_flash.h"
@@ -155,6 +158,11 @@ hw::LinkSession linkSession;
 std::uint64_t linkGreetingDoneMs=0;
 nvs_handle_t journalPreferences=0;
 std::uint32_t journalReceipt=0;
+#ifdef HW_USB_DIAGNOSTICS
+std::atomic<unsigned> diagnosticNav{0},diagnosticNavSequence{0};
+std::atomic<bool> diagnosticNavAccepted{false};
+constexpr const char* diagnosticPages[]={"start","team","bag","settings","map","back"};
+#endif
 char wifiCaption[160]{},updateCaption[128]{};
 
 bool validatePayloadVersion(const void* p,std::size_t size,std::uint16_t expected,std::size_t expectedSize) {
@@ -847,6 +855,21 @@ extern "C" void app_main() {
   const bool motionTaskStarted=xTaskCreate(motionTask,"hw_motion",3072,nullptr,5,nullptr)==pdPASS;
   if(!motionTaskStarted)ESP_LOGE(TAG,"Motion task unavailable; using main-loop fallback");
   hw_nearby_greeting_t pendingGreeting{};bool hasGreeting=false;
+#ifdef HW_USB_DIAGNOSTICS
+  hw::UsbDiagnosticHooks diagnosticHooks{};
+  diagnosticHooks.snapshot=[](char* output,unsigned capacity){
+    if(!hw_board_gui_lock(50))return false;
+    hw::PayloadHasher collection;
+    for(unsigned i=0;i<game.monsterCount;++i){const auto& m=game.monsters[i];collection.update(&m.id,sizeof(m.id));collection.update(&m.lineageId,sizeof(m.lineageId));collection.update(m.nickname,sizeof(m.nickname));collection.update(&m.species,4);collection.update(&m.bred,2);collection.update(m.activeSpells,sizeof(m.activeSpells));collection.update(&m.activeCount,1);collection.update(m.passives,sizeof(m.passives));collection.update(&m.passiveCount,1);collection.update(&m.spellHistory,sizeof(m.spellHistory));}
+    const auto digest=collection.finish();char signature[65]{};for(unsigned i=0;i<digest.size();++i)std::snprintf(signature+2*i,3,"%02x",digest[i]);
+    const auto perf=hw_ui_performance();
+    const int n=std::snprintf(output,capacity,"{\"valid\":%s,\"saving\":%s,\"residents\":%u,\"party\":%u,\"steps\":%llu,\"archive_root\":%llu,\"inventory_crc\":%lu,\"collection\":\"%s\",\"x\":%u,\"y\":%u,\"panel\":\"%s\",\"night\":%s,\"sleepy\":%u,\"awake_party\":%s,\"battle\":%u,\"event\":%u,\"clock_minute\":%u,\"nav_id\":%u,\"nav_pending\":%s,\"nav_accepted\":%s,\"ui_safe\":%s,\"ui_blocks\":%u,\"actions\":%lu,\"stale\":%lu,\"renders\":%lu,\"callback_us\":%lu,\"queue_us\":%lu,\"action_us\":%lu,\"render_us\":%lu}",validateState(game)?"true":"false",savesEnabled?"true":"false",unsigned(game.monsterCount),unsigned(game.partyCount),static_cast<unsigned long long>(game.totalSteps),static_cast<unsigned long long>(game.archiveHead.sequence),static_cast<unsigned long>(hw::crc32(&game.inventory,sizeof(game.inventory))),signature,unsigned(game.world.x),unsigned(game.world.y),hw_ui_usb_diagnostic_panel(),nightRest?"true":"false",unsigned(game.sleepy),awakeParty()?"true":"false",unsigned(game.battle.phase),unsigned(game.event.type),unsigned(game.wallMinute%1440),diagnosticNavSequence.load(),diagnosticNav?"true":"false",diagnosticNavAccepted?"true":"false",hw_ui_usb_diagnostic_safe()?"true":"false",hw_ui_usb_diagnostic_blocks(),static_cast<unsigned long>(perf.accepted),static_cast<unsigned long>(perf.stale),static_cast<unsigned long>(perf.renders),static_cast<unsigned long>(perf.maxCallbackUs),static_cast<unsigned long>(perf.maxQueueUs),static_cast<unsigned long>(perf.maxCommandUs),static_cast<unsigned long>(perf.maxRenderUs));
+    hw_board_gui_unlock();return n>0&&unsigned(n)<capacity;
+  };
+  diagnosticHooks.navigate=[](const char* page){unsigned code=0;for(unsigned i=0;i<6;++i)if(!std::strcmp(page,diagnosticPages[i]))code=i+1;if(!code)return false;unsigned expected=0;if(!diagnosticNav.compare_exchange_strong(expected,7))return false;++diagnosticNavSequence;diagnosticNavAccepted=false;diagnosticNav=code;return true;};
+  diagnosticHooks.install=[](){if(!hw_board_gui_lock(50))return false;const bool safe=releaseTrialConfirmed&&savesEnabled&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&game.battle.phase==BattlePhase::None;const bool accepted=safe&&hw::network_install_update(false);hw_board_gui_unlock();return accepted;};
+  if(!hw::usb_diagnostics_start(diagnosticHooks))ESP_LOGW(TAG,"USB qualification console unavailable");
+#endif
   std::int64_t greetingAt=0;
   unsigned char advertisedSpecies=255,advertisedStage=255;
   hw::UpdateStage previousUpdate=hw::UpdateStage::Unconfigured;
@@ -863,6 +886,10 @@ extern "C" void app_main() {
     const auto micros=esp_timer_get_time();
     // Prioritize released touch actions before clock/motion/background work.
     if(hw_board_gui_lock(20)){hw_ui_process_input();hw_board_gui_unlock();}
+#ifdef HW_USB_DIAGNOSTICS
+    const auto diagnosticPage=diagnosticNav.load();
+    if(diagnosticPage>=1&&diagnosticPage<=6&&hw_board_gui_lock(50)){diagnosticNav=7;if(!displayAwake)setScreen(true);diagnosticNavAccepted=hw_ui_usb_diagnostic_nav(diagnosticPages[diagnosticPage-1]);diagnosticNav=0;hw_board_gui_unlock();}
+#endif
     if(nightRest!=motionPausedForNight&&hw_board_motion_pause(nightRest)==ESP_OK)motionPausedForNight=nightRest.load();
     if(!motionTaskStarted)sampleMotion();
     if(motionSteps.pending()&&hw_board_gui_lock(50)) {

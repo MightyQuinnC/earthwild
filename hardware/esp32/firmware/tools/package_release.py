@@ -55,6 +55,8 @@ def main():
     if not 1 <= args.build <= 0xffffffff or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?', args.version) or len(args.version) >= 32:
         parser.error('Invalid build/version.')
     firmware = args.firmware.read_bytes()
+    if b'EARTHWILD_USB_DIAGNOSTICS_ENABLED' in firmware:
+        parser.error('Diagnostic firmware must not be published. Rebuild with HEARTHWILD_USB_DIAGNOSTICS=OFF.')
     if len(firmware) < 256 or len(firmware) > (0xd00000 if args.board == "2.06" else 0x700000) or firmware[0] != 0xe9 or struct.unpack_from('<I', firmware, 32)[0] != 0xabcd5432:
         parser.error('Use the application .bin, not an archive or merged USB image.')
     if struct.unpack_from('<H', firmware, 12)[0] != 9:

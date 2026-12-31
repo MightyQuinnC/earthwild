@@ -69,6 +69,7 @@ python3 tests/browser_build_tests.py
 python3 tests/mood_manifest_tests.py
 python3 tests/watch_partition_tests.py
 python3 tests/audio_power_tests.py
+python3 tests/usb_power_policy_tests.py
 python3 tests/radio_power_tests.py
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore core/hearthwild.cpp core/family_archive.cpp tests/wifi_session_tests.cpp -o "$out/wifi-session-tests"
 "$out/wifi-session-tests"

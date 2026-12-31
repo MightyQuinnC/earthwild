@@ -32,6 +32,28 @@ bool network_update_active();
 std::uint64_t network_update_motion_cutoff();
 bool network_connect(const char* ssid,const char* password);
 bool network_reconnect();
+#if defined(HW_USB_DIAGNOSTICS) && HW_USB_DIAGNOSTICS
+struct WifiProbeStatus {std::uint32_t id=0;bool pending=false,finished=false,connected=false;unsigned disconnectReason=0;};
+bool network_probe_credentials(const char* ssid,const char* password,bool hidden=false);
+WifiProbeStatus network_probe_status();
+struct WifiApStatus {
+ bool visible=false;
+ std::uint8_t matchCount=0,channel=0,authmode=0,pairwise=0,group=0;
+ std::int8_t rssi=-127;
+};
+WifiApStatus network_saved_ap_status(unsigned savedIndex);
+// AP indices refer to the last scan; no address or credential leaves the manager.
+bool network_probe_saved_ap(unsigned savedIndex,unsigned apIndex);
+struct WifiLegacyStatus {
+ bool exists=false,sameSavedSsid=false,validFormat=false,equalsSavedSecret=false;
+ bool verified=false,adoptionPending=false,adopted=false;
+ std::uint32_t eventStackMinimum=0;
+};
+// Metadata only. The retained SDK credential is never returned to callers.
+WifiLegacyStatus network_legacy_status();
+bool network_probe_legacy_credentials();
+bool network_adopt_verified_legacy();
+#endif
 void network_set_idle(bool idle);
 void network_tick(std::uint64_t localMinute,unsigned bedMinute,unsigned wakeMinute,bool displayAsleep,bool externalPower=false,bool safeToUpdate=true,bool overnightRest=false);
 NetworkStatus network_status();
@@ -47,5 +69,5 @@ bool network_prepare_deep_sleep();
 bool network_prepare_graphics(bool automatic=false);
 // Opportunistic card repair: only already-enabled, connected Wi-Fi; never pauses play.
 bool network_repair_graphics();
-constexpr std::uint32_t kReleaseBuild=130;
+constexpr std::uint32_t kReleaseBuild=131;
 }
