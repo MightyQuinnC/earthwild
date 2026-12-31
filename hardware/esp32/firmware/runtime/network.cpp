@@ -6,6 +6,7 @@
 #error "Updates must never format an SD card"
 #endif
 #include "wifi_retry.hpp"
+#include "update_activity.hpp"
 #include "wifi_session_policy.hpp"
 #include "nvs.h"
 #include "ota_stream.hpp"
@@ -49,6 +50,7 @@ constexpr char board[]="waveshare-esp32-s3-touch-amoled-1.8";
 #endif
 portMUX_TYPE guard=portMUX_INITIALIZER_UNLOCKED;
 NetworkStatus status{};
+UpdateActivity updateActivity;
 WifiScan scanStatus{};
 std::atomic<bool> externalPower{false},autoJob{false},autoPending{false},autoInstallAllowed{false},stagedAutomatic{false};
 std::uint64_t chargeRetryAt=0;
@@ -99,6 +101,7 @@ void finishWorker(){
  const auto now=esp_timer_get_time()/1000;
  const bool setupOpen=!autoJob&&setupDeadline.load()>now;
  if(!externalPower&&!setupOpen)stopRadio();
+ updateActivity.finish(esp_timer_get_time(),network_status().update==UpdateStage::Ready);
  worker=false;applyRadioPower();
 }
 bool claimWorker(){
@@ -380,6 +383,9 @@ void event(void*,esp_event_base_t base,int32_t id,void* data) {
   }
 }
 }
+void network_bind_motion_steps(StepInbox& steps){updateActivity.bind(steps);}
+bool network_update_active(){return updateActivity.paused();}
+std::uint64_t network_update_motion_cutoff(){return updateActivity.cutoffUs();}
 void network_set_idle(bool idle){idleRadio=idle;applyRadioPower();}
 NetworkStatus network_status() {portENTER_CRITICAL(&guard);auto copy=status;portEXIT_CRITICAL(&guard);return copy;}
 WifiScan network_scan_status() {portENTER_CRITICAL(&guard);auto copy=scanStatus;portEXIT_CRITICAL(&guard);return copy;}
@@ -427,7 +433,7 @@ void network_tick(std::uint64_t local,unsigned bed,unsigned wake,bool asleep,boo
  if(unplugged&&!worker&&!scanning&&setupDeadline.load()<=esp_timer_get_time()/1000)stopRadio();
  if(!network_status().configured||worker||scanning)return;
  const auto current=network_status().update;
- if(!plugged&&stagedAutomatic&&current==UpdateStage::Ready){staged=nullptr;stagedAutomatic=false;autoPending=false;stage(UpdateStage::Available,"Reconnect charger to retry the automatic update.");return;}
+ if(!plugged&&stagedAutomatic&&current==UpdateStage::Ready){staged=nullptr;stagedAutomatic=false;autoPending=false;updateActivity.finish(esp_timer_get_time());stage(UpdateStage::Available,"Reconnect charger to retry the automatic update.");return;}
  // Ready belongs to the save/activation path; never replace it with a new check.
  if(current==UpdateStage::Checking||current==UpdateStage::Downloading||current==UpdateStage::Ready)return;
  const auto retryNow=std::uint64_t(esp_timer_get_time()/1000);
@@ -482,6 +488,7 @@ bool network_check_update(bool automatic) {
   if(scanning)return false;
   if(updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr)&&!network_storage_allowed(true)){stage(UpdateStage::Failed,"Insert a readable microSD card to update.");return false;}
   if(!claimWorker())return false;
+  updateActivity.begin(esp_timer_get_time());
   jobSd=updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr);autoJob=automatic;if(!automatic)autoPending=false;
   if(xTaskCreateWithCaps(checkTask,"update_check",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS) {
     finishWorker();stage(UpdateStage::Failed,"Not enough update memory");
@@ -492,6 +499,7 @@ bool network_install_update(bool automatic) {
   if(network_status().update!=UpdateStage::Available||!network_status().configured||scanning) return false;
   if(updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr)&&!network_storage_allowed(true)){stage(UpdateStage::Failed,"Insert a readable microSD card to update.");return false;}
   if(!claimWorker())return false;
+  updateActivity.begin(esp_timer_get_time());
   setupDeadline=0; // Installing consumes the setup lease; radio closes when done on battery.
   jobSd=updateTrack(automatic,compiledSd,selectedSd,bsp_sdcard!=nullptr);autoJob=automatic;stagedAutomatic=automatic;if(!automatic)autoPending=false;
   if(xTaskCreate(installTask,"update_install",7168,nullptr,3,nullptr)!=pdPASS) {
@@ -517,7 +525,7 @@ namespace hw {
 bool network_prepare_graphics(bool automatic){
 #ifdef HW_SD_GRAPHICS
  if((automatic&&!externalPower)||graphics::ready()||!graphics::mounted()||!network_status().configured||!claimWorker())return false;
- autoJob=automatic;stage(UpdateStage::Downloading,"Connecting for artwork");
+ updateActivity.begin(esp_timer_get_time());autoJob=automatic;stage(UpdateStage::Downloading,"Connecting for artwork");
  if(xTaskCreateWithCaps(graphicsTask,"graphics_setup",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS){finishWorker();stage(UpdateStage::Failed,"Not enough setup memory");return false;}return true;
 #else
  return false;

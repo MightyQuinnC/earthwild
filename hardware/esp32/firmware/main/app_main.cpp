@@ -309,11 +309,12 @@ void setScreen(bool awake) {
   // Screen sleep does not trigger a special save; gameplay owns checkpoints.
 }
 bool addAccepted(unsigned count) {
-  if(!count||nightRest) return true;
+  if(!count||nightRest||hw::network_update_active()) return true;
   if(!savesEnabled||!game.settings.setupComplete) return false;
   if(hw_ui_growth_active()) game.interactUntilSecond=game.elapsedSecond+2;
   Result clock{};if(!beginCandidate(clock))return false;
   auto r=hw::catalogAddSteps(candidate,candidateProfile,count,&familyArchive,pauseBufferedLinkSteps||linkSession.active()||hw::openingPending(candidateProfile));if(r)r.events|=clock.events;
+  if(hw::network_update_active())return true; // Do not publish a candidate overtaken by an update.
   const bool accepted=publishCandidate(r);if(accepted)pauseBufferedLinkSteps=false;hw_ui_result(r);return accepted;
 }
 // Sensor sampling never waits for the GUI, flash transactions or artwork.
@@ -322,8 +323,13 @@ void sampleMotion(){
  if(powerOffRequested||nightRest){detector.reset();shakeWake.reset();return;}
  // Drain every buffered sample with its acquisition time, even if the CPU slept.
  static hw_accel_sample_t samples[64];
+ static std::uint64_t updateBoundary=0;
+ const auto boundary=hw::network_update_motion_cutoff();
+ if(boundary!=updateBoundary){detector.reset();shakeWake.reset();updateBoundary=boundary;}
  for(unsigned batch=0;batch<4;++batch){const unsigned count=hw_board_read_motion_batch(samples,64);if(!count)break;
-  for(unsigned i=0;i<count;++i){const auto& sample=samples[i];if(sample.discontinuity){detector.reset();shakeWake.reset();}
+  for(unsigned i=0;i<count;++i){const auto& sample=samples[i];
+   if(hw::network_update_active()||sample.monotonic_us<=hw::network_update_motion_cutoff()){detector.reset();shakeWake.reset();continue;}
+   if(sample.discontinuity){detector.reset();shakeWake.reset();}
    if(displayAwake)shakeWake.reset();
    else if(shakeWake.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))screenWakeRequested=true;
    if(detector.sample(sample.ax_mps2/9.80665f,sample.ay_mps2/9.80665f,sample.az_mps2/9.80665f,sample.monotonic_us/1000))motionSteps.credit();
@@ -334,7 +340,7 @@ void motionTask(void*){
  for(;;){sampleMotion();vTaskDelay(pdMS_TO_TICKS(!displayAwake&&hw_board_motion_buffered()?200:20));}
 }
 
-void drainMotion(){const auto count=motionSteps.pending();if(count&&addAccepted(count))motionSteps.accept(count);}
+void drainMotion(){const auto ticket=motionSteps.snapshot();if(ticket.count()&&addAccepted(ticket.count()))motionSteps.accept(ticket);}
 bool flushSave() {
   if(!savesEnabled) return false;
   std::uint32_t candidateRevision=0;
@@ -737,6 +743,7 @@ extern "C" void app_main() {
   if(nvsStatus==ESP_OK)ESP_ERROR_CHECK(hw::resumeFactoryReset()?ESP_OK:ESP_FAIL);
   ESP_ERROR_CHECK(hw_board_init());
   #ifdef HW_SD_GRAPHICS
+  hw::network_bind_motion_steps(motionSteps);
   if(nvsStatus==ESP_OK)networkReady=hw::network_init();
   hw::graphics_bootstrap(networkReady);
   #endif
@@ -911,7 +918,7 @@ extern "C" void app_main() {
             if(candidate.wallMinute!=previousMinute||(clock.events&~Changed))publishCandidate(clock);
             else {game=candidate;playerPlatform.profile()=candidateProfile;nightRest=hw::overnightRest(game);}
             hw_ui_result(clock);
-            if(!displayAwake) {
+            if(!displayAwake&&!hw::network_update_active()) {
               candidate=game;candidateProfile=playerPlatform.profile();
               auto away=hw::continue_away_trail(candidate,&familyArchive);publishCandidate(away);hw_ui_result(away);
             }

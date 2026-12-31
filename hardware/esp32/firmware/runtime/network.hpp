@@ -15,6 +15,10 @@ bool network_scan();
 WifiScan network_scan_status();
 // UI calls are nonblocking. One worker owns network/download operations.
 bool network_init();
+class StepInbox;
+void network_bind_motion_steps(StepInbox&);
+bool network_update_active();
+std::uint64_t network_update_motion_cutoff();
 bool network_connect(const char* ssid,const char* password);
 bool network_reconnect();
 void network_set_idle(bool idle);
@@ -30,5 +34,5 @@ bool network_activate_update();
 bool network_prepare_deep_sleep();
 // Bootstrap artwork download uses saved Wi-Fi and never changes game saves.
 bool network_prepare_graphics(bool automatic=false);
-constexpr std::uint32_t kReleaseBuild=127;
+constexpr std::uint32_t kReleaseBuild=128;
 }
