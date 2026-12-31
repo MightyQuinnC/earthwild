@@ -12,4 +12,5 @@ bool read(std::uint16_t id,unsigned char* output,unsigned size);
 bool install(const std::vector<Entry>&,Fetch&,void(*progress)(unsigned,unsigned));
 bool installCurrent(Fetch&,void(*progress)(unsigned,unsigned));
 const char* requiredIndexSha();
+const char* lastError();
 }

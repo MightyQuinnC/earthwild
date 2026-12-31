@@ -240,12 +240,12 @@ bool preloadGraphics(const Release& next){
  if(client){esp_http_client_close(client);esp_http_client_cleanup(client);}
  std::array<unsigned char,32> expected{};for(unsigned i=0;i<32;++i){char pair[3]={next.graphicsSha[i*2],next.graphicsSha[i*2+1],0};expected[i]=std::strtoul(pair,nullptr,16);}
  std::vector<graphics::Entry> entries;ok=ok&&graphics::decodeIndex(data,expected.data(),entries);
- if(ok){GraphicsFetch fetch;ok=graphics::install(entries,fetch,graphicsProgress);}return ok;
+ if(ok){esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;GraphicsFetch fetch;ok=graphics::install(entries,fetch,graphicsProgress);}return ok;
 }
 void graphicsTask(void*){
- bool ok=externalPower&&graphics::mounted()&&connectSaved();
- if(ok){if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));GraphicsFetch fetch;stage(UpdateStage::Downloading,"Preparing artwork");ok=graphics::installCurrent(fetch,graphicsProgress);}
- stage(ok?UpdateStage::Idle:UpdateStage::Failed,ok?"Artwork ready":"Artwork incomplete. Keep charging; tap Retry.",ok?100:0);finishWorker();vTaskDeleteWithCaps(nullptr);
+ bool ok=(!autoJob||externalPower)&&graphics::mounted()&&connectSaved();
+ if(ok){if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));esp_wifi_set_ps(WIFI_PS_NONE);appliedRadioMode=WIFI_PS_NONE;GraphicsFetch fetch;stage(UpdateStage::Downloading,"Preparing artwork");ok=graphics::installCurrent(fetch,graphicsProgress);}
+ stage(ok?UpdateStage::Idle:UpdateStage::Failed,ok?"Artwork ready":graphics::lastError(),ok?100:0);finishWorker();vTaskDeleteWithCaps(nullptr);
 }
 #endif
 void installTask(void*) {
@@ -257,7 +257,7 @@ void installTask(void*) {
   if(latest.sd&&!bsp_sdcard&&bsp_sdcard_mount()!=ESP_OK){stage(UpdateStage::Failed,"Insert a formatted FAT32 card; retry.");finishWorker();vTaskDelete(nullptr);return;}
   portENTER_CRITICAL(&guard);std::snprintf(status.version,sizeof(status.version),"%.31s",latest.version);portEXIT_CRITICAL(&guard);
 #ifdef HW_SD_GRAPHICS
-  if(latest.sd&&!preloadGraphics(latest)){stage(UpdateStage::Failed,"Artwork could not be prepared. Keep charging and retry.");finishWorker();vTaskDelete(nullptr);return;}
+  if(latest.sd&&!preloadGraphics(latest)){stage(UpdateStage::Failed,graphics::lastError());finishWorker();vTaskDelete(nullptr);return;}
 #endif
   stage(UpdateStage::Downloading,"Downloading update");
   ESP_LOGI("hw_update","Downloading build %lu (%lu bytes)",static_cast<unsigned long>(release.build),static_cast<unsigned long>(release.size));
@@ -431,7 +431,7 @@ bool network_storage_allowed(bool sd){bool present=bsp_sdcard!=nullptr;
  return updateStorageAllowed(sd,compiledSd,present);}
 bool network_select_sd(bool sd){
  if(!network_storage_allowed(sd)||worker||scanning||network_status().update==UpdateStage::Ready)return false;
- selectedSd=sd;autoPending=false;release={};stage(UpdateStage::Idle,sd?"microSD: insert FAT32 card; keep charging.":"Built-in graphics: no card needed.");return true;
+ selectedSd=sd;autoPending=false;release={};stage(UpdateStage::Idle,sd?"microSD: insert FAT32 card.":"Built-in graphics: no card needed.");return true;
 }
 bool network_check_update(bool automatic) {
   if(!CONFIG_HW_UPDATE_URL[0]||network_status().update==UpdateStage::Ready)return false;
@@ -471,10 +471,10 @@ bool network_prepare_deep_sleep(){
 }
 
 namespace hw {
-bool network_prepare_graphics(){
+bool network_prepare_graphics(bool automatic){
 #ifdef HW_SD_GRAPHICS
- if(!externalPower||graphics::ready()||!graphics::mounted()||!network_status().configured||!claimWorker())return false;
- autoJob=true;stage(UpdateStage::Downloading,"Connecting for artwork");
+ if((automatic&&!externalPower)||graphics::ready()||!graphics::mounted()||!network_status().configured||!claimWorker())return false;
+ autoJob=automatic;stage(UpdateStage::Downloading,"Connecting for artwork");
  if(xTaskCreateWithCaps(graphicsTask,"graphics_setup",12288,nullptr,3,nullptr,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)!=pdPASS){finishWorker();stage(UpdateStage::Failed,"Not enough setup memory");return false;}return true;
 #else
  return false;

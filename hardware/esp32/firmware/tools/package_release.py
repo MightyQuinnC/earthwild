@@ -18,6 +18,15 @@ def command(*args):
     return subprocess.run(args, check=True, capture_output=True).stdout
 
 
+def repair_preflight_index(index, count):
+    if len(index)<16 or index[:4]!=b'EWGI': raise ValueError('Invalid graphics index')
+    version,total,width=struct.unpack_from('<III',index,4)
+    if version!=1 or width!=40 or len(index)!=16+total*40 or not 1<=count<total:
+        raise ValueError('Repair preflight must be a nonempty strict prefix')
+    result=bytearray(index[:16+count*40]);struct.pack_into('<I',result,8,count)
+    return bytes(result)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--board', choices=['1.8','2.06'], default='1.8')
@@ -27,6 +36,7 @@ def main():
     parser.add_argument('--build', required=True, type=int)
     parser.add_argument('--firmware-url', required=True)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--repair-preflight-count',type=int,default=0,help='One-time wireless repair: preflight an already-installed prefix; signed firmware verifies its full pinned index at boot')
     parser.add_argument('--storage',choices=['internal','sd'],default='internal')
     parser.add_argument('--graphics-dir', type=Path, help='Prepared SD artwork; never published by this command')
     args = parser.parse_args()
@@ -88,6 +98,15 @@ def main():
             ident,size=struct.unpack_from('<II',index,16+i*40)
             digest=index[24+i*40:56+i*40].hex()
             if ident!=i+1 or not 1<=size<=1048576 or size!=entry['size'] or digest!=entry['sha256']: parser.error('Graphics index mismatch')
+    repair_index = None
+    if args.repair_preflight_count:
+        if not args.graphics_dir: parser.error('Repair preflight requires SD graphics')
+        try: repair_index=repair_preflight_index(index,args.repair_preflight_count)
+        except ValueError as error: parser.error(str(error))
+        startup=dict(graphics_index_url=info['graphics_index_url'],graphics_index_sha256=info['graphics_index_sha256'],graphics_index_size=info['graphics_index_size'])
+        info.update({'startup_'+key:value for key,value in startup.items()})
+        repair_hash=hashlib.sha256(repair_index).hexdigest()
+        info.update(graphics_index_url=graphics_base+'index-'+repair_hash+'.bin',graphics_index_sha256=repair_hash,graphics_index_size=len(repair_index),artwork_preparation='finish-after-repair-boot')
     payload = json.dumps(info, separators=(',', ':'), sort_keys=True).encode()
     with tempfile.TemporaryDirectory(prefix='hearthwild-release-') as temp:
         content = Path(temp) / 'payload.json'
@@ -107,6 +126,7 @@ def main():
     if args.graphics_dir:
         graphics = args.output / 'graphics'; graphics.mkdir(exist_ok=True)
         (graphics / ('index-'+graphics_hash+'.bin')).write_bytes(index)
+        if repair_index is not None: (graphics / ('index-'+repair_hash+'.bin')).write_bytes(repair_index)
         for entry in manifest['entries']:
             name=entry['sha256']+'.bin'; shutil.copyfile(args.graphics_dir/'blobs'/name,graphics/name)
         (args.output/'graphics-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

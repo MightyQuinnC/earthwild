@@ -13,6 +13,8 @@ struct Sink{virtual ~Sink()=default;virtual bool write(const void*,unsigned)=0;}
 struct Fetch{virtual ~Fetch()=default;virtual bool fetch(const Entry&,Sink&)=0;};
 class Store {
  std::string root_;
+ const char* error_="";
+ bool fail(const char* message){error_=message;return false;}
  std::string path(const Entry&,bool partial=false)const;
 public:
  explicit Store(std::string root):root_(std::move(root)){}
@@ -22,5 +24,6 @@ public:
  // A failed or interrupted transfer never replaces a verified file. Previously
  // used content-addressed artwork is retained for the previous firmware.
  bool install(const Entry&,Fetch&);
+ const char* error()const{return error_;}
 };
 }

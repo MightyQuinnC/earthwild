@@ -177,3 +177,7 @@ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Irunti
 
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore tests/species_balance_tests.cpp core/hearthwild.cpp core/family_archive.cpp -o "$out/species-balance-tests"
 "$out/species-balance-tests"
+
+python3 tests/repair_preflight_tests.py
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Iruntime tests/graphics_store_tests.cpp runtime/graphics_store.cpp runtime/save_journal.cpp -o "$out/graphics-store-tests"
+"$out/graphics-store-tests"

@@ -33,25 +33,34 @@ bool Store::read(const Entry& e,unsigned char* out,unsigned size)const{
 }
 bool Store::valid(const Entry& e)const{if(!e.size||e.size>max_asset_bytes)return false;std::vector<unsigned char> bytes(e.size);return read(e,bytes.data(),bytes.size());}
 bool Store::install(const Entry& e,Fetch& fetch){
- if(!e.size||e.size>max_asset_bytes){return false;}
+ error_="";
+ if(!e.size||e.size>max_asset_bytes)return fail("Invalid artwork size");
  const auto partial=path(e,true),final=path(e);const auto old=inspect(final,e);
  if(old==FileState::Valid)return true;
- if(old==FileState::IoError)return false;
- auto pending=inspect(partial,e);if(pending==FileState::IoError)return false;
+ if(old==FileState::IoError)return fail("SD read failed");
+ auto pending=inspect(partial,e);if(pending==FileState::IoError)return fail("SD partial read failed");
  if(pending!=FileState::Valid){
-  FILE* f=std::fopen(partial.c_str(),"wb");if(!f)return false;
-  FileSink sink(f,e.size);bool ok=fetch.fetch(e,sink)&&!sink.failed&&sink.received==e.size;
-  if(ok){ok=std::fflush(f)==0&&fsync(fileno(f))==0;}
-  ok=std::fclose(f)==0&&ok;
-  if(!ok||inspect(partial,e)!=FileState::Valid){std::remove(partial.c_str());return false;}
+  bool completed=false;
+  for(unsigned attempt=0;attempt<3&&!completed;++attempt){
+   FILE* f=std::fopen(partial.c_str(),"wb");if(!f)return fail("SD file creation failed");
+   FileSink sink(f,e.size);const bool transfer=fetch.fetch(e,sink);bool ok=transfer&&!sink.failed&&sink.received==e.size;
+   const bool diskFailed=sink.failed;bool syncFailed=false;
+   if(ok){syncFailed=std::fflush(f)!=0||fsync(fileno(f))!=0;ok=!syncFailed;}
+   const bool closeFailed=std::fclose(f)!=0;
+   const auto checked=ok&&!closeFailed?inspect(partial,e):FileState::Invalid;
+   completed=checked==FileState::Valid;
+   if(!completed)std::remove(partial.c_str());
+   if(diskFailed||syncFailed||closeFailed)return fail("SD write or sync failed");
+   if(checked==FileState::IoError)return fail("SD verification read failed");
+  }
+  if(!completed)return fail("Download or hash check failed; retry");
  }
- // FatFS cannot rename over an existing destination. Only a positively
- // identified corrupt copy may be removed, after its replacement is verified.
- // A power cut here leaves the complete .part file for the next attempt.
+ // Preserve a complete replacement across power loss; never remove good art.
  const auto current=inspect(final,e);
  if(current==FileState::Valid){std::remove(partial.c_str());return true;}
- if(current==FileState::IoError)return false;
- if(current==FileState::Invalid&&std::remove(final.c_str())!=0)return false;
- return std::rename(partial.c_str(),final.c_str())==0;
+ if(current==FileState::IoError)return fail("SD destination read failed");
+ if(current==FileState::Invalid&&std::remove(final.c_str())!=0)return fail("SD corrupt-file replacement failed");
+ if(std::rename(partial.c_str(),final.c_str())!=0)return fail("SD file rename failed");
+ return true;
 }
 }

@@ -69,14 +69,14 @@ void graphics_bootstrap(bool networkAvailable){
   if(pressed>=100&&pressed<112){const auto scan=network_scan_status();if(unsigned(pressed-100)<scan.count){std::snprintf(ssid,sizeof(ssid),"%s",scan.rows[pressed-100].ssid);secret[0]=0;page=2;}}
   if(pressed==3&&!busy){network_connect(ssid,secret);std::memset(secret,0,sizeof(secret));page=0;retry=true;nextAuto=now+2000000;}
   if(!mounted&&retry&&!busy){mounted=graphics::mount();if(mounted){if(hw_board_gui_lock(1000)){page=0;draw();hw_board_gui_unlock();}hw_board_set_screen_awake(true);bootAwake=true;verified=graphics::verifyCurrent(verifyProgress);}retry=false;}
-  if(mounted&&!busy&&!graphics::ready()&&plugged&&net.configured&&now>=nextAuto){retry=false;nextAuto=now+60000000;network_prepare_graphics();}
+  if(mounted&&!busy&&!graphics::ready()&&(plugged||!hw_board_overnight_maintenance_boot())&&net.configured&&now>=nextAuto){retry=false;nextAuto=now+60000000;network_prepare_graphics(hw_board_overnight_maintenance_boot());}
   verified=verified||graphics::ready();
   if(hw_board_gui_lock(50)){
    if(lv_display_get_inactive_time(lv_display_get_default())<1000)lastTouch=now;
    const auto scan=network_scan_status();if(pressed||(page==1&&scan.revision!=scanRevision)){scanRevision=scan.revision;draw();}
-   if(page==0||page==3){const bool recovery=!busy&&(!mounted||!plugged||!networkAvailable||!net.configured||net.update==UpdateStage::Failed);const unsigned wanted=recovery?3:0;if(page!=wanted){page=wanted;draw();}}
+   if(page==0||page==3){const bool recovery=!busy&&(!mounted||!networkAvailable||!net.configured||net.update==UpdateStage::Failed);const unsigned wanted=recovery?3:0;if(page!=wanted){page=wanted;draw();}}
    if(page==3)controlsBusy(busy);
-   if(page==3){if(!mounted)std::snprintf(detail,sizeof(detail),"Insert a FAT32 microSD card, then tap Retry.\nSaves stay internal.");else if(!plugged)std::snprintf(detail,sizeof(detail),"Plug in the charger to download artwork.\nSaves stay internal.");else if(!networkAvailable||!net.configured)std::snprintf(detail,sizeof(detail),"Choose Wi-Fi to download artwork.\nSaves stay internal.");else std::snprintf(detail,sizeof(detail),"%s\n%u%%\nSaves stay internal.",net.detail,net.percent);show(detail);}
+   if(page==3){if(!mounted)std::snprintf(detail,sizeof(detail),"Insert a FAT32 microSD card, then tap Retry.\nSaves stay internal.");else if(!networkAvailable||!net.configured)std::snprintf(detail,sizeof(detail),"Choose Wi-Fi to download artwork.\nSaves stay internal.");else std::snprintf(detail,sizeof(detail),"%s\n%u%%\nSaves stay internal.",net.detail,net.percent);show(detail);}
    hw_board_gui_unlock();
   }
   if(now-lastTouch>30000000&&awake){awake=false;hw_board_set_screen_awake(false);}else if(awake)hw_board_set_screen_dimmed(now-lastTouch>15000000);
