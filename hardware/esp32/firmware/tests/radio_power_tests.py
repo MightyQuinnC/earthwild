@@ -12,6 +12,8 @@ code=r'''
 #include <cstdio>
 #include <vector>
 #include "wifi_retry.hpp"
+#include "update_activity.hpp"
+using hw::WifiJoinAction;hw::UpdateActivity updateActivity;std::atomic<unsigned> disconnectReason{0};
 #include "update_track.hpp"
 #include "night_update_policy.hpp"
 using hw::updateTrack;using hw::updateStorageAllowed;using hw::NightUpdatePolicy;
@@ -33,9 +35,9 @@ std::uint64_t storedSlot=~std::uint64_t(0);unsigned commits=0;int nvs_open(const
 #define pdMS_TO_TICKS(x) (x)
 #define xTaskCreateWithCaps(...) launchMock()
 #define xTaskCreate(code,name,stack,...) launchInternalMock(stack)
-constexpr int ESP_OK=0,ESP_ERR_WIFI_NOT_STARTED=2,WIFI_PS_MIN_MODEM=1,WIFI_PS_MAX_MODEM=2,pdPASS=1;
+constexpr int ESP_OK=0,ESP_ERR_WIFI_NOT_STARTED=2,WIFI_PS_NONE=0,WIFI_PS_MIN_MODEM=1,WIFI_PS_MAX_MODEM=2,pdPASS=1;
 enum class UpdateStage {Idle,Checking,Current,Available,Failed,Downloading,Ready};
-struct NetworkStatus{bool connected=false,configured=true,radioActive=false;UpdateStage update=UpdateStage::Available;}status;
+struct NetworkStatus{bool connected=false,configured=true,radioActive=false;UpdateStage update=UpdateStage::Available;char wifiDetail[96]{};}status;
 struct Scan{bool scanning=false,failed=false;unsigned revision=0;}scanStatus;
 std::atomic<bool> radioReady{false},idleRadio{false},worker{false},scanning{false};
 std::atomic<int> appliedRadioMode{-1};std::atomic<std::int64_t> setupDeadline{0};bool sntpReady=false,restAutoChecked=false;
@@ -53,16 +55,21 @@ int launchMock(){++launches;return failLaunch?0:pdPASS;}
 int launchInternalMock(unsigned bytes){return bytes<=7680?launchMock():0;}
 NetworkStatus network_status(){if(connectAt>=0&&clockUs/1000>=connectAt)status.connected=true;return status;}
 void stage(UpdateStage next,const char*){status.update=next;}
+void wifiDetail(const char* text){std::snprintf(status.wifiDetail,sizeof(status.wifiDetail),"%s",text);}
+bool prepareSavedStation(){return true;}
+const char* joinFailure(){return "Router unavailable";}
+const char* esp_err_to_name(int){return "fake SDK error";}
 bool startRadio(){radioReady=true;sntpReady=true;status.radioActive=true;return true;}
 '''+ '\n'.join(take(x)for x in ['void applyRadioPower()', 'bool stopRadio()', 'void finishWorker()', 'bool claimWorker()', 'bool connectSaved()', 'void reconnect(void*)', 'void network_set_idle(bool idle)', 'bool network_storage_allowed(bool sd)', 'bool network_select_sd(bool sd)', 'bool network_check_update(bool automatic)', 'bool network_install_update(bool automatic)', 'void network_tick(', 'bool network_prepare_deep_sleep()']).replace('bool overnightRest){','bool overnightRest=false){')+r'''
 int main(){
+ hw::StepInbox steps;updateActivity.bind(steps);
  network_set_idle(true);assert(!modeCalls);radioReady=true;network_set_idle(false);assert(mode==WIFI_PS_MIN_MODEM);network_set_idle(true);assert(mode==WIFI_PS_MAX_MODEM);const auto before=modeCalls;network_set_idle(true);assert(modeCalls==before);
  worker=true;status.connected=status.radioActive=true;sntpReady=true;finishWorker();assert(!worker&&!radioReady&&!status.connected&&!status.radioActive&&status.configured&&status.update==UpdateStage::Available);assert((shutdown==std::vector<int>{1,2,3}));const auto count=shutdown.size();stopRadio();assert(shutdown.size()==count);
  worker=true;connectAt=300;clockUs=0;assert(connectSaved()&&clockUs==300000);finishWorker();assert(!radioReady&&status.configured);
- status.connected=false;connectAt=-1;clockUs=0;worker=true;const auto previous=connectCalls;assert(!connectSaved()&&clockUs==wifiConnectBudgetMs*1000&&connectCalls==previous+1);finishWorker();assert(!radioReady);
+ status.connected=false;connectAt=-1;clockUs=0;worker=true;const auto previous=connectCalls;assert(!connectSaved()&&clockUs==wifiConnectBudgetMs*1000&&connectCalls==previous+3);finishWorker();assert(!radioReady);
  worker=true;radioReady=true;sntpReady=true;failStop=true;finishWorker();assert(!worker&&radioReady&&sntpReady);failStop=false;reconnect(nullptr);assert(!radioReady&&!sntpReady);
  radioReady=true;setupDeadline=1000;clockUs=500000;reconnect(nullptr);assert(radioReady);worker=true;clockUs=2000000;reconnect(nullptr);assert(radioReady);worker=false;scanning=true;scanStatus.scanning=true;reconnect(nullptr);assert(scanStops==1&&!scanning&&!scanStatus.scanning&&scanStatus.failed&&!radioReady);
- status.update=UpdateStage::Available;assert(network_install_update()&&worker);assert(!network_install_update());finishWorker();assert(!radioReady);status.connected=false;assert(network_check_update()&&worker);finishWorker();assert(!radioReady);failLaunch=true;assert(!network_check_update()&&!worker&&!radioReady&&status.update==UpdateStage::Failed);failLaunch=false;
+ status.update=UpdateStage::Available;assert(network_install_update()&&worker&&updateActivity.paused());steps.credit();assert(!steps.pending());assert(!network_install_update());finishWorker();assert(!updateActivity.paused());assert(!radioReady);status.connected=false;assert(network_check_update()&&worker&&updateActivity.paused());finishWorker();assert(!updateActivity.paused());assert(!radioReady);failLaunch=true;assert(!network_check_update()&&!worker&&!radioReady&&status.update==UpdateStage::Failed&&!updateActivity.paused());failLaunch=false;
  // Explicit Wi-Fi setup remains connected until its short setup lease expires.
  externalPower=false;autoJob=false;clockUs=1000000;setupDeadline=120000;radioReady=true;worker=true;status.connected=true;finishWorker();assert(radioReady&&status.connected&&!worker);reconnect(nullptr);assert(radioReady);
  externalPower=true;network_tick(20000*1440ull+840,1320,360,false,false,true);assert(radioReady&&!externalPower);
@@ -81,10 +88,10 @@ int main(){
  // Wrong storage is rejected in the updater even if a caller bypasses the UI.
  assert(!network_storage_allowed(false)&&network_storage_allowed(true)&&!network_select_sd(false));bsp_sdcard=nullptr;assert(!network_storage_allowed(false)&&!network_storage_allowed(true));status.update=UpdateStage::Available;assert(!network_install_update(false)&&status.update==UpdateStage::Failed);compiledSd=false;assert(network_storage_allowed(false)&&!network_storage_allowed(true));autoPending=false;autoInstallAllowed=false;
  // A complete image must remain Ready until save/activation, never rechecked.
- compiledSd=true;bsp_sdcard=reinterpret_cast<void*>(1);worker=false;autoPending=true;stagedAutomatic=true;staged=reinterpret_cast<void*>(2);status.update=UpdateStage::Ready;const auto beforeReady=launches;network_tick(20001*1440ull+1352,1320,360,true,true,true);assert(status.update==UpdateStage::Ready&&!worker&&launches==beforeReady&&staged);assert(!network_check_update());network_tick(20001*1440ull+1352,1320,360,true,false,true);assert(status.update==UpdateStage::Available&&!staged&&!autoPending&&!stagedAutomatic&&network_prepare_deep_sleep());compiledSd=false;bsp_sdcard=nullptr;
+ compiledSd=true;bsp_sdcard=reinterpret_cast<void*>(1);worker=false;autoPending=true;stagedAutomatic=true;staged=reinterpret_cast<void*>(2);status.update=UpdateStage::Ready;updateActivity.begin(clockUs);worker=true;finishWorker();assert(updateActivity.paused());const auto beforeReady=launches;network_tick(20001*1440ull+1352,1320,360,true,true,true);assert(status.update==UpdateStage::Ready&&!worker&&launches==beforeReady&&staged);assert(!network_check_update());network_tick(20001*1440ull+1352,1320,360,true,false,true);assert(status.update==UpdateStage::Available&&!staged&&!autoPending&&!stagedAutomatic&&!updateActivity.paused()&&network_prepare_deep_sleep());compiledSd=false;bsp_sdcard=nullptr;
 
  worker=true;assert(!network_prepare_deep_sleep());worker=false;status.update=UpdateStage::Downloading;assert(!network_prepare_deep_sleep());status.update=UpdateStage::Idle;radioReady=true;assert(network_prepare_deep_sleep()&&!radioReady&&!worker);
- puts("PASS half-hour night checks, failed-check/download backoff and retry, deferred sleep until completion, SD-only guard; charger connection retained, unplug shuts down, bedtime auto check/install gates, manual battery checks, actual session radio shutdown/idempotence/retry, saved credentials and offer retained; offline manual check/install launch; bounded 30-second connection, setup timeout/hung scan cleanup and no shutdown during worker");
+ puts("PASS half-hour night checks, failed-check/download backoff and retry, deferred sleep until completion, SD-only guard; charger connection retained, unplug shuts down, bedtime auto check/install gates, manual battery checks, actual session radio shutdown/idempotence/retry, saved credentials and offer retained; offline manual check/install launch; bounded 90-second connection with three stalled-attempt resets; update begin/finish/failure/Ready motion pause, setup timeout/hung scan cleanup and no shutdown during worker");
 }
 '''
 with tempfile.TemporaryDirectory()as d:
