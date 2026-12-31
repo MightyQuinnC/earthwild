@@ -1,0 +1,72 @@
+{
+  "version": "0.1.125",
+  "release": {
+    "artwork_preparation": "finish-after-repair-boot",
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 125,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.125-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484",
+    "graphics_index_size": 56,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484.bin",
+    "sha256": "67bb35de070835f2e6433aa019e8d1bb578399c4f7dab4d4bca4d62e4fd353a2",
+    "size": 6003376,
+    "startup_graphics_index_sha256": "5ab6fb7959d39e8d13c65ddf5e68e725d333d1fa2b7cadb892158e44ae38aa51",
+    "startup_graphics_index_size": 24256,
+    "startup_graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-5ab6fb7959d39e8d13c65ddf5e68e725d333d1fa2b7cadb892158e44ae38aa51.bin",
+    "storage": "sd",
+    "version": "0.1.125"
+  },
+  "source_commit": "c397dc18225cfac51a26531cf4d58bde090fef53",
+  "guide_commit": "927bc6bf8409dbd48563bc49b1797d38535e2bb3",
+  "site_source_commit": "0005ca975e6696b54fe082c1f40de699feaf8984",
+  "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_a8636f12d0608191b0d4c605eb7bb009",
+  "deployment_id": "appgdep_6b360241eb6881919c56ac286ed1bdbd",
+  "deployment_status": "succeeded",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "save_version": 5,
+  "state_bytes": 13888,
+  "monster_bytes": 128,
+  "spell_definitions": 31,
+  "equipped_spell_limit": 3,
+  "graphics_entries": 606,
+  "town_item_effect_frames": 132,
+  "graphics_total_bytes": 10531340,
+  "embedded_sd_pixel_records_equal": 831,
+  "touch_audit": {
+    "panels": 76,
+    "visible_actions": 631,
+    "geometry_issues": 0
+  },
+  "guides": {
+    "strategy_pages": 22,
+    "quick_start": "one US Letter page",
+    "freshness_checks": "passed",
+    "visual_review": "all pages inspected"
+  },
+  "validation": {
+    "host_suite": "passed, exit 0",
+    "pass_records": 80,
+    "host_log_sha256": "786b4f8ef042117a3b408c295893728154e74c61405d5dd6e29b6b0b40127762",
+    "native_build": "passed",
+    "live_lvgl_touch_and_post_battle_timing": "passed",
+    "spell_memory_multigeneration_and_level_locks": "passed",
+    "paired_tactical_engine_and_Link_regressions": "passed",
+    "synthetic_blank_card_retry_and_451_file_wireless_repair": "passed",
+    "live_downloads": [
+      "PASS anonymous SD 0.1.125 signature, exact version/build/storage and complete firmware hash",
+      "PASS required live graphics index",
+      "PASS one known-file old-client preflight and independently pinned full606 startup artwork",
+      "PASS all 132 item/effect/town live town artwork files: complete sizes and hashes",
+      "PASS public Built-in 0.1.113 firmware, signed manifest, alias and release metadata byte-identical"
+    ],
+    "physical_watch_test": "not performed; tests used synthetic saves and cards"
+  },
+  "built_in_113_unchanged": {
+    "manifest.json": "36634fc2b6d66edf831e492e836a7aaaf875c3354684c0c35111fde533fb5812",
+    "manifest-internal.json": "36634fc2b6d66edf831e492e836a7aaaf875c3354684c0c35111fde533fb5812",
+    "release.json": "59d8b7e6d9788b5e479ed490f798589a5d5f4e7ae5a069fe8b7cc2fc2b79a710",
+    "hearthwild-0.1.113.bin": "22aaaa8ec98474e267221d48e7d8cb90588cff77ceb67accd3a1312ebcb99824"
+  },
+  "hosting_limit_cleanup": "Only the unreferenced 0.1.39 public download was removed; exact bytes remain in Site Git history. All SD releases and all artwork remain hosted."
+}
