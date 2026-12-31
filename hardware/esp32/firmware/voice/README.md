@@ -2,12 +2,17 @@
 
 This build includes an actual ESP-SR 2.6.2 English MultiNet7 decoder and its
 packed neural model. It is not a cloud speech service or unrestricted chat.
-Microphone wiring, gain, recognition accuracy, and walking/noise performance
-remain untested on a physical Waveshare board.
+Acoustic gain, recognition accuracy and walking/noise performance require
+device testing. Release receipts distinguish hardware evidence from host tests.
 
-Hold **BOOT**, say one short phrase, then release to finish. The application
-matches the returned session ID before applying one cosmetic conversation.
-Phrase buttons remain available if voice is unavailable or unclear.
+Hold **TALK / BOOT** and wait for the first beep: the microphone is ready,
+so begin speaking. Release the button to stop listening and hear the second
+beep. The stop cue happens before recognition finishes. With Sound OFF, short
+vibrations replace both cues. Ordinary Listening/Thinking text stays hidden
+so the companion scene remains visible; genuine failures still show a useful
+message. The application matches the returned session ID before applying one
+companion response and any successful Talk-care progress. Phrase buttons remain
+available if voice is unavailable or unclear.
 
 | Intent | First phrases to try |
 | --- | --- |
@@ -19,7 +24,9 @@ Phrase buttons remain available if voice is unavailable or unclear.
 | Praise | “You are a good friend.” / “Good friend.” |
 
 One worker owns the decoder and bounded 16 kHz, 16-bit mono buffers. It uses the
-shared ES8311 audio adapter; speaker cues pause while listening. There is no
+shared audio adapter. The 2.06-inch watch records through its separate ES7210
+microphone codec and plays through the ES8311 DAC; ordinary speaker effects
+pause during a voice session. There is no
 always-on wake-word loop. Outside a held session it does not read or decode new
 microphone frames, and the RX DMA capture channel is disabled. The shared codec
 remains initialized for speaker output. Recordings are not saved or uploaded.
@@ -34,8 +41,9 @@ device; that is not a measured interaction latency.
 
 The first prototype follows Espressif's public direct-PCM MultiNet test path.
 It does not yet run AFE noise suppression or acoustic echo cancellation. A
-bounded start warm-up discards initial settling frames; its latency and first-word
-capture must be checked on the real microphone. Physical testing must cover all
+bounded start warm-up happens before the ready cue, never after it. Actual
+ready-cue latency and first-word capture still need physical verification.
+Physical testing must cover all
 six intents, unknown speech, silence, short/long holds, cancellation, rapid
 repetition, speaker playback, background noise, and concurrent screen/step load.
 

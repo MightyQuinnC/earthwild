@@ -190,7 +190,8 @@ bool hw_ui_begin_io();
 void hw_ui_end_io();
 void hw_ui_result(const Result &result);
 void hw_ui_notice(const char *title, const char *message);
-// Runtime voice adapter may show its status here. No microphone is opened by UI.
+// Runtime controls the hidden interaction gate; pass nullptr for progress.
+// Only actual errors appear over the scene. No microphone is opened by UI.
 void hw_ui_voice_status(bool listening, const char *response = nullptr);
 // Cosmetic face bubble; preserves the current screen and expires after 2.5s.
 void hw_ui_pet_reaction(UiPetExpression expression, unsigned char monster = 255);

@@ -29,6 +29,7 @@ typedef struct {
 typedef struct {
     bool available;
     bool initialized;
+    bool preparing;
     bool listening;
     bool finishing;
     uint32_t session_id;
@@ -41,6 +42,8 @@ typedef struct {
  * The model and every MultiNet call are owned by one bounded worker task.
  */
 esp_err_t hw_voice_init(void);
+/* Invoked by the worker only for a Sound-OFF session boundary. */
+void hw_voice_set_silent_feedback(void (*callback)(bool starting));
 bool hw_voice_start(uint32_t session_id);
 /* End capture and publish at most one result after bounded decoder completion.
  * At most one already-started codec read can remain in flight (codec timeout

@@ -43,6 +43,57 @@ void animate_position(lv_obj_t* o,int from,int to,bool horizontal){
  lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,o);lv_anim_set_values(&a,from,to);lv_anim_set_duration(&a,420);lv_anim_set_path_cb(&a,lv_anim_path_ease_in_out);
  lv_anim_set_exec_cb(&a,horizontal?+[](void* p,int32_t v){lv_obj_set_x(static_cast<lv_obj_t*>(p),v);}: +[](void* p,int32_t v){lv_obj_set_y(static_cast<lv_obj_t*>(p),v);});lv_anim_start(&a);
 }
+lv_point_t riding_anchor(const Monster& m){
+ // Coordinates in the unchanged 96px monster frames. Aquatic bodies have
+ // very different silhouettes: Cogglefin's raised tail is not its back,
+ // Bytebat's ears are not its head, and hat stems/crowns are not seats.
+ // These calibrated points are compiled data; animation never reads/scans SD.
+ struct Seat{unsigned char x,y;};
+ static constexpr Seat seats[kSpeciesCount][3]={
+  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
+  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
+  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
+  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
+  {{48,32},{48,37},{48,27}}, // Abacrab: head / abacus frame
+  {{48,34},{48,46},{48,45}}, // Bytebat: between the ears
+  {{48,26},{48,26},{48,20}}, // Socktopus: soft head
+  {{48,24},{48,24},{48,24}},
+  {{48,29},{48,31},{48,31}}, // Jellyjester: hat, below its stem
+  {{55,36},{56,28},{58,31}}, // Lanternoodle: head, below antennae
+  {{52,41},{54,40},{50,55}}, // Cogglefin: actual back, below the raised tail
+  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
+  {{54,43},{49,29},{49,40}}, // Orbitoad: head, below the orbiting pebbles
+  {{48,24},{48,24},{48,24}},{{48,24},{48,24},{48,24}},
+  {{48,46},{48,37},{52,32}}, // Nythera: shoulders, not horns or wings
+  {{45,31},{48,37},{48,35}}  // Silverdrop: jelly, below the crest
+ };
+ if(m.species>=kSpeciesCount)return {48,24};
+ const auto seat=seats[m.species][std::min(3u,std::max(1u,unsigned(m.stage)))-1];return {seat.x,seat.y};
+}
+bool rider_image_ready(lv_obj_t* image){
+ const auto* source=lv_image_get_src(image);
+ if(!source||lv_image_src_get_type(source)!=LV_IMAGE_SRC_VARIABLE)return false;
+ const auto* frame=static_cast<const lv_image_dsc_t*>(source);
+ return frame->header.w==96&&frame->header.h==96&&frame->data&&frame->data_size;
+}
+void position_rider(lv_obj_t* mount){
+ if(!g.riderImage)return;
+ if(lv_obj_has_flag(mount,LV_OBJ_FLAG_HIDDEN)||!rider_image_ready(mount)||!rider_image_ready(g.riderImage)){
+  lv_obj_add_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN);return;
+ }
+ lv_obj_remove_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN);
+ lv_point_t pivot{};lv_image_get_pivot(mount,&pivot);
+ const double angle=lv_image_get_rotation(mount)*3.14159265358979323846/1800.0;
+ const double x=(g.riderAnchor.x-pivot.x)*lv_image_get_scale_x(mount)/256.0;
+ const double y=(g.riderAnchor.y-pivot.y)*lv_image_get_scale_y(mount)/256.0;
+ const int seatX=std::lround(lv_obj_get_style_x(mount,0)+lv_obj_get_style_translate_x(mount,0)+pivot.x+x*std::cos(angle)-y*std::sin(angle));
+ const int seatY=std::lround(lv_obj_get_style_y(mount,0)+lv_obj_get_style_translate_y(mount,0)+pivot.y+x*std::sin(angle)+y*std::cos(angle));
+ // The hero rotates about the seat itself. Breathing, walk lift and jiggle
+ // move that point with the mount, even though the hero's lean is subtler.
+ const int nextX=seatX-g.riderPivot.x,nextY=seatY-g.riderPivot.y;
+ if(lv_obj_get_style_x(g.riderImage,0)!=nextX)lv_obj_set_x(g.riderImage,nextX);
+ if(lv_obj_get_style_y(g.riderImage,0)!=nextY)lv_obj_set_y(g.riderImage,nextY);
+}
 void draw_companions(bool camp=false){
  const unsigned carrier=camp?kNoIndex:current_ride();const unsigned featured=featuredPartySlot(*g.s);
  const auto position=[&](unsigned slot,unsigned lead){return slot==lead?0:slot<lead?slot+1:slot;};
@@ -52,7 +103,11 @@ void draw_companions(bool camp=false){
    const int size=camp?(rank?96:144):(rank?116:168),x=rank==1?8:rank==2?(camp?264:244):(camp?112:96),y=camp?(rank?184:158):(rank?118:137);
    auto* hit=box(g.scene,x,y,size,size,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(hit,LV_OBJ_FLAG_OVERFLOW_VISIBLE);bind(hit,Command::PetTap,idx);
    auto* im=companion_picture(hit,idx,0,0,size);track_pet(im,idx);
-   if(idx==carrier){const int heroSize=size*96/168;lv_obj_add_event_cb(hit,[](lv_event_t* e){lv_event_set_ext_draw_size(e,36);},LV_EVENT_REFR_EXT_DRAW_SIZE,nullptr);lv_obj_refresh_ext_draw_size(hit);g.riderIndex=idx;g.riderImage=landscape_picture(hit,art::rider(g.profileLoaded?g.playerProfile.avatar:0),(size-heroSize)/2,-26*heroSize/96,heroSize);}
+   if(idx==carrier){
+    const int heroSize=size*96/168;lv_obj_add_event_cb(hit,[](lv_event_t* e){lv_event_set_ext_draw_size(e,64);},LV_EVENT_REFR_EXT_DRAW_SIZE,nullptr);lv_obj_refresh_ext_draw_size(hit);
+    g.riderIndex=idx;g.riderAnchor=riding_anchor(m);g.riderPivot={48,67};
+    g.riderImage=landscape_picture(hit,art::rider(g.profileLoaded?g.playerProfile.avatar:0),0,0,heroSize);lv_image_set_pivot(g.riderImage,g.riderPivot.x,g.riderPivot.y);position_rider(im);
+   }
    if(!m.hp){lv_obj_set_style_image_opa(im,110,0);hud_label(hit,"KO",size/2-16,8,40);}
    if(!rank){g.petImage=im;char info[80];std::snprintf(info,sizeof(info),"%s  Lv %u  HP %u%s",m.nickname,m.level,m.hp,!m.hp?"  KO":"");hud_label(g.scene,info,8,SCENE_H-24,W-16,LV_TEXT_ALIGN_CENTER);}
    if(rank){char hp[48];std::snprintf(hp,sizeof(hp),"HP %u%s",m.hp,!m.hp?"  KO":"");hud_label(g.scene,hp,rank==1?8:274,camp?282:254,86,LV_TEXT_ALIGN_CENTER);}

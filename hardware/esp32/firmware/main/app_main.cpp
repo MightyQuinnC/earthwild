@@ -149,7 +149,7 @@ std::atomic<bool> savesEnabled{false};
 bool networkReady=false;
 std::uint64_t elapsedBase=0;
 std::uint32_t voiceSession=0;
-bool voiceHeld=false;
+bool voiceHeld=false,voiceUiClearPending=false;
 hw_voice_result_t pendingVoiceReply{};bool hasPendingVoiceReply=false;
 std::int64_t voiceFinishDeadline=0;
 unsigned char voiceMonster=kNoIndex;
@@ -233,6 +233,17 @@ Result familyFailure(ArchiveStatus status) {
     "Family storage is unavailable. No companions or supplies were changed.");
   return r;
 }
+// Commit an application's voice target only after the worker accepts it.
+// A finishing or unconsumed reply still belongs to its original monster.
+bool beginVoiceSession(unsigned char monster){
+  if(voiceHeld||voiceFinishDeadline||hasPendingVoiceReply)return false;
+  auto candidate=voiceSession+1;if(!candidate)candidate=1;
+  if(!hw_voice_start(candidate))return false;
+  voiceSession=candidate;voiceMonster=monster;voiceFinishDeadline=0;
+  hasPendingVoiceReply=false;voiceHeld=true;return true;
+}
+// Session boundary only; raw button and keyboard handlers never vibrate.
+void voiceBoundaryHaptic(bool starting){if(!nightRest)hw_board_vibrate(starting?30:40);}
 void applyEvents(const Result& r) {
   if(r.events&Changed) changed();
   if(nightRest)return;
@@ -312,7 +323,7 @@ Result linkStoryAction(unsigned action){
 }
 void setScreen(bool awake) {
   hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;
-  hw_ui_voice_status(false,nullptr);
+  hw_ui_voice_status(false,nullptr);voiceUiClearPending=false;
   hw_ui_set_display_awake(awake);
   if(!awake) hw::audio_stop();
   if(hw_board_set_screen_awake(awake)==ESP_OK){displayAwake=awake;ESP_LOGI(TAG,"Display %s; step tracking stays active",awake?"awake":"asleep");}
@@ -774,6 +785,7 @@ extern "C" void app_main() {
   initializeLink();
   {esp_ota_img_states_t initialOta{};releaseTrialConfirmed=esp_ota_get_state_partition(esp_ota_get_running_partition(),&initialOta)!=ESP_OK||initialOta!=ESP_OTA_IMG_PENDING_VERIFY;}
   const bool audioReady=hw::audio_init();hw::audio_enable(game.settings.soundEnabled);
+  hw_voice_set_silent_feedback(voiceBoundaryHaptic);
   const auto voiceInit=hw_voice_init();
   ESP_LOGI(TAG,"Earthwild %s: board=%d saves=%d archive=%d IMU=%d audio=%d voice=%s",esp_app_get_description()->version,hw_board_status().revision,static_cast<int>(savesEnabled.load()),static_cast<int>(archiveAvailable),hw_board_status().imu_available,audioReady,esp_err_to_name(voiceInit));
   ESP_LOGI(TAG,"Save health: schema=%u residents=%u party=%u lifetime_steps=%llu archive_root=%llu",unsigned(game.version),unsigned(game.monsterCount),unsigned(game.partyCount),static_cast<unsigned long long>(game.totalSteps),static_cast<unsigned long long>(game.archiveHead.sequence));
@@ -884,7 +896,7 @@ extern "C" void app_main() {
     if(completeNow!=artworkComplete&&hw_board_gui_lock(20)){artworkComplete=completeNow;hw_ui_artwork_ready();hw_board_gui_unlock();}
     #endif
     if(factoryResetRequested)esp_restart();
-    if(hw::network_update_active()&&(voiceHeld||voiceFinishDeadline||hasPendingVoiceReply)){hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;}
+    if(hw::network_update_active()&&(voiceHeld||voiceFinishDeadline||hasPendingVoiceReply)){hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceUiClearPending=true;}
     const auto micros=esp_timer_get_time();
     // Prioritize released touch actions before clock/motion/background work.
     if(hw_board_gui_lock(20)){hw_ui_process_input();hw_board_gui_unlock();}
@@ -908,38 +920,40 @@ extern "C" void app_main() {
       } else if(input.type==HW_BOARD_PWR_SHORT) {
         if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
       } else if(input.type==HW_BOARD_PWR_LONG) {
-        hw_voice_cancel();voiceHeld=false;nearbyEnable(false);
+        hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceUiClearPending=true;nearbyEnable(false);
         if(motionSteps.pending()&&hw_board_gui_lock(200)) {drainMotion();hw_board_gui_unlock();}
         powerOffRequested=true; // Drain pending progress before acknowledging shutdown.
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
         ESP_LOGI(TAG,"BOOT down: session=%u",static_cast<unsigned>(voiceSession+1));
         if(hw_board_gui_lock(200)) {
-          voiceMonster=hw_ui_selected_monster();
+          const auto selectedMonster=hw_ui_selected_monster();
           bool nearbyMonster=atHome(game);
-          for(unsigned i=0;i<game.partyCount;++i) nearbyMonster=nearbyMonster||game.party[i]==voiceMonster;
-          const bool mayTalk=!hw::network_update_active()&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&voiceMonster<game.monsterCount&&!game.monsters[voiceMonster].sleeping&&!game.monsters[voiceMonster].hibernating;
+          for(unsigned i=0;i<game.partyCount;++i) nearbyMonster=nearbyMonster||game.party[i]==selectedMonster;
+          const bool mayTalk=!hw::network_update_active()&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&selectedMonster<game.monsterCount&&!game.monsters[selectedMonster].sleeping&&!game.monsters[selectedMonster].hibernating;
           hw_board_gui_unlock();
           if(!mayTalk){ESP_LOGW(TAG,"Voice rejected: screen=%d setup=%u saved=%d",static_cast<int>(displayAwake.load()),game.settings.setupComplete,static_cast<int>(savesEnabled.load()));continue;}
-          ++voiceSession;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceHeld=hw_voice_start(voiceSession);
-          ESP_LOGI(TAG,"Voice start: session=%u accepted=%d",static_cast<unsigned>(voiceSession),static_cast<int>(voiceHeld));
+          const bool accepted=beginVoiceSession(selectedMonster);
+          ESP_LOGI(TAG,"Voice start: session=%u accepted=%d",static_cast<unsigned>(voiceSession),static_cast<int>(accepted));
           if(hw_board_gui_lock(200)) {
-            const auto status=hw_voice_status();hw_ui_voice_status(voiceHeld,status.message);hw_board_gui_unlock();
+            const auto status=hw_voice_status();hw_ui_voice_status(voiceHeld&&(status.preparing||status.listening),voiceHeld?nullptr:status.message);hw_board_gui_unlock();
           }
         }
       } else if(input.type==HW_BOARD_BOOT_RELEASE) {
         ESP_LOGI(TAG,"BOOT up: session=%u held=%d",static_cast<unsigned>(voiceSession),static_cast<int>(voiceHeld));
         if(voiceHeld){
-          voiceHeld=false;voiceFinishDeadline=esp_timer_get_time()+8000000;
-          if(hw_board_gui_lock(200)){hw_ui_voice_status(false,"Thinking...");hw_board_gui_unlock();}
           hw_voice_finish();
+          voiceHeld=false;voiceFinishDeadline=esp_timer_get_time()+8000000;voiceUiClearPending=true;
+          if(hw_board_gui_lock(20)){hw_ui_voice_status(false,nullptr);voiceUiClearPending=false;hw_board_gui_unlock();}
         }
       }
-      else {hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;if(hw_board_gui_lock(100)){hw_ui_voice_status(false,nullptr);hw_board_gui_unlock();}}
+      else {hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceUiClearPending=true;if(hw_board_gui_lock(100)){hw_ui_voice_status(false,nullptr);voiceUiClearPending=false;hw_board_gui_unlock();}}
     }
     hw_voice_result_t received{};
     while(hw_voice_poll(&received)) {
-      if(received.session_id!=voiceSession||received.canceled)continue;
-      voiceFinishDeadline=0;pendingVoiceReply=received;hasPendingVoiceReply=true;
+      if(received.session_id!=voiceSession)continue;
+      voiceHeld=false;voiceFinishDeadline=0;voiceUiClearPending=true;
+      if(received.canceled)continue;
+      pendingVoiceReply=received;hasPendingVoiceReply=true;
       ESP_LOGI(TAG,"Voice reply: session=%u recognized=%d intent=%u confidence=%.2f",static_cast<unsigned>(received.session_id),static_cast<int>(received.recognized),received.intent_id,static_cast<double>(received.confidence));
     }
     // LVGL can be busy decoding a sprite or flushing a frame. Keep the reply
@@ -947,6 +961,7 @@ extern "C" void app_main() {
     if(hasPendingVoiceReply&&hw_board_gui_lock(100)) {
       const auto& spoken=pendingVoiceReply;
       if(spoken.session_id==voiceSession){
+        hw_ui_voice_status(false,nullptr);voiceUiClearPending=false;
         if(spoken.recognized&&voiceMonster<game.monsterCount){
           const auto reply=petConversation.ask(game.monsters[voiceMonster],spoken.intent_id,actualElapsed());
           const auto beforeTalk=careMeters(game.monsters[voiceMonster]);const auto talked=dispatch({ActionKind::TalkCare,voiceMonster});if(talked)hw_ui_talk_progress(voiceMonster,beforeTalk.talking,beforeTalk.affection);
@@ -996,7 +1011,8 @@ extern "C" void app_main() {
     }
     if(hw_board_gui_lock(20)) {
       if(liveLink){static unsigned lastLinkRevision=0;liveLink->tick(micros/1000);if(lastLinkRevision!=liveLink->view().revision){lastLinkRevision=liveLink->view().revision;hw_ui_refresh();}}
-      if(voiceHeld){const auto voice=hw_voice_status();hw_ui_voice_status(true,voice.message);}
+      if(voiceUiClearPending){hw_ui_voice_status(false,nullptr);voiceUiClearPending=false;}
+      if(voiceHeld){const auto voice=hw_voice_status();const bool capturing=voice.session_id==voiceSession&&(voice.preparing||voice.listening);hw_ui_voice_status(capturing,capturing?nullptr:voice.message[0]?voice.message:nullptr);}
       hw_ui_tick();const auto updating=hw::network_status().update;
       if(displayAwake&&lv_display_get_default()){
         const bool busy=(liveLink&&liveLink->active())||voiceHeld||hw_ui_growth_active()||powerOffRequested||updating==hw::UpdateStage::Downloading||updating==hw::UpdateStage::Ready;

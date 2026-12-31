@@ -349,6 +349,7 @@ struct Context {
   lv_obj_t* boostRow=nullptr,*boostIcons[4]{},*boostLabels[4]{};unsigned boostValues[4]{};bool boostWasSeen[4]{};
   lv_obj_t* stepHud[5]{},*mapDailyHud[5]{},*mapLifetimeHud[5]{};
   lv_obj_t* riderImage=nullptr;unsigned riderIndex=kNoIndex;EntityId renderedRide=0;
+  lv_point_t riderAnchor{48,24},riderPivot{48,67};
   unsigned wifiStatusAt = 0;
   lv_obj_t *wifiNextLabel = nullptr;
   bool setupActive = false, setupReturning = false, setupLoaded = false;
@@ -6513,7 +6514,10 @@ void hw_ui_tick() {
       else if(g.panel==Panel::None&&!g.setupActive)g.dirty=true;
     }
   }
-  if(g.voiceOverlayUntil&&now>=g.voiceOverlayUntil){g.voiceOverlayUntil=0;g.voiceOverlay[0]=0;g.listening=false;g.dirty=true;}
+  if(g.voiceOverlayUntil&&static_cast<std::int32_t>(now-g.voiceOverlayUntil)>=0){
+    const bool visible=g.voiceOverlay[0];g.voiceOverlayUntil=0;g.voiceOverlay[0]=0;g.listening=false;
+    if(visible)g.dirty=true;
+  }
   if(g.battleHurtAt&&now>=g.battleHurtAt){g.battleHurtAt=0;cue(UiCue::Hurt);}
   if(g.battleVictoryAt&&now>=g.battleVictoryAt){g.battleVictoryAt=0;if(g.s->partyCount)cue(UiCue::Happy,g.s->monsters[g.s->party[featuredPartySlot(*g.s)]].species);}
   if(g.battleFxUntil&&now>=g.battleFxUntil){g.battleFxUntil=0;g.battleFx=0;if(g.battleFxLayer){lv_obj_delete(g.battleFxLayer);g.battleFxLayer=nullptr;}if(g.battleHurtFrame){lv_obj_delete(g.battleHurtFrame);g.battleHurtFrame=nullptr;}}
@@ -6682,7 +6686,7 @@ void hw_ui_tick() {
       if(lv_image_get_rotation(g.petImages[i])!=angle)lv_image_set_rotation(g.petImages[i],angle);
       if(lv_image_get_scale_x(g.petImages[i])!=static_cast<int>(targetScale))lv_image_set_scale(g.petImages[i],targetScale);
       if(lv_obj_get_style_translate_y(g.petImages[i],LV_PART_MAIN)!=lift)lv_obj_set_style_translate_y(g.petImages[i],lift,0);
-      if(g.riderImage&&g.petIndices[i]==g.riderIndex){if(lv_obj_get_style_translate_y(g.riderImage,0)!=lift)lv_obj_set_style_translate_y(g.riderImage,lift,0);if(lv_image_get_rotation(g.riderImage)!=angle/4)lv_image_set_rotation(g.riderImage,angle/4);}
+      if(g.riderImage&&g.petIndices[i]==g.riderIndex){if(lv_image_get_rotation(g.riderImage)!=angle/4)lv_image_set_rotation(g.riderImage,angle/4);position_rider(g.petImages[i]);}
     }
   }
 }
@@ -6737,19 +6741,29 @@ void hw_ui_talk_progress(unsigned char index,unsigned previousTalk,unsigned prev
  const auto& m=g.s->monsters[index];auto before=care_values(m);before[3]=std::min(100u,previousTalk)*1000;before[2]=std::min(100u,previousAffection)*1000;
  g.carePreview=false;g.careTween.begin(m.id,lv_tick_get(),1800,before,care_values(m));g.selected=index;g.talkUntil=lv_tick_get()+4000;g.dirty=true;
 }
+bool routine_voice_status(const char* response){
+  if(!response||!*response)return true;
+  // Adapters send nullptr for ordinary progress. Recognize the previous
+  // adapter's exact progress messages too, without hiding genuine failures.
+  static const char* const routine[]={"Listening","Listening...","Listening while BOOT is held.",
+    "Listening time is over. Release BOOT to finish.","Preparing","Preparing...",
+    "Preparing microphone. Hold BOOT.","Thinking","Thinking...","Finishing the pet phrase.",
+    "Release BOOT to finish.","I heard a phrase. Release BOOT to see the reply.",
+    "A pet phrase was recognized offline.","Hold BOOT and say one pet phrase.",
+    "Loading offline pet phrases.","Completed","Completed.","Complete","Done","Finished"};
+  for(const auto* text:routine)if(!std::strcmp(response,text))return true;
+  return !std::strncmp(response,"Heard: ",7)||!std::strncmp(response,"I heard: ",9);
+}
 void hw_ui_voice_status(bool listening,const char* response){
   char text[sizeof(g.voiceOverlay)]{};
-  std::snprintf(text,sizeof(text),"%s",response&&*response?response:listening?"Listening...":"");
-  // Native status is polled while BOOT is held. Identical polls must not
-  // rebuild the scene or replace the objects under the player's finger.
-  if(!g.voiceNotice&&g.listening==listening&&!std::strcmp(g.voiceOverlay,text)){
-    if(listening)g.voiceOverlayUntil=lv_tick_get()+11000;
-    return;
-  }
+  if(!routine_voice_status(response))std::snprintf(text,sizeof(text),"%s",response);
+  const bool changed=std::strcmp(g.voiceOverlay,text)!=0;
   dismiss_voice_notice();g.listening=listening;
   std::memcpy(g.voiceOverlay,text,sizeof(text));
-  g.voiceOverlayUntil=text[0]?lv_tick_get()+(listening?11000:4000):0;
-  g.dirty=true;
+  // A hidden watchdog still releases the interaction gate if an adapter
+  // disappears. Normal start/release/poll calls never replace scene objects.
+  g.voiceOverlayUntil=listening?lv_tick_get()+11000:text[0]?lv_tick_get()+4000:0;
+  if(changed)g.dirty=true;
 }
 void hw_ui_pet_reaction(UiPetExpression expression, unsigned char monster) {
   g.listening = false;g.voiceOverlay[0]=0;g.voiceOverlayUntil=0;

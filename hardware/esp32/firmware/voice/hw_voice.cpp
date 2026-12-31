@@ -36,6 +36,7 @@ hw_voice_result_t pending_result{};
 esp_err_t startup_result = ESP_ERR_INVALID_STATE;
 SemaphoreHandle_t startup_done = nullptr;
 TaskHandle_t worker = nullptr;
+void (*silent_feedback)(bool)=nullptr;
 const esp_mn_iface_t *multinet = nullptr;
 model_iface_data_t *model_data = nullptr;
 srmodel_list_t *models = nullptr;
@@ -129,114 +130,84 @@ bool detect(hw_voice_result_t &candidate) {
     }
     return true; // DETECTED or TIMEOUT closes this one-command window.
 }
-void run_session(uint32_t token, uint32_t session_id) {
-    hw_voice_result_t result{};
-    result.session_id = session_id;
-    message(result.message, "I could not make out a phrase. Hold BOOT and try again.");
-    const int64_t started = esp_timer_get_time();
-    bool failed = false, closed = false, had_audio = false, timed_out = false;
+bool starting_current(uint32_t token){return current(token)==Request::Starting;}
+bool finishing_current(uint32_t token){return current(token)==Request::Finish;}
+void (*feedback_hook())(bool){portENTER_CRITICAL(&state_lock);auto callback=silent_feedback;portEXIT_CRITICAL(&state_lock);return callback;}
+void worker_finish(uint32_t token,const char* text){
+    portENTER_CRITICAL(&state_lock);
+    if(generation==token&&(request==Request::Hold||request==Request::Starting)){request=Request::Finish;status.preparing=status.listening=false;status.finishing=true;message(status.message,text);}
+    portEXIT_CRITICAL(&state_lock);
+}
+void run_session(uint32_t token,uint32_t session_id,bool feedback_started,bool startup_failed=false){
+    hw_voice_result_t result{};result.session_id=session_id;
+    message(result.message,startup_failed?"The microphone could not start. Try again.":"I could not make out a phrase. Hold BOOT and try again.");
+    const int64_t started=esp_timer_get_time();
+    bool failed=startup_failed,closed=false,had_audio=false,timed_out=false;
     unsigned frames=0,maximumPeak=0;int64_t lastLevelAt=started;
-    ESP_LOGI(TAG,"session=%u capture started",static_cast<unsigned>(session_id));
     multinet->clean(model_data);
-    // The shared audio worker observes listening and stops its current cue.
-    for (unsigned attempt = 0; hw::audio_busy() && attempt < 20 && current(token) == Request::Hold; ++attempt) vTaskDelay(pdMS_TO_TICKS(10));
-    if (hw::audio_busy()) {
-        failed = true;
-        session_message(token, "Sound is still stopping. Release BOOT and try again.");
-    }
-    // RX enable has reset the old DMA queue. Discard bounded initial frames
-    // for codec settling (~96ms at 512 samples); gain/latency need device QA.
-    for (unsigned warmup = 0; !failed && warmup < 3 && current(token) == Request::Hold; ++warmup) {
-        if (!hw::audio_read(pcm, static_cast<size_t>(chunk_samples))) {
-            if (current(token) == Request::Hold) failed = true;
-            break;
-        }
-    }
-    while (current(token) == Request::Hold) {
-        if (esp_timer_get_time() - started >= kMaximumHoldUs) {
-            timed_out = true;
-            closed = true;
-            hw::audio_set_listening(false);
-            session_message(token, "Listening time is over. Release BOOT to finish.");
-        }
-        if (closed || failed) {
-            ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(25));
-            continue;
-        }
-        const bool captured = hw::audio_read(pcm, static_cast<size_t>(chunk_samples));
-        // Finish also mutes the shared codec. A read rejected by that gate is
-        // an ordinary release, not a microphone failure that discards prior PCM.
-        if (current(token) != Request::Hold) break;
-        if (!captured) {
-            failed = true;
-            session_message(token, "The microphone could not be read. Release BOOT and try again.");
-            continue;
-        }
-        // A release/cancel can arrive during the bounded blocking codec read.
-        // That in-flight chunk may include post-release samples: discard it.
-        had_audio = true;++frames;
-        unsigned peak=0,sum=0;
+    // Warmup and ready feedback are complete: retain the first spoken frame.
+    while(current(token)==Request::Hold){
+        if(esp_timer_get_time()-started>=kMaximumHoldUs){timed_out=true;closed=true;worker_finish(token,"");break;}
+        if(closed){ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(25));continue;}
+        const bool captured=hw::audio_read(pcm,static_cast<size_t>(chunk_samples));
+        if(current(token)!=Request::Hold)break;
+        if(!captured){failed=true;message(result.message,"The microphone could not be read. Try again.");worker_finish(token,result.message);break;}
+        had_audio=true;++frames;unsigned peak=0,sum=0;
         for(int i=0;i<chunk_samples;++i){const unsigned level=pcm[i]<0?-static_cast<int>(pcm[i]):pcm[i];if(level>peak)peak=level;sum+=level;}
         if(peak>maximumPeak)maximumPeak=peak;
         const auto now=esp_timer_get_time();
         if(now-lastLevelAt>=1000000){lastLevelAt=now;ESP_LOGI(TAG,"session=%u mic frames=%u peak=%u mean=%u",static_cast<unsigned>(session_id),frames,peak,sum/static_cast<unsigned>(chunk_samples));}
-        closed = detect(result);
-        // Buffered I2S reads may never block. Yield to lower-priority button/UI
-        // tasks even when speech decoding is slower than capture.
-        vTaskDelay(1);
-        if (result.recognized) session_message(token, "I heard a phrase. Release BOOT to see the reply.");
-        else if (closed) session_message(token, "Release BOOT, then try a shorter phrase.");
+        closed=detect(result);vTaskDelay(1);
     }
+    // Capture closes before end feedback and before decoder-tail processing.
     hw::audio_set_listening(false);
-    // There is no MultiNet force-finalize API. Follow its official PCM test's
-    // end-of-utterance zero padding, bounded here to one second and no new mic
-    // reads. A cancellation can interrupt this loop between decoder frames.
-    if (current(token) == Request::Finish && had_audio && !closed && !failed && !timed_out) {
-        std::memset(pcm, 0, chunk_samples * sizeof(int16_t));
-        for (unsigned samples = 0; samples < kTailSamples && current(token) == Request::Finish; samples += static_cast<unsigned>(chunk_samples)) {
-            if (detect(result)) break;
-            vTaskDelay(1);
+    if(feedback_started&&current(token)==Request::Finish){
+        const auto end=hw::audio_voice_feedback(false,token,finishing_current,feedback_hook());
+        if(!end.ready&&current(token)==Request::Finish){
+            // A failed stop sound must never discard successfully captured
+            // speech. Fall back to the session haptic if nothing was emitted.
+            if(!end.emitted){const auto fallback=feedback_hook();if(fallback&&finishing_current(token))fallback(false);}
+            ESP_LOGW(TAG,"session=%u stop feedback unavailable",static_cast<unsigned>(session_id));
         }
     }
-    multinet->clean(model_data);
+    if(current(token)==Request::Finish&&had_audio&&!closed&&!failed&&!timed_out){
+        std::memset(pcm,0,chunk_samples*sizeof(int16_t));
+        for(unsigned samples=0;samples<kTailSamples&&current(token)==Request::Finish;samples+=static_cast<unsigned>(chunk_samples)){if(detect(result))break;vTaskDelay(1);}
+    }
+    if(!feedback_started&&!failed){result.canceled=true;result.recognized=false;message(result.message,"");}
+    multinet->clean(model_data);hw::audio_release_voice();
     ESP_LOGI(TAG,"session=%u completed frames=%u peak=%u recognized=%d intent=%u failed=%d",static_cast<unsigned>(session_id),frames,maximumPeak,static_cast<int>(result.recognized),result.intent_id,static_cast<int>(failed));
     portENTER_CRITICAL(&state_lock);
-    if (generation == token && (request == Request::Finish || request == Request::Cancel)) {
-        if (request == Request::Cancel) {
-            result.recognized = false;
-            result.canceled = true;
-            result.intent_id = HW_VOICE_UNKNOWN;
-            result.confidence = 0;
-            message(result.message, "Voice input canceled.");
-        }
-        pending_result = result;
-        has_result = true;
-        request = Request::Idle;
-        status.listening = status.finishing = false;
-        message(status.message, result.message);
+    if(generation==token&&(request==Request::Finish||request==Request::Cancel)){
+        if(request==Request::Cancel){result.recognized=false;result.canceled=true;result.intent_id=HW_VOICE_UNKNOWN;result.confidence=0;message(result.message,"");}
+        pending_result=result;has_result=true;request=Request::Idle;status.preparing=status.listening=status.finishing=false;message(status.message,result.message);
     }
     portEXIT_CRITICAL(&state_lock);
 }
 // Codec calls may wait for an in-flight DMA chunk or I2C. Only this
 // background worker performs them; BOOT/sleep callbacks only post requests.
 void service_request(){
-    portENTER_CRITICAL(&state_lock);
-    const Request next=request;
-    const uint32_t token=generation,id=status.session_id;
-    portEXIT_CRITICAL(&state_lock);
+    portENTER_CRITICAL(&state_lock);const Request next=request;const uint32_t token=generation,id=status.session_id;portEXIT_CRITICAL(&state_lock);
+    bool feedback_started=false,startup_failed=false;
     if(next==Request::Starting){
         hw::audio_set_listening(true);
-        portENTER_CRITICAL(&state_lock);
-        const bool active=generation==token&&request==Request::Starting;
-        const bool captureReady=hw::audio_capture_active();
-        if(active&&captureReady){request=Request::Hold;status.listening=true;message(status.message,"Listening while BOOT is held.");}
-        else if(active){pending_result={};pending_result.session_id=id;message(pending_result.message,"The microphone could not start. Try again.");has_result=true;request=Request::Idle;status.listening=status.finishing=false;message(status.message,pending_result.message);}
+        bool ready=hw::audio_capture_active();
+        // Settling precedes the ready cue; never discard post-beep speech.
+        for(unsigned frame=0;ready&&frame<3&&starting_current(token);++frame)ready=hw::audio_read(pcm,static_cast<size_t>(chunk_samples));
+        if(ready&&starting_current(token)){
+            const auto feedback=hw::audio_voice_feedback(true,token,starting_current,feedback_hook());
+            feedback_started=feedback.emitted;ready=feedback.ready;
+        }
+        portENTER_CRITICAL(&state_lock);const bool active=generation==token&&request==Request::Starting;
+        if(active&&ready){request=Request::Hold;status.preparing=status.finishing=false;status.listening=true;message(status.message,"");}
+        else if(active){request=Request::Finish;startup_failed=true;status.preparing=status.listening=false;status.finishing=true;message(status.message,"The microphone could not start. Try again.");}
         portEXIT_CRITICAL(&state_lock);
-        if(!active||!captureReady)hw::audio_set_listening(false);
+        if(!active||!ready)hw::audio_set_listening(false);
     }
     const auto pending=current(token);
-    if(pending==Request::Hold||pending==Request::Finish||pending==Request::Cancel)run_session(token,id);
+    if(pending==Request::Hold||pending==Request::Finish||pending==Request::Cancel)run_session(token,id,feedback_started,startup_failed);
 }
+
 void voice_worker(void *) {
     const esp_err_t result = initialize_model();
     portENTER_CRITICAL(&state_lock);
@@ -298,16 +269,17 @@ extern "C" esp_err_t hw_voice_init(void) {
     portEXIT_CRITICAL(&state_lock);
     return result;
 }
+extern "C" void hw_voice_set_silent_feedback(void (*callback)(bool)){portENTER_CRITICAL(&state_lock);silent_feedback=callback;portEXIT_CRITICAL(&state_lock);}
 extern "C" bool hw_voice_start(uint32_t session_id) {
     if (!session_id) return false;
     portENTER_CRITICAL(&state_lock);
-    if (!status.initialized || !status.available || request != Request::Idle) { portEXIT_CRITICAL(&state_lock); return false; }
+    if (!status.initialized || !status.available || request != Request::Idle || has_result) { portEXIT_CRITICAL(&state_lock); return false; }
     if (++generation == 0) ++generation;
     request = Request::Starting;
     has_result = false;
     status.session_id = session_id;
-    status.listening = status.finishing = false;
-    message(status.message, "Preparing microphone. Hold BOOT.");
+    status.preparing=true;status.listening = status.finishing = false;
+    message(status.message, "");
     portEXIT_CRITICAL(&state_lock);
     hw::audio_request_listening(true);
     xTaskNotifyGive(worker);
@@ -318,9 +290,9 @@ extern "C" void hw_voice_finish(void) {
     const bool active = request == Request::Hold || request == Request::Starting;
     if (active) {
         request = Request::Finish;
-        status.listening = false;
+        status.preparing=status.listening = false;
         status.finishing = true;
-        message(status.message, "Finishing the pet phrase.");
+        message(status.message, "");
     }
     portEXIT_CRITICAL(&state_lock);
     if (active) { ESP_LOGI(TAG,"finish requested");hw::audio_request_listening(false); xTaskNotifyGive(worker); }
@@ -331,15 +303,15 @@ extern "C" void hw_voice_cancel(void) {
     const bool active = request != Request::Idle;
     if (active) {
         request = Request::Cancel;
-        status.listening = status.finishing = false;
-        message(status.message, "Voice input canceled.");
+        status.preparing=status.listening = status.finishing = false;
+        message(status.message, "");
     }
     portEXIT_CRITICAL(&state_lock);
     if (active) { hw::audio_request_listening(false); xTaskNotifyGive(worker); }
 }
 extern "C" bool hw_voice_quiescent(void) {
     portENTER_CRITICAL(&state_lock);const bool idle=request==Request::Idle;portEXIT_CRITICAL(&state_lock);
-    return idle&&!hw::audio_capture_active();
+    return idle&&!hw::audio_capture_active()&&!hw::audio_voice_reserved();
 }
 extern "C" bool hw_voice_poll(hw_voice_result_t *result) {
     if (!result) return false;
@@ -359,6 +331,7 @@ extern "C" hw_voice_status_t hw_voice_status(void) {
 #else
 
 extern "C" esp_err_t hw_voice_init(void) { return ESP_ERR_NOT_SUPPORTED; }
+extern "C" void hw_voice_set_silent_feedback(void (*)(bool)) {}
 extern "C" bool hw_voice_start(uint32_t) { return false; }
 extern "C" void hw_voice_finish(void) {}
 extern "C" void hw_voice_cancel(void) {}

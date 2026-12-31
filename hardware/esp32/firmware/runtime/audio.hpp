@@ -14,6 +14,11 @@ void audio_stop();
 void audio_request_listening(bool);
 void audio_set_listening(bool);
 bool audio_capture_active();
+// Worker-only boundaries; mic mute excludes the cue without discarding speech.
+struct VoiceFeedbackResult {bool emitted=false,ready=false;};
+VoiceFeedbackResult audio_voice_feedback(bool starting,std::uint32_t token,bool(*valid)(std::uint32_t),void(*silentFeedback)(bool));
+void audio_release_voice();
+bool audio_voice_reserved();
 bool audio_busy();
 bool audio_read(std::int16_t* samples,std::size_t count);
 }
