@@ -41,6 +41,7 @@ enum class WifiCommandKind {Save,Forget,Prefer,Connect,Scan,Reconnect,CheckUpdat
 std::vector<WifiCommand> commands;void* wifiCommands=&commands;
 int xQueueSend(void*,const WifiCommand* c,int){if(commands.size()==8)return 0;commands.push_back(*c);return pdTRUE;}
 std::int64_t clockUs=0,connectAt=-1;unsigned connectCalls=0,launches=0,shutdowns=0;bool failLaunch=false,routerFailure=false;
+bool repeatBootstrapEnable=false;
 std::string chosen;std::vector<std::string> attempted;
 struct wifi_scan_config_t{bool show_hidden=false;};
 int esp_wifi_scan_start(wifi_scan_config_t*,bool){return ESP_OK;}
@@ -51,7 +52,7 @@ void esp_netif_sntp_deinit(){}
 int esp_wifi_connect(){++connectCalls;attempted.push_back(chosen);joinFailed=routerFailure||chosen=="Bad";connectAt=!joinFailed?clockUs+300000:-1;return ESP_OK;}
 const char* esp_err_to_name(int){return "fake error";}
 std::int64_t esp_timer_get_time(){return clockUs;}
-void vTaskDelay(unsigned ticks){clockUs+=ticks*1000;}
+void vTaskDelay(unsigned ticks){clockUs+=ticks*1000;if(repeatBootstrapEnable){const auto epoch=managerEpoch.load();assert(network_set_enabled(true)&&managerEpoch.load()==epoch);}}
 int launchMock(){++launches;return failLaunch?0:pdPASS;}
 bool startRadio(){radioReady=true;sntpReady=true;status.radioActive=true;return true;}
 bool configureStation(const WifiCredential& profile){chosen=profile.ssid;return true;}
@@ -70,10 +71,11 @@ int exercise(){
  assert(network_set_enabled(true));for(unsigned i=0;i<1000;++i){clockUs+=1000000;network_observe_power(false);}assert(network_status().wifiEnabled);network_observe_power(true);network_observe_power(false);assert(!network_status().wifiEnabled);
  assert(network_set_enabled(false));network_observe_power(true);assert(network_status().wifiEnabled);assert(network_set_enabled(false)&&!network_status().wifiEnabled);network_observe_power(false);network_observe_power(true);assert(network_status().wifiEnabled);
  assert(savedWifi.save("Bad","synthetic-secret",false,true)&&savedWifi.save("Good","synthetic-other",false,false));scanStatus.count=2;std::strcpy(scanStatus.rows[0].ssid,"Bad");scanStatus.rows[0].signal=-30;std::strcpy(scanStatus.rows[1].ssid,"Good");scanStatus.rows[1].signal=-40;
- worker=true;assert(connectSaved()&&attempted.size()==2&&attempted[0]=="Bad"&&attempted[1]=="Good");assert(!status.connecting&&savedWifi.count==2&&!std::strcmp(savedWifi.rows[0].password,"synthetic-secret"));finishWorker();assert(radioReady&&!worker);
- network_observe_power(false);worker=true;finishWorker();assert(!radioReady&&!status.connected&&savedWifi.count==2);
+ const auto onEpoch=managerEpoch.load();for(unsigned i=0;i<1000;++i)assert(network_set_enabled(true)&&managerEpoch.load()==onEpoch);repeatBootstrapEnable=true;
+ worker=true;assert(connectSaved()&&attempted.size()==2&&attempted[0]=="Bad"&&attempted[1]=="Good");assert(!status.connecting&&savedWifi.count==2&&!std::strcmp(savedWifi.rows[0].password,"synthetic-secret"));finishWorker();repeatBootstrapEnable=false;assert(radioReady&&!worker);
+ network_observe_power(false);const auto offEpoch=managerEpoch.load();for(unsigned i=0;i<1000;++i)assert(network_set_enabled(false)&&managerEpoch.load()==offEpoch);worker=true;finishWorker();assert(!radioReady&&!status.connected&&savedWifi.count==2);
  auto snapshot=network_saved_networks();assert(snapshot.count==2&&snapshot.rows[0].preferred&&snapshot.rows[0].secured);assert(network_connect_saved(1)&&!std::strcmp(commands.back().ssid,"Good"));savedWifi.forget("Bad");assert(!std::strcmp(commands.back().ssid,"Good"));assert(!network_connect_saved(5));
- commands.clear();assert(network_save_network("Hidden","synthetic-password",true,true));assert(commands.back().kind==WifiCommandKind::Save&&commands.back().hidden&&commands.back().preferred);assert(network_scan()&&scanStatus.scanning);assert(network_reconnect());assert(network_prefer_saved(0));assert(network_forget_saved(0));
+ commands.clear();assert(network_save_network("Hidden","synthetic-password",true,true));assert(commands.back().kind==WifiCommandKind::Save&&commands.back().hidden&&commands.back().preferred);const auto scanEpoch=managerEpoch.load();assert(network_scan()&&scanStatus.scanning&&managerEpoch.load()>scanEpoch);const auto reconnectEpoch=managerEpoch.load();assert(network_reconnect()&&managerEpoch.load()>reconnectEpoch);assert(network_prefer_saved(0));assert(network_forget_saved(0));
  for(unsigned i=0;i<3;++i)assert(network_reconnect());const auto pending=commands.size();assert(pending==8&&!network_reconnect()&&commands.size()==pending);commands.clear();
  assert(network_set_enabled(false));status.update=UpdateStage::Idle;assert(network_check_update()&&worker&&updateActivity.paused());inbox.credit();assert(!inbox.pending());status.update=UpdateStage::Available;finishWorker();assert(!worker&&!updateActivity.paused()&&network_status().wifiEnabled);
  assert(network_install_update()&&worker&&updateActivity.paused());status.update=UpdateStage::Ready;finishWorker();assert(updateActivity.paused()&&!worker&&!network_set_enabled(true)&&!network_save_network("X","",false));assert(!network_check_update());updateActivity.finish(clockUs);status.update=UpdateStage::Failed;
