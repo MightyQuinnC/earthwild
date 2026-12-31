@@ -1,6 +1,6 @@
 # EarthWild
 
-SD firmware **0.1.130** opens cached artwork without requiring a full-pack download or internet connection. Missing optional artwork repairs in the background, with clean cached-frame fallbacks and a Repair action. This version includes the stability audit: a centralized six-network Wi-Fi manager, charger/manual radio control, consistent tap/swipe handling, update-time motion pause, safer audio/microphone cancellation and lower graphics memory peaks. Existing monsters, save formats, art quality and gameplay remain compatible. The card-free OTA stays at **0.1.113**. See [the stability audit](docs/audits/0.1.130-stability-audit.md) for tests, measurements and hardware limits.
+SD firmware **0.1.131** improves Wi-Fi reliability and keyboard input. It retains six saved networks, charger/manual radio control and cached offline startup; Symbols, Caps, cursor position and drafts survive background refreshes. Network task memory, credential validation and stale connection events are corrected. Existing monsters, save formats, artwork, sound and gameplay remain compatible. The card-free OTA stays at **0.1.113**. See [the stability audit](docs/audits/0.1.131-stability-audit.md) for tests, measurements and hardware limits.
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) — printable US Letter sheet with current-game screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
@@ -72,7 +72,7 @@ python3 docs/quick-start/check.py
 
 The UI runner uses the pinned LVGL sources and capture cache; the guide READMEs describe Python dependencies. Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
 
-Automated tests use synthetic saves and cover rule/storage recovery, input bursts and gestures, screen layouts, cached-art startup, missing-resource fallback, Wi-Fi policies, cancellation and transaction regressions. The connected watch's final 0.1.130 image passed application-write verification, reached its interface in 4.106 seconds and loaded the existing collection. Internal DMA headroom is restored, but the current saved network still fails its four-way handshake; **public OTA is held at SD 0.1.127 / Built-in 0.1.113**. See the audit and verification receipt for exact results. Router compatibility, physical touch/audio feel, battery endurance and two-watch radio have separate test limits.
+Automated tests use synthetic saves and cover rule/storage recovery, input bursts and gestures, screen layouts, cached-art startup, missing-resource fallback, Wi-Fi policies, cancellation and transaction regressions. The connected watch retained its 14-monster collection through testing, reconnected three times without password entry and verified the signed HTTPS update feed. It completed the 0.1.131 wireless installation, reloaded the same save and reconnected after a second normal restart; persisted OTA metadata is VALID. Production 0.1.131 excludes the local diagnostic console. The audit and verification receipt distinguish physical tests from host simulations and record the final OTA installation result. Physical battery endurance, router restarts and two-watch radio have separate test limits.
 
 ## Browser and legacy reference
 

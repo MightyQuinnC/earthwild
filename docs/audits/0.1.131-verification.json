@@ -1,0 +1,202 @@
+{
+  "version": "0.1.131",
+  "recorded_utc": "2026-12-31T21:08:43.832228+00:00",
+  "status": "Published; wireless install, validated OTA metadata and second production restart passed",
+  "source_commit": "efc0ffa657437f67ab93a6981170c45bfa75275f",
+  "guide_commit": "d64631bb3b354bd21248a94672dbb36406309d9a",
+  "firmware": {
+    "firmware_bytes": 6030560,
+    "sha256": "bed42404abc7e1de1c3af61fd4724d8706e2cdf5089037502c09ddb37b0ebb39",
+    "diagnostic_marker_absent": true,
+    "diagnostic_symbols_absent": true,
+    "version_131_embedded": true,
+    "sources_not_newer_than_image": true
+  },
+  "save_schema": 5,
+  "state_bytes": 13888,
+  "monster_bytes": 128,
+  "usb_application_write_only_offset": "0x20000",
+  "usb_bootloader_partition_table_nvs_or_save_write": false,
+  "format_reset_or_player_backup_performed": false,
+  "ota_activation_updates_standard_selector": true,
+  "saved_network_reconnect_cycles": [
+    {
+      "cycle": 1,
+      "off_seconds": 0.55,
+      "reconnect_seconds": 7.08,
+      "connected": true,
+      "password_reentered": false,
+      "collection_unchanged": true,
+      "event_stack_min": 2276,
+      "diagnostic_stack_min": 4212,
+      "dma_free": 26187
+    },
+    {
+      "cycle": 2,
+      "off_seconds": 0.55,
+      "reconnect_seconds": 7.05,
+      "connected": true,
+      "password_reentered": false,
+      "collection_unchanged": true,
+      "event_stack_min": 2276,
+      "diagnostic_stack_min": 4068,
+      "dma_free": 26223
+    },
+    {
+      "cycle": 3,
+      "off_seconds": 0.54,
+      "reconnect_seconds": 7.06,
+      "connected": true,
+      "password_reentered": false,
+      "collection_unchanged": true,
+      "event_stack_min": 2276,
+      "diagnostic_stack_min": 4068,
+      "dma_free": 26223
+    }
+  ],
+  "watch_https_check": {
+    "passed": true,
+    "motion_pause_seen": true,
+    "stages": [
+      3,
+      2,
+      3
+    ]
+  },
+  "before_ota": {
+    "residents": 14,
+    "party": 3,
+    "lifetime_steps": 59095,
+    "archive_root": 51,
+    "inventory_crc": 400472565,
+    "collection_fingerprint": "fb2ec42085ed8727efc2f979212b762f09d4195efd01e3a659e2b6c112ca2cf9"
+  },
+  "production_first_boot": {
+    "version": "0.1.131",
+    "ota_completed": true,
+    "ota_staged_offset": "0x1000000",
+    "download_bytes": 6030560,
+    "download_seconds": 82,
+    "image_hash_verified": true,
+    "ui_ready_ms": 4129,
+    "save_health": {
+      "schema": 5,
+      "residents": 14,
+      "party": 3,
+      "lifetime_steps": 59095,
+      "archive_root": 51
+    },
+    "automatic_saved_wifi_got_ip_ms": 11663,
+    "production_before_join_dma": {
+      "free": 40043,
+      "largest": 25600
+    },
+    "panic_or_heap_corruption": false,
+    "diagnostic_marker_absent_after_boot": true,
+    "raw_log_sha256": "95e4a3e607802f5adad14e94a47746f757c7b6a7e3d065164541aee409b95cb6"
+  },
+  "ota_validation_metadata": {
+    "records": [
+      {
+        "sequence": 27,
+        "state": 2,
+        "crc": "0x78e72f61",
+        "slot": 0
+      },
+      {
+        "sequence": 28,
+        "state": 2,
+        "crc": "0xe53017d8",
+        "slot": 1
+      }
+    ],
+    "active": {
+      "sequence": 28,
+      "state": 2,
+      "crc": "0xe53017d8",
+      "slot": 1
+    },
+    "validated_state_persisted": true,
+    "read_only": true
+  },
+  "production_second_boot": {
+    "version131": true,
+    "ui_ready": true,
+    "save_health": [
+      "Save health: schema=5 residents=14 party=3 lifetime_steps=59095 archive_root=51"
+    ],
+    "got_ip": true,
+    "panic": false,
+    "fifo_fallback_reported": false,
+    "log_bytes": 9016,
+    "maximum_observed_sdk_uptime_ms": 73983,
+    "log_sha256": "de415b47f71b8ecee0ce2f14a6a10612461575678cdadb3634e3aa00b37dbe08"
+  },
+  "automated": {
+    "canonical_suite": "Completed in two segments; stale HTTP fixture corrected, failed and remaining tests rerun successfully",
+    "canonical_first_segment_PASS_groups": 84,
+    "canonical_resumed_segment_PASS_groups": 19,
+    "ui_full_review_suites": 34,
+    "ui_panels": 78,
+    "ui_controls": 639,
+    "ui_geometry_issues": 0,
+    "subsequent_targeted_keyboard_suites": 6,
+    "soak_actions": 20000,
+    "confirmed_soak_reloads": 200,
+    "artwork_concurrency_transitions": 200000,
+    "save_migration_torn_write_low_memory_breeding_battle_inventory_link_tests": "passed"
+  },
+  "publication": {
+    "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+    "project_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67",
+    "site_source_commit": "5f58bf8a26d42b048cc68ea922fca362b89c11f9",
+    "site_version": 96,
+    "saved_version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_26d0b69f61cc8191b7a014f35a66d435",
+    "deployment_id": "appgdep_6b36c32666c08191b7898330681a3922",
+    "deployment_succeeded": true,
+    "anonymous_signature_full_firmware_hash_and_pinned_artwork_verification": true,
+    "built_in_version": "0.1.113",
+    "built_in_files_byte_identical": true,
+    "github_visibility": "private"
+  },
+  "guides": {
+    "strategy_pages": 23,
+    "quick_start_pages": 1,
+    "quick_start_page_points": [
+      612,
+      792
+    ],
+    "validators_passed": true,
+    "visual_review": "Strategy cover, connectivity page20, all23-page contact sheet and complete one-page quick start inspected; synthetic fixtures only",
+    "strategy_pdf_sha256": "46e018066e262181482db8bbd21e91acfa0475a52232ff975553f44beaae3f83",
+    "quick_start_pdf_sha256": "f858ba2e3b3af9e34d444173bc8238b76af3291d319ebcfb4a77a2a3df7a1378"
+  },
+  "not_physically_tested": [
+    "all-screen capacitive touch feel and rapid swipe ergonomics",
+    "audio listening and microphone recognition",
+    "physical cable unplug/reattach",
+    "separate-router fallback and router restart",
+    "battery endurance",
+    "destructive interrupted saves",
+    "two-watch Link radio"
+  ],
+  "limits": [
+    "Existing NVS is not provisioned with flash encryption; no eFuse/security provisioning changed",
+    "Enterprise/captive-portal networks unsupported",
+    "Post-production verification uses ordinary save validation and counters; the private collection fingerprint was measured before restart through diagnostic firmware"
+  ],
+  "logs_sha256": {
+    "ew131-release-build.log": "2e79dca10fca44d92caeeb605dd8db66d6f460f973eaacc2de738dd40fe3d98d",
+    "ew131-complete-host-final.log": "ce50e7efb522b55ccfa0dae7de9e022a84ef5382b5b096137f0739ff8c931378",
+    "ew131-host-remainder.log": "b6c4f8ac9a03dc4aeaad15e3d4a09da2059fa7394ed3cdf757a21b101752de17",
+    "ew131-radio-keyboard-final.log": "a47cd732eb00cd7288fb18cfab999a17aabcdfe9b99dfa169ab61bfa7aa67c9f",
+    "ew130-ui-final-review.log": "43b5fc4ffd6670e625ea088a926b40a49e6de2d1e82d4dd04c09b56ed9646fac",
+    "ew130-keyboard-modes.log": "da2edfda48789d5c8c656b680def6e430f0022a13fe6836c2f1443fea26ac8f7",
+    "ew130-keyboard-bootstrap-final.log": "b2bbb6525d7b3e0d0985d6ef6714d6638a096e848532aa4759126d0259aaf99a",
+    "ew131-live-verification.log": "73ef446e0111e8d36fb4c05d8d9b13e5549d12e2f5bb8e142443da527bb56a06",
+    "ew131-keyboard-flash.log": "2d896e60b0eed700739fad317d931f195a496d0f70f40b41088b0b0ab6f70805",
+    "ew131-keyboard-console.log": "95e4a3e607802f5adad14e94a47746f757c7b6a7e3d065164541aee409b95cb6",
+    "ew131-confirmed-restart.log": "99a3c1795cbe3c563988e3deaf592cc4f479f2cc503dc9a226c612f64ad09b65",
+    "ew131-otadata-read.log": "3db734be8a03131ff11bd816999629a913f45eafbd2d5dbd65c4da7728e90fd3"
+  }
+}
