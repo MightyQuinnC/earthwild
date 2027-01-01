@@ -62,6 +62,10 @@ int main(){lv_init();auto* display=lv_display_create(410,502);std::vector<unsign
 #endif
   auto s=createGame(1337+branch,720);s.settings.setupComplete=1;s.breederUnlocked=1;s.world.guardianDefeated[0]=s.world.guardianDefeated[1]=s.world.townDiscovered[0]=s.world.townDiscovered[1]=1;s.monsters[0].growthShownStage=s.monsters[0].stage;
   for(unsigned i=1;i<3;++i){s.monsters[i]=s.monsters[0];s.monsters[i].id=s.monsters[i].lineageId=i+1;s.monsters[i].sex=i%2;s.lineage[i]={i+1,0,0,1};s.party[i]=i;}s.monsterCount=s.lineageCount=s.partyCount=3;s.nextMonsterId=4;s.ownedSpecies[0]=3;
+  // The second salvage quest now requires an awake Dune carrier in the party.
+  s.monsters[2].species=5;s.monsters[2].hp=s.monsters[2].sleepStartHp=stats(s.monsters[2]).hp;s.monsters[2].mp=s.monsters[2].sleepStartMp=stats(s.monsters[2]).mp;
+  std::uint8_t dunePlan[3];naturalSpellPlan(5,dunePlan);for(unsigned n=0;n<3;++n)s.monsters[2].naturalLearnLevels[n]=spellDefinition(dunePlan[n]).minLearnLevel;
+  s.ownedSpecies[0]=2;s.ownedSpecies[5]=1;s.catalog[5]=1;
   chapterSyncLegacy(s,branch-1,true);s.world.x=branch==1?7:2;s.world.y=branch==1?4:7;s.world.inTown=1;s.world.visited[s.world.y*9+s.world.x]=s.world.revealed[s.world.y*9+s.world.x]=1;sealState(s);assert(validateState(s));
   UiHooks hooks{};hooks.dispatch=[](Action a){auto r=act(*g.s,a);if(!r)std::fprintf(stderr,"Action %u/%u/%u/%u failed %s\n",unsigned(a.kind),a.a,a.b,a.c,r.message);return r;};hooks.link_owned=[](){return true;};hooks.touch_feedback=[](){++presses;};hooks.player_settings=[](UiPlayerSettings& p){p.avatar=g.s->chapter.branch-1;return true;};hw_ui_init(&s,hooks);command(Command::ChapterOpen,0,0);render();buttons_fit();shot(display,pixels,"before-accept");tap(find(g.root,Command::ChapterAction,unsigned(ChapterOp::AcceptRepairs)));render();assert(s.chapter.repairAccepted);shot(display,pixels,"route"+std::to_string(branch)+"-project");
   const auto gold=s.inventory.gold;const auto identities=std::array<EntityId,3>{s.monsters[0].id,s.monsters[1].id,s.monsters[2].id};

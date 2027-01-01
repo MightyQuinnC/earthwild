@@ -43,7 +43,7 @@ Bring the brace back with the ordinary materials gathered along the way. Weeds a
 
 ### 2. Follow the Stars
 
-Neri's survey record points to a protected navigation lens in forest west of Lanternford, at (3,1). Walk there and search the old survey case. Your companion follows a reflection through the ferns to find it.
+Neri's survey record points to a protected navigation lens in the dunes west of Lanternford, at (2,1). Bring an awake, healthy Dune companion in the party; Wickwyrm can be caught at the warm meadow edge (5,4) before you need to cross sand. Your companion carries you across the dunes, following a reflection to the old survey case.
 
 Returning the lens clears the cockpit and restores the navigation display. Neri compares its readings with Ticktock's charts. A safe landing route appears; the distant world's terrain remains unexplored. The second quest ends with the instruments alive and the course recorded.
 

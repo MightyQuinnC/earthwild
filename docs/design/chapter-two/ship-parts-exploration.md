@@ -1,6 +1,6 @@
 # Ship preparation: map exploration and walking
 
-Written addition to the Chapter Two proposal; not implemented in the game yet.
+Chapter Two ship-preparation design, updated for the restored desert in SD 0.1.140.
 
 After successful breeding and completion of the Link device, the restoration crew identifies three missing ship components from the wreck's records. Each has an authored search square on the existing Chapter One map. The player plans the trip, sets a direction, walks there with the party, and searches for the component.
 
@@ -16,11 +16,11 @@ After successful breeding and completion of the Link device, the restoration cre
 
 ## Boy: Wayfarer spaceship parts
 
-These are proposed quest salvage sites on verified existing, enterable terrain. The salvage objects themselves are new quest scenery. Coordinates use the existing adventure HUD's zero-based map convention, where Hearth is (4,4).
+Coordinates use the adventure HUD's zero-based map convention, where Hearth is (4,4). The navigation-lens search is in the northern dunes and requires an awake, healthy Dune carrier in the party.
 
 | Part | Search square | Location clue and discovery |
 |---|---|---|
-| Navigation lens | (3,1), forest west of Lanternford | Neri's records place a survey case near the northern trail. Your companion follows reflected light through the ferns and finds the lens in its old protective case. |
+| Navigation lens | (2,1), dunes west of Lanternford | Neri's records place a survey case beside the northern dunes. A Dune companion carries you across the sand to follow the reflected light and recover the protected lens. |
 | Hull brace | (2,4), meadow on the western road | A damaged supply cart was abandoned west of Hearth. You and your companion use its loose lever to free the brace; the monster need not be a large or rare species. |
 | Drive coil | (5,3), forest below the eastern mountain approach | A repair pack was left below the ridge. The Link recognizes the coil's old crew-system mark, and your companion helps uncover the pack. |
 
@@ -28,11 +28,11 @@ Neri marks the likely squares rather than handing over the components. Returning
 
 ## Girl: Lanternwake submarine parts
 
-All required searches are on dry land, including the shoreline square. The submarine and Surf are not prerequisites for recovering its own repair parts.
+All required searches are on dry land, including the shoreline square. The pump-assembly search requires an awake, healthy Dune carrier in the party. The submarine and Surf are not prerequisites for recovering its own repair parts.
 
 | Part | Search square | Location clue and discovery |
 |---|---|---|
-| Pump assembly | (1,6), meadow southwest of Hearth | Reed remembers a weathered shore-supply cache. A companion notices water running beneath a fallen cover; the pump assembly is stored above the waterline. |
+| Pump assembly | (3,2), northern desert supply cache | Reed remembers a weathered inland supply cache. A Dune companion carries you across the sand to uncover the fallen cover and recover the protected pump assembly. |
 | Ballast valve | (3,7), dry shoreline east of Mossmarket | Orrin's delivery record names the old beach landing. Your companion finds the valve among driftwood beside a washed-up cargo box. |
 | Pressure seal | (4,6), meadow on the southern road | Sella traces an old parts delivery to a roadside supply case. The party searches the abandoned load and recovers the protected seal. |
 
@@ -40,6 +40,6 @@ The pump restores circulation, the valve makes the ballast system controllable a
 
 ## Progress and route safety
 
-The six proposed squares are ordinary ground with no travel-skill requirement in the current map definitions. None is a town tile, deep-water tile or toxic tile. These searches add exploration to ship preparation without requiring the ship to reach its own missing parts.
+The two second components lie in the desert patch at x=1–3, y=1–2 and require Dune. Wickwyrm is catchable at the reachable warm meadow edge (5,4) before that ability is needed. The other four search sites remain meadow, forest or dry shore. None is a town, deep-water or toxic tile; the ship is never needed to reach its own missing parts.
 
-Ship-restoration history remains separate from town rebuilding. Current monsters, saves, explored territory and collected parts persist. Story salvage uses its own quest progress, so earlier ordinary item finds on a tile cannot block a ship part. The exact component names and final search locations remain part of the written design for reading before coding.
+Ship-restoration history remains separate from town rebuilding. Current monsters, saves, explored territory and collected or installed parts persist. Story salvage uses its own quest progress, so earlier ordinary item finds on a tile cannot block a ship part. Legacy 0.1.139 searches at lens (3,1) and pump (1,6) remain accepted with the same Dune requirement and the same single collection bit; they cannot award duplicates.

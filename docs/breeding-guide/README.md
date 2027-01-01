@@ -10,6 +10,8 @@ All successful pairings need eligible, unrelated adult parents of opposite gende
 
 Read the [complete strategy guide](../strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) for compatibility, affection, inheritance, eggs, blessings, recruitment and town progression.
 
+The original world's northern dunes occupy x=1–3, y=1–2. Dune is needed for each route's second ship component: the navigation lens at (2,1) or pump assembly at (3,2). Wickwyrm can be caught at the reachable warm meadow edge (5,4) before entering the desert. Collected and installed parts remain completed; older survey sites are retained with the same Dune requirement.
+
 ## Keep it current
 
 Keep the PDF at its stable filename. The builder reads the current C++ catalog, exact recipe tables and rarity rules. Portraits were captured using the production SD/LVGL Dex helper with its real silhouette mode; original artwork and player data are never edited. The `profiles` manifest and provenance record identify source files, hashes and display modes. The independent rule audit exercised the compiled core and Link helpers, actual habitat/time pools and recruit-eligible boss actions.

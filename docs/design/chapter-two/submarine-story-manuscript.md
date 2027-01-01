@@ -37,7 +37,7 @@ Back at the dock, the crew clears the hull and repairs its damaged seams. New pl
 
 ### 2. Find Her Heartbeat
 
-Reed remembers a shore-supply cache southwest of Hearth. Its meadow square, (1,6), remains on dry land. Walk there, search the fallen cover and recover the pump assembly above the waterline.
+Reed remembers an inland supply cache in the northern desert, at (3,2). Bring an awake, healthy Dune companion in the party; Wickwyrm can be caught at the warm meadow edge (5,4) before you need to cross sand. Your companion carries you over the dunes to search beneath a fallen cover and recover the protected pump assembly. The submarine and Surf are not needed.
 
 Following Neri's notes, workers restore the drive and circulation while the companions steady the assembly. The propeller turns and the instruments glow. A kettle rattles so vigorously that everyone mistakes it for another fault.
 

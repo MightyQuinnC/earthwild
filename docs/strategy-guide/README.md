@@ -6,6 +6,8 @@ For a compact illustrated reference, use the [Quick Breeding Guide](../breeding-
 
 This illustrated guide keeps the full Chapter One reference and adds the Chapter Two expansion appendix: both routes, three ship-repair quests, separate worlds and bases, Magic Stable services, all 59 species and their natural spell/passive plans, ten rare cross-chapter recipes and the qualified cross-route five-star SSR. It contains story and breeding spoilers.
 
+The restored northern desert requires Dune; the ship-preparation tables identify the navigation lens at (2,1) and pump assembly at (3,2). Catch Wickwyrm on the reachable warm edge at (5,4) first. The main map and Lark's destination map use large squares and show discovered locations in the current world. Refresh their screenshots after map changes rather than carrying forward an earlier UI capture.
+
 The owner requires this PDF to be updated with future game changes. The project instructions in `../../AGENTS.md` make guide maintenance part of the game release workflow.
 
 ## Update the guide

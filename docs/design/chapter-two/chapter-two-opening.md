@@ -24,11 +24,11 @@ The silent hero chooses **Take a closer look** or **Prepare first**. The invitat
 
 The boy completes A Hull Worth Flying (hull brace), Follow the Stars (navigation lens) and Wake the Wayfarer (drive coil plus test flight). The girl completes Make Her Watertight (pressure seal), Find Her Heartbeat (pump assembly) and Hold Her Steady (ballast valve plus test dive).
 
-Every quest includes a marked map search and a visible repair. The local trial belongs to the third quest; there is no fourth test quest. Any healthy companion can help, components remain collected and town rebuilding progress stays separate. See [the three-quest repair plan](ship-repair-quests.md).
+Every quest includes a marked map search and a visible repair. The local trial belongs to the third quest; there is no fourth test quest. Each route's second component requires an awake, healthy Dune companion in the party. Catch Wickwyrm at the warm meadow edge (5,4) before entering the dunes. Components remain collected and town rebuilding progress stays separate. See [the three-quest repair plan](ship-repair-quests.md).
 
 ## Searching the map for parts
 
-The boy searches for a navigation lens in forest west of Lanternford, a hull brace on the western road, and a drive coil below the eastern mountain approach. The girl searches for a pump assembly in a southwest supply cache, a ballast valve on the dry shoreline east of Mossmarket, and a pressure seal along the southern road.
+The boy searches for a navigation lens in the dunes west of Lanternford at (2,1), a hull brace on the western road, and a drive coil below the eastern mountain approach. The girl searches for a pump assembly in a northern desert supply cache at (3,2), a ballast valve on the dry shoreline east of Mossmarket, and a pressure seal along the southern road. Both desert searches need Dune; neither needs the finished ship.
 
 The journal gives a clue and search square; the map tracks one selected destination. Walking reveals the route. On reaching the square, a companion notices the salvage and a clear Search action guarantees the part. The pin clears when collected and the Story item stays safe until fitted. Parts have no countdown or random-drop requirement. See [the proposed map squares](ship-parts-exploration.md).
 

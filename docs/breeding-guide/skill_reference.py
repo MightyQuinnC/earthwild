@@ -5,7 +5,7 @@ from catalog import FW,catalog
 TRAVEL = [
  ('Surf','Crosses open water. Example: Abacrab; useful for the southern sea.'),
  ('Climb','Crosses rocky mountains and the Copperbell approach. Example: Abacrab.'),
- ('Dune','Desert travel. Current chapter maps have no desert-gated squares.'),
+ ('Dune','Crosses the northern dunes (x1-3, y1-2). Needed for each route\'s second ship part; Wickwyrm knows it.'),
  ('Mire','Crosses toxic ground, including the northwestern Silverdrop area. Example: Abacrab.')
 ]
 PASSIVE_EFFECTS = [

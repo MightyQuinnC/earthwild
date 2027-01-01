@@ -1,0 +1,21 @@
+{
+  "version": "0.1.140",
+  "build": 140,
+  "storage": "sd",
+  "size": 6219872,
+  "sha256": "7b3677bbe3dda9ed97b432635951a09b498d772767bfaeac40adcd14763d94e6",
+  "source_commit": "9798b309f79105906f993de12cd80ac9b83c1b98",
+  "publication_status": "prepared-not-yet-live",
+  "hardware_tested": false,
+  "save_layout_changed": false,
+  "partition_table_changed": false,
+  "artwork_files_added": 0,
+  "host_runner": "PASS",
+  "map_tile_checks": 972,
+  "desert_checks": 231,
+  "guide_pages": {
+    "strategy": 32,
+    "breeding": 13,
+    "quick_start": 1
+  }
+}
