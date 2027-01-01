@@ -1,0 +1,27 @@
+{
+  "version": "0.1.144",
+  "production_source_commit": "4810b94",
+  "guide_pages": [
+    1,
+    33,
+    13
+  ],
+  "all_guide_pages_rendered_and_visually_reviewed": true,
+  "native_and_actual_sd_touch_tests_passed": true,
+  "stationary_idle_minutes": 10,
+  "stationary_slots": 3,
+  "actual_artwork_hit_test": {
+    "scenes": 32,
+    "visible_pixels": 617161,
+    "missed": 0,
+    "wrong_targets": 0,
+    "contour_failures": 0
+  },
+  "battle_start_passed": true,
+  "bond_completion_passed": true,
+  "esp32_production_build_passed": true,
+  "wasm_build_passed": true,
+  "artwork_pack_unchanged": true,
+  "save_profile_partition_formats_unchanged": true,
+  "physical_watch_tested": false
+}

@@ -1,5 +1,5 @@
 {
-  "version": "0.1.143",
+  "version": "0.1.144",
   "pages": 13,
   "page_points": [
     612,
@@ -2903,7 +2903,7 @@
     "docs/design/chapter-two/space-story-manuscript.md": "d9e7061fd053263f1a6d0f0819e1b415fd33aef020761fef9499134697851780",
     "docs/design/chapter-two/submarine-route-draft.md": "2e637f4fe0c58a0964ee7f4e09a4771bbc80f6625be28f19030acdba213dda16",
     "docs/design/chapter-two/submarine-story-manuscript.md": "867497a4af540467a6d558532533822d24a3693c54131b38443f6174b775010b",
-    "docs/strategy-guide/build.py": "536ff436ea1fcff17078e2d57c72bfd8045068d0fcc23195b0439c09ef99560a",
+    "docs/strategy-guide/build.py": "a733bc53f32004f8b32614fb9529684ed51f3511eaf8120ac914b858437427dd",
     "docs/strategy-guide/check.py": "fca3de6285dbf702ee9cbefc0c738195ab7b8755b28fb106bf5264ccf7ec433e",
     "docs/strategy-guide/screenshots/copperbell-boy.png": "e113b00dda8c931d97630e5428b210afb5fe75173a997216edf3b734a6eebc0b",
     "docs/strategy-guide/screenshots/hearth-courtyard.png": "b5c16457cdfe9de3759b0552c0824621a113b01cb637f81f75c8fafe735428f5",
@@ -2911,7 +2911,7 @@
     "docs/strategy-guide/screenshots/mossmarket-girl.png": "9862c1cf8889899c00abb277c21565d23c0e89a9ff74e1e31e8795d3942862c1",
     "docs/strategy-guide/screenshots/town-districts-current.png": "d8071e44d6b8947d7f3718e7b0d4d30c253f64371c90d1e13d45a2be175a032f",
     "docs/strategy-guide/screenshots/town-repair-stages.png": "ed66b874d8d4c60e580d7107b956f759f60f66a0df1fd39d078421aa414ac4db",
-    "hardware/esp32/firmware/CMakeLists.txt": "52ea91136f4cf1c036f564e10d2656808f9625d9a2c8eadf77917471a202f8b4",
+    "hardware/esp32/firmware/CMakeLists.txt": "6705ce9b0fd32583d65fcef23f1622bfe9a9309deef6aba3e8cff1cf4483f7da",
     "hardware/esp32/firmware/art/nythera/artwork.json": "7040e93f9f9050f910d289e693c47083da0ff7d6845246314cba763774c83d7d",
     "hardware/esp32/firmware/art/nythera/conversion-manifest.json": "2f7d1d4f3fd8e37c1af94756c9f0c1574de7771bcf6e4076d011da34e117950d",
     "hardware/esp32/firmware/art/nythera/female.png": "db646b72ab688f350b710a42601e56fd261a88e15a5717554bbb96f6189f690d",
@@ -2976,7 +2976,7 @@
     "hardware/esp32/firmware/runtime/link_view.hpp": "fed812cf5ce0166fc80f5677e567dd10ba1e30b273b1c05d3a450ab982c7d7d2",
     "hardware/esp32/firmware/runtime/monster_banter.hpp": "ab8f09d946f57ddcdc4657a2ef8c7d881881dfa02f5f00bb62cb54e87e7e6b18",
     "hardware/esp32/firmware/runtime/network.cpp": "486b3dd288b138a0260073779504e113426078a7a0796f79c2015dcaab8d51f8",
-    "hardware/esp32/firmware/runtime/network.hpp": "4ca4122cd570c24f6036fe1ade3034a14ba2135a96a5c209a556711d2774d4ed",
+    "hardware/esp32/firmware/runtime/network.hpp": "01956d660f4f782fb2bb682f4889e0df250de6a0c64011c448aa648e2abfa19c",
     "hardware/esp32/firmware/runtime/night_update_policy.hpp": "a0adeab3f96cd31520fa19851ec75bcc606cd392fdf4b932a6048fb0fd62a15d",
     "hardware/esp32/firmware/runtime/nvs_archive.cpp": "f15193ccc14c6c505bef5a13bfbbe32c9a05f86a7bf4d7cfb2f7ba5bb6508ebf",
     "hardware/esp32/firmware/runtime/nvs_archive.hpp": "fb33d55b5ec987c22d3c1a0e3026a2907ca9d425e628ad2f49d77f1627755e92",
@@ -3029,7 +3029,7 @@
     "hardware/esp32/firmware/ui/chapter_two_assets.hpp": "ef38cd048c8c45fd5f094dbe83cd7507e5d079048b7e441bf26c46b95dd0085c",
     "hardware/esp32/firmware/ui/chapter_two_dialogue.inc": "cb69c795d18298210b4b2de981434e473b68ef45a66ad2e27552951e0b37b541",
     "hardware/esp32/firmware/ui/chapter_two_ui.inc": "d33ce91c2052ad2b5bcea1959569d3b31b4fb84b06e4998857a776272ed2af3c",
-    "hardware/esp32/firmware/ui/companion_motion.hpp": "7c402b59f393c0941a6125ad33124ca1cbe23ec049e1c3d4797b55309c0cfd60",
+    "hardware/esp32/firmware/ui/companion_motion.hpp": "7f5e5c81aa23a280bf35a350cce85e325972c3dee8199e4ad9d14f6a9cf578e3",
     "hardware/esp32/firmware/ui/companion_showcase.inc": "2ee525aaa12d4fa1fb08b8ceb6a2db0f86b986dcf5f8912ba6401c51c8b14c80",
     "hardware/esp32/firmware/ui/generated/assets.cpp": "43968fd1749ef8ac12a9f16bcea9637346b7a0149b81a6224808c4cf4fc2153b",
     "hardware/esp32/firmware/ui/generated/assets.h": "0e88d01e78dba2cf9b6e04eef6851bb8af68da9a7a2d601f385a112ad01aed82",
@@ -3057,7 +3057,7 @@
     "hardware/esp32/firmware/ui/generated/town-assets.h": "82f769f49f8a7a65c9176880b93286ce3a3839854ca67381e119872d7f895771",
     "hardware/esp32/firmware/ui/generated/travelers.inc": "cd7d407e4e5d94244410b825e52e2e43f67e0cb98ed625b082f446873186dd39",
     "hardware/esp32/firmware/ui/generated/worldSceneImage.inc": "46181202626323fc1d38d44f29e3bfdecd416d21e5c8186a771cd65251ad9054",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "f225e83e598446c10686b34eb31720a855896febea2d73c033bfd5f0cfe9b108",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "f57e4be6ce5ebc03f1a44fc6b3532f0d69599216e4838dcc0064f693c7830ac7",
     "hardware/esp32/firmware/ui/hearthwild_ui.hpp": "828cc1729954be31802fdfd3233c5af707a0bafcd9f92b2be7586f656bfbc072",
     "hardware/esp32/firmware/ui/level_progress.hpp": "a8b6ce2081e32fc753ea515d7047f78702637570d5849d0e1979d6bb81b99a43",
     "hardware/esp32/firmware/ui/mounted_assets.hpp": "4ac98e8bf240a4dc9ab558129f701e90d350fba2935c6ba1c1a6e85977251396",
@@ -3090,7 +3090,7 @@
     "hardware/esp32/firmware/web/index.html": "a89336eb0c4b3306ba4ce1be96dbf6fc02e3afd86e1c1d3f4517915f8ff272e9",
     "hardware/esp32/firmware/web/phone.html": "bae6c127ba5314718b74e34f84da9430c71856ac3f3df587321d8038014a06a7",
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
-    "hardware/esp32/firmware/web/wasm_main.cpp": "891f986772b32fe2ab4fb64333c015952ac30adcc79a6558be99484b231463e7",
+    "hardware/esp32/firmware/web/wasm_main.cpp": "d6d3a81ec8bfb41616c050e061dba364e2cc5387b983ed3e8d002f0e82710075",
     "docs/breeding-guide/catalog.py": "7f26215e9cf2ee51cb40880dc0d4027d5296455d70bd447d6968fbf06d6d886d",
     "docs/breeding-guide/build.py": "c926ba8c2db16e0cb28a2c3ff3b2327bec3b10493e30ce6603a514164990171d",
     "docs/breeding-guide/check.py": "5426333d386607615bdd147d44e929cfe453c5e7f270fb69a02a356dfff48f8e",
@@ -3219,9 +3219,9 @@
     "docs/breeding-guide/profiles/48-grey.png": "8882bb62ce4a85e8f82b754f0185cf7be15f42149f0ac54730653f15df45cc1a",
     "docs/breeding-guide/profiles/57-color.png": "edb264c85bdc9efb2059c1ea02ae45dcc4ad7ad9b3ef5daa848d14e16395fe9b",
     "docs/breeding-guide/profiles/18-color.png": "6e61e7a40f3f14aba76882d0d2180788d64e6a53df361f9683f85d01991697b8",
-    "docs/breeding-guide/profiles/provenance.json": "fe42d69e8786d294a227eb3500a81ddc2da2f4b804f478e73b4719345b3e3048",
-    "docs/breeding-guide/profiles/manifest.json": "0dbdbca1eb32dbca493519f20e6469bcc9681b5771259be2fc98ddef758b44b9"
+    "docs/breeding-guide/profiles/provenance.json": "4a43b7bf61dae9cc0b4c3754541d806f5b9f1de8e74445510e02212fa86ca1ab",
+    "docs/breeding-guide/profiles/manifest.json": "00f632445e1aa7ca012a5ebbe73798d65e6c55c4f4cb6f1ac964c0f6509a9cd4"
   },
-  "pdf_sha256": "37009113b35eee5ff9b133c15b1521f1a6dff710edc5e3c16a463f74b519b201",
+  "pdf_sha256": "d6af6752fb4d9fdbdaa6b66c723949f06a5f54d526e62132fec43499c1d8c2c0",
   "no_player_data_accessed": true
 }

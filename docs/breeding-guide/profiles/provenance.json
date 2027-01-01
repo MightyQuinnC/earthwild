@@ -4,10 +4,10 @@
   "output": "120 transparent96x96 RGBA frames:59species color/grey plus Nythera female color/grey. PIL only converts BGRA framebuffers to PNG; no repaint/recolor/masking/resampling.",
   "no_player_data": true,
   "no_hardware_access": true,
-  "source_commit": "83d9803aca35e196b73494fb9586291199df95bc",
+  "source_commit": "4810b941b03a331b9b668affb7b0cc0df627dbff",
   "source_sha256": {
     "hardware/esp32/firmware/core/hearthwild.cpp": "d52de0ffd13ecbe8026d2a654eb4e1e141eb7a008f0864c30136a111a4d7015b",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "f225e83e598446c10686b34eb31720a855896febea2d73c033bfd5f0cfe9b108",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "f57e4be6ce5ebc03f1a44fc6b3532f0d69599216e4838dcc0064f693c7830ac7",
     "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json": "efeca9d3f85d2e0379b0cfbe31f6925a0dbcbef8e9e565ca5f22661e5026a1f8",
     "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "f47b82a7ed85bd9e2b173ae038c60d808b78c8eba4cbbd248e8a6deee4e7457f"
   },

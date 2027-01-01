@@ -1,6 +1,6 @@
 # Install EarthWild on the Waveshare 2.06-inch watch
 
-This guide covers **EarthWild 0.1.143, microSD edition**, with Chapters One and Two, on the **Waveshare ESP32-S3-Touch-AMOLED-2.06**. EarthWild is an ESP-IDF/C++ application: there is **no main `.ino`** to open in Arduino. Its entry point is [app_main.cpp](../../hardware/esp32/firmware/main/app_main.cpp).
+This guide covers **EarthWild 0.1.144, microSD edition**, with Chapters One and Two, on the **Waveshare ESP32-S3-Touch-AMOLED-2.06**. EarthWild is an ESP-IDF/C++ application: there is **no main `.ino`** to open in Arduino. Its entry point is [app_main.cpp](../../hardware/esp32/firmware/main/app_main.cpp).
 
 ## New watch or existing game?
 
@@ -39,7 +39,7 @@ A blank FAT32 card is sufficient. You do not need to copy source PNGs or firmwar
 
 ## First install: ready-made ZIP
 
-1. Download [EarthWild 0.1.143 SD first-install ZIP](../../releases/EarthWild-0.1.143-watch206-sd-first-install.zip?raw=true). Extract it completely and open a terminal in the extracted `EarthWild-0.1.143-watch206-sd-first-install` folder. Read its included `FLASH.md`.
+1. Download [EarthWild 0.1.144 SD first-install ZIP](../../releases/EarthWild-0.1.144-watch206-sd-first-install.zip?raw=true). Extract it completely and open a terminal in the extracted `EarthWild-0.1.144-watch206-sd-first-install` folder. Read its included `FLASH.md`.
 2. Install [Python 3.10 or later](https://www.python.org/downloads/) if needed, then install the specified flashing tool:
 
    ```sh
@@ -101,7 +101,7 @@ The merged image is written at `0x0`: bootloader at `0x0`, partition table at `0
 1. Complete EarthWild's setup. Choose your Wi-Fi network and enter its password on the watch. The large keyboard provides Caps/Symbols, and saved networks retain their passwords.
 2. Keep USB power connected and the FAT32 card inserted during the initial artwork download. Some graphics may use a fallback until files are ready. Connected external power can start background artwork repair automatically.
 3. To request it manually, open **Gear → Updates → Repair artwork**. Verified files are retained if a download is interrupted. If the card is not detected, turn off, reseat it and check FAT32; do not erase a working card or reset the game.
-4. Confirm **0.1.143** and microSD/card information in Device information. Tap a monster, open the map, return with physical B and take a short walk to check that steps increase.
+4. Confirm **0.1.144** and microSD/card information in Device information. Tap a monster, open the map, return with physical B and take a short walk to check that steps increase.
 
 Prepare the full artwork pack before first boarding into Chapter Two. Cached artwork works offline. The [one-page controls guide](../quick-start/EarthWild-Chapter-One-Quick-Start.pdf) explains your first walk; the [full strategy guide](../strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) contains spoilers.
 

@@ -327,6 +327,8 @@ table(['Wayfarer quest','Component / square','Visible result'],[['A Hull Worth F
 table(['Lanternwake quest','Component / square','Visible result'],[['Make Her Watertight','Pressure seal (4,6)','Seal the hull, portholes and cabin.'],['Find Her Heartbeat','Pump assembly (3,2) - Dune','Repair pumps, circulation and the propeller.'],['Hold Her Steady','Ballast valve (3,7)','Balance the vessel and complete the shallow test dive.']],[150,150,204],True)
 add('Coordinates use x,y on the original map; north decreases y. Each route\'s second part needs an awake, healthy <b>Dune</b> carrier in your party. Catch Wickwyrm at the reachable warm edge (5,4) first. Neither vessel is needed; town rebuilding stays separate.',True)
 add('Existing collected or installed parts stay completed. The old survey sites - lens (3,1), pump (1,6) - still accept the same search with a Dune carrier, without giving a duplicate part.',True)
+add('Companion sprites stay still during ordinary exploration and sleep. A direct tap permits a brief reaction, then they return to rest. Battles, Bond Time and story scenes keep their purposeful animations.')
+
 H('Prepare your passenger')
 add('Every crossing carries the hero and <b>one awake, healthy, hatched companion</b>. Its name, level, stats, care, affection, spells and history remain intact. Your other monsters stay at the departing base. Your current bag and gold travel unchanged. Choose Depart or Prepare longer when ready.')
 
