@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Check rules, portrait classification and release freshness without PDF packages."""
+from pathlib import Path
+import hashlib
+import importlib.util
+import json
+import re
+from catalog import ROOT, FW, catalog
+
+HERE = Path(__file__).resolve().parent
+PDF = HERE / 'EarthWild-Quick-Breeding-Guide.pdf'
+RECORD = HERE / 'breeding-guide-validation.json'
+
+
+def current_version():
+    return re.search(r'set\(PROJECT_VER\s+"([^"]+)"\)', (FW / 'CMakeLists.txt').read_text()).group(1)
+
+
+def current_inputs():
+    spec = importlib.util.spec_from_file_location('strategy_freshness', ROOT / 'docs/strategy-guide/check.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    inputs = module.current_inputs()
+    paths = list(HERE.glob('*.py')) + list(HERE.glob('*.cpp')) + list((HERE / 'profiles').glob('*.png')) + list((HERE / 'profiles').glob('*.json'))
+    for path in paths:
+        inputs[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return inputs
+
+
+def main():
+    record = json.loads(RECORD.read_text())
+    pets, recipes, rare = catalog()
+    assert record['version'] == current_version()
+    assert record['inputs_sha256'] == current_inputs(), 'Sources or portraits changed; rebuild and visually inspect the guide.'
+    assert record['pdf_sha256'] == hashlib.sha256(PDF.read_bytes()).hexdigest()
+    assert record['pages'] == 5
+    assert record['ordinary_chapter_one_recipes'] == [list(r) for r in recipes[:-1]]
+    assert record['chapter_two_recipes'] == [list(r) for r in rare]
+    assert record['special_recipes'] == [[19, 18, 20], [38, 56, 58], [0, 0, 21]]
+    assert len(record['portrait_choices']) == 59
+    for pet, choice in zip(pets, record['portrait_choices']):
+        assert choice['id'] == pet['id']
+        assert choice['mode'] == ('grey' if pet['breed_only'] else 'color'), pet['name']
+        assert choice['stars'] == pet['stars']
+    print('PASS current five-page breeding guide: 14 ordinary + 10 Chapter Two + 3 special formulas; breed-only grey, catchable full color.')
+
+
+if __name__ == '__main__':
+    main()

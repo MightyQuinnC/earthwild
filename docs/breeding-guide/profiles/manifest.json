@@ -1,0 +1,1936 @@
+{
+  "schema": 1,
+  "version": "0.1.139",
+  "size_pixels": [
+    96,
+    96
+  ],
+  "growth": "Adult",
+  "pose": 0,
+  "default_sex": 1,
+  "renderer": "Production SD/LVGL picture(); same helper and silhouette parameters as draw_book()/draw_dex_entry().",
+  "grey_recolor": "#536161,LV_OPA_COVER",
+  "classification": "23 breeding-only grey;36 catchable color including guardians and Silverdrop. IDs independently checked against encounters/guardian actions.",
+  "source_commit": "2e87cda7fa11d65b60baa03da62ce08e7b96ca25",
+  "source_sha256": {
+    "hardware/esp32/firmware/core/hearthwild.cpp": "f44e1f43f83eee6d901e20d53bef857e1395c78094c8cca36f4cd548dd3925d8",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "01c98fd6ddeb2c51769c280b4fe315a15792851332e78340b36f21a99ff07d1e",
+    "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json": "efeca9d3f85d2e0379b0cfbe31f6925a0dbcbef8e9e565ca5f22661e5026a1f8",
+    "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "fc192ad16860531475bf224ad84764d2d2e508c45458b9c2b0d641db8523f6ab"
+  },
+  "ui_sources_sha256": "c3dd225aa705ec503e63e33f06c07a65ab4a051df9420586f7593fb3083eb4aa",
+  "profiles": [
+    {
+      "id": 0,
+      "dex_number": 1,
+      "species_id": "GR05",
+      "name": "Dewdrop",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "00-color.png",
+        "sha256": "0b2d1951f50e6ade5179be3b32888cd0ff47e8b4aebe9dc6ed845b48b90226a2",
+        "alpha_bounds": [
+          4,
+          8,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4286
+      },
+      "grey": {
+        "file": "00-grey.png",
+        "sha256": "285e7b3da539d7f85d25e24184f2f90fbfc1a0c5e231d122d2a1d2a7490fb394",
+        "alpha_bounds": [
+          4,
+          8,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4286
+      },
+      "mode": "color",
+      "file": "00-color.png"
+    },
+    {
+      "id": 1,
+      "dex_number": 2,
+      "species_id": "GR01",
+      "name": "Spriggle",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "01-color.png",
+        "sha256": "4e2f9444f8bfebd1487a70cad45c81de1dc2ffdda9fe4e2d3f8d00dcdc38d51b",
+        "alpha_bounds": [
+          12,
+          4,
+          85,
+          91
+        ],
+        "alpha_zero_pixels": 4554
+      },
+      "grey": {
+        "file": "01-grey.png",
+        "sha256": "89d8a3ccd171403cfa6ed1dc8965e927114e77e415929bd446e2e0fa486af4d3",
+        "alpha_bounds": [
+          12,
+          4,
+          85,
+          91
+        ],
+        "alpha_zero_pixels": 4554
+      },
+      "mode": "color",
+      "file": "01-color.png"
+    },
+    {
+      "id": 2,
+      "dex_number": 3,
+      "species_id": "GR02",
+      "name": "Mossmellow",
+      "stars": 3,
+      "breed_only": false,
+      "color": {
+        "file": "02-color.png",
+        "sha256": "e8a03e5c57eec27a580b5d7c8e585c0af499d05e6bd8eeaa4ae00d3d56ab64e2",
+        "alpha_bounds": [
+          4,
+          9,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 3385
+      },
+      "grey": {
+        "file": "02-grey.png",
+        "sha256": "5f1540786be05abca54d974409727c6a13abd4b5070dd14e45425c21eeded7fb",
+        "alpha_bounds": [
+          4,
+          9,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 3385
+      },
+      "mode": "color",
+      "file": "02-color.png"
+    },
+    {
+      "id": 3,
+      "dex_number": 4,
+      "species_id": "GR03",
+      "name": "Bellibloom",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "03-color.png",
+        "sha256": "f7cb5024cd861df8a95e3c3f9eeaa3b5c24ecee75cbd5a604889933bfa2a462f",
+        "alpha_bounds": [
+          6,
+          4,
+          89,
+          92
+        ],
+        "alpha_zero_pixels": 4086
+      },
+      "grey": {
+        "file": "03-grey.png",
+        "sha256": "2af91f1283d3a155c26d3b31068609f996375ac6169c9f0c0105719f8ad1ad09",
+        "alpha_bounds": [
+          6,
+          4,
+          89,
+          92
+        ],
+        "alpha_zero_pixels": 4086
+      },
+      "mode": "grey",
+      "file": "03-grey.png"
+    },
+    {
+      "id": 4,
+      "dex_number": 5,
+      "species_id": "GR04",
+      "name": "Bramblebuck",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "04-color.png",
+        "sha256": "c0cd060603ade54f1be0db7616a95df80ae3148f2a3f7ed06d2a0143632fb8b4",
+        "alpha_bounds": [
+          13,
+          4,
+          82,
+          92
+        ],
+        "alpha_zero_pixels": 5140
+      },
+      "grey": {
+        "file": "04-grey.png",
+        "sha256": "71cbbbc2d2671b926ada3ead2227d779128dde15ec695f7323cd6c8c4dba97bb",
+        "alpha_bounds": [
+          13,
+          4,
+          82,
+          92
+        ],
+        "alpha_zero_pixels": 5140
+      },
+      "mode": "grey",
+      "file": "04-grey.png"
+    },
+    {
+      "id": 5,
+      "dex_number": 6,
+      "species_id": "EM01",
+      "name": "Wickwyrm",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "05-color.png",
+        "sha256": "ceef0d1340192b89278dae2abb3ba6572e7c1ed6f665dd52d2b8d70e342d61a3",
+        "alpha_bounds": [
+          8,
+          4,
+          87,
+          92
+        ],
+        "alpha_zero_pixels": 4660
+      },
+      "grey": {
+        "file": "05-grey.png",
+        "sha256": "be655e3a64e846c9b2df618ce9756001a14720470c9b5a6b251641cb0dc2fb6c",
+        "alpha_bounds": [
+          8,
+          4,
+          87,
+          92
+        ],
+        "alpha_zero_pixels": 4660
+      },
+      "mode": "color",
+      "file": "05-color.png"
+    },
+    {
+      "id": 6,
+      "dex_number": 7,
+      "species_id": "EM02",
+      "name": "Coalcoat",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "06-color.png",
+        "sha256": "d8c908aa88444fb2bb6fce1dacaf3a780c8b5dfbf2802f1c6bda0927b36f37ad",
+        "alpha_bounds": [
+          7,
+          6,
+          90,
+          92
+        ],
+        "alpha_zero_pixels": 3852
+      },
+      "grey": {
+        "file": "06-grey.png",
+        "sha256": "e8d52d50dc2c72fece5c6c8bec9ae03ffa26bb23129caef4ac70691cca63d8c6",
+        "alpha_bounds": [
+          7,
+          6,
+          90,
+          92
+        ],
+        "alpha_zero_pixels": 3852
+      },
+      "mode": "color",
+      "file": "06-color.png"
+    },
+    {
+      "id": 7,
+      "dex_number": 8,
+      "species_id": "EM03",
+      "name": "Kilnram",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "07-color.png",
+        "sha256": "887462f742b18fe12c5f2bacd57fab68798aae29de11c12b90147f87fa3efb13",
+        "alpha_bounds": [
+          10,
+          4,
+          85,
+          92
+        ],
+        "alpha_zero_pixels": 3545
+      },
+      "grey": {
+        "file": "07-grey.png",
+        "sha256": "809f02508def36729c79b2cb19e94c5a514776a8fb4070d439bf0750009004c0",
+        "alpha_bounds": [
+          10,
+          4,
+          85,
+          92
+        ],
+        "alpha_zero_pixels": 3545
+      },
+      "mode": "grey",
+      "file": "07-grey.png"
+    },
+    {
+      "id": 8,
+      "dex_number": 9,
+      "species_id": "GE01",
+      "name": "Abacrab",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "08-color.png",
+        "sha256": "9f79efd38bf19df7041d51ce64efec46473088e46560077a7160ca8c8798cb70",
+        "alpha_bounds": [
+          4,
+          8,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 3852
+      },
+      "grey": {
+        "file": "08-grey.png",
+        "sha256": "50b42b5e80a5f0ff2c957e34a6cf3bbc03eaea202496d80ec741bb281e43532f",
+        "alpha_bounds": [
+          4,
+          8,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 3852
+      },
+      "mode": "color",
+      "file": "08-color.png"
+    },
+    {
+      "id": 9,
+      "dex_number": 10,
+      "species_id": "GE02",
+      "name": "Bytebat",
+      "stars": 3,
+      "breed_only": false,
+      "color": {
+        "file": "09-color.png",
+        "sha256": "a05de6ce9465202e89935910fb82dd15dfbe2189ceb9e1512af928d3281cb51d",
+        "alpha_bounds": [
+          4,
+          30,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5617
+      },
+      "grey": {
+        "file": "09-grey.png",
+        "sha256": "869f37fbebbb21f18c0a4581bb988c84d3b93d5da2ef2e68a6999f7ed052f9a6",
+        "alpha_bounds": [
+          4,
+          30,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5617
+      },
+      "mode": "color",
+      "file": "09-color.png"
+    },
+    {
+      "id": 10,
+      "dex_number": 11,
+      "species_id": "OD01",
+      "name": "Socktopus",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "10-color.png",
+        "sha256": "fc112aba381f14aa93cc97029bd78b8427cd3a7b552dc084e364abfd7d576dce",
+        "alpha_bounds": [
+          5,
+          9,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 3801
+      },
+      "grey": {
+        "file": "10-grey.png",
+        "sha256": "4bbbca6d3c1d1c0bbf56b5e1e5667cab163e10ff77060ea295036cfe1266cf80",
+        "alpha_bounds": [
+          5,
+          9,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 3801
+      },
+      "mode": "color",
+      "file": "10-color.png"
+    },
+    {
+      "id": 11,
+      "dex_number": 12,
+      "species_id": "OD02",
+      "name": "Turnipunk",
+      "stars": 3,
+      "breed_only": false,
+      "color": {
+        "file": "11-color.png",
+        "sha256": "69cc118b30a3f1e3ae22f07f7679ef55d7a5fddff52a77bb953dbe298b9b0585",
+        "alpha_bounds": [
+          9,
+          4,
+          86,
+          92
+        ],
+        "alpha_zero_pixels": 4334
+      },
+      "grey": {
+        "file": "11-grey.png",
+        "sha256": "a3546ab12ce37a6abb72ea8722508f2e7334be379d294ce39137da8180f1e355",
+        "alpha_bounds": [
+          9,
+          4,
+          86,
+          92
+        ],
+        "alpha_zero_pixels": 4334
+      },
+      "mode": "color",
+      "file": "11-color.png"
+    },
+    {
+      "id": 12,
+      "dex_number": 13,
+      "species_id": "OD03",
+      "name": "Jellyjester",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "12-color.png",
+        "sha256": "85fb1ab6579d4a70942dd427a6da748c2d5af8503585b3f0799f20158f79d53f",
+        "alpha_bounds": [
+          4,
+          8,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 4228
+      },
+      "grey": {
+        "file": "12-grey.png",
+        "sha256": "0976e54200a5cee5520710ccf4d80d614bece7619ae8d49894dee2676dca85b4",
+        "alpha_bounds": [
+          4,
+          8,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 4228
+      },
+      "mode": "grey",
+      "file": "12-grey.png"
+    },
+    {
+      "id": 13,
+      "dex_number": 14,
+      "species_id": "HY01",
+      "name": "Lanternoodle",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "13-color.png",
+        "sha256": "74d380c5e94ccce72adc98829b35efdef57df1bf5b4ff7ed22f1c6d683071907",
+        "alpha_bounds": [
+          6,
+          29,
+          91,
+          91
+        ],
+        "alpha_zero_pixels": 5888
+      },
+      "grey": {
+        "file": "13-grey.png",
+        "sha256": "ee6322dac4e75481e11788d589549e59db25a8966abf3590ce5bfda984d6f4ed",
+        "alpha_bounds": [
+          6,
+          29,
+          91,
+          91
+        ],
+        "alpha_zero_pixels": 5888
+      },
+      "mode": "grey",
+      "file": "13-grey.png"
+    },
+    {
+      "id": 14,
+      "dex_number": 15,
+      "species_id": "HY02",
+      "name": "Cogglefin",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "14-color.png",
+        "sha256": "9e05d2647df2d5992d774e6bae4cf346f98252abc32dbca3ee627eda8c7689ce",
+        "alpha_bounds": [
+          6,
+          36,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 6230
+      },
+      "grey": {
+        "file": "14-grey.png",
+        "sha256": "f220c13e4019dc60642bff1f09ea6ac624472cf0717d6daf50dc980ce1a508ac",
+        "alpha_bounds": [
+          6,
+          36,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 6230
+      },
+      "mode": "grey",
+      "file": "14-grey.png"
+    },
+    {
+      "id": 15,
+      "dex_number": 16,
+      "species_id": "HY03",
+      "name": "Hushmallow",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "15-color.png",
+        "sha256": "7f25234c3073deaa2c57090778793dc6dba662a9ab833d4110f4d55384354296",
+        "alpha_bounds": [
+          6,
+          39,
+          91,
+          91
+        ],
+        "alpha_zero_pixels": 6010
+      },
+      "grey": {
+        "file": "15-grey.png",
+        "sha256": "6eeeaa3cd54c322b0736e623893c9f7907c63dca46d47d6cf6d95b3099a28ed7",
+        "alpha_bounds": [
+          6,
+          39,
+          91,
+          91
+        ],
+        "alpha_zero_pixels": 6010
+      },
+      "mode": "grey",
+      "file": "15-grey.png"
+    },
+    {
+      "id": 16,
+      "dex_number": 17,
+      "species_id": "HY04",
+      "name": "Prismantler",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "16-color.png",
+        "sha256": "c0eb38008e931749d2f5717f27a3c3962c43607737ed5aea1f4c7d3116cf3519",
+        "alpha_bounds": [
+          7,
+          20,
+          82,
+          91
+        ],
+        "alpha_zero_pixels": 5793
+      },
+      "grey": {
+        "file": "16-grey.png",
+        "sha256": "bc999b578ebc2b36613baa9fd96e1938b7fe346b447501930734ae3d0b76b4ab",
+        "alpha_bounds": [
+          7,
+          20,
+          82,
+          91
+        ],
+        "alpha_zero_pixels": 5793
+      },
+      "mode": "grey",
+      "file": "16-grey.png"
+    },
+    {
+      "id": 17,
+      "dex_number": 18,
+      "species_id": "HY05",
+      "name": "Orbitoad",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "17-color.png",
+        "sha256": "edaadbba561f07f8fe45be7f11a802c38fe68e5e0389d42ac1a2df2226f80a40",
+        "alpha_bounds": [
+          6,
+          34,
+          86,
+          91
+        ],
+        "alpha_zero_pixels": 6445
+      },
+      "grey": {
+        "file": "17-grey.png",
+        "sha256": "4625756c4efacabfcbc3b0ed15f6d883581f0e24771b6344eff03cf1a9aaa8cb",
+        "alpha_bounds": [
+          6,
+          34,
+          86,
+          91
+        ],
+        "alpha_zero_pixels": 6445
+      },
+      "mode": "grey",
+      "file": "17-grey.png"
+    },
+    {
+      "id": 18,
+      "dex_number": 19,
+      "species_id": "HY06",
+      "name": "Aurorook",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "18-color.png",
+        "sha256": "6e61e7a40f3f14aba76882d0d2180788d64e6a53df361f9683f85d01991697b8",
+        "alpha_bounds": [
+          6,
+          28,
+          91,
+          91
+        ],
+        "alpha_zero_pixels": 5628
+      },
+      "grey": {
+        "file": "18-grey.png",
+        "sha256": "21fcdd5d7940f1057e8f4e581f37b192bc10d4d9298923e086aad583a889cae2",
+        "alpha_bounds": [
+          6,
+          28,
+          91,
+          91
+        ],
+        "alpha_zero_pixels": 5628
+      },
+      "mode": "grey",
+      "file": "18-grey.png"
+    },
+    {
+      "id": 19,
+      "dex_number": 20,
+      "species_id": "HY07",
+      "name": "Wishmane",
+      "stars": 4,
+      "breed_only": true,
+      "color": {
+        "file": "19-color.png",
+        "sha256": "03f6421837ec46082c7ab78a8bd344b929b9541c8323b6502ba3984b7483e129",
+        "alpha_bounds": [
+          4,
+          14,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5248
+      },
+      "grey": {
+        "file": "19-grey.png",
+        "sha256": "0b3028367073b0af5ef681d63fabf487eb542049fd7fe4282f8d8f2066575e1b",
+        "alpha_bounds": [
+          4,
+          14,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5248
+      },
+      "mode": "grey",
+      "file": "19-grey.png"
+    },
+    {
+      "id": 20,
+      "dex_number": 21,
+      "species_id": "HY08",
+      "name": "Nythera",
+      "stars": 4,
+      "breed_only": true,
+      "color": {
+        "file": "20-color.png",
+        "sha256": "10e0d2999fc7e963322cfc5b4d8ea61ad5c45019503873e45f7c00e42332e3a7",
+        "alpha_bounds": [
+          8,
+          4,
+          87,
+          90
+        ],
+        "alpha_zero_pixels": 3443
+      },
+      "grey": {
+        "file": "20-grey.png",
+        "sha256": "5aa8c44935d7c2e9c6e6a5ea616655153442e0ea33e6e8b2532cbf91ea7f0afa",
+        "alpha_bounds": [
+          8,
+          4,
+          87,
+          90
+        ],
+        "alpha_zero_pixels": 3443
+      },
+      "mode": "grey",
+      "file": "20-grey.png",
+      "female": {
+        "color": {
+          "file": "20-female-color.png",
+          "sha256": "6a74db14c428239bb74ab06ddc1964d917bb82680e9cbf98bf0a2c82fd36eff7",
+          "alpha_bounds": [
+            7,
+            4,
+            90,
+            81
+          ],
+          "alpha_zero_pixels": 4238
+        },
+        "grey": {
+          "file": "20-female-grey.png",
+          "sha256": "9ec19616f93a13ebaedb95e30c1365f196a4a61c8a651ad24683aed4952ad5e5",
+          "alpha_bounds": [
+            7,
+            4,
+            90,
+            81
+          ],
+          "alpha_zero_pixels": 4238
+        }
+      }
+    },
+    {
+      "id": 21,
+      "dex_number": 22,
+      "species_id": "GE03",
+      "name": "Silverdrop",
+      "stars": 4,
+      "breed_only": false,
+      "color": {
+        "file": "21-color.png",
+        "sha256": "4e3cee11a31a240cbad2f89902e6b52650c222ecda6f1a2a8e0fe18024a16c98",
+        "alpha_bounds": [
+          4,
+          7,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4114
+      },
+      "grey": {
+        "file": "21-grey.png",
+        "sha256": "b6677fd6a327e938d6390d92230d1f60313002b41cf0f0235a2cb29d8738dbc5",
+        "alpha_bounds": [
+          4,
+          7,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4114
+      },
+      "mode": "color",
+      "file": "21-color.png"
+    },
+    {
+      "id": 22,
+      "dex_number": 23,
+      "species_id": "C222",
+      "name": "Tinklet",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "22-color.png",
+        "sha256": "c18d7c5d6cf8b12289ec1203ec9db982d945c9bd6d6f7ed3dcec1455cb82b513",
+        "alpha_bounds": [
+          4,
+          19,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5043
+      },
+      "grey": {
+        "file": "22-grey.png",
+        "sha256": "d784acd59175c5792caee563185889c527e2a7597e11f64828664c9321226b5e",
+        "alpha_bounds": [
+          4,
+          19,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5043
+      },
+      "mode": "color",
+      "file": "22-color.png"
+    },
+    {
+      "id": 23,
+      "dex_number": 24,
+      "species_id": "C223",
+      "name": "Crumbit",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "23-color.png",
+        "sha256": "65b579dde71f32a2d1da0642bd3268d8b32c6e02edf454115e54741452a7e0c3",
+        "alpha_bounds": [
+          4,
+          35,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5556
+      },
+      "grey": {
+        "file": "23-grey.png",
+        "sha256": "de085255def98df1ebc9fdd52ec8e544d9c6bb4e89b63d83116b0045378aa47e",
+        "alpha_bounds": [
+          4,
+          35,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5556
+      },
+      "mode": "color",
+      "file": "23-color.png"
+    },
+    {
+      "id": 24,
+      "dex_number": 25,
+      "species_id": "C224",
+      "name": "Lumenmoth",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "24-color.png",
+        "sha256": "7bc6100e65e037bf6ca792b1c00ac84ca1313209c2ae678239dd40ed017930a1",
+        "alpha_bounds": [
+          4,
+          35,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 6065
+      },
+      "grey": {
+        "file": "24-grey.png",
+        "sha256": "0dfa40cab8edc3b0c956b1bf65eec404ff51b2d1841e5dc9606136f662d602bb",
+        "alpha_bounds": [
+          4,
+          35,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 6065
+      },
+      "mode": "color",
+      "file": "24-color.png"
+    },
+    {
+      "id": 25,
+      "dex_number": 26,
+      "species_id": "C225",
+      "name": "Spoolip",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "25-color.png",
+        "sha256": "da64b9693033f5ab5da7bc59fe5c8a5cfd22fb6e9bd0a3bd6c6cebebab2b5461",
+        "alpha_bounds": [
+          9,
+          5,
+          87,
+          92
+        ],
+        "alpha_zero_pixels": 4465
+      },
+      "grey": {
+        "file": "25-grey.png",
+        "sha256": "ab01a1e27f8424c61d9ecb734aac5ff989800ecc9719877ab1f3c604f44c7781",
+        "alpha_bounds": [
+          9,
+          5,
+          87,
+          92
+        ],
+        "alpha_zero_pixels": 4465
+      },
+      "mode": "color",
+      "file": "25-color.png"
+    },
+    {
+      "id": 26,
+      "dex_number": 27,
+      "species_id": "C226",
+      "name": "Kettlekip",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "26-color.png",
+        "sha256": "9c881869105ae55a447e4f4e1e5e9db0ed28c09c85790d71b093e590a4bb4ce0",
+        "alpha_bounds": [
+          8,
+          4,
+          88,
+          92
+        ],
+        "alpha_zero_pixels": 4474
+      },
+      "grey": {
+        "file": "26-grey.png",
+        "sha256": "4f1d4f619708ccbd3c4fa9516a61abe85dbf4e112c6fbf2a3f7bca54c0f5f526",
+        "alpha_bounds": [
+          8,
+          4,
+          88,
+          92
+        ],
+        "alpha_zero_pixels": 4474
+      },
+      "mode": "color",
+      "file": "26-color.png"
+    },
+    {
+      "id": 27,
+      "dex_number": 28,
+      "species_id": "C227",
+      "name": "Hitchkin",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "27-color.png",
+        "sha256": "9a31123fce4df983832e6beb5b56ba232c8c14c6128a5416233f4d1fe05d0a69",
+        "alpha_bounds": [
+          4,
+          32,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5595
+      },
+      "grey": {
+        "file": "27-grey.png",
+        "sha256": "2d4a519a24df433ab787e52636e3c6354aad68efda5910152c291b0215cffa99",
+        "alpha_bounds": [
+          4,
+          32,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5595
+      },
+      "mode": "color",
+      "file": "27-color.png"
+    },
+    {
+      "id": 28,
+      "dex_number": 29,
+      "species_id": "C228",
+      "name": "Bellhopper",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "28-color.png",
+        "sha256": "5ec2c48a2fd5b6d6dd8d7f8b3a561a4cc3cabe0cba2ecd9af83c7d3f7cb553dc",
+        "alpha_bounds": [
+          13,
+          6,
+          83,
+          92
+        ],
+        "alpha_zero_pixels": 6022
+      },
+      "grey": {
+        "file": "28-grey.png",
+        "sha256": "717926e304cf8907f40f187ea88690114e5792409021550e1fb0305dc28e9ac9",
+        "alpha_bounds": [
+          13,
+          6,
+          83,
+          92
+        ],
+        "alpha_zero_pixels": 6022
+      },
+      "mode": "color",
+      "file": "28-color.png"
+    },
+    {
+      "id": 29,
+      "dex_number": 30,
+      "species_id": "C229",
+      "name": "Orbitusk",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "29-color.png",
+        "sha256": "4d685ed77271a19ca1a62a9a3845077beb5525088a982a4e0622e254a8722723",
+        "alpha_bounds": [
+          4,
+          25,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5260
+      },
+      "grey": {
+        "file": "29-grey.png",
+        "sha256": "84bce730ad76679b93dc17e3f73b19d1bc4c86dc454fb22aa1d23137b9fa4635",
+        "alpha_bounds": [
+          4,
+          25,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5260
+      },
+      "mode": "color",
+      "file": "29-color.png"
+    },
+    {
+      "id": 30,
+      "dex_number": 31,
+      "species_id": "C230",
+      "name": "Velvetray",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "30-color.png",
+        "sha256": "3e93a2a8e6d156c36f3348cf40ffe38fa1b5853e49603d64b5470b2d33e30e80",
+        "alpha_bounds": [
+          4,
+          31,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5901
+      },
+      "grey": {
+        "file": "30-grey.png",
+        "sha256": "260d031e18217d3651f75ad776ef76a4e047535a62e84611ab86d859283a1db2",
+        "alpha_bounds": [
+          4,
+          31,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5901
+      },
+      "mode": "color",
+      "file": "30-color.png"
+    },
+    {
+      "id": 31,
+      "dex_number": 32,
+      "species_id": "C231",
+      "name": "Scopelet",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "31-color.png",
+        "sha256": "0da72f7152059ddb2bbe21ac30fe956d9ca1726189e3507b7fa0eaff727cf34c",
+        "alpha_bounds": [
+          8,
+          5,
+          88,
+          92
+        ],
+        "alpha_zero_pixels": 5115
+      },
+      "grey": {
+        "file": "31-grey.png",
+        "sha256": "e66a8e31f23cf330a4860283a667e12aa5d4c15565ba05fe5c3ed1b1ddfb1b70",
+        "alpha_bounds": [
+          8,
+          5,
+          88,
+          92
+        ],
+        "alpha_zero_pixels": 5115
+      },
+      "mode": "color",
+      "file": "31-color.png"
+    },
+    {
+      "id": 32,
+      "dex_number": 33,
+      "species_id": "C232",
+      "name": "Comettern",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "32-color.png",
+        "sha256": "f1174e1912f237e8a8a702f113a73aee2bf2db3393f50dd9cea26c7e99462302",
+        "alpha_bounds": [
+          12,
+          6,
+          84,
+          92
+        ],
+        "alpha_zero_pixels": 5823
+      },
+      "grey": {
+        "file": "32-grey.png",
+        "sha256": "629c8c401ba5b34913616362c5c110ad6f9b78652eb224fa2639ab784e71f1ce",
+        "alpha_bounds": [
+          12,
+          6,
+          84,
+          92
+        ],
+        "alpha_zero_pixels": 5823
+      },
+      "mode": "color",
+      "file": "32-color.png"
+    },
+    {
+      "id": 33,
+      "dex_number": 34,
+      "species_id": "C233",
+      "name": "Murmurn",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "33-color.png",
+        "sha256": "fe75a7f47b8e1c142e74e3ade821b4a536c63448eaf95be9d190cec5e244fe7d",
+        "alpha_bounds": [
+          5,
+          6,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 4745
+      },
+      "grey": {
+        "file": "33-grey.png",
+        "sha256": "29df9656d40a2fdb1830c69acdbf491c0fc45e791faf10d7bae2268b91afcfee",
+        "alpha_bounds": [
+          5,
+          6,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 4745
+      },
+      "mode": "color",
+      "file": "33-color.png"
+    },
+    {
+      "id": 34,
+      "dex_number": 35,
+      "species_id": "C234",
+      "name": "Prismole",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "34-color.png",
+        "sha256": "13675e1f61c80c7c2201c8ed93d1278b00babe32023ee3e8c1fdf44ef33076f1",
+        "alpha_bounds": [
+          4,
+          11,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4133
+      },
+      "grey": {
+        "file": "34-grey.png",
+        "sha256": "15fd97754757111dc5142adada19f340663a4a209f6c142c7ff04b1cd06e90dd",
+        "alpha_bounds": [
+          4,
+          11,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4133
+      },
+      "mode": "grey",
+      "file": "34-grey.png"
+    },
+    {
+      "id": 35,
+      "dex_number": 36,
+      "species_id": "C235",
+      "name": "Gravellan",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "35-color.png",
+        "sha256": "95089191a24f5743c34bbbf7976b5aae094ad246f0aa5ec4b8e2df419e306efa",
+        "alpha_bounds": [
+          8,
+          6,
+          88,
+          92
+        ],
+        "alpha_zero_pixels": 5160
+      },
+      "grey": {
+        "file": "35-grey.png",
+        "sha256": "1af10defe5f59d78351c5189b47094553339de2f149a4be15360c37b3fcf147b",
+        "alpha_bounds": [
+          8,
+          6,
+          88,
+          92
+        ],
+        "alpha_zero_pixels": 5160
+      },
+      "mode": "grey",
+      "file": "35-grey.png"
+    },
+    {
+      "id": 36,
+      "dex_number": 37,
+      "species_id": "C236",
+      "name": "Cindervane",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "36-color.png",
+        "sha256": "ea38fadd4754a96ee4a6b059043e533ec86274afe6910bcf9b0af7d564e80711",
+        "alpha_bounds": [
+          4,
+          28,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5618
+      },
+      "grey": {
+        "file": "36-grey.png",
+        "sha256": "003df9b7b865c108aba10475c42f85cf49d7727a65c38dfbe95db618279176b7",
+        "alpha_bounds": [
+          4,
+          28,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5618
+      },
+      "mode": "grey",
+      "file": "36-grey.png"
+    },
+    {
+      "id": 37,
+      "dex_number": 38,
+      "species_id": "C237",
+      "name": "Noctifern",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "37-color.png",
+        "sha256": "c53bf62c83ffa312544640e269ca59683a07c37346dd2bf690f0e2f17cfbe50a",
+        "alpha_bounds": [
+          8,
+          4,
+          88,
+          92
+        ],
+        "alpha_zero_pixels": 4457
+      },
+      "grey": {
+        "file": "37-grey.png",
+        "sha256": "bbd72666ec70fc6e55cbf1cb8949a784b42bb77725259b5fb2ef22e6d6bb933a",
+        "alpha_bounds": [
+          8,
+          4,
+          88,
+          92
+        ],
+        "alpha_zero_pixels": 4457
+      },
+      "mode": "grey",
+      "file": "37-grey.png"
+    },
+    {
+      "id": 38,
+      "dex_number": 39,
+      "species_id": "C238",
+      "name": "Nightsail",
+      "stars": 4,
+      "breed_only": true,
+      "color": {
+        "file": "38-color.png",
+        "sha256": "c8168e2338948decb38effb1c8efd2d3cb341645d68f6be1c146a74241d3babd",
+        "alpha_bounds": [
+          4,
+          9,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4899
+      },
+      "grey": {
+        "file": "38-grey.png",
+        "sha256": "3135da8c01d2660b7c7e83c94340e562ff4918099502f57e07242b816cf88c76",
+        "alpha_bounds": [
+          4,
+          9,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4899
+      },
+      "mode": "grey",
+      "file": "38-grey.png"
+    },
+    {
+      "id": 39,
+      "dex_number": 40,
+      "species_id": "C239",
+      "name": "Orrastra",
+      "stars": 4,
+      "breed_only": false,
+      "color": {
+        "file": "39-color.png",
+        "sha256": "2072ee47083c6ebdc83838b13b1a764480a6d8a23ce7e67660333776ea333fe0",
+        "alpha_bounds": [
+          9,
+          4,
+          87,
+          92
+        ],
+        "alpha_zero_pixels": 4724
+      },
+      "grey": {
+        "file": "39-grey.png",
+        "sha256": "46454b8543610f6cafe8e8c3648dd7e58cc4687d6737cdb4eda4cb88986f8be3",
+        "alpha_bounds": [
+          9,
+          4,
+          87,
+          92
+        ],
+        "alpha_zero_pixels": 4724
+      },
+      "mode": "color",
+      "file": "39-color.png"
+    },
+    {
+      "id": 40,
+      "dex_number": 41,
+      "species_id": "C240",
+      "name": "Bubblebun",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "40-color.png",
+        "sha256": "bd2b03352f8d6e8f856c177a320e7e4d895fdc4dc69815d358bc0b68e8035c15",
+        "alpha_bounds": [
+          4,
+          4,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 3669
+      },
+      "grey": {
+        "file": "40-grey.png",
+        "sha256": "3a1d5709ae48feb7792d090d15b144d1fff15c98864c53647ffeec3713a360e4",
+        "alpha_bounds": [
+          4,
+          4,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 3669
+      },
+      "mode": "color",
+      "file": "40-color.png"
+    },
+    {
+      "id": 41,
+      "dex_number": 42,
+      "species_id": "C241",
+      "name": "Skipjackle",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "41-color.png",
+        "sha256": "12428da3bdc825824c67fc87d9a997be99a6ded4b89c44d9d9740a01dad59bf8",
+        "alpha_bounds": [
+          4,
+          25,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5697
+      },
+      "grey": {
+        "file": "41-grey.png",
+        "sha256": "cdaab0c7fac6bd83f29e3e2fcbdffcf11fded2bb2cfe6ae25130ffd9eacc7f33",
+        "alpha_bounds": [
+          4,
+          25,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5697
+      },
+      "mode": "color",
+      "file": "41-color.png"
+    },
+    {
+      "id": 42,
+      "dex_number": 43,
+      "species_id": "C242",
+      "name": "Moorf",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "42-color.png",
+        "sha256": "ec03b144056560b7ca317510083d4ad83cb112dd970aaa400f35cfb541b40129",
+        "alpha_bounds": [
+          4,
+          25,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5184
+      },
+      "grey": {
+        "file": "42-grey.png",
+        "sha256": "ccabb5f1ddc8093eeab2569439d8c65c16e5e1e1340181dd022a7ae6795aad0a",
+        "alpha_bounds": [
+          4,
+          25,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5184
+      },
+      "mode": "color",
+      "file": "42-color.png"
+    },
+    {
+      "id": 43,
+      "dex_number": 44,
+      "species_id": "C243",
+      "name": "Kelpoodle",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "43-color.png",
+        "sha256": "d156acff367b47af2edac5b423ca9639da9a3be41d21e12469a70d26a6dd7a52",
+        "alpha_bounds": [
+          4,
+          14,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4709
+      },
+      "grey": {
+        "file": "43-grey.png",
+        "sha256": "c4f75313754529ca8dc3248d3efb17e2172043c39606800bc6b6ba424855e02a",
+        "alpha_bounds": [
+          4,
+          14,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4709
+      },
+      "mode": "color",
+      "file": "43-color.png"
+    },
+    {
+      "id": 44,
+      "dex_number": 45,
+      "species_id": "C244",
+      "name": "Nudgenut",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "44-color.png",
+        "sha256": "4902551b881f498f821ad39e7fc27d3654ec0ae11e291f467ad003457e5d208e",
+        "alpha_bounds": [
+          4,
+          18,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4545
+      },
+      "grey": {
+        "file": "44-grey.png",
+        "sha256": "e7a83b9f787e94c2ba56198e64cd25942ac4c01bac7e09b9b262e161423cfe04",
+        "alpha_bounds": [
+          4,
+          18,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4545
+      },
+      "mode": "color",
+      "file": "44-color.png"
+    },
+    {
+      "id": 45,
+      "dex_number": 46,
+      "species_id": "C245",
+      "name": "Siltkit",
+      "stars": 1,
+      "breed_only": false,
+      "color": {
+        "file": "45-color.png",
+        "sha256": "17db688a04d2a2b3b0a49a0409a14ba30b65acb922fbd44318882010a4fde517",
+        "alpha_bounds": [
+          15,
+          4,
+          82,
+          92
+        ],
+        "alpha_zero_pixels": 5110
+      },
+      "grey": {
+        "file": "45-grey.png",
+        "sha256": "f9fa8869d90cff4f88035a88177f6b4b54287f5ea724d63aff6b2c483fbdc40d",
+        "alpha_bounds": [
+          15,
+          4,
+          82,
+          92
+        ],
+        "alpha_zero_pixels": 5110
+      },
+      "mode": "color",
+      "file": "45-color.png"
+    },
+    {
+      "id": 46,
+      "dex_number": 47,
+      "species_id": "C246",
+      "name": "Ribbonray",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "46-color.png",
+        "sha256": "059202dd0f461b029925ed6e94d4154d5c221438c4fa687cdbe4ec2c858020dd",
+        "alpha_bounds": [
+          4,
+          26,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5681
+      },
+      "grey": {
+        "file": "46-grey.png",
+        "sha256": "908141e91c2e402688ada679a4c1eecfb69d104a9e3abee14749c64cc9784427",
+        "alpha_bounds": [
+          4,
+          26,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5681
+      },
+      "mode": "color",
+      "file": "46-color.png"
+    },
+    {
+      "id": 47,
+      "dex_number": 48,
+      "species_id": "C247",
+      "name": "Pearlchime",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "47-color.png",
+        "sha256": "b640f3a1b620d0836771f81a7bee3d9f848ca08e3271182c938e3fe683fa2154",
+        "alpha_bounds": [
+          4,
+          15,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4493
+      },
+      "grey": {
+        "file": "47-grey.png",
+        "sha256": "4cd2e2be2125585b1fb4d6363ad006026ace579fb2a649a3c5f779160458a3d9",
+        "alpha_bounds": [
+          4,
+          15,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4493
+      },
+      "mode": "color",
+      "file": "47-color.png"
+    },
+    {
+      "id": 48,
+      "dex_number": 49,
+      "species_id": "C248",
+      "name": "Inkwink",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "48-color.png",
+        "sha256": "5921079bbd92b1bd900e19aa9881199dabc44fc527d10ea0d638af0355ee5e17",
+        "alpha_bounds": [
+          4,
+          9,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4197
+      },
+      "grey": {
+        "file": "48-grey.png",
+        "sha256": "8882bb62ce4a85e8f82b754f0185cf7be15f42149f0ac54730653f15df45cc1a",
+        "alpha_bounds": [
+          4,
+          9,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4197
+      },
+      "mode": "color",
+      "file": "48-color.png"
+    },
+    {
+      "id": 49,
+      "dex_number": 50,
+      "species_id": "C249",
+      "name": "Pricklebrine",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "49-color.png",
+        "sha256": "29d49b155567f7e13e539c7cdc38e850df132be1d88966b57312993a1c784969",
+        "alpha_bounds": [
+          4,
+          18,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5078
+      },
+      "grey": {
+        "file": "49-grey.png",
+        "sha256": "e35d49eef1c6bbb115b3ece8718121a162faf9a84d5bc56d398d0acf8a64bcf1",
+        "alpha_bounds": [
+          4,
+          18,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5078
+      },
+      "mode": "color",
+      "file": "49-color.png"
+    },
+    {
+      "id": 50,
+      "dex_number": 51,
+      "species_id": "C250",
+      "name": "Thermutt",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "50-color.png",
+        "sha256": "4f6efbec6de03fb3068012de45b2194adc6c8818a3f7ddcc4a7a278847ed776b",
+        "alpha_bounds": [
+          4,
+          15,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4824
+      },
+      "grey": {
+        "file": "50-grey.png",
+        "sha256": "7b2602f21e63c5b1d8bfc718363576772a61fe453450f9663eb4cdfa437dde28",
+        "alpha_bounds": [
+          4,
+          15,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4824
+      },
+      "mode": "color",
+      "file": "50-color.png"
+    },
+    {
+      "id": 51,
+      "dex_number": 52,
+      "species_id": "C251",
+      "name": "Keelback",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "51-color.png",
+        "sha256": "f25a8e7897351587524ca42a8a456996f5a4c3a9dd9c9d63d8c844c7c2dfbefc",
+        "alpha_bounds": [
+          4,
+          28,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5371
+      },
+      "grey": {
+        "file": "51-grey.png",
+        "sha256": "855656da2bb3d373dd3025849e6d3f3ba9f0f570aed476c8f1e6977398f2de52",
+        "alpha_bounds": [
+          4,
+          28,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5371
+      },
+      "mode": "color",
+      "file": "51-color.png"
+    },
+    {
+      "id": 52,
+      "dex_number": 53,
+      "species_id": "C252",
+      "name": "Riftrill",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "52-color.png",
+        "sha256": "a92f992b9102df4aff98904b8d16778f16c55c842a6a558277e33f63d347f564",
+        "alpha_bounds": [
+          12,
+          5,
+          84,
+          92
+        ],
+        "alpha_zero_pixels": 4890
+      },
+      "grey": {
+        "file": "52-grey.png",
+        "sha256": "3172dcd7df83ede944372fbfb0b424931bbf168a6c60aa2c66ad165e3e34a5b8",
+        "alpha_bounds": [
+          12,
+          5,
+          84,
+          92
+        ],
+        "alpha_zero_pixels": 4890
+      },
+      "mode": "grey",
+      "file": "52-grey.png"
+    },
+    {
+      "id": 53,
+      "dex_number": 54,
+      "species_id": "C253",
+      "name": "Choiracle",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "53-color.png",
+        "sha256": "7aef057d8c6e76591675fb7a3a43337c7fdf3e4123fd505a78a9e7abb6f7d8c7",
+        "alpha_bounds": [
+          4,
+          8,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4050
+      },
+      "grey": {
+        "file": "53-grey.png",
+        "sha256": "ed038fdc6fc2072493c627fa86ca08ea2b0d38f3d3c00f28f1cce7ffe8a731d2",
+        "alpha_bounds": [
+          4,
+          8,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4050
+      },
+      "mode": "grey",
+      "file": "53-grey.png"
+    },
+    {
+      "id": 54,
+      "dex_number": 55,
+      "species_id": "C254",
+      "name": "Vaultusk",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "54-color.png",
+        "sha256": "ad7e64a1413562b9f0e53152c232ecc51f226298607085dba914a4acd1b02d46",
+        "alpha_bounds": [
+          5,
+          18,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 4942
+      },
+      "grey": {
+        "file": "54-grey.png",
+        "sha256": "8f4775874b449dfc7679f8f32952de0378b51a7fad0eca4c254f32e77ad83926",
+        "alpha_bounds": [
+          5,
+          18,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 4942
+      },
+      "mode": "grey",
+      "file": "54-grey.png"
+    },
+    {
+      "id": 55,
+      "dex_number": 56,
+      "species_id": "C255",
+      "name": "Veilfin",
+      "stars": 3,
+      "breed_only": true,
+      "color": {
+        "file": "55-color.png",
+        "sha256": "07daf4df189a2281cf825d4c85b835e1164c0a3659b693f9a91640b8b270b83b",
+        "alpha_bounds": [
+          5,
+          5,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 4354
+      },
+      "grey": {
+        "file": "55-grey.png",
+        "sha256": "c2fe7605e5025598c9967f383855a6e16f382f4177c9274c10ab1f45be9dd93f",
+        "alpha_bounds": [
+          5,
+          5,
+          91,
+          92
+        ],
+        "alpha_zero_pixels": 4354
+      },
+      "mode": "grey",
+      "file": "55-grey.png"
+    },
+    {
+      "id": 56,
+      "dex_number": 57,
+      "species_id": "C256",
+      "name": "Aurellume",
+      "stars": 4,
+      "breed_only": true,
+      "color": {
+        "file": "56-color.png",
+        "sha256": "bfd773a38be58eb930157f6e1433ad2896a6ce3f656a02b1e6804b29e0ed2b2a",
+        "alpha_bounds": [
+          4,
+          10,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5682
+      },
+      "grey": {
+        "file": "56-grey.png",
+        "sha256": "d6faadbc2da114e2c36e901c41183b060354e662856054fdbbb4bedf56841c6d",
+        "alpha_bounds": [
+          4,
+          10,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 5682
+      },
+      "mode": "grey",
+      "file": "56-grey.png"
+    },
+    {
+      "id": 57,
+      "dex_number": 58,
+      "species_id": "C257",
+      "name": "Thaloryn",
+      "stars": 4,
+      "breed_only": false,
+      "color": {
+        "file": "57-color.png",
+        "sha256": "edb264c85bdc9efb2059c1ea02ae45dcc4ad7ad9b3ef5daa848d14e16395fe9b",
+        "alpha_bounds": [
+          9,
+          6,
+          87,
+          92
+        ],
+        "alpha_zero_pixels": 4711
+      },
+      "grey": {
+        "file": "57-grey.png",
+        "sha256": "35ea9dd86211f1e2a896ab2dc467d252d3c0ef121018adc9f317164c6a48d348",
+        "alpha_bounds": [
+          9,
+          6,
+          87,
+          92
+        ],
+        "alpha_zero_pixels": 4711
+      },
+      "mode": "color",
+      "file": "57-color.png"
+    },
+    {
+      "id": 58,
+      "dex_number": 59,
+      "species_id": "C258",
+      "name": "Asterune",
+      "stars": 5,
+      "breed_only": true,
+      "color": {
+        "file": "58-color.png",
+        "sha256": "c594820e80315a24400294d77592d1dd501a95cc79a7fc6bd02ea2025f4af38b",
+        "alpha_bounds": [
+          4,
+          13,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4778
+      },
+      "grey": {
+        "file": "58-grey.png",
+        "sha256": "8d350360797b9f7c36e57b44953b393eb4f145fe74765482412e8c71253ce604",
+        "alpha_bounds": [
+          4,
+          13,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 4778
+      },
+      "mode": "grey",
+      "file": "58-grey.png"
+    }
+  ]
+}

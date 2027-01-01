@@ -2,6 +2,8 @@
 
 [Open or download the PDF](EarthWild-Chapter-One-Strategy-Guide.pdf)
 
+For a compact illustrated reference, use the [Quick Breeding Guide](../breeding-guide/EarthWild-Quick-Breeding-Guide.pdf): breed-only portraits are grey and catchable monsters stay full-color.
+
 This illustrated guide keeps the full Chapter One reference and adds the Chapter Two expansion appendix: both routes, three ship-repair quests, separate worlds and bases, Magic Stable services, all 59 species and their natural spell/passive plans, ten rare cross-chapter recipes and the qualified cross-route five-star SSR. It contains story and breeding spoilers.
 
 The owner requires this PDF to be updated with future game changes. The project instructions in `../../AGENTS.md` make guide maintenance part of the game release workflow.
