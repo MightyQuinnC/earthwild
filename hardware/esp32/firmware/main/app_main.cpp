@@ -155,7 +155,8 @@ std::atomic<bool> savesEnabled{false};
 bool networkReady=false;
 std::uint64_t elapsedBase=0;
 std::uint32_t voiceSession=0;
-bool voiceHeld=false,voiceUiClearPending=false;
+bool voiceHeld=false,voiceUiClearPending=false,voiceHoldHandled=false,voiceErrorPending=false;
+char voiceErrorMessage[120]{};
 hw_voice_result_t pendingVoiceReply{};bool hasPendingVoiceReply=false;
 std::int64_t voiceFinishDeadline=0;
 unsigned char voiceMonster=kNoIndex;
@@ -248,8 +249,54 @@ bool beginVoiceSession(unsigned char monster){
   voiceSession=candidate;voiceMonster=monster;voiceFinishDeadline=0;
   hasPendingVoiceReply=false;voiceHeld=true;return true;
 }
+bool voiceTargetNearby(const State& state,unsigned index){
+ if(index>=state.monsterCount||!chapterResidentLocal(state,index))return false;
+ if(atHome(state))return true;
+ for(unsigned p=0;p<state.partyCount;++p)if(state.party[p]==index)return true;
+ return false;
+}
+unsigned char resolveVoiceTarget(const State& state,unsigned selected){
+ if(voiceTargetNearby(state,selected))return selected;
+ // An old roster selection must not make holding A in Adventure a silent no-op.
+ if(state.partyCount){const unsigned slot=featuredPartySlot(state);if(slot<state.partyCount&&voiceTargetNearby(state,state.party[slot]))return state.party[slot];}
+ return selected<state.monsterCount?selected:0;
+}
+const char* voiceContextProblem(unsigned selected){
+ if(powerOffRequested)return "Powering down. Talk again after waking the watch.";
+ if(!displayAwake)return "Wake the screen before talking.";
+ if(!savesEnabled)return "Saving is unavailable. Restart before talking.";
+ if(!game.settings.setupComplete)return "Finish setup before talking to your companion.";
+ if(nightRest)return "Your companions are resting for the night.";
+ if(hw::network_update_active())return "Finish the update before talking.";
+ if((liveLink&&liveLink->active())||linkTrades.pending())return "Finish your Link interaction before talking.";
+ if(game.battle.phase!=BattlePhase::None||game.event.type!=EncounterType::None||game.pendingRecruitId)return "Finish this encounter or welcome first.";
+ if(hw_ui_growth_active())return "Finish the growth screen before talking.";
+ if(!voiceTargetNearby(game,selected))return "Bring an awake companion with you before talking.";
+ if(game.monsters[selected].sleeping||game.monsters[selected].hibernating)return "Your companion is asleep. Talk after it wakes.";
+ return nullptr;
+}
+void voiceIntentErrorCue(){
+ // A deliberate >=2s Talk intent may signal rejection. Ordinary taps and keys
+ // still never vibrate. A long pulse cannot be mistaken for the ready boundary.
+ hw_board_vibrate(100);
+ if(game.settings.soundEnabled)hw::audio_play(hw::Sound::Error);
+}
+void rejectVoiceIntent(const char* text){
+ std::snprintf(voiceErrorMessage,sizeof voiceErrorMessage,"%s",text&&*text?text:"Voice is busy. Release A and try again.");
+ voiceErrorPending=true;voiceIntentErrorCue();
+}
+void finishVoiceIntent(){
+ if(voiceHeld){
+  const bool releasedBeforeReady=hw_voice_status().preparing;
+  hw_voice_finish();
+  if(releasedBeforeReady)rejectVoiceIntent("Released before ready. Hold A until the cue, then speak.");
+  voiceHeld=false;voiceFinishDeadline=esp_timer_get_time()+8000000;voiceUiClearPending=true;
+  if(hw_board_gui_lock(20)){hw_ui_voice_status(false,nullptr);voiceUiClearPending=false;hw_board_gui_unlock();}
+ }else if(!voiceHoldHandled)rejectVoiceIntent("Hold A until the ready cue, then speak before releasing.");
+ voiceHoldHandled=false;
+}
 // Session boundary only; raw button and keyboard handlers never vibrate.
-void voiceBoundaryHaptic(bool starting){if(!nightRest)hw_board_vibrate(starting?30:40);}
+void voiceBoundaryHaptic(bool starting){if(!nightRest)hw_board_vibrate(starting?60:80);}
 void applyEvents(const Result& r) {
   if(r.events&Changed) changed();
   if(nightRest)return;
@@ -338,6 +385,13 @@ void setScreen(bool awake) {
   hw::network_set_idle(!awake);
   if(awake&&lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());
   // Screen sleep does not trigger a special save; gameplay owns checkpoints.
+}
+bool wakeForVoiceIntent(){
+ if(displayAwake)return true;
+ if(!hw_board_gui_lock(200)){rejectVoiceIntent("The screen could not wake yet. Release A and try again.");return false;}
+ setScreen(true);const bool awake=displayAwake;hw_board_gui_unlock();
+ if(!awake){rejectVoiceIntent("The screen could not wake. Release A and try again.");return false;}
+ return true;
 }
 bool addAccepted(unsigned count) {
   if(!count||nightRest||hw::network_update_active()) return true;
@@ -952,8 +1006,10 @@ extern "C" void app_main() {
       if(hw_board_gui_lock(20)){if(lv_display_get_default())lv_display_trigger_activity(lv_display_get_default());hw_board_gui_unlock();}
       if(nightRest)nightInteractionUntil=micros+90000000;
       if(input.type==HW_BOARD_TOUCH_WAKE){
+        voiceHoldHandled=false;
         if(!displayAwake&&hw_board_gui_lock(200)){setScreen(true);hw_board_gui_unlock();}
       } else if(input.type==HW_BOARD_A_DOWN) {
+        voiceHoldHandled=false;
         continue; // Press activity prevents the 30s idle sleep during the 2s hold.
       } else if(input.type==HW_BOARD_PWR_SHORT||input.type==HW_BOARD_A_TAP) {
         if(hw_board_gui_lock(200)) {
@@ -966,30 +1022,30 @@ extern "C" void app_main() {
         if(motionSteps.pending()&&hw_board_gui_lock(200)) {drainMotion();hw_board_gui_unlock();}
         powerOffRequested=true; // Drain pending progress before acknowledging shutdown.
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
-        // A must be held for two seconds before this event. A hold used to
-        // wake a dark display is consumed, just like a short wake tap.
-        if(!displayAwake){if(hw_board_gui_lock(200)){setScreen(true);hw_board_gui_unlock();}continue;}
-        ESP_LOGI(TAG,"BOOT down: session=%u",static_cast<unsigned>(voiceSession+1));
-        if(hw_board_gui_lock(200)) {
-          const auto selectedMonster=hw_ui_selected_monster();
-          bool nearbyMonster=atHome(game);
-          for(unsigned i=0;i<game.partyCount;++i) nearbyMonster=nearbyMonster||game.party[i]==selectedMonster;
-          const bool mayTalk=!hw::network_update_active()&&!(liveLink&&liveLink->active())&&!linkTrades.pending()&&displayAwake&&savesEnabled&&game.settings.setupComplete&&game.battle.phase==BattlePhase::None&&!hw_ui_growth_active()&&nearbyMonster&&selectedMonster<game.monsterCount&&!game.monsters[selectedMonster].sleeping&&!game.monsters[selectedMonster].hibernating;
+        voiceHoldHandled=true;
+        // A normal dark-screen A press wakes immediately and keeps its timer.
+        // Recover a delayed wake here, then admit the actual held intent.
+        if(!wakeForVoiceIntent())continue;
+        unsigned char selectedMonster=0;const char* problem=nullptr;
+        if(hw_board_gui_lock(200)){
+          selectedMonster=resolveVoiceTarget(game,hw_ui_selected_monster());
+          problem=voiceContextProblem(selectedMonster);
           hw_board_gui_unlock();
-          if(!mayTalk){ESP_LOGW(TAG,"Voice rejected: screen=%d setup=%u saved=%d",static_cast<int>(displayAwake.load()),game.settings.setupComplete,static_cast<int>(savesEnabled.load()));continue;}
-          const bool accepted=beginVoiceSession(selectedMonster);
-          ESP_LOGI(TAG,"Voice start: session=%u accepted=%d",static_cast<unsigned>(voiceSession),static_cast<int>(accepted));
-          if(hw_board_gui_lock(200)) {
-            const auto status=hw_voice_status();hw_ui_voice_status(voiceHeld&&(status.preparing||status.listening),voiceHeld?nullptr:status.message);hw_board_gui_unlock();
-          }
+        }else problem="The screen is busy. Release A and try again.";
+        if(problem){rejectVoiceIntent(problem);continue;}
+        const auto beforeVoice=hw_voice_status();
+        if(!beforeVoice.initialized||!beforeVoice.available){rejectVoiceIntent("Offline voice is unavailable. Try again after restarting.");continue;}
+        const bool accepted=beginVoiceSession(selectedMonster);
+        ESP_LOGI(TAG,"Voice start: session=%u accepted=%d",static_cast<unsigned>(voiceSession),static_cast<int>(accepted));
+        if(!accepted){rejectVoiceIntent("Voice is still finishing. Release A, wait a moment and try again.");continue;}
+        voiceErrorPending=false;
+        // Do not delay a queued release behind a render while capture prepares.
+        if(hw_board_gui_lock(20)){
+          const auto status=hw_voice_status();hw_ui_voice_status(voiceHeld&&(status.preparing||status.listening),nullptr);hw_board_gui_unlock();
         }
       } else if(input.type==HW_BOARD_BOOT_RELEASE) {
         ESP_LOGI(TAG,"BOOT up: session=%u held=%d",static_cast<unsigned>(voiceSession),static_cast<int>(voiceHeld));
-        if(voiceHeld){
-          hw_voice_finish();
-          voiceHeld=false;voiceFinishDeadline=esp_timer_get_time()+8000000;voiceUiClearPending=true;
-          if(hw_board_gui_lock(20)){hw_ui_voice_status(false,nullptr);voiceUiClearPending=false;hw_board_gui_unlock();}
-        }
+        finishVoiceIntent();
       }
       else {hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceUiClearPending=true;if(hw_board_gui_lock(100)){hw_ui_voice_status(false,nullptr);voiceUiClearPending=false;hw_board_gui_unlock();}}
     }
@@ -1014,7 +1070,7 @@ extern "C" void app_main() {
           ESP_LOGI(TAG,"Pet reply: species=%u mood=%u",m.species,static_cast<unsigned>(reply.mood));
           hw_ui_pet_reaction(static_cast<UiPetExpression>(reply.mood),voiceMonster);
           hw::audio_banter(m.species,m.stage,reply.mood,reply.variation);
-        }else hw_ui_voice_status(false,spoken.message);
+        }else{hw_ui_voice_status(false,spoken.message);voiceIntentErrorCue();}
       }
       hasPendingVoiceReply=false;hw_board_gui_unlock();
     }
@@ -1057,6 +1113,7 @@ extern "C" void app_main() {
     if(hw_board_gui_lock(20)) {
       if(liveLink){static unsigned lastLinkRevision=0;liveLink->tick(micros/1000);if(lastLinkRevision!=liveLink->view().revision){lastLinkRevision=liveLink->view().revision;hw_ui_refresh();}}
       if(voiceUiClearPending){hw_ui_voice_status(false,nullptr);voiceUiClearPending=false;}
+      if(voiceErrorPending){hw_ui_voice_status(false,voiceErrorMessage);voiceErrorPending=false;}
       if(voiceHeld){const auto voice=hw_voice_status();const bool capturing=voice.session_id==voiceSession&&(voice.preparing||voice.listening);hw_ui_voice_status(capturing,capturing?nullptr:voice.message[0]?voice.message:nullptr);}
       hw_ui_tick();const auto updating=hw::network_status().update;
       if(displayAwake&&lv_display_get_default()){

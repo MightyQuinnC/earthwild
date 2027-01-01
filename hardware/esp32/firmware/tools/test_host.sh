@@ -208,6 +208,7 @@ done
 clang++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -Icore tests/stability_soak_tests.cpp core/hearthwild.cpp core/chapter_two.cpp core/family_archive.cpp runtime/save_journal.cpp -o "$out/stability-soak-tests"
 "$out/stability-soak-tests"
 python3 tests/voice_async_tests.py
+python3 tests/voice_intent_tests.py
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/payload_hash_stream_tests.cpp runtime/save_journal.cpp runtime/graphics_store.cpp -o "$out/payload-hash-stream-tests"
 "$out/payload-hash-stream-tests"
 clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/wifi_profiles_tests.cpp -o "$out/wifi-profiles-tests"

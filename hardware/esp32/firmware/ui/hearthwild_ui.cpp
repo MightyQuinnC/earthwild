@@ -46,6 +46,7 @@
 #endif
 
 namespace hearthwild {
+bool ui_pointer_held();
 namespace {
 #ifdef HW_SD_GRAPHICS
 #include "sd-generated/home-room.inc"
@@ -133,7 +134,7 @@ enum class Panel {
   Quests,
   FamilyTree,
   ColdStable,
-  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts, SpellDecision, SkillDetail, DexEntry, LevelUp, BattleRewards
+  Birthday, BagActions, BagGive, BagDelete, MapInfo, StableKeeper, StableSelect, StableSwap, HomeKitchen, CookRecipe, Cookbook, Inn, Display, HomeChest, ChestAmount, ShopAmount, LarkMap, LarkConfirm, TravelerShow, BreedPreview, Eggs, Egg, EggBlessConfirm, Shrine, LinkQuest, LinkTeach, LinkHowTo, BreedingGifts, SpellDecision, SkillDetail, DexEntry, LevelUp, BattleRewards, WatchFace, Showcase, BoostInfo
 };
 enum class Icon {
   Pet,
@@ -269,7 +270,7 @@ enum class Command {
   BirthdayClose,
   BirthdayShare,
   HearthGate, HearthCottage, TownWreckTap, TownHallTap,
-  BirthdayScroll, EncounterPause, LevelNext, LevelDismiss, BattleAuto, RideToggle
+  BirthdayScroll, EncounterPause, LevelNext, LevelDismiss, BattleAuto, RideToggle, WatchFaceOpen, ShowcaseOpen, ShowcaseNext, BoostInfo
 };
 enum class SetupStep : unsigned char { Wifi, Profile, Name, Date, Time, Zone, Dst, Sleep, Wake, Birthday, Sound, Ready };
 enum class SetupField : unsigned char {
@@ -299,6 +300,10 @@ struct Context {
   unsigned chapterArea=0,chapterStart=0,chapterNext=0,chapterTracked=0,chapterPassenger=kNoIndex,chapterTransferWorld=0;
   bool chapterMore=false,chapterReturning=false,chapterBoardConfirm=false;
   UiHooks hooks{};
+  unsigned showcaseSlot=0;
+  UiPlayerSettings clockCalendar{};bool clockCalendarValid=false,clockCalendarAttempted=false;
+  std::uint64_t clockCalendarMinute=~std::uint64_t(0);std::uint32_t clockCalendarAttemptAt=0;
+  lv_obj_t *watchTimeLabel=nullptr,*watchDateLabel=nullptr,*footerTimeLabel=nullptr,*footerDateLabel=nullptr;
   UiPerformance performance{};
   LevelProgress levels{};bool levelSkillsPage=false;
   unsigned renderGeneration=0;
@@ -752,25 +757,7 @@ lv_obj_t* hud_label(lv_obj_t* parent,const char* text,int x,int y,int width,lv_t
   return foreground;
 }
 void dot(lv_obj_t *parent, int x, int y) { box(parent, x, y, 7, 7, 0xf07475, 4); }
-bool boost_hud_visible(){for(unsigned i=0;i<4;++i)if((g.hooks.boost_seen&&g.hooks.boost_seen(i))||(g.hooks.boost_steps&&g.hooks.boost_steps(i)))return true;return false;}
-void patch_boost_hud(){
-  if(!g.boostRow)return;
-  for(unsigned i=0;i<4;++i){const unsigned left=g.hooks.boost_steps?g.hooks.boost_steps(i):0;const bool seen=(g.hooks.boost_seen&&g.hooks.boost_seen(i))||left;
-    if(seen!=g.boostWasSeen[i]){for(auto* object:{g.boostIcons[i],g.boostLabels[i]})if(object){if(seen)lv_obj_remove_flag(object,LV_OBJ_FLAG_HIDDEN);else lv_obj_add_flag(object,LV_OBJ_FLAG_HIDDEN);}g.boostWasSeen[i]=seen;}
-    if(left==g.boostValues[i])continue;
-    g.boostValues[i]=left;
-    if(g.boostLabels[i]){char text[16];std::snprintf(text,sizeof(text),"%u",left);lv_label_set_text(g.boostLabels[i],text);lv_obj_set_style_text_color(g.boostLabels[i],lv_color_hex(left?0xffedbd:0x9aa5a4),0);}
-    if(g.boostIcons[i]){lv_obj_set_style_image_recolor(g.boostIcons[i],lv_color_hex(0x929e9d),0);lv_obj_set_style_image_recolor_opa(g.boostIcons[i],left?LV_OPA_TRANSP:LV_OPA_COVER,0);lv_obj_set_style_image_opa(g.boostIcons[i],left?LV_OPA_COVER:150,0);}
-  }
-}
-void draw_boost_hud(lv_obj_t* parent,int y){
-  if(!boost_hud_visible())return;
-  const int width=std::min(W-16,int(lv_obj_get_width(parent))-8);
-  g.boostRow=box(parent,4,y,width,24,Ink,3);lv_obj_set_style_bg_opa(g.boostRow,220,0);
-  static const unsigned items[4]={8,12,13,11};
-  for(unsigned i=0;i<4;++i){const int x=int(i)*width/4;auto* icon=lv_image_create(g.boostRow);safe_image_source(icon,art::catalog_item_image(items[i]));lv_image_set_pivot(icon,0,0);if(const auto* source=static_cast<const lv_image_dsc_t*>(lv_image_get_src(icon));source&&source->header.w)lv_image_set_scale(icon,22*256/source->header.w);lv_image_set_antialias(icon,false);lv_obj_set_pos(icon,x+4,1);lv_obj_remove_flag(icon,LV_OBJ_FLAG_CLICKABLE);g.boostIcons[i]=icon;g.boostLabels[i]=label(g.boostRow,"",x+29,4,width/4-30);lv_obj_set_style_text_font(g.boostLabels[i],&lv_font_montserrat_14,0);lv_obj_set_height(g.boostLabels[i],18);lv_label_set_long_mode(g.boostLabels[i],LV_LABEL_LONG_CLIP);g.boostValues[i]=~0u;g.boostWasSeen[i]=!((g.hooks.boost_seen&&g.hooks.boost_seen(i))||(g.hooks.boost_steps&&g.hooks.boost_steps(i)));}
-  patch_boost_hud();
-}
+#include "boost_hud.inc"
 EntityId preferred_ride(){return g.hooks.ride_monster?g.hooks.ride_monster():0;}
 unsigned current_ride(){
   if(!g.s||g.s->world.inTown||g.homeTown||g.homeRoom||g.innRoom||g.s->world.camp)return kNoIndex;
@@ -1168,6 +1155,12 @@ lv_obj_t *sheet(const char *name) {
   return body;
 }
 bool party_sleeping();
+void refresh_watch_face();
+bool showcase_command(Command,int,int);
+bool showcase_available();
+void draw_side_tabs(){
+  for(unsigned i=0;i<2;++i){auto* tab=box(g.root,W-16,146+98*i,16,30,Ink,4);lv_obj_set_style_border_width(tab,1,0);lv_obj_set_style_border_color(tab,lv_color_hex(0x7a9a83),0);auto* glyph=label(tab,i?"B":"A",0,6,16,Cream);lv_obj_set_style_text_font(glyph,&lv_font_montserrat_14,0);lv_obj_set_style_text_align(glyph,LV_TEXT_ALIGN_CENTER,0);lv_obj_remove_flag(tab,LV_OBJ_FLAG_CLICKABLE);lv_obj_remove_flag(glyph,LV_OBJ_FLAG_CLICKABLE);}
+}
 void draw_bars() {
   auto *top = box(g.root, 0, 0, W, TOP, Ink);g.headerBar=top;
   icon_button(top, Icon::Pet, 5, 4, Command::Navigate, 0, 0, needs_care());
@@ -1187,10 +1180,10 @@ void draw_bars() {
   }
   if(party_sleeping())for(unsigned i=0;i<3;++i)lv_obj_add_state(lv_obj_get_child(top,i),LV_STATE_DISABLED);
   auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, Ink);g.footerBar=bottom;
-  auto *action = icon_button(bottom, Icon::ActionA, 5, 7, Command::Interact);
+  auto *clock = icon_button(bottom, Icon::Compass, 5, 7, Command::WatchFaceOpen);
   auto *tent = icon_button(bottom, Icon::Tent, 97, 7, Command::Camp, !g.s->world.camp);
   icon_button(bottom, Icon::Map, 189, 7, Command::Navigate, 4);
-  auto *back = icon_button(bottom, Icon::BackB, 281, 7, Command::Back);
+  auto *showcase = icon_button(bottom, Icon::Pet, 281, 7, Command::ShowcaseOpen);
   if(party_sleeping())lv_obj_add_state(lv_obj_get_child(bottom,2),LV_STATE_DISABLED);
   for(unsigned i=0;i<lv_obj_get_child_count(bottom);++i){
     auto* target=lv_obj_get_child(bottom,i);
@@ -1211,19 +1204,15 @@ void draw_bars() {
     auto *image = lv_obj_get_child(tent, 1);
     if (image) lv_obj_set_style_image_opa(image, LV_OPA_40, 0);
   }
-  const bool actionAllowed = g.growthUntil || g.panel==Panel::TravelerShow || g.panel == Panel::LevelUp || g.panel == Panel::Dialogue || g.panel == Panel::Event ||
-      (g.panel==Panel::FamilyTree&&g.familyFocus!=g.familyRoot) ||
-      (g.panel == Panel::None && (party_sleeping() || g.homeTown || g.s->world.inTown ||
-       currentTown(*g.s) >= 0 || atHome(*g.s) || chapterAtBase(*g.s) || (g.s->chapter.region&&chapterAreaAt(*g.s,g.s->world.x,g.s->world.y)<5) || g.s->world.camp ||
-       g.s->event.type != EncounterType::None));
-  for (auto *target : {campAllowed ? nullptr : tent, actionAllowed ? nullptr : action,
-                       g.growthUntil || g.panel != Panel::None || g.homeTown || g.s->world.inTown ||
-                       g.s->world.camp ? nullptr : back}) {
-    if (target) {
-      lv_obj_add_state(target, LV_STATE_DISABLED);
-      lv_obj_set_style_opa(target, LV_OPA_40, LV_STATE_DISABLED);
-    }
-  }
+  const bool previewAllowed=showcase_available();
+  for(auto* target:{campAllowed?nullptr:tent,previewAllowed?nullptr:clock,previewAllowed&&g.s->partyCount?nullptr:showcase})if(target){lv_obj_add_state(target,LV_STATE_DISABLED);lv_obj_set_style_opa(target,LV_OPA_40,LV_STATE_DISABLED);}
+  // Readable time and date replace the old on-screen A key. The physical A
+  // and B hints live on the right edge, without intercepting any touch.
+  lv_obj_clean(clock);
+  g.footerTimeLabel=label(clock,"",0,7,lv_obj_get_width(clock),Cream);
+  g.footerDateLabel=label(clock,"",0,30,lv_obj_get_width(clock),Mint);
+  for(auto* text:{g.footerTimeLabel,g.footerDateLabel}){lv_obj_set_style_text_font(text,&lv_font_montserrat_14,0);lv_obj_set_style_text_align(text,LV_TEXT_ALIGN_CENTER,0);}
+  refresh_watch_face();
   if(g.panel==Panel::LevelUp||g.growthUntil){for(unsigned i=0;i<lv_obj_get_child_count(top);++i)lv_obj_add_state(lv_obj_get_child(top,i),LV_STATE_DISABLED);lv_obj_add_state(tent,LV_STATE_DISABLED);lv_obj_add_state(lv_obj_get_child(bottom,2),LV_STATE_DISABLED);}
   if (g.s->world.camp && campAllowed)
     lv_obj_set_style_border_color(tent, lv_color_hex(Cream), 0);
@@ -1917,6 +1906,7 @@ void draw_bag_items(lv_obj_t *p) {
  }
  if(g.bagCategory==5){label(p,"More items are on the way.",8,44,312,Mint);return;}
  static const unsigned groups[]={1,1,1,1,2,2,3,3,3,3,3,2,3,3,3};unsigned row=0;
+ if(g.bagCategory==4&&boost_hud_visible()){button(p,"Ongoing item steps",4,34,320,60,Command::BoostInfo);++row;}
  for(unsigned i=0;i<15;++i){if(groups[i]!=g.bagCategory||!bag_count(i))continue;
   auto* card=button(p,"",4,34+row++*72,320,60,Command::BagSelect,i);inventory_sprite(card,i,4,4,48);large_text(label(card,bag_name(i),56,3,240));star_badges(card,bag_stars(i),56,33,10);char count[24];std::snprintf(count,sizeof(count),"x%u",bag_count(i));large_text(label(card,count,252,29,60,Mint));
  }
@@ -2539,7 +2529,7 @@ void draw_rename(){
   button(g.root,g.petKeyboardMode==LV_KEYBOARD_MODE_TEXT_UPPER?"Caps ON":"Caps",16,318,108,48,Command::RenameKey,256);
   button(g.root,g.petKeyboardMode==LV_KEYBOARD_MODE_SPECIAL?"Letters":"Symbols",130,318,108,48,Command::RenameKey,257);
   button(g.root,"Clear",244,318,108,48,Command::RenameKey,259);
-  if(!(opening_active()&&opening_phase()==3))button(g.root,"B - Cancel",32,382,144,50,Command::Back);
+  if(!(opening_active()&&opening_phase()==3))button(g.root,"Cancel",32,382,144,50,Command::Back);
   button(g.root,"Save",192,382,144,50,Command::RenameSave);
 }
 
@@ -2638,7 +2628,7 @@ void draw_wifi(lv_obj_t *p) {
   }
   if(g.hooks.wifi_status&&g.wifiTyping&&!g.wifiEditingPassword){
     lv_obj_set_pos(g.wifiSsid,0,0);lv_obj_set_size(g.wifiSsid,240,56);
-    button(p,"B",248,0,80,56,Command::WifiBack);
+    /* Physical B supplies Back. */
     auto* kb=lv_keyboard_create(p);g.wifiKeyboard=kb;lv_obj_set_align(kb,LV_ALIGN_TOP_LEFT);lv_obj_set_pos(kb,0,64);lv_obj_set_size(kb,328,336);configure_large_keyboard(kb);lv_keyboard_set_mode(kb,g.wifiSsidMode);lv_keyboard_set_textarea(kb,g.wifiSsid);return;
   }
   g.wifiPassword = lv_textarea_create(p);
@@ -2651,8 +2641,8 @@ void draw_wifi(lv_obj_t *p) {
   lv_textarea_set_placeholder_text(g.wifiPassword, "Password");
   lv_textarea_set_text(g.wifiPassword, g.wifiSecret);
   lv_textarea_set_cursor_pos(g.wifiPassword,g.wifiPasswordCursor);
-  if(g.hooks.wifi_status&&g.wifiTyping)button(p,"B",248,0,80,56,Command::WifiBack);
-  else button(p, "Join", g.wifiTyping?278:246, g.wifiChosen?0:60, g.wifiTyping?82:77, g.wifiTyping?56:52, Command::WifiConnect);
+  // Physical B returns from typing; no on-screen letter key.
+  if(!g.hooks.wifi_status||!g.wifiTyping)button(p, "Join", g.wifiTyping?278:246, g.wifiChosen?0:60, g.wifiTyping?82:77, g.wifiTyping?56:52, Command::WifiConnect);
   auto *kb = lv_keyboard_create(p);
   g.wifiKeyboard=kb;
   lv_obj_set_align(kb, LV_ALIGN_TOP_LEFT);
@@ -2682,13 +2672,12 @@ void draw_wifi_screen(bool setup = false) {
   auto *body = box(g.root, 20, 78, 328, 312, Ink);
   draw_wifi(body);
   if (setup) {
-    button(g.root, "B", 281, 395, 84, 44, Command::Back);
+    /* Physical B supplies Back. */
     auto *next = button(g.root, g.hooks.wifi_setup_available ? "Not now" : "Continue", 5, 395,
                         152, 44, Command::SetupNext);
     g.wifiNextLabel = lv_obj_get_child(next, 0);
     update_wifi_status();
-  } else
-    button(g.root, "B", 281, 395, 84, 44, Command::Back);
+  }
 }
 unsigned month_days(unsigned year, unsigned month) {
   static const unsigned days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -3054,7 +3043,7 @@ void draw_birthday() {
     lv_obj_scroll_to_y(viewport, g.birthdayOffset, LV_ANIM_OFF);
     bind(viewport, Command::BirthdayScroll, 0, 0, LV_EVENT_SCROLL);
   }
-  button(g.root, "B", 281, 402, 84, 40, Command::Back);
+  // Physical B closes the card.
   g.birthdayShareButton = nullptr;
   if (g.hooks.share_birthday_card) {
     g.birthdayShareButton = button(g.root, "Save PNG", 5, 402, 152, 40, Command::BirthdayShare);
@@ -3739,6 +3728,7 @@ const char* dialogue_page(const char* text,unsigned start,int width,int height,u
   return g.dialoguePageText;
 }
 #include "chapter_two_ui.inc"
+#include "companion_showcase.inc"
 void draw_panel() {
   if(g.panel==Panel::Map){
     g.petCount=0;auto* p=box(g.root,0,TOP,W,SCENE_H,Dark);g.body=p;draw_map(p);
@@ -3750,6 +3740,7 @@ void draw_panel() {
   g.petCount = 0;
   const char *title = "";
   switch (g.panel) {
+  case Panel::BoostInfo:title="Ongoing items";break;
   case Panel::ChapterProject:title="The voyage project";break;
   case Panel::ChapterPassenger:title="One companion aboard";break;
   case Panel::ChapterBase:title="Landing base";break;
@@ -3911,6 +3902,7 @@ void draw_panel() {
   }
   auto *p = sheet(title);
   switch (g.panel) {
+  case Panel::BoostInfo:draw_boost_details(p);break;
   case Panel::ChapterProject:case Panel::ChapterPassenger:case Panel::ChapterBase:case Panel::ChapterStory:case Panel::ChapterTransfer:case Panel::ChapterNursery:draw_chapter_panel(p);break;
   case Panel::HearthFriend:{
     auto* hello=label(p,"Welcome home! I'll look after the stable.",8,4,312);lv_obj_set_style_text_font(hello,&lv_font_montserrat_18,0);
@@ -3925,9 +3917,9 @@ void draw_panel() {
     const char* lessons[]={
       "I'll tend the stable while you explore. Your cottage has a bed, kitchen, chest and Monster Dex at the desk. Come home whenever you like.",
       "The four top buttons open your monster team, item bag, quests and Settings. Start with your team to check how your companions are doing.",
-      "Along the bottom: A interacts, the tent makes camp, the globe opens your map, and B goes back or closes a page. Swipe left or right to change pages.",
+      "Bottom buttons: clock, tent, map and team showcase. Swipe the showcase to see each friend. The right-edge A/B tabs mark the side keys: tap A to interact and B to go back.",
       "I've heard of something north. Open the globe map and choose North. Leave town, then walk to follow that road.",
-      "Tap a companion to bring it forward. Feed, groom, play and talk. Try asking, Are you hungry? Watch its face and listen to its answer.",
+      "Tap a companion for care. Feed, groom or play. Hold the A/TALK side key for two seconds; wait for the ready beep or vibration, then speak. Release to finish. Try asking, Are you hungry?",
       "Your bed and outdoor camps are safe places to rest. Six hours restores health and magic. Use A to wake your team, then B to pack up an outdoor camp.",
       "Your kitchen only lists recipes you have ingredients for. Bring home supplies from your trips and try combining them. Some smells might turn a few heads!"};
     for(unsigned page=0;page<7;++page){auto* card=box(p,0,page*240,320,224,Ink);lv_obj_add_flag(card,LV_OBJ_FLAG_CLICKABLE);bind(card,Command::TextNext);auto* title=label(card,titles[page],4,2,312);lv_obj_set_style_text_font(title,&lv_font_montserrat_18,0);auto* body=label(card,lessons[page],4,36,312);lv_obj_set_style_text_font(body,&lv_font_montserrat_18,0);if(page==3){lv_obj_set_width(body,312);button(card,"Show me North",4,162,304,52,Command::GuideNorth);}}
@@ -4422,11 +4414,11 @@ void draw_intro() {
   tile(g.root,"town",10,48,90,80);picture(g.root,0,1,220,91,88);
   label(g.root,"Welcome to Hearth",60,20,280);
   auto* dialogue=box(g.root,12,190,344,174,Ink,5);lv_obj_add_flag(dialogue,LV_OBJ_FLAG_CLICKABLE);bind(dialogue,Command::TextNext);lv_obj_set_style_bg_opa(dialogue,LV_OPA_90,0);
-  const char* lines[]={"Hey! I've heard of something to the north. First, let's get you ready!","Top buttons: your monster team, bag, quests and Settings. Tap a button to open it, and swipe left or right to change pages.","Bottom buttons: A interacts, the tent camps, the globe opens the map, and B goes back. On the map choose North, leave town, then walk!"};
+  const char* lines[]={"Hey! I've heard of something to the north. First, let's get you ready!","Top buttons: your monster team, bag, quests and Settings. Tap a button to open it, and swipe left or right to change pages.","Bottom buttons: clock, tent, map and team showcase. A and B are the side keys for interact and Back. Choose North on the map, leave town and walk!"};
   auto* text=label(dialogue,lines[std::min(2u,g.introPage)],10,12,324);lv_obj_set_style_text_font(text,&lv_font_montserrat_18,0);
-  if(g.introPage)button(g.root,"B",12,380,84,56,Command::IntroBack);
+  if(g.introPage)button(g.root,"Back",12,380,84,56,Command::IntroBack);
   char page[16];std::snprintf(page,sizeof(page),"%u / 3",g.introPage+1);label(g.root,page,156,397,70);
-  button(g.root,"A",272,380,84,56,Command::Intro);
+  button(g.root,"Continue",244,380,112,56,Command::Intro);
 }
 void draw_title(){
  const auto* cover=art::title_cover();auto* image=lv_image_create(g.root);safe_image_source(image,cover);lv_obj_set_pos(image,0,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
@@ -4557,6 +4549,7 @@ void render() {
   if (!g.s || !g.root)
     return;
   g.battleTimerLabel=nullptr;g.waitingBattleId=0;
+  g.watchTimeLabel=g.watchDateLabel=g.footerTimeLabel=g.footerDateLabel=nullptr;
   g.batteryLabel=nullptr;for(auto& layer:g.batteryLayers)layer=nullptr;g.quantityLabel=g.totalLabel=nullptr;
   g.boostRow=nullptr;for(auto*& icon:g.boostIcons)icon=nullptr;for(auto*& text:g.boostLabels)text=nullptr;
   for(auto*& text:g.stepHud)text=nullptr;
@@ -4598,6 +4591,7 @@ void render() {
   g.petNameInput=nullptr;g.townGuardian=nullptr;g.districtDoor=g.districtVisitor=nullptr;for(auto& resident:g.hearthResidents)resident=nullptr;g.townAvatar=nullptr;for(auto& p:g.townFollowers)p=nullptr;for(auto& p:g.townObjects)p=nullptr;
   g.enemySprite=nullptr;g.battleFxLayer=nullptr;g.battleHurtFrame=nullptr;g.berryObject=nullptr;
   lv_obj_clean(g.root);
+  g.scene=nullptr;
   if(g.titleDismissed)art::release_title();
   #ifdef HW_SD_GRAPHICS
   trim_sd_scenes(2);
@@ -4608,10 +4602,11 @@ void render() {
   g.playerNameInput = g.playerNameKeyboard = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
+  g.headerBar=g.footerBar=nullptr;
   g.wifiSsid = g.wifiPassword = g.wifiStatus = g.wifiNextLabel = g.wifiErrorLabel = g.wifiKeyboard = nullptr;g.artworkStatusLabel=nullptr;
   if(!g.titleDismissed){draw_title();return;}
   if (g.setupActive) {
-    draw_setup();
+    draw_setup();draw_side_tabs();
     g.observed = *g.s;
     g.observedValid = true;
     return;
@@ -4619,18 +4614,18 @@ void render() {
   if(opening_cinematic()){draw_opening();return;}
   if(opening_active()&&opening_phase()==4&&g.openingRendered!=4)begin_opening_room();
   if (g.panel == Panel::Birthday) {
-    draw_birthday();
+    draw_birthday();draw_side_tabs();
     g.observed = *g.s;
     g.observedValid = true;
     return;
   }
   if (g.panel == Panel::Wifi) {
-    draw_wifi_screen();
+    draw_wifi_screen();draw_side_tabs();
     g.observed = *g.s;
     g.observedValid = true;
     return;
   }
-  if(g.panel==Panel::Rename){draw_rename();g.observed=*g.s;g.observedValid=true;return;}
+  if(g.panel==Panel::Rename){draw_rename();draw_side_tabs();g.observed=*g.s;g.observedValid=true;return;}
   if (const int recruit = pending_recruit(); recruit >= 0 && g.s->settings.setupComplete) {
     g.growthUntil = g.growthStart = 0;
     draw_welcome(recruit);
@@ -4646,6 +4641,7 @@ void render() {
       draw_panel();
     return;
   }
+  if((g.panel==Panel::WatchFace||g.panel==Panel::Showcase||g.panel==Panel::BoostInfo)&&(any_battle()||g.s->event.type!=EncounterType::None||g.levels.count)){g.panel=Panel::None;g.historyCount=0;g.body=nullptr;}
   if (g.s->event.type != EncounterType::None &&
       (g.s->event.id != g.lastEventId || (g.panel == Panel::None && g.s->event.id != g.dismissedEventId))) {
     g.lastEventId = g.s->event.id;
@@ -4655,6 +4651,10 @@ void render() {
     g.growthUntil = g.growthStart = 0;
     draw_guardian_story();
     return;
+  }
+  if(!any_battle()&&(g.panel==Panel::WatchFace||g.panel==Panel::Showcase)){
+    if(g.panel==Panel::WatchFace)draw_watch_face();else draw_showcase();
+    draw_side_tabs();lv_obj_invalidate(g.root);g.renderedPanel=g.panel;return;
   }
   if (any_battle())
     draw_battle();
@@ -4676,10 +4676,6 @@ void render() {
   }
   if(!any_battle()&&g.scene)chapter_search_button();
   draw_panel();
-  if(any_battle()&&g.panel!=Panel::None){
-    auto* back=icon_button(g.root,Icon::BackB,281,BOTTOM+4,Command::Back);
-    if(g.edgeLayout){lv_obj_set_pos(back,252,BOTTOM);lv_obj_set_size(back,96,56);curve_corner_button(back,3);for(unsigned i=0;i<lv_obj_get_child_count(back);++i){auto* child=lv_obj_get_child(back,i);if(lv_obj_get_width(child)>10){if(lv_obj_check_type(child,&lv_image_class))lv_image_set_scale(child,640);lv_obj_center(child);lv_obj_set_style_translate_x(child,-5,0);}}}
-  }
   if(!any_battle()){if(g.headerBar)lv_obj_move_foreground(g.headerBar);if(g.footerBar)lv_obj_move_foreground(g.footerBar);}
   // Keep the exploration HUD above the scene without moving its touch targets.
   if (!any_battle() && g.panel == Panel::None) {
@@ -4695,6 +4691,7 @@ void render() {
     draw_battery_hud();
     draw_boost_hud(g.root,TOP+26);
   }
+  draw_side_tabs();
   g.renderedPanel = g.panel;
 
   if (g.greetingUntil > lv_tick_get() && g.panel == Panel::None && !any_battle()) {
@@ -5056,9 +5053,11 @@ void command(Command c, int a, int b) {
     return;
   if (g.resetConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
   if (g.restConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
+  if(showcase_command(c,a,b))return;
   const bool battleCommand=c==Command::BattleAttack||c==Command::BattleSpell||c==Command::BattleItem||c==Command::BattleTarget||c==Command::BattleRun;
   (void)battleCommand; // Spell art never locks the command buttons.
   switch (c) {
+  case Command::BoostInfo:if(!any_battle()&&g.s->event.type==EncounterType::None&&!g.noticeOpen&&!g.growthUntil&&!g.s->pendingRecruitId&&(g.panel==Panel::None||g.panel==Panel::Map||g.panel==Panel::MapInfo||(g.panel==Panel::BagItems&&g.bagCategory==4)))open(Panel::BoostInfo);break;
   case Command::MonsterPage:open(Panel::Monster);g.monsterInfoPage=std::min(2,std::max(0,a));g.dirty=true;break;
   case Command::RenameStart:
     if(a>=0&&a<g.s->monsterCount&&g.hooks.rename_pet){g.renameId=g.s->monsters[a].id;g.renameDraft[0]=0;g.renameError[0]=0;g.petKeyboardMode=LV_KEYBOARD_MODE_TEXT_LOWER;g.petNameCursor=LV_TEXTAREA_CURSOR_LAST;open(Panel::Rename);}break;
@@ -6417,6 +6416,7 @@ bool hw_ui_usb_diagnostic_nav(const char* name){
       action=Command::Back;
     }else return false;
   }
+  if(action==Command::Back)return hw_ui_side_button(false);
   auto* target=usb_diagnostic_control(g.root,action,argument);
   if(!target)return false;
   lv_obj_send_event(target,LV_EVENT_CLICKED,nullptr);
@@ -6721,11 +6721,12 @@ void hw_ui_tick() {
     for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto index=g.s->party[slot];const auto& m=g.s->monsters[index];remember_deferrals(index);if(m.sleeping||m.hibernating)continue;if(m.activeCount>kEquippedSpellLimit&&!g.deferredLoadouts[index]){g.selected=index;open(Panel::Abilities);break;}}
 
   }
+  refresh_watch_face();
   bool changed = model_changed();
   // Footsteps, care drift and the clock do not change a waiting traveler's
   // controls. Preserve its objects; only the countdown label updates in place.
   if(stable_encounter_view()||stable_waiting_battle_view()){g.observed=*g.s;g.dirty=false;changed=false;}
-  else if(stable_exploration_view()){g.observed=*g.s;changed=false;}
+  else if(stable_exploration_view()||boost_details_live()||((g.panel==Panel::WatchFace||g.panel==Panel::Showcase)&&!any_battle()&&g.s->event.type==EncounterType::None&&!g.s->pendingRecruitId&&!g.levels.count&&!g.growthUntil)){g.observed=*g.s;changed=false;}
   if (changed && !g.setupActive && g.panel != Panel::Wifi && g.panel != Panel::Clock)
     g.dirty = true;
   // Keep the touched LVGL objects alive until the physical release. Deleting
@@ -6787,7 +6788,7 @@ void hw_ui_result(const Result &r) {
   }
   if(g.lastEventId&&g.s->event.type==EncounterType::None&&(g.panel==Panel::Event||g.panel==Panel::LarkMap||g.panel==Panel::LarkConfirm||g.panel==Panel::ShopAmount||g.panel==Panel::Shop)){g.panel=Panel::None;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}
   if(g.lastEventId&&g.s->event.type==EncounterType::None){g.lastEventId=0;if((r.events&Found)&&r.message[0])hw_ui_notice("On the trail",r.message);}
-  if(stable_encounter_view()||stable_waiting_battle_view()||stable_exploration_view())g.observed=*g.s;else g.dirty = g.dirty || model_changed();
+  if(stable_encounter_view()||stable_waiting_battle_view()||stable_exploration_view()||boost_details_live())g.observed=*g.s;else g.dirty = g.dirty || model_changed();
   if((r.events&Encounter)&&g.linkSessionActive)end_link_session();
   if ((r.events & Encounter) && g.panel!=Panel::Birthday)
     g.panel = Panel::None;
@@ -6887,6 +6888,7 @@ bool hw_ui_growth_active() { return g.displayAwake && g.growthUntil != 0; }
 unsigned char hw_ui_selected_monster() {
   if (!g.s)
     return 0;
+  if(g.panel==Panel::Showcase&&g.s->partyCount){const auto i=g.s->party[g.showcaseSlot%g.s->partyCount];if(i<g.s->monsterCount)return i;}
   return g.selected < g.s->monsterCount ? g.selected : g.s->partyCount ? g.s->party[0] : 0;
 }
 bool hw_ui_birthday_size(std::uint32_t &width, std::uint32_t &height) {

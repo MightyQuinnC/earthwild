@@ -42,10 +42,11 @@ void draw_chapter_scene(){
  const auto ambient=skyLighting(g.s->wallMinute%1440,false,false);
  if(image)landscape_picture(g.scene,image,0,0,W,ambient.tint);else{scenery(g.scene,SCENE_H);for(unsigned n=0;n<18;++n)box(g.scene,(n*71)%W,40+(n*37)%190,3,3,region==1?0xb8c4ec:0x71cbd2);}
  if(base){
-  hud_label(g.scene,region==1?"Wayfarer Landing":"Lanternwake Landing",18,34,332,LV_TEXT_ALIGN_CENTER);
-  // The restored vessel stays visibly parked at the fixed landing. Its whole
-  // sprite and caption form one boarding target, clear of the local services.
-  chapter_prop(g.scene,4,176,64,136,Command::ChapterBoard,1,0,2,region==1?"Wayfarer":"Lanternwake");
+  hud_label(g.scene,region==1?"Wayfarer Landing":"Lanternwake Landing",8,34,104,LV_TEXT_ALIGN_CENTER);
+  // The top-center landing pads are farther back than the local services.
+  // Match that perspective while keeping every foot/runner inside the round
+  // floor and the complete vessel, caption and tap target visible.
+  chapter_prop(g.scene,4,region==1?144:134,region==1?0:4,region==1?80:84,Command::ChapterBoard,1,0,2,"Sail home");
   chapter_prop(g.scene,0,26,78,96,Command::ChapterOpen,2,0,0,"Shelter");
   chapter_prop(g.scene,1,24,228,64,Command::ChapterOpen,3,0,0,"Stable");
   if(chapter_magic())chapter_prop(g.scene,2,280,228,64,Command::ChapterOpen,4,0,0,"Nursery");

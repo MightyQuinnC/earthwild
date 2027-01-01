@@ -35,10 +35,19 @@ static void landing_regression(State& s,lv_display_t* display,const std::vector<
   std::vector<lv_area_t> bounds;for(auto* target:targets){assert(lv_obj_has_flag(target,LV_OBJ_FLAG_CLICKABLE));const auto r=visible_bounds(target);if(!(r.x1>=scene.x1&&r.y1>=scene.y1&&r.x2<=scene.x2&&r.y2<=scene.y2))std::fprintf(stderr,"landing width%u target%zu bounds%d,%d..%d,%d scene%d,%d..%d,%d\n",width,bounds.size(),r.x1,r.y1,r.x2,r.y2,scene.x1,scene.y1,scene.x2,scene.y2);assert(r.x1>=scene.x1&&r.y1>=scene.y1&&r.x2<=scene.x2&&r.y2<=scene.y2);assert(r.x2-r.x1>=40&&r.y2-r.y1>=40);for(const auto& old:bounds)assert(r.x2<old.x1||old.x2<r.x1||r.y2<old.y1||old.y2<r.y1);bounds.push_back(r);}++landingLayouts;
 #ifdef HW_SD_GRAPHICS
   const auto* ready=art::chapterTwoProp(region,4,2);assert(ready&&ready->data&&source_below(ship,ready));
+  // These are landmarks of the unchanged environment artwork, not ship
+  // placement constants. Opaque feet/runners must remain on the TOP landing floor;
+  // the former foreground/path position fails this independent constraint.
+  const double padX=region==1?184:164,padY=region==1?45:70,padRx=region==1?70:65,padRy=region==1?37:30;
+  assert(ready->header.cf==LV_COLOR_FORMAT_RGB565A8&&ready->header.w==112&&ready->header.h==112);
+  const auto* alpha=ready->data+ready->header.stride*ready->header.h;const double scale=double(lv_obj_get_width(ship))/112.0;unsigned contacts=0;
+  for(unsigned y=100;y<108;++y)for(unsigned x=0;x<112;++x)if(alpha[y*112+x]>=160){const double groundX=lv_obj_get_x(ship)+x*scale,groundY=lv_obj_get_y(ship)+y*scale;const double dx=(groundX-padX)/padRx,dy=(groundY-padY)/padRy;assert(dx*dx+dy*dy<=1.0);++contacts;}assert(contacts>80);
+
 #endif
+  const auto shipBounds=visible_bounds(ship);auto* vesselCaption=caption_below(ship,"Sail home");auto* location=caption_below(g.root,region==1?"Wayfarer Landing":"Lanternwake Landing");assert(vesselCaption&&location);const auto captionBounds=visible_bounds(vesselCaption),titleBounds=visible_bounds(location);if(!(captionBounds.x1>=shipBounds.x1&&captionBounds.x2<=shipBounds.x2&&captionBounds.y1>=shipBounds.y1&&captionBounds.y2<=shipBounds.y2))std::fprintf(stderr,"caption region%u width%u ship%d,%d..%d,%d caption%d,%d..%d,%d\n",region,width,shipBounds.x1,shipBounds.y1,shipBounds.x2,shipBounds.y2,captionBounds.x1,captionBounds.y1,captionBounds.x2,captionBounds.y2);assert(captionBounds.x1>=shipBounds.x1&&captionBounds.x2<=shipBounds.x2&&captionBounds.y1>=shipBounds.y1&&captionBounds.y2<=shipBounds.y2);assert(titleBounds.x2<shipBounds.x1||shipBounds.x2<titleBounds.x1||titleBounds.y2<shipBounds.y1||shipBounds.y2<titleBounds.y1);
   shot(display,pixels,name+(width==410?"-three-party":"-three-party-phone"));
   for(const bool caption:{false,true}){
-   ship=find(g.scene,Command::ChapterBoard,1);auto* target=caption?caption_below(ship,region==1?"Wayfarer":"Lanternwake"):ship;assert(target);tap(target);render();assert(g.panel==Panel::ChapterPassenger&&g.chapterReturning&&!g.chapterBoardConfirm);assert(!std::memcmp(&s,&crowded,sizeof(s)));++landingTaps;
+   ship=find(g.scene,Command::ChapterBoard,1);auto* target=caption?caption_below(ship,"Sail home"):ship;assert(target);tap(target);render();assert(g.panel==Panel::ChapterPassenger&&g.chapterReturning&&!g.chapterBoardConfirm);assert(!std::memcmp(&s,&crowded,sizeof(s)));++landingTaps;
    assert(hw_ui_side_button(false));hw_ui_process_input();render();assert(g.panel==Panel::None&&chapterAtBase(s)&&find(g.scene,Command::ChapterBoard,1));assert(!std::memcmp(&s,&crowded,sizeof(s)));
   }
   // A redraw/re-entry leaves the same parked, ready vessel available.

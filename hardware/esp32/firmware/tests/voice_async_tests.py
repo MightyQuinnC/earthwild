@@ -26,8 +26,8 @@ constexpr int pdTRUE=1;constexpr int64_t kMaximumHoldUs=10000000;constexpr unsig
 enum class Request{Idle,Starting,Hold,Finish,Cancel};Request request=Request::Idle;
 uint32_t generation=0;bool has_result=false;hw_voice_status_t status{};hw_voice_result_t pending_result{};
 void (*silent_feedback)(bool)=nullptr;
-enum class Mode{Normal,FinishBefore,CancelBefore,FinishOpen,CancelOpen,FinishWarmup,CancelWarmup,FinishCue,CancelCue,MicFailure,WarmupFailure,StartFailure,ReadFailure,EarlyRecognition,Timeout,CancelRead,StopFailure,StopUnmuteFailure};
-Mode mode=Mode::Normal;unsigned notifications=0,codecCalls=0,warmReads=0,heldReads=0,decodes=0,readyCues=0,endCues=0,hapticEnds=0;bool capture=false,requested=false,reserved=false;int64_t now=0;std::vector<std::string> trace;
+enum class Mode{Normal,FinishBefore,CancelBefore,FinishOpen,CancelOpen,FinishWarmup,CancelWarmup,FinishCue,CancelCue,MicFailure,WarmupFailure,StartFailure,ReadFailure,EarlyRecognition,Timeout,CancelRead,StopFailure,StopUnmuteFailure,StartBeepFallback};
+Mode mode=Mode::Normal;unsigned notifications=0,codecCalls=0,warmReads=0,heldReads=0,decodes=0,readyCues=0,endCues=0,hapticEnds=0,hapticStarts=0;bool capture=false,requested=false,reserved=false;int64_t now=0;std::vector<std::string> trace;
 int16_t storage[160]{};int16_t*pcm=storage;int chunk_samples=160;void*model_data=nullptr;
 struct Model{void(*clean)(void*);};void clean(void*){trace.push_back("clean");}const Model model{clean};const Model*multinet=&model;
 void xTaskNotifyGive(int){++notifications;}
@@ -35,7 +35,7 @@ int64_t esp_timer_get_time(){return now;}
 void vTaskDelay(unsigned ticks){now+=ticks*1000;}
 void ulTaskNotifyTake(int,unsigned ms){now+=ms*1000;if(mode!=Mode::Timeout)hw_voice_finish();}
 void message(char* out,const char* text){std::snprintf(out,120,"%s",text);}
-void haptic(bool start){assert(!start);++hapticEnds;trace.push_back("haptic-end");}
+void haptic(bool start){if(start){++hapticStarts;trace.push_back("haptic-start");}else{++hapticEnds;trace.push_back("haptic-end");}}
 namespace hw {
 struct VoiceFeedbackResult{bool emitted=false,ready=false;};
 void audio_request_listening(bool yes){requested=yes;if(yes)reserved=true;}
@@ -47,8 +47,8 @@ bool audio_read(int16_t*data,size_t samples){assert(capture&&requested);now+=mod
  assert(request==Request::Hold);++heldReads;trace.push_back("capture");std::fill(data,data+samples,111);if(mode==Mode::ReadFailure)return false;
  if(heldReads==2&&mode!=Mode::Timeout){if(mode==Mode::CancelRead)hw_voice_cancel();else hw_voice_finish();}return true;
 }
-VoiceFeedbackResult audio_voice_feedback(bool start,uint32_t token,bool(*valid)(uint32_t),void(*)(bool)){
- assert(reserved&&valid(token));if(start){assert(capture&&requested&&warmReads==3&&request==Request::Starting&&!status.listening);trace.push_back("ready-cue");if(mode==Mode::FinishCue){hw_voice_finish();return{};}if(mode==Mode::CancelCue){hw_voice_cancel();return{};}if(mode==Mode::StartFailure)return{};++readyCues;return{true,true};}
+VoiceFeedbackResult audio_voice_feedback(bool start,uint32_t token,bool(*valid)(uint32_t),void(*silent)(bool)){
+ assert(reserved&&valid(token));if(start){assert(capture&&requested&&warmReads==3&&request==Request::Starting&&!status.listening);trace.push_back("ready-cue");if(mode==Mode::FinishCue){hw_voice_finish();return{};}if(mode==Mode::CancelCue){hw_voice_cancel();return{};}if(mode==Mode::StartFailure)return{};if(mode==Mode::StartBeepFallback){assert(silent);silent(true);}++readyCues;return{true,true};}
  assert(!capture&&!requested&&request==Request::Finish&&!status.listening);trace.push_back("end-cue");++endCues;if(mode==Mode::StopFailure)return{};if(mode==Mode::StopUnmuteFailure)return{true,false};return{true,true};
 }}
 '''+take('Request current(')+r'''
@@ -56,18 +56,18 @@ bool detect(hw_voice_result_t& result){++decodes;if(pcm[0]==111){trace.push_back
  result.recognized=true;result.intent_id=HW_VOICE_HUNGRY;result.confidence=.9f;message(result.message,"A pet phrase was recognized offline.");return true;}
 '''+ '\n'.join(take(x)for x in ['bool starting_current(', 'bool finishing_current(', 'void (*feedback_hook()', 'void worker_finish(', 'void run_session(', 'void service_request()', 'extern "C" void hw_voice_set_silent_feedback(', 'extern "C" bool hw_voice_start(', 'extern "C" void hw_voice_finish(', 'extern "C" void hw_voice_cancel(', 'extern "C" bool hw_voice_quiescent(', 'extern "C" bool hw_voice_poll(', 'extern "C" hw_voice_status_t hw_voice_status('])+r'''
 size_t at(const char* text){const auto it=std::find(trace.begin(),trace.end(),text);assert(it!=trace.end());return static_cast<size_t>(it-trace.begin());}
-void run(Mode next,unsigned id){mode=next;warmReads=heldReads=decodes=readyCues=endCues=hapticEnds=0;trace.clear();now=0;const auto calls=codecCalls;
+void run(Mode next,unsigned id){mode=next;warmReads=heldReads=decodes=readyCues=endCues=hapticEnds=hapticStarts=0;trace.clear();now=0;const auto calls=codecCalls;
  assert(hw_voice_start(id)&&request==Request::Starting&&status.preparing&&!status.listening&&!hw_voice_quiescent()&&codecCalls==calls&&status.message[0]==0);
  assert(!hw_voice_start(id+10000)&&codecCalls==calls);
  if(mode==Mode::FinishBefore)hw_voice_finish();if(mode==Mode::CancelBefore)hw_voice_cancel();assert(codecCalls==calls);service_request();
  assert(hw_voice_quiescent()&&!capture&&!requested&&!reserved&&request==Request::Idle&&!status.preparing&&!status.listening&&!status.finishing);
  assert(!hw_voice_start(id+20000)&&request==Request::Idle&&has_result);hw_voice_result_t result{};assert(hw_voice_poll(&result)&&result.session_id==id&&!hw_voice_poll(&result));assert(!hw_voice_poll(nullptr));
  const auto cues=readyCues+endCues;hw_voice_finish();service_request();assert(cues==readyCues+endCues&&!hw_voice_poll(&result));
- const bool prepared=mode==Mode::Normal||mode==Mode::ReadFailure||mode==Mode::EarlyRecognition||mode==Mode::Timeout||mode==Mode::CancelRead||mode==Mode::StopFailure||mode==Mode::StopUnmuteFailure;
- if(prepared){assert(warmReads==3&&readyCues==1&&heldReads>=1&&at("ready-cue")<at("capture"));if(mode==Mode::CancelRead){assert(result.canceled&&!result.recognized&&endCues==0);}else{assert(endCues==1&&at("mic-close")<at("end-cue")&&at("end-cue")<at("release"));if(mode==Mode::ReadFailure){assert(!result.recognized&&std::strstr(result.message,"read"));}else if(mode==Mode::Timeout){assert(!result.recognized&&!result.canceled); }else{assert(result.recognized&&result.intent_id==HW_VOICE_HUNGRY);if(mode!=Mode::EarlyRecognition&&mode!=Mode::Timeout)assert(at("end-cue")<at("decode-tail"));}}if(mode==Mode::StopFailure)assert(hapticEnds==1);else assert(!hapticEnds);}
+ const bool prepared=mode==Mode::Normal||mode==Mode::ReadFailure||mode==Mode::EarlyRecognition||mode==Mode::Timeout||mode==Mode::CancelRead||mode==Mode::StopFailure||mode==Mode::StopUnmuteFailure||mode==Mode::StartBeepFallback;
+ if(prepared){assert(warmReads==3&&readyCues==1&&heldReads>=1&&at("ready-cue")<at("capture"));if(mode==Mode::CancelRead){assert(result.canceled&&!result.recognized&&endCues==0);}else{assert(endCues==1&&at("mic-close")<at("end-cue")&&at("end-cue")<at("release"));if(mode==Mode::ReadFailure){assert(!result.recognized&&std::strstr(result.message,"read"));}else if(mode==Mode::Timeout){assert(!result.recognized&&!result.canceled); }else{assert(result.recognized&&result.intent_id==HW_VOICE_HUNGRY);if(mode!=Mode::EarlyRecognition&&mode!=Mode::Timeout)assert(at("end-cue")<at("decode-tail"));}}if(mode==Mode::StopFailure)assert(hapticEnds==1);else assert(!hapticEnds);if(mode==Mode::StartBeepFallback)assert(hapticStarts==1);else assert(!hapticStarts);}
  else{assert(!heldReads&&!readyCues&&!endCues&&!decodes&&!result.recognized);if(mode==Mode::MicFailure||mode==Mode::WarmupFailure||mode==Mode::StartFailure)assert(!result.canceled&&std::strstr(result.message,"microphone"));else assert(result.canceled);}
 }
-int main(){status.initialized=status.available=true;hw_voice_set_silent_feedback(haptic);assert(hw_voice_quiescent()&&!hw_voice_start(0));for(unsigned i=0;i<1000;++i)run(static_cast<Mode>(i%18),i+1);status.available=false;assert(!hw_voice_start(2000)&&hw_voice_quiescent());
+int main(){status.initialized=status.available=true;hw_voice_set_silent_feedback(haptic);assert(hw_voice_quiescent()&&!hw_voice_start(0));for(unsigned i=0;i<1000;++i)run(static_cast<Mode>(i%19),i+1);status.available=false;assert(!hw_voice_start(2000)&&hw_voice_quiescent());
  puts("PASS 1000 actual async voice lifecycles: warmup before cue, first speech retained, ready/start admission, release/cancel before open/warmup/cue/read, end after capture close and before decoder tail, one result/cue, timeout and late release, codec failures and stop-cue fallback preserves recognition");}
 '''
 with tempfile.TemporaryDirectory()as d:
@@ -101,7 +101,8 @@ namespace hw{enum class PetMood:unsigned char{Happy};struct PetReply{PetMood moo
 struct Conversation{hw::PetReply ask(const Monster&,unsigned,std::uint64_t){return{};}}petConversation;
 std::uint64_t actualElapsed(){return 0;}struct Care{unsigned talking=0,affection=0;};Care careMeters(const Monster&){return{};}
 enum class ActionKind{TalkCare};struct Action{ActionKind kind;unsigned target;};bool dispatch(Action a){assert(a.kind==ActionKind::TalkCare);++care[a.target];return true;}
-enum class UiPetExpression:unsigned char{Happy};void hw_ui_voice_status(bool,const char*){}void hw_ui_talk_progress(unsigned,unsigned,unsigned){}void hw_ui_pet_reaction(UiPetExpression,unsigned target){assert(target==voiceMonster);++reactions;}
+enum class UiPetExpression:unsigned char{Happy};void voiceIntentErrorCue(){}
+void hw_ui_voice_status(bool,const char*){}void hw_ui_talk_progress(unsigned,unsigned,unsigned){}void hw_ui_pet_reaction(UiPetExpression,unsigned target){assert(target==voiceMonster);++reactions;}
 bool hw_board_gui_lock(unsigned){return allowGui;}void hw_board_gui_unlock(){}
 '''+admission+'\nvoid processVoiceReplies(){hw_voice_result_t received{};'+mailbox+reply+r'''}
 int main(){

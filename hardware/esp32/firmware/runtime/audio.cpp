@@ -332,23 +332,34 @@ VoiceFeedbackResult audio_voice_feedback(bool starting,std::uint32_t token,bool(
  bool ok=true;playing=true;
  if(enabled){
   ok=openOutput(true)&&voiceOutputMute(false);
-  // Two240-sample frames make a30ms tone. Six aligned silent frames push it
+  // Four240-sample frames make a60ms tone, louder than the1700-peak
+  // level-up beep. Keep envelope multiplication signed so negative samples
+  // remain negative instead of wrapping into a DC-biased buzz. Six silent frames push it
   // through the six-frame DMA ring; there is no extra post-cue warmup/read.
   std::int16_t pcm[240]{};const unsigned hz=starting?1100:700;
   const auto increment=std::uint32_t(hz*(4294967296.0/16000));
-  for(unsigned frame=0;ok&&frame<8;++frame){
+  for(unsigned frame=0;ok&&frame<10;++frame){
    if(!valid(token)||!enabled){ok=false;break;}
-   for(unsigned i=0;i<240;++i){const unsigned sample=frame*240+i;const unsigned envelope=frame<2?std::min(16u,std::min(sample,479u-sample)):0;pcm[i]=frame<2?std::int32_t(toneTable[(increment*sample)>>24])*envelope*1700/(32768*16):0;}
+   for(unsigned i=0;i<240;++i){const unsigned sample=frame*240+i;const unsigned envelope=frame<4?std::min(16u,std::min(sample,959u-sample)):0;pcm[i]=frame<4?std::int32_t(toneTable[(increment*sample)>>24])*static_cast<std::int32_t>(envelope)*2400/(32768*16):0;}
    ok=esp_codec_dev_write(codec,pcm,sizeof(pcm))==ESP_CODEC_DEV_OK;
   }
  }else{
   ok=silentFeedback&&valid(token);
-  if(ok){silentFeedback(starting);const unsigned duration=starting?30:40;for(unsigned waited=0;waited<duration&&ok;waited+=10){vTaskDelay(pdMS_TO_TICKS(10));ok=valid(token);}}
+  if(ok){silentFeedback(starting);const unsigned duration=starting?60:80;for(unsigned waited=0;waited<duration&&ok;waited+=10){vTaskDelay(pdMS_TO_TICKS(10));ok=valid(token);}}
  }
  result.emitted=ok;
  if(outputOpen)ok=voiceOutputMute(true)&&ok;
- if(starting)result.ready=ok&&valid(token)&&voiceInputMute(false);
- else{result.ready=ok;closeOutput();}
+ if(starting){
+  // Capture and its warmup completed before entering this function. A failed
+  // speaker cue must not make an otherwise ready microphone silently unusable.
+  // Restore/verify the microphone before promising readiness via the fallback.
+  const bool microphoneReady=valid(token)&&voiceInputMute(false);
+  if(!ok&&microphoneReady&&silentFeedback&&valid(token)){
+   silentFeedback(true);result.emitted=true;
+   for(unsigned waited=0;waited<60&&valid(token);waited+=10)vTaskDelay(pdMS_TO_TICKS(10));
+   result.ready=valid(token);
+  }else result.ready=ok&&microphoneReady;
+ }else{result.ready=ok;closeOutput();}
  playing=false;xSemaphoreGive(captureMutex);return result;
 }
 bool audio_busy() {return playing;}

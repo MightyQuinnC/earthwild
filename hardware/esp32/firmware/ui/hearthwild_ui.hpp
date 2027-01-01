@@ -182,7 +182,7 @@ enum UiUsbDiagnosticBlock : unsigned {
 // whitelists or B-history checks. No labels, credentials or entity IDs included.
 unsigned hw_ui_usb_diagnostic_blocks();
 #endif
-// Physical taps share the same queued A/B semantics as the screen controls.
+// Physical taps use the same guarded action queue as touch controls.
 // Caller holds the GUI lock. A held for two seconds is handled by the board.
 bool hw_ui_side_button(bool actionA);
 void hw_ui_process_input();

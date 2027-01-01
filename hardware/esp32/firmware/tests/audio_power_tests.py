@@ -39,14 +39,14 @@ bool playing=false;bool driverOut=false,driverIn=false;unsigned reads=0;
 std::vector<std::string>trace;std::vector<short>written;
 struct audio_codec_if_t{int(*mute)(const audio_codec_if_t*,bool);int(*mute_mic)(const audio_codec_if_t*,bool);};
 bool inputMuted=false,failMicMute=false,failMicUnmute=false,failDacMute=false,feedbackValid=true,cancelFeedbackWrite=false,failVoiceWrite=false;
-unsigned feedbackDelay=0;std::vector<bool> haptics;
+unsigned feedbackDelay=0;bool cancelHaptic=false;std::vector<bool> haptics;
 int checkedMic(const audio_codec_if_t*,bool mute){trace.push_back(mute?"mic-mute":"mic-unmute");if(mute?failMicMute:failMicUnmute)return -1;inputMuted=mute;return 0;}
 int checkedDac(const audio_codec_if_t*,bool mute){trace.push_back(mute?"dac-mute":"dac-unmute");return failDacMute?-1:0;}
 const audio_codec_if_t inChip{nullptr,checkedMic},outChip{checkedDac,nullptr};
 const audio_codec_if_t* microphoneChip=&inChip;const audio_codec_if_t* chipIf=&outChip;
 constexpr auto& toneTable=pcm::sine;
 bool validFeedback(std::uint32_t token){return token==42&&feedbackValid;}
-void silentFeedback(bool start){haptics.push_back(start);trace.push_back(start?"haptic-start":"haptic-end");}
+void silentFeedback(bool start){haptics.push_back(start);trace.push_back(start?"haptic-start":"haptic-end");if(cancelHaptic)feedbackValid=false;}
 void vTaskDelay(unsigned ms){feedbackDelay+=ms;}
 
 struct Cue{Sound sound;unsigned species=0,stage=2;PetMood mood=PetMood::Happy;unsigned variation=0;unsigned generation=0;};
@@ -88,16 +88,22 @@ audio_play(Sound::Discovery);audio_play(Sound::Growth);assert(queued.sound==Soun
 // Session cues use checked hardware mute, complete DMA frames and an
 // exclusive reservation through release. Ordinary SFX cannot overlap.
 audio_set_listening(true);written.clear();trace.clear();inputMuted=false;
-auto ready=audio_voice_feedback(true,42,validFeedback,silentFeedback);assert(ready.emitted&&ready.ready&&!inputMuted&&driverIn&&voiceReserved&&written.size()==1920);
-assert(trace.front()=="mic-mute"&&trace.back()=="mic-unmute");for(unsigned i=480;i<written.size();++i)assert(written[i]==0);assert(std::any_of(written.begin(),written.begin()+480,[](short sample){return sample!=0;}));
+auto ready=audio_voice_feedback(true,42,validFeedback,silentFeedback);assert(ready.emitted&&ready.ready&&!inputMuted&&driverIn&&voiceReserved&&written.size()==2400);
+assert(trace.front()=="mic-mute"&&trace.back()=="mic-unmute");unsigned peak=0,active=0;for(unsigned i=0;i<960;++i){peak=std::max(peak,unsigned(std::abs(int(written[i]))));active+=written[i]!=0;}assert(peak>=2300&&peak<=2400&&active>850);long sum=0;unsigned positive=0,negative=0;for(unsigned i=0;i<960;++i){sum+=written[i];positive+=written[i]>0;negative+=written[i]<0;}assert(positive>400&&negative>400&&std::abs(sum)<960*30);unsigned startCrossings=0;for(unsigned i=1;i<960;++i)startCrossings+=written[i-1]<=0&&written[i]>0;assert(startCrossings>=65&&startCrossings<=67);std::printf("PASS ready PCM:60ms, peak%u, positive%u/negative%u, DCsum%ld, cycles%u\n",peak,positive,negative,sum,startCrossings);for(unsigned i=960;i<written.size();++i)assert(written[i]==0);assert(std::any_of(written.begin(),written.begin()+960,[](short sample){return sample!=0;}));
 const auto previousOverwrites=overwrites;audio_banter(0,3,PetMood::Happy,0);audio_play(Sound::Happy);assert(overwrites==previousOverwrites);
 audio_request_listening(false);const auto beforeClosed=written.size();assert(!audio_voice_feedback(false,42,validFeedback,silentFeedback).emitted&&written.size()==beforeClosed);audio_set_listening(false);written.clear();trace.clear();
-auto ended=audio_voice_feedback(false,42,validFeedback,silentFeedback);assert(ended.emitted&&ended.ready&&!driverIn&&!driverOut&&written.size()==1920&&voiceReserved);audio_release_voice();assert(!voiceReserved);
+auto ended=audio_voice_feedback(false,42,validFeedback,silentFeedback);assert(ended.emitted&&ended.ready&&!driverIn&&!driverOut&&written.size()==2400&&voiceReserved);unsigned endCrossings=0;for(unsigned i=1;i<960;++i)endCrossings+=written[i-1]<=0&&written[i]>0;assert(endCrossings>=41&&endCrossings<=43&&endCrossings+10<startCrossings);for(unsigned i=960;i<written.size();++i)assert(written[i]==0);audio_release_voice();assert(!voiceReserved);
 // Muted feedback is the same session boundary, not a generic button buzz.
-audio_enable(false);audio_set_listening(true);written.clear();haptics.clear();feedbackDelay=0;ready=audio_voice_feedback(true,42,validFeedback,silentFeedback);assert(ready.ready&&ready.emitted&&written.empty()&&!inputMuted&&haptics==std::vector<bool>{true}&&feedbackDelay==30);audio_set_listening(false);ended=audio_voice_feedback(false,42,validFeedback,silentFeedback);assert(ended.ready&&written.empty()&&(haptics==std::vector<bool>{true,false})&&feedbackDelay==70);audio_release_voice();audio_enable(true);
-// Driver failures, cancellation before/during a cue, and missing muted
-// feedback fail before recognition is permitted; no false readiness.
-for(unsigned fault=0;fault<5;++fault){audio_set_listening(true);written.clear();inputMuted=false;feedbackValid=true;failMicMute=fault==0;failMicUnmute=fault==1;failDacMute=fault==2;cancelFeedbackWrite=fault==3;failVoiceWrite=fault==4;ready=audio_voice_feedback(true,42,validFeedback,silentFeedback);assert(!ready.ready);if(fault==0||fault==2)assert(written.empty()&&!ready.emitted);if(fault==1)assert(ready.emitted&&inputMuted);failMicMute=failMicUnmute=failDacMute=failVoiceWrite=false;feedbackValid=true;audio_set_listening(false);audio_release_voice();}
+audio_enable(false);audio_set_listening(true);written.clear();haptics.clear();feedbackDelay=0;ready=audio_voice_feedback(true,42,validFeedback,silentFeedback);assert(ready.ready&&ready.emitted&&written.empty()&&!inputMuted&&haptics==std::vector<bool>{true}&&feedbackDelay==60);audio_set_listening(false);ended=audio_voice_feedback(false,42,validFeedback,silentFeedback);assert(ended.ready&&written.empty()&&(haptics==std::vector<bool>{true,false})&&feedbackDelay==140);audio_release_voice();audio_enable(true);
+// Speaker-only failures use a ready haptic after checked microphone restore.
+// Capture/mute failures and cancellation still never fake readiness.
+for(unsigned fault=0;fault<5;++fault){audio_set_listening(true);written.clear();haptics.clear();inputMuted=false;feedbackValid=true;failMicMute=fault==0;failMicUnmute=fault==1;failDacMute=fault==2;cancelFeedbackWrite=fault==3;failVoiceWrite=fault==4;ready=audio_voice_feedback(true,42,validFeedback,silentFeedback);if(fault==2||fault==4){assert(ready.ready&&ready.emitted&&!inputMuted&&haptics==std::vector<bool>{true});}else{assert(!ready.ready&&haptics.empty());if(fault==0)assert(written.empty()&&!ready.emitted);if(fault==1)assert(ready.emitted&&inputMuted);}failMicMute=failMicUnmute=failDacMute=failVoiceWrite=false;feedbackValid=true;audio_set_listening(false);audio_release_voice();}
+// Speaker failure cannot fake readiness when microphone restore also fails.
+audio_set_listening(true);haptics.clear();failDacMute=failMicUnmute=true;ready=audio_voice_feedback(true,42,validFeedback,silentFeedback);assert(!ready.ready&&haptics.empty());failDacMute=failMicUnmute=false;audio_set_listening(false);audio_release_voice();
+// Cancellation during a fallback pulse cannot publish a ready microphone.
+audio_set_listening(true);haptics.clear();failVoiceWrite=cancelHaptic=true;ready=audio_voice_feedback(true,42,validFeedback,silentFeedback);assert(!ready.ready&&haptics==std::vector<bool>{true});failVoiceWrite=cancelHaptic=false;feedbackValid=true;audio_set_listening(false);audio_release_voice();
+// Missing fallback leaves a failed beep explicitly unready.
+audio_set_listening(true);haptics.clear();failVoiceWrite=true;ready=audio_voice_feedback(true,42,validFeedback,nullptr);assert(!ready.ready&&!ready.emitted&&haptics.empty());failVoiceWrite=false;audio_set_listening(false);audio_release_voice();
 audio_set_listening(true);written.clear();feedbackValid=false;assert(!audio_voice_feedback(true,42,validFeedback,silentFeedback).emitted&&written.empty());feedbackValid=true;audio_set_listening(false);audio_release_voice();
 audio_enable(false);audio_set_listening(true);assert(!audio_voice_feedback(true,42,validFeedback,nullptr).ready);audio_set_listening(false);audio_release_voice();audio_enable(true);
 voiceReserved=true;written.clear();queued.generation=generation.load();reads=0;try{task(nullptr);}catch(Stop&){}assert(written.empty()&&!driverOut);audio_release_voice();
@@ -106,5 +112,5 @@ puts("PASS actual audio lifecycle, voice reservation, checked mute/unmute failur
 '''
 with tempfile.TemporaryDirectory()as d:
  p=Path(d);(p/'test.cpp').write_text(harness)
- subprocess.run(['clang++','-std=c++17','-O1','-Wall','-Wextra','-Werror','-I'+str(root/'runtime'),'-I'+str(root/'core'),str(p/'test.cpp'),str(root/'core/hearthwild.cpp'),str(root/'core/chapter_two.cpp'),str(root/'core/family_archive.cpp'),'-o',str(p/'test')],check=True)
+ subprocess.run(['clang++','-std=c++17','-O1','-Wall','-Wextra','-Werror','-fsanitize=undefined','-fno-sanitize-recover=all','-I'+str(root/'runtime'),'-I'+str(root/'core'),str(p/'test.cpp'),str(root/'core/hearthwild.cpp'),str(root/'core/chapter_two.cpp'),str(root/'core/family_archive.cpp'),'-o',str(p/'test')],check=True)
  subprocess.run([str(p/'test')],check=True)

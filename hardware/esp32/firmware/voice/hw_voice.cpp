@@ -189,7 +189,7 @@ void run_session(uint32_t token,uint32_t session_id,bool feedback_started,bool s
 void service_request(){
     portENTER_CRITICAL(&state_lock);const Request next=request;const uint32_t token=generation,id=status.session_id;portEXIT_CRITICAL(&state_lock);
     bool feedback_started=false,startup_failed=false;
-    if(next==Request::Starting){
+    if(next==Request::Starting&&starting_current(token)){
         hw::audio_set_listening(true);
         bool ready=hw::audio_capture_active();
         // Settling precedes the ready cue; never discard post-beep speech.
