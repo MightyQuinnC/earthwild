@@ -42,11 +42,11 @@ for i,(name,title,caption) in enumerate([
     c.drawImage(str(HERE/'screenshots'/(name+'.png')),x,y,w,h,mask='auto')
     c.setFillColor(MUTED);c.setFont('Helvetica',9.5);c.drawCentredString(cx,450,caption)
 
-text(34,423,'EIGHT BUTTONS. ONE ADVENTURE.',14,'Helvetica-Bold',DARK)
+text(34,423,'EIGHT MAIN ICONS. ONE ADVENTURE.',14,'Helvetica-Bold',DARK)
 text(34,404,'TOP ROW - LEFT TO RIGHT',8.8,'Helvetica-Bold',GREEN)
-text(316,404,'BOTTOM ROW - LEFT TO RIGHT',8.8,'Helvetica-Bold',GREEN)
+text(316,404,'ADVENTURE FOOTER - LEFT TO RIGHT',8.8,'Helvetica-Bold',GREEN)
 left=[('TEAM','Stats, 3 spells, combat traits; Ride.'),('BAG','Story, food, meds, ingredients, boosts.'),('QUESTS','Active quests and your journal.'),('GEAR','Settings, saved Wi-Fi and updates.')]
-right=[('CLOCK','Date and time; tap for a full clock.'),('TENT','Camp outside towns; disabled in towns.'),('GLOBE','Open the map; choose a direction.'),('SHOW','Full-screen party portraits; swipe for the next monster.')]
+right=[('CLOCK','Date and time; tap for a full clock.'),('TENT','Camp outside towns; disabled in towns.'),('GLOBE','Open the map; choose a direction.'),('SHOW','Party portraits; use arrows or swipe.')]
 for i in range(4):
     y=386-i*28
     for x,rows in [(34,left),(316,right)]:
@@ -55,7 +55,7 @@ for i in range(4):
         c.setStrokeColor(LINE);c.setLineWidth(.4);c.line(34,y-13,294,y-13);c.line(316,y-13,578,y-13)
 
 c.setStrokeColor(LINE);c.setLineWidth(.7);c.line(34,278,578,278)
-para(34,271,544,'<b>SWIPE</b> left/right for pages. On Monster Info, swipe up/down to switch teammates.',10.1,13)
+para(34,271,544,'<b>ARROWS</b> menu/map footer: left/right pages; up/down monsters, pan or scroll. Grey = off. Swipes work.',10.1,13)
 para(34,253,544,'<b>TAP</b> towns to walk/interact; dialogue advances. Any touch before battle starts takes command.',10.1,13)
 para(34,235,544,'<b>A / TALK (BOOT):</b> tap A; hold <b>2 seconds</b>. Ready beep / vibration = speak; release = stop.<br/><b>B / PWR:</b> tap Back / wake; hold power off. Right-edge A/B tabs are hints.',10.1,12)
 

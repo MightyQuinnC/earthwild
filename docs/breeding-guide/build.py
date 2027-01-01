@@ -76,7 +76,7 @@ def note(top,s,height=44):
 
 ORDER=[10,11,12,0,1,2,3,4,5,6,7,8,9,13];assert set(ORDER)==set(range(14))
 for page,indexes in enumerate((ORDER[:7],ORDER[7:]),1):
-    intro=('Meet Iona in Mossmarket after the first two guardians. Use unrelated adults (Lv 20+), one male and one female, both awake and unpaired. Either species can be either gender.' if page==1 else 'Continue these family branches with unrelated parents. Grey portraits also apply to breed-only parents, not just the offspring.')
+    intro=('Meet Iona in Mossmarket after the first two guardians. Use unrelated adults (Lv 20+), male + female, awake and unpaired. Either species can be either gender. Arrows replace menu/map footers; grey means unavailable. Swipes still work.' if page==1 else 'Continue these family branches with unrelated parents. Grey portraits also apply to breed-only parents, not just the offspring.')
     header('Chapter One / '+('first pairings' if page==1 else 'advanced branches'),intro,page)
     for j,i in enumerate(indexes):row(622-j*76,RECIPES[i],page*7-6+j)
     note(79,'<b>Before confirming:</b> 2 Food per local attempt and room for two nursery residents. Preview the egg first. Successful parents leave permanently; failed attempts keep them.' if page==1 else '<b>Family matters:</b> matching species never overrides ancestry checks. Keep independent founder families for Aurorook, Wishmane and later Link / cross-chapter pairings.',43)

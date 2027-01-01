@@ -1,0 +1,18 @@
+{
+  "version": "0.1.141",
+  "build": 141,
+  "storage": "sd",
+  "size": 6222672,
+  "sha256": "1a4fdd05ed82394579475d70c937a45c847c280876be649503b19ec0b53b43d6",
+  "publication_status": "prepared-not-yet-live",
+  "source_commit": "4679f34",
+  "hardware_tested": false,
+  "save_layout_changed": false,
+  "partition_table_changed": false,
+  "native_ui_suites": 45,
+  "arrow_controls": 112,
+  "geometry_panels": 84,
+  "geometry_actions": 867,
+  "geometry_issues": 0,
+  "new_artwork_bytes": 0
+}

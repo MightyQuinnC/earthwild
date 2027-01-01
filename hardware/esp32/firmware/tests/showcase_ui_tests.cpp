@@ -84,7 +84,7 @@ int main() {
       assert(hw_ui_selected_monster() == index);
       assert(!text_is(g.root, "Stable only") && !find(g.root, Command::PetTap));
       auto* portrait = portrait_in(g.root); assert(portrait && !lv_obj_has_flag(portrait, LV_OBJ_FLAG_CLICKABLE));
-      assert(lv_image_get_scale_x(portrait) == 320 * 256 / 96 && lv_image_get_scale_x(portrait) == lv_image_get_scale_y(portrait));
+      assert(lv_image_get_scale_x(portrait) == 260 * 256 / 96 && lv_image_get_scale_x(portrait) == lv_image_get_scale_y(portrait));
       const auto* expected = art::monster_mood(kSpecies[original.monsters[index].species].id, original.monsters[index].stage, companion_mood(index));
       assert(lv_image_get_src(portrait) == expected);
       lv_obj_update_layout(g.root);
@@ -95,7 +95,7 @@ int main() {
       for (unsigned y = 0; y < expected->header.h; ++y) for (unsigned x = 0; x < expected->header.w; ++x) if (alpha[y * expected->header.w + x] >= 128) {
         const auto top = lv_obj_get_y(portrait) + pivot.y + (int(y) - pivot.y) * scale;
         const auto bottom = lv_obj_get_y(portrait) + pivot.y + (int(y + 1) - pivot.y) * scale;
-        assert(top >= 96 && bottom < 421);
+        assert(top >= 96 && bottom < 358);
       }
       if (!n) snapshot(display, pixels, "showcase", width);
       tap(portrait); assert(!g.inputPending && g.panel == Panel::Showcase);
@@ -189,5 +189,5 @@ int main() {
   down = false; lv_tick_inc(20); lv_timer_handler(); assert(!ui_pointer_held());
   refresh_watch_face(); assert(calendarReads == heldReads + 1);
   assert(!showcaseDispatches && !showcaseHaptics);
-  puts("PASS actual team-only showcase, 320px moods, selected query/swipes/B, disabled accessories, both resolutions, priority interruptions, calendar cache: 10000 ticks + 100 redraws without RTC calls, full-minute refresh, 1s invalid-date retry, held-touch deferral, leap dates and zero featured/party/care/save/haptic mutations");
+  puts("PASS actual team-only showcase, 260px moods with reserved arrow footer, selected query/swipes/B, disabled accessories, both resolutions, priority interruptions, calendar cache: 10000 ticks + 100 redraws without RTC calls, full-minute refresh, 1s invalid-date retry, held-touch deferral, leap dates and zero featured/party/care/save/haptic mutations");
 }

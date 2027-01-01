@@ -10,6 +10,8 @@ All successful pairings need eligible, unrelated adult parents of opposite gende
 
 Read the [complete strategy guide](../strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) for compatibility, affection, inheritance, eggs, blessings, recruitment and town progression.
 
+In the game, navigable menus and maps use a four-arrow footer; grey directions are unavailable. Left/right change pages or Showcase portraits, while up/down switch monsters in Monster Info or pan/scroll where supported. Swipes still work, physical B backs out, and the physical A/B and typing controls remain unchanged.
+
 The original world's northern dunes occupy x=1–3, y=1–2. Dune is needed for each route's second ship component: the navigation lens at (2,1) or pump assembly at (3,2). Wickwyrm can be caught at the reachable warm meadow edge (5,4) before entering the desert. Collected and installed parts remain completed; older survey sites are retained with the same Dune requirement.
 
 ## Keep it current

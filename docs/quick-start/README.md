@@ -2,7 +2,9 @@
 
 [Open or download the printable PDF](EarthWild-Chapter-One-Quick-Start.pdf)
 
-Exactly one US Letter page (8.5 x 11 inches), with Adventure, World Map and Monster Info screenshots; eight screen controls, swipes/taps, side buttons, first steps, care and a charging reminder for the Chapters One + Two SD edition. Print at 100% scale. The full [strategy guide](../strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) is separate and includes spoilers.
+Exactly one US Letter page (8.5 x 11 inches), with Adventure, World Map and Monster Info screenshots; eight main icons, contextual navigation arrows, swipes/taps, side buttons, first steps, care and a charging reminder for the Chapters One + Two SD edition. Print at 100% scale. The full [strategy guide](../strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) is separate and includes spoilers.
+
+Adventure keeps the Clock, Tent, Map and Showcase footer. Navigable menus and maps replace that row with four arrows: left/right change pages or Showcase portraits, up/down switch monsters in Monster Info, and the map/list arrows pan or scroll. Unavailable directions are grey; gestures still work. Physical B backs out. The top toolbar, typing keyboard and physical A/B controls stay the same.
 
 ## Keep it current
 

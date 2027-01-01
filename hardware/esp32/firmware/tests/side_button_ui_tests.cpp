@@ -80,14 +80,14 @@ int main() {
   process();
   assert(g.panel == Panel::None);
 
-  // Storage yields, a dark display and stale render generations reject keys.
+  // Storage yields defer safe B navigation; A, dark-screen and stale keys stay rejected.
   open(Panel::Bag); render();
   assert(hw_ui_begin_io());
-  assert(!hw_ui_side_button(true) && !hw_ui_side_button(false) && !g.inputPending);
+  assert(!hw_ui_side_button(true) && hw_ui_side_button(false) && g.inputPending);
   hw_ui_process_input();
-  assert(g.panel == Panel::Bag);
-  hw_ui_end_io();
-  assert(hw_ui_side_button(false));
+  assert(g.panel == Panel::Bag && g.inputPending);
+  hw_ui_end_io();process();assert(g.panel == Panel::None);
+  open(Panel::Bag);render();assert(hw_ui_side_button(false));
   hw_ui_set_display_awake(false);
   assert(!g.inputPending && !hw_ui_side_button(true) && !hw_ui_side_button(false));
   hw_ui_process_input();
