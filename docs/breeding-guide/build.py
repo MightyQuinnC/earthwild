@@ -8,6 +8,7 @@ from reportlab.lib.styles import ParagraphStyle
 from pypdf import PdfReader
 import pypdfium2 as pdfium
 from catalog import catalog
+from locations import C1,chapter_locations
 from check import HERE,PDF,RECORD,current_inputs,current_version
 
 PETS,RECIPES,RARE=catalog();VERSION=current_version()
@@ -43,7 +44,7 @@ def operators(y):
     C.setStrokeColor(MUTED);C.setLineWidth(1.3);C.line(214,y,226,y);C.line(220,y-6,220,y+6);C.line(386,y,405,y)
     p=C.beginPath();p.moveTo(405,y);p.lineTo(399,y+4);p.lineTo(399,y-4);p.close();C.setFillColor(MUTED);C.drawPath(p,fill=1,stroke=0)
 
-def header(title,intro,page):
+def header(title,intro,page,columns=None):
     C.setFillColor(INK);C.rect(0,750,612,42,fill=1,stroke=0);text(34,765,'EARTHWILD',18,True,HexColor('#f4ebc9'))
     C.setFont('Helvetica',9);C.setFillColor(white);C.drawRightString(578,767,f'QUICK BREEDING  |  SD {VERSION}')
     text(34,720,title,22,True);assert para(34,706,544,intro,10,13)<=40
@@ -51,10 +52,10 @@ def header(title,intro,page):
         C.setFillColor(HexColor(color));C.circle(x,652,4,fill=1,stroke=0);text(x+10,649,s,9,True)
     text(486,649,'Stars: rarity',8.5,color=MUTED)
     C.setStrokeColor(LINE);C.line(34,642,578,642)
-    for x,s in [(128,'PARENT A'),(306,'PARENT B'),(484,'OFFSPRING')]:
+    for x,s in (columns if columns is not None else [(128,'PARENT A'),(306,'PARENT B'),(484,'OFFSPRING')]):
         C.setFillColor(MUTED);C.setFont('Helvetica-Bold',7.8);C.drawCentredString(x,631,s)
     text(34,23,'Adult portraits shown. Eggs hatch as Baby Lv 1. Recipe spoilers.',8,color=MUTED)
-    C.setFont('Helvetica',8);C.drawRightString(578,23,f'{page} / 5')
+    C.setFont('Helvetica',8);C.drawRightString(578,23,f'{page} / 7')
 
 def row(top,recipe,n,height=74,size=44):
     C.setFillColor(PALE if n%2 else HexColor('#f7f8f1'));C.roundRect(34,top-height,544,height-2,5,fill=1,stroke=0);text(44,top-13,f'{n:02}',7.5,True,MUTED)
@@ -90,15 +91,40 @@ for j,(r,label,explanation) in enumerate(SPECIALS):
     operators(top-49);assert para(46,top-107,520,explanation,9,11)<=33
 note(154,'<b>Pure means every branch.</b> Every ancestor must be Dewdrop; the shortest branch sets the depth. Ten repeated matings with wild Dewdrops do not satisfy this. Keep the two parent families unrelated.',49)
 para(45,94,522,'<b>Link:</b> one Food per player, one eligible party parent each, both confirm. Keep a spare fighter. <b>Perfect IVs:</b> affection and optional breeding gifts improve odds, never guarantee them. A golden egg means perfect IVs, not a species or star rating.',9,11.5)
+C.showPage()
+
+header('Where to find / Chapter One','Coordinates are (x,y), exactly as shown in the game: north lowers y; east raises x. Search outside town. These are useful search spots, not guaranteed encounters.',6,[(130,'MONSTER'),(388,'WHERE TO LOOK')])
+for j,(i,where) in enumerate(C1):
+    top=622-j*43;C.setFillColor(PALE if j%2==0 else HexColor('#f7f8f1'));C.roundRect(34,top-41,544,39,4,fill=1,stroke=0)
+    C.drawImage(str(HERE/CHOICES[i]['path']),43,top-35,30,30,mask='auto');text(84,top-18,PETS[i]['name'],10,True);stars(132,top-30,PETS[i]['stars'])
+    assert para(233,top-5,333,where,9,11)<=33
+note(182,'<b>Encounter times:</b> morning 06:00-09:59; day 10:00-19:59; dusk/night 20:00-05:59 (your configured local clock).<br/><b>Local breeder:</b> Iona, human side of Mossmarket (2,7), after Mallow and Ticktock.<br/><b>Nursery:</b> Hearth stable (4,4) or Mossmarket breeder. <b>Egg blessing:</b> Mossmarket prayer shrine, human side.<br/><b>Link workshop:</b> Neri in Copperbell (7,4). A bred adult Hushmallow teaches Mindlink before the device is built.<br/><b>Access:</b> Abacrab is a catchable Surf / Climb / Mire carrier; find one on the dry shore first.',137)
+C.showPage()
+
+header('Where to find / Chapter Two','Each voyage has a separate map. These wild pools work at every time of day. Finish each area to open the next; look on the surrounding trails, not inside a town.',7,[(163,'MOON / BOY ROUTE'),(445,'SEA / GIRL ROUTE')])
+CHAPTER_LOCATIONS=chapter_locations()
+for r,areas in enumerate(CHAPTER_LOCATIONS):
+    x=34+r*282
+    for j,a in enumerate(areas):
+        top=622-j*91;C.setFillColor(PALE if j%2==0 else HexColor('#f7f8f1'));C.roundRect(x,top-87,262,85,5,fill=1,stroke=0)
+        text(x+10,top-16,f"{a['name']} ({a['x']},{a['y']})",9.7,True)
+        text(x+10,top-31,a['trail'],8.5,color=MUTED)
+        assert para(x+10,top-41,242,', '.join(PETS[i]['name'] for i in a['species']),9.2,11.5)<=23
+        if a['boss'] is not None:
+            i=a['boss'];text(x+10,top-74,'Guardian: '+PETS[i]['name'],9,True)
+            C.drawImage(str(HERE/CHOICES[i]['path']),x+216,top-81,30,30,mask='auto')
+note(158,'<b>Magic Stable / breeding / nursery / blessing:</b> return to your landing base (4,7) and install the stable after clearing the first settlement: Driftwake Anchorage on the moon, or Sunspool Reef under the sea.<br/><b>Directions:</b> the area labels give settlement coordinates; the trail ranges give the encounter zone. Original-world coordinates do not carry over. Side paths may require Climb or Surf.<br/><b>Final guardians:</b> Orrastra and Thaloryn are catchable story encounters at (4,0), not members of the random wild pools. Complete the approach and return for rematches until recruited.',108)
 C.showPage();C.save()
 
-reader=PdfReader(PDF);assert len(reader.pages)==5
+reader=PdfReader(PDF);assert len(reader.pages)==7
 for p in reader.pages:assert tuple(float(x) for x in p.mediabox)==(0,0,612,792)
 all_text='\n'.join(p.extract_text() for p in reader.pages)
 for r in RECIPES+RARE+[(38,56,58),(0,0,21)]:
     for i in r:assert PETS[i]['name'] in all_text
+for p in PETS:
+    if not p['breed_only']:assert p['name'] in all_text
 preview=HERE/'.preview';preview.mkdir(exist_ok=True)
 doc=pdfium.PdfDocument(PDF)
 for j,p in enumerate(doc):p.render(scale=1.5).to_pil().save(preview/f'page-{j+1}.png')
-record=dict(version=VERSION,pages=5,page_points=[612,792],ordinary_chapter_one_recipes=RECIPES[:-1],chapter_two_recipes=RARE,special_recipes=[s[0] for s in SPECIALS],portrait_choices=CHOICES,inputs_sha256=current_inputs(),pdf_sha256=hashlib.sha256(PDF.read_bytes()).hexdigest(),no_player_data_accessed=True)
-RECORD.write_text(json.dumps(record,indent=2)+'\n');print(PDF);print('PASS five Letter pages, 27 formulas / goals; all pages rendered for review.')
+record=dict(version=VERSION,pages=7,page_points=[612,792],ordinary_chapter_one_recipes=RECIPES[:-1],chapter_two_recipes=RARE,special_recipes=[s[0] for s in SPECIALS],portrait_choices=CHOICES,locations_chapter_one=C1,locations_chapter_two=CHAPTER_LOCATIONS,inputs_sha256=current_inputs(),pdf_sha256=hashlib.sha256(PDF.read_bytes()).hexdigest(),no_player_data_accessed=True)
+RECORD.write_text(json.dumps(record,indent=2)+'\n');print(PDF);print('PASS seven Letter pages, 27 formulas / goals and all 36 catchable species locations; all pages rendered for review.')

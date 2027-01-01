@@ -2,7 +2,7 @@
 
 [Open the illustrated PDF](EarthWild-Quick-Breeding-Guide.pdf)
 
-Five printable US Letter pages cover 14 ordinary Chapter One pairings, ten Chapter Two cross-chapter pairings, Nythera's Link recipe, the qualified cross-route Asterune pairing and the pure-Dewdrop path to Silverdrop. This is a recipe reference with spoilers, not the full gameplay guide.
+Seven printable US Letter pages cover 14 ordinary Chapter One pairings, ten Chapter Two cross-chapter pairings, Nythera's Link recipe, the qualified cross-route Asterune pairing and the pure-Dewdrop path to Silverdrop. Two location pages include every catchable species, time bands, guardian towns, breeding services and the new-world encounter zones. This is a recipe reference with spoilers, not the full gameplay guide.
 
 Breed-only species use the game's actual grey Dex silhouettes, including when shown as parents. Catchable species use full-color adult portraits. Mossmellow, Bytebat, Turnipunk and the very rare wild Silverdrop remain full-color. Orrastra and Thaloryn are catchable bosses. Stars show species rarity, not a guarantee of perfect IVs.
 
@@ -29,6 +29,6 @@ python3 docs/breeding-guide/build.py
 python3 docs/breeding-guide/check.py
 ```
 
-The builder renders all five pages into `.preview/`. Visually inspect every page before committing. The checker rejects changed game sources, profiles, version, formulas, classification or PDF checksum. Re-capture portraits after artwork changes; do not merely update hashes to silence the check. Keep breed-only silhouettes consistent with actual catchability rather than a player's personal Dex completion.
+The builder renders all seven pages into `.preview/`. Visually inspect every page before committing. The checker rejects changed game sources, profiles, version, formulas, classification or PDF checksum. Re-capture portraits after artwork changes; do not merely update hashes to silence the check. Keep breed-only silhouettes consistent with actual catchability rather than a player's personal Dex completion.
 
 Guide creation does not install firmware, access a physical watch or open player saves.

@@ -3,7 +3,7 @@
 ## Keep the illustrated breeding guide current
 
 - Keep `docs/breeding-guide/EarthWild-Quick-Breeding-Guide.pdf` linked from the main README at its stable path.
-- When recipes, catchability, rarity, breeding eligibility or monster artwork changes, review its builder and re-capture affected portraits with the actual game Dex renderer. Breed-only species use grey silhouettes; catchable species use full-color portraits, including guardians and Silverdrop. Do not use a player's save to prepare the guide.
+- When recipes, catchability, rarity, breeding eligibility, map locations, encounter habitats/times or monster artwork changes, review its builder and re-capture affected portraits with the actual game Dex renderer. Breed-only species use grey silhouettes; catchable species use full-color portraits, including guardians and Silverdrop. Do not use a player's save to prepare the guide.
 - Regenerate with `python3 docs/breeding-guide/build.py`, run `python3 docs/breeding-guide/check.py`, render and inspect all pages, then commit the PDF, sources, portraits and validation record with the game update. See its README for the capture and PDF workflow.
 
 ## Keep the strategy guide current

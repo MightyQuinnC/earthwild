@@ -1,6 +1,6 @@
 {
   "version": "0.1.139",
-  "pages": 5,
+  "pages": 7,
   "page_points": [
     612,
     792
@@ -502,6 +502,174 @@
       "path": "profiles/58-grey.png"
     }
   ],
+  "locations_chapter_one": [
+    [
+      0,
+      "Starter at Hearth (4,4); meadow (3,3), any time."
+    ],
+    [
+      1,
+      "Forest (3,4) or meadow (3,3), any time."
+    ],
+    [
+      2,
+      "Forest (3,4), any time. Also Mallow in Lanternford (4,1), Festival Grove."
+    ],
+    [
+      5,
+      "Warm meadow edge (5,4), any time; no desert travel required."
+    ],
+    [
+      6,
+      "Eastern mountains, e.g. (6,4), any time. Bring Climb."
+    ],
+    [
+      8,
+      "Dry southern shore (4,7), any time. This square needs no Surf or Climb."
+    ],
+    [
+      9,
+      "Wild at night only: shore (4,7) or eastern mountains. Guardian Ticktock (any time): Copperbell (7,4), Makers Yard."
+    ],
+    [
+      10,
+      "Dry shore (4,7), any time; also the southern sea with Surf."
+    ],
+    [
+      11,
+      "Forest (3,4) or meadow (3,3), any time. Also Ruckus in Mossmarket (2,7), Waterfront."
+    ],
+    [
+      21,
+      "Northwestern toxic squares (0,0), (1,0), (0,1), any time. Bring Mire. Extremely rare."
+    ]
+  ],
+  "locations_chapter_two": [
+    [
+      {
+        "name": "Driftwake Anchorage",
+        "x": 4,
+        "y": 6,
+        "trail": "South trails: y6-8",
+        "species": [
+          22,
+          25,
+          27
+        ],
+        "boss": null
+      },
+      {
+        "name": "Candlemoon",
+        "x": 2,
+        "y": 4,
+        "trail": "Southwest: x0-3, y4-5",
+        "species": [
+          24,
+          28,
+          26
+        ],
+        "boss": null
+      },
+      {
+        "name": "The Glassbelt",
+        "x": 6,
+        "y": 4,
+        "trail": "Southeast: x4-8, y4-5",
+        "species": [
+          23,
+          29,
+          32
+        ],
+        "boss": null
+      },
+      {
+        "name": "Hushring Relay",
+        "x": 4,
+        "y": 2,
+        "trail": "North: y2-3",
+        "species": [
+          31,
+          33,
+          30
+        ],
+        "boss": null
+      },
+      {
+        "name": "The Crown Observatory",
+        "x": 4,
+        "y": 0,
+        "trail": "Far north: y0-1",
+        "species": [
+          30,
+          31,
+          33
+        ],
+        "boss": 39
+      }
+    ],
+    [
+      {
+        "name": "Sunspool Reef",
+        "x": 4,
+        "y": 6,
+        "trail": "South trails: y6-8",
+        "species": [
+          40,
+          41,
+          42
+        ],
+        "boss": null
+      },
+      {
+        "name": "The Kelp Caravan",
+        "x": 2,
+        "y": 4,
+        "trail": "Southwest: x0-3, y4-5",
+        "species": [
+          43,
+          47,
+          48
+        ],
+        "boss": null
+      },
+      {
+        "name": "Tinwhistle Wreckfield",
+        "x": 6,
+        "y": 4,
+        "trail": "Southeast: x4-8, y4-5",
+        "species": [
+          45,
+          49,
+          51
+        ],
+        "boss": null
+      },
+      {
+        "name": "Emberbell Vents",
+        "x": 4,
+        "y": 2,
+        "trail": "North: y2-3",
+        "species": [
+          50,
+          46,
+          44
+        ],
+        "boss": null
+      },
+      {
+        "name": "The Crown Current",
+        "x": 4,
+        "y": 0,
+        "trail": "Far north: y0-1",
+        "species": [
+          46,
+          47,
+          51
+        ],
+        "boss": 57
+      }
+    ]
+  ],
   "inputs_sha256": {
     "assets/chapter-two/README.md": "44eb1e104bba0697bededeb4a3b2d49401c32f7373aa4c098e7b4ac473333170",
     "assets/chapter-two/environments/1-0.png": "e0fc8f785c37ada01fdcc69b70b69ad867023d724abc16b24214a767fecf83e9",
@@ -872,9 +1040,10 @@
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
     "hardware/esp32/firmware/web/wasm_main.cpp": "4d8e59eaada78bafa87fe4339a435cbd2d0eb4795bd6ab10685f9e1013229998",
     "docs/breeding-guide/catalog.py": "7f26215e9cf2ee51cb40880dc0d4027d5296455d70bd447d6968fbf06d6d886d",
-    "docs/breeding-guide/build.py": "40603d76e297a407b24eb1bd48b8b06a1077e1c9097136fcd5a359a5fbefae10",
-    "docs/breeding-guide/check.py": "ab73958ff10144a4fd4ff1e7c6043ff86ff76c8b16ac1922db1123d9be90ecb3",
+    "docs/breeding-guide/build.py": "6e50a034bac2ff1e150a680f54a677980f5d208666e4dbd0f48a4e0c9a70aa02",
+    "docs/breeding-guide/check.py": "baee7609b3a4772280bea27dbd81a01e71c406380c6f0fcc194b3714b66505d6",
     "docs/breeding-guide/capture.py": "01b91b5d8ade93093bc57314d6e50fa8e2352d77f61347dccc8fffb259137a92",
+    "docs/breeding-guide/locations.py": "77f4d5e4bc11f67a71d6d14053f77e4fe7c9269c537ad762ce5565decd23564a",
     "docs/breeding-guide/capture.cpp": "6ae7886f8edb9303b47c4c5e10c16f0a92ee2485da7440339f44fd03fb7dd9fe",
     "docs/breeding-guide/profiles/25-color.png": "da64b9693033f5ab5da7bc59fe5c8a5cfd22fb6e9bd0a3bd6c6cebebab2b5461",
     "docs/breeding-guide/profiles/31-color.png": "0da72f7152059ddb2bbe21ac30fe956d9ca1726189e3507b7fa0eaff727cf34c",
@@ -999,6 +1168,6 @@
     "docs/breeding-guide/profiles/provenance.json": "d80662acfd3f97025801caacd9e0e0918c90df84a270e20408c20212e60a3499",
     "docs/breeding-guide/profiles/manifest.json": "4787301c451d2cb109d87fa9f8eb9d2fea0637c90feee16c07127c90b14404bf"
   },
-  "pdf_sha256": "e9b8aa8eef8615ca0370823fd893d75ee59f1673d3840f728f659b972192e4b5",
+  "pdf_sha256": "b71fa344803bcde45f648d6b92964ac228827cafa87bce0ed298befea03dc68f",
   "no_player_data_accessed": true
 }

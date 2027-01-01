@@ -6,6 +6,7 @@ import importlib.util
 import json
 import re
 from catalog import ROOT, FW, catalog
+from locations import C1,chapter_locations
 
 HERE = Path(__file__).resolve().parent
 PDF = HERE / 'EarthWild-Quick-Breeding-Guide.pdf'
@@ -33,7 +34,9 @@ def main():
     assert record['version'] == current_version()
     assert record['inputs_sha256'] == current_inputs(), 'Sources or portraits changed; rebuild and visually inspect the guide.'
     assert record['pdf_sha256'] == hashlib.sha256(PDF.read_bytes()).hexdigest()
-    assert record['pages'] == 5
+    assert record['pages'] == 7
+    assert record['locations_chapter_one'] == [list(row) for row in C1]
+    assert record['locations_chapter_two'] == json.loads(json.dumps(chapter_locations()))
     assert record['ordinary_chapter_one_recipes'] == [list(r) for r in recipes[:-1]]
     assert record['chapter_two_recipes'] == [list(r) for r in rare]
     assert record['special_recipes'] == [[19, 18, 20], [38, 56, 58], [0, 0, 21]]
@@ -42,7 +45,7 @@ def main():
         assert choice['id'] == pet['id']
         assert choice['mode'] == ('grey' if pet['breed_only'] else 'color'), pet['name']
         assert choice['stars'] == pet['stars']
-    print('PASS current five-page breeding guide: 14 ordinary + 10 Chapter Two + 3 special formulas; breed-only grey, catchable full color.')
+    print('PASS current seven-page breeding guide: recipes, locations, breed-only grey and catchable full color.')
 
 
 if __name__ == '__main__':
