@@ -333,6 +333,11 @@ struct Context {
   lv_obj_t *scene = nullptr;
   lv_obj_t *petImage = nullptr;
   lv_obj_t *petImages[3]{};
+  lv_obj_t *petTargets[3]{};
+  lv_area_t petTouchBodies[3]{};
+  lv_obj_t *petContactTarget=nullptr;
+  lv_point_t petContactOrigin{};
+  unsigned petContactGeneration=0;
   unsigned char petIndices[3]{}, petCount = 0;
   unsigned petScales[3]{};
   unsigned featureTransitionUntil=0,previousFeaturedSlot=0,sceneFadeUntil=0,walkingUntil=0;
@@ -679,6 +684,11 @@ bool claim_gesture(lv_indev_t* input){
  g.pendingEventId=g.pendingBattleStartId=0;
  lv_indev_wait_release(input);return true;
 }
+void pet_contact(lv_event_t* e){
+ auto* target=static_cast<lv_obj_t*>(lv_event_get_current_target(e));
+ if(lv_event_get_code(e)==LV_EVENT_PRESS_LOST){if(g.petContactTarget==target)g.petContactTarget=nullptr;return;}
+ if(auto* input=lv_event_get_indev(e)){g.petContactTarget=target;g.petContactGeneration=g.renderGeneration;lv_indev_get_point(input,&g.petContactOrigin);}
+}
 void event(lv_event_t *e) {
   const auto started=ui_microseconds();
   if(g.ioBusy){const auto* binding=static_cast<const Binding*>(lv_event_get_user_data(e));if(!binding||!safe_navigation_command(binding->command,binding->a))return;}
@@ -695,9 +705,17 @@ void event(lv_event_t *e) {
   if(lv_event_get_code(e)==LV_EVENT_CLICKED){
     if(auto* input=lv_event_get_indev(e)){
       auto* target=static_cast<lv_obj_t*>(lv_event_get_current_target(e));
-      lv_point_t point;lv_indev_get_point(input,&point);lv_area_t area;lv_obj_get_click_area(target,&area);
-      lv_obj_get_transformed_area(target,&area,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);
-      if(point.x<area.x1||point.x>area.x2||point.y<area.y1||point.y>area.y2)return;
+      lv_point_t point;lv_indev_get_point(input,&point);
+      const auto* binding=static_cast<const Binding*>(lv_event_get_user_data(e));
+      if(binding->command==Command::PetTap&&g.petContactTarget==target&&g.petContactGeneration==g.renderGeneration){
+        // A focus transition can move the complete pair after first contact.
+        // Keep that captured companion, while still cancelling a finger drag.
+        if(std::abs(point.x-g.petContactOrigin.x)>24||std::abs(point.y-g.petContactOrigin.y)>24)return;
+      }else{
+        lv_area_t area;lv_obj_get_click_area(target,&area);
+        lv_obj_get_transformed_area(target,&area,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);
+        if(point.x<area.x1||point.x>area.x2||point.y<area.y1||point.y>area.y2)return;
+      }
     }
   }
   const auto b = *static_cast<Binding *>(lv_event_get_user_data(e));
@@ -736,6 +754,7 @@ void bind(lv_obj_t *obj, Command c, int a = 0, int b = 0,
   auto *p = &g.bindings[g.bindingCount++];
   *p = {c, a, b,g.panel};
   lv_obj_add_event_cb(obj, encounter_contact, LV_EVENT_PRESSED, nullptr);
+  if(c==Command::PetTap){lv_obj_add_event_cb(obj,pet_contact,LV_EVENT_PRESSED,nullptr);lv_obj_add_event_cb(obj,pet_contact,LV_EVENT_PRESS_LOST,nullptr);}
   lv_obj_add_event_cb(obj, event, eventCode, p);
 }
 lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, unsigned color, int radius = 0) {
@@ -4536,6 +4555,8 @@ void render() {
   g.observedValid = true;
   g.petImage = nullptr;
   g.petCount = 0;
+  for(auto*& target:g.petTargets)target=nullptr;
+  g.petContactTarget=nullptr;
   if (g.body && g.panel == g.renderedPanel)
     g.bodyScroll = lv_obj_get_scroll_y(g.body);
   if (g.mapViewport) {

@@ -48,7 +48,12 @@ void draw_chapter_scene(){
   hud_label(g.scene,chapterArea(chapter_branch(),area).name,16,34,336,LV_TEXT_ALIGN_CENTER);
   const unsigned npc=region==1?(area==0?0:area==1?1:area==3?2:0):(area==1?5:area==2?6:area==3?4:3);
   auto* person=box(g.scene,34,110,92,116,0);lv_obj_set_style_bg_opa(person,LV_OPA_TRANSP,0);lv_obj_add_flag(person,LV_OBJ_FLAG_CLICKABLE);bind(person,Command::ChapterOpen,10+area);const auto* face=art::chapterTwoNpc(npc);if(region==1&&area==2)picture(person,32,3,0,0,92);else if(area==4&&!(g.s->chapter.bossRecruited&(1u<<region))){}else if(face)landscape_picture(person,face,0,0,92);else avatar_picture(person,region==1?1:0,10,16,72);
-  if(area==4&&!(g.s->chapter.bossRecruited&(1u<<region))){auto* boss=picture(g.scene,region==1?39:57,3,176,96,136);lv_obj_add_flag(boss,LV_OBJ_FLAG_CLICKABLE);bind(boss,Command::ChapterOpen,14);lv_obj_add_flag(person,LV_OBJ_FLAG_HIDDEN);}else if(area==0)picture(g.scene,region==1?25:42,3,196,150,88);
+  if(area==4&&!(g.s->chapter.bossRecruited&(1u<<region))){
+   // Internal image scaling does not enlarge LVGL's initial native96 hit
+   // bounds. Keep the unchanged portrait decorative inside a stable target.
+   auto* boss=box(g.scene,168,88,152,152,0);lv_obj_set_style_bg_opa(boss,LV_OPA_TRANSP,0);bind(boss,Command::ChapterOpen,14);
+   picture(boss,region==1?39:57,3,8,8,136);lv_obj_add_flag(person,LV_OBJ_FLAG_HIDDEN);
+  }else if(area==0)picture(g.scene,region==1?25:42,3,196,150,88);
   button(g.scene,area==4?((g.s->chapter.bossRecruited&(1u<<region))?"Visit the station":"Meet the navigator"):"Talk / help",60,SCENE_H-68,248,54,Command::ChapterOpen,10+area);
  }else draw_companions();
 }
