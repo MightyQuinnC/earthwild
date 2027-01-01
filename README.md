@@ -8,7 +8,7 @@ SD firmware **0.1.139** includes Chapter Two: the boy’s Wayfarer voyage to the
 
 [Chapter One + Two Strategy Guide (PDF)](docs/strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) — ship quests, both voyages, items, cooking, breeding, monsters, spells and story. **Contains spoilers.** [Guide maintenance](docs/strategy-guide/README.md).
 
-[Quick Breeding Guide (PDF)](docs/breeding-guide/EarthWild-Quick-Breeding-Guide.pdf) — illustrated parent pairs and locations for both chapters, Link and Silverdrop. Breed-only monsters are grey silhouettes; catchable monsters stay in full color. **Recipe spoilers.**
+[Quick Breeding Guide (PDF)](docs/breeding-guide/EarthWild-Quick-Breeding-Guide.pdf) — illustrated parent pairs and locations for both chapters, Link and Silverdrop, plus skill explanations and all 59 natural loadouts. Breed-only monsters are grey silhouettes; catchable monsters stay in full color. **Recipe spoilers.**
 
 [Phone demo](https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/play) · [Handheld browser preview](https://hearthwild-pocket-trail.blond-ibex-8586.chatgpt.site/handheld.html) · [Signed watch firmware downloads](https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site)
 

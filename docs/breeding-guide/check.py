@@ -7,6 +7,9 @@ import json
 import re
 from catalog import ROOT, FW, catalog
 from locations import C1,chapter_locations
+from skill_reference import skill_reference
+
+GUIDE_PAGES=13
 
 HERE = Path(__file__).resolve().parent
 PDF = HERE / 'EarthWild-Quick-Breeding-Guide.pdf'
@@ -34,7 +37,8 @@ def main():
     assert record['version'] == current_version()
     assert record['inputs_sha256'] == current_inputs(), 'Sources or portraits changed; rebuild and visually inspect the guide.'
     assert record['pdf_sha256'] == hashlib.sha256(PDF.read_bytes()).hexdigest()
-    assert record['pages'] == 7
+    assert record['pages'] == GUIDE_PAGES
+    assert record['skills'] == json.loads(json.dumps(skill_reference()))
     assert record['locations_chapter_one'] == [list(row) for row in C1]
     assert record['locations_chapter_two'] == json.loads(json.dumps(chapter_locations()))
     assert record['ordinary_chapter_one_recipes'] == [list(r) for r in recipes[:-1]]
@@ -51,7 +55,7 @@ def main():
         assert choice['id'] == pet['id']
         assert choice['mode'] == ('grey' if pet['breed_only'] else 'color'), pet['name']
         assert choice['stars'] == pet['stars']
-    print('PASS current seven-page breeding guide: recipes, locations, breed-only grey and catchable full color.')
+    print('PASS current 13-page guide: breeding, locations, 31 spells, 8 passives, travel and all 59 natural skill plans.')
 
 
 if __name__ == '__main__':

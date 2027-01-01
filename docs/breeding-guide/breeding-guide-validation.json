@@ -1,6 +1,6 @@
 {
   "version": "0.1.139",
-  "pages": 7,
+  "pages": 13,
   "page_points": [
     612,
     792
@@ -1117,8 +1117,1439 @@
       "page": 7,
       "id": 57,
       "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 0,
+      "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 1,
+      "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 2,
+      "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 3,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 4,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 5,
+      "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 6,
+      "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 7,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 8,
+      "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 9,
+      "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 10,
+      "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 11,
+      "mode": "color"
+    },
+    {
+      "page": 11,
+      "id": 12,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 13,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 14,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 15,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 16,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 17,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 18,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 19,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 20,
+      "mode": "grey"
+    },
+    {
+      "page": 11,
+      "id": 21,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 22,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 23,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 24,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 25,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 26,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 27,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 28,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 29,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 30,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 31,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 32,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 33,
+      "mode": "color"
+    },
+    {
+      "page": 12,
+      "id": 34,
+      "mode": "grey"
+    },
+    {
+      "page": 12,
+      "id": 35,
+      "mode": "grey"
+    },
+    {
+      "page": 12,
+      "id": 36,
+      "mode": "grey"
+    },
+    {
+      "page": 12,
+      "id": 37,
+      "mode": "grey"
+    },
+    {
+      "page": 12,
+      "id": 38,
+      "mode": "grey"
+    },
+    {
+      "page": 12,
+      "id": 39,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 40,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 41,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 42,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 43,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 44,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 45,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 46,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 47,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 48,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 49,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 50,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 51,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 52,
+      "mode": "grey"
+    },
+    {
+      "page": 13,
+      "id": 53,
+      "mode": "grey"
+    },
+    {
+      "page": 13,
+      "id": 54,
+      "mode": "grey"
+    },
+    {
+      "page": 13,
+      "id": 55,
+      "mode": "grey"
+    },
+    {
+      "page": 13,
+      "id": 56,
+      "mode": "grey"
+    },
+    {
+      "page": 13,
+      "id": 57,
+      "mode": "color"
+    },
+    {
+      "page": 13,
+      "id": 58,
+      "mode": "grey"
     }
   ],
+  "skills": {
+    "spells": [
+      {
+        "id": 0,
+        "name": "Pounce",
+        "effect": "Damage",
+        "base": 10,
+        "mp": 2,
+        "min_level": 2,
+        "max_level": 9,
+        "duration": 0,
+        "stars": 1,
+        "signature": false,
+        "explanation": "Physical attack with priority; uses Attack."
+      },
+      {
+        "id": 1,
+        "name": "Spark",
+        "effect": "Damage",
+        "base": 16,
+        "mp": 4,
+        "min_level": 2,
+        "max_level": 9,
+        "duration": 0,
+        "stars": 1,
+        "signature": false,
+        "explanation": "Lightning damage; +20% against Gear."
+      },
+      {
+        "id": 2,
+        "name": "Mend",
+        "effect": "Heal",
+        "base": 14,
+        "mp": 3,
+        "min_level": 2,
+        "max_level": 9,
+        "duration": 0,
+        "stars": 1,
+        "signature": false,
+        "explanation": "Heals the caster and cures poison; cannot revive."
+      },
+      {
+        "id": 3,
+        "name": "Shell",
+        "effect": "Shield",
+        "base": 12,
+        "mp": 2,
+        "min_level": 2,
+        "max_level": 9,
+        "duration": 2,
+        "stars": 1,
+        "signature": false,
+        "explanation": "Priority temporary shield; replaces old shields. Wind removes it."
+      },
+      {
+        "id": 4,
+        "name": "Gust",
+        "effect": "Damage",
+        "base": 7,
+        "mp": 1,
+        "min_level": 2,
+        "max_level": 9,
+        "duration": 0,
+        "stars": 1,
+        "signature": false,
+        "explanation": "Removes the enemy shield, then deals magic damage."
+      },
+      {
+        "id": 5,
+        "name": "Drowse",
+        "effect": "Sleep",
+        "base": 4,
+        "mp": 3,
+        "min_level": 2,
+        "max_level": 9,
+        "duration": 1,
+        "stars": 1,
+        "signature": false,
+        "explanation": "Hit + sleep; repeat-sleep resistance. Wild Silverdrop: sleep only, 90% resisted."
+      },
+      {
+        "id": 6,
+        "name": "Rend",
+        "effect": "Damage",
+        "base": 20,
+        "mp": 4,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 0,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Physical hit; ignores half the usual defense reduction."
+      },
+      {
+        "id": 7,
+        "name": "Blaze",
+        "effect": "Damage",
+        "base": 28,
+        "mp": 7,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 0,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Fire damage: +20% vs Grove; Ember resists 20%."
+      },
+      {
+        "id": 8,
+        "name": "Heal",
+        "effect": "Heal",
+        "base": 28,
+        "mp": 6,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 0,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Heals the caster and cures poison; cannot revive."
+      },
+      {
+        "id": 9,
+        "name": "Ward",
+        "effect": "Shield",
+        "base": 22,
+        "mp": 5,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 2,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Priority temporary shield; replaces old shields. Wind removes it."
+      },
+      {
+        "id": 10,
+        "name": "Gale",
+        "effect": "Damage",
+        "base": 14,
+        "mp": 3,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 0,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Removes the enemy shield, then deals magic damage."
+      },
+      {
+        "id": 11,
+        "name": "Slumber",
+        "effect": "Sleep",
+        "base": 9,
+        "mp": 5,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 1,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Hit + sleep; repeat-sleep resistance. Wild Silverdrop: sleep only, 90% resisted."
+      },
+      {
+        "id": 12,
+        "name": "Ravage",
+        "effect": "Damage",
+        "base": 34,
+        "mp": 8,
+        "min_level": 46,
+        "max_level": 100,
+        "duration": 0,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Physical hit; recoil is 25% of damage dealt, leaving at least 1 HP."
+      },
+      {
+        "id": 13,
+        "name": "Inferno",
+        "effect": "Damage",
+        "base": 44,
+        "mp": 12,
+        "min_level": 46,
+        "max_level": 100,
+        "duration": 0,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Fire damage: +20% vs Grove; Ember resists 20%."
+      },
+      {
+        "id": 14,
+        "name": "Renew",
+        "effect": "Heal",
+        "base": 48,
+        "mp": 10,
+        "min_level": 46,
+        "max_level": 100,
+        "duration": 0,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Heals the caster and cures poison; cannot revive."
+      },
+      {
+        "id": 15,
+        "name": "Sanctuary",
+        "effect": "Shield",
+        "base": 36,
+        "mp": 9,
+        "min_level": 46,
+        "max_level": 100,
+        "duration": 2,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Priority temporary shield; replaces old shields. Wind removes it."
+      },
+      {
+        "id": 16,
+        "name": "Tempest",
+        "effect": "Damage",
+        "base": 26,
+        "mp": 6,
+        "min_level": 46,
+        "max_level": 100,
+        "duration": 0,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Removes the enemy shield, then deals magic damage."
+      },
+      {
+        "id": 17,
+        "name": "Dreamfall",
+        "effect": "Sleep",
+        "base": 16,
+        "mp": 8,
+        "min_level": 46,
+        "max_level": 100,
+        "duration": 1,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Hit + sleep; repeat-sleep resistance. Wild Silverdrop: sleep only, 90% resisted."
+      },
+      {
+        "id": 18,
+        "name": "Verdant Grace",
+        "effect": "Heal",
+        "base": 60,
+        "mp": 13,
+        "min_level": 66,
+        "max_level": 100,
+        "duration": 0,
+        "stars": 3,
+        "signature": true,
+        "explanation": "Heals the caster and cures poison; cannot revive."
+      },
+      {
+        "id": 19,
+        "name": "Cinder Crown",
+        "effect": "Damage",
+        "base": 52,
+        "mp": 14,
+        "min_level": 66,
+        "max_level": 100,
+        "duration": 0,
+        "stars": 3,
+        "signature": true,
+        "explanation": "Fire damage: +20% vs Grove; Ember resists 20%."
+      },
+      {
+        "id": 20,
+        "name": "Clockwork Aegis",
+        "effect": "Shield",
+        "base": 48,
+        "mp": 10,
+        "min_level": 66,
+        "max_level": 100,
+        "duration": 2,
+        "stars": 3,
+        "signature": true,
+        "explanation": "Priority temporary shield; replaces old shields. Wind removes it."
+      },
+      {
+        "id": 21,
+        "name": "Moonlullaby",
+        "effect": "Sleep",
+        "base": 24,
+        "mp": 10,
+        "min_level": 66,
+        "max_level": 100,
+        "duration": 1,
+        "stars": 3,
+        "signature": true,
+        "explanation": "Hit + sleep; repeat-sleep resistance. Wild Silverdrop: sleep only, 90% resisted."
+      },
+      {
+        "id": 22,
+        "name": "Hearthwish",
+        "effect": "PartyHeal",
+        "base": 70,
+        "mp": 26,
+        "min_level": 90,
+        "max_level": 100,
+        "duration": 0,
+        "stars": 4,
+        "signature": true,
+        "explanation": "Heals the living party and cures poison; cannot revive."
+      },
+      {
+        "id": 23,
+        "name": "Crystal Flare",
+        "effect": "Damage",
+        "base": 36,
+        "mp": 13,
+        "min_level": 21,
+        "max_level": 39,
+        "duration": 0,
+        "stars": 3,
+        "signature": false,
+        "explanation": "Magic damage; scales with the caster's Magic."
+      },
+      {
+        "id": 24,
+        "name": "Pearl Ward",
+        "effect": "Shield",
+        "base": 48,
+        "mp": 14,
+        "min_level": 41,
+        "max_level": 65,
+        "duration": 2,
+        "stars": 3,
+        "signature": false,
+        "explanation": "Priority temporary shield; replaces old shields. Wind removes it."
+      },
+      {
+        "id": 25,
+        "name": "Astral Requiem",
+        "effect": "Damage",
+        "base": 50,
+        "mp": 24,
+        "min_level": 90,
+        "max_level": 100,
+        "duration": 0,
+        "stars": 4,
+        "signature": true,
+        "explanation": "Magic damage; scales with the caster's Magic."
+      },
+      {
+        "id": 26,
+        "name": "Venom Mist",
+        "effect": "Poison",
+        "base": 8,
+        "mp": 6,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 3,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Poison: 3 ticks, 8% max HP (5% with Ironhide). Wild Silverdrop is immune."
+      },
+      {
+        "id": 27,
+        "name": "Frostnip",
+        "effect": "Chill",
+        "base": 12,
+        "mp": 7,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 2,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Ice: +20% vs Ember. Chill: Speed -25%, 2 turns (1 with Fleetfoot)."
+      },
+      {
+        "id": 28,
+        "name": "Rally",
+        "effect": "Rally",
+        "base": 25,
+        "mp": 5,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 2,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Physical damage +25% for 2 turns; refreshes, never stacks."
+      },
+      {
+        "id": 29,
+        "name": "Wardbreak",
+        "effect": "Damage",
+        "base": 14,
+        "mp": 6,
+        "min_level": 11,
+        "max_level": 19,
+        "duration": 0,
+        "stars": 2,
+        "signature": false,
+        "explanation": "Removes the enemy shield, then deals magic damage."
+      },
+      {
+        "id": 30,
+        "name": "Siphon",
+        "effect": "Drain",
+        "base": 16,
+        "mp": 9,
+        "min_level": 21,
+        "max_level": 39,
+        "duration": 0,
+        "stars": 3,
+        "signature": false,
+        "explanation": "Magic hit; heals the caster for half the actual damage dealt."
+      }
+    ],
+    "passives": [
+      {
+        "id": 0,
+        "name": "Stoutheart",
+        "effect": "Maximum HP +10%; incoming physical damage -10%, before minimum-hit limits."
+      },
+      {
+        "id": 1,
+        "name": "Fleetfoot",
+        "effect": "Speed +10%; Chill lasts 1 turn instead of the usual 2."
+      },
+      {
+        "id": 2,
+        "name": "Kindle",
+        "effect": "Magic +10%; Blaze, Inferno and Cinder Crown gain another +10% power."
+      },
+      {
+        "id": 3,
+        "name": "Kindheart",
+        "effect": "Herb / Battle Tonic used on this monster heal 54 / 84 HP. Its healing spells gain +10%."
+      },
+      {
+        "id": 4,
+        "name": "Ironhide",
+        "effect": "Defense +10%; poison loses 5% maximum HP per turn instead of 8%."
+      },
+      {
+        "id": 5,
+        "name": "Fierce",
+        "effect": "Attack +10%; physical attacks and physical skills gain another +10% power."
+      },
+      {
+        "id": 6,
+        "name": "Deep Well",
+        "effect": "Maximum MP +15%."
+      },
+      {
+        "id": 7,
+        "name": "Focus",
+        "effect": "Attack and Magic +5%; one extra turn of repeat-sleep resistance in Link PvP."
+      }
+    ],
+    "travel": [
+      [
+        "Surf",
+        "Crosses open water. Example: Abacrab; useful for the southern sea."
+      ],
+      [
+        "Climb",
+        "Crosses rocky mountains and the Copperbell approach. Example: Abacrab."
+      ],
+      [
+        "Dune",
+        "Desert travel. Current chapter maps have no desert-gated squares."
+      ],
+      [
+        "Mire",
+        "Crosses toxic ground, including the northwestern Silverdrop area. Example: Abacrab."
+      ]
+    ],
+    "natural_spells": [
+      [
+        0,
+        8,
+        15
+      ],
+      [
+        4,
+        26,
+        16
+      ],
+      [
+        2,
+        9,
+        18
+      ],
+      [
+        5,
+        8,
+        18
+      ],
+      [
+        0,
+        28,
+        18
+      ],
+      [
+        1,
+        10,
+        13
+      ],
+      [
+        0,
+        7,
+        12
+      ],
+      [
+        3,
+        7,
+        19
+      ],
+      [
+        3,
+        6,
+        15
+      ],
+      [
+        4,
+        29,
+        20
+      ],
+      [
+        5,
+        26,
+        14
+      ],
+      [
+        0,
+        6,
+        21
+      ],
+      [
+        4,
+        27,
+        21
+      ],
+      [
+        1,
+        8,
+        19
+      ],
+      [
+        3,
+        8,
+        20
+      ],
+      [
+        2,
+        27,
+        21
+      ],
+      [
+        4,
+        10,
+        18
+      ],
+      [
+        5,
+        30,
+        21
+      ],
+      [
+        4,
+        7,
+        19
+      ],
+      [
+        2,
+        9,
+        22
+      ],
+      [
+        23,
+        24,
+        25
+      ],
+      [
+        3,
+        29,
+        20
+      ],
+      [
+        0,
+        6,
+        29
+      ],
+      [
+        3,
+        9,
+        12
+      ],
+      [
+        2,
+        9,
+        14
+      ],
+      [
+        5,
+        26,
+        20
+      ],
+      [
+        1,
+        8,
+        13
+      ],
+      [
+        0,
+        27,
+        16
+      ],
+      [
+        4,
+        28,
+        20
+      ],
+      [
+        0,
+        6,
+        12
+      ],
+      [
+        3,
+        28,
+        19
+      ],
+      [
+        1,
+        29,
+        13
+      ],
+      [
+        4,
+        10,
+        16
+      ],
+      [
+        2,
+        10,
+        18
+      ],
+      [
+        6,
+        29,
+        12
+      ],
+      [
+        5,
+        27,
+        21
+      ],
+      [
+        1,
+        27,
+        19
+      ],
+      [
+        2,
+        26,
+        21
+      ],
+      [
+        2,
+        28,
+        22
+      ],
+      [
+        3,
+        28,
+        20
+      ],
+      [
+        2,
+        8,
+        14
+      ],
+      [
+        0,
+        4,
+        16
+      ],
+      [
+        3,
+        8,
+        19
+      ],
+      [
+        2,
+        26,
+        18
+      ],
+      [
+        3,
+        26,
+        20
+      ],
+      [
+        0,
+        27,
+        12
+      ],
+      [
+        4,
+        28,
+        16
+      ],
+      [
+        2,
+        11,
+        14
+      ],
+      [
+        5,
+        26,
+        21
+      ],
+      [
+        0,
+        26,
+        29
+      ],
+      [
+        1,
+        7,
+        13
+      ],
+      [
+        3,
+        9,
+        19
+      ],
+      [
+        6,
+        27,
+        30
+      ],
+      [
+        2,
+        11,
+        18
+      ],
+      [
+        0,
+        29,
+        12
+      ],
+      [
+        2,
+        27,
+        14
+      ],
+      [
+        2,
+        27,
+        22
+      ],
+      [
+        3,
+        28,
+        24
+      ],
+      [
+        23,
+        28,
+        25
+      ]
+    ],
+    "natural_passives": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        7,
+        6
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        7,
+        6
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        7,
+        5
+      ]
+    ],
+    "travel_by_species": [
+      [],
+      [],
+      [
+        "Climb"
+      ],
+      [
+        "Mire"
+      ],
+      [
+        "Climb"
+      ],
+      [
+        "Dune"
+      ],
+      [
+        "Dune",
+        "Climb"
+      ],
+      [
+        "Dune",
+        "Climb"
+      ],
+      [
+        "Surf",
+        "Climb",
+        "Mire"
+      ],
+      [
+        "Surf",
+        "Climb",
+        "Mire"
+      ],
+      [
+        "Surf",
+        "Mire"
+      ],
+      [
+        "Mire"
+      ],
+      [
+        "Surf"
+      ],
+      [
+        "Dune",
+        "Surf"
+      ],
+      [
+        "Surf",
+        "Climb",
+        "Mire"
+      ],
+      [
+        "Climb"
+      ],
+      [
+        "Climb"
+      ],
+      [
+        "Surf",
+        "Mire"
+      ],
+      [
+        "Dune",
+        "Climb"
+      ],
+      [
+        "Climb"
+      ],
+      [
+        "Surf",
+        "Climb",
+        "Dune",
+        "Mire"
+      ],
+      [
+        "Surf",
+        "Climb",
+        "Mire"
+      ],
+      [],
+      [
+        "Climb"
+      ],
+      [],
+      [],
+      [],
+      [
+        "Climb"
+      ],
+      [],
+      [
+        "Climb"
+      ],
+      [
+        "Surf"
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+        "Surf"
+      ],
+      [],
+      [],
+      [],
+      [
+        "Surf"
+      ],
+      [],
+      [],
+      [],
+      [
+        "Climb"
+      ],
+      [
+        "Surf"
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ]
+  },
   "chapter_two_location_embedded_images": 26,
   "locations_chapter_one": [
     [
@@ -1658,9 +3089,11 @@
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
     "hardware/esp32/firmware/web/wasm_main.cpp": "4d8e59eaada78bafa87fe4339a435cbd2d0eb4795bd6ab10685f9e1013229998",
     "docs/breeding-guide/catalog.py": "7f26215e9cf2ee51cb40880dc0d4027d5296455d70bd447d6968fbf06d6d886d",
-    "docs/breeding-guide/build.py": "2839b8c18548bbb1bdf9435ca41486d643f7d150e455765f2d3e513b317b5bb4",
-    "docs/breeding-guide/check.py": "2dc9b023f0f84b7dc9d0c531100c5093ff522ab22e93c03c0a8dbe9c53c7f52d",
+    "docs/breeding-guide/build.py": "931c987b0812b43bcabf7ed66a975c78d989e8db11b08d4be088ed8619912e4f",
+    "docs/breeding-guide/check.py": "5426333d386607615bdd147d44e929cfe453c5e7f270fb69a02a356dfff48f8e",
+    "docs/breeding-guide/skills_pages.py": "f77f3fbc0acedd8564856af6e49b79da11044246d13daaec4a794a11a48bd361",
     "docs/breeding-guide/capture.py": "01b91b5d8ade93093bc57314d6e50fa8e2352d77f61347dccc8fffb259137a92",
+    "docs/breeding-guide/skill_reference.py": "f164daa74532810e452b6669d5cf1ae3ff924424ab47c091eda7064896433550",
     "docs/breeding-guide/locations.py": "77f4d5e4bc11f67a71d6d14053f77e4fe7c9269c537ad762ce5565decd23564a",
     "docs/breeding-guide/capture.cpp": "6ae7886f8edb9303b47c4c5e10c16f0a92ee2485da7440339f44fd03fb7dd9fe",
     "docs/breeding-guide/profiles/25-color.png": "da64b9693033f5ab5da7bc59fe5c8a5cfd22fb6e9bd0a3bd6c6cebebab2b5461",
@@ -1786,6 +3219,6 @@
     "docs/breeding-guide/profiles/provenance.json": "d80662acfd3f97025801caacd9e0e0918c90df84a270e20408c20212e60a3499",
     "docs/breeding-guide/profiles/manifest.json": "4787301c451d2cb109d87fa9f8eb9d2fea0637c90feee16c07127c90b14404bf"
   },
-  "pdf_sha256": "adce7662feff1ec8dc07fee006f535441ff3bbfec626bfc88fe072f76bc70a80",
+  "pdf_sha256": "3511ad0b0c3fdaf2165ff2c6f67e947750f6e6928b3a94c673dbe57605fe14cd",
   "no_player_data_accessed": true
 }

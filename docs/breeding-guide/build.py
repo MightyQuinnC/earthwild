@@ -9,12 +9,14 @@ from pypdf import PdfReader
 import pypdfium2 as pdfium
 from catalog import catalog
 from locations import C1,chapter_locations
-from check import HERE,PDF,RECORD,current_inputs,current_version
+from check import HERE,PDF,RECORD,GUIDE_PAGES,current_inputs,current_version
+from skill_reference import skill_reference
+from skills_pages import render_skill_pages
 
 PETS,RECIPES,RARE=catalog();VERSION=current_version()
 INK,MUTED,GOLD,PALE,LINE,CREAM=map(HexColor,['#193c36','#526c61','#a7772f','#edf3e9','#d3dfd4','#fff7e7'])
 C=canvas.Canvas(str(PDF),pagesize=(612,792),pageCompression=1)
-C.setTitle('EarthWild - Quick Breeding Guide');C.setAuthor('EarthWild')
+C.setTitle('EarthWild - Quick Breeding and Skills Guide');C.setAuthor('EarthWild')
 DRAWN_PORTRAITS=[]
 CHOICES=[]
 for p in PETS:
@@ -50,6 +52,7 @@ def operators(y):
     p=C.beginPath();p.moveTo(405,y);p.lineTo(399,y+4);p.lineTo(399,y-4);p.close();C.setFillColor(MUTED);C.drawPath(p,fill=1,stroke=0)
 
 def header(title,intro,page,columns=None):
+    C.bookmarkPage('page-'+str(page));C.addOutlineEntry(title,'page-'+str(page),level=0,closed=False)
     C.setFillColor(INK);C.rect(0,750,612,42,fill=1,stroke=0);text(34,765,'EARTHWILD',18,True,HexColor('#f4ebc9'))
     C.setFont('Helvetica',9);C.setFillColor(white);C.drawRightString(578,767,f'QUICK BREEDING  |  SD {VERSION}')
     text(34,720,title,22,True);assert para(34,706,544,intro,10,13)<=40
@@ -60,7 +63,7 @@ def header(title,intro,page,columns=None):
     for x,s in (columns if columns is not None else [(128,'PARENT A'),(306,'PARENT B'),(484,'OFFSPRING')]):
         C.setFillColor(MUTED);C.setFont('Helvetica-Bold',7.8);C.drawCentredString(x,631,s)
     text(34,23,'Adult portraits shown. Eggs hatch as Baby Lv 1. Recipe spoilers.',8,color=MUTED)
-    C.setFont('Helvetica',8);C.drawRightString(578,23,f'{page} / 7')
+    C.setFont('Helvetica',8);C.drawRightString(578,23,f'{page} / {GUIDE_PAGES}')
 
 def row(top,recipe,n,height=74,size=44):
     C.setFillColor(PALE if n%2 else HexColor('#f7f8f1'));C.roundRect(34,top-height,544,height-2,5,fill=1,stroke=0);text(44,top-13,f'{n:02}',7.5,True,MUTED)
@@ -123,9 +126,12 @@ for r,areas in enumerate(CHAPTER_LOCATIONS):
             if i==a['boss']:
                 C.setFillColor(GOLD);C.setFont('Helvetica-Bold',7);C.drawCentredString(cx,top-91,'GUARDIAN')
 note(158,'<b>Magic Stable / breeding / nursery / blessing:</b> return to your landing base (4,7) and install the stable after clearing the first settlement: Driftwake Anchorage on the moon, or Sunspool Reef under the sea.<br/><b>Directions:</b> the area labels give settlement coordinates; the trail ranges give the encounter zone. Original-world coordinates do not carry over. Side paths may require Climb or Surf.<br/><b>Final guardians:</b> Orrastra and Thaloryn are catchable story encounters at (4,0), not members of the random wild pools. Complete the approach and return for rematches until recruited.',108)
-C.showPage();C.save()
+C.showPage()
+SKILLS=skill_reference()
+render_skill_pages(globals(),SKILLS)
+C.save()
 
-reader=PdfReader(PDF);assert len(reader.pages)==7
+reader=PdfReader(PDF);assert len(reader.pages)==GUIDE_PAGES
 for p in reader.pages:assert tuple(float(x) for x in p.mediabox)==(0,0,612,792)
 all_text='\n'.join(p.extract_text() for p in reader.pages)
 for r in RECIPES+RARE+[(38,56,58),(0,0,21)]:
@@ -139,8 +145,12 @@ assert chapter_two_portraits==expected_chapter_two
 assert len(reader.pages[6].images)==len(expected_chapter_two)
 assert all(p['mode']=='color' for p in DRAWN_PORTRAITS if p['page']==7)
 assert {p['id'] for p in DRAWN_PORTRAITS}==set(range(len(PETS)))
+for skill in SKILLS['spells']+SKILLS['passives']:
+    assert skill['name'] in all_text
+for page,ids in [(11,set(range(22))),(12,set(range(22,40))),(13,set(range(40,59)))]:
+    assert {p['id'] for p in DRAWN_PORTRAITS if p['page']==page}==ids
 preview=HERE/'.preview';preview.mkdir(exist_ok=True)
 doc=pdfium.PdfDocument(PDF)
 for j,p in enumerate(doc):p.render(scale=1.5).to_pil().save(preview/f'page-{j+1}.png')
-record=dict(version=VERSION,pages=7,page_points=[612,792],ordinary_chapter_one_recipes=RECIPES[:-1],chapter_two_recipes=RARE,special_recipes=[s[0] for s in SPECIALS],portrait_choices=CHOICES,drawn_portraits=DRAWN_PORTRAITS,chapter_two_location_embedded_images=len(reader.pages[6].images),locations_chapter_one=C1,locations_chapter_two=CHAPTER_LOCATIONS,inputs_sha256=current_inputs(),pdf_sha256=hashlib.sha256(PDF.read_bytes()).hexdigest(),no_player_data_accessed=True)
-RECORD.write_text(json.dumps(record,indent=2)+'\n');print(PDF);print('PASS seven Letter pages, 27 formulas / goals and all 36 catchable species locations; all pages rendered for review.')
+record=dict(version=VERSION,pages=GUIDE_PAGES,page_points=[612,792],ordinary_chapter_one_recipes=RECIPES[:-1],chapter_two_recipes=RARE,special_recipes=[s[0] for s in SPECIALS],portrait_choices=CHOICES,drawn_portraits=DRAWN_PORTRAITS,skills=SKILLS,chapter_two_location_embedded_images=len(reader.pages[6].images),locations_chapter_one=C1,locations_chapter_two=CHAPTER_LOCATIONS,inputs_sha256=current_inputs(),pdf_sha256=hashlib.sha256(PDF.read_bytes()).hexdigest(),no_player_data_accessed=True)
+RECORD.write_text(json.dumps(record,indent=2)+'\n');print(PDF);print('PASS 13 Letter pages, breeding/locations/skill definitions and all59 natural loadouts; all pages rendered for review.')
