@@ -270,7 +270,7 @@ enum class Command {
   BirthdayClose,
   BirthdayShare,
   HearthGate, HearthCottage, TownWreckTap, TownHallTap,
-  BirthdayScroll, EncounterPause, LevelNext, LevelDismiss, BattleAuto, RideToggle, WatchFaceOpen, ShowcaseOpen, ShowcaseNext, BoostInfo
+  BirthdayScroll, EncounterPause, LevelNext, LevelDismiss, BattleAuto, RideToggle, WatchFaceOpen, ShowcaseOpen, ShowcaseNext, BoostInfo, ArrowNavigate
 };
 enum class SetupStep : unsigned char { Wifi, Profile, Name, Date, Time, Zone, Dst, Sleep, Wake, Birthday, Sound, Ready };
 enum class SetupField : unsigned char {
@@ -307,7 +307,7 @@ struct Context {
   UiPerformance performance{};
   LevelProgress levels{};bool levelSkillsPage=false;
   unsigned renderGeneration=0;
-  bool inputPending=false,ioBusy=false;
+  bool inputPending=false,ioBusy=false,pendingFromIo=false;
   bool gestureClaimed=false;lv_indev_t* gestureInput=nullptr;
   Binding pendingInput{};unsigned pendingGeneration=0;std::uint64_t pendingAt=0;
   std::uint32_t encounterTouchId=0,pendingEventId=0,battleTouchId=0,pendingBattleStartId=0,waitingBattleId=0;
@@ -460,6 +460,7 @@ struct Context {
   unsigned journalPage = 0;
   unsigned settingsPage = 0;
   unsigned brightnessDraft=50,brightnessOriginal=50;bool displaySoundDraft=true;
+  lv_obj_t* navigationDock=nullptr;lv_obj_t* navigationViewport=nullptr;std::array<lv_obj_t*,4> navigationButtons{};
   unsigned contentPages=1; int contentStride=1; lv_obj_t* pageLabel=nullptr;
   unsigned greetingUntil = 0;
   unsigned reactionUntil = 0;
@@ -634,14 +635,31 @@ std::uint64_t ui_microseconds(){return g.hooks.monotonic_us?g.hooks.monotonic_us
 void high_water(std::uint32_t& value,std::uint64_t elapsed){value=std::max(value,static_cast<std::uint32_t>(std::min<std::uint64_t>(elapsed,0xffffffffu)));}
 struct RenderTiming {std::uint64_t start=ui_microseconds();~RenderTiming(){high_water(g.performance.maxRenderUs,ui_microseconds()-start);}};
 void command(Command, int, int);
+bool navigation_surface();
+bool panel_content_paged();
+void draw_navigation();
+void refresh_navigation();
+bool navigation_command(Command,int,int);
 int map_view_height();
+bool safe_navigation_command(Command c,int a){
+ if(!g.s||!g.displayAwake||g.setupActive||opening_active()||g.s->battle.phase!=BattlePhase::None||g.s->event.type!=EncounterType::None||g.s->pendingRecruitId||g.growthUntil||g.levels.count||g.resetConfirm||g.restConfirm)return false;
+ switch(c){
+ case Command::Navigate:return a>=0&&a<=4;
+ case Command::ArrowNavigate:case Command::MonsterPage:case Command::ShowcaseNext:case Command::ShowcaseOpen:case Command::WatchFaceOpen:
+ case Command::WifiPage:case Command::QuestTab:case Command::JournalChapter:return true;
+ case Command::Open:{const auto panel=static_cast<Panel>(a);return panel==Panel::Bag||panel==Panel::Book||panel==Panel::Map||panel==Panel::Settings||panel==Panel::Quests||panel==Panel::Roster||panel==Panel::Monster||panel==Panel::MapInfo||panel==Panel::Journal||panel==Panel::HearthGuide||panel==Panel::Cookbook||panel==Panel::BirthdayAlbum||panel==Panel::BoostInfo||panel==Panel::Diagnostics||panel==Panel::Abilities;}
+ case Command::Back:case Command::Close:return g.panel!=Panel::None&&g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::Display&&g.panel!=Panel::Nearby&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LevelUp&&g.panel!=Panel::BattleRewards&&g.panel!=Panel::Birthday;
+ case Command::TextNext:return panel_content_paged()&&g.contentPages>1;
+ default:return false;
+ }
+}
 void input_command(Command c,int a=0,int b=0,Panel owner=g.panel){
- if(g.ioBusy)return;
- if(!g.hooks.responsive_input){command(c,a,b);return;}
+ if(g.ioBusy&&!safe_navigation_command(c,a))return;
+ if(!g.hooks.responsive_input&&!g.ioBusy){command(c,a,b);return;}
  if(g.inputPending)return; // One accepted action; no double-buy/queued stale taps.
  g.pendingEventId=owner==Panel::Event?g.s->event.id:0;
  g.pendingBattleStartId=(c==Command::BattleChoose||c==Command::Interact)&&owner==Panel::None&&g.waitingBattleId==g.s->battle.id?g.waitingBattleId:0;
- g.pendingInput={c,a,b,owner};g.pendingGeneration=g.renderGeneration;g.pendingAt=ui_microseconds();g.inputPending=true;
+ g.pendingFromIo=g.ioBusy;g.pendingInput={c,a,b,owner};g.pendingGeneration=g.renderGeneration;g.pendingAt=ui_microseconds();g.inputPending=true;
 }
 unsigned compatibility_score(unsigned,unsigned);
 void leave_opening_room();
@@ -663,7 +681,7 @@ bool claim_gesture(lv_indev_t* input){
 }
 void event(lv_event_t *e) {
   const auto started=ui_microseconds();
-  if(g.ioBusy)return;
+  if(g.ioBusy){const auto* binding=static_cast<const Binding*>(lv_event_get_user_data(e));if(!binding||!safe_navigation_command(binding->command,binding->a))return;}
   if(lv_event_get_code(e)==LV_EVENT_CLICKED&&g.gestureClaimed&&lv_event_get_indev(e)==g.gestureInput)return;
   if(g.panel==Panel::Map&&g.mapDragging&&lv_event_get_code(e)==LV_EVENT_CLICKED){
     auto* target=static_cast<lv_obj_t*>(lv_event_get_current_target(e));
@@ -1180,6 +1198,7 @@ void draw_bars() {
     }
   }
   if(party_sleeping())for(unsigned i=0;i<3;++i)lv_obj_add_state(lv_obj_get_child(top,i),LV_STATE_DISABLED);
+  if(navigation_surface())return;
   auto *bottom = box(g.root, 0, BOTTOM, W, H - BOTTOM, Ink);g.footerBar=bottom;
   auto *clock = icon_button(bottom, Icon::Compass, 5, 7, Command::WatchFaceOpen);
   auto *tent = icon_button(bottom, Icon::Tent, 97, 7, Command::Camp, !g.s->world.camp);
@@ -1840,7 +1859,7 @@ void draw_passives(lv_obj_t *p, int y) {
   label(p, text, 8, y, 310);
 }
 void draw_team_stats(lv_obj_t* p){
- const auto* m=selected();if(!m)return;draw_stat_profile(p);char text[48];std::snprintf(text,sizeof(text),"XP %u",m->xp);label(p,text,8,210,312);draw_passives(p,232);
+ const auto* m=selected();if(!m)return;draw_stat_profile(p);char text[48];std::snprintf(text,sizeof(text),"XP %u",m->xp);label(p,text,8,200,312);draw_passives(p,224);
 }
 void draw_care_meters(lv_obj_t* p){
  const auto* m=selected();if(!m)return;draw_monster_heading(p);const auto c=careMeters(*m);
@@ -2497,8 +2516,8 @@ bool draw_managed_wifi(lv_obj_t* p){
   const unsigned pages=std::max(1u,(g.wifiSaved.count+2u)/3u);g.wifiPage=std::min(g.wifiPage,pages-1);
   if(!g.wifiSaved.count)label(p,"No saved networks. Add one or scan.",4,10,312);
   for(unsigned i=g.wifiPage*3;i<g.wifiSaved.count&&i<(g.wifiPage+1)*3;++i){const auto& row=g.wifiSaved.rows[i];char text[96];std::snprintf(text,sizeof(text),"%s\n%s%s",row.ssid,row.preferred?"Preferred":"Saved",row.hidden?" | Hidden":"");auto* item=button(p,text,0,(i%3)*72,324,64,Command::WifiSavedSelect,i);lv_obj_set_style_text_font(lv_obj_get_child(item,0),&lv_font_montserrat_14,0);}
-  char text[32];std::snprintf(text,sizeof(text),"Saved %u / %u",g.wifiPage+1,pages);label(p,text,88,270,156,Mint);
-  if(pages>1){button(p,"Prev",0,250,78,52,Command::WifiPage,-1);button(p,"Next",246,250,78,52,Command::WifiPage,1);}return true;
+  char text[32];std::snprintf(text,sizeof(text),"Saved %u / %u",g.wifiPage+1,pages);label(p,text,88,258,156,Mint);
+  return true;
  }
  if(g.wifiView==2||g.wifiView==3){
   if(g.wifiSelected>=g.wifiSaved.count){g.wifiView=1;g.dirty=true;return true;}
@@ -2543,11 +2562,11 @@ void draw_wifi(lv_obj_t *p) {
     g.wifiScan=g.hooks.wifi_scan_status();
     button(p,g.wifiScan.scanning?"Scanning...":"Scan again",0,0,158,52,Command::WifiScan);
     button(p,"Type name",166,0,158,52,Command::WifiManual);
-    auto* list=box(p,0,60,328,250,Ink);lv_obj_add_flag(list,LV_OBJ_FLAG_CLICKABLE);
+    auto* list=box(p,0,60,328,228,Ink);lv_obj_add_flag(list,LV_OBJ_FLAG_CLICKABLE);
     lv_obj_remove_flag(list,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(list,LV_DIR_NONE);
     lv_obj_remove_flag(list,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_add_event_cb(list,wifi_gesture,LV_EVENT_GESTURE,nullptr);
     const unsigned pages=std::max(1u,(g.wifiScan.count+2u)/3u);g.wifiPage=std::min(g.wifiPage,pages-1);
-    char page[32];std::snprintf(page,sizeof(page),"Networks %u / %u",g.wifiPage+1,pages);label(list,page,4,218,310,Mint);
+    char page[32];std::snprintf(page,sizeof(page),"Networks %u / %u",g.wifiPage+1,pages);label(list,page,4,206,310,Mint);
     if(!g.wifiScan.count)label(list,g.wifiScan.scanning?"Finding networks...":g.wifiScan.failed?"Scan failed. Try again.":"No networks found.",8,16,308);
     for(unsigned i=g.wifiPage*3;i<g.wifiScan.count&&i<(g.wifiPage+1)*3;++i){
       const auto& row=g.wifiScan.rows[i];char text[100];
@@ -2611,12 +2630,12 @@ void draw_wifi_screen(bool setup = false) {
   lv_obj_set_height(g.wifiStatus, 24);
   lv_label_set_long_mode(g.wifiStatus, LV_LABEL_LONG_CLIP);
   update_wifi_status();
-  auto *body = box(g.root, 20, 78, 328, 312, Ink);
+  auto *body = box(g.root, 20, 78, 328, navigation_surface()?296:312, Ink);
   draw_wifi(body);
   if (setup) {
     /* Physical B supplies Back. */
-    auto *next = button(g.root, g.hooks.wifi_setup_available ? "Not now" : "Continue", 5, 395,
-                        152, 44, Command::SetupNext);
+    auto *next = button(g.root, g.hooks.wifi_setup_available ? "Not now" : "Continue", navigation_surface()?218:5, navigation_surface()?8:395,
+                        navigation_surface()?130:152, 44, Command::SetupNext);
     g.wifiNextLabel = lv_obj_get_child(next, 0);
     update_wifi_status();
   }
@@ -2970,25 +2989,32 @@ bool draw_birthday_content(lv_obj_t *canvas, std::uint32_t offset, bool exportTi
   lv_obj_set_style_text_align(wish, LV_TEXT_ALIGN_CENTER, 0);
   return true;
 }
+void birthday_scroll_event(lv_event_t*){
+ if(g.ioBusy||g.birthdayExport||!g.birthdayViewport)return;
+ const auto height=std::min<unsigned>(g.birthdayHeight,lv_obj_get_height(g.birthdayViewport));
+ const auto offset=std::min<unsigned>(g.birthdayHeight-height,std::max<int>(0,lv_obj_get_scroll_y(g.birthdayViewport)));
+ if(offset!=g.birthdayOffset){g.birthdayOffset=offset;g.dirty=true;}
+}
 void draw_birthday() {
   box(g.root, 0, 0, W, H, Ink);
-  auto *viewport = box(g.root, 0, 0, 368, 400, 0x17352f);
+  const int liveHeight=g.birthdayExport?400:g.hooks.share_birthday_card?326:374;
+  auto *viewport = box(g.root, 0, 0, 368, liveHeight, 0x17352f);
   g.birthdayViewport = viewport;
   const unsigned offset = g.birthdayExport ? g.birthdayExportOffset : g.birthdayOffset;
   auto *canvas = box(viewport, 0, 0, 368, g.birthdayExport ? 400 : g.birthdayHeight, 0x17352f);
   g.birthdayCanvas = canvas;
   g.birthdayRenderOk = draw_birthday_content(canvas, offset, g.birthdayExport);
-  if (!g.birthdayExport && g.birthdayHeight > 400) {
+  if (!g.birthdayExport && g.birthdayHeight > unsigned(liveHeight)) {
     lv_obj_add_flag(viewport, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_scroll_dir(viewport, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(viewport, LV_SCROLLBAR_MODE_AUTO);
     lv_obj_scroll_to_y(viewport, g.birthdayOffset, LV_ANIM_OFF);
-    bind(viewport, Command::BirthdayScroll, 0, 0, LV_EVENT_SCROLL);
+    lv_obj_add_event_cb(viewport,birthday_scroll_event,LV_EVENT_SCROLL,nullptr);
   }
   // Physical B closes the card.
   g.birthdayShareButton = nullptr;
-  if (g.hooks.share_birthday_card) {
-    g.birthdayShareButton = button(g.root, "Save PNG", 5, 402, 152, 40, Command::BirthdayShare);
+  if (g.hooks.share_birthday_card && !g.birthdayExport) {
+    g.birthdayShareButton = button(g.root, "Save PNG", 108, 330, 152, 44, Command::BirthdayShare);
     if (!g.birthdayRenderOk)
       lv_obj_add_state(g.birthdayShareButton, LV_STATE_DISABLED);
   }
@@ -2998,13 +3024,13 @@ void draw_settings(lv_obj_t* p) {
   label(p,page,4,0,320,Mint);
   const SetupStep steps[]={SetupStep::Name,SetupStep::Date,SetupStep::Time,SetupStep::Zone,SetupStep::Dst,SetupStep::Sleep,SetupStep::Wake,SetupStep::Sound};
   const char* names[]={"Player name","Today's date","Time / AM / PM","Time zone","Daylight saving","Bedtime","Wake-up time","Sound"};
-  for(unsigned row=0;row<4;++row){const unsigned option=g.settingsPage*4+row;const int y=32+row*56;
-    if(option==0)button(p,"Wi-Fi",3,y,320,50,Command::Open,static_cast<int>(Panel::Wifi));
-    else if(option==8)button(p,"Brightness & sound",3,y,320,50,Command::Open,static_cast<int>(Panel::Display));
-    else if(option<=8)button(p,names[option-1],3,y,320,50,Command::SetupEdit,static_cast<int>(steps[option-1]));
-    else if(option==9)button(p,"Updates",3,y,320,50,Command::Open,static_cast<int>(Panel::Updates),0,g.hooks.update_available&&g.hooks.update_available());
-    else if(option==10)button(p,"Device information",3,y,320,50,Command::Open,static_cast<int>(Panel::Diagnostics));
-    else if(option==11)button(p,"Reset Game",3,y,320,50,Command::ResetGame);
+  for(unsigned row=0;row<4;++row){const unsigned option=g.settingsPage*4+row;const int y=30+row*54;
+    if(option==0)button(p,"Wi-Fi",3,y,320,48,Command::Open,static_cast<int>(Panel::Wifi));
+    else if(option==8)button(p,"Brightness & sound",3,y,320,48,Command::Open,static_cast<int>(Panel::Display));
+    else if(option<=8)button(p,names[option-1],3,y,320,48,Command::SetupEdit,static_cast<int>(steps[option-1]));
+    else if(option==9)button(p,"Updates",3,y,320,48,Command::Open,static_cast<int>(Panel::Updates),0,g.hooks.update_available&&g.hooks.update_available());
+    else if(option==10)button(p,"Device information",3,y,320,48,Command::Open,static_cast<int>(Panel::Diagnostics));
+    else if(option==11)button(p,"Reset Game",3,y,320,48,Command::ResetGame);
   }
 }
 void draw_journal(lv_obj_t *p) {
@@ -3186,7 +3212,7 @@ void draw_shop_amount(lv_obj_t* p){
 }
 void draw_lark_map(lv_obj_t* p){
  label(p,"Drag map. X = cannot travel",4,0,320,Mint);
- auto* viewport=map_viewport(p,4,28,320,212);
+ auto* viewport=map_viewport(p,4,28,320,212);g.navigationViewport=viewport;
  lv_obj_add_flag(viewport,LV_OBJ_FLAG_SCROLLABLE);
  for(unsigned cell=0;cell<81;++cell)draw_map_tile(viewport,cell,48,true);
  lv_obj_update_layout(viewport);lv_obj_scroll_to(viewport,std::max(0,int(g.s->world.x)*48-138),std::max(0,int(g.s->world.y)*48-84),LV_ANIM_OFF);
@@ -3672,6 +3698,7 @@ const char* dialogue_page(const char* text,unsigned start,int width,int height,u
 }
 #include "chapter_two_ui.inc"
 #include "companion_showcase.inc"
+#include "arrow_navigation.inc"
 void draw_panel() {
   if(g.panel==Panel::Map){
     g.petCount=0;auto* p=box(g.root,0,TOP,W,SCENE_H,Dark);g.body=p;draw_map(p);
@@ -3856,11 +3883,11 @@ void draw_panel() {
     break;
   }
   case Panel::HearthGuide:{
-    const char* titles[]={"Welcome home","Top buttons","Bottom buttons","Heading north","Living companions","A good night's sleep","Your kitchen"};
+    const char* titles[]={"Welcome home","Top buttons","Bottom controls","Heading north","Living companions","A good night's sleep","Your kitchen"};
     const char* lessons[]={
       "I'll tend the stable while you explore. Your cottage has a bed, kitchen, chest and Monster Dex at the desk. Come home whenever you like.",
       "The four top buttons open your monster team, item bag, quests and Settings. Start with your team to check how your companions are doing.",
-      "Bottom buttons: clock, tent, map and team showcase. Swipe the showcase to see each friend. The right-edge A/B tabs mark the side keys: tap A to interact and B to go back.",
+      "Adventure bottom: clock, tent, map and team showcase. Menus use arrows: left/right turn pages; up/down browse monsters or move the map view. Grey arrows are inactive. Swipes still work. Side A interacts; B goes back. A/B edge tabs mark those keys.",
       "I've heard of something north. Open the globe map and choose North. Leave town, then walk to follow that road.",
       "Tap a companion for care. Feed, groom or play. Hold the A/TALK side key for two seconds; wait for the ready beep or vibration, then speak. Release to finish. Try asking, Are you hungry?",
       "Your bed and outdoor camps are safe places to rest. Six hours restores health and magic. Use A to wake your team, then B to pack up an outdoor camp.",
@@ -4156,14 +4183,13 @@ void draw_panel() {
     lv_obj_remove_flag(outer, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(outer, quest_gesture, LV_EVENT_GESTURE, nullptr);
   }
-  const bool paged=!(g.panel==Panel::Abilities&&selected()&&selected()->activeCount>kEquippedSpellLimit)&&g.panel!=Panel::ChapterProject&&g.panel!=Panel::ChapterPassenger&&g.panel!=Panel::ChapterBase&&g.panel!=Panel::ChapterNursery&&g.panel!=Panel::ChapterStory&&g.panel!=Panel::Care&&g.panel!=Panel::BreedingGifts&&g.panel!=Panel::Nearby&&g.panel!=Panel::Monster&&g.panel!=Panel::Map&&g.panel!=Panel::Settings&&g.panel!=Panel::Bag&&g.panel!=Panel::Wifi&&
-    g.panel!=Panel::LevelUp&&g.panel!=Panel::BattleRewards&&g.panel!=Panel::SpellDecision&&g.panel!=Panel::Eating&&g.panel!=Panel::Playtime&&g.panel!=Panel::TravelerShow&&g.panel!=Panel::ShopAmount&&g.panel!=Panel::LarkMap&&g.panel!=Panel::LarkConfirm&&g.panel!=Panel::Event&&g.panel!=Panel::Berry&&g.panel!=Panel::Memory&&g.panel!=Panel::Birthday&&g.panel!=Panel::Dialogue&&
-    !(g.teamPetView&&(g.panel==Panel::Care||g.panel==Panel::Monster));
+  const bool paged=panel_content_paged();
   g.contentPages=1;g.pageLabel=nullptr;
   if(paged){paginate_content(p);
     if(g.panel!=Panel::Journal&&g.panel!=Panel::HearthGuide&&g.panel!=Panel::BagItems){lv_obj_add_flag(p,LV_OBJ_FLAG_CLICKABLE);bind(p,Command::TextNext);}
     if(g.panel!=Panel::Journal&&g.panel!=Panel::Quests){auto* outer=lv_obj_get_parent(p);lv_obj_remove_flag(outer,LV_OBJ_FLAG_GESTURE_BUBBLE);lv_obj_add_event_cb(outer,content_gesture,LV_EVENT_GESTURE,nullptr);}
   }
+  if(arrow_surface()==ArrowSurface::Scroll){g.navigationViewport=p;lv_obj_add_flag(p,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(p,LV_DIR_VER);}
   lv_obj_update_layout(p);
   lv_obj_scroll_to_y(p, g.bodyScroll, LV_ANIM_OFF);
   if (g.mapViewport) {
@@ -4545,11 +4571,12 @@ void render() {
   g.playerNameInput = g.playerNameKeyboard = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
+  g.navigationDock=g.navigationViewport=nullptr;g.navigationButtons.fill(nullptr);
   g.headerBar=g.footerBar=nullptr;
   g.wifiSsid = g.wifiPassword = g.wifiStatus = g.wifiNextLabel = g.wifiErrorLabel = g.wifiKeyboard = nullptr;g.artworkStatusLabel=nullptr;
   if(!g.titleDismissed){draw_title();return;}
   if (g.setupActive) {
-    draw_setup();draw_side_tabs();
+    draw_setup();draw_navigation();draw_side_tabs();
     g.observed = *g.s;
     g.observedValid = true;
     return;
@@ -4557,13 +4584,13 @@ void render() {
   if(opening_cinematic()){draw_opening();return;}
   if(opening_active()&&opening_phase()==4&&g.openingRendered!=4)begin_opening_room();
   if (g.panel == Panel::Birthday) {
-    draw_birthday();draw_side_tabs();
+    draw_birthday();draw_navigation();draw_side_tabs();
     g.observed = *g.s;
     g.observedValid = true;
     return;
   }
   if (g.panel == Panel::Wifi) {
-    draw_wifi_screen();draw_side_tabs();
+    draw_wifi_screen();draw_navigation();draw_side_tabs();
     g.observed = *g.s;
     g.observedValid = true;
     return;
@@ -4597,7 +4624,7 @@ void render() {
   }
   if(!any_battle()&&(g.panel==Panel::WatchFace||g.panel==Panel::Showcase)){
     if(g.panel==Panel::WatchFace)draw_watch_face();else draw_showcase();
-    draw_side_tabs();lv_obj_invalidate(g.root);g.renderedPanel=g.panel;return;
+    draw_navigation();draw_side_tabs();lv_obj_invalidate(g.root);g.renderedPanel=g.panel;return;
   }
   if (any_battle())
     draw_battle();
@@ -4619,6 +4646,7 @@ void render() {
   }
   if(!any_battle()&&g.scene)chapter_search_button();
   draw_panel();
+  draw_navigation();
   if(!any_battle()){if(g.headerBar)lv_obj_move_foreground(g.headerBar);if(g.footerBar)lv_obj_move_foreground(g.footerBar);}
   // Keep the exploration HUD above the scene without moving its touch targets.
   if (!any_battle() && g.panel == Panel::None) {
@@ -4996,6 +5024,7 @@ void command(Command c, int a, int b) {
     return;
   if (g.resetConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
   if (g.restConfirm && c != Command::Interact && c != Command::Back && c != Command::Close) return;
+  if(navigation_command(c,a,b))return;
   if(showcase_command(c,a,b))return;
   const bool battleCommand=c==Command::BattleAttack||c==Command::BattleSpell||c==Command::BattleItem||c==Command::BattleTarget||c==Command::BattleRun;
   (void)battleCommand; // Spell art never locks the command buttons.
@@ -5679,7 +5708,7 @@ void command(Command c, int a, int b) {
     break;
   case Command::BirthdayScroll:
     if (g.birthdayViewport && g.birthdayCanvas && !g.birthdayExport) {
-      g.birthdayOffset = std::min<std::uint32_t>(g.birthdayHeight - 400,
+      g.birthdayOffset = std::min<std::uint32_t>(g.birthdayHeight - std::min<unsigned>(g.birthdayHeight,lv_obj_get_height(g.birthdayViewport)),
                                                  static_cast<std::uint32_t>(std::max<std::int32_t>(
                                                      0, lv_obj_get_scroll_y(g.birthdayViewport))));
       g.birthdayRenderOk = draw_birthday_content(g.birthdayCanvas, g.birthdayOffset, false);
@@ -6233,7 +6262,7 @@ void hw_ui_init(State *state, UiHooks hooks) {
   static_assert(std::is_trivially_destructible<Context>::value, "Review context resource cleanup before changing initialization.");
   ::new (static_cast<void *>(&g)) Context{}; // No large stack temporary on the MCU.
   g.s = state;
-  for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){if(auto* timer=lv_indev_get_read_timer(input))lv_timer_set_period(timer,10);lv_indev_set_scroll_limit(input,20);input->gesture_limit=32;input->gesture_min_velocity=3;}
+  for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER){if(auto* timer=lv_indev_get_read_timer(input))lv_timer_set_period(timer,10);lv_indev_set_scroll_limit(input,20);input->gesture_limit=32;input->gesture_min_velocity=0;}
   if(state&&state->world.inTown&&(innSecondsRemaining(*state)||innOvernightResting(*state))){g.innRoom=true;g.houseReturn={5,3};}
   if(state&&state->settings.setupComplete&&atHome(*state)&&state->world.inTown){g.homeTown=g.homeRoom=true;g.player={3,5};g.followers[0]={2,5};g.followers[1]={1,5};g.followers[2]={2,4};g.town=-2;}
   if(state&&state->partyCount)g.selected=state->party[featuredPartySlot(*state)];
@@ -6412,7 +6441,8 @@ const char* hw_ui_usb_diagnostic_panel(){
 bool hw_ui_encounter_contact_pending(std::uint32_t eventId){return g.s&&eventId&&g.encounterTouchId==eventId&&g.panel==Panel::Event&&g.s->event.id==eventId;}
 bool hw_ui_battle_contact_pending(std::uint32_t battleId){return g.s&&battleId&&g.battleTouchId==battleId&&g.panel==Panel::None&&g.s->battle.id==battleId;}
 bool hw_ui_side_button(bool actionA){
- if(!g.s||!g.root||!g.displayAwake||g.ioBusy||g.inputPending)return false;
+ if(!g.s||!g.root||!g.displayAwake||g.inputPending)return false;
+ if(g.ioBusy&&(actionA||!safe_navigation_command(Command::Back,0)))return false;
  input_command(actionA?Command::Interact:Command::Back);
  return true;
 }
@@ -6427,7 +6457,8 @@ void hw_ui_process_input(){
   const auto paused=dispatch({ActionKind::EngageEvent});if(!paused)hw_ui_notice("Encounter",paused.message);
  }
  if(!g.inputPending)return;
- const auto binding=g.pendingInput;const auto generation=g.pendingGeneration;const auto acceptedAt=g.pendingAt;const auto eventId=g.pendingEventId;const auto battleStartId=g.pendingBattleStartId;g.inputPending=false;
+ const auto binding=g.pendingInput;const bool fromIo=g.pendingFromIo;g.pendingFromIo=false;const auto generation=g.pendingGeneration;const auto acceptedAt=g.pendingAt;const auto eventId=g.pendingEventId;const auto battleStartId=g.pendingBattleStartId;g.inputPending=false;
+ if(fromIo&&!safe_navigation_command(binding.command,binding.a)){++g.performance.stale;return;}
  const bool offerAction=binding.command==Command::TravelerAccept||binding.command==Command::InteractEvent||binding.command==Command::EncounterPause||binding.command==Command::Interact||binding.command==Command::Back||(binding.command==Command::Open&&binding.a==int(Panel::Shop));
  const bool sameOffer=offerAction&&eventId&&binding.owner==Panel::Event&&g.panel==Panel::Event&&g.s->event.id==eventId&&g.s->event.type!=EncounterType::None;
  const bool savedWifiAction=binding.owner==Panel::Wifi&&g.hooks.wifi_saved_networks&&(binding.command==Command::WifiSavedSelect||binding.command==Command::WifiSavedConnect||binding.command==Command::WifiSavedPrefer||binding.command==Command::WifiSavedForget||binding.command==Command::WifiForgetConfirm||binding.command==Command::WifiPasswordEdit);
@@ -6487,6 +6518,7 @@ void hw_ui_tick() {
   if(g.s&&g.goodbyeId==g.s->pendingRecruitId&&g.goodbyeId&&!g.goodbyeReady&&lv_tick_get()-g.goodbyeStart>=6500){g.goodbyeReady=true;g.dirty=true;}
   if (!g.s || !g.displayAwake)
     return;
+  refresh_navigation();
   if(!g.s->sleepy)g.bedtimeNoticed=false;
   if(g.s->sleepy&&!party_sleeping()&&!g.bedtimeNoticed&&g.s->settings.setupComplete&&!g.setupActive&&g.titleDismissed&&g.panel==Panel::None&&!opening_active()){g.bedtimeNoticed=true;char words[128];const auto elapsed=(g.s->wallMinute%1440+1440-g.s->settings.bedMinute)%1440;std::snprintf(words,sizeof(words),"You have %u minutes to reach your bed. Then your companions will sleep wherever you are.",unsigned(elapsed<30?30-elapsed:0));hw_ui_notice("Bedtime",words);}
 
@@ -6683,7 +6715,7 @@ void hw_ui_tick() {
     render();
   bool quickMotion=g.jiggleUntil>now||g.reactionUntil>now||g.walkingUntil>now;
   for(unsigned i=0;i<g.petCount&&!quickMotion;++i)quickMotion=companionIdleMotion(now,i).jiggle;
-  if (now - g.lastPetFrame >= (quickMotion?40u:80u)) {
+  if (!ui_pointer_held()&&!g.inputPending&&now - g.lastPetFrame >= (quickMotion?40u:80u)) {
     g.lastPetFrame = now;
     for (unsigned i = 0; i < g.petCount; ++i) {
       const auto &m = g.s->monsters[g.petIndices[i]];

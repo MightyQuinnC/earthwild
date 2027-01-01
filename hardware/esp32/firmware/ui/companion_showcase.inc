@@ -157,10 +157,10 @@ void draw_showcase() {
   auto* heading = label(canvas, page, 64, 18, W - 128, Mint);
   lv_obj_set_style_text_font(heading, &lv_font_montserrat_18, 0);
   lv_obj_set_style_text_align(heading, LV_TEXT_ALIGN_CENTER, 0);
-  auto* accessories = box(canvas, 56, 421, W - 112, 24, 0x293e42, 4);
+  auto* accessories = box(canvas, 56, 358, W - 112, 18, 0x293e42, 4);
   lv_obj_add_state(accessories, LV_STATE_DISABLED);
   auto* coming = label(accessories, "Accessories: Coming soon", 4, 1, W - 120, 0x899b98);
-  lv_obj_set_style_text_font(coming, &lv_font_montserrat_18, 0);
+  lv_obj_set_style_text_font(coming, &lv_font_montserrat_14, 0);
   lv_obj_set_style_text_align(coming, LV_TEXT_ALIGN_CENTER, 0);
   lv_label_set_long_mode(coming, LV_LABEL_LONG_CLIP);
   if (!count) {
@@ -189,7 +189,7 @@ void draw_showcase() {
   lv_obj_set_style_text_font(subtitle, &lv_font_montserrat_18, 0);
   lv_obj_set_style_text_align(subtitle, LV_TEXT_ALIGN_CENTER, 0);
   lv_label_set_long_mode(subtitle, LV_LABEL_LONG_DOT);
-  auto* portrait = companion_picture(canvas, index, 24, 98, 320);
+  auto* portrait = companion_picture(canvas, index, 54, 98, 260);
   lv_obj_remove_flag(portrait, LV_OBJ_FLAG_CLICKABLE);
   // This deliberately has no PetTap binding. The disabled style placeholder
   // has no command binding either: it cannot accidentally equip or edit.
