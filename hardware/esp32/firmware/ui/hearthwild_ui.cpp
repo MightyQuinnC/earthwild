@@ -453,6 +453,7 @@ struct Context {
   enum class Arrival { None, Interact, ExitTown };
   Arrival arrival = Arrival::None;
   int pathCount = 0, pathCursor = 0, townFocus=-1;
+  bool petMotionWasActive=false;
   unsigned lastWalk = 0, lastAnimation = 0, jiggleUntil = 0, growthUntil = 0, growthStart = 0;
   unsigned char growthSpecies = 0, growthStage = 1;
   unsigned char growthMonster = 0;
@@ -6746,27 +6747,16 @@ void hw_ui_tick() {
   // them mid-swipe resets the input device and can recognize one swipe twice.
   if (g.dirty && !g.petGestureLatched && !ui_pointer_held())
     render();
-  bool quickMotion=g.jiggleUntil>now||g.reactionUntil>now||g.walkingUntil>now;
-  for(unsigned i=0;i<g.petCount&&!quickMotion;++i)quickMotion=companionIdleMotion(now,i).jiggle;
-  if (!ui_pointer_held()&&!g.inputPending&&now - g.lastPetFrame >= (quickMotion?40u:80u)) {
-    g.lastPetFrame = now;
-    for (unsigned i = 0; i < g.petCount; ++i) {
-      const auto &m = g.s->monsters[g.petIndices[i]];
-      const auto idle=companionIdleMotion(now,i);
-      const bool walking=now<g.walkingUntil;
-      const bool jiggle = g.jiggleUntil > now && g.petIndices[i] == g.selected;
-      int angle=m.sleeping?static_cast<int>(std::sin(now*.001+i)*12):idle.angle;
-      double scale=m.sleeping?1+std::sin(now*.002+i)*.008:idle.scale;
-      int lift=m.sleeping?0:idle.lift;
-      if(walking&&!m.sleeping){angle=std::sin(now*.004+i)*12;scale=1+std::sin(now*.004+i)*.014;lift=std::sin(now*.036+i)*5;}
-      if(jiggle)angle=static_cast<int>(std::sin(now*.05)*80);
-      const bool reacting=g.reactionUntil>now&&g.petIndices[i]==g.reactionMonster;
-      if(reacting){
-        if(g.reaction==UiPetExpression::Angry)angle=static_cast<int>(std::sin(now*.06)*45);
-        else if(g.reaction==UiPetExpression::Happy)angle=static_cast<int>(std::sin(now*.025)*20);
-        else angle=0;
-        if(g.reaction==UiPetExpression::Happy)lift=-static_cast<int>(std::abs(std::sin(now*.018))*7);else if(g.reaction==UiPetExpression::Sad)lift=2;else lift=0;
-      }
+  // Only a direct companion tap permits a short movement. Walking, sleep,
+  // care drift, discoveries and voice expressions never start sprite motion.
+  const bool quickMotion=g.jiggleUntil>now;
+  if (!ui_pointer_held()&&!g.inputPending&&(quickMotion||g.petMotionWasActive)&&now-g.lastPetFrame>=(quickMotion?40u:80u)) {
+    g.lastPetFrame=now;g.petMotionWasActive=quickMotion;
+    for(unsigned i=0;i<g.petCount;++i){
+      const auto& m=g.s->monsters[g.petIndices[i]];
+      const bool tapped=quickMotion&&g.petIndices[i]==g.selected&&m.hp&&!m.sleeping&&!m.hibernating;
+      int angle=tapped?static_cast<int>(std::sin(now*.05)*80):0;
+      double scale=1;int lift=0;
       if(!m.hp){angle=0;scale=1;lift=0;}
       auto targetScale=static_cast<unsigned>(g.petScales[i]*scale);
       constrain_mounted_motion(g.petImages[i],g.petScales[i],angle,targetScale,lift);
