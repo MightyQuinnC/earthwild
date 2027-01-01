@@ -1,0 +1,221 @@
+{
+  "version": "0.1.135",
+  "qualification_status": "Published; independent current-watch firmware/VALID selector and115-second healthy boot verified; on-watch SD verification still in progress",
+  "production_code_commit": "7cc2b79b06ebd0d1d04e14e98febf10abb844290",
+  "guide_commit": "81bc4c69783c6344252551719e050f8dcbec0141",
+  "release": {
+    "artwork_preparation": "finish-after-repair-boot",
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 135,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.135-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484",
+    "graphics_index_size": 56,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484.bin",
+    "sha256": "4e54319239d5397d18db524e2858c929a989a11a88fc4e3453ea75f3b717822e",
+    "size": 6123600,
+    "startup_graphics_index_sha256": "539f2630af2c1af2f43a5b0d6eda6b0bdf8e9c19dfb4e793b1175cd8d0756881",
+    "startup_graphics_index_size": 29376,
+    "startup_graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-539f2630af2c1af2f43a5b0d6eda6b0bdf8e9c19dfb4e793b1175cd8d0756881.bin",
+    "storage": "sd",
+    "version": "0.1.135"
+  },
+  "save_compatibility": {
+    "State_bytes": 13888,
+    "Monster_bytes": 128,
+    "schema": 5,
+    "profile_version": 11,
+    "save_formats_changed": false,
+    "frozen_migration_checks": 99,
+    "archive_transaction_checks": 1364,
+    "core_and_archive_sources_identical_to_134": true,
+    "regression_scope": "134 migration/archive/journal checks carried forward for unchanged core"
+  },
+  "automated": {
+    "native_build": "PASS: ESP-IDF5.5.5, esptool4.14.0, USB diagnostics OFF",
+    "firmware_bytes": 6123600,
+    "app_partition_free_bytes": 7507888,
+    "wasm_build": "PASS; browser deployment separate",
+    "release_identity_tests": "6/6 PASS",
+    "touch_startup": {
+      "scenarios": 12,
+      "production_bodies": [
+        "bsp_touch_new",
+        "esp_lcd_touch_new_i2c_cst816s",
+        "esp_lcd_touch_cst816s_del",
+        "esp_lcd_touch_new_i2c_ft5x06",
+        "esp_lcd_touch_ft5x06_del"
+      ],
+      "source_hashes": {
+        "vendor/waveshare__esp32_s3_touch_amoled_2_06/esp32_s3_touch_amoled_2_06.c": "ef0dda3d0962eeb3a6c368c738679f334718a0aae4462d14f718ea4c08d76ec8",
+        "tests/touch_startup_driver_tests.py": "18453f39a8eac4841af886f4167a70b3254ef08c337833cbaea881ec845c7e87",
+        "managed_components/espressif__esp_lcd_touch_cst816s/esp_lcd_touch_cst816s.c": "068ab69e77a9e361e016ecfa361f1a8f6e2f0d2d00c15dea96cac07743a0c94f",
+        "managed_components/espressif__esp_lcd_touch_ft5x06/esp_lcd_touch_ft5x06.c": "70cc85f3f36ceed985133ac4d518d375b95efe3f9c04b915fc5fcdf7a9017989"
+      },
+      "coverage": {
+        "bspScenarios": 12,
+        "controllerTypes": [
+          "CST820B/CST816S at0x15",
+          "FT6146/FT5x06 at0x38"
+        ],
+        "actualProductionBodies": [
+          "bsp_touch_new",
+          "esp_lcd_touch_new_i2c_cst816s",
+          "esp_lcd_touch_cst816s_del",
+          "esp_lcd_touch_new_i2c_ft5x06",
+          "esp_lcd_touch_ft5x06_del"
+        ],
+        "hal": "Fault-injected host I2C/GPIO; physical I/O not exercised",
+        "resources": "Tracked touch allocations, panel IO allocations and interrupt GPIO cleanup; zero outstanding handles on every failed scenario and after successful teardown",
+        "sanitizer": "UndefinedBehaviorSanitizer PASS",
+        "optionalAddressSanitizer": "Not qualified on this Mac: attempted --asan aborts in sanitizer_malloc_mac initialization before main; no ASan pass claimed",
+        "maximumResetPasses": 3,
+        "totalResetDelayMillisecondsAllFail": 420
+      },
+      "result": "PASS; source fingerprints independently matched"
+    },
+    "touch_wake": "PASS actual board IRQ coalescing, no asleep LVGL work, held wake suppressed until release, next tap delivered, original awake IRQ preserved, no touch read polling while asleep",
+    "original_installer_tests": "14/14 normal and14/14 optimized",
+    "post_incident_owner_local_tests": "18/18 normal and18/18 with python-O; actual SDK disconnect loop proves no reconnect/retry and identity guards stop further writes/reset on a changed device; not firmware changes",
+    "mounted_UI_regressions": "Carried forward from134 for unchanged UI and126 mounted pixel files"
+  },
+  "artwork": {
+    "species": 20,
+    "form_sheets": 21,
+    "heroes": 2,
+    "growth_stages": 3,
+    "nythera_forms": 2,
+    "mounted_frames": 126,
+    "native_frame": [
+      128,
+      176
+    ],
+    "format": "RGB565A8",
+    "monster_origin": [
+      16,
+      80
+    ],
+    "monster_pivot": [
+      64,
+      128
+    ],
+    "mounted_bytes_on_sd": 8515584,
+    "three_cached_frame_bytes": 202752,
+    "total_graphics_bytes_on_sd": 19102220,
+    "graphics_entries": 734,
+    "legacy_entries_byte_identical": 608,
+    "append_only_new_ids": [
+      609,
+      734
+    ],
+    "local_packaged_graphics_hashes_verified": 734,
+    "new_live_mounted_files_hash_checked": 126,
+    "legacy_live_samples_hash_checked": 4,
+    "targeted_baby_jellyjester_frame_hash_changes": 2,
+    "other_mounted_frame_hashes_unchanged": 124,
+    "scale": "original monster body width and baseline retained; rider height never controls monster scale",
+    "motion_exception": "Featured Baby Jellyjester girl uses1degree lean,1pixel bob and1LVGL scale-unit breathing to retain monster size and fit scene",
+    "expressions": "Unified happy poses; existing NotHappy/Sad/Angry attached-rider reactions retained; sleeping/KO/hibernating/camping monsters remain unmounted",
+    "all734_entries_and_index_identical_to_134": true,
+    "all126_mounted_frames_identical_to_134": true
+  },
+  "guides": {
+    "version": "0.1.135",
+    "strategy_pages": 24,
+    "strategy_pdf_sha256": "68fc6f4905e8af0c36558861d45c1decfb8e2c37ab4e54d8e153b9f10082386f",
+    "quick_start_pages": 1,
+    "quick_start_page_points": [
+      612,
+      792
+    ],
+    "quick_start_pdf_sha256": "9c8853fa3a6b68c65e48c0e6c8d8a3559661f60932f5bdcbfc1cca8f6fd0950c"
+  },
+  "publication": {
+    "status": "succeeded",
+    "ota_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+    "site_version": 100,
+    "site_source_commit": "a0c1093cb6f9898b446d1c948000faad86f98c1c",
+    "deployment_id": "appgdep_6b36fdf77888819190668a904789f558",
+    "anonymous_downloads": true,
+    "signed_manifest": "verified",
+    "entire_firmware_sha256": "passed",
+    "734_index_and126_mounted_files": "passed",
+    "legacy608_prefix": "byte-identical",
+    "built_in_113": "byte-identical manifests, release and entire firmware"
+  },
+  "hardware": {
+    "qualification_status": "PASS for full active firmware readback, VALID selector and one monitored115-second boot; not a complete physical-function or battery qualification",
+    "current_watch_read_only_verification": {
+      "version": "0.1.135",
+      "firmware_sha256": "4e54319239d5397d18db524e2858c929a989a11a88fc4e3453ea75f3b717822e",
+      "firmware_bytes": 6123600,
+      "active_slot": "ota_0",
+      "selector_state": 2,
+      "full_active_firmware_verified": true,
+      "operation": "read-only verification; no flash writes"
+    },
+    "interrupted_transfer": {
+      "status": "Watch connection changed during USB application transfer; initial installer tool readback failed and no selector was written by that attempt",
+      "sdk_behavior": "Automatic serial reconnect continued at the previous offset on the watch occupying the same port",
+      "completed_installation_receipt": false,
+      "cross_device_protected_byte_identity_claim": false,
+      "original134_watch_evidence": "Successful original-watch byte-identical preservation is separately recorded in0.1.134-verification.json; it is not attributed to this later watch",
+      "owner_local_tool_follow_up": "SDK retries disabled, factory identity pinned before/after writes and around readback, uncertain-connection cleanup reset skipped;18 normal/optimized offline tests cover the guard paths"
+    },
+    "current_watch_preservation_scope": "Independent protected partitions readable and existing game loaded; no cross-device before/after identity claim",
+    "sd_repair": {
+      "required_entries": 734,
+      "last_verified_entries_on_watch": 600,
+      "complete734_verified_on_watch": false,
+      "status": "in progress at end of115-second capture",
+      "all734_packaged_files_and126_new_live_files_verified_separately": true
+    },
+    "protected_regions_readable_on_current_watch": true,
+    "observed_boot": {
+      "version": "0.1.135",
+      "touch_controller": "FT6146 at0x38",
+      "ui_ready_milliseconds": 4027,
+      "save_loaded": true,
+      "archive_loaded": true,
+      "existing_roster_present": true,
+      "existing_party_present": true,
+      "setup_complete": true,
+      "imu_initialized": true,
+      "audio_initialized": true,
+      "voice_initialization": "ESP_OK",
+      "physical_sound_quality_not_asserted": true
+    },
+    "not_physically_verified": [
+      "Touch/button feel",
+      "Acoustic quality",
+      "Battery duration",
+      "Real walking/step accuracy",
+      "Every mounted sprite on display"
+    ],
+    "privacy": "No raw saves, monster details, credentials, device identity or private paths committed",
+    "monitored_runtime": {
+      "duration_seconds": 115,
+      "abort_or_panic_or_Guru_matches": 0,
+      "Rebooting_matches": 0,
+      "scope": "One observed USB-reset boot; not a long-term stability, repeated-reset, touch-feel or battery test"
+    },
+    "read_only_reverification": "Completed: full active firmware SHA/length, selector VALID2, protected regions readable; no flash writes by verification session"
+  },
+  "log_sha256": {
+    "touch-startup-tests.log": "5a86cc454f35ab6c0c5211fc0cb65673f4eace3c2aa3479824dd48c014d45f42",
+    "installer-offline-optimized.log": "805b8b730e163521e250e44f062ebcd32eb530b9837f75477b82a7217ac77248",
+    "wasm-build.log": "fd1a2930c802e414438514330e0a1fec471cbdf7a337bea557f637e99b9727c6",
+    "release-identity-tests.log": "f528e5fa8f196dfd11fda43508ac785e9dc1e922c1e3185774fb7e7ee0b247bf",
+    "package-release.log": "b5c443e8b3aa2aaf736d743d04bf9c967c180366bdbc3cd5c50d34b480632ccf",
+    "installer-offline.log": "805b8b730e163521e250e44f062ebcd32eb530b9837f75477b82a7217ac77248",
+    "native-build.log": "c82ca9665c397199abd7c628475090ab5db4c6ad1011deee0145b9d7958ef43b",
+    "installer-offline-identity-pinned-optimized.log": "d1415386b4913ad8bd4e17a8af4b17cd0a856db32079b6365699440ef1e249af"
+  },
+  "known_qualification_limits": [
+    "The USB transfer crossed a watch-connection change. Initial134 protected byte-identity evidence belongs to the original watch only.",
+    "The later connected watch independently passed full active firmware readback and VALID selector verification, loaded its existing game and completed one115-second boot observation without abort/panic/Guru/Rebooting.",
+    "On-watch SD verification reached600/734 during observation; complete734-file repair is not claimed. Packaged734 and all126 new anonymous live asset checks passed separately.",
+    "Physical touch/button feel, acoustic quality, real walking accuracy, battery duration and every mounted pose on the physical display are not qualified.",
+    "134 mounted UI and migration tests are carried forward for unchanged source/artwork."
+  ]
+}
