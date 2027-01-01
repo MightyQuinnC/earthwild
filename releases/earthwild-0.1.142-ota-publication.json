@@ -1,0 +1,31 @@
+{
+  "version": "0.1.142",
+  "build": 142,
+  "storage": "sd",
+  "source_commit": "8e4d6ea",
+  "updates_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "manifest_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/manifest-sd.json",
+  "firmware_url": "https://earthwild-chapter-two-art.blond-ibex-8586.chatgpt.site/firmware/hearthwild-0.1.142-sd.bin",
+  "firmware_bytes": 6224976,
+  "firmware_sha256": "13b0e4e76d2a4a4b097b509d899863c30256f5d2b10fa01d51fe87f69d31d7b9",
+  "artwork_reused": true,
+  "builtin_release_unchanged": "0.1.113",
+  "art_site": {
+    "project_id": "appgprj_6b3722e4ee148191b2e9579c4a7dea8f",
+    "version_id": "appgprj_6b3722e4ee148191b2e9579c4a7dea8f~appgver_4c3d3c5692bc8191aef9f0717f540858",
+    "deployment_id": "appgdep_6b3824542414819197ef404be9bf4d12",
+    "status": "succeeded",
+    "source_commit": "194e2379783df98396252ae8296113346edd2e11"
+  },
+  "ota_site": {
+    "project_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67",
+    "version_id": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_2529dc57effc8191b313bb1b10576def",
+    "deployment_id": "appgdep_6b382476b2e48191ba382551b8aa7811",
+    "status": "succeeded",
+    "source_commit": "8d2b1c8d3b91449c377af523cf36d6a9c0d4835e"
+  },
+  "verification": "docs/audits/0.1.142-verification.json",
+  "physical_touch_tested": false,
+  "hardware_installation_of_142": false,
+  "existing_monsters_and_save_schema_unchanged": true
+}

@@ -1,0 +1,13 @@
+{
+  "version": "0.1.142",
+  "verified_at_utc": "2027-01-01T22:11:21.600854+00:00",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "signed_manifest_verified": true,
+  "release_matches_packaged": true,
+  "firmware_bytes": 6224976,
+  "firmware_sha256": "13b0e4e76d2a4a4b097b509d899863c30256f5d2b10fa01d51fe87f69d31d7b9",
+  "embedded_image_verified": true,
+  "both_artwork_indexes_verified": true,
+  "builtin113_unchanged": true,
+  "no_hardware_installation": true
+}
