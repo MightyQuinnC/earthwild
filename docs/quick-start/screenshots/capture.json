@@ -1,14 +1,14 @@
 {
-  "version": "0.1.137",
-  "game_sha256": "8427215526362bebe44b3cbe782759f19e5bfb0698e71068b89280bad0ac3656",
+  "version": "0.1.138",
+  "game_sha256": "92847e4407cb2bf0dfb231b3f6e5ae89aa90ded9fba45903a37d020cd4170446",
   "size_pixels": [
     410,
     502
   ],
   "fixture": "Synthetic current-game UI; no player files, hardware or game saves accessed.",
   "images_sha256": {
-    "adventure": "b8bcecb049843e0551960fb81fe7498f331f6187e2b136fa4621b40f2d97c29f",
-    "map": "f4a55e9a9be33d701f3c708540ec07f145806ccfafa5ea9a94a18c91de801cb9",
-    "stats": "e8633fb684af3613f9d68652448689bd7925fa11250db3b577a1204fa6bc8181"
+    "adventure": "868c37946200a21d73a37ea767d2768c5d03f53f03f52f9eb55646e4b431a909",
+    "map": "df12b7435578067734b2d00948c7136eb35e53b4f6ff692699e23cf3831eae29",
+    "stats": "a69c031631ca4a7bbc195f4e6ec04b68caba289358533104e3e2e9f96afd9226"
   }
 }
