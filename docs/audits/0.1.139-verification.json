@@ -1,0 +1,55 @@
+{
+  "version": "0.1.139",
+  "verified_at_utc": "2027-01-01T06:15:51.717056+00:00",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "signed_manifest_verified": true,
+  "release_matches_packaged": true,
+  "firmware_bytes": 6219888,
+  "firmware_sha256": "1214356c5175ba90f980e965ca1656fe43d1b36636b2c9a5d444da5a3236c8fb",
+  "embedded_image_verified": true,
+  "both_artwork_indexes_verified": true,
+  "builtin113_unchanged": true,
+  "no_hardware_installation": true,
+  "source_commit": "71f58d30d73c83c945afd42fac207400939c26c9",
+  "guide_commit": "b43321ade0f78416c67cb8822659c1344daea85e",
+  "storage": "sd",
+  "hardware_tested": false,
+  "save_layout_changed": false,
+  "partition_table_changed": false,
+  "gameplay_changed": false,
+  "new_artwork_bytes": 0,
+  "accessory_editor_enabled": false,
+  "changes": {
+    "physical_key_hints_y": [
+      120,
+      302
+    ],
+    "vertical_spacing": 182,
+    "prior_spacing": 98,
+    "interactive": false
+  },
+  "qualification": {
+    "native": "PASS ESP32-S3 SD application; diagnostics OFF; image/partition size checks",
+    "wasm": "PASS build; phone website unchanged",
+    "ui": "PASS physical-key policy, queued showcase swipes, boosts, corner layout; 84 panels, 678 visible actions, zero geometry issues",
+    "guides": "PASS 32-page strategy and one-page Letter quick start; current screenshots; checksum/fingerprint checks and rendered visual review",
+    "independent_review": "PASS source diff, no save/gameplay changes; both guide checks",
+    "hardware": "Not installed or hardware tested for this release; no connected serial device"
+  },
+  "ota_site": {
+    "source_commit": "4af19275ddb332d169f9e20f2c8c4bf599da3f50",
+    "deployment_id": "appgdep_6b3744862b58819193741fc3f5019acb",
+    "status": "succeeded"
+  },
+  "firmware_host": {
+    "source_commit": "64511b0091ccd79ef42acda0c935d08da3ba812d",
+    "deployment_id": "appgdep_6b374460af908191a1d8674ec693f700",
+    "status": "succeeded"
+  },
+  "evidence": [
+    "owner-local output/hearthwild/tabs-139/ui.log",
+    "owner-local output/hearthwild/tabs-139/native.log",
+    "owner-local output/hearthwild/tabs-139/wasm.log",
+    "owner-local output/hearthwild/tabs-139/live-validation.json"
+  ]
+}
