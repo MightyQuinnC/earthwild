@@ -12,6 +12,7 @@ void prepare_reaction_mount(State& s,unsigned species,unsigned stage,unsigned se
  std::snprintf(m.nickname,sizeof(m.nickname),"%s",kSpecies[species].name);
 }
 const lv_image_dsc_t* expected_mood(const Monster& m,art::Mood mood){
+ if(m.species>=22)return art::chapterTwoMonster(m.species,m.stage,unsigned(mood));
  return m.species==kSilverdrop?art::silverdrop(m.stage,mood):m.species==20?art::nythera(m.stage,m.sex,mood):art::monster_mood(kSpecies[m.species].id,m.stage,mood);
 }
 lv_point_t rendered_pixel(lv_obj_t* image,lv_point_t pixel){
@@ -37,7 +38,8 @@ int main(){
    #ifdef HW_SD_GRAPHICS
    assert(g.mountedImage&&g.mountedImage==g.riderImage&&g.mountedFrame);
    const auto* pair=static_cast<const lv_image_dsc_t*>(lv_image_get_src(g.mountedImage));
-   assert(pair==art::mounted(species,stage,avatar,sex)->image);
+   const auto* expected=species>=22?art::chapterTwoMounted(species,stage,avatar):art::mounted(species,stage,avatar,sex);
+   assert(expected&&pair==expected->image);
    // Transparent extra canvas must not steal a click from another companion.
    assert(pair->data[pair->header.stride*pair->header.h]<64);
    auto empty=rendered_pixel(g.mountedImage,{0,0});assert(lv_indev_search_obj(lv_screen_active(),&empty)!=g.riderHit);
@@ -74,7 +76,7 @@ int main(){
  #ifdef HW_SD_GRAPHICS
  assert(touchedHero);
  // Simulate removing/unreadable SD artwork after the old objects are gone.
- open(Panel::Map);render();art::trim_mounted_cache(0);setenv("EARTHWILD_SD_FAIL_READ","1",1);close();g.reactionUntil=0;render();assert(!g.mountedImage);
+ open(Panel::Map);render();art::trim_mounted_cache(0);art::trimChapterTwoCache(0);setenv("EARTHWILD_SD_FAIL_READ","1",1);close();g.reactionUntil=0;render();assert(!g.mountedImage);
  if(g.riderImage&&!rider_image_ready(g.petImage))assert(lv_obj_has_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN));
  unsetenv("EARTHWILD_SD_FAIL_READ");render();assert(g.mountedImage);
  if(const auto* prefix=std::getenv("HW_RIDER_CAPTURE")){
@@ -88,6 +90,6 @@ int main(){
   }
  }
  #endif
- assert(variants==126&&moods==378&&guards==504);
+ assert(variants==174&&moods==522&&guards==696);
  std::printf("PASS %u rider variants preserve %u NotHappy/Sad/Angry artwork reactions and %u KO/sleep/hibernation/camp guards; source lookup, extended-head real pointer tap, transparent-padding pass-through, clean missing-SD fallback and byte-exact synthetic saves\n",variants,moods,guards);
 }

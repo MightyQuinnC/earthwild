@@ -10,7 +10,7 @@ if not os.getenv('EARTHWILD_TEST_SD_SKIP_BUILD'):
 headers=hashlib.sha256(config.read_bytes()+b''.join(p.read_bytes() for p in sorted((lvgl/'src').rglob('*.h')))).digest();objs=[]
 for src in sorted((lvgl/'src').rglob('*.c')):
  key=hashlib.sha256(str(src).encode()+src.read_bytes()+headers).hexdigest()[:16];obj=cache/(src.stem+'-'+key+'.o');assert obj.exists(),obj;objs.append(str(obj))
-for name in (sys.argv[1:] or ['arrow_navigation_ui_tests','touch_priority_ui_tests','rider_anchor_ui_tests','mounted_reactions_ui_tests','item_catalog_ui_tests','arena_town_ui_tests','town_spacing_ui_tests','update_storage_ui_tests','map_grid_ui_tests','coastal_map_ui_tests','passage_touch_ui_tests','town_visibility_ui_tests','town_exit_regression_ui_tests','winding_town_ui_tests','town_layout_ui_tests','title_cover_ui_tests','silverdrop_ui_tests','touch_controls_ui_tests','touch_layout_audit_ui_tests']):
+for name in (sys.argv[1:] or ['monster_hit_coverage_ui_tests','monster_direct_targets_ui_tests','arrow_navigation_ui_tests','touch_priority_ui_tests','rider_anchor_ui_tests','mounted_reactions_ui_tests','item_catalog_ui_tests','arena_town_ui_tests','town_spacing_ui_tests','update_storage_ui_tests','map_grid_ui_tests','coastal_map_ui_tests','passage_touch_ui_tests','town_visibility_ui_tests','town_exit_regression_ui_tests','winding_town_ui_tests','town_layout_ui_tests','title_cover_ui_tests','silverdrop_ui_tests','touch_controls_ui_tests','touch_layout_audit_ui_tests']):
  command=['clang++','-std=c++17','-O1','-DHW_SD_GRAPHICS=1','-DLV_CONF_INCLUDE_SIMPLE']+['-I'+str(p) for p in [config.parent,fw/'ui',fw/'ui/generated',fw/'runtime',fw/'core',assets,lvgl]]
  
  if name=='graphics_bootstrap_ui_tests':command+=['-I'+str(fw/'tests/bootstrap-fakes')]

@@ -1,0 +1,117 @@
+{
+  "result": "PASS",
+  "tested_at": "2027-01-01T22:07:04.459053+00:00",
+  "base_commit": "1bc758b9419809578c3f28bc89e0be0211fd856b",
+  "source_sha256": {
+    "ui/hearthwild_ui.cpp": "64212c83ad3cd4f1cf856a9cd73f77ef10b273afde44a87163702c975e099ec2",
+    "ui/adventure_scene.inc": "289a7a91bbc9e7b5ea21f300ac42bf63447434a16611d03670504fa61f72606c",
+    "ui/chapter_two_ui.inc": "021659d69995100b6c0b99749c2f17ae2ed7ccbcfcbfa3f24c7e0e03a86d90e5",
+    "tests/monster_direct_targets_ui_tests.cpp": "0a793c9eaa0d9f5ac35b472559199f8aa30b719d7355a55e6847ce7f82a74c3a",
+    "tests/touch_priority_ui_tests.cpp": "4b5c3b7af9fe9181b0ac80bf28d439620f6e55e63f5033af668e66cdeb48011c",
+    "tests/chapter_two_ui_tests.cpp": "cb74b95b9c412250b78eaeee641b6fd6133c5f76d662cd1e3572fcd265bbb47f"
+  },
+  "implemented": [
+    "Static generous adventure/camping hit envelopes contain internal image scale, rotation, walk lift and mounted hero.",
+    "Shared front-to-back ownership uses composited opacity contribution, passing invisible padding and faint foreground contours through to the visible teammate.",
+    "Hit callback uses only resident decoded pixels and pinned LVGL fixed-point sampling; no asset lookup, decoding, allocations or SD access.",
+    "Captured PetTap remains with the original actor through focus movement; deliberate drags, gestures, PRESS_LOCK and owner/generation/modal guards remain.",
+    "Enlarged Chapter Two guardians are decorative children of stable152px targets with unchanged image coordinates/scale."
+  ],
+  "tests": {
+    "actual_sd_direct": {
+      "result": "PASS",
+      "landing_scenes": 708,
+      "species": 59,
+      "growth_stages": 3,
+      "routes": 2,
+      "resolutions": [
+        [
+          410,
+          502
+        ],
+        [
+          368,
+          448
+        ]
+      ],
+      "opaque_samples": 1850052,
+      "boss_previously_dead_edge_taps": "All four route/resolution witnesses now open story; B leaves State unchanged.",
+      "boss_pixels_outside_native_box_checked": 506,
+      "rear_body_first_tap": "Correct companion1 at107,253",
+      "repeated_hit_searches": 10000,
+      "host_elapsed_us": 6470,
+      "new_asset_lookups": 0,
+      "new_decodes": 0,
+      "state_changed_during_queries": false
+    },
+    "fallback_direct": {
+      "result": "PASS",
+      "landing_scenes": 264,
+      "available_embedded_species": 22,
+      "opaque_samples": 843228,
+      "repeated_hit_searches": 10000,
+      "host_elapsed_us": 5869,
+      "new_asset_lookups": 0,
+      "new_decodes": 0
+    },
+    "touch_priority": {
+      "fallback": "PASS",
+      "actual_sd": "PASS",
+      "coverage": [
+        "slow/paused swipes",
+        "safe queued navigation during IO",
+        "mutation blocks",
+        "newborn/event/battle publication guard",
+        "stale-generation/modal guards",
+        "actual visible opaque held contour",
+        "motion resumes after release"
+      ]
+    },
+    "chapter_two_ui": {
+      "fallback": "PASS",
+      "actual_sd": "PASS: both routes,90 controls,8 landing layouts and16 ship/caption taps",
+      "cases": "Both routes/salvage/story/transfers/anytime-return,90 large controls,8landing layouts/16ship caption taps."
+    },
+    "dense_framebuffer": {
+      "actual_sd": "PASS",
+      "scenes": 32,
+      "visible_pixels": 616294,
+      "wrong": 0,
+      "missed": 0,
+      "contour_failures": 0,
+      "actual_first_contacts_correct": 32,
+      "frozen141_failed_witnesses_now_correct": 32,
+      "owner": "mounted_art_forest_fire",
+      "source": "tests/monster_hit_coverage_ui_tests.cpp; tmp/monster-hit141/ full-frame evidence"
+    }
+  },
+  "preservation": {
+    "core_or_save_schema_modified": false,
+    "artwork_or_scale_modified": false,
+    "real_player_data_accessed": false,
+    "hardware_accessed": false,
+    "version_or_release_files_modified_by_agent": false
+  },
+  "limitations": [
+    "Host callback timings are not ESP32 measurements.",
+    "Physical hardware qualification and deployment are owned by root."
+  ],
+  "commands": [
+    "EARTHWILD_TEST_SD_SKIP_BUILD=1 python hardware/esp32/firmware/ui/tools/test_sd_graphics.py touch_priority_ui_tests monster_direct_targets_ui_tests",
+    "python hardware/esp32/firmware/ui/tools/test_touch_controls.py touch_priority_ui_tests monster_direct_targets_ui_tests",
+    "python hardware/esp32/firmware/ui/tools/test_touch_controls.py chapter_two_ui_tests",
+    "EARTHWILD_TEST_SD_SKIP_BUILD=1 python hardware/esp32/firmware/ui/tools/test_sd_graphics.py monster_hit_coverage_ui_tests"
+  ],
+  "root_qualification": {
+    "host_runner": "PASS",
+    "native_navigation_and_input": "PASS; corrected fixture reruns included",
+    "sd_mounted_reactions": "PASS174 variants/522moods/696guards",
+    "rider_extremes": "PASS522scenes/10440poses",
+    "geometry": "PASS84panels/867actions/0issues",
+    "production_build": "PASS0.1.142/diagnosticsOFF/UIinit144bytes",
+    "wasm_build": "PASS",
+    "all_three_guides": "PASS1+32+13pages",
+    "firmware_sha256": "13b0e4e76d2a4a4b097b509d899863c30256f5d2b10fa01d51fe87f69d31d7b9",
+    "physical_touch_tested": false
+  }
+}
