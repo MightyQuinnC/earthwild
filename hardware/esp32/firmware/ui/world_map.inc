@@ -86,9 +86,9 @@ lv_obj_t* draw_map_tile(lv_obj_t* parent,unsigned cell,int stride,bool picker){
  }
  if(cell==g.s->world.y*9u+g.s->world.x){
   lv_obj_set_style_border_color(tile,lv_color_hex(Cream),0);lv_obj_set_style_border_width(tile,3,0);
-  // The corner pin leaves the destination icon legible and never steals input.
+  // Center the location marker inside the actual tile; keep it decorative.
   auto* pin=lv_image_create(tile);safe_image_source(pin,&icons[static_cast<int>(Icon::Location)].d);
-  lv_obj_set_pos(pin,size-17,size-17);lv_image_set_antialias(pin,false);lv_obj_remove_flag(pin,LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_center(pin);lv_image_set_antialias(pin,false);lv_obj_remove_flag(pin,LV_OBJ_FLAG_CLICKABLE);
  }
  return tile;
 }

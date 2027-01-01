@@ -72,6 +72,7 @@ struct UiHooks {
   Result (*catalog_use)(unsigned item,unsigned monster) = nullptr;
   Result (*catalog_buy)(unsigned item,unsigned quantity) = nullptr;
   Result (*catalog_discard)(unsigned item,unsigned quantity) = nullptr;
+  Result (*shop_sell)(unsigned item,unsigned quantity) = nullptr;
   unsigned (*boost_steps)(unsigned)=nullptr;
   bool (*boost_seen)(unsigned)=nullptr;
   EntityId (*ride_monster)()=nullptr;

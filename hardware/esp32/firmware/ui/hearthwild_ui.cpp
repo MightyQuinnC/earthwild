@@ -201,7 +201,7 @@ enum class Command {
   UpdateCheck,
   UpdateInstall, ArtworkRepair,
   Sound,
-  ShopBuy, ShopQuantity, ShopConfirm, TravelerAccept, LarkPick, LarkConfirm,
+  ShopBuy, ShopQuantity, ShopConfirm, ShopMode, ShopSell, TravelerAccept, LarkPick, LarkConfirm,
   Challenge,
   Restore,
   VisitBreeder,
@@ -425,7 +425,7 @@ struct Context {
   unsigned char passiveMask = 0, actor = 0;
   unsigned char pendingItem = 3;
   unsigned bagItem = 0, bagQuantity = 1;
-  unsigned shopItem=0,shopQuantity=1,larkDestination=0,travelerAt=0,travelerEventId=0;bool travelerCompleting=false;
+  bool shopSelling=false;unsigned shopItem=0,shopQuantity=1,larkDestination=0,travelerAt=0,travelerEventId=0;bool travelerCompleting=false;
   unsigned char pendingSpell = 0;
   unsigned inspectedSkill = 0;
   unsigned inspectedSpecies = 0;
@@ -1124,6 +1124,7 @@ void start_link_session(){
   g.hooks.nearby_enable(true);g.linkSessionActive=g.hooks.nearby_enabled();g.linkStatus=255;g.dirty=true;
 }
 void open(Panel p) {
+  if(p==Panel::Shop&&g.panel!=Panel::Shop&&g.panel!=Panel::ShopAmount)g.shopSelling=false;
   if((g.s->battle.phase==BattlePhase::Waiting||g.s->battle.phase==BattlePhase::Manual)&&g.s->battle.arena&&(p==Panel::Items||p==Panel::Targets)){cue(UiCue::Error);return;}
   if(p==Panel::Bag&&g.panel!=Panel::Bag)g.bagCategory=0;
   if(p==Panel::Map&&g.panel!=Panel::Map){g.mapViewport=nullptr;g.mapScrollX=std::max(0,std::min(9*g.mapScale-W,int(g.s->world.x)*g.mapScale+g.mapScale/2-W/2));g.mapScrollY=std::max(0,std::min(9*g.mapScale-map_view_height(),int(g.s->world.y)*g.mapScale+g.mapScale/2-map_view_height()/2));}
@@ -1911,7 +1912,8 @@ void draw_bond_gifts(lv_obj_t* p,bool link){
 unsigned catalog_count(unsigned item){return g.hooks.catalog_count?g.hooks.catalog_count(item):0;}
 ShopOffer ui_shop_offer(unsigned item){return item>=200&&item<200+hw::kCatalogItems?hw::catalogOffer(*g.s,item-200):item>=102&&item<=104?hw::bondGiftOffer(*g.s,item-100):item<unsigned(ShopItem::Count)?shopOffer(*g.s,ShopItem(item)):ShopOffer{"",0,false};}
 unsigned ui_shop_owned(unsigned item){return item>=200&&item<200+hw::kCatalogItems?catalog_count(item-200):item>=102&&item<=104?gift_count(item-100):item<unsigned(ShopItem::Count)?shopOwned(*g.s,ShopItem(item)):0;}
-unsigned ui_shop_limit(unsigned item){const auto offer=ui_shop_offer(item);return offer.available&&offer.price?std::min(60000u-ui_shop_owned(item),unsigned(g.s->inventory.gold)/offer.price):0;}
+unsigned bag_count(unsigned);
+unsigned ui_shop_limit(unsigned item){if(g.shopSelling){const auto price=hw::shopSellPrice(item);return price?std::min(bag_count(item),(UINT32_MAX-g.s->inventory.gold)/price):0;}const auto offer=ui_shop_offer(item);return offer.available&&offer.price?std::min(60000u-ui_shop_owned(item),unsigned(g.s->inventory.gold)/offer.price):0;}
 const char *bagNames[] = {"Food","Meat","Glazed Meat","Star Roast","Herb","Ether","Wing","Bond Gift","Wood","Stone","Dust","Revival seed","Fine Bond Gift","Rare Bond Gift","Mythic Bond Gift"};
 const char *bagDetails[] = {"Reduces hunger.","Give to a wild monster during battle, or use as a growth treat.","Glazed meat with a richer aroma. Offer during battle.","A rare, richly cooked roast. Offer during battle.","Restores missing HP to a party monster anywhere.","Restores missing MP to a party monster anywhere.","Travel to a previously visited eligible destination.","1-star breeding gift. Select just before breeding; improves perfect-IV odds, never guaranteed.","Town rebuilding material.","Town rebuilding material.","Collected crafting material.","Revives a knocked-out party monster with one-third HP.","2-star breeding gift. +0.75 percentage points to perfect-IV odds.","3-star breeding gift. +1.50 percentage points to perfect-IV odds.","4-star breeding gift. +3.00 percentage points to perfect-IV odds. Never a guarantee."};
 const char* bag_name(unsigned i){return i<15?bagNames[i]:i<15+hw::kCatalogItems?hw::catalogItems[i-15].name:"";}
@@ -3214,20 +3216,22 @@ void draw_battle_rewards(lv_obj_t* p){
 }
 void draw_shop(lv_obj_t *p) {
   char text[100];std::snprintf(text,sizeof(text),"Gold %lu",static_cast<unsigned long>(g.s->inventory.gold));large_text(label(p,text,8,0,312));int row=0;
+  button(p,g.shopSelling?"Buy supplies":"Sell items",4,32,320,48,Command::ShopMode);
+  if(g.shopSelling){for(unsigned item=0;item<15+hw::kCatalogItems;++item){const auto count=bag_count(item);if(!count||!hw::shopSellPrice(item))continue;auto* card=button(p,"",4,96+row++*68,320,56,Command::ShopSell,item);inventory_sprite(card,item,4,3,46);item_name(card,bag_name(item),bag_stars(item),56,2);std::snprintf(text,sizeof(text),"Have %u | Sell %u G each",count,hw::shopSellPrice(item));label(card,text,56,30,258,Mint);}if(!row)label(p,"No supplies to sell.",8,100,312);return;}
   for(unsigned item=0;item<unsigned(ShopItem::Count);++item){const auto offer=shopOffer(*g.s,ShopItem(item));if(!offer.available)continue;
-    auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,item);inventory_sprite(card,shop_bag_id(item),4,3,46);label(card,offer.name,56,2,196);star_badges(card,item<100?shopItemStars(ShopItem(item)):item-100,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,shopOwned(*g.s,ShopItem(item)));label(card,text,56,30,258,Mint);
+    auto* card=button(p,"",4,96+row++*68,320,56,Command::ShopBuy,item);inventory_sprite(card,shop_bag_id(item),4,3,46);label(card,offer.name,56,2,196);star_badges(card,item<100?shopItemStars(ShopItem(item)):item-100,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,shopOwned(*g.s,ShopItem(item)));label(card,text,56,30,258,Mint);
   }
-  if(g.hooks.buy_bond_gift)for(unsigned tier=2;tier<=4;++tier){const auto offer=hw::bondGiftOffer(*g.s,tier);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,100+tier);inventory_sprite(card,shop_bag_id(100+tier),4,3,46);label(card,offer.name,56,2,196);star_badges(card,tier,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,gift_count(tier));label(card,text,56,30,258,Mint);}
-  if(g.hooks.catalog_buy)for(unsigned item=0;item<hw::kCatalogItems;++item){const auto offer=hw::catalogOffer(*g.s,item);if(!offer.available)continue;auto* card=button(p,"",4,34+row++*68,320,56,Command::ShopBuy,200+item);inventory_sprite(card,shop_bag_id(200+item),4,3,46);label(card,offer.name,56,1,196);star_badges(card,hw::catalogItems[item].stars,258,5,10);std::snprintf(text,sizeof(text),"%u G | Have %u",offer.price,catalog_count(item));large_text(label(card,text,56,29,240,Mint));}
+  if(g.hooks.buy_bond_gift)for(unsigned tier=2;tier<=4;++tier){const auto offer=hw::bondGiftOffer(*g.s,tier);if(!offer.available)continue;auto* card=button(p,"",4,96+row++*68,320,56,Command::ShopBuy,100+tier);inventory_sprite(card,shop_bag_id(100+tier),4,3,46);label(card,offer.name,56,2,196);star_badges(card,tier,260,8,12);std::snprintf(text,sizeof(text),"%u G each    Have %u",offer.price,gift_count(tier));label(card,text,56,30,258,Mint);}
+  if(g.hooks.catalog_buy)for(unsigned item=0;item<hw::kCatalogItems;++item){const auto offer=hw::catalogOffer(*g.s,item);if(!offer.available)continue;auto* card=button(p,"",4,96+row++*68,320,56,Command::ShopBuy,200+item);inventory_sprite(card,shop_bag_id(200+item),4,3,46);label(card,offer.name,56,1,196);star_badges(card,hw::catalogItems[item].stars,258,5,10);std::snprintf(text,sizeof(text),"%u G | Have %u",offer.price,catalog_count(item));large_text(label(card,text,56,29,240,Mint));}
   if(!row)large_text(label(p,"Visit a town shop.",8,42,304));
 }
 void draw_shop_amount(lv_obj_t* p){
- const auto item=g.shopItem;const auto offer=ui_shop_offer(item);const auto limit=ui_shop_limit(item);g.shopQuantity=limit?std::min(g.shopQuantity,limit):1;char text[100];
- large_text(label(p,offer.name,8,0,258));inventory_sprite(p,shop_bag_id(item),276,0,40);std::snprintf(text,sizeof(text),"Gold %lu   Have %u",static_cast<unsigned long>(g.s->inventory.gold),ui_shop_owned(item));large_text(label(p,text,8,30,312));
+ const auto item=g.shopItem;const auto offer=g.shopSelling?ShopOffer{bag_name(item),std::uint16_t(hw::shopSellPrice(item)),true}:ui_shop_offer(item);const auto limit=ui_shop_limit(item);g.shopQuantity=limit?std::min(g.shopQuantity,limit):1;char text[100];
+ large_text(label(p,offer.name,8,0,258));inventory_sprite(p,g.shopSelling?item:shop_bag_id(item),276,0,40);std::snprintf(text,sizeof(text),"Gold %lu   Have %u",static_cast<unsigned long>(g.s->inventory.gold),(g.shopSelling?bag_count(item):ui_shop_owned(item)));large_text(label(p,text,8,30,312));
  std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);auto* count=label(p,text,8,63,312);g.quantityLabel=count;lv_obj_set_style_text_font(count,&lv_font_montserrat_24,0);
  button(p,"-",4,99,100,48,Command::ShopQuantity,-1);button(p,"+",114,99,100,48,Command::ShopQuantity,1);button(p,"Max",224,99,100,48,Command::ShopQuantity,0);
  std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);g.totalLabel=label(p,text,8,153,312);large_text(g.totalLabel);
- auto* buy=button(p,limit?"Buy":"Not enough gold / space",4,180,320,48,Command::ShopConfirm);if(!limit)lv_obj_add_state(buy,LV_STATE_DISABLED);
+ auto* buy=button(p,limit?(g.shopSelling?"Sell":"Buy"):"No gold / space / stock",4,180,320,48,Command::ShopConfirm);if(!limit)lv_obj_add_state(buy,LV_STATE_DISABLED);
 }
 void draw_lark_map(lv_obj_t* p){
  label(p,"Drag map. X = cannot travel",4,0,320,Mint);
@@ -3814,7 +3818,7 @@ void draw_panel() {
   case Panel::Inheritance:
     title = "Inheritance: 3 + 1";
     break;
-  case Panel::ShopAmount:title="Buy supplies";break;
+  case Panel::ShopAmount:title=g.shopSelling?"Sell supplies":"Buy supplies";break;
   case Panel::TravelerShow:title="A blessing for the road";break;
   case Panel::LarkMap:title="Lark - Choose destination";break;
   case Panel::LarkConfirm:title="Lark - Travel";break;
@@ -6061,11 +6065,17 @@ void command(Command c, int a, int b) {
     if(!(g.hooks.link_owned&&g.hooks.link_owned())&&!g.developerNearby)break;
     if(g.hooks.nearby_enabled&&g.hooks.nearby_enabled())end_link_session();else start_link_session();
     break;
+  case Command::ShopMode:
+    if(g.panel!=Panel::Shop)break;
+    g.shopSelling=!g.shopSelling;g.bodyScroll=0;if(g.body)lv_obj_scroll_to_y(g.body,0,LV_ANIM_OFF);g.dirty=true;break;
+  case Command::ShopSell:
+    if(g.panel!=Panel::Shop||!g.shopSelling||a<0||!bag_count(a)||!hw::shopSellPrice(a))break;
+    g.shopItem=a;g.shopQuantity=1;open(Panel::ShopAmount);break;
   case Command::ShopBuy:
     if(a<0||!ui_shop_offer(a).available)break;
     g.shopItem=a;g.shopQuantity=1;open(Panel::ShopAmount);break;
-  case Command::ShopQuantity:{const auto limit=ui_shop_limit(g.shopItem);if(!limit)break;g.shopQuantity=a==0?limit:std::min(limit,unsigned(std::max(1,int(g.shopQuantity)+a)));if(g.quantityLabel&&g.totalLabel){char text[100];std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);lv_label_set_text(g.quantityLabel,text);const auto offer=ui_shop_offer(g.shopItem);std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);lv_label_set_text(g.totalLabel,text);}else g.dirty=true;break;}
-  case Command::ShopConfirm:{if(g.panel!=Panel::ShopAmount||!ui_shop_limit(g.shopItem))break;const unsigned item=g.shopItem;if(item>=200&&item<200+hw::kCatalogItems){if(g.hooks.catalog_buy){const auto r=g.hooks.catalog_buy(item-200,g.shopQuantity);hw_ui_result(r);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}if(item>=102&&item<=104){if(g.hooks.buy_bond_gift){const auto r=g.hooks.buy_bond_gift(item-100,g.shopQuantity);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}const auto action=item==0?ActionKind::BuyFood:item==4?ActionKind::BuyMedicine:item==5?ActionKind::BuyEther:item==6?ActionKind::BuyGift:item==7?ActionKind::BuyRevival:item==8?ActionKind::BuyWing:ActionKind::BuyTreat;
+  case Command::ShopQuantity:{const auto limit=ui_shop_limit(g.shopItem);if(!limit)break;g.shopQuantity=a==0?limit:std::min(limit,unsigned(std::max(1,int(g.shopQuantity)+a)));if(g.quantityLabel&&g.totalLabel){char text[100];std::snprintf(text,sizeof(text),"How many?  %u",g.shopQuantity);lv_label_set_text(g.quantityLabel,text);const auto offer=g.shopSelling?ShopOffer{bag_name(g.shopItem),std::uint16_t(hw::shopSellPrice(g.shopItem)),true}:ui_shop_offer(g.shopItem);std::snprintf(text,sizeof(text),"%u G each   Total %u G",offer.price,offer.price*g.shopQuantity);lv_label_set_text(g.totalLabel,text);}else g.dirty=true;break;}
+  case Command::ShopConfirm:{if(g.panel!=Panel::ShopAmount||!ui_shop_limit(g.shopItem))break;const unsigned item=g.shopItem;if(g.shopSelling){if(!g.hooks.shop_sell){hw_ui_notice("Shop","Selling is unavailable.");break;}const auto r=g.hooks.shop_sell(item,g.shopQuantity);hw_ui_result(r);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;hw_ui_notice("Sold",r.message);}else hw_ui_notice("Shop",r.message);break;}if(item>=200&&item<200+hw::kCatalogItems){if(g.hooks.catalog_buy){const auto r=g.hooks.catalog_buy(item-200,g.shopQuantity);hw_ui_result(r);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}if(item>=102&&item<=104){if(g.hooks.buy_bond_gift){const auto r=g.hooks.buy_bond_gift(item-100,g.shopQuantity);if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.dirty=true;}else hw_ui_notice("Shop",r.message);}break;}const auto action=item==0?ActionKind::BuyFood:item==4?ActionKind::BuyMedicine:item==5?ActionKind::BuyEther:item==6?ActionKind::BuyGift:item==7?ActionKind::BuyRevival:item==8?ActionKind::BuyWing:ActionKind::BuyTreat;
     const auto r=dispatch({action,static_cast<unsigned short>(item>=1&&item<=3?item-1:0),static_cast<unsigned short>(g.shopQuantity)});if(r){g.panel=Panel::Shop;g.historyCount=0;g.body=nullptr;g.bodyScroll=0;g.dirty=true;cue(UiCue::Discovery);}else hw_ui_notice("Shop",r.message);break;}
   case Command::EncounterPause:
     if(g.panel==Panel::Event&&g.s->event.type!=EncounterType::None&&g.s->interactUntilSecond){const auto result=dispatch({ActionKind::EngageEvent});if(!result)hw_ui_notice("Encounter",result.message);}break;

@@ -47,6 +47,25 @@ inline hearthwild::ShopOffer catalogOffer(const hearthwild::State& s,unsigned it
 inline hearthwild::Result catalogBuy(hearthwild::State& s,PlatformProfile& p,unsigned item,unsigned quantity){
  using namespace hearthwild;const auto offer=catalogOffer(s,item);if(!offer.available||!quantity||quantity>60000)return catalogError(Error::Locked,"That item is not sold here.");if(quantity>60000u-p.catalogItems[item])return catalogError(Error::Capacity,"Your bag is full.");const std::uint64_t price=std::uint64_t(offer.price)*quantity;if(price>s.inventory.gold)return catalogError(Error::NotEnoughGold,"Not enough gold.");s.inventory.gold-=price;p.catalogItems[item]+=quantity;sealState(s);auto r=catalogError(Error::None,"Purchase complete.");r.events=Changed;return r;
 }
+// Bag IDs0..29 are supplies; permanent Story items have no resale ID.
+inline unsigned shopSellPrice(unsigned item){
+ static constexpr unsigned prices[]={4,6,15,90,7,9,10,7,3,3,10,125,60,300,1200};
+ return item<15?prices[item]:item<15+kCatalogItems?std::max(1u,catalogItems[item-15].price/2):0;
+}
+inline std::uint16_t* shopSellStock(hearthwild::State& s,PlatformProfile& p,unsigned item){
+ auto& v=s.inventory;std::uint16_t* stock[]={&v.food,&v.treats[0],&v.treats[1],&v.treats[2],&v.medicine,&v.ether,&v.feathers,&v.gifts,&v.wood,&v.stone,&v.dust,&v.revivals};
+ return item<12?stock[item]:item<15?&p.rareBondGifts[item-12]:item<15+kCatalogItems?&p.catalogItems[item-15]:nullptr;
+}
+inline hearthwild::Result shopSell(hearthwild::State& s,PlatformProfile& p,unsigned item,unsigned quantity){
+ using namespace hearthwild;
+ if(!shopOffer(s,ShopItem::Food).available||s.pendingRecruitId)return catalogError(Error::NeedTown,"Visit an open shop to sell supplies.");
+ auto* stock=shopSellStock(s,p,item);const unsigned price=shopSellPrice(item);
+ if(!stock||!price||!quantity||quantity>60000||quantity>(item==11?revivalCount(s):*stock))return catalogError(Error::NeedItem,"Choose an owned item and quantity.");
+ const std::uint64_t gold=std::uint64_t(price)*quantity;
+ if(gold>std::numeric_limits<decltype(s.inventory.gold)>::max()-s.inventory.gold)return catalogError(Error::Capacity,"There is no room for more gold.");
+ *stock-=quantity;s.inventory.gold+=gold;sealState(s);auto result=catalogError(Error::None,"Sale complete.");result.events=Changed;
+ std::snprintf(result.message,sizeof(result.message),"Sold %u for %u gold.",quantity,unsigned(gold));return result;
+}
 inline int catalogTargetFit(const hearthwild::State& s,unsigned item,unsigned target){
  using namespace hearthwild;if((item>=8&&item!=14)||target>=s.monsterCount)return -1;bool party=false;for(unsigned n=0;n<s.partyCount;++n)party|=s.party[n]==target;if(!party)return -1;const auto&m=s.monsters[target];if(m.hibernating||isEgg(m))return -1;const auto st=stats(m);
  if(item==14){if(!m.hp||m.sleeping)return -1;const auto c=careMeters(m);return m.hp<st.hp||m.mp<st.mp||c.hunger<100||c.play<100||c.talking<100||c.walking<100||c.bath<100?100:-1;}
