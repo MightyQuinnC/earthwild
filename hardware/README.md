@@ -1,3 +1,5 @@
+> **Historical hardware overview.** For the supported 2.06-inch watch, current battery/card requirements and release installation, use the [current EarthWild setup guide](../docs/installation/README.md). The root README and current strategy guide describe released features. Older board sizes, controls and feature limitations below are historical.
+
 # Earthwild pocket pet
 
 Earthwild is a standalone monster-pet adventure for the **Waveshare

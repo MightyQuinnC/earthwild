@@ -1,3 +1,5 @@
+> **Historical original SD migration notes.** For the supported 2.06-inch watch, current battery/card requirements and release installation, use the [current EarthWild setup guide](../installation/README.md). The root README and current strategy guide describe released features. Older board sizes, controls and feature limitations below are historical.
+
 # Graphics storage tracks — 0.1.112
 
 Standard and microSD are explicit OTA choices, not hardware auto-detection switches.

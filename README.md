@@ -1,5 +1,7 @@
 # EarthWild
 
+**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.139 SD first-install package](releases/EarthWild-0.1.139-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
+
 SD firmware **0.1.139** includes Chapter Two: the boy’s Wayfarer voyage to the moon and the girl’s Lanternwake voyage beneath the sea. Each route has three map-based ship repairs, five connected regions, 18 new species and a catchable four-star final guardian. A shared five-star species requires qualified cross-route Link breeding. Existing monsters, ancestry, saves, settings, Wi-Fi and Chapter One exploration migrate without resetting. The card-free OTA stays at **0.1.113**. The restored ship stands on its round landing pad and is tappable for return travel. The touch footer provides Clock, Tent, Map and full-screen Showcase; right-edge A/B tabs identify the physical keys with a wider vertical gap. Accessories remain greyed out. Talk starts with a ready cue after the two-second hold. See [the Chapter Two verification](docs/audits/0.1.136-chapter-two.md) and [the controls and Talk fix](docs/audits/0.1.138-controls.md).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) — printable US Letter sheet with current-game screenshots. [Quick-start maintenance](docs/quick-start/README.md).
@@ -34,12 +36,12 @@ The SD catalog appends new graphics without changing the 734 released artwork ID
 
 ## Controls
 
-The exploration interface keeps eight fixed buttons, left to right:
+The exploration interface keeps eight touch buttons, left to right. The small right-edge A/B tabs identify the physical side keys; they are not touch buttons:
 
 | Row | 1 | 2 | 3 | 4 |
 | --- | --- | --- | --- | --- |
 | Top | Team: Monster Info | Bag: item categories | Quests and journal | Gear: settings |
-| Bottom | A: interact / continue | Tent: camping | Globe: world map | B: back / close |
+| Bottom | Clock: date and time | Tent: camping | Globe: world map | Showcase: one companion at a time |
 
 Swipe left/right to change pages. Monster Info also uses up/down swipes to change party companions. The world map opens at your location and supports panning, zoom and direction selection. The journal keeps adventure, breeding and gameplay information in separate chapters.
 

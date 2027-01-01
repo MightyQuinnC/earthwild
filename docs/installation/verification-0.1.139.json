@@ -1,0 +1,47 @@
+{
+  "version": "0.1.139",
+  "board": "waveshare-esp32-s3-touch-amoled-2.06",
+  "storage": "sd",
+  "purpose": "first-install-only",
+  "source_commit": "71f58d30d73c83c945afd42fac207400939c26c9",
+  "image": "earthwild-0.1.139-watch206-sd-first-install.bin",
+  "image_bytes": 6350960,
+  "image_sha256": "d3aa97cc37ec7a01c96a04ba76e2eebba1ad7ff1f93b6e0dfa87833f4c7034d9",
+  "application_sha256": "1214356c5175ba90f980e965ca1656fe43d1b36636b2c9a5d444da5a3236c8fb",
+  "flash_address": "0x0",
+  "contains_player_data": false,
+  "hardware_flash_tested": false,
+  "zip": "EarthWild-0.1.139-watch206-sd-first-install.zip",
+  "zip_sha256": "8c60de25817b40dc0d6deff6bbb9121ab6a84ab5bb2c58c1d82b3c8f105e3b86",
+  "validation": {
+    "merged_application_matches_live_ota": true,
+    "partition_and_ota_metadata_offsets_checked": true,
+    "blank_nvs_gap_verified": true,
+    "no_separate_voice_model_required": true,
+    "production_diagnostics_off": true,
+    "zip_crc_and_all_files_sha256": true,
+    "installer_check_only_and_missing_consent_guards": true,
+    "synthetic_flash_arguments_checked": true,
+    "corrupt_image_rejected": true,
+    "physical_device_accessed": false
+  },
+  "scope": "Public setup documentation and new-watch package only; firmware, save formats and live OTA unchanged.",
+  "existing_players": "Use Settings > Updates; do not use merged first-install package.",
+  "guides_checked": [
+    "32-page current strategy PDF",
+    "one-page US Letter current quick-start PDF"
+  ],
+  "repository_visibility": "public",
+  "anonymous_repository_access_verified": true,
+  "prepublication_review": {
+    "reachable_commits": 350,
+    "unique_blobs": 4525,
+    "bytes_scanned_including_archives": 2142654218,
+    "unreadable_or_skipped_entries": 0,
+    "concrete_secret_or_player_data_blockers": 0,
+    "firmware_key_header_matches": "bare parser strings; no key material",
+    "binary_save_fixtures": "synthetic test provenance",
+    "existing_merged_images": "erased NVS, omit game_save and family_archive",
+    "untracked_files_published": false
+  }
+}
