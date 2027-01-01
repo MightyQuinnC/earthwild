@@ -4,7 +4,7 @@
 
 Seven printable US Letter pages cover 14 ordinary Chapter One pairings, ten Chapter Two cross-chapter pairings, Nythera's Link recipe, the qualified cross-route Asterune pairing and the pure-Dewdrop path to Silverdrop. Two location pages include every catchable species, time bands, guardian towns, breeding services and the new-world encounter zones. This is a recipe reference with spoilers, not the full gameplay guide.
 
-Breed-only species use the game's actual grey Dex silhouettes, including when shown as parents. Catchable species use full-color adult portraits. Mossmellow, Bytebat, Turnipunk and the very rare wild Silverdrop remain full-color. Orrastra and Thaloryn are catchable bosses. Stars show species rarity, not a guarantee of perfect IVs.
+Breed-only species use the game's actual grey Dex silhouettes, including when shown as parents. Catchable species use full-color adult portraits. Mossmellow, Bytebat, Turnipunk and the very rare wild Silverdrop remain full-color. Orrastra and Thaloryn are catchable bosses. The Chapter Two locations page includes labelled sprites for all 26 catchable species, including both guardians. Stars show species rarity, not a guarantee of perfect IVs.
 
 All successful pairings need eligible, unrelated adult parents of opposite genders. The listed special formulas are not every possible pairing: other allowed Chapter One combinations can follow the first selected parent's family. Always check the in-game preview. Existing Silverdrops can also follow the legacy first-parent fallback; the ten-generation requirement describes transforming Dewdrop families into Silverdrop.
 
@@ -29,6 +29,6 @@ python3 docs/breeding-guide/build.py
 python3 docs/breeding-guide/check.py
 ```
 
-The builder renders all seven pages into `.preview/`. Visually inspect every page before committing. The checker rejects changed game sources, profiles, version, formulas, classification or PDF checksum. Re-capture portraits after artwork changes; do not merely update hashes to silence the check. Keep breed-only silhouettes consistent with actual catchability rather than a player's personal Dex completion.
+The builder renders all seven pages into `.preview/`. Visually inspect every page before committing. The checker rejects changed game sources, profiles, version, formulas, classification or PDF checksum. The builder also checks actual PDF image resources: the Chapter Two locations page must embed all 26 distinct catchable portraits, and the complete guide must draw all 59 species. Re-capture portraits after artwork changes; do not merely update hashes to silence the check. Keep breed-only silhouettes consistent with actual catchability rather than a player's personal Dex completion.
 
 Guide creation does not install firmware, access a physical watch or open player saves.

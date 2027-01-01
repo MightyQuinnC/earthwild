@@ -15,6 +15,7 @@ PETS,RECIPES,RARE=catalog();VERSION=current_version()
 INK,MUTED,GOLD,PALE,LINE,CREAM=map(HexColor,['#193c36','#526c61','#a7772f','#edf3e9','#d3dfd4','#fff7e7'])
 C=canvas.Canvas(str(PDF),pagesize=(612,792),pageCompression=1)
 C.setTitle('EarthWild - Quick Breeding Guide');C.setAuthor('EarthWild')
+DRAWN_PORTRAITS=[]
 CHOICES=[]
 for p in PETS:
     mode='grey' if p['breed_only'] else 'color';path=HERE/'profiles'/f"{p['id']:02}-{mode}.png"
@@ -36,8 +37,12 @@ def stars(cx,y,n):
             else:p.lineTo(*pt)
         p.close();C.setFillColor(GOLD);C.drawPath(p,fill=1,stroke=0)
 
+def draw_portrait(i,x,y,size):
+    C.drawImage(str(HERE/CHOICES[i]['path']),x,y,size,size,mask='auto')
+    DRAWN_PORTRAITS.append(dict(page=C.getPageNumber(),id=i,mode=CHOICES[i]['mode']))
+
 def profile(i,cx,y,size):
-    C.drawImage(str(HERE/CHOICES[i]['path']),cx-size/2,y,size,size,mask='auto')
+    draw_portrait(i,cx-size/2,y,size)
     C.setFillColor(INK);C.setFont('Helvetica-Bold',10);C.drawCentredString(cx,y-11,PETS[i]['name']);stars(cx,y-20,PETS[i]['stars'])
 
 def operators(y):
@@ -96,7 +101,7 @@ C.showPage()
 header('Where to find / Chapter One','Coordinates are (x,y), exactly as shown in the game: north lowers y; east raises x. Search outside town. These are useful search spots, not guaranteed encounters.',6,[(130,'MONSTER'),(388,'WHERE TO LOOK')])
 for j,(i,where) in enumerate(C1):
     top=622-j*43;C.setFillColor(PALE if j%2==0 else HexColor('#f7f8f1'));C.roundRect(34,top-41,544,39,4,fill=1,stroke=0)
-    C.drawImage(str(HERE/CHOICES[i]['path']),43,top-35,30,30,mask='auto');text(84,top-18,PETS[i]['name'],10,True);stars(132,top-30,PETS[i]['stars'])
+    draw_portrait(i,43,top-35,30);text(84,top-18,PETS[i]['name'],10,True);stars(132,top-30,PETS[i]['stars'])
     assert para(233,top-5,333,where,9,11)<=33
 note(182,'<b>Encounter times:</b> morning 06:00-09:59; day 10:00-19:59; dusk/night 20:00-05:59 (your configured local clock).<br/><b>Local breeder:</b> Iona, human side of Mossmarket (2,7), after Mallow and Ticktock.<br/><b>Nursery:</b> Hearth stable (4,4) or Mossmarket breeder. <b>Egg blessing:</b> Mossmarket prayer shrine, human side.<br/><b>Link workshop:</b> Neri in Copperbell (7,4). A bred adult Hushmallow teaches Mindlink before the device is built.<br/><b>Access:</b> Abacrab is a catchable Surf / Climb / Mire carrier; find one on the dry shore first.',137)
 C.showPage()
@@ -106,13 +111,17 @@ CHAPTER_LOCATIONS=chapter_locations()
 for r,areas in enumerate(CHAPTER_LOCATIONS):
     x=34+r*282
     for j,a in enumerate(areas):
-        top=622-j*91;C.setFillColor(PALE if j%2==0 else HexColor('#f7f8f1'));C.roundRect(x,top-87,262,85,5,fill=1,stroke=0)
+        top=622-j*91;C.setFillColor(PALE if j%2==0 else HexColor('#f7f8f1'));height=98 if a['boss'] is not None else 87;C.roundRect(x,top-height,262,height-2,5,fill=1,stroke=0)
         text(x+10,top-16,f"{a['name']} ({a['x']},{a['y']})",9.7,True)
         text(x+10,top-31,a['trail'],8.5,color=MUTED)
-        assert para(x+10,top-41,242,', '.join(PETS[i]['name'] for i in a['species']),9.2,11.5)<=23
-        if a['boss'] is not None:
-            i=a['boss'];text(x+10,top-74,'Guardian: '+PETS[i]['name'],9,True)
-            C.drawImage(str(HERE/CHOICES[i]['path']),x+216,top-81,30,30,mask='auto')
+        members=list(a['species'])+([a['boss']] if a['boss'] is not None else [])
+        pitch=252/len(members)
+        for slot,i in enumerate(members):
+            cx=x+5+pitch*(slot+.5)
+            draw_portrait(i,cx-15,top-68,30)
+            C.setFillColor(INK);C.setFont('Helvetica-Bold',8);C.drawCentredString(cx,top-80,PETS[i]['name'])
+            if i==a['boss']:
+                C.setFillColor(GOLD);C.setFont('Helvetica-Bold',7);C.drawCentredString(cx,top-91,'GUARDIAN')
 note(158,'<b>Magic Stable / breeding / nursery / blessing:</b> return to your landing base (4,7) and install the stable after clearing the first settlement: Driftwake Anchorage on the moon, or Sunspool Reef under the sea.<br/><b>Directions:</b> the area labels give settlement coordinates; the trail ranges give the encounter zone. Original-world coordinates do not carry over. Side paths may require Climb or Surf.<br/><b>Final guardians:</b> Orrastra and Thaloryn are catchable story encounters at (4,0), not members of the random wild pools. Complete the approach and return for rematches until recruited.',108)
 C.showPage();C.save()
 
@@ -123,8 +132,15 @@ for r in RECIPES+RARE+[(38,56,58),(0,0,21)]:
     for i in r:assert PETS[i]['name'] in all_text
 for p in PETS:
     if not p['breed_only']:assert p['name'] in all_text
+chapter_two_portraits={p['id'] for p in DRAWN_PORTRAITS if p['page']==7}
+expected_chapter_two={p['id'] for p in PETS if p['id']>=22 and not p['breed_only']}
+assert chapter_two_portraits==expected_chapter_two
+# Inspect the PDF itself, not merely the available input files or names.
+assert len(reader.pages[6].images)==len(expected_chapter_two)
+assert all(p['mode']=='color' for p in DRAWN_PORTRAITS if p['page']==7)
+assert {p['id'] for p in DRAWN_PORTRAITS}==set(range(len(PETS)))
 preview=HERE/'.preview';preview.mkdir(exist_ok=True)
 doc=pdfium.PdfDocument(PDF)
 for j,p in enumerate(doc):p.render(scale=1.5).to_pil().save(preview/f'page-{j+1}.png')
-record=dict(version=VERSION,pages=7,page_points=[612,792],ordinary_chapter_one_recipes=RECIPES[:-1],chapter_two_recipes=RARE,special_recipes=[s[0] for s in SPECIALS],portrait_choices=CHOICES,locations_chapter_one=C1,locations_chapter_two=CHAPTER_LOCATIONS,inputs_sha256=current_inputs(),pdf_sha256=hashlib.sha256(PDF.read_bytes()).hexdigest(),no_player_data_accessed=True)
+record=dict(version=VERSION,pages=7,page_points=[612,792],ordinary_chapter_one_recipes=RECIPES[:-1],chapter_two_recipes=RARE,special_recipes=[s[0] for s in SPECIALS],portrait_choices=CHOICES,drawn_portraits=DRAWN_PORTRAITS,chapter_two_location_embedded_images=len(reader.pages[6].images),locations_chapter_one=C1,locations_chapter_two=CHAPTER_LOCATIONS,inputs_sha256=current_inputs(),pdf_sha256=hashlib.sha256(PDF.read_bytes()).hexdigest(),no_player_data_accessed=True)
 RECORD.write_text(json.dumps(record,indent=2)+'\n');print(PDF);print('PASS seven Letter pages, 27 formulas / goals and all 36 catchable species locations; all pages rendered for review.')

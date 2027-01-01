@@ -41,6 +41,12 @@ def main():
     assert record['chapter_two_recipes'] == [list(r) for r in rare]
     assert record['special_recipes'] == [[19, 18, 20], [38, 56, 58], [0, 0, 21]]
     assert len(record['portrait_choices']) == 59
+    expected_chapter_two={p['id'] for p in pets if p['id']>=22 and not p['breed_only']}
+    drawn_chapter_two=[p for p in record['drawn_portraits'] if p['page']==7]
+    assert {p['id'] for p in drawn_chapter_two}==expected_chapter_two
+    assert all(p['mode']=='color' for p in drawn_chapter_two)
+    assert record['chapter_two_location_embedded_images']==len(expected_chapter_two)
+    assert {p['id'] for p in record['drawn_portraits']}==set(range(len(pets)))
     for pet, choice in zip(pets, record['portrait_choices']):
         assert choice['id'] == pet['id']
         assert choice['mode'] == ('grey' if pet['breed_only'] else 'color'), pet['name']

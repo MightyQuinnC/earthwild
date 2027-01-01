@@ -502,6 +502,624 @@
       "path": "profiles/58-grey.png"
     }
   ],
+  "drawn_portraits": [
+    {
+      "page": 1,
+      "id": 0,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 1,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 2,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 5,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 8,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 9,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 6,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 10,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 11,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 1,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 2,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 3,
+      "mode": "grey"
+    },
+    {
+      "page": 1,
+      "id": 3,
+      "mode": "grey"
+    },
+    {
+      "page": 1,
+      "id": 6,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 4,
+      "mode": "grey"
+    },
+    {
+      "page": 1,
+      "id": 5,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 6,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 7,
+      "mode": "grey"
+    },
+    {
+      "page": 1,
+      "id": 10,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 11,
+      "mode": "color"
+    },
+    {
+      "page": 1,
+      "id": 12,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 0,
+      "mode": "color"
+    },
+    {
+      "page": 2,
+      "id": 5,
+      "mode": "color"
+    },
+    {
+      "page": 2,
+      "id": 13,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 8,
+      "mode": "color"
+    },
+    {
+      "page": 2,
+      "id": 10,
+      "mode": "color"
+    },
+    {
+      "page": 2,
+      "id": 14,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 2,
+      "mode": "color"
+    },
+    {
+      "page": 2,
+      "id": 9,
+      "mode": "color"
+    },
+    {
+      "page": 2,
+      "id": 15,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 13,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 14,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 16,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 15,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 11,
+      "mode": "color"
+    },
+    {
+      "page": 2,
+      "id": 17,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 16,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 17,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 18,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 15,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 18,
+      "mode": "grey"
+    },
+    {
+      "page": 2,
+      "id": 19,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 23,
+      "mode": "color"
+    },
+    {
+      "page": 3,
+      "id": 8,
+      "mode": "color"
+    },
+    {
+      "page": 3,
+      "id": 34,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 29,
+      "mode": "color"
+    },
+    {
+      "page": 3,
+      "id": 17,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 35,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 32,
+      "mode": "color"
+    },
+    {
+      "page": 3,
+      "id": 7,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 36,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 24,
+      "mode": "color"
+    },
+    {
+      "page": 3,
+      "id": 3,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 37,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 35,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 15,
+      "mode": "grey"
+    },
+    {
+      "page": 3,
+      "id": 38,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 46,
+      "mode": "color"
+    },
+    {
+      "page": 4,
+      "id": 9,
+      "mode": "color"
+    },
+    {
+      "page": 4,
+      "id": 52,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 47,
+      "mode": "color"
+    },
+    {
+      "page": 4,
+      "id": 3,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 53,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 51,
+      "mode": "color"
+    },
+    {
+      "page": 4,
+      "id": 4,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 54,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 48,
+      "mode": "color"
+    },
+    {
+      "page": 4,
+      "id": 14,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 55,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 55,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 18,
+      "mode": "grey"
+    },
+    {
+      "page": 4,
+      "id": 56,
+      "mode": "grey"
+    },
+    {
+      "page": 5,
+      "id": 19,
+      "mode": "grey"
+    },
+    {
+      "page": 5,
+      "id": 18,
+      "mode": "grey"
+    },
+    {
+      "page": 5,
+      "id": 20,
+      "mode": "grey"
+    },
+    {
+      "page": 5,
+      "id": 38,
+      "mode": "grey"
+    },
+    {
+      "page": 5,
+      "id": 56,
+      "mode": "grey"
+    },
+    {
+      "page": 5,
+      "id": 58,
+      "mode": "grey"
+    },
+    {
+      "page": 5,
+      "id": 0,
+      "mode": "color"
+    },
+    {
+      "page": 5,
+      "id": 0,
+      "mode": "color"
+    },
+    {
+      "page": 5,
+      "id": 21,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 0,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 1,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 2,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 5,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 6,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 8,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 9,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 10,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 11,
+      "mode": "color"
+    },
+    {
+      "page": 6,
+      "id": 21,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 22,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 25,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 27,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 24,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 28,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 26,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 23,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 29,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 32,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 31,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 33,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 30,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 30,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 31,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 33,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 39,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 40,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 41,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 42,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 43,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 47,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 48,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 45,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 49,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 51,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 50,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 46,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 44,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 46,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 47,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 51,
+      "mode": "color"
+    },
+    {
+      "page": 7,
+      "id": 57,
+      "mode": "color"
+    }
+  ],
+  "chapter_two_location_embedded_images": 26,
   "locations_chapter_one": [
     [
       0,
@@ -1040,8 +1658,8 @@
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
     "hardware/esp32/firmware/web/wasm_main.cpp": "4d8e59eaada78bafa87fe4339a435cbd2d0eb4795bd6ab10685f9e1013229998",
     "docs/breeding-guide/catalog.py": "7f26215e9cf2ee51cb40880dc0d4027d5296455d70bd447d6968fbf06d6d886d",
-    "docs/breeding-guide/build.py": "6e50a034bac2ff1e150a680f54a677980f5d208666e4dbd0f48a4e0c9a70aa02",
-    "docs/breeding-guide/check.py": "baee7609b3a4772280bea27dbd81a01e71c406380c6f0fcc194b3714b66505d6",
+    "docs/breeding-guide/build.py": "2839b8c18548bbb1bdf9435ca41486d643f7d150e455765f2d3e513b317b5bb4",
+    "docs/breeding-guide/check.py": "2dc9b023f0f84b7dc9d0c531100c5093ff522ab22e93c03c0a8dbe9c53c7f52d",
     "docs/breeding-guide/capture.py": "01b91b5d8ade93093bc57314d6e50fa8e2352d77f61347dccc8fffb259137a92",
     "docs/breeding-guide/locations.py": "77f4d5e4bc11f67a71d6d14053f77e4fe7c9269c537ad762ce5565decd23564a",
     "docs/breeding-guide/capture.cpp": "6ae7886f8edb9303b47c4c5e10c16f0a92ee2485da7440339f44fd03fb7dd9fe",
@@ -1168,6 +1786,6 @@
     "docs/breeding-guide/profiles/provenance.json": "d80662acfd3f97025801caacd9e0e0918c90df84a270e20408c20212e60a3499",
     "docs/breeding-guide/profiles/manifest.json": "4787301c451d2cb109d87fa9f8eb9d2fea0637c90feee16c07127c90b14404bf"
   },
-  "pdf_sha256": "b71fa344803bcde45f648d6b92964ac228827cafa87bce0ed298befea03dc68f",
+  "pdf_sha256": "adce7662feff1ec8dc07fee006f535441ff3bbfec626bfc88fe072f76bc70a80",
   "no_player_data_accessed": true
 }
