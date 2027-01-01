@@ -22,7 +22,9 @@ for e in entries:
   assert any(alpha) and any(a==0 for a in alpha),'No genuine visible/transparent pixels'
 with tempfile.TemporaryDirectory(prefix='earthwild-ch2-art-audit-') as temp:
  first=build(Path(temp));index=(Path(temp)/'graphics-index.bin').read_bytes()
- assert len(first['entries'])==1379 and index[:8]==old[:8] and index[12:len(old)]==old[12:]
+ assert len(first['entries'])==1381 and index[:8]==old[:8] and index[12:len(old)]==old[12:]
+ previous=(FW/'tests/fixtures/graphics-index-0142.bin').read_bytes()
+ assert index[16:len(previous)]==previous[16:]
  for item in first['entries']:
   data=(Path(temp)/'blobs'/(item['sha256']+'.bin')).read_bytes()
   assert len(data)==item['size'] and sha(data)==item['sha256']
@@ -31,4 +33,4 @@ with tempfile.TemporaryDirectory(prefix='earthwild-ch2-art-audit-') as temp:
  assert 'static constexpr Meta catalog[]' in cpp
  assert 'codec::Asset chapterTwoAssets[' not in cpp,'No catalog-sized mutable RAM array'
  codec=(FW/'ui/asset_codec.hpp').read_text();assert 'runtime_bitmap_budget = 2801664u' in codec
-print('PASS all645 appended art files, alpha/native encoding/hash checks, deterministic full1379 index and immutable released IDs1..734; fixed2.8MB pixel budget')
+print('PASS all645 appended art files, alpha/native encoding/hash checks, deterministic full1381 index and immutable released IDs1..734; fixed2.8MB pixel budget')

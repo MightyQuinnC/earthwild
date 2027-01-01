@@ -1,15 +1,15 @@
 {
   "method": "Production SD/LVGL picture(); same helper and silhouette parameters as draw_book()/draw_dex_entry().",
-  "input": "Current verified native1379-entry SD pack; no PNG masters modified.",
+  "input": "Current verified native1381-entry SD pack; no PNG masters modified.",
   "output": "120 transparent96x96 RGBA frames:59species color/grey plus Nythera female color/grey. PIL only converts BGRA framebuffers to PNG; no repaint/recolor/masking/resampling.",
   "no_player_data": true,
   "no_hardware_access": true,
-  "source_commit": "1bc758b9419809578c3f28bc89e0be0211fd856b",
+  "source_commit": "83d9803aca35e196b73494fb9586291199df95bc",
   "source_sha256": {
     "hardware/esp32/firmware/core/hearthwild.cpp": "d52de0ffd13ecbe8026d2a654eb4e1e141eb7a008f0864c30136a111a4d7015b",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "64212c83ad3cd4f1cf856a9cd73f77ef10b273afde44a87163702c975e099ec2",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "f225e83e598446c10686b34eb31720a855896febea2d73c033bfd5f0cfe9b108",
     "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json": "efeca9d3f85d2e0379b0cfbe31f6925a0dbcbef8e9e565ca5f22661e5026a1f8",
-    "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "fc192ad16860531475bf224ad84764d2d2e508c45458b9c2b0d641db8523f6ab"
+    "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "f47b82a7ed85bd9e2b173ae038c60d808b78c8eba4cbbd248e8a6deee4e7457f"
   },
   "capture_cpp_sha256": "6ae7886f8edb9303b47c4c5e10c16f0a92ee2485da7440339f44fd03fb7dd9fe",
   "transparent_alpha_equal": true

@@ -1,8 +1,8 @@
 # EarthWild
 
-**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.142 SD first-install package](releases/EarthWild-0.1.142-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
+**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.143 SD first-install package](releases/EarthWild-0.1.143-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
 
-SD firmware **0.1.142** fixes monster touch selection: visible teammates can be selected through the front monster’s empty sprite padding, and enlarged Chapter Two guardians respond across their visible bodies. Idle, walking, jiggle and focus transitions retain the original artwork and proportions. Large navigation arrows remain available. See the [monster touch verification](docs/audits/0.1.142-monster-touch.md).
+SD firmware **0.1.143** adds route-specific Chapter Two cover art after the voyage, centers the map location pin, and lets you sell owned supplies at shops. Permanent Story items stay protected; existing monsters and saves are retained.
 
 The previous map update adds the tracking traveler’s clean square-tile style to the world map, discovered landmark markers to his destination picker, and a restored Chapter One desert with ship components for both hero routes. Existing zoom, panning, direction, waypoints and exploration are preserved. See the [map and desert verification](docs/audits/0.1.140-maps-and-desert.md).
 
