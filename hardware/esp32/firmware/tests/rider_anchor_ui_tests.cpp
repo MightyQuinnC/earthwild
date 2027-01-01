@@ -19,7 +19,24 @@ lv_point_t image_point(lv_obj_t* image,lv_point_t source){
  lv_obj_transform_point(lv_obj_get_parent(image),&result,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);return result;
 }
 void attached(lv_obj_t* mount){
- lv_obj_update_layout(g.root);const auto onMount=image_point(mount,g.riderAnchor),onHero=image_point(g.riderImage,g.riderPivot);
+ lv_obj_update_layout(g.root);
+ if(g.mountedImage==mount){
+  assert(g.mountedFrame&&g.riderImage==mount&&mounted_frame_ready(g.mountedFrame));
+  const auto& frame=*g.mountedFrame->image;
+  lv_point_t top{0,TOP+24},bottom{W,BOTTOM};lv_obj_transform_point(g.root,&top,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);lv_obj_transform_point(g.root,&bottom,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);
+  // Check actual opaque row edges, not transparent padding of the larger
+  // mounted canvas. Rider and monster share this one transform at all times.
+  for(unsigned y=0;y<frame.header.h;++y){int left=-1,right=-1;
+   for(unsigned x=0;x<frame.header.w;++x)if(frame.data[frame.header.stride*frame.header.h+y*frame.header.w+x]>=96){if(left<0)left=x;right=x;}
+   if(left<0)continue;
+   for(const int x:{left,right}){const auto pixel=image_point(mount,{x,int(y)});
+    if(pixel.x<0||pixel.x>=410||pixel.y<top.y||pixel.y>=bottom.y)std::fprintf(stderr,"mounted clipping species=%u stage=%u avatar=%u sex=%u source=%d,%u pixel=%d,%d scene=%d..%d\n",g.s->monsters[g.riderIndex].species,g.s->monsters[g.riderIndex].stage,g.playerProfile.avatar,g.s->monsters[g.riderIndex].sex,x,y,pixel.x,pixel.y,top.y,bottom.y);
+    assert(pixel.x>=0&&pixel.x<410&&pixel.y>=top.y&&pixel.y<bottom.y);
+   }
+  }
+  return;
+ }
+ const auto onMount=image_point(mount,g.riderAnchor),onHero=image_point(g.riderImage,g.riderPivot);
  assert(std::abs(onMount.x-onHero.x)<=2&&std::abs(onMount.y-onHero.y)<=2);
  // The whole source frame fits, including the hero's head and boots.
  lv_point_t top{0,TOP+24},bottom{W,BOTTOM};lv_obj_transform_point(g.root,&top,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);lv_obj_transform_point(g.root,&bottom,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);
@@ -39,7 +56,7 @@ int main(){
  assert(missing&&lv_obj_has_flag(missing,LV_OBJ_FLAG_HIDDEN)&&g.riderImage&&lv_obj_has_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN));
  unsetenv("EARTHWILD_SD_FAIL_READ");render();assert(g.riderImage&&!lv_obj_has_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN));
  #endif
- const char* prefix=std::getenv("HW_RIDER_CAPTURE");unsigned cases=0,motions=0;
+ const char* prefix=std::getenv("HW_RIDER_CAPTURE");unsigned cases=0,motions=0,mountedCases=0,heroTargets=0,limitedMotion=0,townSigns=0;
  for(unsigned species=0;species<kSpeciesCount;++species){if(!speciesTravelSkills(species))continue;
   for(unsigned stage=1;stage<=3;++stage)for(unsigned sex=0;sex<(species==20?2u:1u);++sex)for(unsigned avatar=0;avatar<2;++avatar)for(unsigned rank=0;rank<3;++rank){
    close();g.growthUntil=g.reactionUntil=g.walkingUntil=g.jiggleUntil=g.featureTransitionUntil=0;
@@ -52,26 +69,65 @@ int main(){
    lv_obj_t* mount=nullptr;for(unsigned i=0;i<g.petCount;++i)if(g.petIndices[i]==1)mount=g.petImages[i];assert(mount);
    assert(lv_image_get_scale_x(mount)==(rank?116:168)*256/96);
    const auto* source=static_cast<const lv_image_dsc_t*>(lv_image_get_src(mount));assert(source&&source->header.cf==LV_COLOR_FORMAT_RGB565A8);
-   assert(source->data[source->header.stride*source->header.h+g.riderAnchor.y*source->header.w+g.riderAnchor.x]>=96);
+   if(g.mountedImage){
+    #ifdef HW_SD_GRAPHICS
+    assert(g.mountedImage==mount&&g.mountedFrame==art::mounted(species,stage,avatar,sex));
+    if(g.mountedMotion.angle<80){assert(species==12&&stage==1&&avatar==1&&!rank);++limitedMotion;}
+    #endif
+    ++mountedCases;bool headTouchable=false;
+    // The highest visible rider region must route to the companion, including
+    // pixels above the former square on the taller poses. Some small stages
+    // fit their entire rider inside that square already.
+    const unsigned heroLimit=std::min(unsigned(source->header.h),std::max(unsigned(g.mountedFrame->originY),unsigned(g.mountedFrame->boundsTop+24)));
+    for(unsigned y=0;y<heroLimit&&!headTouchable;++y)for(unsigned x=0;x<source->header.w&&!headTouchable;++x){
+     if(source->data[source->header.stride*source->header.h+y*source->header.w+x]<160)continue;
+     auto point=image_point(mount,{int(x),int(y)});auto* target=lv_indev_search_obj(lv_screen_active(),&point);headTouchable=target==g.riderHit;
+    }
+    if(!headTouchable)std::fprintf(stderr,"missing rider target species=%u stage=%u avatar=%u sex=%u rank=%u\n",species,stage,avatar,sex,rank);
+    assert(headTouchable);++heroTargets;
+   }else assert(source->data[source->header.stride*source->header.h+g.riderAnchor.y*source->header.w+g.riderAnchor.x]>=96);
    attached(mount);const auto decodes=art::codec::decode_count;const auto normalScale=lv_image_get_scale_x(mount);
-   for(int angle:{-80,-20,0,20,80})for(int lift:{-7,5}){
-    lv_image_set_rotation(mount,angle);lv_image_set_scale(mount,normalScale+(angle<0?-3:3));lv_obj_set_style_translate_y(mount,lift,0);lv_image_set_rotation(g.riderImage,angle/4);position_rider(mount);attached(mount);++motions;
+   const int margin=g.mountedImage?companion_scale_margin(normalScale):3;
+   for(int angle:{-80,-20,0,20,80})for(int scaleDelta:{-margin,margin})for(int lift:{-7,5}){
+    int actualAngle=angle,actualLift=lift;unsigned actualScale=normalScale+scaleDelta;constrain_mounted_motion(mount,normalScale,actualAngle,actualScale,actualLift);
+    lv_image_set_rotation(mount,actualAngle);lv_image_set_scale(mount,actualScale);lv_obj_set_style_translate_y(mount,actualLift,0);if(g.riderImage!=mount)lv_image_set_rotation(g.riderImage,actualAngle/4);position_rider(mount);attached(mount);++motions;
+    if(prefix&&!rank&&angle==80&&scaleDelta==margin&&lift==-7){lv_refr_now(display);char name[192];std::snprintf(name,sizeof(name),"%s-%02u-%u-%u-%u%s-motion.bgra",prefix,species,stage,avatar,rank,species==20?(sex?"-male":"-female"):"");auto* out=std::fopen(name,"wb");assert(out);std::fwrite(pixels.data(),1,pixels.size(),out);std::fclose(out);}
    }
    assert(art::codec::decode_count==decodes);lv_image_set_rotation(mount,0);lv_image_set_scale(mount,normalScale);lv_obj_set_style_translate_y(mount,0,0);lv_image_set_rotation(g.riderImage,0);position_rider(mount);
    lv_obj_add_flag(mount,LV_OBJ_FLAG_HIDDEN);position_rider(mount);assert(lv_obj_has_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN));lv_obj_remove_flag(mount,LV_OBJ_FLAG_HIDDEN);position_rider(mount);assert(!lv_obj_has_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN));
-   lv_image_set_src(mount,nullptr);position_rider(mount);assert(lv_obj_has_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN));safe_image_source(mount,source);position_rider(mount);assert(!lv_obj_has_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN));
+   lv_image_set_src(mount,nullptr);position_rider(mount);assert(g.mountedImage==mount?!lv_image_get_src(mount):lv_obj_has_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN));safe_image_source(mount,source);position_rider(mount);assert(!lv_obj_has_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN));
    if(rank&&(speciesTravelSkills(species)&unsigned(RideSkill::Surf))){
     state.world.x=4;state.world.y=8;anchorMount=state.monsters[0].id;sealState(state);render();assert(g.riderIndex==1&&g.petIndices[g.petCount-1]==0&&featuredPartySlot(state)==0);
     auto battle=state;battle.encounterTickets=1;battle.completedEncounters=0;sealState(battle);assert(act(battle,{ActionKind::StartEncounter})&&activeBattleSlot(battle)==0);
     state=preserved;anchorMount=state.monsters[1].id;render();
    }else{auto battle=state;battle.encounterTickets=1;battle.completedEncounters=0;sealState(battle);assert(act(battle,{ActionKind::StartEncounter})&&activeBattleSlot(battle)==featuredPartySlot(state));}
    lv_obj_update_layout(g.root);lv_refr_now(display);
-   if(prefix&&((speciesTravelSkills(species)&unsigned(RideSkill::Surf))||rank==0)){
+   if(prefix){
+    for(unsigned i=0;i<g.petCount;++i)if(g.petIndices[i]==1)mount=g.petImages[i];
     char name[192];std::snprintf(name,sizeof(name),"%s-%02u-%u-%u-%u%s.bgra",prefix,species,stage,avatar,rank,species==20?(sex?"-male":"-female"):"");auto* out=std::fopen(name,"wb");assert(out);std::fwrite(pixels.data(),1,pixels.size(),out);std::fclose(out);
-    if(!avatar&&!rank){const auto* frame=static_cast<const lv_image_dsc_t*>(lv_image_get_src(mount));std::snprintf(name,sizeof(name),"%s-%02u-%u.raw",prefix,species,stage);out=std::fopen(name,"wb");assert(out&&frame);std::fwrite(frame->data,1,frame->data_size,out);std::fclose(out);}
+    if(!avatar&&!rank){const auto* frame=static_cast<const lv_image_dsc_t*>(lv_image_get_src(mount));std::snprintf(name,sizeof(name),"%s-%02u-%u%s.raw",prefix,species,stage,species==20?(sex?"-male":"-female"):"");out=std::fopen(name,"wb");assert(out&&frame);std::fwrite(frame->data,1,frame->data_size,out);std::fclose(out);}
    }
+   #ifdef HW_SD_GRAPHICS
+   const auto beforeTown=state;state.world.x=4;state.world.y=1;state.world.inTown=0;sealState(state);const auto townState=state;render();lv_obj_update_layout(g.root);
+   assert(g.mountedImage&&g.locationSign&&g.riderIndex==1&&!std::memcmp(&state,&townState,sizeof(state)));
+   lv_area_t sign{};lv_obj_get_coords(g.locationSign,&sign);sign.y2+=lv_area_get_height(&g.locationSignArea)-lv_obj_get_height(g.locationSign);lv_obj_get_transformed_area(g.locationSign,&sign,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);
+   // Independent pixel projection verifies that the sign AND its subtitle do
+   // not cover either the mounted pair or the other party members.
+   for(unsigned i=0;i<g.petCount;++i){auto* image=g.petImages[i];const auto* source=static_cast<const lv_image_dsc_t*>(lv_image_get_src(image));assert(source);
+    for(unsigned y=0;y<source->header.h;++y)for(unsigned x=0;x<source->header.w;++x){if(source->data[source->header.stride*source->header.h+y*source->header.w+x]<96)continue;
+     const auto point=image_point(image,{int(x),int(y)});const bool covered=point.x>=sign.x1&&point.x<=sign.x2&&point.y>=sign.y1&&point.y<=sign.y2;
+     if(covered)std::fprintf(stderr,"town sign overlap species=%u stage=%u avatar=%u sex=%u rank=%u party=%u pixel=%d,%d\n",species,stage,avatar,sex,rank,i,point.x,point.y);
+     assert(!covered);
+    }
+   }
+   if(prefix&&species==12&&stage==1&&avatar==1){lv_refr_now(display);char name[256];std::snprintf(name,sizeof(name),"%s-town-tall-%u.bgra",prefix,rank);auto* out=std::fopen(name,"wb");assert(out);std::fwrite(pixels.data(),1,pixels.size(),out);std::fclose(out);}
+   ++townSigns;state=beforeTown;
+   #endif
    ++cases;
   }
  }
- std::printf("PASS %u rider scenes and %u breathing/walk/jiggle extremes: every mount/stage/avatar/front/rear has opaque seat support, attached pivots within2px, no clipping or per-frame decoding, hidden/missing mount suppresses hero, automatic fallback preserves battle frontline and byte-exact synthetic saves\n",cases,motions);
+ #ifdef HW_SD_GRAPHICS
+ assert(mountedCases==378&&heroTargets==378&&limitedMotion==1&&townSigns==378);
+ #endif
+ std::printf("PASS %u rider scenes (%u unified mounted frames with %u hero tap targets; %u tall-pose motion limit; %u clear town signs) and %u breathing/walk/jiggle extremes: every species/stage/avatar/form/front/rear preserves scale, has no clipping/per-frame decoding/orphan hero, automatic fallback preserves battle frontline and byte-exact synthetic saves\n",cases,mountedCases,heroTargets,limitedMotion,townSigns,motions);
 }

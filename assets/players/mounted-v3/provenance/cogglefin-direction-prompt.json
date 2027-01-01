@@ -1,0 +1,8 @@
+{
+  "prompt": "Precise object edit / game sprite correction. Image1 is a six-cell EarthWild mounted Cogglefin sprite sheet. Fix ONLY THE LEFTMOST COLUMN (baby fish with boy top, girl bottom). The baby fish's face and nose point to the RIGHT, but both riders currently face LEFT, so they are sitting BACKWARDS. Redraw both baby-column human riders so their face, gaze, shoulders, pelvis, bent knees, boots, and hands all point to the RIGHT, looking forward over the baby fish's face. Proper forward-facing astride seat: pelvis physically resting on fish's back, supported thighs, near leg down fish flank, far leg occluded, hands naturally resting toward fish's head. No floating gap. Keep the baby's head and fish body facing RIGHT exactly as now. Do not mirror the fish or reverse the whole cell. The front of the rider must face the same RIGHT direction as the baby fish. References2 and3 are costume/face identity only for boy and girl; adapt those identities into RIGHT-facing mounted poses. Keep all FOUR other young/adult cells EXACTLY unchanged, including hero, monster, pose, scale, layout, color and background. Preserve original3-column2-row atlas, six full sprites, art medium, crisp detailed chibi16-bit pixel-grid style, warm outlines and upper-left lighting. No labels or text. No extra figures/cropped limbs. Preserve existing background transparency when present.",
+  "refs": [
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/mounted-roster-v3/14-cogglefin.png",
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+  ]
+}

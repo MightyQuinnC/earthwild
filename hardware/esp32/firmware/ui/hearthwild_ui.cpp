@@ -21,6 +21,7 @@
 #include "generated/mood-assets.h"
 #include "generated/player-assets.h"
 #include "generated/nythera-assets.h"
+#include "mounted_assets.hpp"
 #include "silverdrop.hpp"
 #include "level_progress.hpp"
 #include "title_cover.hpp"
@@ -287,6 +288,8 @@ struct Binding {
 struct Position {
   int x, y;
 };
+struct MountedMotionLimit {int angle=80,minimumLift=-7,maximumLift=5;unsigned scaleMargin=3;};
+struct MountedPlacement {lv_point_t delta{};MountedMotionLimit motion{};};
 struct Context {
   State *s = nullptr;
   UiHooks hooks{};
@@ -350,6 +353,10 @@ struct Context {
   lv_obj_t* stepHud[5]{},*mapDailyHud[5]{},*mapLifetimeHud[5]{};
   lv_obj_t* riderImage=nullptr;unsigned riderIndex=kNoIndex;EntityId renderedRide=0;
   lv_point_t riderAnchor{48,24},riderPivot{48,67};
+  lv_obj_t* mountedImage=nullptr;const art::MountedSprite* mountedFrame=nullptr;
+  MountedMotionLimit mountedMotion{};
+  lv_obj_t* riderHit=nullptr;lv_area_t riderBodyHit{};
+  lv_obj_t* locationSign=nullptr;lv_area_t locationSignArea{};
   unsigned wifiStatusAt = 0;
   lv_obj_t *wifiNextLabel = nullptr;
   bool setupActive = false, setupReturning = false, setupLoaded = false;
@@ -1233,12 +1240,30 @@ void draw_world() {
  draw_companions();
  const auto* location=enterable_location_name(*g.s);
  if(location){
+  if(current_ride()!=kNoIndex){
+   // Mounted heads can rise through the former centered name plank. Keep the
+   // same wooden-sign identity in a clear side area, including rear mounts.
+   lv_point_t size{};lv_text_get_size(&size,location,&lv_font_montserrat_14,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
+   const int width=std::max(96,std::min(140,int(size.x)+24));
+   const int town=currentTown(*g.s);const bool waiting=town>=0&&!g.s->world.guardianDefeated[town]&&!boost_hud_visible();
+   const int height=waiting?50:26;lv_area_t area{8,TOP+28,8+width-1,TOP+28+height-1};bool placed=false;
+   for(int y=TOP+28;y<=TOP+132&&!placed;y+=8)for(const int x:{8,W-width-8}){
+    lv_area_t candidate{x,y,x+width-1,y+height-1};if(!companion_overlay_clear(candidate,6))continue;area=candidate;placed=true;break;
+   }
+   g.locationSignArea=area;auto* sign=box(g.root,area.x1,area.y1,width,26,0x614631,3);g.locationSign=sign;
+   lv_obj_set_style_border_width(sign,1,0);lv_obj_set_style_border_color(sign,lv_color_hex(0xb39560),0);
+   box(sign,4,10,3,3,0xc8ab6c,1);box(sign,width-8,10,3,3,0xc8ab6c,1);
+   const auto first=lv_obj_get_child_count(sign);hud_label(sign,location,10,4,width-20,LV_TEXT_ALIGN_CENTER);
+   for(unsigned i=0;i<5;++i)lv_obj_set_style_text_font(lv_obj_get_child(sign,first+i),&lv_font_montserrat_14,0);
+   if(waiting){const auto first=lv_obj_get_child_count(g.root);hud_label(g.root,"Waiting for light",area.x1,area.y1+30,width,LV_TEXT_ALIGN_CENTER);for(unsigned i=0;i<5;++i)lv_obj_set_style_text_font(lv_obj_get_child(g.root,first+i),&lv_font_montserrat_14,0);}
+  }else{
    lv_point_t size{};lv_text_get_size(&size,location,&lv_font_montserrat_18,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
    const int width=std::max(112,std::min(W-32,int(size.x)+32));
    auto* sign=box(g.root,(W-width)/2,TOP+(atHome(*g.s)&&!boost_hud_visible()?28:54),width,34,0x614631,3);
    lv_obj_set_style_border_width(sign,1,0);lv_obj_set_style_border_color(sign,lv_color_hex(0xb39560),0);
    box(sign,4,12,3,3,0xc8ab6c,1);box(sign,width-8,12,3,3,0xc8ab6c,1);
    hud_label(sign,location,10,5,width-20,LV_TEXT_ALIGN_CENTER);
+  }
  }
  const char* directions[]={"North","East","South","West"};
  char heading[32];std::snprintf(heading,sizeof(heading),"%s  %u,%u",directions[g.s->world.direction%4],g.s->world.x,g.s->world.y);hud_label(g.scene,heading,W-128,SCENE_H-45,120);
@@ -4503,7 +4528,7 @@ void render() {
   for(auto*& text:g.stepHud)text=nullptr;
   for(auto*& text:g.mapDailyHud)text=nullptr;
   for(auto*& text:g.mapLifetimeHud)text=nullptr;
-  g.riderImage=nullptr;g.riderIndex=kNoIndex;g.renderedRide=preferred_ride();
+  g.riderImage=g.mountedImage=g.riderHit=g.locationSign=nullptr;g.mountedFrame=nullptr;g.riderIndex=kNoIndex;g.renderedRide=preferred_ride();
   g.dirty = false;
   for(auto* input=lv_indev_get_next(nullptr);input;input=lv_indev_get_next(input))if(lv_indev_get_type(input)==LV_INDEV_TYPE_POINTER)lv_indev_set_scroll_limit(input,g.panel==Panel::Map?8:20);
   layout_watch_canvas();g.voiceOverlayLabel=nullptr;g.innTimerLabel=nullptr;g.eventTimerLabel=nullptr;
@@ -4544,6 +4569,7 @@ void render() {
   trim_sd_scenes(2);
   #endif
   art::trim_town_cache(8);art::trim_silver_cache(3);art::trim_mood_cache(24);art::trim_nythera_cache(6);
+  art::trim_mounted_cache(1); // The previous object's tree is gone; no live descriptor is evicted.
   g.playerNameInput = g.playerNameKeyboard = nullptr;
   g.birthdayViewport = g.birthdayCanvas = g.birthdayShareButton = nullptr;
   g.body = g.mapViewport = nullptr;
@@ -6681,12 +6707,13 @@ void hw_ui_tick() {
         if(g.reaction==UiPetExpression::Happy)lift=-static_cast<int>(std::abs(std::sin(now*.018))*7);else if(g.reaction==UiPetExpression::Sad)lift=2;else lift=0;
       }
       if(!m.hp){angle=0;scale=1;lift=0;}
-      const auto targetScale=static_cast<unsigned>(g.petScales[i]*scale);
+      auto targetScale=static_cast<unsigned>(g.petScales[i]*scale);
+      constrain_mounted_motion(g.petImages[i],g.petScales[i],angle,targetScale,lift);
       // Paused poses must not keep invalidating and repainting the sprite.
       if(lv_image_get_rotation(g.petImages[i])!=angle)lv_image_set_rotation(g.petImages[i],angle);
       if(lv_image_get_scale_x(g.petImages[i])!=static_cast<int>(targetScale))lv_image_set_scale(g.petImages[i],targetScale);
       if(lv_obj_get_style_translate_y(g.petImages[i],LV_PART_MAIN)!=lift)lv_obj_set_style_translate_y(g.petImages[i],lift,0);
-      if(g.riderImage&&g.petIndices[i]==g.riderIndex){if(lv_image_get_rotation(g.riderImage)!=angle/4)lv_image_set_rotation(g.riderImage,angle/4);position_rider(g.petImages[i]);}
+      if(g.riderImage&&g.riderImage!=g.mountedImage&&g.petIndices[i]==g.riderIndex){if(lv_image_get_rotation(g.riderImage)!=angle/4)lv_image_set_rotation(g.riderImage,angle/4);position_rider(g.petImages[i]);}
     }
   }
 }

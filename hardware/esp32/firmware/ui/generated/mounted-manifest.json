@@ -1,0 +1,6436 @@
+{
+  "schema": 1,
+  "storage": "SD only",
+  "format": "LVGL9 RGB565A8",
+  "append_after": 608,
+  "conversion": "nearest neighbor; original A8; component-isolated crops; monster-width scale; original monster baseline",
+  "frames": [
+    {
+      "species": 2,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::02-0-0-1",
+      "file": "mounted-pixels/02-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/02-mossmellow.png",
+      "source_sha256": "b3a7dd2b969bab8d713e1427231af324c46fd84098136e528538959f18d7ead5",
+      "source_body_bounds": [
+        153,
+        223,
+        268,
+        243
+      ],
+      "target_body_bounds": [
+        5,
+        13,
+        87,
+        79
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "c96c7e8ba3c6766025f4cbc3023da5b5aeaf88d7bf6eb38f72550c8eb46951b3",
+      "scale": 0.3246268656716418,
+      "translation": [
+        -28.667910447761194,
+        20.723880597014926
+      ],
+      "crop": [
+        153,
+        27,
+        268,
+        439
+      ],
+      "alpha_bounds": [
+        21,
+        29,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 2,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::02-0-0-2",
+      "file": "mounted-pixels/02-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/02-mossmellow.png",
+      "source_sha256": "b3a7dd2b969bab8d713e1427231af324c46fd84098136e528538959f18d7ead5",
+      "source_body_bounds": [
+        597,
+        202,
+        304,
+        266
+      ],
+      "target_body_bounds": [
+        5,
+        16,
+        87,
+        76
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "2ee339a8fc56e7fa646570120acce610c62ad040022ac01bad4109b50c11973b",
+      "scale": 0.28618421052631576,
+      "translation": [
+        -149.85197368421052,
+        38.06578947368422
+      ],
+      "crop": [
+        597,
+        22,
+        304,
+        446
+      ],
+      "alpha_bounds": [
+        21,
+        44,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 2,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::02-0-0-3",
+      "file": "mounted-pixels/02-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/02-mossmellow.png",
+      "source_sha256": "b3a7dd2b969bab8d713e1427231af324c46fd84098136e528538959f18d7ead5",
+      "source_body_bounds": [
+        1062,
+        155,
+        348,
+        316
+      ],
+      "target_body_bounds": [
+        5,
+        13,
+        87,
+        79
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "5f9487399cdb9ec587ab0503210cf2dbaa88868b55a28596c1912a81ceb27d58",
+      "scale": 0.25,
+      "translation": [
+        -244.5,
+        54.25
+      ],
+      "crop": [
+        1062,
+        8,
+        348,
+        463
+      ],
+      "alpha_bounds": [
+        21,
+        56,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 2,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::02-0-1-1",
+      "file": "mounted-pixels/02-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/02-mossmellow.png",
+      "source_sha256": "b3a7dd2b969bab8d713e1427231af324c46fd84098136e528538959f18d7ead5",
+      "source_body_bounds": [
+        155,
+        743,
+        269,
+        244
+      ],
+      "target_body_bounds": [
+        5,
+        13,
+        87,
+        79
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "384ec1c83bdcc91bf7f4831dacd937b683dd409f19bbe89100c0667b724e437b",
+      "scale": 0.32342007434944237,
+      "translation": [
+        -29.130111524163567,
+        -147.21561338289962
+      ],
+      "crop": [
+        155,
+        526,
+        269,
+        461
+      ],
+      "alpha_bounds": [
+        21,
+        23,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 2,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::02-0-1-2",
+      "file": "mounted-pixels/02-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/02-mossmellow.png",
+      "source_sha256": "b3a7dd2b969bab8d713e1427231af324c46fd84098136e528538959f18d7ead5",
+      "source_body_bounds": [
+        597,
+        716,
+        311,
+        272
+      ],
+      "target_body_bounds": [
+        5,
+        16,
+        87,
+        76
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "78eefe737cc746506d9ade3d1397d4be45c1c1406891cdc7ed3d0d77950605fa",
+      "scale": 0.2797427652733119,
+      "translation": [
+        -146.0064308681672,
+        -104.38585209003213
+      ],
+      "crop": [
+        597,
+        520,
+        311,
+        468
+      ],
+      "alpha_bounds": [
+        21,
+        41,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 2,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::02-0-1-3",
+      "file": "mounted-pixels/02-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/02-mossmellow.png",
+      "source_sha256": "b3a7dd2b969bab8d713e1427231af324c46fd84098136e528538959f18d7ead5",
+      "source_body_bounds": [
+        1062,
+        668,
+        358,
+        325
+      ],
+      "target_body_bounds": [
+        5,
+        13,
+        87,
+        79
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "974aac882abba89c11ce012bf5e772d40dd27aa4f2d7e234ed229d48716bbc65",
+      "scale": 0.2430167597765363,
+      "translation": [
+        -237.08379888268155,
+        -69.31564245810054
+      ],
+      "crop": [
+        1062,
+        502,
+        358,
+        491
+      ],
+      "alpha_bounds": [
+        21,
+        53,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 3,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::03-0-0-1",
+      "file": "mounted-pixels/03-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/03-bellibloom.png",
+      "source_sha256": "a05f496f7c74c9bc72eab987b9df5734c9bd198e04ad4e259e8cd818288d0a35",
+      "source_body_bounds": [
+        146,
+        161,
+        236,
+        306
+      ],
+      "target_body_bounds": [
+        14,
+        5,
+        67,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "8912de65282952d1f4952e8f2777ff5d3c72cec36511ba5cb979684eca06820a",
+      "scale": 0.2838983050847458,
+      "translation": [
+        -11.449152542372886,
+        39.41949152542372
+      ],
+      "crop": [
+        146,
+        13,
+        236,
+        454
+      ],
+      "alpha_bounds": [
+        30,
+        43,
+        97,
+        172
+      ]
+    },
+    {
+      "species": 3,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::03-0-0-2",
+      "file": "mounted-pixels/03-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/03-bellibloom.png",
+      "source_sha256": "a05f496f7c74c9bc72eab987b9df5734c9bd198e04ad4e259e8cd818288d0a35",
+      "source_body_bounds": [
+        607,
+        102,
+        304,
+        368
+      ],
+      "target_body_bounds": [
+        13,
+        6,
+        71,
+        86
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "75d0bf3aba4c2f5bae13f4f50fbc8f57e908c275aad336c6e78cc74bae2ca00d",
+      "scale": 0.23355263157894737,
+      "translation": [
+        -112.76644736842107,
+        62.23026315789474
+      ],
+      "crop": [
+        607,
+        12,
+        304,
+        458
+      ],
+      "alpha_bounds": [
+        29,
+        65,
+        100,
+        172
+      ]
+    },
+    {
+      "species": 3,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::03-0-0-3",
+      "file": "mounted-pixels/03-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/03-bellibloom.png",
+      "source_sha256": "a05f496f7c74c9bc72eab987b9df5734c9bd198e04ad4e259e8cd818288d0a35",
+      "source_body_bounds": [
+        1058,
+        121,
+        357,
+        361
+      ],
+      "target_body_bounds": [
+        5,
+        5,
+        86,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "cb38f7d0e6ce75746c010fd57ffdfb3d0f1803c20d8211b22e9ffeb872b8d29e",
+      "scale": 0.24089635854341737,
+      "translation": [
+        -233.8683473389356,
+        55.88795518207283
+      ],
+      "crop": [
+        1058,
+        9,
+        357,
+        473
+      ],
+      "alpha_bounds": [
+        21,
+        58,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 3,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::03-0-1-1",
+      "file": "mounted-pixels/03-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/03-bellibloom.png",
+      "source_sha256": "a05f496f7c74c9bc72eab987b9df5734c9bd198e04ad4e259e8cd818288d0a35",
+      "source_body_bounds": [
+        157,
+        684,
+        228,
+        296
+      ],
+      "target_body_bounds": [
+        14,
+        5,
+        67,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "3f0ec3778e11c30c95f286d0e757f701b49d741d6b835585d37ea005334fd1be",
+      "scale": 0.29385964912280704,
+      "translation": [
+        -16.135964912280706,
+        -115.9824561403509
+      ],
+      "crop": [
+        157,
+        512,
+        228,
+        468
+      ],
+      "alpha_bounds": [
+        30,
+        34,
+        97,
+        172
+      ]
+    },
+    {
+      "species": 3,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::03-0-1-2",
+      "file": "mounted-pixels/03-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/03-bellibloom.png",
+      "source_sha256": "a05f496f7c74c9bc72eab987b9df5734c9bd198e04ad4e259e8cd818288d0a35",
+      "source_body_bounds": [
+        608,
+        615,
+        303,
+        367
+      ],
+      "target_body_bounds": [
+        13,
+        6,
+        71,
+        86
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "6805f9813b46656bffad47206900201aedfc38c2266af6b9e2ba70cf4a622cd1",
+      "scale": 0.23432343234323433,
+      "translation": [
+        -113.46864686468646,
+        -58.105610561056096
+      ],
+      "crop": [
+        608,
+        504,
+        303,
+        478
+      ],
+      "alpha_bounds": [
+        29,
+        60,
+        100,
+        172
+      ]
+    },
+    {
+      "species": 3,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::03-0-1-3",
+      "file": "mounted-pixels/03-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/03-bellibloom.png",
+      "source_sha256": "a05f496f7c74c9bc72eab987b9df5734c9bd198e04ad4e259e8cd818288d0a35",
+      "source_body_bounds": [
+        1053,
+        622,
+        367,
+        371
+      ],
+      "target_body_bounds": [
+        5,
+        5,
+        86,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "88334e7a109e0083e83ca1db02b926a5b70012ea6142dffc68f6959cfdae74e5",
+      "scale": 0.23433242506811988,
+      "translation": [
+        -225.75204359673023,
+        -60.69209809264305
+      ],
+      "crop": [
+        1053,
+        501,
+        367,
+        492
+      ],
+      "alpha_bounds": [
+        21,
+        57,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 4,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::04-0-0-1",
+      "file": "mounted-pixels/04-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/04-bramblebuck.png",
+      "source_sha256": "3e79251626ef113885297fb9d49ca83b0a04e82e9b32e3d49295652fd6647686",
+      "source_body_bounds": [
+        85,
+        118,
+        314,
+        355
+      ],
+      "target_body_bounds": [
+        9,
+        5,
+        77,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "0aa1b3cc43e712811498b40f8c97c6a953da7007422fae674c8de3a3035554cb",
+      "scale": 0.24522292993630573,
+      "translation": [
+        4.156050955414013,
+        56.00955414012739
+      ],
+      "crop": [
+        85,
+        79,
+        314,
+        394
+      ],
+      "alpha_bounds": [
+        25,
+        75,
+        102,
+        172
+      ]
+    },
+    {
+      "species": 4,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::04-0-0-2",
+      "file": "mounted-pixels/04-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/04-bramblebuck.png",
+      "source_sha256": "3e79251626ef113885297fb9d49ca83b0a04e82e9b32e3d49295652fd6647686",
+      "source_body_bounds": [
+        543,
+        35,
+        351,
+        443
+      ],
+      "target_body_bounds": [
+        14,
+        5,
+        69,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "db1476a018cc5dfe83e6bbbbcbffdb29603b7921cd10c905e5eb276ac5fe3f57",
+      "scale": 0.19658119658119658,
+      "translation": [
+        -76.74358974358974,
+        78.03418803418803
+      ],
+      "crop": [
+        543,
+        67,
+        351,
+        411
+      ],
+      "alpha_bounds": [
+        30,
+        91,
+        99,
+        172
+      ]
+    },
+    {
+      "species": 4,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::04-0-0-3",
+      "file": "mounted-pixels/04-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/04-bramblebuck.png",
+      "source_sha256": "3e79251626ef113885297fb9d49ca83b0a04e82e9b32e3d49295652fd6647686",
+      "source_body_bounds": [
+        1035,
+        -37,
+        414,
+        522
+      ],
+      "target_body_bounds": [
+        14,
+        5,
+        69,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "5b11e2558a03a327c7ffe986ec723d53a5b01f6c4507737c0239919c6a5d0fa8",
+      "scale": 0.16666666666666666,
+      "translation": [
+        -142.5,
+        91.16666666666667
+      ],
+      "crop": [
+        1035,
+        15,
+        414,
+        470
+      ],
+      "alpha_bounds": [
+        30,
+        94,
+        99,
+        172
+      ]
+    },
+    {
+      "species": 4,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::04-0-1-1",
+      "file": "mounted-pixels/04-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/04-bramblebuck.png",
+      "source_sha256": "3e79251626ef113885297fb9d49ca83b0a04e82e9b32e3d49295652fd6647686",
+      "source_body_bounds": [
+        85,
+        611,
+        325,
+        367
+      ],
+      "target_body_bounds": [
+        9,
+        5,
+        77,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "4dc117008af848476987ca9bf41261d7e573bb95a981cb12ff2c0e0f3dbc5436",
+      "scale": 0.23692307692307693,
+      "translation": [
+        4.861538461538462,
+        -59.710769230769245
+      ],
+      "crop": [
+        85,
+        580,
+        325,
+        398
+      ],
+      "alpha_bounds": [
+        25,
+        78,
+        102,
+        172
+      ]
+    },
+    {
+      "species": 4,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::04-0-1-2",
+      "file": "mounted-pixels/04-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/04-bramblebuck.png",
+      "source_sha256": "3e79251626ef113885297fb9d49ca83b0a04e82e9b32e3d49295652fd6647686",
+      "source_body_bounds": [
+        543,
+        539,
+        352,
+        444
+      ],
+      "target_body_bounds": [
+        14,
+        5,
+        69,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "ecc634632ec152638283edc9928d41e2b8e7f324ef5bf51c31c5eb36658c50d6",
+      "scale": 0.19602272727272727,
+      "translation": [
+        -76.4403409090909,
+        -20.690340909090907
+      ],
+      "crop": [
+        543,
+        572,
+        352,
+        411
+      ],
+      "alpha_bounds": [
+        30,
+        92,
+        99,
+        172
+      ]
+    },
+    {
+      "species": 4,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::04-0-1-3",
+      "file": "mounted-pixels/04-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/04-bramblebuck.png",
+      "source_sha256": "3e79251626ef113885297fb9d49ca83b0a04e82e9b32e3d49295652fd6647686",
+      "source_body_bounds": [
+        1034,
+        468,
+        415,
+        523
+      ],
+      "target_body_bounds": [
+        14,
+        5,
+        69,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "d12f67b8908eb8ebd803de471c5f55d2e274d4ac2e9dfd009243f91d9d68c129",
+      "scale": 0.16626506024096385,
+      "translation": [
+        -141.9180722891566,
+        7.2313253012048335
+      ],
+      "crop": [
+        1034,
+        518,
+        415,
+        473
+      ],
+      "alpha_bounds": [
+        30,
+        93,
+        99,
+        172
+      ]
+    },
+    {
+      "species": 5,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::05-0-0-1",
+      "file": "mounted-pixels/05-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/05-wickwyrm.png",
+      "source_sha256": "e7077600f8ed8e203ebb34a1dd6dda5a667d8ee8682efca328bc1ca2405402df",
+      "source_body_bounds": [
+        106,
+        87,
+        317,
+        388
+      ],
+      "target_body_bounds": [
+        13,
+        5,
+        71,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "1f7e107791a8db485823d35d0145ace9d4684e4404c1fe2150ab7dc990323fef",
+      "scale": 0.22397476340694006,
+      "translation": [
+        5.2586750788643535,
+        65.61198738170347
+      ],
+      "crop": [
+        106,
+        51,
+        317,
+        424
+      ],
+      "alpha_bounds": [
+        29,
+        77,
+        100,
+        172
+      ]
+    },
+    {
+      "species": 5,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::05-0-0-2",
+      "file": "mounted-pixels/05-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/05-wickwyrm.png",
+      "source_sha256": "e7077600f8ed8e203ebb34a1dd6dda5a667d8ee8682efca328bc1ca2405402df",
+      "source_body_bounds": [
+        551,
+        74,
+        351,
+        397
+      ],
+      "target_body_bounds": [
+        10,
+        5,
+        77,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "b5aa918c9e567c5ba6080dfe4fa8d68049f34b4a414eabb29c588852d934d23c",
+      "scale": 0.21937321937321938,
+      "translation": [
+        -94.87464387464388,
+        68.67521367521367
+      ],
+      "crop": [
+        551,
+        37,
+        351,
+        434
+      ],
+      "alpha_bounds": [
+        26,
+        77,
+        103,
+        172
+      ]
+    },
+    {
+      "species": 5,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::05-0-0-3",
+      "file": "mounted-pixels/05-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/05-wickwyrm.png",
+      "source_sha256": "e7077600f8ed8e203ebb34a1dd6dda5a667d8ee8682efca328bc1ca2405402df",
+      "source_body_bounds": [
+        1012,
+        24,
+        426,
+        447
+      ],
+      "target_body_bounds": [
+        7,
+        5,
+        83,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "14e0650a6ae48fadc18e6c68b94bc59c4fefcbd1eed99e0aaa9adc9c42f947c2",
+      "scale": 0.19483568075117372,
+      "translation": [
+        -174.1737089201878,
+        80.23239436619718
+      ],
+      "crop": [
+        1012,
+        11,
+        426,
+        460
+      ],
+      "alpha_bounds": [
+        23,
+        82,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 5,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::05-0-1-1",
+      "file": "mounted-pixels/05-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/05-wickwyrm.png",
+      "source_sha256": "e7077600f8ed8e203ebb34a1dd6dda5a667d8ee8682efca328bc1ca2405402df",
+      "source_body_bounds": [
+        101,
+        575,
+        328,
+        402
+      ],
+      "target_body_bounds": [
+        13,
+        5,
+        71,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "3d7763dd2222030c0c2980b2849d6c5aba9f7b97e3e56477aec0276e11d19ab3",
+      "scale": 0.21646341463414634,
+      "translation": [
+        7.137195121951219,
+        -39.48475609756096
+      ],
+      "crop": [
+        101,
+        536,
+        328,
+        441
+      ],
+      "alpha_bounds": [
+        29,
+        77,
+        100,
+        172
+      ]
+    },
+    {
+      "species": 5,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::05-0-1-2",
+      "file": "mounted-pixels/05-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/05-wickwyrm.png",
+      "source_sha256": "e7077600f8ed8e203ebb34a1dd6dda5a667d8ee8682efca328bc1ca2405402df",
+      "source_body_bounds": [
+        550,
+        560,
+        369,
+        417
+      ],
+      "target_body_bounds": [
+        10,
+        5,
+        77,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "a704e8b0a5785247a31b13e6be94e16d365ce7b68e01c6079517bb2c5e6e75a8",
+      "scale": 0.2086720867208672,
+      "translation": [
+        -88.76964769647697,
+        -31.872628726287246
+      ],
+      "crop": [
+        550,
+        524,
+        369,
+        453
+      ],
+      "alpha_bounds": [
+        26,
+        77,
+        103,
+        172
+      ]
+    },
+    {
+      "species": 5,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::05-0-1-3",
+      "file": "mounted-pixels/05-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/05-wickwyrm.png",
+      "source_sha256": "e7077600f8ed8e203ebb34a1dd6dda5a667d8ee8682efca328bc1ca2405402df",
+      "source_body_bounds": [
+        1003,
+        505,
+        452,
+        474
+      ],
+      "target_body_bounds": [
+        7,
+        5,
+        83,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "f5b353ecb188f327875d6d105a381cfd3f9b68c3d3827b4c9d293fe014380068",
+      "scale": 0.1836283185840708,
+      "translation": [
+        -161.17920353982302,
+        -7.772123893805315
+      ],
+      "crop": [
+        1003,
+        492,
+        452,
+        487
+      ],
+      "alpha_bounds": [
+        23,
+        83,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 6,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::06-0-0-1",
+      "file": "mounted-pixels/06-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/06-coalcoat.png",
+      "source_sha256": "440fab139bb7f092ac9b051645f29b164c025110cf9baaa2d408baf8225f7f2e",
+      "source_body_bounds": [
+        111,
+        210,
+        303,
+        254
+      ],
+      "target_body_bounds": [
+        5,
+        18,
+        87,
+        73
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "fab2ea1f0b666c56767558604354efbd8b8505343b1e5a5eccd34890c1704722",
+      "scale": 0.2871287128712871,
+      "translation": [
+        -10.871287128712869,
+        37.77227722772278
+      ],
+      "crop": [
+        111,
+        24,
+        303,
+        440
+      ],
+      "alpha_bounds": [
+        21,
+        45,
+        108,
+        171
+      ]
+    },
+    {
+      "species": 6,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::06-0-0-2",
+      "file": "mounted-pixels/06-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/06-coalcoat.png",
+      "source_sha256": "440fab139bb7f092ac9b051645f29b164c025110cf9baaa2d408baf8225f7f2e",
+      "source_body_bounds": [
+        519,
+        150,
+        361,
+        314
+      ],
+      "target_body_bounds": [
+        6,
+        18,
+        85,
+        74
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "0805e2029c43bbd4cfb9eec075ddb5305cdba047ec702b132020d11cbeb513d0",
+      "scale": 0.23545706371191136,
+      "translation": [
+        -100.202216066482,
+        62.747922437673125
+      ],
+      "crop": [
+        519,
+        21,
+        361,
+        443
+      ],
+      "alpha_bounds": [
+        22,
+        68,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 6,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::06-0-0-3",
+      "file": "mounted-pixels/06-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/06-coalcoat.png",
+      "source_sha256": "440fab139bb7f092ac9b051645f29b164c025110cf9baaa2d408baf8225f7f2e",
+      "source_body_bounds": [
+        1010,
+        30,
+        462,
+        435
+      ],
+      "target_body_bounds": [
+        5,
+        11,
+        86,
+        81
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "27e055853919fec2071345d5d95a668213fb3c0900c7a0728f8fecf3bab5dba5",
+      "scale": 0.18614718614718614,
+      "translation": [
+        -167.00865800865802,
+        85.44155844155844
+      ],
+      "crop": [
+        1010,
+        3,
+        462,
+        462
+      ],
+      "alpha_bounds": [
+        21,
+        86,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 6,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::06-0-1-1",
+      "file": "mounted-pixels/06-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/06-coalcoat.png",
+      "source_sha256": "440fab139bb7f092ac9b051645f29b164c025110cf9baaa2d408baf8225f7f2e",
+      "source_body_bounds": [
+        111,
+        715,
+        304,
+        255
+      ],
+      "target_body_bounds": [
+        5,
+        18,
+        87,
+        73
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "5e2d0d5fd50ac531c153db3dc4f005d5fe8b2fb5d81c246e44e927fe3d47abb1",
+      "scale": 0.28618421052631576,
+      "translation": [
+        -10.766447368421051,
+        -106.5986842105263
+      ],
+      "crop": [
+        111,
+        525,
+        304,
+        445
+      ],
+      "alpha_bounds": [
+        21,
+        44,
+        108,
+        171
+      ]
+    },
+    {
+      "species": 6,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::06-0-1-2",
+      "file": "mounted-pixels/06-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/06-coalcoat.png",
+      "source_sha256": "440fab139bb7f092ac9b051645f29b164c025110cf9baaa2d408baf8225f7f2e",
+      "source_body_bounds": [
+        519,
+        653,
+        365,
+        318
+      ],
+      "target_body_bounds": [
+        6,
+        18,
+        85,
+        74
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "9830e8697fc8fd29eab0a846afba39275b35016e412ac960d5cb74cf0e5a59d9",
+      "scale": 0.2328767123287671,
+      "translation": [
+        -98.86301369863013,
+        -54.12328767123287
+      ],
+      "crop": [
+        519,
+        512,
+        365,
+        459
+      ],
+      "alpha_bounds": [
+        22,
+        65,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 6,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::06-0-1-3",
+      "file": "mounted-pixels/06-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/06-coalcoat.png",
+      "source_sha256": "440fab139bb7f092ac9b051645f29b164c025110cf9baaa2d408baf8225f7f2e",
+      "source_body_bounds": [
+        1009,
+        531,
+        470,
+        443
+      ],
+      "target_body_bounds": [
+        5,
+        11,
+        86,
+        81
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "6030c6a8181753ea2934697452805613390161440170bac46a7e9a4ebf7547c5",
+      "scale": 0.1829787234042553,
+      "translation": [
+        -163.6255319148936,
+        -6.221276595744655
+      ],
+      "crop": [
+        1009,
+        491,
+        470,
+        483
+      ],
+      "alpha_bounds": [
+        21,
+        84,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 7,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::07-0-0-1",
+      "file": "mounted-pixels/07-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/07-kilnram.png",
+      "source_sha256": "7e891d4ba793c677d8910881902195493544c8c756cad118ce5d44554dfcebb2",
+      "source_body_bounds": [
+        125,
+        215,
+        271,
+        255
+      ],
+      "target_body_bounds": [
+        5,
+        10,
+        87,
+        82
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "268989cee51734e3da7fea94507263f500c9177f1421587c7b9b8627167cbc09",
+      "scale": 0.3210332103321033,
+      "translation": [
+        -19.129151291512912,
+        21.11439114391146
+      ],
+      "crop": [
+        125,
+        9,
+        271,
+        461
+      ],
+      "alpha_bounds": [
+        21,
+        24,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 7,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::07-0-0-2",
+      "file": "mounted-pixels/07-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/07-kilnram.png",
+      "source_sha256": "7e891d4ba793c677d8910881902195493544c8c756cad118ce5d44554dfcebb2",
+      "source_body_bounds": [
+        598,
+        165,
+        297,
+        308
+      ],
+      "target_body_bounds": [
+        6,
+        5,
+        84,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "f7a4ee84e681aa5a58e65ebb2f3a858a14813d75c0b07b34c08ad6febc0abe92",
+      "scale": 0.2828282828282828,
+      "translation": [
+        -147.13131313131314,
+        38.22222222222223
+      ],
+      "crop": [
+        598,
+        9,
+        297,
+        464
+      ],
+      "alpha_bounds": [
+        22,
+        41,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 7,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::07-0-0-3",
+      "file": "mounted-pixels/07-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/07-kilnram.png",
+      "source_sha256": "7e891d4ba793c677d8910881902195493544c8c756cad118ce5d44554dfcebb2",
+      "source_body_bounds": [
+        1072,
+        95,
+        333,
+        381
+      ],
+      "target_body_bounds": [
+        10,
+        5,
+        76,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "7a30400d5511d62328c7bcc9a7cc2e977eb70277e3abdc48d4cb0adafaadf487",
+      "scale": 0.22822822822822822,
+      "translation": [
+        -218.66066066066065,
+        63.36336336336336
+      ],
+      "crop": [
+        1072,
+        9,
+        333,
+        467
+      ],
+      "alpha_bounds": [
+        26,
+        65,
+        102,
+        172
+      ]
+    },
+    {
+      "species": 7,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::07-0-1-1",
+      "file": "mounted-pixels/07-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/07-kilnram.png",
+      "source_sha256": "7e891d4ba793c677d8910881902195493544c8c756cad118ce5d44554dfcebb2",
+      "source_body_bounds": [
+        125,
+        728,
+        271,
+        255
+      ],
+      "target_body_bounds": [
+        5,
+        10,
+        87,
+        82
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "d7a006a48aa12242bdae566ea639bdec37202eda985d56cd472634ecd8ac5b9a",
+      "scale": 0.3210332103321033,
+      "translation": [
+        -19.129151291512912,
+        -143.57564575645756
+      ],
+      "crop": [
+        125,
+        508,
+        271,
+        475
+      ],
+      "alpha_bounds": [
+        21,
+        20,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 7,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::07-0-1-2",
+      "file": "mounted-pixels/07-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/07-kilnram.png",
+      "source_sha256": "7e891d4ba793c677d8910881902195493544c8c756cad118ce5d44554dfcebb2",
+      "source_body_bounds": [
+        597,
+        679,
+        298,
+        309
+      ],
+      "target_body_bounds": [
+        6,
+        5,
+        84,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "79ccf52d357a14b1cbd7dd6e198af998f909e80bca560951ea75a7a786b56ae6",
+      "scale": 0.28187919463087246,
+      "translation": [
+        -146.28187919463087,
+        -106.49664429530202
+      ],
+      "crop": [
+        597,
+        507,
+        298,
+        481
+      ],
+      "alpha_bounds": [
+        22,
+        37,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 7,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::07-0-1-3",
+      "file": "mounted-pixels/07-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/07-kilnram.png",
+      "source_sha256": "7e891d4ba793c677d8910881902195493544c8c756cad118ce5d44554dfcebb2",
+      "source_body_bounds": [
+        1072,
+        609,
+        334,
+        382
+      ],
+      "target_body_bounds": [
+        10,
+        5,
+        76,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "0e8ddbcdd8f9af601ef1c0df54e9638fa5aa1deccf7adab4231d0fa387fd4777",
+      "scale": 0.2275449101796407,
+      "translation": [
+        -217.92814371257484,
+        -53.49700598802394
+      ],
+      "crop": [
+        1072,
+        507,
+        334,
+        484
+      ],
+      "alpha_bounds": [
+        26,
+        62,
+        102,
+        172
+      ]
+    },
+    {
+      "species": 8,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::08-0-0-1",
+      "file": "mounted-pixels/08-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/08-abacrab.png",
+      "source_sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "source_body_bounds": [
+        118,
+        244,
+        298,
+        253
+      ],
+      "target_body_bounds": [
+        5,
+        19,
+        86,
+        73
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "9bf841a9fda3006b7b290d0d9b6c3973ac6a7040219b746b7837e1b97dc55690",
+      "scale": 0.28859060402684567,
+      "translation": [
+        -13.053691275167786,
+        28.57046979865771
+      ],
+      "crop": [
+        118,
+        6,
+        298,
+        491
+      ],
+      "alpha_bounds": [
+        21,
+        30,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 8,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::08-0-0-2",
+      "file": "mounted-pixels/08-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/08-abacrab.png",
+      "source_sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "source_body_bounds": [
+        602,
+        229,
+        337,
+        266
+      ],
+      "target_body_bounds": [
+        5,
+        24,
+        86,
+        68
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "de834446463a7f48b768cc0ef54d5ef02aaf99831526be8c467e10bfb717a599",
+      "scale": 0.2551928783382789,
+      "translation": [
+        -132.62611275964392,
+        45.67952522255193
+      ],
+      "crop": [
+        602,
+        11,
+        337,
+        484
+      ],
+      "alpha_bounds": [
+        21,
+        48,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 8,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::08-0-0-3",
+      "file": "mounted-pixels/08-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/08-abacrab.png",
+      "source_sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "source_body_bounds": [
+        1088,
+        157,
+        379,
+        340
+      ],
+      "target_body_bounds": [
+        5,
+        14,
+        87,
+        78
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "b9600db487c753301e5671054cf3a5dfe2a5865723fd04b6e4d550c9fb0f620f",
+      "scale": 0.22955145118733508,
+      "translation": [
+        -228.75197889182056,
+        57.91292875989447
+      ],
+      "crop": [
+        1088,
+        4,
+        379,
+        493
+      ],
+      "alpha_bounds": [
+        21,
+        59,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 8,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::08-0-1-1",
+      "file": "mounted-pixels/08-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/08-abacrab.png",
+      "source_sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "source_body_bounds": [
+        116,
+        751,
+        300,
+        255
+      ],
+      "target_body_bounds": [
+        5,
+        19,
+        86,
+        73
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "7f1365cf4a5daab09bc743437daded42a927858fb6667ce19019ed00811a00b7",
+      "scale": 0.2866666666666667,
+      "translation": [
+        -12.253333333333337,
+        -116.38666666666666
+      ],
+      "crop": [
+        116,
+        515,
+        300,
+        491
+      ],
+      "alpha_bounds": [
+        21,
+        31,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 8,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::08-0-1-2",
+      "file": "mounted-pixels/08-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/08-abacrab.png",
+      "source_sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "source_body_bounds": [
+        598,
+        733,
+        341,
+        270
+      ],
+      "target_body_bounds": [
+        5,
+        24,
+        86,
+        68
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "217050108015b3d4dc14e7e07f93689c54d65a0ed0ccf292bc3f57a8929d32fa",
+      "scale": 0.25219941348973607,
+      "translation": [
+        -129.81524926686217,
+        -80.95601173020529
+      ],
+      "crop": [
+        598,
+        515,
+        341,
+        488
+      ],
+      "alpha_bounds": [
+        21,
+        49,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 8,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::08-0-1-3",
+      "file": "mounted-pixels/08-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/08-abacrab.png",
+      "source_sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "source_body_bounds": [
+        1088,
+        663,
+        379,
+        340
+      ],
+      "target_body_bounds": [
+        5,
+        14,
+        87,
+        78
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "e1a8098ddd9a9108b1241541e84ee2aa8801023a57148e905a7bf218e83c0cd0",
+      "scale": 0.22955145118733508,
+      "translation": [
+        -228.75197889182056,
+        -58.240105540897076
+      ],
+      "crop": [
+        1088,
+        507,
+        379,
+        496
+      ],
+      "alpha_bounds": [
+        21,
+        58,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 9,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::09-0-0-1",
+      "file": "mounted-pixels/09-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/09-bytebat.png",
+      "source_sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "source_body_bounds": [
+        122,
+        218,
+        270,
+        248
+      ],
+      "target_body_bounds": [
+        5,
+        12,
+        87,
+        80
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "1dadbd4f6a9b5b7aaabfd06bb716daef8d7e96e1397bc777266ad2d7640a0367",
+      "scale": 0.32222222222222224,
+      "translation": [
+        -18.311111111111117,
+        21.844444444444434
+      ],
+      "crop": [
+        122,
+        19,
+        270,
+        447
+      ],
+      "alpha_bounds": [
+        21,
+        28,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 9,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::09-0-0-2",
+      "file": "mounted-pixels/09-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/09-bytebat.png",
+      "source_sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "source_body_bounds": [
+        521,
+        218,
+        369,
+        254
+      ],
+      "target_body_bounds": [
+        5,
+        32,
+        87,
+        60
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "7709f451fdaeb7e802743851c8333c8bb7d07e9202c9d1da19341271c4dce47f",
+      "scale": 0.23577235772357724,
+      "translation": [
+        -101.83739837398375,
+        60.71544715447155
+      ],
+      "crop": [
+        521,
+        14,
+        369,
+        458
+      ],
+      "alpha_bounds": [
+        21,
+        64,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 9,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::09-0-0-3",
+      "file": "mounted-pixels/09-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/09-bytebat.png",
+      "source_sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "source_body_bounds": [
+        972,
+        103,
+        503,
+        370
+      ],
+      "target_body_bounds": [
+        5,
+        28,
+        87,
+        64
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "0900de6513ddca926298b4c7603fea78f015ef14b01794e93ff028d19a49c1ae",
+      "scale": 0.17296222664015903,
+      "translation": [
+        -147.11928429423457,
+        90.18886679920477
+      ],
+      "crop": [
+        972,
+        9,
+        503,
+        464
+      ],
+      "alpha_bounds": [
+        21,
+        92,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 9,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::09-0-1-1",
+      "file": "mounted-pixels/09-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/09-bytebat.png",
+      "source_sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "source_body_bounds": [
+        121,
+        727,
+        271,
+        249
+      ],
+      "target_body_bounds": [
+        5,
+        12,
+        87,
+        80
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "d99cde52a50ea7eae8ffe244281438448342b6aecd1a6201263567c45ee4cc59",
+      "scale": 0.3210332103321033,
+      "translation": [
+        -17.845018450184497,
+        -141.3284132841328
+      ],
+      "crop": [
+        121,
+        510,
+        271,
+        466
+      ],
+      "alpha_bounds": [
+        21,
+        22,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 9,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::09-0-1-2",
+      "file": "mounted-pixels/09-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/09-bytebat.png",
+      "source_sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "source_body_bounds": [
+        521,
+        726,
+        374,
+        258
+      ],
+      "target_body_bounds": [
+        5,
+        32,
+        87,
+        60
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "2847452d0bf492e15e2c6d8860877ce646afed9d31e0e431b170cb82606d69ac",
+      "scale": 0.232620320855615,
+      "translation": [
+        -100.19518716577541,
+        -56.89839572192514
+      ],
+      "crop": [
+        521,
+        507,
+        374,
+        477
+      ],
+      "alpha_bounds": [
+        21,
+        61,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 9,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::09-0-1-3",
+      "file": "mounted-pixels/09-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/09-bytebat.png",
+      "source_sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "source_body_bounds": [
+        972,
+        610,
+        508,
+        374
+      ],
+      "target_body_bounds": [
+        5,
+        28,
+        87,
+        64
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "c0bd59e5e5db792f786a5e681a8d2ab09dee4764a70561809b2753d3fcf96a3b",
+      "scale": 0.17125984251968504,
+      "translation": [
+        -145.46456692913387,
+        3.4803149606299257
+      ],
+      "crop": [
+        972,
+        498,
+        508,
+        486
+      ],
+      "alpha_bounds": [
+        21,
+        89,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 10,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::10-0-0-1",
+      "file": "mounted-pixels/10-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/10-socktopus.png",
+      "source_sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "source_body_bounds": [
+        152,
+        285,
+        254,
+        207
+      ],
+      "target_body_bounds": [
+        5,
+        22,
+        86,
+        70
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "7910a5923825522e1264e8d78729fd3b877d675cf25c71789fa5182826dae7c0",
+      "scale": 0.33858267716535434,
+      "translation": [
+        -30.46456692913386,
+        5.41732283464566
+      ],
+      "crop": [
+        152,
+        47,
+        254,
+        445
+      ],
+      "alpha_bounds": [
+        21,
+        22,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 10,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::10-0-0-2",
+      "file": "mounted-pixels/10-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/10-socktopus.png",
+      "source_sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "source_body_bounds": [
+        572,
+        218,
+        345,
+        278
+      ],
+      "target_body_bounds": [
+        5,
+        22,
+        87,
+        70
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "151927e689abf752d7548bd6c3c32cfbc9d62e01a3af212f77db8d7ab30920f8",
+      "scale": 0.25217391304347825,
+      "translation": [
+        -123.24347826086955,
+        46.92173913043479
+      ],
+      "crop": [
+        572,
+        23,
+        345,
+        473
+      ],
+      "alpha_bounds": [
+        21,
+        53,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 10,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::10-0-0-3",
+      "file": "mounted-pixels/10-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/10-socktopus.png",
+      "source_sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "source_body_bounds": [
+        1047,
+        148,
+        405,
+        354
+      ],
+      "target_body_bounds": [
+        5,
+        16,
+        87,
+        76
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "a9044b473ce78a1efd3e875db50dab07b1faf82b9abad9fe036ef70eed8c3179",
+      "scale": 0.21481481481481482,
+      "translation": [
+        -203.91111111111113,
+        64.16296296296296
+      ],
+      "crop": [
+        1047,
+        3,
+        405,
+        499
+      ],
+      "alpha_bounds": [
+        21,
+        65,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 10,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::10-0-1-1",
+      "file": "mounted-pixels/10-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/10-socktopus.png",
+      "source_sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "source_body_bounds": [
+        152,
+        794,
+        257,
+        209
+      ],
+      "target_body_bounds": [
+        5,
+        22,
+        86,
+        70
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "b5a511af11a65b0631dd1b70d509b5cc7d3c502622d5250750bd9bcc7a89ddc6",
+      "scale": 0.3346303501945525,
+      "translation": [
+        -29.86381322957198,
+        -163.63424124513614
+      ],
+      "crop": [
+        152,
+        541,
+        257,
+        462
+      ],
+      "alpha_bounds": [
+        21,
+        17,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 10,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::10-0-1-2",
+      "file": "mounted-pixels/10-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/10-socktopus.png",
+      "source_sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "source_body_bounds": [
+        569,
+        723,
+        354,
+        285
+      ],
+      "target_body_bounds": [
+        5,
+        22,
+        87,
+        70
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "efabba06852ad3496a83f7818622a0a15009d9055158a3f1aa99cf765d315ae1",
+      "scale": 0.2457627118644068,
+      "translation": [
+        -118.83898305084747,
+        -75.72881355932205
+      ],
+      "crop": [
+        569,
+        520,
+        354,
+        488
+      ],
+      "alpha_bounds": [
+        21,
+        52,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 10,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::10-0-1-3",
+      "file": "mounted-pixels/10-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/10-socktopus.png",
+      "source_sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "source_body_bounds": [
+        1043,
+        650,
+        420,
+        367
+      ],
+      "target_body_bounds": [
+        5,
+        16,
+        87,
+        76
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "21189375ddd4c557934b1519cedc13ad2cff3652dcb155e21ea9699174a5d672",
+      "scale": 0.20714285714285716,
+      "translation": [
+        -195.05,
+        -38.66428571428574
+      ],
+      "crop": [
+        1043,
+        499,
+        420,
+        518
+      ],
+      "alpha_bounds": [
+        21,
+        65,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 11,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::11-0-0-1",
+      "file": "mounted-pixels/11-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/11-turnipunk.png",
+      "source_sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "source_body_bounds": [
+        158,
+        168,
+        252,
+        304
+      ],
+      "target_body_bounds": [
+        12,
+        5,
+        72,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "f1dd70a11e580b18be2a38a955139a752b8430fa336fae6edcc2ed2d60447d4a",
+      "scale": 0.2857142857142857,
+      "translation": [
+        -17.14285714285714,
+        37.14285714285714
+      ],
+      "crop": [
+        158,
+        12,
+        252,
+        460
+      ],
+      "alpha_bounds": [
+        28,
+        41,
+        100,
+        172
+      ]
+    },
+    {
+      "species": 11,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::11-0-0-2",
+      "file": "mounted-pixels/11-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/11-turnipunk.png",
+      "source_sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "source_body_bounds": [
+        592,
+        131,
+        286,
+        341
+      ],
+      "target_body_bounds": [
+        12,
+        5,
+        73,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "7a45270da4c25350e707b285da79c118c91ef4ba5a1acb005b7f1161987b1538",
+      "scale": 0.25524475524475526,
+      "translation": [
+        -123.10489510489512,
+        51.52447552447552
+      ],
+      "crop": [
+        592,
+        12,
+        286,
+        460
+      ],
+      "alpha_bounds": [
+        28,
+        55,
+        101,
+        172
+      ]
+    },
+    {
+      "species": 11,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::11-0-0-3",
+      "file": "mounted-pixels/11-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/11-turnipunk.png",
+      "source_sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "source_body_bounds": [
+        1044,
+        112,
+        331,
+        365
+      ],
+      "target_body_bounds": [
+        9,
+        5,
+        79,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "18e57f35235161562394c124796de7ff6abf6548614981d8cd154a7c770e8e4c",
+      "scale": 0.23867069486404835,
+      "translation": [
+        -224.17220543806647,
+        58.15407854984893
+      ],
+      "crop": [
+        1044,
+        8,
+        331,
+        469
+      ],
+      "alpha_bounds": [
+        25,
+        60,
+        104,
+        172
+      ]
+    },
+    {
+      "species": 11,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::11-0-1-1",
+      "file": "mounted-pixels/11-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/11-turnipunk.png",
+      "source_sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "source_body_bounds": [
+        158,
+        678,
+        257,
+        311
+      ],
+      "target_body_bounds": [
+        12,
+        5,
+        72,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "78b253398ecb2fe30fa3f1e811243c5668b349ff2bd2b76d72a4d1aae4109299",
+      "scale": 0.2801556420233463,
+      "translation": [
+        -16.264591439688715,
+        -105.0739299610895
+      ],
+      "crop": [
+        158,
+        508,
+        257,
+        481
+      ],
+      "alpha_bounds": [
+        28,
+        37,
+        100,
+        172
+      ]
+    },
+    {
+      "species": 11,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::11-0-1-2",
+      "file": "mounted-pixels/11-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/11-turnipunk.png",
+      "source_sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "source_body_bounds": [
+        596,
+        646,
+        290,
+        346
+      ],
+      "target_body_bounds": [
+        12,
+        5,
+        73,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "b43bfe826d4f4e3bda9c8786ff5d43ce47affcf0fc3ee08b3701ad055a07c441",
+      "scale": 0.2517241379310345,
+      "translation": [
+        -122.02758620689656,
+        -77.7103448275862
+      ],
+      "crop": [
+        596,
+        505,
+        290,
+        487
+      ],
+      "alpha_bounds": [
+        28,
+        49,
+        101,
+        172
+      ]
+    },
+    {
+      "species": 11,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::11-0-1-3",
+      "file": "mounted-pixels/11-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/11-turnipunk.png",
+      "source_sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "source_body_bounds": [
+        1044,
+        618,
+        347,
+        382
+      ],
+      "target_body_bounds": [
+        9,
+        5,
+        79,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "685f5cf69a6ef3de5c1fb745b95b43be669e048ca5bf9f9008e30fcf1b4310de",
+      "scale": 0.2276657060518732,
+      "translation": [
+        -212.6829971181556,
+        -55.6657060518732
+      ],
+      "crop": [
+        1044,
+        491,
+        347,
+        509
+      ],
+      "alpha_bounds": [
+        25,
+        56,
+        104,
+        172
+      ]
+    },
+    {
+      "species": 12,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::12-0-0-1",
+      "file": "mounted-pixels/12-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/12-jellyjester-compact-baby-v2.png",
+      "source_sha256": "6296d9148cbf3b9dabe93ff1aaf47e2c9d561fcfcb8df6492c6052e081c08c88",
+      "source_body_bounds": [
+        129.60194174757282,
+        266.90017855150097,
+        240.14077669902912,
+        229.09982144849903
+      ],
+      "target_body_bounds": [
+        5,
+        9,
+        87,
+        83
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "ec2852517d7f8cb1ebb0fb99b0864e8d987fd991c5bd85dea45426a4231dfd0a",
+      "scale": 0.36228749317754555,
+      "translation": [
+        -25.953162586670445,
+        -7.694596616062597
+      ],
+      "crop": [
+        127,
+        108,
+        258,
+        388
+      ],
+      "alpha_bounds": [
+        20,
+        32,
+        114,
+        172
+      ]
+    },
+    {
+      "species": 12,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::12-0-0-2",
+      "file": "mounted-pixels/12-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/12-jellyjester.png",
+      "source_sha256": "1b53a1f9aacf0e41a1556e147c70741c855bf2ba3b753ffad4e67b11afc07816",
+      "source_body_bounds": [
+        596,
+        183,
+        323,
+        319
+      ],
+      "target_body_bounds": [
+        5,
+        7,
+        86,
+        85
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "47477c26a32aa6536430bed69f4ef7201ebd8f4f1c9ff318d98a15f84db2c094",
+      "scale": 0.26625386996904027,
+      "translation": [
+        -137.687306501548,
+        38.340557275541784
+      ],
+      "crop": [
+        596,
+        11,
+        323,
+        491
+      ],
+      "alpha_bounds": [
+        21,
+        41,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 12,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::12-0-0-3",
+      "file": "mounted-pixels/12-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/12-jellyjester.png",
+      "source_sha256": "1b53a1f9aacf0e41a1556e147c70741c855bf2ba3b753ffad4e67b11afc07816",
+      "source_body_bounds": [
+        1087,
+        161,
+        370,
+        349
+      ],
+      "target_body_bounds": [
+        5,
+        10,
+        87,
+        82
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "8e42168c42f281a242d20394faf16cb2eeded327a05abf1a076e882b9ca56f57",
+      "scale": 0.23513513513513515,
+      "translation": [
+        -234.59189189189192,
+        52.08108108108108
+      ],
+      "crop": [
+        1087,
+        11,
+        370,
+        499
+      ],
+      "alpha_bounds": [
+        21,
+        55,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 12,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::12-0-1-1",
+      "file": "mounted-pixels/12-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/12-jellyjester-compact-baby-v2.png",
+      "source_sha256": "6296d9148cbf3b9dabe93ff1aaf47e2c9d561fcfcb8df6492c6052e081c08c88",
+      "source_body_bounds": [
+        140.5728155339806,
+        792.6098091730834,
+        221.57766990291262,
+        211.39019082691664
+      ],
+      "target_body_bounds": [
+        5,
+        9,
+        87,
+        83
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "20b1a7626cd7e1571adae0faae7c3b203e8835dac67579afca6d8371474b11fc",
+      "scale": 0.39263884324679593,
+      "translation": [
+        -34.19434768320736,
+        -222.20939861978314
+      ],
+      "crop": [
+        134,
+        590,
+        254,
+        414
+      ],
+      "alpha_bounds": [
+        19,
+        9,
+        118,
+        172
+      ]
+    },
+    {
+      "species": 12,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::12-0-1-2",
+      "file": "mounted-pixels/12-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/12-jellyjester.png",
+      "source_sha256": "1b53a1f9aacf0e41a1556e147c70741c855bf2ba3b753ffad4e67b11afc07816",
+      "source_body_bounds": [
+        596,
+        689,
+        325,
+        321
+      ],
+      "target_body_bounds": [
+        5,
+        7,
+        86,
+        85
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "f39017d1f59e368d23affbbd0b4b675e09125ca67bbb7c368aad1db4a09ad1c8",
+      "scale": 0.26461538461538464,
+      "translation": [
+        -136.71076923076924,
+        -95.26153846153846
+      ],
+      "crop": [
+        596,
+        515,
+        325,
+        495
+      ],
+      "alpha_bounds": [
+        21,
+        41,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 12,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::12-0-1-3",
+      "file": "mounted-pixels/12-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/12-jellyjester.png",
+      "source_sha256": "1b53a1f9aacf0e41a1556e147c70741c855bf2ba3b753ffad4e67b11afc07816",
+      "source_body_bounds": [
+        1086,
+        666,
+        372,
+        351
+      ],
+      "target_body_bounds": [
+        5,
+        10,
+        87,
+        82
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "cd3915cfd7945a882e7aa07c8cd6789da7296d0ea7ad9a1a49341fc8ec18648a",
+      "scale": 0.23387096774193547,
+      "translation": [
+        -232.98387096774192,
+        -65.84677419354838
+      ],
+      "crop": [
+        1086,
+        515,
+        372,
+        502
+      ],
+      "alpha_bounds": [
+        21,
+        55,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 13,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::13-0-0-1",
+      "file": "mounted-pixels/13-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/13-lanternoodle.png",
+      "source_sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "source_body_bounds": [
+        63,
+        140,
+        363,
+        325
+      ],
+      "target_body_bounds": [
+        5,
+        15,
+        86,
+        77
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "6a2d1f3cc7ffa8b6b9ea0a116185c13003712f06969c888d982d9d8358b23ce7",
+      "scale": 0.2369146005509642,
+      "translation": [
+        6.074380165289256,
+        61.83471074380165
+      ],
+      "crop": [
+        63,
+        22,
+        363,
+        443
+      ],
+      "alpha_bounds": [
+        21,
+        67,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 13,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::13-0-0-2",
+      "file": "mounted-pixels/13-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/13-lanternoodle.png",
+      "source_sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "source_body_bounds": [
+        499,
+        57,
+        413,
+        408
+      ],
+      "target_body_bounds": [
+        5,
+        6,
+        87,
+        86
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "6f983dc7974ce5848983cb0459019e4142f9f4b2d60cd47724853915e80aaba9",
+      "scale": 0.2106537530266344,
+      "translation": [
+        -84.11622276029055,
+        74.046004842615
+      ],
+      "crop": [
+        499,
+        14,
+        413,
+        451
+      ],
+      "alpha_bounds": [
+        21,
+        77,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 13,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::13-0-0-3",
+      "file": "mounted-pixels/13-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/13-lanternoodle.png",
+      "source_sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "source_body_bounds": [
+        973,
+        7,
+        527,
+        472
+      ],
+      "target_body_bounds": [
+        5,
+        14,
+        87,
+        78
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "1e21f510238a7231210b9f2bc650096971cbb4d8fbe203eec21128fbf1bd37fe",
+      "scale": 0.1650853889943074,
+      "translation": [
+        -139.62808349146113,
+        92.92409867172675
+      ],
+      "crop": [
+        973,
+        11,
+        527,
+        468
+      ],
+      "alpha_bounds": [
+        21,
+        95,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 13,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::13-0-1-1",
+      "file": "mounted-pixels/13-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/13-lanternoodle.png",
+      "source_sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "source_body_bounds": [
+        60,
+        633,
+        372,
+        333
+      ],
+      "target_body_bounds": [
+        5,
+        15,
+        86,
+        77
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "7b3f859888920b3ff6e2d59ab265aef5c92e55a0dda265823a4bfba6d174a9ad",
+      "scale": 0.23118279569892472,
+      "translation": [
+        7.129032258064516,
+        -51.32258064516128
+      ],
+      "crop": [
+        60,
+        516,
+        372,
+        450
+      ],
+      "alpha_bounds": [
+        21,
+        68,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 13,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::13-0-1-2",
+      "file": "mounted-pixels/13-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/13-lanternoodle.png",
+      "source_sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "source_body_bounds": [
+        497,
+        549,
+        427,
+        422
+      ],
+      "target_body_bounds": [
+        5,
+        6,
+        87,
+        86
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "4ff1efaa891018110f2bbffd84eab85de4bdabaea3f4437c506dd3abd41b87e4",
+      "scale": 0.20374707259953162,
+      "translation": [
+        -80.26229508196721,
+        -25.8384074941452
+      ],
+      "crop": [
+        497,
+        498,
+        427,
+        473
+      ],
+      "alpha_bounds": [
+        21,
+        76,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 13,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::13-0-1-3",
+      "file": "mounted-pixels/13-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/13-lanternoodle.png",
+      "source_sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "source_body_bounds": [
+        977,
+        505,
+        534,
+        479
+      ],
+      "target_body_bounds": [
+        5,
+        14,
+        87,
+        78
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "538e243c31646d17a11594fdce2c6a49621c421cfd1efc9c43ea877c6a522369",
+      "scale": 0.16292134831460675,
+      "translation": [
+        -138.1741573033708,
+        11.685393258426956
+      ],
+      "crop": [
+        977,
+        504,
+        534,
+        480
+      ],
+      "alpha_bounds": [
+        21,
+        94,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 14,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::14-0-0-1",
+      "file": "mounted-pixels/14-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/14-cogglefin-direction-v4-alpha.png",
+      "source_sha256": "cf2a0d06d0896041a0145f98e84aa86703aa09adb191b02a44a76c00e5c2ef2c",
+      "source_body_bounds": [
+        92,
+        214,
+        312,
+        246
+      ],
+      "target_body_bounds": [
+        5,
+        25,
+        85,
+        67
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "64d48d9823023b49eb36d2cb28240f563e78cc24eb1e6d45a2352fd41b5f4f36",
+      "scale": 0.2724358974358974,
+      "translation": [
+        -4.064102564102562,
+        46.6794871794872
+      ],
+      "crop": [
+        92,
+        23,
+        312,
+        437
+      ],
+      "alpha_bounds": [
+        21,
+        53,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 14,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::14-0-0-2",
+      "file": "mounted-pixels/14-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/14-cogglefin-direction-v4-alpha.png",
+      "source_sha256": "cf2a0d06d0896041a0145f98e84aa86703aa09adb191b02a44a76c00e5c2ef2c",
+      "source_body_bounds": [
+        489,
+        196,
+        345,
+        264
+      ],
+      "target_body_bounds": [
+        6,
+        27,
+        85,
+        65
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "a33dd86533edce30381765dcf7e9d2b55dff6319872453f5d1245143371bc2a1",
+      "scale": 0.2463768115942029,
+      "translation": [
+        -98.47826086956522,
+        58.66666666666666
+      ],
+      "crop": [
+        489,
+        18,
+        345,
+        442
+      ],
+      "alpha_bounds": [
+        22,
+        63,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 14,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::14-0-0-3",
+      "file": "mounted-pixels/14-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/14-cogglefin-direction-v4-alpha.png",
+      "source_sha256": "cf2a0d06d0896041a0145f98e84aa86703aa09adb191b02a44a76c00e5c2ef2c",
+      "source_body_bounds": [
+        970,
+        106,
+        499,
+        373
+      ],
+      "target_body_bounds": [
+        5,
+        27,
+        87,
+        65
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "d53c3a55cbaff8e7e10f64fa6c03672c8be152cf22dfd4aa3a28ee074e4b883d",
+      "scale": 0.1743486973947896,
+      "translation": [
+        -148.1182364729459,
+        88.48697394789579
+      ],
+      "crop": [
+        970,
+        1,
+        499,
+        478
+      ],
+      "alpha_bounds": [
+        21,
+        89,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 14,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::14-0-1-1",
+      "file": "mounted-pixels/14-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/14-cogglefin-direction-v4-alpha.png",
+      "source_sha256": "cf2a0d06d0896041a0145f98e84aa86703aa09adb191b02a44a76c00e5c2ef2c",
+      "source_body_bounds": [
+        91,
+        727,
+        313,
+        247
+      ],
+      "target_body_bounds": [
+        5,
+        25,
+        85,
+        67
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "9774a7f8849973db5a6925b4584c810e9920711be377bb5426c3740339d642e8",
+      "scale": 0.2715654952076677,
+      "translation": [
+        -3.712460063897762,
+        -92.50479233226832
+      ],
+      "crop": [
+        91,
+        509,
+        313,
+        465
+      ],
+      "alpha_bounds": [
+        21,
+        46,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 14,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::14-0-1-2",
+      "file": "mounted-pixels/14-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/14-cogglefin-direction-v4-alpha.png",
+      "source_sha256": "cf2a0d06d0896041a0145f98e84aa86703aa09adb191b02a44a76c00e5c2ef2c",
+      "source_body_bounds": [
+        489,
+        709,
+        345,
+        264
+      ],
+      "target_body_bounds": [
+        6,
+        27,
+        85,
+        65
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "2d1990c358a9b1203f982205b70bd1db827c89f790c9fe2e165405fb90ccd887",
+      "scale": 0.2463768115942029,
+      "translation": [
+        -98.47826086956522,
+        -67.72463768115944
+      ],
+      "crop": [
+        489,
+        508,
+        345,
+        465
+      ],
+      "alpha_bounds": [
+        22,
+        57,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 14,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::14-0-1-3",
+      "file": "mounted-pixels/14-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/14-cogglefin-direction-v4-alpha.png",
+      "source_sha256": "cf2a0d06d0896041a0145f98e84aa86703aa09adb191b02a44a76c00e5c2ef2c",
+      "source_body_bounds": [
+        970,
+        619,
+        500,
+        374
+      ],
+      "target_body_bounds": [
+        5,
+        27,
+        87,
+        65
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "6a5bf2b675e5c30fa9085ea7fa1d28791597afc1fbd8434803095bf9a55d03f1",
+      "scale": 0.174,
+      "translation": [
+        -147.78,
+        -0.7819999999999823
+      ],
+      "crop": [
+        970,
+        491,
+        500,
+        502
+      ],
+      "alpha_bounds": [
+        21,
+        85,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 15,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::15-0-0-1",
+      "file": "mounted-pixels/15-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/15-hushmallow.png",
+      "source_sha256": "85aac0d49b2bf2a2f899473e23c9fcf39c0403ba0a4117d94a81fe2074914388",
+      "source_body_bounds": [
+        143,
+        247,
+        265,
+        191
+      ],
+      "target_body_bounds": [
+        5,
+        29,
+        86,
+        62
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "b7ab55355b447ff119d487cd9e2e3ab1c56e8592e006856f010f67979f8744da",
+      "scale": 0.32452830188679244,
+      "translation": [
+        -25.407547169811316,
+        28.856603773584908
+      ],
+      "crop": [
+        143,
+        30,
+        265,
+        408
+      ],
+      "alpha_bounds": [
+        21,
+        39,
+        107,
+        171
+      ]
+    },
+    {
+      "species": 15,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::15-0-0-2",
+      "file": "mounted-pixels/15-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/15-hushmallow.png",
+      "source_sha256": "85aac0d49b2bf2a2f899473e23c9fcf39c0403ba0a4117d94a81fe2074914388",
+      "source_body_bounds": [
+        560,
+        177,
+        328,
+        264
+      ],
+      "target_body_bounds": [
+        5,
+        22,
+        87,
+        70
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "e3d81689487dbe04b017015a659c023c0d78ed35264ccef55a3d5881b3fd3dce",
+      "scale": 0.2652439024390244,
+      "translation": [
+        -127.53658536585365,
+        55.02743902439023
+      ],
+      "crop": [
+        560,
+        22,
+        328,
+        419
+      ],
+      "alpha_bounds": [
+        21,
+        61,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 15,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::15-0-0-3",
+      "file": "mounted-pixels/15-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/15-hushmallow.png",
+      "source_sha256": "85aac0d49b2bf2a2f899473e23c9fcf39c0403ba0a4117d94a81fe2074914388",
+      "source_body_bounds": [
+        1016,
+        127,
+        399,
+        330
+      ],
+      "target_body_bounds": [
+        5,
+        20,
+        87,
+        72
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "4e9f5303c6c8814764f4c5c9a4bd76b61f0336bb2f64c44c42d2dbf106a63206",
+      "scale": 0.21804511278195488,
+      "translation": [
+        -200.53383458646616,
+        72.35338345864662
+      ],
+      "crop": [
+        1016,
+        3,
+        399,
+        454
+      ],
+      "alpha_bounds": [
+        21,
+        73,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 15,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::15-0-1-1",
+      "file": "mounted-pixels/15-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/15-hushmallow.png",
+      "source_sha256": "85aac0d49b2bf2a2f899473e23c9fcf39c0403ba0a4117d94a81fe2074914388",
+      "source_body_bounds": [
+        143,
+        761,
+        265,
+        191
+      ],
+      "target_body_bounds": [
+        5,
+        29,
+        86,
+        62
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "53606936069885101d8b23fd018660682ece2bb47d54725f4b99c591acc1c3f8",
+      "scale": 0.32452830188679244,
+      "translation": [
+        -25.407547169811316,
+        -137.95094339622642
+      ],
+      "crop": [
+        143,
+        519,
+        265,
+        433
+      ],
+      "alpha_bounds": [
+        21,
+        30,
+        107,
+        171
+      ]
+    },
+    {
+      "species": 15,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::15-0-1-2",
+      "file": "mounted-pixels/15-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/15-hushmallow.png",
+      "source_sha256": "85aac0d49b2bf2a2f899473e23c9fcf39c0403ba0a4117d94a81fe2074914388",
+      "source_body_bounds": [
+        537,
+        689,
+        330,
+        266
+      ],
+      "target_body_bounds": [
+        5,
+        22,
+        87,
+        70
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "a6f1facb4dd40190deb43c5b2784862113d5b9bb86fda6590b220194b3593c12",
+      "scale": 0.2636363636363636,
+      "translation": [
+        -120.57272727272726,
+        -79.77272727272725
+      ],
+      "crop": [
+        537,
+        508,
+        330,
+        447
+      ],
+      "alpha_bounds": [
+        21,
+        54,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 15,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::15-0-1-3",
+      "file": "mounted-pixels/15-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/15-hushmallow.png",
+      "source_sha256": "85aac0d49b2bf2a2f899473e23c9fcf39c0403ba0a4117d94a81fe2074914388",
+      "source_body_bounds": [
+        991,
+        632,
+        407,
+        337
+      ],
+      "target_body_bounds": [
+        5,
+        20,
+        87,
+        72
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "d2132206f8bec998164f91e9fd7dbb23d786786681e7f3d573fe46e11a4352f0",
+      "scale": 0.21375921375921375,
+      "translation": [
+        -190.83538083538082,
+        -35.13267813267814
+      ],
+      "crop": [
+        991,
+        487,
+        407,
+        482
+      ],
+      "alpha_bounds": [
+        21,
+        69,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 16,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::16-0-0-1",
+      "file": "mounted-pixels/16-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/16-prismantler.png",
+      "source_sha256": "a40aafb721cc2a58049383a4ff6c8108a8fad2411a5a1db39daaf109125eaed3",
+      "source_body_bounds": [
+        121,
+        155,
+        272,
+        303
+      ],
+      "target_body_bounds": [
+        9,
+        5,
+        78,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "8a101c14631c134e0bbc64a392ac27a1efd5dd642b9a9a3d874ec89784c8a15c",
+      "scale": 0.2867647058823529,
+      "translation": [
+        -9.698529411764703,
+        40.66176470588235
+      ],
+      "crop": [
+        121,
+        51,
+        272,
+        407
+      ],
+      "alpha_bounds": [
+        25,
+        55,
+        103,
+        172
+      ]
+    },
+    {
+      "species": 16,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::16-0-0-2",
+      "file": "mounted-pixels/16-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/16-prismantler.png",
+      "source_sha256": "a40aafb721cc2a58049383a4ff6c8108a8fad2411a5a1db39daaf109125eaed3",
+      "source_body_bounds": [
+        537,
+        76,
+        327,
+        380
+      ],
+      "target_body_bounds": [
+        11,
+        6,
+        74,
+        86
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "50b73160b29ed1c5f6dac6105a18548f959a6b163891754344594add0d3a973a",
+      "scale": 0.22629969418960244,
+      "translation": [
+        -94.5229357798165,
+        68.80733944954129
+      ],
+      "crop": [
+        537,
+        15,
+        327,
+        441
+      ],
+      "alpha_bounds": [
+        27,
+        72,
+        101,
+        172
+      ]
+    },
+    {
+      "species": 16,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::16-0-0-3",
+      "file": "mounted-pixels/16-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/16-prismantler.png",
+      "source_sha256": "a40aafb721cc2a58049383a4ff6c8108a8fad2411a5a1db39daaf109125eaed3",
+      "source_body_bounds": [
+        958,
+        -72,
+        511,
+        529
+      ],
+      "target_body_bounds": [
+        6,
+        5,
+        84,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "4fdfb256824ca71a8b0918a93dc6c0b4fb44be19fe833f7aeff8200ea76a8cef",
+      "scale": 0.1643835616438356,
+      "translation": [
+        -135.4794520547945,
+        96.87671232876713
+      ],
+      "crop": [
+        958,
+        10,
+        511,
+        447
+      ],
+      "alpha_bounds": [
+        22,
+        99,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 16,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::16-0-1-1",
+      "file": "mounted-pixels/16-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/16-prismantler.png",
+      "source_sha256": "a40aafb721cc2a58049383a4ff6c8108a8fad2411a5a1db39daaf109125eaed3",
+      "source_body_bounds": [
+        123,
+        659,
+        271,
+        302
+      ],
+      "target_body_bounds": [
+        9,
+        5,
+        78,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "f5c1a9b33d2447ab93804cca74d5648f2df9d68251ff1d7af2ef23093e59cfb4",
+      "scale": 0.2878228782287823,
+      "translation": [
+        -10.402214022140221,
+        -104.59778597785976
+      ],
+      "crop": [
+        123,
+        557,
+        271,
+        404
+      ],
+      "alpha_bounds": [
+        25,
+        56,
+        103,
+        172
+      ]
+    },
+    {
+      "species": 16,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::16-0-1-2",
+      "file": "mounted-pixels/16-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/16-prismantler.png",
+      "source_sha256": "a40aafb721cc2a58049383a4ff6c8108a8fad2411a5a1db39daaf109125eaed3",
+      "source_body_bounds": [
+        538,
+        582,
+        326,
+        379
+      ],
+      "target_body_bounds": [
+        11,
+        6,
+        74,
+        86
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "a5ef26a4b4c7b76e1ce7ed5860441695814adc224b9675ba129aaafb2935633e",
+      "scale": 0.22699386503067484,
+      "translation": [
+        -95.12269938650306,
+        -46.14110429447851
+      ],
+      "crop": [
+        538,
+        508,
+        326,
+        453
+      ],
+      "alpha_bounds": [
+        27,
+        69,
+        101,
+        172
+      ]
+    },
+    {
+      "species": 16,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::16-0-1-3",
+      "file": "mounted-pixels/16-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/16-prismantler.png",
+      "source_sha256": "a40aafb721cc2a58049383a4ff6c8108a8fad2411a5a1db39daaf109125eaed3",
+      "source_body_bounds": [
+        957,
+        434,
+        512,
+        530
+      ],
+      "target_body_bounds": [
+        6,
+        5,
+        84,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "fa084d30131f988f3224c8e2964ecabfdc7da1f5a3e82cbf3cfe9b4029c318f9",
+      "scale": 0.1640625,
+      "translation": [
+        -135.0078125,
+        13.84375
+      ],
+      "crop": [
+        957,
+        502,
+        512,
+        462
+      ],
+      "alpha_bounds": [
+        22,
+        96,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 17,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::17-0-0-1",
+      "file": "mounted-pixels/17-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/17-orbitoad.png",
+      "source_sha256": "cbd5415d5aa176740718b411afb40a51ff5f1f9e9d510eb7aa2e46b328debb14",
+      "source_body_bounds": [
+        136,
+        180,
+        314,
+        285
+      ],
+      "target_body_bounds": [
+        5,
+        14,
+        86,
+        78
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "24039b1943b90ede6cae4673c351ea3092f43457c130ab94a5d5ec9bd04bd7a5",
+      "scale": 0.27388535031847133,
+      "translation": [
+        -16.2484076433121,
+        44.64331210191084
+      ],
+      "crop": [
+        136,
+        20,
+        314,
+        445
+      ],
+      "alpha_bounds": [
+        21,
+        50,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 17,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::17-0-0-2",
+      "file": "mounted-pixels/17-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/17-orbitoad.png",
+      "source_sha256": "cbd5415d5aa176740718b411afb40a51ff5f1f9e9d510eb7aa2e46b328debb14",
+      "source_body_bounds": [
+        592,
+        -53,
+        325,
+        514
+      ],
+      "target_body_bounds": [
+        21,
+        5,
+        55,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "6241fa5916163bef083f96b2b37c4238171ba1e360c4e2fc59b2bbec8f94216e",
+      "scale": 0.16923076923076924,
+      "translation": [
+        -63.184615384615384,
+        93.98461538461538
+      ],
+      "crop": [
+        592,
+        21,
+        325,
+        440
+      ],
+      "alpha_bounds": [
+        37,
+        98,
+        92,
+        172
+      ]
+    },
+    {
+      "species": 17,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::17-0-0-3",
+      "file": "mounted-pixels/17-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/17-orbitoad.png",
+      "source_sha256": "cbd5415d5aa176740718b411afb40a51ff5f1f9e9d510eb7aa2e46b328debb14",
+      "source_body_bounds": [
+        1056,
+        149,
+        413,
+        322
+      ],
+      "target_body_bounds": [
+        5,
+        25,
+        86,
+        67
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "b2ef2d49a63f5715f8fdcc126261f0f2ce7f2616ae74812eb80bb25f57298047",
+      "scale": 0.20823244552058112,
+      "translation": [
+        -198.89346246973366,
+        73.92251815980629
+      ],
+      "crop": [
+        1056,
+        13,
+        413,
+        458
+      ],
+      "alpha_bounds": [
+        21,
+        77,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 17,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::17-0-1-1",
+      "file": "mounted-pixels/17-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/17-orbitoad.png",
+      "source_sha256": "cbd5415d5aa176740718b411afb40a51ff5f1f9e9d510eb7aa2e46b328debb14",
+      "source_body_bounds": [
+        124,
+        689,
+        329,
+        298
+      ],
+      "target_body_bounds": [
+        5,
+        14,
+        86,
+        78
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "1754e51a559f56d81e420ec3f4ea8ebc72873c515bdb2516d5c9255434c8452e",
+      "scale": 0.2613981762917933,
+      "translation": [
+        -11.413373860182368,
+        -86.0
+      ],
+      "crop": [
+        124,
+        518,
+        329,
+        469
+      ],
+      "alpha_bounds": [
+        21,
+        49,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 17,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::17-0-1-2",
+      "file": "mounted-pixels/17-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/17-orbitoad.png",
+      "source_sha256": "cbd5415d5aa176740718b411afb40a51ff5f1f9e9d510eb7aa2e46b328debb14",
+      "source_body_bounds": [
+        583,
+        439,
+        343,
+        543
+      ],
+      "target_body_bounds": [
+        21,
+        5,
+        55,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "9de2cb43a801d80e0cdc6ba438fc78160609943b1e11c07b8495c6f845bdb960",
+      "scale": 0.16034985422740525,
+      "translation": [
+        -56.483965014577265,
+        14.53644314868805
+      ],
+      "crop": [
+        583,
+        518,
+        343,
+        464
+      ],
+      "alpha_bounds": [
+        37,
+        98,
+        92,
+        172
+      ]
+    },
+    {
+      "species": 17,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::17-0-1-3",
+      "file": "mounted-pixels/17-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/17-orbitoad.png",
+      "source_sha256": "cbd5415d5aa176740718b411afb40a51ff5f1f9e9d510eb7aa2e46b328debb14",
+      "source_body_bounds": [
+        1060,
+        665,
+        420,
+        327
+      ],
+      "target_body_bounds": [
+        5,
+        25,
+        86,
+        67
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "e53068e8e504a9747aebe3540b0fcb2f927bd3f17b7f5c9a1f3f8eed566a07d2",
+      "scale": 0.20476190476190476,
+      "translation": [
+        -196.04761904761904,
+        -31.123809523809513
+      ],
+      "crop": [
+        1060,
+        511,
+        420,
+        481
+      ],
+      "alpha_bounds": [
+        21,
+        74,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 18,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::18-0-0-1",
+      "file": "mounted-pixels/18-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/18-aurorook.png",
+      "source_sha256": "c0b233fef089b61211f44c599dc858e7dee17fc893102e3faeeb3e7eeb119623",
+      "source_body_bounds": [
+        105,
+        172,
+        284,
+        305
+      ],
+      "target_body_bounds": [
+        8,
+        6,
+        80,
+        86
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "b0dbedcbe7431a3512c60143ffec2232003e2c5c2761c6b6e77bd74764bc3096",
+      "scale": 0.28169014084507044,
+      "translation": [
+        -5.577464788732396,
+        37.63380281690141
+      ],
+      "crop": [
+        105,
+        125,
+        284,
+        352
+      ],
+      "alpha_bounds": [
+        24,
+        73,
+        104,
+        172
+      ]
+    },
+    {
+      "species": 18,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::18-0-0-2",
+      "file": "mounted-pixels/18-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/18-aurorook.png",
+      "source_sha256": "c0b233fef089b61211f44c599dc858e7dee17fc893102e3faeeb3e7eeb119623",
+      "source_body_bounds": [
+        498,
+        -72,
+        374,
+        551
+      ],
+      "target_body_bounds": [
+        19,
+        5,
+        59,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "f6e172b71c033c9ccb431855611ca696daca32593d963364b4290a0c6138c012",
+      "scale": 0.15775401069518716,
+      "translation": [
+        -43.56149732620321,
+        96.43582887700535
+      ],
+      "crop": [
+        498,
+        84,
+        374,
+        395
+      ],
+      "alpha_bounds": [
+        35,
+        110,
+        94,
+        172
+      ]
+    },
+    {
+      "species": 18,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::18-0-0-3",
+      "file": "mounted-pixels/18-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/18-aurorook.png",
+      "source_sha256": "c0b233fef089b61211f44c599dc858e7dee17fc893102e3faeeb3e7eeb119623",
+      "source_body_bounds": [
+        959,
+        25,
+        528,
+        467
+      ],
+      "target_body_bounds": [
+        5,
+        16,
+        86,
+        76
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "6d817d22aee274528ff1eb6ccc148b8c4bd7f26ff222c36554d06cef6cd57619",
+      "scale": 0.16287878787878787,
+      "translation": [
+        -135.20075757575756,
+        91.86363636363636
+      ],
+      "crop": [
+        959,
+        47,
+        528,
+        445
+      ],
+      "alpha_bounds": [
+        21,
+        100,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 18,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::18-0-1-1",
+      "file": "mounted-pixels/18-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/18-aurorook.png",
+      "source_sha256": "c0b233fef089b61211f44c599dc858e7dee17fc893102e3faeeb3e7eeb119623",
+      "source_body_bounds": [
+        99,
+        646,
+        290,
+        312
+      ],
+      "target_body_bounds": [
+        8,
+        6,
+        80,
+        86
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "425b6d64731ed8bcb20ee4c77a4a43493af3a08cdd4197e61779289c22f9211f",
+      "scale": 0.27586206896551724,
+      "translation": [
+        -3.3103448275862064,
+        -92.27586206896552
+      ],
+      "crop": [
+        99,
+        592,
+        290,
+        366
+      ],
+      "alpha_bounds": [
+        24,
+        71,
+        104,
+        172
+      ]
+    },
+    {
+      "species": 18,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::18-0-1-2",
+      "file": "mounted-pixels/18-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/18-aurorook.png",
+      "source_sha256": "c0b233fef089b61211f44c599dc858e7dee17fc893102e3faeeb3e7eeb119623",
+      "source_body_bounds": [
+        498,
+        408,
+        374,
+        551
+      ],
+      "target_body_bounds": [
+        19,
+        5,
+        59,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "a256cae1ec1c90021812548ad32eb21fd8b694381e48e5d4f5ceb4310903616a",
+      "scale": 0.15775401069518716,
+      "translation": [
+        -43.56149732620321,
+        20.713903743315512
+      ],
+      "crop": [
+        498,
+        551,
+        374,
+        408
+      ],
+      "alpha_bounds": [
+        35,
+        108,
+        94,
+        172
+      ]
+    },
+    {
+      "species": 18,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::18-0-1-3",
+      "file": "mounted-pixels/18-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/18-aurorook.png",
+      "source_sha256": "c0b233fef089b61211f44c599dc858e7dee17fc893102e3faeeb3e7eeb119623",
+      "source_body_bounds": [
+        956,
+        502,
+        531,
+        469
+      ],
+      "target_body_bounds": [
+        5,
+        16,
+        86,
+        76
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "d755c1faa7a360a81470399332f54a15e8648d56715780508054c28c3d2be8f4",
+      "scale": 0.16195856873822975,
+      "translation": [
+        -133.83239171374765,
+        14.738229755178907
+      ],
+      "crop": [
+        956,
+        525,
+        531,
+        446
+      ],
+      "alpha_bounds": [
+        21,
+        100,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 19,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::19-0-0-1",
+      "file": "mounted-pixels/19-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/19-wishmane.png",
+      "source_sha256": "2bcc8aaa635ddd40d731a301745acddda23285ef36f781bfd41a842c291b5767",
+      "source_body_bounds": [
+        152,
+        178,
+        283,
+        270
+      ],
+      "target_body_bounds": [
+        5,
+        9,
+        87,
+        83
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "fc32dcfaa194ad3deabc7ce60d700af617d9d7b2ebb0200b7822b8b1dc73bbfe",
+      "scale": 0.30742049469964666,
+      "translation": [
+        -25.727915194346295,
+        34.27561837455829
+      ],
+      "crop": [
+        152,
+        37,
+        283,
+        411
+      ],
+      "alpha_bounds": [
+        21,
+        46,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 19,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::19-0-0-2",
+      "file": "mounted-pixels/19-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/19-wishmane.png",
+      "source_sha256": "2bcc8aaa635ddd40d731a301745acddda23285ef36f781bfd41a842c291b5767",
+      "source_body_bounds": [
+        556,
+        80,
+        309,
+        368
+      ],
+      "target_body_bounds": [
+        12,
+        5,
+        73,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "24f402c6cce50df1bf2bbe0d1ca29bfecd3694185a67aaf79ceecea4a037f529",
+      "scale": 0.23624595469255663,
+      "translation": [
+        -103.35275080906149,
+        66.16181229773463
+      ],
+      "crop": [
+        556,
+        26,
+        309,
+        422
+      ],
+      "alpha_bounds": [
+        28,
+        72,
+        101,
+        172
+      ]
+    },
+    {
+      "species": 19,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::19-0-0-3",
+      "file": "mounted-pixels/19-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/19-wishmane.png",
+      "source_sha256": "2bcc8aaa635ddd40d731a301745acddda23285ef36f781bfd41a842c291b5767",
+      "source_body_bounds": [
+        1012,
+        27,
+        411,
+        426
+      ],
+      "target_body_bounds": [
+        6,
+        5,
+        84,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "117178754bf62c6177f824043a3c5569aab9bb4f7192b95d386aaefa09ab3408",
+      "scale": 0.20437956204379562,
+      "translation": [
+        -184.83211678832117,
+        79.41605839416059
+      ],
+      "crop": [
+        1012,
+        10,
+        411,
+        443
+      ],
+      "alpha_bounds": [
+        22,
+        81,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 19,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::19-0-1-1",
+      "file": "mounted-pixels/19-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/19-wishmane.png",
+      "source_sha256": "2bcc8aaa635ddd40d731a301745acddda23285ef36f781bfd41a842c291b5767",
+      "source_body_bounds": [
+        145,
+        682,
+        297,
+        283
+      ],
+      "target_body_bounds": [
+        5,
+        9,
+        87,
+        83
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "b9e38286e0cfb87c5ed8703a923d476d64cef0efb0eaa2538c8e4074edba2ef6",
+      "scale": 0.29292929292929293,
+      "translation": [
+        -21.474747474747474,
+        -110.67676767676767
+      ],
+      "crop": [
+        145,
+        526,
+        297,
+        439
+      ],
+      "alpha_bounds": [
+        21,
+        44,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 19,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::19-0-1-2",
+      "file": "mounted-pixels/19-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/19-wishmane.png",
+      "source_sha256": "2bcc8aaa635ddd40d731a301745acddda23285ef36f781bfd41a842c291b5767",
+      "source_body_bounds": [
+        556,
+        581,
+        323,
+        385
+      ],
+      "target_body_bounds": [
+        12,
+        5,
+        73,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "9c3a0e545bdf7850fd323c0ca6a7d78ceef54bcc21b972a988ab1d14ba8ef14a",
+      "scale": 0.2260061919504644,
+      "translation": [
+        -97.6594427244582,
+        -46.32198142414862
+      ],
+      "crop": [
+        556,
+        513,
+        323,
+        453
+      ],
+      "alpha_bounds": [
+        28,
+        70,
+        101,
+        172
+      ]
+    },
+    {
+      "species": 19,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::19-0-1-3",
+      "file": "mounted-pixels/19-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/19-wishmane.png",
+      "source_sha256": "2bcc8aaa635ddd40d731a301745acddda23285ef36f781bfd41a842c291b5767",
+      "source_body_bounds": [
+        1009,
+        521,
+        433,
+        448
+      ],
+      "target_body_bounds": [
+        6,
+        5,
+        84,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "dad7c90c0449d72a32f70d93b378ec9b4fce3d3bef1c77c6322c2c2217cd44b2",
+      "scale": 0.19399538106235567,
+      "translation": [
+        -173.74133949191688,
+        -15.981524249422648
+      ],
+      "crop": [
+        1009,
+        494,
+        433,
+        475
+      ],
+      "alpha_bounds": [
+        22,
+        80,
+        106,
+        172
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::20-0-0-1",
+      "file": "mounted-pixels/20-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-female.png",
+      "source_sha256": "eaad5bef6b4b6789d2b1ebde223a665205695c5b036b33bdc50e4cd568523d1d",
+      "source_body_bounds": [
+        53,
+        13,
+        324,
+        444
+      ],
+      "target_body_bounds": [
+        16,
+        7,
+        62,
+        85
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "2bfdb78dab9f174e7b123ca8c63d8947992f2bc2a506aa778d3b48fa1bcc82b9",
+      "scale": 0.19135802469135801,
+      "translation": [
+        21.858024691358025,
+        84.5493827160494
+      ],
+      "crop": [
+        53,
+        90,
+        324,
+        367
+      ],
+      "alpha_bounds": [
+        32,
+        102,
+        94,
+        172
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::20-0-0-2",
+      "file": "mounted-pixels/20-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-female.png",
+      "source_sha256": "eaad5bef6b4b6789d2b1ebde223a665205695c5b036b33bdc50e4cd568523d1d",
+      "source_body_bounds": [
+        442,
+        -79,
+        394,
+        533
+      ],
+      "target_body_bounds": [
+        17,
+        4,
+        65,
+        88
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "5313ea82e119e9c695c87bdf446721c7054ad1036989441258cf0ae63b74006f",
+      "scale": 0.1649746192893401,
+      "translation": [
+        -39.91878172588832,
+        97.1015228426396
+      ],
+      "crop": [
+        442,
+        48,
+        394,
+        406
+      ],
+      "alpha_bounds": [
+        33,
+        105,
+        98,
+        172
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::20-0-0-3",
+      "file": "mounted-pixels/20-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-female.png",
+      "source_sha256": "eaad5bef6b4b6789d2b1ebde223a665205695c5b036b33bdc50e4cd568523d1d",
+      "source_body_bounds": [
+        945,
+        -38,
+        541,
+        520
+      ],
+      "target_body_bounds": [
+        10,
+        4,
+        77,
+        74
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "2c0da0bb012228958ede321738334063ea94c8dcedda6396770b8c7c2c2b6ae3",
+      "scale": 0.1423290203327172,
+      "translation": [
+        -108.50092421441775,
+        89.39741219963031
+      ],
+      "crop": [
+        945,
+        8,
+        541,
+        474
+      ],
+      "alpha_bounds": [
+        26,
+        91,
+        103,
+        158
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::20-0-1-1",
+      "file": "mounted-pixels/20-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-female.png",
+      "source_sha256": "eaad5bef6b4b6789d2b1ebde223a665205695c5b036b33bdc50e4cd568523d1d",
+      "source_body_bounds": [
+        53,
+        529,
+        326,
+        447
+      ],
+      "target_body_bounds": [
+        16,
+        7,
+        62,
+        85
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "3146c2f2b0ad5ba8c783ebc5740dabdd90fccfec3e8a35e8fd90c6bc7327848d",
+      "scale": 0.1901840490797546,
+      "translation": [
+        21.920245398773005,
+        -13.619631901840506
+      ],
+      "crop": [
+        53,
+        586,
+        326,
+        390
+      ],
+      "alpha_bounds": [
+        32,
+        98,
+        94,
+        172
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::20-0-1-2",
+      "file": "mounted-pixels/20-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-female.png",
+      "source_sha256": "eaad5bef6b4b6789d2b1ebde223a665205695c5b036b33bdc50e4cd568523d1d",
+      "source_body_bounds": [
+        442,
+        434,
+        396,
+        536
+      ],
+      "target_body_bounds": [
+        17,
+        4,
+        65,
+        88
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "d387ec711ec8b90d63227abc0604ad6bab15add53d3d206b6b14fa792b511edc",
+      "scale": 0.16414141414141414,
+      "translation": [
+        -39.55050505050505,
+        12.78282828282829
+      ],
+      "crop": [
+        442,
+        536,
+        396,
+        434
+      ],
+      "alpha_bounds": [
+        33,
+        101,
+        98,
+        172
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::20-0-1-3",
+      "file": "mounted-pixels/20-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-female.png",
+      "source_sha256": "eaad5bef6b4b6789d2b1ebde223a665205695c5b036b33bdc50e4cd568523d1d",
+      "source_body_bounds": [
+        945,
+        476,
+        544,
+        523
+      ],
+      "target_body_bounds": [
+        10,
+        4,
+        77,
+        74
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "3df0b64636e780ffc8b4ee675d3d2531ba514d608420b213a1c5818bf02c428e",
+      "scale": 0.14154411764705882,
+      "translation": [
+        -107.75919117647058,
+        16.597426470588232
+      ],
+      "crop": [
+        945,
+        507,
+        544,
+        492
+      ],
+      "alpha_bounds": [
+        26,
+        88,
+        103,
+        158
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 1,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::20-1-0-1",
+      "file": "mounted-pixels/20-1-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-male.png",
+      "source_sha256": "77c272777d6c1b98778dcddf2c8b7572ea6c4f55b936c4b7f6d55ba9ff147e0e",
+      "source_body_bounds": [
+        104,
+        120,
+        286,
+        335
+      ],
+      "target_body_bounds": [
+        17,
+        13,
+        58,
+        68
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "5486d6d4232473b8952a4acd9cb0bca30706220c048ae3fb97b72037ba24ca1c",
+      "scale": 0.20279720279720279,
+      "translation": [
+        11.90909090909091,
+        68.72727272727273
+      ],
+      "crop": [
+        104,
+        52,
+        286,
+        403
+      ],
+      "alpha_bounds": [
+        33,
+        79,
+        91,
+        161
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 1,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::20-1-0-2",
+      "file": "mounted-pixels/20-1-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-male.png",
+      "source_sha256": "77c272777d6c1b98778dcddf2c8b7572ea6c4f55b936c4b7f6d55ba9ff147e0e",
+      "source_body_bounds": [
+        513,
+        -45,
+        375,
+        510
+      ],
+      "target_body_bounds": [
+        15,
+        5,
+        64,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "5c554a637b35b895d60fe5b5d4f0da52bf3e887e808164709237e39238d4f83e",
+      "scale": 0.17066666666666666,
+      "translation": [
+        -56.55199999999999,
+        92.64
+      ],
+      "crop": [
+        513,
+        43,
+        375,
+        422
+      ],
+      "alpha_bounds": [
+        31,
+        100,
+        95,
+        172
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 1,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::20-1-0-3",
+      "file": "mounted-pixels/20-1-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-male.png",
+      "source_sha256": "77c272777d6c1b98778dcddf2c8b7572ea6c4f55b936c4b7f6d55ba9ff147e0e",
+      "source_body_bounds": [
+        976,
+        -40,
+        459,
+        523
+      ],
+      "target_body_bounds": [
+        11,
+        4,
+        72,
+        82
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "e146393df3858aef062df1aed3a9d2b8645104efa38045d84d72cc6b3d339afe",
+      "scale": 0.1568627450980392,
+      "translation": [
+        -126.09803921568627,
+        90.23529411764706
+      ],
+      "crop": [
+        976,
+        15,
+        459,
+        468
+      ],
+      "alpha_bounds": [
+        27,
+        93,
+        99,
+        166
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 1,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::20-1-1-1",
+      "file": "mounted-pixels/20-1-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-male.png",
+      "source_sha256": "77c272777d6c1b98778dcddf2c8b7572ea6c4f55b936c4b7f6d55ba9ff147e0e",
+      "source_body_bounds": [
+        110,
+        646,
+        286,
+        335
+      ],
+      "target_body_bounds": [
+        17,
+        13,
+        58,
+        68
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "1cbd2a145aa7046cd049a22c07803f279592298177e9df9899065e2b8fca71ce",
+      "scale": 0.20279720279720279,
+      "translation": [
+        10.692307692307693,
+        -37.94405594405595
+      ],
+      "crop": [
+        110,
+        553,
+        286,
+        428
+      ],
+      "alpha_bounds": [
+        33,
+        74,
+        91,
+        161
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 1,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::20-1-1-2",
+      "file": "mounted-pixels/20-1-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-male.png",
+      "source_sha256": "77c272777d6c1b98778dcddf2c8b7572ea6c4f55b936c4b7f6d55ba9ff147e0e",
+      "source_body_bounds": [
+        516,
+        476,
+        376,
+        511
+      ],
+      "target_body_bounds": [
+        15,
+        5,
+        64,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "6037ee0d7b3f9e41deab9b6df0f4d6ab5610f7c78a1c0649bb8c1874e0fe2414",
+      "scale": 0.1702127659574468,
+      "translation": [
+        -56.829787234042556,
+        4.0
+      ],
+      "crop": [
+        516,
+        545,
+        376,
+        442
+      ],
+      "alpha_bounds": [
+        31,
+        97,
+        95,
+        172
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 1,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::20-1-1-3",
+      "file": "mounted-pixels/20-1-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/20-nythera-male.png",
+      "source_sha256": "77c272777d6c1b98778dcddf2c8b7572ea6c4f55b936c4b7f6d55ba9ff147e0e",
+      "source_body_bounds": [
+        977,
+        483,
+        458,
+        522
+      ],
+      "target_body_bounds": [
+        11,
+        4,
+        72,
+        82
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "73175a38f6e301e3f1bfbd12f466454dc4e86ca7a1e689c6910bbdc1291629b1",
+      "scale": 0.1572052401746725,
+      "translation": [
+        -126.58951965065503,
+        8.008733624454152
+      ],
+      "crop": [
+        977,
+        510,
+        458,
+        495
+      ],
+      "alpha_bounds": [
+        27,
+        88,
+        99,
+        166
+      ]
+    },
+    {
+      "species": 21,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 1,
+      "key": "mounted-v3::21-0-0-1",
+      "file": "mounted-pixels/21-0-0-1.rgb565a8",
+      "source": "assets/players/mounted-v3/21-silverdrop.png",
+      "source_sha256": "7a785f27930aa0469dea81596e88c8490c6cd98fe4bf80634fd21f179716b19c",
+      "source_body_bounds": [
+        184,
+        192,
+        279,
+        286
+      ],
+      "target_body_bounds": [
+        6,
+        5,
+        85,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "90551158ad62f5ac22162616643e19c1efcafb66aa788b6aabe893b2ccb0b1a0",
+      "scale": 0.3046594982078853,
+      "translation": [
+        -34.05734767025089,
+        26.372759856630836
+      ],
+      "crop": [
+        184,
+        13,
+        279,
+        465
+      ],
+      "alpha_bounds": [
+        22,
+        30,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 21,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 2,
+      "key": "mounted-v3::21-0-0-2",
+      "file": "mounted-pixels/21-0-0-2.rgb565a8",
+      "source": "assets/players/mounted-v3/21-silverdrop.png",
+      "source_sha256": "7a785f27930aa0469dea81596e88c8490c6cd98fe4bf80634fd21f179716b19c",
+      "source_body_bounds": [
+        562,
+        165,
+        318,
+        318
+      ],
+      "target_body_bounds": [
+        5,
+        5,
+        87,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "a83082d4953392ec05d0f58ad2768e094ba88c92c9b1d96ed1ee4da3de9fd271",
+      "scale": 0.27358490566037735,
+      "translation": [
+        -132.75471698113208,
+        39.858490566037744
+      ],
+      "crop": [
+        562,
+        10,
+        318,
+        473
+      ],
+      "alpha_bounds": [
+        21,
+        43,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 21,
+      "sex": 0,
+      "avatar": 0,
+      "stage": 3,
+      "key": "mounted-v3::21-0-0-3",
+      "file": "mounted-pixels/21-0-0-3.rgb565a8",
+      "source": "assets/players/mounted-v3/21-silverdrop.png",
+      "source_sha256": "7a785f27930aa0469dea81596e88c8490c6cd98fe4bf80634fd21f179716b19c",
+      "source_body_bounds": [
+        982,
+        147,
+        348,
+        336
+      ],
+      "target_body_bounds": [
+        5,
+        8,
+        87,
+        84
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "62a7bc664bc91a5433b19335710b55f5a4cf54bb781cd9daff75dd9340d4720b",
+      "scale": 0.25,
+      "translation": [
+        -224.5,
+        51.25
+      ],
+      "crop": [
+        982,
+        7,
+        348,
+        476
+      ],
+      "alpha_bounds": [
+        21,
+        53,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 21,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 1,
+      "key": "mounted-v3::21-0-1-1",
+      "file": "mounted-pixels/21-0-1-1.rgb565a8",
+      "source": "assets/players/mounted-v3/21-silverdrop.png",
+      "source_sha256": "7a785f27930aa0469dea81596e88c8490c6cd98fe4bf80634fd21f179716b19c",
+      "source_body_bounds": [
+        190,
+        720,
+        283,
+        290
+      ],
+      "target_body_bounds": [
+        6,
+        5,
+        85,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "a62f629a0ab55f3e257f9211d417cab78bd93de5b318b713876dfd1200814e5d",
+      "scale": 0.3003533568904594,
+      "translation": [
+        -35.06713780918729,
+        -131.35689045936397
+      ],
+      "crop": [
+        190,
+        512,
+        283,
+        498
+      ],
+      "alpha_bounds": [
+        22,
+        22,
+        107,
+        172
+      ]
+    },
+    {
+      "species": 21,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 2,
+      "key": "mounted-v3::21-0-1-2",
+      "file": "mounted-pixels/21-0-1-2.rgb565a8",
+      "source": "assets/players/mounted-v3/21-silverdrop.png",
+      "source_sha256": "7a785f27930aa0469dea81596e88c8490c6cd98fe4bf80634fd21f179716b19c",
+      "source_body_bounds": [
+        560,
+        691,
+        320,
+        320
+      ],
+      "target_body_bounds": [
+        5,
+        5,
+        87,
+        87
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "3359926960773e2ecf40dd2c7e66fc75813c8cc2c4f82a31e0f42d374bcae2cd",
+      "scale": 0.271875,
+      "translation": [
+        -131.25,
+        -102.86562499999997
+      ],
+      "crop": [
+        560,
+        512,
+        320,
+        499
+      ],
+      "alpha_bounds": [
+        21,
+        36,
+        108,
+        172
+      ]
+    },
+    {
+      "species": 21,
+      "sex": 0,
+      "avatar": 1,
+      "stage": 3,
+      "key": "mounted-v3::21-0-1-3",
+      "file": "mounted-pixels/21-0-1-3.rgb565a8",
+      "source": "assets/players/mounted-v3/21-silverdrop.png",
+      "source_sha256": "7a785f27930aa0469dea81596e88c8490c6cd98fe4bf80634fd21f179716b19c",
+      "source_body_bounds": [
+        974,
+        668,
+        357,
+        345
+      ],
+      "target_body_bounds": [
+        5,
+        8,
+        87,
+        84
+      ],
+      "width": 128,
+      "height": 176,
+      "origin": [
+        16,
+        80
+      ],
+      "pivot": [
+        64,
+        128
+      ],
+      "bytes": 67584,
+      "sha256": "32cdfc1567752c922afa2d75b04403b00b853806b82eaefb22a3f4b24a73dd81",
+      "scale": 0.24369747899159663,
+      "translation": [
+        -216.3613445378151,
+        -74.8655462184874
+      ],
+      "crop": [
+        974,
+        506,
+        357,
+        507
+      ],
+      "alpha_bounds": [
+        21,
+        48,
+        108,
+        172
+      ]
+    }
+  ],
+  "total_bitmap_bytes": 8515584
+}

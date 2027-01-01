@@ -1,0 +1,57 @@
+{
+  "release": "0.1.134 SD",
+  "timestampUtc": "2027-01-01T00:46:42.787536+00:00",
+  "verification": "host LVGL9 automated rendering and pointer input; synthetic state only",
+  "hardwareTestedByThisAgent": false,
+  "playerSaveAccessed": false,
+  "sourceSha256": {
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "ad34cb96413517b99e0a4087db1ab8114d2279de0810f97b8e7d5c5b75cd2da5",
+    "hardware/esp32/firmware/ui/adventure_scene.inc": "9b46d5938d4548e29dff7f405224580a8211a202ca9d18a91bf82f2e95ca333f",
+    "hardware/esp32/firmware/ui/mounted_assets.hpp": "4ac98e8bf240a4dc9ab558129f701e90d350fba2935c6ba1c1a6e85977251396",
+    "hardware/esp32/firmware/tests/rider_anchor_ui_tests.cpp": "e2d819a73e7feba579dfddd778f2417db5c8c46d13b2f29be46a69d4fbe5ed58",
+    "hardware/esp32/firmware/tests/mounted_reactions_ui_tests.cpp": "79f500268050dd4f879fed7d1aea107f2694d50d3ca42c9e972704884ba2ab13",
+    "hardware/esp32/firmware/tests/ride_boost_ui_tests.cpp": "4aac0ffdc82f5a2dd7eacd07192420811bdf33051517841d170106b8a0b8b5cf",
+    "hardware/esp32/firmware/ui/generated/mounted-manifest.json": "833e9a3898a4c097e005ba573c2606ac9c9a77c2090243bcca70c0e5a74ccad2",
+    "hardware/esp32/firmware/build-sd-assets/sd-generated/graphics-index.hpp": "66f392e734c606acff4b423f8173991e79d4dfb73ecb4ee3f82c0bc142bc7df7"
+  },
+  "tests": {
+    "sd": {
+      "result": "PASS",
+      "log": "final-sd-ui-tests.log",
+      "exitCode": 0,
+      "speciesVariants": 126,
+      "frontAndRearScenes": 378,
+      "heroHitTargets": 378,
+      "motionExtremes": 7560,
+      "townOverlayPlacements": 378,
+      "moodFallbackSeats": 378,
+      "restKoCampGuards": 504,
+      "limitedMotionScenes": 1,
+      "limitedMotion": "Featured girl riding Baby Jellyjester: 1degree lean,1pixel bob,1LVGL scale-unit breathing; all other poses/layouts retain normal motion"
+    },
+    "builtInFallback": {
+      "result": "PASS",
+      "log": "final-built-in-ui-tests.log",
+      "exitCode": 0,
+      "scenes": 378,
+      "motionExtremes": 7560,
+      "moodFallbackSeats": 378,
+      "restKoCampGuards": 504
+    }
+  },
+  "captures": {
+    "width": 410,
+    "height": 502,
+    "rawFormat": "BGRA8888",
+    "rawCount": 509,
+    "selectedPngCount": 48,
+    "folder": "screenshots",
+    "visualReview": [
+      "Cogglefin Baby/Young/Adult, boy andgirl, front/rear, motion",
+      "Socktopus Baby tall girl, front/rear",
+      "Jellyjester Baby boy/girl, front/rear, fullandboundedmotion",
+      "Hearth andunlitLanternford, tall Baby rider, readablewoodsignchoosesclearside; allfacesunobstructed"
+    ]
+  },
+  "scope": "UI presentation and direct mounted-art regressions only; no core/save-schema or gameplay changes"
+}

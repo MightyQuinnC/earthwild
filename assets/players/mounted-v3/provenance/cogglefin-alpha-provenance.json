@@ -1,0 +1,9 @@
+{
+  "prompt": "Use case: background-extraction. Asset type: production transparent pixel-art sprite atlas for EarthWild. Edit target: Image1. REMOVE ONLY ALL BROWN FOG, GLOW, ATMOSPHERE AND BACKGROUND, including the mottled/semitransparent brown pixels between and around the sprites. This source currently has brown cloud pixels in its alpha channel; they must become FULLY TRANSPARENT ALPHA0 everywhere outside actual dark sprite contours. Do not simply repaint invisible RGB or lighten the background. Keep all SIX mounted hero-on-Cogglefin sprites exactly as designed, all body shapes, costumes, gear details, gold/brass clocks, pink fins/tails, counting beads, crisppixel outlines, shading and currentlycorrect riding directions. ToprowBoy, bottomrowGirl; Baby andYoung in left/middlecolumns faceRIGHT; Adult rightcolumn facesLEFT; riders mustkeepthese directions and proper supported seats. Preserve current3columns2rows positions and sizes, no re-layout or crop or new art. Separate each finished figure as an actual cutout on transparent alpha with clean stepped edges. Every pixel outside these6figures is transparent; no cast shadows, halo, smoke, brown region, colored matte, scenery, labels or checkerboard painted into file. Keep all heads, boots, tails, fins complete. No redesign or stylistic change, ONLY background removal. True transparent RGBA output is required for direct placement over game scenery.",
+  "references": [
+    "../14-cogglefin-direction-v3.png"
+  ],
+  "tool": "built-in image_gen",
+  "path": "14-cogglefin-direction-v4-alpha.png",
+  "transparent_background": true
+}

@@ -17,6 +17,6 @@ python3 docs/strategy-guide/check.py
 
 Run those commands from the repository root, or use absolute script paths. The builder locates the repository relative to itself and writes the PDF and validation JSON into this directory. It derives the current release version and source revision from the repository. Species, spells and special breeding combinations come from the C++ catalog; review the manually written story, item, cooking, balance and control explanations after relevant changes.
 
-The checker uses only Python's standard library. It verifies the recorded source fingerprints, release version and PDF checksum, and rejects a stale or altered guide. It does not prove the prose is accurate; that requires review.
+The checker uses only Python's standard library. It verifies the recorded source fingerprints, release version and PDF checksum, and rejects a stale or altered guide. Mounted source art, selection metadata, native generated assets and the mounted converter are included, so artwork-only updates also require review. It does not prove the prose is accurate; that requires review.
 
 Render the result with `pdftoppm -png EarthWild-Chapter-One-Strategy-Guide.pdf /tmp/earthwild-guide` and inspect the pages before committing. Keep this filename so existing GitHub links continue to work. The validation JSON is a freshness record, not a player-save backup.

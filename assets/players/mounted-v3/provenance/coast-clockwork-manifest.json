@@ -1,0 +1,275 @@
+{
+  "task": "EarthWild mounted coastal-clockwork roster previews",
+  "species": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "combinationCount": 36,
+  "productionChanged": false,
+  "otaChanged": false,
+  "notes": [
+    "AI-generated visual previews, not pixel-perfect production frames or validated native-size assets.",
+    "Requested transparent output; generated alpha retains soft backdrop/glow in rendered previews. No procedural background removal performed.",
+    "All human and monster art generated together rather than compositing isolated rider cutouts.",
+    "No saves, monsters or gameplay source accessed or modified."
+  ],
+  "entries": [
+    {
+      "species": 8,
+      "name": "Abacrab",
+      "prompt": "Use case: compositing / detailed16-bit game sprite atlas. Create ONE transparent EarthWild mounted Abacrab sheet, exactly3equal columns and2equal rows with6 fully isolated sprites. Column1BABY matches image1, column2YOUNG matches image2, column3ADULT matches image3. Top row the BOY hero from image4; bottom row the GIRL hero from image5. No words, labels, panel lines, scenery or extra figures. Each cell must contain exactly one hero physically sitting astride the correct Abacrab form. Retain Abacrab's squat golden brass crab body, circular spectacles and ivory face, claws, bead-legged appendages; adult has its real raised abacus on its back, younger forms do not. Preserve each reference's actual distinct growth-stage anatomy and relative proportions, not three adult copies. Place the compact chibi rider in supported contact on the upper shell just behind the face, in front of the adult's abacus frame, not atop the thin abacus. Legs bend naturally astride the shell; near boot overlaps flank, far leg partially hidden behind the crab; hands hold upper shell. No floating pelvis, visible gap under seat, unsupported feet, straight standing figure or pasted cutout. Show face and spectacles unobstructed. Match monster and human on ONE crisp logical pixel grid, warm dark stepped outlines, luminous upper-left highlight clusters, cute chibi heads/compact bodies. Boy brown tousled hair/green gold-leaf coat/cream scarf/satchel/navy trousers/brown boots. Girl brown braids teal ties/green tunic coral capelet/cream scarf/satchel/brown leggings fur-cuff boots. Keep both heroes same age/proportions, consistent size across stages. Genuine chunky16-bit PIXEL ART, not high-resolution anime illustration, no blur or smooth contour lines. Wide3x2 atlas, generous transparent gutters, all complete heads, antennae, abacus, boots and crab legs comfortably inside separate cells, no cropping. Truly transparent background.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/08-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/08-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/08-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "tool": "built-in image_gen",
+      "transparentBackgroundRequested": true,
+      "master": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/mounted-roster-v3/08-abacrab.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ]
+      },
+      "sourceOutputHint": "Generated images are saved to /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a as /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a/exec-b7bc1083-2d28-4d55-847b-5daf9a0ce9b6.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "qa": "Six distinct poses. Natural upper-shell contact and near/far leg overlap; abacus adult remains visible. Corrected coarse pixel edges versus v1.",
+      "status": "visual-preview-only",
+      "targetedCorrection": {
+        "prompt": "Use case: precise-object-edit / style-transfer. Edit target image1, the SIX Abacrab mounted poses. Style reference image2 is the approved EarthWild PIXEL sprite. Keep the six poses, the correct baby/young/adult crab anatomies, positions, hero costumes, naturally seated contact and complete framing of image1. Targeted change: redraw ALL six on one CLEAR COARSE 16-BIT PIXEL GRID with stepped square edges and cluster shading like image2, not fine smooth painted anime. Each cell designed at logical128x128 then enlarged with nearest-neighbor, visibly square pixels at edges, no subpixel curves or blur. Give crab and hero the same pixel size. Remove ALL brown glow, gradients and backdrop pixels between poses: clear truly transparent alpha cutout backgrounds with sharp clean silhouettes and only fully transparent surrounding space, no semitransparent colored fog. Keep exactly3columns Baby/Young/Adult and2rows Boy/Girl, no labels, no separators or extra characters. Adult abacus stays behind rider's hips; all riders' pelvis physically contacts shell, one leg in front and far leg partly hidden. Do not change identities or crops.",
+        "references": [
+          "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/mounted-roster-v3/08-abacrab.png",
+          "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/assets/players/mounted-preview-v2/cogglefin-adult-boy-v2.png"
+        ]
+      },
+      "bytes": 2232273,
+      "sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "fullyTransparentPercent": 48.08
+    },
+    {
+      "species": 9,
+      "name": "Bytebat",
+      "prompt": "Use case: compositing / PIXEL ART game atlas. Produce ONE EarthWild mounted Bytebat sheet: exactly3equal columns Baby/Young/Adult matching input images1/2/3 and2equal rows Boy/Girl matching human identities images4/5. Exactly6isolated complete mounted sprites, no text or lines. Each has one hero sitting physically supported on Bytebat's strong upper back/shoulders BETWEEN its ears and behind its head; lean slightly forward, hands braced gently on shoulder fur, knees astride torso, near boot visible on flank and far leg hidden. Wings must stretch outward freely BELOW the rider's thighs without being sat upon. Preserve Bytebat's actual copper/brown mechanical bat face, huge pointed teal-lined ears, green luminous eye/lens accents, little fangs, precise wing shapes and the real different juvenile stages. Adult has spread mechanical wings; baby/young more compact. Do not invent a horse body, saddle, horns or extra wings. Keep all signature face details, ears and wings readable; correct unified perspective, contact shadows under seated hips, no gaps/floating cutout. Heroes cute compact chibi matching the monsters on ONE COARSE LOGICAL PIXEL GRID:128x128 sprite design percell cleanly enlarged nearest-neighbor, large visibly square stepped pixels, warm dark square outline and deliberate16bit shaded clusters, NO smooth painted/anime contours or blur. Boy tousled brown hair, green coat gold-leaf accents, cream scarf, brown satchel, navy trousers, brown boots. Girl brown short braids teal ties, green tunic coral capelet, cream scarf, satchel, brown leggings/fur-cuff boots. Same human size across growth stages, monster bodies preserve stage proportions. Generous gutters3x2 atlas and complete anatomy in every cell. Truly transparent alpha surrounding each isolated sprite, no colored fog, glow, ground or scenery.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/09-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/09-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/09-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "tool": "built-in image_gen",
+      "transparentBackgroundRequested": true,
+      "master": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/mounted-roster-v3/09-bytebat.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ]
+      },
+      "sourceOutputHint": "Generated images are saved to /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a as /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a/exec-f11b9a78-8293-47cd-80fd-c5cd503fc59a.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "qa": "Six distinct poses. Front-facing alignment and shoulders/back contact; wing spread remains free and face/ears visible.",
+      "status": "visual-preview-only",
+      "bytes": 2240261,
+      "sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        253
+      ],
+      "fullyTransparentPercent": 39.58
+    },
+    {
+      "species": 10,
+      "name": "Socktopus",
+      "prompt": "Use case: compositing / EarthWild game PIXEL sprite atlas. Exactly6 unified mounted sprites arranged3equal columns Baby/Young/Adult from reference images1/2/3 and2equal rows Boy/Girl hero identities from images4/5. No labels, text, borders or scenery. Socktopus is the original cute round patched stuffed-octopus monster: cream-and-pink sewn fabric mantle, distinct orange and teal button eyes, fabric seams, multiple short plush tentacles in original patchwork pink/moss/cream colors. Preserve exact species silhouette and growth differences: compact baby, larger young, full splayed tentacles adult; do not create different squid designs. The hero sits physically astride the rounded upper mantle just behind its face, with soft fabric gently compressed under the seat and a clear pixel contact shadow, not standing on its head or floating above it. Knees naturally bent, near boot overlaps outer mantle, far leg partly hidden behind monster; hands rest on upper mantle. Keep both button eyes and tentacles visible. Front-facing creature means FRONT-facing seated hero with aligned hips/knees and gaze, no reversed rider. Match each stage's perspective precisely. Both heroes compact chibi: boy tousled brown hair, green leaf-trim coat, cream scarf, satchel, navy trousers, brown boots; girl short brown braids teal ties, green tunic/coral capelet/cream scarf/satchel/brown leggings and fur-cuff boots. Genuine detailed16bit PIXEL ART: all six designed on a shared coarse logical128x128 pixel grid then cleanly enlarged, clearly square stepped outline pixels and chunky color clusters, same pixel size on rider and monster. NO fine anime cutout, smooth illustration edges, blur or gradients. Warm dark outlines and upperleft highlights. Same human proportions across stages with real monster growth scale.3x2 sheet with generous transparent gutters; all anatomy inside cells including tentacles, head and boots. Truly transparent alpha backdrop, no glow/fog/floor or extra figures.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/10-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/10-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/10-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "tool": "built-in image_gen",
+      "transparentBackgroundRequested": true,
+      "master": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/mounted-roster-v3/10-socktopus.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ]
+      },
+      "sourceOutputHint": "Generated images are saved to /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a as /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a/exec-f4d0d33b-0253-4a9a-bd92-f511ae570743.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "qa": "Six distinct poses. Front-facing alignment; hips supported by rounded mantle, button face and stage-dependent plush tentacles remain visible.",
+      "status": "visual-preview-only",
+      "bytes": 2258068,
+      "sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "fullyTransparentPercent": 49.41
+    },
+    {
+      "species": 11,
+      "name": "Turnipunk",
+      "prompt": "Use case: compositing / genuine chunky16bit pixel game atlas. Create exactly6mounted EarthWild Turnipunk sprites in3equal columns Baby/Young/Adult using identity images1/2/3,2equal rows Boy/Girl using human images4/5. No text, labels, panels or scenery. Turnipunk retains its little cream-and-pink turnip bulb face, green leafy tuft with the exact stage differences, small brown root feet and hands, cheerful black eyes/mouth and original squat round body. Keep baby very compact with simple upright leaves, young with more leaves, adult broader sweeping leafy tuft. Do NOT turn it into a horse or change the plant design. Seat each hero low and physically astride the UPPER BACK of the bulb, behind the front crown of leaves: pelvis contacts solid bulb shoulder, leaves fan forward and around the hands without a tall gap below rider. Near knee/boot overlaps bulb flank, far leg is partially occluded behind bulb. Hands gently brace sides of leafy crown; face not covered. Since Turnipunk faces front, hero torso/pelvis/gaze/knees face the SAME forward direction. Correct contact shadow and leaf/leg occlusion, no pasted floating human. Heroes have compact chibi heads/bodies, same logical square pixel size as monster: boy tousled brown hair green/gold-leaf coat cream scarf brown satchel navy trousers brown boots; girl brown twin short braids teal ties green tunic coral capelet cream scarf brown satchel brown leggings fur-cuff boots. All art on one clearly coarse128x128 logical grid percell cleanly enlarged with square staircase contours and deliberate warm shaded clusters, dark warm outlines and upperleft highlights, no fine smooth anime strokes, blur or painterly gradients. Preserve each reference's growth proportion and distinct leaf silhouette. Full sprites, generous transparent gutters, no clipped leaves or feet. Truly transparent alpha backdrop, no glow or color fog.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/11-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/11-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/11-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "tool": "built-in image_gen",
+      "transparentBackgroundRequested": true,
+      "master": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/mounted-roster-v3/11-turnipunk.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ]
+      },
+      "sourceOutputHint": "Generated images are saved to /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a as /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a/exec-2b54a891-0fed-4749-84dc-a88965267861.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "qa": "Six distinct poses. Front-facing alignment; hips behind leafy crown, seated legs overlap bulb sides; adult swept leaves retained.",
+      "status": "visual-preview-only",
+      "bytes": 2013496,
+      "sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "fullyTransparentPercent": 58.28
+    },
+    {
+      "species": 12,
+      "name": "Jellyjester",
+      "prompt": "Use case: compositing /16-bit PIXEL game sprite atlas. Make exactly6 complete EarthWild mounted Jellyjester sprites:3equal columns Baby/Young/Adult matching monster images1/2/3,2equal rows Boy/Girl matching hero images4/5. No text/labels/grid lines or extra characters. Preserve Jellyjester's rounded lavender jelly bell, pink blush, happy black face, short scalloped squishy base, golden cap: baby simple golden rim with tiny green sprout, young and adult increasingly elaborate orange jester hat with curved points ending in round gold bells. Do not change it into an octopus, fish or horse. Rider sits physically supported astride the upper jelly bell BEHIND the hat brim, with soft jelly slightly compressed at the seat and a contact shadow; near knee/boot down near side, far leg partially hidden. Hat sits forward of torso and remains visible BETWEEN rider's hands, not under his/her hips and no riding on a thin hat point. Heroes and Jellyjester all face the SAME front/slight3quarter direction from references; hips/knees face creature front. Hands brace rim naturally, creature face/bells fully readable, no unsupported floating seat or separate pasted figure. Compact chibi human proportions matching monster: boy tousled brown hair green gold-leaf coat cream scarf brown satchel navy trousers brown boots; girl brown short braids teal ties green tunic coral capelet cream scarf satchel brown leggings fur-cuff boots. Art must be genuine coarse16-bit PIXEL: a shared128x128 logical grid per cell cleanly enlarged, visibly square stepped contours, warm dark outlines, chunky shading/highlight clusters, identical pixel scale on rider and creature; no smooth fine anime lines, blur, gradients or painterly rendering. Preserve distinct body scale/stages and costume consistency. Generous transparent gutters, complete bells/head/boots/base within eachcell, transparent alpha background without glow, fog, floor or scenery.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/12-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/12-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/12-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "tool": "built-in image_gen",
+      "transparentBackgroundRequested": true,
+      "master": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/mounted-roster-v3/12-jellyjester.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ]
+      },
+      "sourceOutputHint": "Generated images are saved to /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a as /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a/exec-d8aeb53f-78bb-409d-8f59-851f9164e46c.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "qa": "Six distinct poses. Front-facing alignment; supported upper-bell seat, cap/bells visible in front of torso and stage differences clear.",
+      "status": "visual-preview-only",
+      "bytes": 2093087,
+      "sha256": "1b53a1f9aacf0e41a1556e147c70741c855bf2ba3b753ffad4e67b11afc07816",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "fullyTransparentPercent": 48.15
+    },
+    {
+      "species": 13,
+      "name": "Lanternoodle",
+      "prompt": "Use case: compositing / EarthWild16bit PIXEL ART atlas. Exactly6mounted Lanternoodle sprites in3equal columns Baby/Young/Adult from input images1/2/3,2equal rows Boy/Girl from human images4/5. No text, labels, separators or scenery. CRITICAL DIRECTION: Lanternoodle's HEAD is on the RIGHT of each reference, with its curled tail on the LEFT. Every hero must sit FACING RIGHT toward the monster's head: head gaze, torso, hips, knees, boot toes and hands all turned into the SAME right-facing/slight3quarter perspective as the creature. NEVER a front-facing/rear-facing rider looking opposite the monster. Preserve exact actual baby short round mint/cream body, tiny pink wing/ears and hanging golden lantern at left; young slightly taller and pink winglets; adult long coiled mint/cream serpent body, large pink feathered wing/ear fins, gold antlers and curled left tail holding lantern. Don't invent generic dragon/horse anatomy or replace stages with adult copies. Hero sits astride solid upperback coil immediately BEHIND the raised head, on its LEFT side in image, hips visibly supported by curved back, near leg overlaps coil and far leg hidden behind it. Knees bend naturally toward RIGHT, hands brace base of neck while not grabbing antennae/antlers. No floating gap, no sitting on thin wing, unsupported feet or pasted rider. Keep whole head, lantern, antlers, pink fins and curled tail fully visible. Heroes compact chibi same body/face proportions as warm game style: boy brown tousled hair green gold-leaf coat cream scarf satchel navy trousers brown boots; girl brown short braids teal ties green tunic coral capelet cream scarf satchel brown leggings/fur-cuff boots. Match humans and monsters on one coarse128x128 logical pixel grid percell enlarged cleanly: visibly square stepped warm outlines, deliberate bright upper-left pixel shading clusters, no smooth detailed anime cutout, blur, gradients or fine painting. Preserve relative body growth, not enlarged baby or shrunk adult.3x2 transparent atlas with ample gutters and full complete anatomy/boots in eachcell; truly transparent surrounding alpha, no glow or fog.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/13-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/13-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/13-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "tool": "built-in image_gen",
+      "transparentBackgroundRequested": true,
+      "master": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/mounted-roster-v3/13-lanternoodle.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ]
+      },
+      "sourceOutputHint": "Generated images are saved to /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a as /Users/charlesquinn/.codex/generated_images/01a2ce88-48cf-7790-8ced-cdfec57df77a/exec-2599580b-c806-4f93-9806-023e70b46fdc.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "qa": "Six distinct poses. Right-facing hero pelvis, knees and gaze match right-facing monster at all3 stages. Supported uppercoil/back seat; fins, lantern and adult antlers/coils visible.",
+      "status": "visual-preview-only",
+      "bytes": 2483203,
+      "sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "fullyTransparentPercent": 34.57
+    }
+  ]
+}

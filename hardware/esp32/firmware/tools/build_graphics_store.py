@@ -71,6 +71,39 @@ def build(output):
  (generated/'player-assets.cpp').write_text('\n'.join(lines)+'\n')
  # Raw scene eviction is only called after deleting the old LVGL object tree.
  (generated/'scene-cache.inc').write_text('inline void trim_sd_scenes(unsigned keep){art::codec::Asset* all[]={'+','.join('&'+a for a in raw_assets)+'};art::codec::trim_pointers(all,keep);}\n')
+ # Unified mounted pairs are SD-only and strictly append after released IDs.
+ # Never insert a new asset into the preceding loops: IDs1..608 are deployed.
+ mounted=json.loads((FW/'ui/generated/mounted-manifest.json').read_text())
+ assert mounted['schema']==1 and len(entries)==mounted['append_after']==608
+ assert len(mounted['frames'])==126
+ lines=['// Generated SD-only unified mounted frames; original IDs are unchanged.',
+        '#include "mounted_assets.hpp"','#include "asset_codec.hpp"',
+        'namespace hearthwild::art { namespace {','codec::Asset mountedAssets[]={']
+ keys=[]
+ for frame in mounted['frames']:
+  key=(frame['species'],frame['sex'],frame['avatar'],frame['stage']);keys.append(key)
+  data=(FW/'ui/generated'/frame['file']).read_bytes()
+  assert len(data)==frame['bytes']==frame['width']*frame['height']*3
+  assert hashlib.sha256(data).hexdigest()==frame['sha256'],frame['file']
+  idx=add(frame['key'],data)
+  lines.append('{codec::Source::external('+str(idx)+'),'+str(len(data))+','+str(frame['width'])+','+str(frame['height'])+',true,nullptr,{},0,2},')
+ expected=[(sp,sex,avatar,stage) for sp in range(2,22) for sex in (range(2) if sp==20 else range(1)) for avatar in range(2) for stage in range(1,4)]
+ assert keys==expected,'Mounted frames must retain their stable roster order'
+ lines+=['};','MountedSprite mountedViews[]={']
+ for frame in mounted['frames']:
+  ox,oy=frame['origin'];px,py=frame['pivot']
+  lines.append('{nullptr,'+','.join(str(v) for v in (ox,oy,px,py,frame['width'],frame['height'],*frame['alpha_bounds']))+'},')
+ lines+=['};','static_assert(sizeof(mountedAssets)/sizeof(mountedAssets[0])==mounted_frame_count);',
+         '} // namespace',
+         'const MountedSprite* mounted(unsigned species,int stage,unsigned avatar,unsigned sex){',
+         ' if(species<2||species>21||stage<1||stage>3||avatar>1||(species==20&&sex>1))return nullptr;',
+         ' const unsigned index=(species-2)*6+(species==20?sex*6:species>20?6:0)+avatar*3+unsigned(stage-1);',
+         ' const auto* image=codec::image(mountedAssets[index]);if(!image)return nullptr;',
+         ' auto& view=mountedViews[index];view.image=image;return &view;',
+         '}',
+         'void trim_mounted_cache(unsigned keep){(void)codec::trim(mountedAssets,keep);}',
+         '} // namespace hearthwild::art']
+ (generated/'mounted-assets.cpp').write_text('\n'.join(lines)+'\n')
  binary=b'EWGI'+struct.pack('<III',1,len(entries),40)+b''.join(struct.pack('<II',e['id'],e['size'])+bytes.fromhex(e['sha256']) for e in entries)
  digest=hashlib.sha256(binary).hexdigest();(output/'graphics-index.bin').write_bytes(binary)
  manifest={'format':1,'index_sha256':digest,'index_size':len(binary),'entries':entries,'total_graphics_bytes':sum(e['size'] for e in entries),'distinct_blob_count':len({e['sha256'] for e in entries})}

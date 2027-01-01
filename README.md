@@ -1,6 +1,6 @@
 # EarthWild
 
-SD firmware **0.1.133** adds TALK start/stop beeps and short vibrations when Sound is OFF, keeping the monster scene visible. Riders now sit on each mount’s body and stay attached while it moves, including fish and all growth forms. Existing monsters, saves, artwork, settings and Wi-Fi remain compatible. Riding, habitat and 1,200-step boost improvements are retained. The card-free OTA stays at **0.1.113**. See [the release verification](docs/audits/0.1.133-talk-and-riding.md).
+SD firmware **0.1.134** adds 126 custom mounted poses: both heroes riding all 20 eligible monsters at Baby, Young and Adult stages, including both Nythera forms. Baby and Young Cogglefin riders face forward with the fish. The complete rider and mount move together; special moods retain their expressive fallback. Existing monsters, saves, settings, Wi-Fi, TALK cues, travel abilities and 1,200-step boosts remain compatible. The card-free OTA stays at **0.1.113**. See [the release verification](docs/audits/0.1.134-mounted-companions.md).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) — printable US Letter sheet with current-game screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
@@ -72,7 +72,7 @@ python3 docs/quick-start/check.py
 
 The UI runner uses the pinned LVGL sources and capture cache; the guide READMEs describe Python dependencies. Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
 
-Targeted automated tests cover 1,000 voice lifecycles, codec failures, rapid session admission, silent UI updates, 378 rider scenes and 3,780 animation extremes. The layout audit found zero issues across 78 panels and 648 controls. [The release report](docs/audits/0.1.133-talk-and-riding.md) and [verification receipt](docs/audits/0.1.133-verification.json) distinguish host tests from hardware evidence: the watch was disconnected for this patch. Save compatibility and the earlier 0.1.132 hardware test remain documented. Production firmware excludes the local diagnostic console.
+The [mounted-art release report](docs/audits/0.1.134-mounted-companions.md) and [verification receipt](docs/audits/0.1.134-verification.json) record rendering, input, graphics, save-compatibility and build checks, and distinguish host testing from physical-watch evidence. The earlier [TALK and rider-anchor verification](docs/audits/0.1.133-talk-and-riding.md) remains documented. Production firmware excludes the local diagnostic console. Source masters and exact artwork prompts are retained in [mounted companions](assets/players/mounted-v3/README.md).
 
 ## Browser and legacy reference
 

@@ -37,7 +37,7 @@ void scenery(lv_obj_t* p,int height,bool campsite=false){
  if(campsite)landscape_picture(p,&campSceneImage,0,kind==Landscape::Water?54:0,W,tint/2);
  if(home)landscape_picture(p,&homeExteriorImage,122,70,124,tint);
  if(rain)for(int i=0;i<28;++i)box(p,(i*53)%366,15+(i*37)%(height-20),1,8,0xacc4cb);
- if(dark&&town>=0&&!campsite&&!boost_hud_visible())hud_label(p,"A town waiting for its light",14,29,320);
+ if(dark&&town>=0&&!campsite&&!boost_hud_visible()&&current_ride()==kNoIndex)hud_label(p,"A town waiting for its light",14,29,320);
 }
 void animate_position(lv_obj_t* o,int from,int to,bool horizontal){
  lv_anim_t a;lv_anim_init(&a);lv_anim_set_var(&a,o);lv_anim_set_values(&a,from,to);lv_anim_set_duration(&a,420);lv_anim_set_path_cb(&a,lv_anim_path_ease_in_out);
@@ -82,8 +82,21 @@ bool rider_image_ready(lv_obj_t* image){
  const auto* frame=static_cast<const lv_image_dsc_t*>(source);
  return frame->header.w==96&&frame->header.h==96&&frame->data&&frame->data_size;
 }
+lv_point_t supported_riding_anchor(const Monster& monster,lv_obj_t* image){
+ auto seat=riding_anchor(monster);if(!rider_image_ready(image))return seat;
+ const auto& frame=*static_cast<const lv_image_dsc_t*>(lv_image_get_src(image));if(frame.header.cf!=LV_COLOR_FORMAT_RGB565A8)return seat;
+ const auto opaque=[&](int x,int y){return x>=0&&y>=0&&x<96&&y<96&&frame.data[frame.header.stride*frame.header.h+y*96+x]>=96;};
+ if(opaque(seat.x,seat.y))return seat;
+ // Existing expression drawings can shift a shoulder by a few pixels. Find
+ // nearby solid support once, on the decoded frame, rather than leave the
+ // legacy expression rider suspended over an unchanged happy-frame anchor.
+ // Prefer a lower seat over a crown/hat stem. Animation only uses the result.
+ int best=1<<20;lv_point_t supported=seat;
+ for(int dy=-16;dy<=16;++dy)for(int dx=-16;dx<=16;++dx){const int score=dx*dx+dy*dy+(dy<0?9:0);if(score>=best||!opaque(seat.x+dx,seat.y+dy))continue;best=score;supported={seat.x+dx,seat.y+dy};}
+ return supported;
+}
 void position_rider(lv_obj_t* mount){
- if(!g.riderImage)return;
+ if(!g.riderImage||g.riderImage==g.mountedImage)return;
  if(lv_obj_has_flag(mount,LV_OBJ_FLAG_HIDDEN)||!rider_image_ready(mount)||!rider_image_ready(g.riderImage)){
   lv_obj_add_flag(g.riderImage,LV_OBJ_FLAG_HIDDEN);return;
  }
@@ -100,6 +113,152 @@ void position_rider(lv_obj_t* mount){
  if(lv_obj_get_style_x(g.riderImage,0)!=nextX)lv_obj_set_x(g.riderImage,nextX);
  if(lv_obj_get_style_y(g.riderImage,0)!=nextY)lv_obj_set_y(g.riderImage,nextY);
 }
+bool mounted_frame_ready(const art::MountedSprite* sprite){
+ if(!sprite||!sprite->image)return false;
+ const auto& d=*sprite->image;
+ return d.data&&d.header.cf==LV_COLOR_FORMAT_RGB565A8&&d.header.stride==sprite->width*2u&&
+   d.data_size==sprite->width*sprite->height*3u&&d.header.w==sprite->width&&d.header.h==sprite->height&&
+   sprite->width>=96&&sprite->width<=256&&sprite->height>=96&&sprite->height<=256&&
+   sprite->originX>=0&&sprite->originY>=0&&sprite->originX+96<=sprite->width&&sprite->originY+96<=sprite->height&&
+   sprite->boundsLeft>=0&&sprite->boundsTop>=0&&sprite->boundsRight<=sprite->width&&sprite->boundsBottom<=sprite->height&&
+   sprite->boundsLeft<sprite->boundsRight&&sprite->boundsTop<sprite->boundsBottom&&
+   sprite->pivotX==48+sprite->originX&&sprite->pivotY==48+sprite->originY;
+}
+// The old 96px body window keeps its existing scale, center and baseline.
+// Additional canvas above/alongside it belongs to the rider, not a reason to
+// shrink a large companion or stretch a baby to fill an adult-sized box.
+lv_obj_t* mounted_picture(lv_obj_t* parent,const art::MountedSprite& sprite,int size){
+ auto* image=lv_image_create(parent);safe_image_source(image,sprite.image);
+ lv_image_set_antialias(image,false);lv_image_set_scale(image,size*256/96);
+ lv_image_set_pivot(image,sprite.pivotX,sprite.pivotY);
+ lv_obj_set_pos(image,(size-96)/2-sprite.originX,(size-96)/2-sprite.originY);
+ lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);return image;
+}
+unsigned companion_scale_margin(unsigned scale){return std::max(3u,(scale*14+999)/1000);}
+MountedPlacement mounted_scene_nudge(const art::MountedSprite& sprite,int size,int baseX,int baseY){
+ // Compute a placement once for this immutable frame/layout, before it is
+ // shown. A tall baby rider can need more headroom than its monster's square;
+ // moving the complete pair preserves proportions and does not stretch it.
+ struct CachedFit{const lv_image_dsc_t* frame=nullptr;int size=0,x=0,y=0;MountedPlacement placement{};};static CachedFit cached;
+ if(cached.frame==sprite.image&&cached.size==size&&cached.x==baseX&&cached.y==baseY)return cached.placement;
+ const auto& d=*sprite.image;
+ if(d.header.cf!=LV_COLOR_FORMAT_RGB565A8)return {};
+ short leftEdges[256]{},rightEdges[256]{};
+ for(int y=sprite.boundsTop;y<sprite.boundsBottom;++y){leftEdges[y]=rightEdges[y]=-1;
+  for(int x=sprite.boundsLeft;x<sprite.boundsRight;++x)if(d.data[d.header.stride*d.header.h+y*d.header.w+x]>=96){if(leftEdges[y]<0)leftEdges[y]=x;rightEdges[y]=x;}
+ }
+ const int normalScale=size*256/96;
+ struct Profile{int angle,low,high;unsigned margin;double sine,cosine;};
+ const Profile profiles[]={
+  {80,-7,5,companion_scale_margin(normalScale),.13917310096006544,.99026806874157036},
+  {40,-4,3,std::max(1u,(normalScale*8u+999)/1000),.06975647374412530,.99756405025982425},
+  {20,-2,2,std::max(1u,(normalScale*4u+999)/1000),.03489949670250097,.99939082701909576},
+  {10,-1,1,std::max(1u,(normalScale*2u+999)/1000),.01745240643728351,.99984769515639127},
+  {0,0,0,0,0,1}
+ };
+ struct Turn{double sine,cosine,scale;};
+ // All trigonometry is constant. The ESP32 must not evaluate double
+ // trigonometry hundreds of times while opening one companion scene.
+ for(const auto& profile:profiles){
+  double minX=1e6,minY=1e6,maxX=-1e6,maxY=-1e6;
+  const double lowScale=(normalScale-int(profile.margin))/256.0,highScale=(normalScale+profile.margin)/256.0;
+  const Turn turns[]={{-profile.sine,profile.cosine,lowScale},{-profile.sine,profile.cosine,highScale},{0,1,lowScale},{0,1,highScale},{profile.sine,profile.cosine,lowScale},{profile.sine,profile.cosine,highScale}};
+  for(int y=sprite.boundsTop;y<sprite.boundsBottom;++y){if(leftEdges[y]<0)continue;
+   for(const auto& turn:turns)for(const int x:{int(leftEdges[y]),int(rightEdges[y])}){
+   const double dx=(x-sprite.pivotX)*turn.scale,dy=(y-sprite.pivotY)*turn.scale;
+   const double px=baseX+size/2+dx*turn.cosine-dy*turn.sine,py=baseY+size/2+dx*turn.sine+dy*turn.cosine;
+    minX=std::min(minX,px);maxX=std::max(maxX,px);minY=std::min(minY,py+profile.low);maxY=std::max(maxY,py+profile.high);
+   }
+  }
+  if(minX>maxX)return {};
+  // Native image placement is integral and LVGL rounds source points before
+  // the watch transform. Reserve the last half-pixel rather than allowing a
+  // nominally fitted toe to round into the footer.
+  const int lowerX=int(std::ceil(1.51-minX)),upperX=int(std::floor(W-1.51-maxX));
+  const int lowerY=int(std::ceil(23.51-minY)),upperY=int(std::floor(SCENE_H-1.51-maxY));
+  if((lowerX>upperX||lowerY>upperY)&&profile.angle)continue;
+  const auto fit=[](int lower,int upper){return lower<=upper?std::max(lower,std::min(0,upper)):lower;};
+  MountedPlacement placement{{fit(lowerX,upperX),fit(lowerY,upperY)},{profile.angle,profile.low,profile.high,profile.margin}};
+  cached={sprite.image,size,baseX,baseY,placement};return placement;
+ }
+ return {};
+}
+void constrain_mounted_motion(lv_obj_t* image,unsigned normalScale,int& angle,unsigned& scale,int& lift){
+ if(image!=g.mountedImage)return;
+ const auto& limit=g.mountedMotion;angle=std::max(-limit.angle,std::min(angle,limit.angle));
+ lift=std::max(limit.minimumLift,std::min(lift,limit.maximumLift));
+ scale=std::max(normalScale-limit.scaleMargin,std::min(scale,normalScale+limit.scaleMargin));
+}
+bool companion_alpha_at(lv_obj_t* image,const lv_point_t& point){
+ if(!image||lv_obj_has_flag(image,LV_OBJ_FLAG_HIDDEN))return false;
+ const auto* source=lv_image_get_src(image);
+ if(!source||lv_image_src_get_type(source)!=LV_IMAGE_SRC_VARIABLE)return false;
+ const auto& d=*static_cast<const lv_image_dsc_t*>(source);
+ if(!d.data||!d.header.w||!d.header.h)return false;
+ lv_point_t pivot{};lv_image_get_pivot(image,&pivot);lv_area_t box{};lv_obj_get_coords(image,&box);
+ const double angle=lv_image_get_rotation(image)*3.14159265358979323846/1800.0;
+ const double dx=point.x-box.x1-pivot.x,dy=point.y-box.y1-pivot.y;
+ const auto sx=lv_image_get_scale_x(image),sy=lv_image_get_scale_y(image);if(!sx||!sy)return false;
+ const int x=std::lround(pivot.x+(dx*std::cos(angle)+dy*std::sin(angle))*256/sx);
+ const int y=std::lround(pivot.y+(-dx*std::sin(angle)+dy*std::cos(angle))*256/sy);
+ // A little tolerance around opaque pixels helps a fingertip. Empty atlas
+ // padding must pass through to companions behind the featured one.
+ for(int yy=y-2;yy<=y+2;yy+=2)for(int xx=x-2;xx<=x+2;xx+=2){
+  if(xx<0||yy<0||xx>=d.header.w||yy>=d.header.h)continue;
+  if(d.header.cf==LV_COLOR_FORMAT_RGB565A8){const unsigned offset=d.header.stride*d.header.h+yy*d.header.w+xx;if(offset<d.data_size&&d.data[offset]>=64)return true;}
+  else if(d.header.cf==LV_COLOR_FORMAT_ARGB8888){const unsigned offset=yy*d.header.stride+xx*4+3;if(offset<d.data_size&&d.data[offset]>=64)return true;}
+  else return true;
+ }
+ return false;
+}
+bool companion_overlay_clear(const lv_area_t& area,int margin){
+ const auto obstructs=[&](lv_obj_t* image){
+  if(!image||lv_obj_has_flag(image,LV_OBJ_FLAG_HIDDEN))return false;
+  const auto* source=lv_image_get_src(image);if(!source||lv_image_src_get_type(source)!=LV_IMAGE_SRC_VARIABLE)return false;
+  const auto& d=*static_cast<const lv_image_dsc_t*>(source);if(!d.data||d.header.cf!=LV_COLOR_FORMAT_RGB565A8)return false;
+  int originX=0,originY=0;for(auto* parent=image;parent&&parent!=g.root;parent=lv_obj_get_parent(parent)){originX+=lv_obj_get_style_x(parent,0);originY+=lv_obj_get_style_y(parent,0);}
+  lv_point_t pivot{};lv_image_get_pivot(image,&pivot);const double scale=lv_image_get_scale_x(image)/256.0;if(scale<=0)return false;
+  const int x1=std::max(0,int(std::floor(pivot.x+(area.x1-margin-originX-pivot.x)/scale))),x2=std::min(int(d.header.w)-1,int(std::ceil(pivot.x+(area.x2+margin-originX-pivot.x)/scale)));
+  const int y1=std::max(0,int(std::floor(pivot.y+(area.y1-margin-originY-pivot.y)/scale))),y2=std::min(int(d.header.h)-1,int(std::ceil(pivot.y+(area.y2+margin-originY-pivot.y)/scale)));
+  for(int y=y1;y<=y2;++y)for(int x=x1;x<=x2;++x)if(d.data[d.header.stride*d.header.h+y*d.header.w+x]>=64)return true;
+  return false;
+ };
+ for(unsigned i=0;i<g.petCount;++i)if(obstructs(g.petImages[i]))return false;
+ return g.riderImage!=g.mountedImage?!obstructs(g.riderImage):true;
+}
+void mounted_hit_test(lv_event_t* e){
+ auto* hit=lv_event_get_hit_test_info(e);if(!hit||!hit->res||!g.riderHit)return;
+ lv_area_t box{};lv_obj_get_coords(g.riderHit,&box);
+ const int x=hit->point->x-box.x1,y=hit->point->y-box.y1;
+ if(x>=g.riderBodyHit.x1&&x<=g.riderBodyHit.x2&&y>=g.riderBodyHit.y1&&y<=g.riderBodyHit.y2)return;
+ hit->res=companion_alpha_at(g.mountedImage, *hit->point)||companion_alpha_at(g.riderImage,*hit->point);
+}
+lv_point_t fit_mounted_hit(lv_obj_t* hit,lv_obj_t* mount,int size){
+ int left=0,top=0,right=size,bottom=size;
+ for(auto* image:{mount,g.riderImage}){if(!image||lv_obj_has_flag(image,LV_OBJ_FLAG_HIDDEN))continue;
+  const auto* source=static_cast<const lv_image_dsc_t*>(lv_image_get_src(image));if(!source)continue;
+  lv_point_t pivot{};lv_image_get_pivot(image,&pivot);
+  const double scale=lv_image_get_scale_x(image)/256.0;
+  // Include the short walk/jiggle envelope. Hit testing remains alpha-aware
+  // outside the original generous body target, so this steals no blank taps.
+  for(const int rotation:{-80,80}){const double angle=rotation*3.14159265358979323846/1800.0;
+   for(const int px:{0,int(source->header.w)})for(const int py:{0,int(source->header.h)}){
+    const double dx=(px-pivot.x)*scale*1.02,dy=(py-pivot.y)*scale*1.02;
+    const double x=lv_obj_get_style_x(image,0)+pivot.x+dx*std::cos(angle)-dy*std::sin(angle);
+    const double y=lv_obj_get_style_y(image,0)+pivot.y+dx*std::sin(angle)+dy*std::cos(angle);
+    left=std::min(left,int(std::floor(x))-4);right=std::max(right,int(std::ceil(x))+4);
+    top=std::min(top,int(std::floor(y))-8);bottom=std::max(bottom,int(std::ceil(y))+8);
+   }
+  }
+ }
+ const int oldX=lv_obj_get_style_x(hit,0),oldY=lv_obj_get_style_y(hit,0);
+ lv_obj_set_pos(hit,oldX+left,oldY+top);lv_obj_set_size(hit,right-left,bottom-top);
+ lv_obj_set_pos(mount,lv_obj_get_style_x(mount,0)-left,lv_obj_get_style_y(mount,0)-top);
+ if(g.riderImage&&g.riderImage!=mount)lv_obj_set_pos(g.riderImage,lv_obj_get_style_x(g.riderImage,0)-left,lv_obj_get_style_y(g.riderImage,0)-top);
+ g.riderHit=hit;g.riderBodyHit={-left,-top,size-1-left,size-1-top};
+ lv_obj_add_flag(hit,LV_OBJ_FLAG_ADV_HITTEST);lv_obj_add_event_cb(hit,mounted_hit_test,LV_EVENT_HIT_TEST,nullptr);
+ return {left,top};
+}
 void draw_companions(bool camp=false){
  const unsigned carrier=camp?kNoIndex:current_ride();const unsigned featured=featuredPartySlot(*g.s);
  const auto position=[&](unsigned slot,unsigned lead){return slot==lead?0:slot<lead?slot+1:slot;};
@@ -108,18 +267,29 @@ void draw_companions(bool camp=false){
    const auto idx=g.s->party[slot];const auto& m=g.s->monsters[idx];
    const int size=camp?(rank?96:144):(rank?116:168),x=rank==1?8:rank==2?(camp?264:244):(camp?112:96),y=camp?(rank?184:158):(rank?118:137);
    auto* hit=box(g.scene,x,y,size,size,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(hit,LV_OBJ_FLAG_OVERFLOW_VISIBLE);bind(hit,Command::PetTap,idx);
-   auto* im=companion_picture(hit,idx,0,0,size);track_pet(im,idx);
+   const art::MountedSprite* mounted=nullptr;
+   if(idx==carrier&&m.hp&&!m.sleeping&&!m.hibernating&&!isEgg(m)&&companion_mood(idx)==art::Mood::Happy){
+    const auto* candidate=art::mounted(m.species,m.stage,g.profileLoaded?g.playerProfile.avatar:0,m.sex);
+    if(mounted_frame_ready(candidate))mounted=candidate;
+   }
+   const auto placement=mounted?mounted_scene_nudge(*mounted,size,x,y):MountedPlacement{};
+   const auto sceneNudge=placement.delta;
+   if(mounted)lv_obj_set_pos(hit,x+sceneNudge.x,y+sceneNudge.y);
+   auto* im=mounted?mounted_picture(hit,*mounted,size):companion_picture(hit,idx,0,0,size);track_pet(im,idx);
+   lv_point_t hitOffset{};
    if(idx==carrier){
-    const int heroSize=size*96/168;lv_obj_add_event_cb(hit,[](lv_event_t* e){lv_event_set_ext_draw_size(e,64);},LV_EVENT_REFR_EXT_DRAW_SIZE,nullptr);lv_obj_refresh_ext_draw_size(hit);
-    g.riderIndex=idx;g.riderAnchor=riding_anchor(m);g.riderPivot={48,67};
-    g.riderImage=landscape_picture(hit,art::rider(g.profileLoaded?g.playerProfile.avatar:0),0,0,heroSize);lv_image_set_pivot(g.riderImage,g.riderPivot.x,g.riderPivot.y);position_rider(im);
+    const int heroSize=size*96/168;
+    g.riderIndex=idx;g.riderAnchor=mounted?riding_anchor(m):supported_riding_anchor(m,im);g.riderPivot={48,67};
+    if(mounted){g.mountedFrame=mounted;g.mountedImage=g.riderImage=im;g.riderPivot={mounted->pivotX,mounted->pivotY};g.mountedMotion=placement.motion;}
+    else {g.riderImage=landscape_picture(hit,art::rider(g.profileLoaded?g.playerProfile.avatar:0),0,0,heroSize);lv_image_set_pivot(g.riderImage,g.riderPivot.x,g.riderPivot.y);position_rider(im);}
+    hitOffset=fit_mounted_hit(hit,im,size);
    }
    if(!m.hp){lv_obj_set_style_image_opa(im,110,0);hud_label(hit,"KO",size/2-16,8,40);}
    if(!rank){g.petImage=im;char info[80];std::snprintf(info,sizeof(info),"%s  Lv %u  HP %u%s",m.nickname,m.level,m.hp,!m.hp?"  KO":"");hud_label(g.scene,info,8,SCENE_H-24,W-16,LV_TEXT_ALIGN_CENTER);}
    if(rank){char hp[48];std::snprintf(hp,sizeof(hp),"HP %u%s",m.hp,!m.hp?"  KO":"");hud_label(g.scene,hp,rank==1?8:274,camp?282:254,86,LV_TEXT_ALIGN_CENTER);}
    if(g.featureTransitionUntil>lv_tick_get()){
     const auto old=position(slot,g.previousFeaturedSlot);int oldX=old==1?8:old==2?(camp?264:244):(camp?112:96),oldY=camp?(old?184:158):(old?118:137);
-    animate_position(hit,oldX,x,true);animate_position(hit,oldY,y,false);
+    animate_position(hit,oldX+sceneNudge.x+hitOffset.x,x+sceneNudge.x+hitOffset.x,true);animate_position(hit,oldY+sceneNudge.y+hitOffset.y,y+sceneNudge.y+hitOffset.y,false);
    }
   }
  }

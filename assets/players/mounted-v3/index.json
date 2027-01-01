@@ -1,0 +1,3726 @@
+{
+  "schema": 1,
+  "canvas": [
+    128,
+    176
+  ],
+  "original_monster_origin": [
+    16,
+    80
+  ],
+  "original_monster_pivot": [
+    64,
+    128
+  ],
+  "body_anchor_method": "Reviewed monster-dominated horizontal silhouettes and foot/tail baselines; stage targets from actual current RGB565A8 sprite alpha>=128 bounds; rider height never determines scale",
+  "sheets": [
+    {
+      "species": 2,
+      "sex": 0,
+      "file": "02-mossmellow.png",
+      "sha256": "b3a7dd2b969bab8d713e1427231af324c46fd84098136e528538959f18d7ead5",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "02-normal-1.png",
+          "sha256": "977ab37227f5ca407d6d58e83647035a20a9eaee3869ab5cc0c58f1917a32bde",
+          "bounds": [
+            5,
+            13,
+            87,
+            79
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "02-normal-2.png",
+          "sha256": "b80dac9145499c7887e811dbf1daee2023889982b97c14d67d155dbdfcd99f6c",
+          "bounds": [
+            5,
+            16,
+            87,
+            76
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "02-normal-3.png",
+          "sha256": "2a7dc8ea826d053324a4741ba93dc151d81ce379a5fa9053f974989497553175",
+          "bounds": [
+            5,
+            13,
+            87,
+            79
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            153,
+            223,
+            268,
+            243
+          ],
+          "target_body_bounds": [
+            5,
+            13,
+            87,
+            79
+          ],
+          "source_pair_bounds": [
+            153,
+            27,
+            268,
+            439
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            155,
+            743,
+            269,
+            244
+          ],
+          "target_body_bounds": [
+            5,
+            13,
+            87,
+            79
+          ],
+          "source_pair_bounds": [
+            155,
+            526,
+            269,
+            461
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            597,
+            202,
+            304,
+            266
+          ],
+          "target_body_bounds": [
+            5,
+            16,
+            87,
+            76
+          ],
+          "source_pair_bounds": [
+            597,
+            22,
+            304,
+            446
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            597,
+            716,
+            311,
+            272
+          ],
+          "target_body_bounds": [
+            5,
+            16,
+            87,
+            76
+          ],
+          "source_pair_bounds": [
+            597,
+            520,
+            311,
+            468
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1062,
+            155,
+            348,
+            316
+          ],
+          "target_body_bounds": [
+            5,
+            13,
+            87,
+            79
+          ],
+          "source_pair_bounds": [
+            1062,
+            8,
+            348,
+            463
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1062,
+            668,
+            358,
+            325
+          ],
+          "target_body_bounds": [
+            5,
+            13,
+            87,
+            79
+          ],
+          "source_pair_bounds": [
+            1062,
+            502,
+            358,
+            491
+          ]
+        }
+      ]
+    },
+    {
+      "species": 3,
+      "sex": 0,
+      "file": "03-bellibloom.png",
+      "sha256": "a05f496f7c74c9bc72eab987b9df5734c9bd198e04ad4e259e8cd818288d0a35",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "03-normal-1.png",
+          "sha256": "91a71ad9a66054e2790ba43fddb93f7c057bd411e9ad0f1dc555f0ed1ce5f123",
+          "bounds": [
+            14,
+            5,
+            67,
+            87
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "03-normal-2.png",
+          "sha256": "25f697f1e6f61a66addb4fce242b0dcbab4b167cf5356a4ca025de16ada7bce0",
+          "bounds": [
+            13,
+            6,
+            71,
+            86
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "03-normal-3.png",
+          "sha256": "e10d989d482cf4380256c62795b731079a03c308b7d2d98e9bcea3d98b8d5c1f",
+          "bounds": [
+            5,
+            5,
+            86,
+            87
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            146,
+            161,
+            236,
+            306
+          ],
+          "target_body_bounds": [
+            14,
+            5,
+            67,
+            87
+          ],
+          "source_pair_bounds": [
+            146,
+            13,
+            236,
+            454
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            157,
+            684,
+            228,
+            296
+          ],
+          "target_body_bounds": [
+            14,
+            5,
+            67,
+            87
+          ],
+          "source_pair_bounds": [
+            157,
+            512,
+            228,
+            468
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            607,
+            102,
+            304,
+            368
+          ],
+          "target_body_bounds": [
+            13,
+            6,
+            71,
+            86
+          ],
+          "source_pair_bounds": [
+            607,
+            12,
+            304,
+            458
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            608,
+            615,
+            303,
+            367
+          ],
+          "target_body_bounds": [
+            13,
+            6,
+            71,
+            86
+          ],
+          "source_pair_bounds": [
+            608,
+            504,
+            303,
+            478
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1058,
+            121,
+            357,
+            361
+          ],
+          "target_body_bounds": [
+            5,
+            5,
+            86,
+            87
+          ],
+          "source_pair_bounds": [
+            1058,
+            9,
+            357,
+            473
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1053,
+            622,
+            367,
+            371
+          ],
+          "target_body_bounds": [
+            5,
+            5,
+            86,
+            87
+          ],
+          "source_pair_bounds": [
+            1053,
+            501,
+            367,
+            492
+          ]
+        }
+      ]
+    },
+    {
+      "species": 4,
+      "sex": 0,
+      "file": "04-bramblebuck.png",
+      "sha256": "3e79251626ef113885297fb9d49ca83b0a04e82e9b32e3d49295652fd6647686",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "04-normal-1.png",
+          "sha256": "482fbb660e85b87f0491865bc1a44dc179b49edf40ebc6a068f48ac4d4831045",
+          "bounds": [
+            9,
+            5,
+            77,
+            87
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "04-normal-2.png",
+          "sha256": "d0d0eadf6648bcee8fc8e3a2d401bea99514429c5f9df5ea5f9686efbeea19ed",
+          "bounds": [
+            14,
+            5,
+            69,
+            87
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "04-normal-3.png",
+          "sha256": "cd08a0cedfaa52bf3302a88ca03a9a82f5779cb9adaa4b4f85f1f2f92c8fb9f8",
+          "bounds": [
+            14,
+            5,
+            69,
+            87
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            85,
+            118,
+            314,
+            355
+          ],
+          "target_body_bounds": [
+            9,
+            5,
+            77,
+            87
+          ],
+          "source_pair_bounds": [
+            85,
+            79,
+            314,
+            394
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            85,
+            611,
+            325,
+            367
+          ],
+          "target_body_bounds": [
+            9,
+            5,
+            77,
+            87
+          ],
+          "source_pair_bounds": [
+            85,
+            580,
+            325,
+            398
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            543,
+            35,
+            351,
+            443
+          ],
+          "target_body_bounds": [
+            14,
+            5,
+            69,
+            87
+          ],
+          "source_pair_bounds": [
+            543,
+            67,
+            351,
+            411
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            543,
+            539,
+            352,
+            444
+          ],
+          "target_body_bounds": [
+            14,
+            5,
+            69,
+            87
+          ],
+          "source_pair_bounds": [
+            543,
+            572,
+            352,
+            411
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1035,
+            -37,
+            414,
+            522
+          ],
+          "target_body_bounds": [
+            14,
+            5,
+            69,
+            87
+          ],
+          "source_pair_bounds": [
+            1035,
+            15,
+            414,
+            470
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1034,
+            468,
+            415,
+            523
+          ],
+          "target_body_bounds": [
+            14,
+            5,
+            69,
+            87
+          ],
+          "source_pair_bounds": [
+            1034,
+            518,
+            415,
+            473
+          ]
+        }
+      ]
+    },
+    {
+      "species": 5,
+      "sex": 0,
+      "file": "05-wickwyrm.png",
+      "sha256": "e7077600f8ed8e203ebb34a1dd6dda5a667d8ee8682efca328bc1ca2405402df",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "05-normal-1.png",
+          "sha256": "ef68d5bc17f87d7a03dd38db18bad0bc6752ef048df29fd8d4e33f783675fe55",
+          "bounds": [
+            13,
+            5,
+            71,
+            87
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "05-normal-2.png",
+          "sha256": "74b34ed99abc8e30ccaf7214c56e1d7466a3a368d9329ff30f2895f8c5be38ac",
+          "bounds": [
+            10,
+            5,
+            77,
+            87
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "05-normal-3.png",
+          "sha256": "802c5aa9416b9796b77c1013d6b638ae220fec668faf939873df019dfa71ec42",
+          "bounds": [
+            7,
+            5,
+            83,
+            87
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            106,
+            87,
+            317,
+            388
+          ],
+          "target_body_bounds": [
+            13,
+            5,
+            71,
+            87
+          ],
+          "source_pair_bounds": [
+            106,
+            51,
+            317,
+            424
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            101,
+            575,
+            328,
+            402
+          ],
+          "target_body_bounds": [
+            13,
+            5,
+            71,
+            87
+          ],
+          "source_pair_bounds": [
+            101,
+            536,
+            328,
+            441
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            551,
+            74,
+            351,
+            397
+          ],
+          "target_body_bounds": [
+            10,
+            5,
+            77,
+            87
+          ],
+          "source_pair_bounds": [
+            551,
+            37,
+            351,
+            434
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            550,
+            560,
+            369,
+            417
+          ],
+          "target_body_bounds": [
+            10,
+            5,
+            77,
+            87
+          ],
+          "source_pair_bounds": [
+            550,
+            524,
+            369,
+            453
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1012,
+            24,
+            426,
+            447
+          ],
+          "target_body_bounds": [
+            7,
+            5,
+            83,
+            87
+          ],
+          "source_pair_bounds": [
+            1012,
+            11,
+            426,
+            460
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1003,
+            505,
+            452,
+            474
+          ],
+          "target_body_bounds": [
+            7,
+            5,
+            83,
+            87
+          ],
+          "source_pair_bounds": [
+            1003,
+            492,
+            452,
+            487
+          ]
+        }
+      ]
+    },
+    {
+      "species": 6,
+      "sex": 0,
+      "file": "06-coalcoat.png",
+      "sha256": "440fab139bb7f092ac9b051645f29b164c025110cf9baaa2d408baf8225f7f2e",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "06-normal-1.png",
+          "sha256": "41c444dad67b68069e525441f0e38aec434c35945d095326595085ea24cd4144",
+          "bounds": [
+            5,
+            18,
+            87,
+            73
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "06-normal-2.png",
+          "sha256": "8f890005b2cd3f15cc881234ebeeabe84e1b766312464e4dd908485fb2287035",
+          "bounds": [
+            6,
+            18,
+            85,
+            74
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "06-normal-3.png",
+          "sha256": "5ae3f4bff43f3b0df5c6bfbfb28c0ef4c966bd2885b62b3f92b3e4851bace6c1",
+          "bounds": [
+            5,
+            11,
+            86,
+            81
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            111,
+            210,
+            303,
+            254
+          ],
+          "target_body_bounds": [
+            5,
+            18,
+            87,
+            73
+          ],
+          "source_pair_bounds": [
+            111,
+            24,
+            303,
+            440
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            111,
+            715,
+            304,
+            255
+          ],
+          "target_body_bounds": [
+            5,
+            18,
+            87,
+            73
+          ],
+          "source_pair_bounds": [
+            111,
+            525,
+            304,
+            445
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            519,
+            150,
+            361,
+            314
+          ],
+          "target_body_bounds": [
+            6,
+            18,
+            85,
+            74
+          ],
+          "source_pair_bounds": [
+            519,
+            21,
+            361,
+            443
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            519,
+            653,
+            365,
+            318
+          ],
+          "target_body_bounds": [
+            6,
+            18,
+            85,
+            74
+          ],
+          "source_pair_bounds": [
+            519,
+            512,
+            365,
+            459
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1010,
+            30,
+            462,
+            435
+          ],
+          "target_body_bounds": [
+            5,
+            11,
+            86,
+            81
+          ],
+          "source_pair_bounds": [
+            1010,
+            3,
+            462,
+            462
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1009,
+            531,
+            470,
+            443
+          ],
+          "target_body_bounds": [
+            5,
+            11,
+            86,
+            81
+          ],
+          "source_pair_bounds": [
+            1009,
+            491,
+            470,
+            483
+          ]
+        }
+      ]
+    },
+    {
+      "species": 7,
+      "sex": 0,
+      "file": "07-kilnram.png",
+      "sha256": "7e891d4ba793c677d8910881902195493544c8c756cad118ce5d44554dfcebb2",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "07-normal-1.png",
+          "sha256": "f61417c491649497aba6617bd23ecaa120be989cfac6eea4e20e0be99c19a604",
+          "bounds": [
+            5,
+            10,
+            87,
+            82
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "07-normal-2.png",
+          "sha256": "2aa12d56af07897eca834782fd0e45f3d850f9042b9e6b93bb5b3289a6011774",
+          "bounds": [
+            6,
+            5,
+            84,
+            87
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "07-normal-3.png",
+          "sha256": "9ae94084336ec8431aa39dd03337fddbad31d3961eb649c8636162dcc0322d86",
+          "bounds": [
+            10,
+            5,
+            76,
+            87
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            125,
+            215,
+            271,
+            255
+          ],
+          "target_body_bounds": [
+            5,
+            10,
+            87,
+            82
+          ],
+          "source_pair_bounds": [
+            125,
+            9,
+            271,
+            461
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            125,
+            728,
+            271,
+            255
+          ],
+          "target_body_bounds": [
+            5,
+            10,
+            87,
+            82
+          ],
+          "source_pair_bounds": [
+            125,
+            508,
+            271,
+            475
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            598,
+            165,
+            297,
+            308
+          ],
+          "target_body_bounds": [
+            6,
+            5,
+            84,
+            87
+          ],
+          "source_pair_bounds": [
+            598,
+            9,
+            297,
+            464
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            597,
+            679,
+            298,
+            309
+          ],
+          "target_body_bounds": [
+            6,
+            5,
+            84,
+            87
+          ],
+          "source_pair_bounds": [
+            597,
+            507,
+            298,
+            481
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1072,
+            95,
+            333,
+            381
+          ],
+          "target_body_bounds": [
+            10,
+            5,
+            76,
+            87
+          ],
+          "source_pair_bounds": [
+            1072,
+            9,
+            333,
+            467
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1072,
+            609,
+            334,
+            382
+          ],
+          "target_body_bounds": [
+            10,
+            5,
+            76,
+            87
+          ],
+          "source_pair_bounds": [
+            1072,
+            507,
+            334,
+            484
+          ]
+        }
+      ]
+    },
+    {
+      "species": 8,
+      "sex": 0,
+      "file": "08-abacrab.png",
+      "sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "08-normal-1.png",
+          "sha256": "4dc7557798d00a78d8be0fd8215d1408d445e01d2de12dc545f6daf30260e774",
+          "bounds": [
+            5,
+            19,
+            86,
+            73
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "08-normal-2.png",
+          "sha256": "0cfe712ae23e7c76fea696528ea9c9c11562835c7eed025267334e6861df0f7d",
+          "bounds": [
+            5,
+            24,
+            86,
+            68
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "08-normal-3.png",
+          "sha256": "17937b949b0a9be220a277d187b916892a46bc407d98820286ecb6541426d767",
+          "bounds": [
+            5,
+            14,
+            87,
+            78
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            118,
+            244,
+            298,
+            253
+          ],
+          "target_body_bounds": [
+            5,
+            19,
+            86,
+            73
+          ],
+          "source_pair_bounds": [
+            118,
+            6,
+            298,
+            491
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            116,
+            751,
+            300,
+            255
+          ],
+          "target_body_bounds": [
+            5,
+            19,
+            86,
+            73
+          ],
+          "source_pair_bounds": [
+            116,
+            515,
+            300,
+            491
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            602,
+            229,
+            337,
+            266
+          ],
+          "target_body_bounds": [
+            5,
+            24,
+            86,
+            68
+          ],
+          "source_pair_bounds": [
+            602,
+            11,
+            337,
+            484
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            598,
+            733,
+            341,
+            270
+          ],
+          "target_body_bounds": [
+            5,
+            24,
+            86,
+            68
+          ],
+          "source_pair_bounds": [
+            598,
+            515,
+            341,
+            488
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1088,
+            157,
+            379,
+            340
+          ],
+          "target_body_bounds": [
+            5,
+            14,
+            87,
+            78
+          ],
+          "source_pair_bounds": [
+            1088,
+            4,
+            379,
+            493
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1088,
+            663,
+            379,
+            340
+          ],
+          "target_body_bounds": [
+            5,
+            14,
+            87,
+            78
+          ],
+          "source_pair_bounds": [
+            1088,
+            507,
+            379,
+            496
+          ]
+        }
+      ]
+    },
+    {
+      "species": 9,
+      "sex": 0,
+      "file": "09-bytebat.png",
+      "sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "09-normal-1.png",
+          "sha256": "dd53f20daa1e449253b9c3e0946f4c6d1d9158bbdca741287084e70c82842bf4",
+          "bounds": [
+            5,
+            12,
+            87,
+            80
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "09-normal-2.png",
+          "sha256": "a4209579e2440c0cff18341beac2f258ada14b18e184f8aa0255917e698a8fe7",
+          "bounds": [
+            5,
+            32,
+            87,
+            60
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "09-normal-3.png",
+          "sha256": "171305d764c9b4229d929cceff320e9db12432228a152824d824d32754a0a2d4",
+          "bounds": [
+            5,
+            28,
+            87,
+            64
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            122,
+            218,
+            270,
+            248
+          ],
+          "target_body_bounds": [
+            5,
+            12,
+            87,
+            80
+          ],
+          "source_pair_bounds": [
+            122,
+            19,
+            270,
+            447
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            121,
+            727,
+            271,
+            249
+          ],
+          "target_body_bounds": [
+            5,
+            12,
+            87,
+            80
+          ],
+          "source_pair_bounds": [
+            121,
+            510,
+            271,
+            466
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            521,
+            218,
+            369,
+            254
+          ],
+          "target_body_bounds": [
+            5,
+            32,
+            87,
+            60
+          ],
+          "source_pair_bounds": [
+            521,
+            14,
+            369,
+            458
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            521,
+            726,
+            374,
+            258
+          ],
+          "target_body_bounds": [
+            5,
+            32,
+            87,
+            60
+          ],
+          "source_pair_bounds": [
+            521,
+            507,
+            374,
+            477
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            972,
+            103,
+            503,
+            370
+          ],
+          "target_body_bounds": [
+            5,
+            28,
+            87,
+            64
+          ],
+          "source_pair_bounds": [
+            972,
+            9,
+            503,
+            464
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            972,
+            610,
+            508,
+            374
+          ],
+          "target_body_bounds": [
+            5,
+            28,
+            87,
+            64
+          ],
+          "source_pair_bounds": [
+            972,
+            498,
+            508,
+            486
+          ]
+        }
+      ]
+    },
+    {
+      "species": 10,
+      "sex": 0,
+      "file": "10-socktopus.png",
+      "sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "10-normal-1.png",
+          "sha256": "74f2d1381c47279368af9b8383953f3859a0a50b7957a9f812a8da455dbc3e28",
+          "bounds": [
+            5,
+            22,
+            86,
+            70
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "10-normal-2.png",
+          "sha256": "89657b951dcdd5a00540bcd0319171ba7c3397f4ec6835daf001b2d54af3bfc5",
+          "bounds": [
+            5,
+            22,
+            87,
+            70
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "10-normal-3.png",
+          "sha256": "62eec8427f3a578db749f30b68c96aa0f194660b7eb14f8c54dcd5f73c0bd153",
+          "bounds": [
+            5,
+            16,
+            87,
+            76
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            152,
+            285,
+            254,
+            207
+          ],
+          "target_body_bounds": [
+            5,
+            22,
+            86,
+            70
+          ],
+          "source_pair_bounds": [
+            152,
+            47,
+            254,
+            445
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            152,
+            794,
+            257,
+            209
+          ],
+          "target_body_bounds": [
+            5,
+            22,
+            86,
+            70
+          ],
+          "source_pair_bounds": [
+            152,
+            541,
+            257,
+            462
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            572,
+            218,
+            345,
+            278
+          ],
+          "target_body_bounds": [
+            5,
+            22,
+            87,
+            70
+          ],
+          "source_pair_bounds": [
+            572,
+            23,
+            345,
+            473
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            569,
+            723,
+            354,
+            285
+          ],
+          "target_body_bounds": [
+            5,
+            22,
+            87,
+            70
+          ],
+          "source_pair_bounds": [
+            569,
+            520,
+            354,
+            488
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1047,
+            148,
+            405,
+            354
+          ],
+          "target_body_bounds": [
+            5,
+            16,
+            87,
+            76
+          ],
+          "source_pair_bounds": [
+            1047,
+            3,
+            405,
+            499
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1043,
+            650,
+            420,
+            367
+          ],
+          "target_body_bounds": [
+            5,
+            16,
+            87,
+            76
+          ],
+          "source_pair_bounds": [
+            1043,
+            499,
+            420,
+            518
+          ]
+        }
+      ]
+    },
+    {
+      "species": 11,
+      "sex": 0,
+      "file": "11-turnipunk.png",
+      "sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "11-normal-1.png",
+          "sha256": "43b7e593cc1fe3878cee1d6e0999309f5b644475b69b740e9819511ecbf961a9",
+          "bounds": [
+            12,
+            5,
+            72,
+            87
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "11-normal-2.png",
+          "sha256": "07b377ebff0da7515239b35fbc77ebc991e5458374953d2ec8e791636fb53ebe",
+          "bounds": [
+            12,
+            5,
+            73,
+            87
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "11-normal-3.png",
+          "sha256": "339f48d7a05ec3d4af8babedeaf567d87c69cad18fbb7deaced16c3c1b6138f1",
+          "bounds": [
+            9,
+            5,
+            79,
+            87
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            158,
+            168,
+            252,
+            304
+          ],
+          "target_body_bounds": [
+            12,
+            5,
+            72,
+            87
+          ],
+          "source_pair_bounds": [
+            158,
+            12,
+            252,
+            460
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            158,
+            678,
+            257,
+            311
+          ],
+          "target_body_bounds": [
+            12,
+            5,
+            72,
+            87
+          ],
+          "source_pair_bounds": [
+            158,
+            508,
+            257,
+            481
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            592,
+            131,
+            286,
+            341
+          ],
+          "target_body_bounds": [
+            12,
+            5,
+            73,
+            87
+          ],
+          "source_pair_bounds": [
+            592,
+            12,
+            286,
+            460
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            596,
+            646,
+            290,
+            346
+          ],
+          "target_body_bounds": [
+            12,
+            5,
+            73,
+            87
+          ],
+          "source_pair_bounds": [
+            596,
+            505,
+            290,
+            487
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1044,
+            112,
+            331,
+            365
+          ],
+          "target_body_bounds": [
+            9,
+            5,
+            79,
+            87
+          ],
+          "source_pair_bounds": [
+            1044,
+            8,
+            331,
+            469
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1044,
+            618,
+            347,
+            382
+          ],
+          "target_body_bounds": [
+            9,
+            5,
+            79,
+            87
+          ],
+          "source_pair_bounds": [
+            1044,
+            491,
+            347,
+            509
+          ]
+        }
+      ]
+    },
+    {
+      "species": 12,
+      "sex": 0,
+      "file": "12-jellyjester.png",
+      "sha256": "1b53a1f9aacf0e41a1556e147c70741c855bf2ba3b753ffad4e67b11afc07816",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "12-normal-1.png",
+          "sha256": "e72df7c903404c4054996313ff641bc968684551a403e10e63e15326f702c85f",
+          "bounds": [
+            5,
+            9,
+            87,
+            83
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "12-normal-2.png",
+          "sha256": "33c61a008362b0dcbb56441609a8423dee65923de8055ba59bef116c0994a1be",
+          "bounds": [
+            5,
+            7,
+            86,
+            85
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "12-normal-3.png",
+          "sha256": "d36beda7258d0c10af1be5c6532b53b02ad66d260bd5f207c94dbb489c58b232",
+          "bounds": [
+            5,
+            10,
+            87,
+            82
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            596,
+            183,
+            323,
+            319
+          ],
+          "target_body_bounds": [
+            5,
+            7,
+            86,
+            85
+          ],
+          "source_pair_bounds": [
+            596,
+            11,
+            323,
+            491
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            596,
+            689,
+            325,
+            321
+          ],
+          "target_body_bounds": [
+            5,
+            7,
+            86,
+            85
+          ],
+          "source_pair_bounds": [
+            596,
+            515,
+            325,
+            495
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1087,
+            161,
+            370,
+            349
+          ],
+          "target_body_bounds": [
+            5,
+            10,
+            87,
+            82
+          ],
+          "source_pair_bounds": [
+            1087,
+            11,
+            370,
+            499
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1086,
+            666,
+            372,
+            351
+          ],
+          "target_body_bounds": [
+            5,
+            10,
+            87,
+            82
+          ],
+          "source_pair_bounds": [
+            1086,
+            515,
+            372,
+            502
+          ]
+        }
+      ]
+    },
+    {
+      "species": 13,
+      "sex": 0,
+      "file": "13-lanternoodle.png",
+      "sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "13-normal-1.png",
+          "sha256": "e3c6a5d2ec7f12ecc5dee19b0e636b614d294124325fde5b6dccc77f27c5ecf1",
+          "bounds": [
+            5,
+            15,
+            86,
+            77
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "13-normal-2.png",
+          "sha256": "067a514199c85ccb8b869732a0bcac709e36d68c41350b25e7060819e3d6271c",
+          "bounds": [
+            5,
+            6,
+            87,
+            86
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "13-normal-3.png",
+          "sha256": "d7677caf35ed180123f6657a8a108dbea7ecfec77301b917d1f144d4a8a4f253",
+          "bounds": [
+            5,
+            14,
+            87,
+            78
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            63,
+            140,
+            363,
+            325
+          ],
+          "target_body_bounds": [
+            5,
+            15,
+            86,
+            77
+          ],
+          "source_pair_bounds": [
+            63,
+            22,
+            363,
+            443
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            60,
+            633,
+            372,
+            333
+          ],
+          "target_body_bounds": [
+            5,
+            15,
+            86,
+            77
+          ],
+          "source_pair_bounds": [
+            60,
+            516,
+            372,
+            450
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            499,
+            57,
+            413,
+            408
+          ],
+          "target_body_bounds": [
+            5,
+            6,
+            87,
+            86
+          ],
+          "source_pair_bounds": [
+            499,
+            14,
+            413,
+            451
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            497,
+            549,
+            427,
+            422
+          ],
+          "target_body_bounds": [
+            5,
+            6,
+            87,
+            86
+          ],
+          "source_pair_bounds": [
+            497,
+            498,
+            427,
+            473
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            973,
+            7,
+            527,
+            472
+          ],
+          "target_body_bounds": [
+            5,
+            14,
+            87,
+            78
+          ],
+          "source_pair_bounds": [
+            973,
+            11,
+            527,
+            468
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            977,
+            505,
+            534,
+            479
+          ],
+          "target_body_bounds": [
+            5,
+            14,
+            87,
+            78
+          ],
+          "source_pair_bounds": [
+            977,
+            504,
+            534,
+            480
+          ]
+        }
+      ]
+    },
+    {
+      "species": 14,
+      "sex": 0,
+      "file": "14-cogglefin-direction-v4-alpha.png",
+      "sha256": "cf2a0d06d0896041a0145f98e84aa86703aa09adb191b02a44a76c00e5c2ef2c",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "14-normal-1.png",
+          "sha256": "f04fcc9ceeef4defd65cea742dce19b6c483c1f803291b8f351e44ec07a9e0c4",
+          "bounds": [
+            5,
+            25,
+            85,
+            67
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "14-normal-2.png",
+          "sha256": "59dc88eee422af44aaaeab1832d58a61f53e06dbbcaa6de7e119fc283bf67117",
+          "bounds": [
+            6,
+            27,
+            85,
+            65
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "14-normal-3.png",
+          "sha256": "93fd817c8ea73eed5596fdc901d453cd61b2e90c7b8907be50572d40eb7b4be0",
+          "bounds": [
+            5,
+            27,
+            87,
+            65
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            92,
+            214,
+            312,
+            246
+          ],
+          "target_body_bounds": [
+            5,
+            25,
+            85,
+            67
+          ],
+          "source_pair_bounds": [
+            92,
+            23,
+            312,
+            437
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            91,
+            727,
+            313,
+            247
+          ],
+          "target_body_bounds": [
+            5,
+            25,
+            85,
+            67
+          ],
+          "source_pair_bounds": [
+            91,
+            509,
+            313,
+            465
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            489,
+            196,
+            345,
+            264
+          ],
+          "target_body_bounds": [
+            6,
+            27,
+            85,
+            65
+          ],
+          "source_pair_bounds": [
+            489,
+            18,
+            345,
+            442
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            489,
+            709,
+            345,
+            264
+          ],
+          "target_body_bounds": [
+            6,
+            27,
+            85,
+            65
+          ],
+          "source_pair_bounds": [
+            489,
+            508,
+            345,
+            465
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            970,
+            106,
+            499,
+            373
+          ],
+          "target_body_bounds": [
+            5,
+            27,
+            87,
+            65
+          ],
+          "source_pair_bounds": [
+            970,
+            1,
+            499,
+            478
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            970,
+            619,
+            500,
+            374
+          ],
+          "target_body_bounds": [
+            5,
+            27,
+            87,
+            65
+          ],
+          "source_pair_bounds": [
+            970,
+            491,
+            500,
+            502
+          ]
+        }
+      ]
+    },
+    {
+      "species": 15,
+      "sex": 0,
+      "file": "15-hushmallow.png",
+      "sha256": "85aac0d49b2bf2a2f899473e23c9fcf39c0403ba0a4117d94a81fe2074914388",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "15-normal-1.png",
+          "sha256": "0f84743133a9f31345311d0bec258be0cbdda990b2b50501cfe7e8828b957e80",
+          "bounds": [
+            5,
+            29,
+            86,
+            62
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "15-normal-2.png",
+          "sha256": "47a9bc085c33ed85e55d3bf9d72ecc4a4a8931b60c21f4c16861d2e1edca15c3",
+          "bounds": [
+            5,
+            22,
+            87,
+            70
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "15-normal-3.png",
+          "sha256": "3e81b5ce885854ad24ca64afdf700d98a959d9bce679c888477e491613044498",
+          "bounds": [
+            5,
+            20,
+            87,
+            72
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            143,
+            247,
+            265,
+            191
+          ],
+          "target_body_bounds": [
+            5,
+            29,
+            86,
+            62
+          ],
+          "source_pair_bounds": [
+            143,
+            30,
+            265,
+            408
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            143,
+            761,
+            265,
+            191
+          ],
+          "target_body_bounds": [
+            5,
+            29,
+            86,
+            62
+          ],
+          "source_pair_bounds": [
+            143,
+            519,
+            265,
+            433
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            560,
+            177,
+            328,
+            264
+          ],
+          "target_body_bounds": [
+            5,
+            22,
+            87,
+            70
+          ],
+          "source_pair_bounds": [
+            560,
+            22,
+            328,
+            419
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            537,
+            689,
+            330,
+            266
+          ],
+          "target_body_bounds": [
+            5,
+            22,
+            87,
+            70
+          ],
+          "source_pair_bounds": [
+            537,
+            508,
+            330,
+            447
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1016,
+            127,
+            399,
+            330
+          ],
+          "target_body_bounds": [
+            5,
+            20,
+            87,
+            72
+          ],
+          "source_pair_bounds": [
+            1016,
+            3,
+            399,
+            454
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            991,
+            632,
+            407,
+            337
+          ],
+          "target_body_bounds": [
+            5,
+            20,
+            87,
+            72
+          ],
+          "source_pair_bounds": [
+            991,
+            487,
+            407,
+            482
+          ]
+        }
+      ]
+    },
+    {
+      "species": 16,
+      "sex": 0,
+      "file": "16-prismantler.png",
+      "sha256": "a40aafb721cc2a58049383a4ff6c8108a8fad2411a5a1db39daaf109125eaed3",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "16-normal-1.png",
+          "sha256": "fdbbace52d46c80c5c00c3e0bfb6c8c2d102b3e3b89b0b00039c7dbf9429c751",
+          "bounds": [
+            9,
+            5,
+            78,
+            87
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "16-normal-2.png",
+          "sha256": "0e6bb0b1f941c7e525a6186c58f70e557b309141be6e103ea614b58bf5ba0423",
+          "bounds": [
+            11,
+            6,
+            74,
+            86
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "16-normal-3.png",
+          "sha256": "c318b621c6b8ccf91b7a56df47bab6f7163fef29997440d10afa48258c684f42",
+          "bounds": [
+            6,
+            5,
+            84,
+            87
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            121,
+            155,
+            272,
+            303
+          ],
+          "target_body_bounds": [
+            9,
+            5,
+            78,
+            87
+          ],
+          "source_pair_bounds": [
+            121,
+            51,
+            272,
+            407
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            123,
+            659,
+            271,
+            302
+          ],
+          "target_body_bounds": [
+            9,
+            5,
+            78,
+            87
+          ],
+          "source_pair_bounds": [
+            123,
+            557,
+            271,
+            404
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            537,
+            76,
+            327,
+            380
+          ],
+          "target_body_bounds": [
+            11,
+            6,
+            74,
+            86
+          ],
+          "source_pair_bounds": [
+            537,
+            15,
+            327,
+            441
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            538,
+            582,
+            326,
+            379
+          ],
+          "target_body_bounds": [
+            11,
+            6,
+            74,
+            86
+          ],
+          "source_pair_bounds": [
+            538,
+            508,
+            326,
+            453
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            958,
+            -72,
+            511,
+            529
+          ],
+          "target_body_bounds": [
+            6,
+            5,
+            84,
+            87
+          ],
+          "source_pair_bounds": [
+            958,
+            10,
+            511,
+            447
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            957,
+            434,
+            512,
+            530
+          ],
+          "target_body_bounds": [
+            6,
+            5,
+            84,
+            87
+          ],
+          "source_pair_bounds": [
+            957,
+            502,
+            512,
+            462
+          ]
+        }
+      ]
+    },
+    {
+      "species": 17,
+      "sex": 0,
+      "file": "17-orbitoad.png",
+      "sha256": "cbd5415d5aa176740718b411afb40a51ff5f1f9e9d510eb7aa2e46b328debb14",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "17-normal-1.png",
+          "sha256": "e5d577a8bdbe23ec80f045fbad0d931318bc69737a64edc7c4a872b33f596423",
+          "bounds": [
+            5,
+            14,
+            86,
+            78
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "17-normal-2.png",
+          "sha256": "fcf43a0b7c80b1b6f7df7eb66f4de880ca5dd7b8492931f69830834253e672c1",
+          "bounds": [
+            21,
+            5,
+            55,
+            87
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "17-normal-3.png",
+          "sha256": "c6db5078d5abef3769f16e3ab6c17dba5472bc3122db1a82737168111da6a0bd",
+          "bounds": [
+            5,
+            25,
+            86,
+            67
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            136,
+            180,
+            314,
+            285
+          ],
+          "target_body_bounds": [
+            5,
+            14,
+            86,
+            78
+          ],
+          "source_pair_bounds": [
+            136,
+            20,
+            314,
+            445
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            124,
+            689,
+            329,
+            298
+          ],
+          "target_body_bounds": [
+            5,
+            14,
+            86,
+            78
+          ],
+          "source_pair_bounds": [
+            124,
+            518,
+            329,
+            469
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            592,
+            -53,
+            325,
+            514
+          ],
+          "target_body_bounds": [
+            21,
+            5,
+            55,
+            87
+          ],
+          "source_pair_bounds": [
+            592,
+            21,
+            325,
+            440
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            583,
+            439,
+            343,
+            543
+          ],
+          "target_body_bounds": [
+            21,
+            5,
+            55,
+            87
+          ],
+          "source_pair_bounds": [
+            583,
+            518,
+            343,
+            464
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1056,
+            149,
+            413,
+            322
+          ],
+          "target_body_bounds": [
+            5,
+            25,
+            86,
+            67
+          ],
+          "source_pair_bounds": [
+            1056,
+            13,
+            413,
+            458
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1060,
+            665,
+            420,
+            327
+          ],
+          "target_body_bounds": [
+            5,
+            25,
+            86,
+            67
+          ],
+          "source_pair_bounds": [
+            1060,
+            511,
+            420,
+            481
+          ]
+        }
+      ]
+    },
+    {
+      "species": 18,
+      "sex": 0,
+      "file": "18-aurorook.png",
+      "sha256": "c0b233fef089b61211f44c599dc858e7dee17fc893102e3faeeb3e7eeb119623",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "18-normal-1.png",
+          "sha256": "b749b739dbe7e509d3cc26b0a51b2c096e48809683dfde1ec10789c494c66a37",
+          "bounds": [
+            8,
+            6,
+            80,
+            86
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "18-normal-2.png",
+          "sha256": "2cd98ea6cd489764835f4bd99fe1b316ecbe146bd4722e687fbf422f065d3849",
+          "bounds": [
+            19,
+            5,
+            59,
+            87
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "18-normal-3.png",
+          "sha256": "6399270f5b024d06e1b3684ea6dc140eb0bfa0d6a5ea65b455248380b6cbf14d",
+          "bounds": [
+            5,
+            16,
+            86,
+            76
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            105,
+            172,
+            284,
+            305
+          ],
+          "target_body_bounds": [
+            8,
+            6,
+            80,
+            86
+          ],
+          "source_pair_bounds": [
+            105,
+            125,
+            284,
+            352
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            99,
+            646,
+            290,
+            312
+          ],
+          "target_body_bounds": [
+            8,
+            6,
+            80,
+            86
+          ],
+          "source_pair_bounds": [
+            99,
+            592,
+            290,
+            366
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            498,
+            -72,
+            374,
+            551
+          ],
+          "target_body_bounds": [
+            19,
+            5,
+            59,
+            87
+          ],
+          "source_pair_bounds": [
+            498,
+            84,
+            374,
+            395
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            498,
+            408,
+            374,
+            551
+          ],
+          "target_body_bounds": [
+            19,
+            5,
+            59,
+            87
+          ],
+          "source_pair_bounds": [
+            498,
+            551,
+            374,
+            408
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            959,
+            25,
+            528,
+            467
+          ],
+          "target_body_bounds": [
+            5,
+            16,
+            86,
+            76
+          ],
+          "source_pair_bounds": [
+            959,
+            47,
+            528,
+            445
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            956,
+            502,
+            531,
+            469
+          ],
+          "target_body_bounds": [
+            5,
+            16,
+            86,
+            76
+          ],
+          "source_pair_bounds": [
+            956,
+            525,
+            531,
+            446
+          ]
+        }
+      ]
+    },
+    {
+      "species": 19,
+      "sex": 0,
+      "file": "19-wishmane.png",
+      "sha256": "2bcc8aaa635ddd40d731a301745acddda23285ef36f781bfd41a842c291b5767",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "19-normal-1.png",
+          "sha256": "d6e5bcd3b0b82e73251424ac17d5f7a8a40476ea9370189a2e01f78bbbfc500a",
+          "bounds": [
+            5,
+            9,
+            87,
+            83
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "19-normal-2.png",
+          "sha256": "9b361dad9fa89c05332e893e87c08e527c701e1da8544838ba1da507f4e1675d",
+          "bounds": [
+            12,
+            5,
+            73,
+            87
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "19-normal-3.png",
+          "sha256": "e87a0f1e361eefe361089a1afff6f7826a30ccabbb955c70a24fdafac1cb21b1",
+          "bounds": [
+            6,
+            5,
+            84,
+            87
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            152,
+            178,
+            283,
+            270
+          ],
+          "target_body_bounds": [
+            5,
+            9,
+            87,
+            83
+          ],
+          "source_pair_bounds": [
+            152,
+            37,
+            283,
+            411
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            145,
+            682,
+            297,
+            283
+          ],
+          "target_body_bounds": [
+            5,
+            9,
+            87,
+            83
+          ],
+          "source_pair_bounds": [
+            145,
+            526,
+            297,
+            439
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            556,
+            80,
+            309,
+            368
+          ],
+          "target_body_bounds": [
+            12,
+            5,
+            73,
+            87
+          ],
+          "source_pair_bounds": [
+            556,
+            26,
+            309,
+            422
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            556,
+            581,
+            323,
+            385
+          ],
+          "target_body_bounds": [
+            12,
+            5,
+            73,
+            87
+          ],
+          "source_pair_bounds": [
+            556,
+            513,
+            323,
+            453
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            1012,
+            27,
+            411,
+            426
+          ],
+          "target_body_bounds": [
+            6,
+            5,
+            84,
+            87
+          ],
+          "source_pair_bounds": [
+            1012,
+            10,
+            411,
+            443
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            1009,
+            521,
+            433,
+            448
+          ],
+          "target_body_bounds": [
+            6,
+            5,
+            84,
+            87
+          ],
+          "source_pair_bounds": [
+            1009,
+            494,
+            433,
+            475
+          ]
+        }
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 0,
+      "file": "20-nythera-female.png",
+      "sha256": "eaad5bef6b4b6789d2b1ebde223a665205695c5b036b33bdc50e4cd568523d1d",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "20-female-1.png",
+          "sha256": "04d10f390b595a4f9419d12d5802ff7f2e4801f95714e24f0d2d33e93e5f4183",
+          "bounds": [
+            16,
+            7,
+            62,
+            85
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "20-female-2.png",
+          "sha256": "7209a88cc92b738c2653975ba37a2dacbab696244a9e7178930b0bce895bce4e",
+          "bounds": [
+            17,
+            4,
+            65,
+            88
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "20-female-3.png",
+          "sha256": "ec4da1aa297d493f824a41e72983e228140c3a9004d4ab9eb3e25d3cd94bc502",
+          "bounds": [
+            10,
+            4,
+            77,
+            74
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            53,
+            13,
+            324,
+            444
+          ],
+          "target_body_bounds": [
+            16,
+            7,
+            62,
+            85
+          ],
+          "source_pair_bounds": [
+            53,
+            90,
+            324,
+            367
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            53,
+            529,
+            326,
+            447
+          ],
+          "target_body_bounds": [
+            16,
+            7,
+            62,
+            85
+          ],
+          "source_pair_bounds": [
+            53,
+            586,
+            326,
+            390
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            442,
+            -79,
+            394,
+            533
+          ],
+          "target_body_bounds": [
+            17,
+            4,
+            65,
+            88
+          ],
+          "source_pair_bounds": [
+            442,
+            48,
+            394,
+            406
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            442,
+            434,
+            396,
+            536
+          ],
+          "target_body_bounds": [
+            17,
+            4,
+            65,
+            88
+          ],
+          "source_pair_bounds": [
+            442,
+            536,
+            396,
+            434
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            945,
+            -38,
+            541,
+            520
+          ],
+          "target_body_bounds": [
+            10,
+            4,
+            77,
+            74
+          ],
+          "source_pair_bounds": [
+            945,
+            8,
+            541,
+            474
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            945,
+            476,
+            544,
+            523
+          ],
+          "target_body_bounds": [
+            10,
+            4,
+            77,
+            74
+          ],
+          "source_pair_bounds": [
+            945,
+            507,
+            544,
+            492
+          ]
+        }
+      ]
+    },
+    {
+      "species": 20,
+      "sex": 1,
+      "file": "20-nythera-male.png",
+      "sha256": "77c272777d6c1b98778dcddf2c8b7572ea6c4f55b936c4b7f6d55ba9ff147e0e",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "20-male-1.png",
+          "sha256": "9f95e0fa699eeb539c31714e6df9ef82ed229dc3c9ee5992f9d65c9471940f52",
+          "bounds": [
+            17,
+            13,
+            58,
+            68
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "20-male-2.png",
+          "sha256": "2765010e330c84528dd62a07ffc0510adf87a214cd44dd7557018d56441eeae6",
+          "bounds": [
+            15,
+            5,
+            64,
+            87
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "20-male-3.png",
+          "sha256": "8d24a7eea54abfbbb81705b1daa08f2705520d11555098a51341e814f18172fe",
+          "bounds": [
+            11,
+            4,
+            72,
+            82
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            104,
+            120,
+            286,
+            335
+          ],
+          "target_body_bounds": [
+            17,
+            13,
+            58,
+            68
+          ],
+          "source_pair_bounds": [
+            104,
+            52,
+            286,
+            403
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            110,
+            646,
+            286,
+            335
+          ],
+          "target_body_bounds": [
+            17,
+            13,
+            58,
+            68
+          ],
+          "source_pair_bounds": [
+            110,
+            553,
+            286,
+            428
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            513,
+            -45,
+            375,
+            510
+          ],
+          "target_body_bounds": [
+            15,
+            5,
+            64,
+            87
+          ],
+          "source_pair_bounds": [
+            513,
+            43,
+            375,
+            422
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            516,
+            476,
+            376,
+            511
+          ],
+          "target_body_bounds": [
+            15,
+            5,
+            64,
+            87
+          ],
+          "source_pair_bounds": [
+            516,
+            545,
+            376,
+            442
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            976,
+            -40,
+            459,
+            523
+          ],
+          "target_body_bounds": [
+            11,
+            4,
+            72,
+            82
+          ],
+          "source_pair_bounds": [
+            976,
+            15,
+            459,
+            468
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            977,
+            483,
+            458,
+            522
+          ],
+          "target_body_bounds": [
+            11,
+            4,
+            72,
+            82
+          ],
+          "source_pair_bounds": [
+            977,
+            510,
+            458,
+            495
+          ]
+        }
+      ]
+    },
+    {
+      "species": 21,
+      "sex": 0,
+      "file": "21-silverdrop.png",
+      "sha256": "7a785f27930aa0469dea81596e88c8490c6cd98fe4bf80634fd21f179716b19c",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "21-normal-1.png",
+          "sha256": "530b07ca5a63066eb9710a5e31b945e55817df28333c04195b6cf5f7c44535db",
+          "bounds": [
+            6,
+            5,
+            85,
+            87
+          ]
+        },
+        {
+          "stage": 2,
+          "file": "21-normal-2.png",
+          "sha256": "327d4489e5e14ee267afd8e3720060b42673a7c2603f2e79f6c7634b3fc71816",
+          "bounds": [
+            5,
+            5,
+            87,
+            87
+          ]
+        },
+        {
+          "stage": 3,
+          "file": "21-normal-3.png",
+          "sha256": "8682f5f1afa6939a20eca90600e3de61a9bc997bce5b0ce1066676eaf599d899",
+          "bounds": [
+            5,
+            8,
+            87,
+            84
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            184,
+            192,
+            279,
+            286
+          ],
+          "target_body_bounds": [
+            6,
+            5,
+            85,
+            87
+          ],
+          "source_pair_bounds": [
+            184,
+            13,
+            279,
+            465
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            190,
+            720,
+            283,
+            290
+          ],
+          "target_body_bounds": [
+            6,
+            5,
+            85,
+            87
+          ],
+          "source_pair_bounds": [
+            190,
+            512,
+            283,
+            498
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 2,
+          "body_bounds": [
+            562,
+            165,
+            318,
+            318
+          ],
+          "target_body_bounds": [
+            5,
+            5,
+            87,
+            87
+          ],
+          "source_pair_bounds": [
+            562,
+            10,
+            318,
+            473
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 2,
+          "body_bounds": [
+            560,
+            691,
+            320,
+            320
+          ],
+          "target_body_bounds": [
+            5,
+            5,
+            87,
+            87
+          ],
+          "source_pair_bounds": [
+            560,
+            512,
+            320,
+            499
+          ]
+        },
+        {
+          "avatar": 0,
+          "stage": 3,
+          "body_bounds": [
+            982,
+            147,
+            348,
+            336
+          ],
+          "target_body_bounds": [
+            5,
+            8,
+            87,
+            84
+          ],
+          "source_pair_bounds": [
+            982,
+            7,
+            348,
+            476
+          ]
+        },
+        {
+          "avatar": 1,
+          "stage": 3,
+          "body_bounds": [
+            974,
+            668,
+            357,
+            345
+          ],
+          "target_body_bounds": [
+            5,
+            8,
+            87,
+            84
+          ],
+          "source_pair_bounds": [
+            974,
+            506,
+            357,
+            507
+          ]
+        }
+      ]
+    },
+    {
+      "species": 12,
+      "sex": 0,
+      "file": "12-jellyjester-compact-baby-v2.png",
+      "sha256": "6296d9148cbf3b9dabe93ff1aaf47e2c9d561fcfcb8df6492c6052e081c08c88",
+      "reference_stage_bounds": [
+        {
+          "stage": 1,
+          "file": "12-normal-1.png",
+          "sha256": "e72df7c903404c4054996313ff641bc968684551a403e10e63e15326f702c85f",
+          "bounds": [
+            5,
+            9,
+            87,
+            83
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "avatar": 0,
+          "stage": 1,
+          "body_bounds": [
+            129.60194174757282,
+            266.90017855150097,
+            240.14077669902912,
+            229.09982144849903
+          ],
+          "target_body_bounds": [
+            5,
+            9,
+            87,
+            83
+          ],
+          "source_pair_bounds": [
+            127,
+            108,
+            258,
+            388
+          ],
+          "body_width_verification": {
+            "method": "read-only purple body extent, retained native width from original mounted Baby",
+            "old_source_width": 206,
+            "new_source_width": 191,
+            "native_body_width": 69.1969111969112
+          }
+        },
+        {
+          "avatar": 1,
+          "stage": 1,
+          "body_bounds": [
+            140.5728155339806,
+            792.6098091730834,
+            221.57766990291262,
+            211.39019082691664
+          ],
+          "target_body_bounds": [
+            5,
+            9,
+            87,
+            83
+          ],
+          "source_pair_bounds": [
+            134,
+            590,
+            254,
+            414
+          ],
+          "body_width_verification": {
+            "method": "read-only purple body extent, retained native width from original mounted Baby",
+            "old_source_width": 206,
+            "new_source_width": 179,
+            "native_body_width": 70.28235294117647
+          }
+        }
+      ]
+    }
+  ]
+}

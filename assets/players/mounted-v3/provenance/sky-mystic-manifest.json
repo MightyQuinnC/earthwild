@@ -1,0 +1,262 @@
+{
+  "version": 3,
+  "scope": "Preview art only; no source, saves or OTA changes",
+  "coverage": {
+    "species": 6,
+    "poses": 36
+  },
+  "records": [
+    {
+      "species": 15,
+      "name": "Hushmallow",
+      "file": "15-hushmallow.png",
+      "tool": "built-in image_gen",
+      "transparent_background_requested": true,
+      "prompt": "Use case: compositing. Asset: EarthWild HUSHMALLOW mounted sprite sheet, a PREVIEW only. Input images1,2,3 are the exact current Baby, Young and Adult Hushmallow game sprites, respectively. Image4 boy and image5 girl are hero identity/costume references. Make exactly SIX complete isolated mounted sprites arranged in THREE equal columns and TWO equal rows. Columns left to right: Baby from image1, Young from image2, Adult from image3. Top row boy hero, bottom row girl hero. No labels or text. Truly transparent alpha background. Each cell has a generous clear margin, full monster and rider anatomy uncropped. Keep each Hushmallow stage distinct and accurate: fluffy purple/lavender sheep, curled golden-purple horns, pale face, star markings, batlike wings on baby/young and broad pale/lavender wings on adult. Preserve each reference body's proportions and silhouette; do not turn it into a horse or enlarge the baby to adult. Redraw EACH mounted pair as one coherent detailed16-bit pixel sprite, consistent chunky logical pixel grid, warm dark outlines, upper-left highlights and crisp stepped pixel clusters. Compact chibi boy with tousled brown hair, green/gold coat, cream scarf, brown satchel, navy trousers/boots; girl with brown short braids/teal ties, green/gold tunic, coral capelet, cream scarf, brown satchel/leggings/fur boots. The hero sits naturally astride the sheep's upper back BEHIND its head, with pelvis and thighs physically resting on the woolly body. Near-side knee bent and boot down the flank, far-side leg partly occluded behind the body. Hands supported on wool at shoulders. Real contact shadows and occlusion join rider to monster. No hovering gap, standing rider, dangling unsupported pelvis, pasted separate human cutout or smooth high-resolution anime rendering. Keep face, horns, wings and stars legible. Keep hero scale consistent across three forms; maintain monster Baby smaller than Young smaller than Adult in their own cells. Pixel art only. No floor, scenery, cast ground shadow, decorative border, watermark or extra characters. Exactly3x2 mounted pairs.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/15-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/15-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/15-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "generatedSource": "/Users/charlesquinn/.codex/generated_images/01a2ce88-6d32-71f2-ba2c-5db1689dfd87/exec-889e132e-d2e8-4c48-91dc-29bf43023935.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "combinations": 6
+      },
+      "qa": "Six stages/hero combinations present. Baby/Young/Adult retain distinct wool, wing and horn shapes. Riders sit behind head with knees against woolly flanks; frontal/three-quarter orientation follows mount. Colored atmospheric halo remains despite transparent request; preview only.",
+      "status": "preview-only, not production game sprites",
+      "image": {
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "bytes": 2220233,
+        "alphaExtrema": [
+          0,
+          254
+        ]
+      }
+    },
+    {
+      "species": 16,
+      "name": "Prismantler",
+      "file": "16-prismantler.png",
+      "tool": "built-in image_gen",
+      "transparent_background_requested": true,
+      "prompt": "Use case: compositing. Asset: EarthWild PRISMANTLER mounted sprite sheet, a PREVIEW only. Input images1,2,3 are the exact current Baby, Young and Adult Prismantler game sprites, respectively. Image4 boy and image5 girl are hero identity/costume references. Make exactly SIX complete isolated mounted sprites arranged in THREE equal columns and TWO equal rows. Columns left to right: Baby from image1, Young from image2, Adult from image3. Top row boy hero, bottom row girl hero. No labels or text. Truly transparent alpha background. Each cell has a generous clear margin, full monster and rider anatomy uncropped. Keep each Prismantler stage distinct and accurate: cute lavender crystal deer, pale muzzle, pastel crystalline antlers and crystalline tail; Baby has small budding antlers and little body, Young taller antlers/slender legs, Adult tall branching prismatic antlers, teal/lilac jeweled mane and longer elegant body. Preserve each reference body's proportions and silhouette; do not turn it into a horse or enlarge the baby to adult. Redraw EACH mounted pair as one coherent detailed16-bit pixel sprite, consistent chunky logical pixel grid, warm dark outlines, upper-left highlights and crisp stepped pixel clusters. Compact chibi boy with tousled brown hair, green/gold coat, cream scarf, brown satchel, navy trousers/boots; girl with brown short braids/teal ties, green/gold tunic, coral capelet, cream scarf, brown satchel/leggings/fur boots. The hero sits naturally astride the deer's back BEHIND its neck and BETWEEN shoulders and hips, with pelvis and thighs physically resting on the deer body. Near-side knee bent and boot down the flank, far-side leg partly occluded behind the body. Hands supported on shoulders. Real contact shadows and occlusion join rider to monster. No hovering gap, standing rider, dangling unsupported pelvis, pasted separate human cutout or smooth high-resolution anime rendering. Keep face, ears, antlers, legs and crystal mane legible. Keep hero scale consistent across three forms; maintain monster Baby smaller than Young smaller than Adult in their own cells. Pixel art only. No floor, scenery, cast ground shadow, decorative border, watermark or extra characters. Exactly3x2 mounted pairs. IMPORTANT TRANSPARENCY: Every empty pixel outside the SIX sprite silhouettes must have alpha=0. Absolutely no smoky colored background, gradient, colored haze, vignette, glow, drop shadow, atmosphere or checkerboard. Crisply stepped pixel edges and large readable pixel clusters, no smooth continuous anime lines. Do not cut off top antlers or any boots.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/16-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/16-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/16-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "generatedSource": "/Users/charlesquinn/.codex/generated_images/01a2ce88-6d32-71f2-ba2c-5db1689dfd87/exec-0611610f-4380-4fd7-8c5d-8eabe40bec53.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "combinations": 6
+      },
+      "qa": "Six combinations present. Baby budding antlers, Young elongated body, Adult full crystalline mane and branching antlers preserved. Riders sit astride back with supported thighs, near legs occluding flank. Both align with right-facing deer. Colored atmospheric halo remains; preview only.",
+      "status": "preview-only, not production game sprites",
+      "image": {
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "bytes": 2360734,
+        "alphaExtrema": [
+          0,
+          254
+        ]
+      }
+    },
+    {
+      "species": 17,
+      "name": "Orbitoad",
+      "file": "17-orbitoad.png",
+      "tool": "built-in image_gen",
+      "transparent_background_requested": true,
+      "prompt": "Use case: compositing. Asset: EarthWild ORBITOAD mounted sprite preview sheet. Reference images1,2,3 are the exact Baby, Young and Adult Orbitoad. Images4,5 are exact boy/girl hero identities and costumes. Draw exactly6complete mounted pairs in3equalcolumns by2equalrows: columns Baby,Young,Adult left to right; top rowboy, bottom rowgirl. Transparent empty backdrop, no text, no titles, no borders, no scenery, no floor or ground shadows. Preserve actual Orbitoad design and three stages: cute round teal/green frog, white belly, orange/amber eyes, gold orbital ring with little planet/orb nodes floating around its head; Baby smallroundfrog, Young squatlargerfrog, Adult broaderbody with impressive goldorbitalhalo and extraornament/starlikeaccents matching3. Preserve relative growth differences, each sprite full inside its cell. Do not redesign into a horse, seat or vehicle. Make both heroes compact chibi sprites on the SAME crisp chunky pixel grid as the frog, consistent dark warm outlines, clear stepped pixel clusters and luminous upper-left highlights. Boy brown tousled hair, amber eyes, green/gold coat, cream scarf, brown satchel,navypants,brownboots. Girl brown braids with teal ties, green/gold tunic, coral capelet, cream scarf,brownsatchel,leggings,furcuffedboots. Each hero naturally sits astride the frog's broad rear shoulders/back just behind the head, with pelvis firmly supported by body, knees bent, nearleg/boot down near flank, farleg partly hidden behind frog. Riderhead,torso,knees all face the SAME direction as frog's face in each cell, never backward. Hands on upper shoulders, contactshadow where thighs meet frog, no hovering gap. Keep frogface, feet, halo and planets visible; do not sit on floatingring or planets and do not use ring as saddle. All6 feel individually drawn by onegameartist as coherent mount-and-rider units, no pasted-on smoothanimeperson. Keep stage-specific body silhouette/proportions and hero scale. No cropped hair,orbit,boots or frogfeet. True transparent alpha, no gradient,haze,smoke,glow backdrop.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/17-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/17-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/17-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "generatedSource": "/Users/charlesquinn/.codex/generated_images/01a2ce88-6d32-71f2-ba2c-5db1689dfd87/exec-fb4fb19d-adc9-43da-8c4e-7aab23f83785.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "combinations": 6
+      },
+      "qa": "Six combinations present. Small Baby, larger Young, ornate Adult frog/cape/halo retained. Riders are supported behind head and face forward with frogs. One Baby boy hand touches the ring while seat remains supported by frog body. Colored atmospheric halo remains; preview only.",
+      "status": "preview-only, not production game sprites",
+      "image": {
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "bytes": 2301794,
+        "alphaExtrema": [
+          0,
+          254
+        ]
+      }
+    },
+    {
+      "species": 18,
+      "name": "Aurorook",
+      "file": "18-aurorook.png",
+      "tool": "built-in image_gen",
+      "transparent_background_requested": true,
+      "prompt": "Use case: compositing. Asset: EarthWild AUROROOK mounted sprite preview sheet. Images1/2/3 show the exact game Baby/Young/Adult Aurorook, respectively. Images4/5 show boy/girl hero identity/costume. Make6isolated full mounted sprite pairs in a strict3column2row atlas: Baby/Young/Adult across, boy above,girl below. No text/labels, transparent empty background. Retain these exact stages: Baby a little teal/lavender bird with pink-white belly, little golden beak, feather crest and little wings; Young taller fluffy bird with tuft and longer feathered wings; Adult tall majestic blue/teal/purple aurora bird with big upward-curving wings, long layered pastel rainbow crest/feathers and gold decorative head trail. Preserve distinct silhouettes, stage proportions, colors and visible anatomy, not3sizes of same adult. Preserve original head direction in each stage; hero face,torso,knees MUST face same direction as that bird. Natural seated pose on the fleshy feathered back BEHIND neck and between wingroots, never sitting on wingtip or in midair. Pelvis/thigh visibly supported, bent knees, nearboot against flank, farleg partially occluded behind body/wingroot; hands gripping gently at shoulder feathers. Clear contact shadows join rider to bird with no transparent gap. Keep beak,face,crest,wings distinct and legible. Don't turn bird into a horse, add saddleplatform or change signature bodyform. Boy has brown tousled hair,amber eyes,green goldleaf coat,cream scarf,brownsatchel,navypants,brownboots. Girl brown braidedhair/tealties,green goldleaf tunic,coral capelet,cream scarf,brownsatchel,darkleggings,furcuffedboots. Both compact chibi, same chunky logical pixel grid and warm dark outline, upper-left highlight/colorclusters as monsters, crisp16bit game sprites not smooth anime cutouts. Match scale naturally and maintain growth differences, no giant child, hovering seat or dangling pelvis. All six full pairs inside cell with generous margins for towering wing/crest tips. No cropping, no scenery/floor/groundshadow, no atmosphere/gradient/haze, no invented text or extra figures.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/18-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/18-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/18-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "generatedSource": "/Users/charlesquinn/.codex/generated_images/01a2ce88-6d32-71f2-ba2c-5db1689dfd87/exec-e6231684-494b-467c-b7c9-4d5bc39b13d6.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "combinations": 6
+      },
+      "qa": "Six combinations present. Baby chick, Young fluffy bird and full spread-wing Adult differentiated; riders face right with birds, sit between wing roots with supported hips. Complete wing/crest/boot silhouettes fit cells. Colored atmospheric halo remains; preview only.",
+      "status": "preview-only, not production game sprites",
+      "image": {
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "bytes": 2479958,
+        "alphaExtrema": [
+          0,
+          254
+        ]
+      }
+    },
+    {
+      "species": 19,
+      "name": "Wishmane",
+      "file": "19-wishmane.png",
+      "tool": "built-in image_gen",
+      "transparent_background_requested": true,
+      "prompt": "Use case: compositing. Asset: EarthWild WISHMANE mounted sprite preview atlas. Reference images1,2,3 exact Baby,Young,Adult Wishmane. References4,5 hero boy/girl appearance. Draw exactly6full mounted pairs,3columns Baby/Young/Adult and2rows Boy/Girl. Isolated sprites on true transparent backdrop, no text,borders,labels or environment. Keep established actualgrowthforms: Baby chubby palecream/white magical pony with pink muzzle and cheeks,green curled forelock/mane,small hornnub/gold star charm and tiny hooves; Young slendercream pony with shortgoldhorn, softpinkgreen curly mane andtail; Adult elegantcreamunicorn withlonggoldhorn,pastelpinkgreen mane, gold stars/leg adornments matchingreference3. Keep relativeproportions/silhouette and baby clearlysmaller,youngintermediate,adultlarger. Eachstage's headhasdifferent angle: ensure rider face,torso,knees align forward with that exactmount in eachcell, neverbackwards. Hero sits astride actual back betweenwithersandhips, pelvis/thighs onback with visiblecontact shadow; nearlegbentbootdownflank,farthighpartlyhidden; hands supported atshoulders/mane. Nohoveringgap, standingrider, impossiblelegs orpastedonhuman. Preserve face,horn,mane,tail andhoofanatomyuncropped. Boy compact chibi tousledbrownhair,ambereyes,green/goldleafcoat,creamscarf,brownsatchel,navytrousers,brownboots. Girlcompactchibi brownbraids,tealties,green/goldtunic,coralcapelet,creamscarf,brownsatchel,darkleggings,furcuffedboots. Both andmonsters share ONE chunkylogicalpixelgrid,darkwarmoutlineweight,upperlefthighlights andreadableclusteredshading; true16bitgamestyle,notsmoothanimecutout. Nativeframeintent96x128logicalpixelsperpair,enlargedcleanly. Generousmarginsbetweenall6pairssotheyneveroverlap. Nofloor,castgroundshadow,haze,gradient,smoke,glowbackground orinventedobjects.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/19-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/19-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/19-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "generatedSource": "/Users/charlesquinn/.codex/generated_images/01a2ce88-6d32-71f2-ba2c-5db1689dfd87/exec-926cc942-8928-4e35-b549-21ce8a6eccb4.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "combinations": 6
+      },
+      "qa": "Six combinations present. Baby small horn nub, Young short horn, Adult long horn and star adornments distinguished. Riders sit astride back, lower leg rests against flank and face aligns with each mount's forward three-quarter direction. Colored atmospheric halo remains; preview only.",
+      "status": "preview-only, not production game sprites",
+      "image": {
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "bytes": 2346800,
+        "alphaExtrema": [
+          0,
+          254
+        ]
+      }
+    },
+    {
+      "species": 21,
+      "name": "Silverdrop",
+      "file": "21-silverdrop.png",
+      "tool": "built-in image_gen",
+      "transparent_background_requested": true,
+      "prompt": "Use case: compositing. Asset: EarthWild SILVERDROP mounted sprite preview sheet. Image1 Baby Silverdrop,2 Young Silverdrop,3 Adult Silverdrop are EXACT actual monster identities;4boy and5girl exacthero references. Draw sixseparate coherentmountedpairs, equal3columns Baby/Young/Adult across,2rows boythen girl. True transparentalpha,no labels/text,borders,scenery,ground,haze. Preserve ONLY SILVER/PEWTER reflective jellycolors, pale bluegray highlights, darkoutline, bigblackeyes, pinkcheeks, smilingmouth and scallopedfootbase. Babyteardropslime with pointedtip,Youngrounder silverbody with2leafsilversprout,Adultbroadersilverbodywithsilverthreeprongcrown/tip. Do NOTrecolor to green or invent goldarmor. Preserve eachstage silhouette andproportions, baby clearlysmaller; noimpossibleanatomyadded. Eachcompactchibihero sits astride supported rear portion of softgel dome just BEHIND the spike/sprout/crown, whichremainsvisible infront/alongside rider. Theirpelvis/thighs REST incontactwithbody, naturalbentknees withnearbootdownflank andfarlegpartlyhiddenbehindbody, hands restingondomeforward. No sittingONTOP ofsharp crown/spike,noimpaling, nofloating gap, pastedseparatehuman, longdanglingunsupportedpelvis. Smallpixelcontactshadow andgentlegelcompressionconveyweightwithoutchangingoverallmonstershape. Bothhero bodyandfacealignedwithslime's forwardview notbackward. Boytousledbrownhair,ambereyes,green goldleafcoat,cream scarf,brown satchel,navy trousers,brownboots. Girl brownbraids/tealties, green goldleaftunic,coralcapelet,creamscarf,brownsatchel,darkleggings,furcuffedboots. Matchmonster's detailed16bitPIXELART: consistent chunky logicalpixelgrid, crispsteppededges,warmdarkoutline,upperlefthighlights, readablecolorclusters,not smoothanimeillustration. Keepfullherohead,boots,sprout,crownandbase visible,generouscellmargins,nooverlaps. Exactly6pairs,noextracharacters.",
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/21-normal-1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/21-normal-2.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/21-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "generatedSource": "/Users/charlesquinn/.codex/generated_images/01a2ce88-6d32-71f2-ba2c-5db1689dfd87/exec-01102599-d02b-4cf6-aaa1-6fb5c514f51b.png",
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "combinations": 6
+      },
+      "qa": "Six combinations present. Baby teardrop, Young two-leaf sprout, Adult silver crown distinct and silver palette preserved. Rider sits behind spike/crown with knees at flank, not on sharp points; both face front with slime. Colored atmospheric halo remains; preview only.",
+      "status": "preview-only, not production game sprites",
+      "image": {
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "bytes": 2168784,
+        "alphaExtrema": [
+          0,
+          254
+        ]
+      }
+    }
+  ]
+}

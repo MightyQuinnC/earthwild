@@ -13,6 +13,9 @@ def game_inputs():
     for directory in ['core','runtime','ui','web','board']:
         paths.extend(p for p in (FW/directory).iterdir() if p.is_file() and p.suffix in ('.cpp','.hpp','.h','.inc','.html','.js'))
     paths.extend(p for p in (FW/'ui/generated').iterdir() if p.suffix in ('.cpp','.h','.inc'))
+    paths.extend(p for p in (ROOT/'assets/players/mounted-v3').rglob('*') if p.is_file())
+    paths.extend(p for p in (FW/'ui/generated').iterdir() if p.is_file() and p.suffix in ('.hpp','.json'))
+    paths.extend(p for p in (FW/'ui/tools').glob('*mounted*') if p.is_file())
     return {str(p.relative_to(ROOT)):digest(p) for p in sorted(set(paths))}
 def game_digest():return hashlib.sha256(json.dumps(game_inputs(),sort_keys=True).encode()).hexdigest()
 def validate_screenshots():

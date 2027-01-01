@@ -1,0 +1,643 @@
+{
+  "schema": 1,
+  "status": "approved-source-masters-for-integration",
+  "tool": "built-in image_gen",
+  "species": 20,
+  "sheets": 21,
+  "poses": 126,
+  "notes": [
+    "Source PNG bytes are copied unchanged; no procedural art/background/alpha editing.",
+    "20 original masters already have genuine alpha; visible brown in tool previews is invisible RGB.",
+    "Only Cogglefin v3 had actual fog in alpha. One built-in background-extraction call produced v4 with clean transparency.",
+    "Native conversion, body scale/baseline alignment, mood handling and production release require separate verification."
+  ],
+  "masterAssets": [
+    {
+      "species": 2,
+      "name": "Mossmellow",
+      "form": "",
+      "path": "02-mossmellow.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "b3a7dd2b969bab8d713e1427231af324c46fd84098136e528538959f18d7ead5",
+      "alphaZeroPercent": 59.063212076822914,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 3,
+      "name": "Bellibloom",
+      "form": "",
+      "path": "03-bellibloom.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "a05f496f7c74c9bc72eab987b9df5734c9bd198e04ad4e259e8cd818288d0a35",
+      "alphaZeroPercent": 62.08521525065104,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 4,
+      "name": "Bramblebuck",
+      "form": "",
+      "path": "04-bramblebuck.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "3e79251626ef113885297fb9d49ca83b0a04e82e9b32e3d49295652fd6647686",
+      "alphaZeroPercent": 54.30564880371094,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 5,
+      "name": "Wickwyrm",
+      "form": "",
+      "path": "05-wickwyrm.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "e7077600f8ed8e203ebb34a1dd6dda5a667d8ee8682efca328bc1ca2405402df",
+      "alphaZeroPercent": 53.405443827311196,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 6,
+      "name": "Coalcoat",
+      "form": "",
+      "path": "06-coalcoat.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "440fab139bb7f092ac9b051645f29b164c025110cf9baaa2d408baf8225f7f2e",
+      "alphaZeroPercent": 54.749552408854164,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 7,
+      "name": "Kilnram",
+      "form": "",
+      "path": "07-kilnram.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "7e891d4ba793c677d8910881902195493544c8c756cad118ce5d44554dfcebb2",
+      "alphaZeroPercent": 58.93389383951823,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 8,
+      "name": "Abacrab",
+      "form": "",
+      "path": "08-abacrab.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "alphaZeroPercent": 48.07586669921875,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 9,
+      "name": "Bytebat",
+      "form": "",
+      "path": "09-bytebat.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "alphaZeroPercent": 39.57907358805338,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 10,
+      "name": "Socktopus",
+      "form": "",
+      "path": "10-socktopus.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "alphaZeroPercent": 49.40948486328125,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 11,
+      "name": "Turnipunk",
+      "form": "",
+      "path": "11-turnipunk.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "alphaZeroPercent": 58.27929178873698,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 12,
+      "name": "Jellyjester",
+      "form": "",
+      "path": "12-jellyjester.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "1b53a1f9aacf0e41a1556e147c70741c855bf2ba3b753ffad4e67b11afc07816",
+      "alphaZeroPercent": 48.1499989827474,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 13,
+      "name": "Lanternoodle",
+      "form": "",
+      "path": "13-lanternoodle.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "alphaZeroPercent": 34.5709482828776,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 14,
+      "name": "Cogglefin",
+      "form": "",
+      "path": "14-cogglefin-direction-v4-alpha.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "cf2a0d06d0896041a0145f98e84aa86703aa09adb191b02a44a76c00e5c2ef2c",
+      "approvedPreviewPath": "14-cogglefin-direction-v3.png",
+      "approvedPreviewSha256": "ac8f5f3532eeb9edd24fd151040241083bfb6ff5d0a6d0b8d8896531ffe68567",
+      "productionChange": "Built-in background extraction only; correct Baby/Young-right, Adult-left orientation preserved.",
+      "alphaZeroPercent": 54.39414978027344,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 15,
+      "name": "Hushmallow",
+      "form": "",
+      "path": "15-hushmallow.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "85aac0d49b2bf2a2f899473e23c9fcf39c0403ba0a4117d94a81fe2074914388",
+      "alphaZeroPercent": 63.160387674967446,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 16,
+      "name": "Prismantler",
+      "form": "",
+      "path": "16-prismantler.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "a40aafb721cc2a58049383a4ff6c8108a8fad2411a5a1db39daaf109125eaed3",
+      "alphaZeroPercent": 55.16382853190104,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 17,
+      "name": "Orbitoad",
+      "form": "",
+      "path": "17-orbitoad.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "cbd5415d5aa176740718b411afb40a51ff5f1f9e9d510eb7aa2e46b328debb14",
+      "alphaZeroPercent": 46.30502065022787,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 18,
+      "name": "Aurorook",
+      "form": "",
+      "path": "18-aurorook.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "c0b233fef089b61211f44c599dc858e7dee17fc893102e3faeeb3e7eeb119623",
+      "alphaZeroPercent": 52.62228647867838,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 19,
+      "name": "Wishmane",
+      "form": "",
+      "path": "19-wishmane.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "2bcc8aaa635ddd40d731a301745acddda23285ef36f781bfd41a842c291b5767",
+      "alphaZeroPercent": 58.535003662109375,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 20,
+      "name": "Nythera",
+      "form": "Female",
+      "path": "20-nythera-female.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "eaad5bef6b4b6789d2b1ebde223a665205695c5b036b33bdc50e4cd568523d1d",
+      "alphaZeroPercent": 37.180074055989586,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 20,
+      "name": "Nythera",
+      "form": "Male",
+      "path": "20-nythera-male.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "77c272777d6c1b98778dcddf2c8b7572ea6c4f55b936c4b7f6d55ba9ff147e0e",
+      "alphaZeroPercent": 56.15380605061849,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    },
+    {
+      "species": 21,
+      "name": "Silverdrop",
+      "form": "",
+      "path": "21-silverdrop.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "7a785f27930aa0469dea81596e88c8490c6cd98fe4bf80634fd21f179716b19c",
+      "alphaZeroPercent": 51.522509256998696,
+      "layout": {
+        "columns": [
+          "Baby",
+          "Young",
+          "Adult"
+        ],
+        "rows": [
+          "Boy",
+          "Girl"
+        ],
+        "nominalCell": [
+          512,
+          512
+        ],
+        "cropRule": "Nominal cell centers identify each complete pose; do not clip at cell boundaries. Resolve connected sprite components across nominal seams."
+      }
+    }
+  ],
+  "frameOverrides": [
+    {
+      "species": 12,
+      "form": "",
+      "stage": 1,
+      "avatars": [
+        "Boy",
+        "Girl"
+      ],
+      "path": "12-jellyjester-compact-baby-v2.png",
+      "sha256": "6296d9148cbf3b9dabe93ff1aaf47e2c9d561fcfcb8df6492c6052e081c08c88",
+      "purpose": "Compact Baby riders to fit the actual watch scene; four Young/Adult native frames retain their original master",
+      "provenance": "provenance/jellyjester-baby-compact-prompt.json"
+    }
+  ]
+}

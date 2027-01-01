@@ -1,0 +1,111 @@
+[
+  {
+    "species": 2,
+    "name": "Mossmellow",
+    "path": "02-mossmellow.png",
+    "references": [
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/02-normal-1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/02-normal-2.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/02-normal-3.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+    ],
+    "prompt": "Use case: compositing. Asset type: EarthWild pixel-art mounted character sprite atlas, preview only. Make exactly SIX isolated full mounted sprites in a precise regular 3-column by 2-row atlas on truly transparent alpha background, generous clear gutters. TOP ROW boy riding Baby Mossmellow, boy riding Young Mossmellow, boy riding Adult Mossmellow. BOTTOM ROW girl riding Baby Mossmellow, girl riding Young Mossmellow, girl riding Adult Mossmellow. No text, labels, grids, lines or background. Input images 1,2,3 are the EXACT Baby, Young and Adult Mossmellow body/identity references respectively. Preserve their differences, relative body sizes, mossy sheep shape, floppy ears, red spotted mushroom horns, cream face, flowers, tiny hooves and expressions. Do not invent new growth designs or replace mushroom horns. Images 4 and5 are boy/girl identity and costume references. One cohesive mounted sprite with shared chunky pixel clusters, warm dark outline, upper-left lighting and chibi proportion, not smooth anime art pasted onto a monster. Boy: brown tousled hair, amber eyes, green coat/gold details, cream scarf, satchel, navy trousers, brown boots. Girl: auburn/brown short braids with teal ties, amber eyes, green tunic, coral capelet, cream scarf, brown satchel/leggings/fur-cuffed boots. Each rider compact and sized appropriately for the actual creature. For this sheep mount seat pelvis low and firmly on its woolly BACK behind the head, hips physically contacting moss, knees bent astride body, near boot down near flank, far leg partially hidden behind body; hands rest on fleece near shoulders. Mushroom horns remain clear at sides; no sitting on horns or face. Contact shadows at seat and legs, no floating gap, no standing or pasted-on rider. Same true16-bit crisp stepped pixel-art grid throughout human and monster. Keep the monster face and defining details visible. Match stage-specific reference silhouettes, do not enlarge baby into adult to fit. Full hero heads, feet, horns and body in each cell with ample padding. Each cell contains exactly one hero on one monster, six pairs total. Detailed polished coherent game sprite art, no scenery or floor shadow.",
+    "tool": "built-in image_gen",
+    "transparent_background": true,
+    "revisions": [
+      {
+        "prompt": "Use case: background-extraction. Edit target Image1. REMOVE ONLY the entire warm brown smoky glow/background from the six mounted EarthWild sprites and replace it with genuinely fully transparent alpha. Preserve all SIX mounted pairs exactly, including their poses, distinct Baby/Young/Adult shapes, boy/girl features, full bodies, warm pixel cluster colors, outline and seating contacts. Cut precisely at outer dark sprite outlines, with crisp pixel edges. No semitransparent brown haze, no gradient, no scenery, no black rectangle, no checkerboard painted into image. Keep the regular3columns2rows arrangement, same framing and spacing. This is a transparent sprite atlas, not a presentation poster. No other edits, no text.",
+        "path": "02-mossmellow-alpha-v2.png",
+        "tool": "built-in image_gen"
+      }
+    ],
+    "qa": "Six complete mounted pairs. Both heroes seated on wool behind head, near leg and hand support visible, far legs occluded, forward matching monster orientation. Baby/young/adult retained. Original and revision include translucent warm haze; alpha-only revision did not reliably remove it. Preview art, not firmware-integrated.",
+    "selectedPath": "02-mossmellow.png"
+  },
+  {
+    "species": 3,
+    "name": "Bellibloom",
+    "path": "03-bellibloom.png",
+    "selectedPath": "03-bellibloom.png",
+    "references": [
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/03-normal-1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/03-normal-2.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/03-normal-3.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+    ],
+    "prompt": "Use case: compositing. Asset type: EarthWild mounted pixel-art preview atlas. Exactly SIX isolated mounted hero-and-monster pairs arranged regular3columns2rows. Top row BOY riding Baby, Young, Adult Bellibloom respectively. Bottom row GIRL riding Baby, Young, Adult Bellibloom respectively. Image1 is exact BABY pink flower-bell sprite with round pink bud head, one small leaf and small gold bell; Image2 is exact YOUNG with its pink flower face, green leaves, arcing stem and pale bell flower; Image3 is exact ADULT with broader pink petals, goldbell, trailing vines and pale flowers. Keep these body silhouettes, stage distinctions, relative proportions and signature details. Images4/5 are boy/girl identity and costume references. Match their brown hair, amber eyes, green/gold clothes, cream scarf and satchels; boy navy trousers, girl short braids/teal ties, coral capelet, brown leggings/boots. Redraw both into one coherent genuine16-bit chibi pixel-art style, crisp stepped pixels and clustered shading, warm dark outline, same logical pixel scale throughout, no smooth fine anime cutout pasted onto a sprite. Each hero sits firmly against Bellibloom's upper leafy BACK behind its face, low pelvis physically supported in the leaf cluster, compact astride bent knees, near boot down near side, far leg hidden behind plant body, hands on foliage for balance. No sitting on thin flower stalk or bell. No unsupported floating hero and no gap at seat; clear contact shadows and correct front/rear occlusion. Monster face, flower and bell remain visible. Keep actual plant shape, do not make it quadruped or invent saddle/horse body. Each of6cells contains exactly1hero and1correctstage monster, full heads and plant stems/tendrils inside cell; keep ample transparent gutters. True transparent alpha backdrop with no haze, halo, scenery, ground, text, borders or labels. Baby smaller and simpler than Young, Adult biggest and ornate.",
+    "tool": "built-in image_gen",
+    "transparent_background": true,
+    "qa": "Six complete pairs with stage-specific bud/flower growth. Seat supported on leafy body immediately behind flower face, hands in contact, forward matching frontal monster orientation. Warm translucent haze remains preview-only."
+  },
+  {
+    "species": 4,
+    "name": "Bramblebuck",
+    "path": "04-bramblebuck.png",
+    "selectedPath": "04-bramblebuck.png",
+    "references": [
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-2.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+    ],
+    "prompt": "Use case: compositing. Asset type: EarthWild mounted pixel-art preview atlas. Exactly SIX full hero/monster pairs on a regular3-column2-row atlas, ample transparent gutters and NO labels. Top row BOY riding Baby, Young, Adult Bramblebuck respectively, bottom row GIRL riding same respective stages. Input images1/2/3 are exact Baby/Young/Adult Bramblebuck references. Preserve each stage's small brown deer body, face direction, ears, antlers, leafy green collar/mane, legs and tail; Baby rounder frontal3/4, Young and Adult face LEFT with their body extending RIGHT. Adult has larger branching thorny antlers and leafy tail. Do NOT swap stages or replace baby with miniadult. Images4/5 define boy/girl heroes: brown hair/amber eyes, green and gold outfit, cream scarf and brown satchel. Boy navy trousers; Girl short auburn braids/teal ties, coral capelet, brown leggings and boots. Both heroes in SAME crisp16-bit chibi pixel-art medium as monster, warm dark outlines, consistent pixel-size clusters, upper-left light. No smooth anime layer pasted onto animal. Each rider sits low astride the deer's ACTUAL BACK just behind neck/withers, hips pressed to back with visible contact shadow, near leg bent down near flank and far leg hidden behind, hands forward near shoulders. Face and torso pointed toward MONSTER'S HEAD in EACH cell; Young/Adult rider nose, knees and boots point LEFT, never backwards over rump. Baby follows its head direction. Preserve original antlers and don't sit on or cover them. Full mount anatomy legs and tail visible, preserve relative stagebody sizes; compact proportional hero never oversize. No saddle additions, floating hero, seat gap, extra limbs or standing poses. Transparent alpha background: NO brown glow/haze, no floor/cast shadow/scenery, no text/borders.6 complete distinct coherent mounted sprites.",
+    "tool": "built-in image_gen",
+    "transparent_background": true,
+    "qa": "Six complete pairs, Baby round/Young antlers/Adult branching antlers retained; seat astride actual deer back, supported hands, bent knee and boot down flank. Facing matches head for all stages, including Baby frontal3/4. Warm translucent haze remains preview-only."
+  },
+  {
+    "species": 5,
+    "name": "Wickwyrm",
+    "path": "05-wickwyrm.png",
+    "selectedPath": "05-wickwyrm.png",
+    "references": [
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/05-normal-1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/05-normal-2.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/05-normal-3.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+    ],
+    "prompt": "Use case: compositing. Asset type: EarthWild mounted pixel-art atlas. Exactly SIX complete isolated mounted pairs, regular3columns2rows, no labels. Top row boy riding BABY, YOUNG, ADULT Wickwyrm respectively; bottom row girl riding these same3stages. Images1,2,3 are exact stage/body references: a cream melted-wax candle dragon with orange flame on top of head, tiny Baby lowround with a small curled tail, Young taller with small gold wings, Adult larger with broader gold wings and curled tail. Preserve all3 distinct shapes, cream wax texture, dark eyes, head flame and growth-relative scale. Images4/5 define heroes: brown hair amber eyes, green/gold outfit cream scarf satchel; boy navy trousers, girl auburn braids teal ties coral capelet brown leggings/boots. Compact chibi human drawn on SAME crisp16-bit pixel grid as monster, warm dark contour clusters and upper-left light. Seat rider firmly astride rounded BACK behind neck BETWEEN the wing roots, with pelvis contacting wax back, one bent near leg down side and far leg occluded BEHIND creature. Hands supported on shoulders either side of neck, not grasping flame. Flame remains fully visible in FRONT of rider at head, never sit on flame/head or place flame through rider. Rider torso, face, knees and boots orient toward monster head, not backwards toward tail. No floating seat or pasted-on rider, contact shadows connect bodies, human/monster share same art style. All6 pairs fullbody with headflame, wings and tails inside cell and ample transparent margins. True transparent alpha background no brown haze/halo, no scenery, floor shadows, text, grids or panels. Distinct Baby/Young/Adult faithfully matched to inputs, one hero and one monster per cell.",
+    "tool": "built-in image_gen",
+    "transparent_background": true,
+    "qa": "Six complete pairs. Candle flame stays in front of hero, actual back/wings support rider, no sitting on flame, bent knee/contact visible, matching forward orientation. Stage wings/tallness and curled tail retained; warm haze preview-only."
+  },
+  {
+    "species": 6,
+    "name": "Coalcoat",
+    "path": "06-coalcoat.png",
+    "selectedPath": "06-coalcoat.png",
+    "references": [
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/06-normal-1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/06-normal-2.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/06-normal-3.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+    ],
+    "prompt": "Use case: compositing. Asset type: EarthWild mounted pixel-art preview atlas. Make exactly SIX full mounted hero-monster pairs arranged3columns2rows on transparent alpha backdrop. TOP row Boy riding Baby,Young,Adult Coalcoat; BOTTOM row Girl riding same respective stages. Input images1,2,3 exact Coalcoat stage references: cute charcoal-grey soot fox with large triangular ears, gold eyes, warm ember orange spots in fur, dark fluffy coat and large grey curled plume tail. Baby round compact frontal face, Young taller frontal with larger tail, Adult taller sleek fox slightleftfront head and big plume tail toRIGHT. Preserve exact distinctive fox identity and stage silhouettes; no wolf/horse replacement and don't inflate baby into adult. Images4/5 hero costume/identity: brown hair amber eyes, green coat with gold leaf detail, cream scarf, brown satchel; boy navy trousers brown boots, girl auburn short braids withteal ties coral capelet brown leggings and fur boots. One unified crisp16-bit chibi pixel-art rendering, consistent chunky square clusters, warm dark outline and upper-left highlights shared by hero and fox. For each pose the compact rider sits physically supported LOW astride the fox's actual upper BACK behind shoulders, pelvis contact in fur, bent knee and near boot down near flank, far leg BEHIND body, hands resting just behind neck. Rider faces same travel direction as fox HEAD, not toward plume tail. Keep Coalcoat face, both ears, feet and fluffy plume tail visible. No sitting on face/ears or tail, no floating gap, no sticker overlay; believable occlusion and soft pixel contact shadow bind seat to fur. Full figures in each cell with ample margins/gutters and no cropped anatomy. True transparent alpha only, no brown haze/halo, scenery, cast shadow, text, borders or extra characters.",
+    "tool": "built-in image_gen",
+    "transparent_background": true,
+    "qa": "Six complete pairs, Coalcoat stage scale/plume distinction retained, both heroes low astride back with hands supported and near leg down flank, matching head direction throughout. Warm translucent haze remains preview-only."
+  },
+  {
+    "species": 7,
+    "name": "Kilnram",
+    "path": "07-kilnram.png",
+    "selectedPath": "07-kilnram.png",
+    "references": [
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/07-normal-1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/07-normal-2.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/07-normal-3.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-boy-anime-v1.png",
+      "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/dist/assets/pixel/player-girl-anime-v1.png"
+    ],
+    "prompt": "Use case: compositing. Asset type: EarthWild mounted pixel-art preview atlas. Make exactly SIX isolated full mounted pairs in regular3columns2rows, generous transparent gutters. Toprow Boy riding Baby,Young,Adult Kilnram respectively; bottomrow Girl riding those stages. Images1,2,3 are actual Kilnram Baby/Young/Adult body references, keep stage-specific differences. Cute cream-and-gold woolly ram with shiny jade/green and brass curled horns, bronze hooves, warm pink cheeks, glowing orange kiln/furnace opening in belly and curling fleece patterns. Baby small head and hornbuds, Young larger curled green horns, Adult broad ornate horns and curliest fleece. Preserve identity palette, exact furnace belly, hornstage silhouettes and body proportions, do not make it generic sheep. Images4/5 hero identity/costume refs. Boy: tousled brown hair, amber eyes, green/gold coat cream scarf satchel navy pants brown boots. Girl: auburn braids teal ties, green/gold tunic coral capelet cream scarf satchel brownleggings/furboots. Draw both riders and monsters as SAME crisp genuine16-bit chibi pixel art, shared logicalpixel grid, darkwarm outlines and clustered shading, upperleft highlights; no smooth fineanime cutout/sticker overlay. Each rider sits low firmly ASTRIDE woollyBACK immediately behind neck/horns. Pelvis supported in wool, near bent knee and boot down flank, far leg hidden behind ram, hands supported on shoulderfleece rather than furnace or horns. Clear seat contact shadows and proper occlusion. Monster head/face stays in front of hero and furnace opening remains fully visible lowerfront. Rider torso, nose, knees and boots face FORWARD same as ram's head, never backwards. Do not perch rider on horns or face. Full heroheads boots, horns, ramlegs fit inside eachcell with padding, six complete pairs total. Truly transparent alpha background no haze/glow/scenery/floor, no labels/text/grid or border. Keep Baby smaller, Young intermediate, Adult largest, without changing actual form just to make seat.",
+    "tool": "built-in image_gen",
+    "transparent_background": true,
+    "qa": "Six complete pairs, Baby hornbuds/Young greenhorns/Adult ornate curledhorns retained. Riders sit low behind head/horns with supported hands, near leg down fleece and far leg hidden. Furnace stays clear. Matching forward orientation. Warm haze remains preview-only."
+  }
+]

@@ -1,0 +1,7043 @@
+{
+  "schema": 1,
+  "method": "Original RGBA bytes are unchanged. Read-only alpha histograms and cell/seam bounds. Temporary QA composites use normal alpha compositing over neutral grey. No background masking/removal or alpha thresholding is applied to source masters.",
+  "sheets": 21,
+  "poses": 126,
+  "records": [
+    {
+      "species": 2,
+      "form": "",
+      "path": "02-mossmellow.png",
+      "sha256": "b3a7dd2b969bab8d713e1427231af324c46fd84098136e528538959f18d7ead5",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 59.063212076822914,
+        "below16_percent": 63.86858622233073,
+        "at_least128_percent": 35.42550404866537
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            153,
+            27,
+            421,
+            465
+          ],
+          "alpha128_bounds": [
+            154,
+            28,
+            420,
+            465
+          ],
+          "margins": [
+            153,
+            27,
+            91,
+            47
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 65.36750793457031,
+            "below16_percent": 69.94438171386719,
+            "at_least128_percent": 29.448318481445312
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            86,
+            22,
+            389,
+            468
+          ],
+          "alpha128_bounds": [
+            86,
+            23,
+            388,
+            467
+          ],
+          "margins": [
+            86,
+            22,
+            123,
+            44
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 61.39068603515625,
+            "below16_percent": 66.53976440429688,
+            "at_least128_percent": 32.833099365234375
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            38,
+            8,
+            386,
+            512
+          ],
+          "alpha128_bounds": [
+            39,
+            9,
+            385,
+            512
+          ],
+          "margins": [
+            38,
+            8,
+            126,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 55.44166564941406,
+            "below16_percent": 61.03172302246094,
+            "at_least128_percent": 38.28887939453125
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            155,
+            15,
+            424,
+            474
+          ],
+          "alpha128_bounds": [
+            156,
+            15,
+            423,
+            474
+          ],
+          "margins": [
+            155,
+            15,
+            88,
+            38
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 63.40446472167969,
+            "below16_percent": 66.99867248535156,
+            "at_least128_percent": 32.27500915527344
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            85,
+            8,
+            396,
+            476
+          ],
+          "alpha128_bounds": [
+            86,
+            9,
+            395,
+            475
+          ],
+          "margins": [
+            85,
+            8,
+            116,
+            36
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 57.6629638671875,
+            "below16_percent": 62.60261535644531,
+            "at_least128_percent": 36.62681579589844
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            39,
+            0,
+            395,
+            480
+          ],
+          "alpha128_bounds": [
+            39,
+            0,
+            395,
+            480
+          ],
+          "margins": [
+            39,
+            0,
+            117,
+            32
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 51.11198425292969,
+            "below16_percent": 56.0943603515625,
+            "at_least128_percent": 43.080902099609375
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 94.384765625,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 98.27473958333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.15364583333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.560546875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 97.94921875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              251
+            ],
+            "zero_percent": 93.9453125,
+            "below16_percent": 96.435546875,
+            "at_least128_percent": 3.369140625
+          }
+        }
+      ]
+    },
+    {
+      "species": 3,
+      "form": "",
+      "path": "03-bellibloom.png",
+      "sha256": "a05f496f7c74c9bc72eab987b9df5734c9bd198e04ad4e259e8cd818288d0a35",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 62.08521525065104,
+        "below16_percent": 65.38251241048177,
+        "at_least128_percent": 33.84049733479818
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            146,
+            13,
+            381,
+            467
+          ],
+          "alpha128_bounds": [
+            147,
+            14,
+            381,
+            466
+          ],
+          "margins": [
+            146,
+            13,
+            131,
+            45
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 70.22361755371094,
+            "below16_percent": 72.60932922363281,
+            "at_least128_percent": 26.836776733398438
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            96,
+            12,
+            399,
+            512
+          ],
+          "alpha128_bounds": [
+            96,
+            13,
+            398,
+            512
+          ],
+          "margins": [
+            96,
+            12,
+            113,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 63.64326477050781,
+            "below16_percent": 66.79191589355469,
+            "at_least128_percent": 32.450103759765625
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            35,
+            9,
+            391,
+            512
+          ],
+          "alpha128_bounds": [
+            35,
+            10,
+            390,
+            512
+          ],
+          "margins": [
+            35,
+            9,
+            121,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 55.24787902832031,
+            "below16_percent": 59.145355224609375,
+            "at_least128_percent": 39.965057373046875
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            157,
+            0,
+            385,
+            468
+          ],
+          "alpha128_bounds": [
+            158,
+            1,
+            384,
+            467
+          ],
+          "margins": [
+            157,
+            0,
+            127,
+            44
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 69.28291320800781,
+            "below16_percent": 71.86126708984375,
+            "at_least128_percent": 27.495956420898438
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            97,
+            0,
+            398,
+            470
+          ],
+          "alpha128_bounds": [
+            97,
+            0,
+            398,
+            469
+          ],
+          "margins": [
+            97,
+            0,
+            114,
+            42
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 62.293243408203125,
+            "below16_percent": 65.59944152832031,
+            "at_least128_percent": 33.5968017578125
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            29,
+            0,
+            396,
+            480
+          ],
+          "alpha128_bounds": [
+            30,
+            0,
+            395,
+            480
+          ],
+          "margins": [
+            29,
+            0,
+            116,
+            32
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 51.82037353515625,
+            "below16_percent": 56.28776550292969,
+            "at_least128_percent": 42.69828796386719
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.609375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              2
+            ],
+            "zero_percent": 98.66536458333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.9755859375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.951171875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 90.34830729166667,
+            "below16_percent": 92.041015625,
+            "at_least128_percent": 7.291666666666667
+          }
+        }
+      ]
+    },
+    {
+      "species": 4,
+      "form": "",
+      "path": "04-bramblebuck.png",
+      "sha256": "3e79251626ef113885297fb9d49ca83b0a04e82e9b32e3d49295652fd6647686",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 54.30564880371094,
+        "below16_percent": 63.39003245035807,
+        "at_least128_percent": 35.392443339029946
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            85,
+            79,
+            399,
+            473
+          ],
+          "alpha128_bounds": [
+            86,
+            80,
+            398,
+            472
+          ],
+          "margins": [
+            85,
+            79,
+            113,
+            39
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 63.86871337890625,
+            "below16_percent": 70.3216552734375,
+            "at_least128_percent": 28.91387939453125
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            31,
+            67,
+            382,
+            478
+          ],
+          "alpha128_bounds": [
+            32,
+            68,
+            381,
+            477
+          ],
+          "margins": [
+            31,
+            67,
+            130,
+            34
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 56.93855285644531,
+            "below16_percent": 64.68620300292969,
+            "at_least128_percent": 34.241485595703125
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            10,
+            15,
+            425,
+            485
+          ],
+          "alpha128_bounds": [
+            12,
+            16,
+            424,
+            484
+          ],
+          "margins": [
+            10,
+            15,
+            87,
+            27
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 43.38951110839844,
+            "below16_percent": 56.09855651855469,
+            "at_least128_percent": 42.18482971191406
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            84,
+            68,
+            410,
+            466
+          ],
+          "alpha128_bounds": [
+            86,
+            69,
+            409,
+            465
+          ],
+          "margins": [
+            84,
+            68,
+            102,
+            46
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 62.47596740722656,
+            "below16_percent": 69.32716369628906,
+            "at_least128_percent": 29.837799072265625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            31,
+            61,
+            382,
+            471
+          ],
+          "alpha128_bounds": [
+            32,
+            61,
+            382,
+            470
+          ],
+          "margins": [
+            31,
+            61,
+            130,
+            41
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 55.61065673828125,
+            "below16_percent": 64.31541442871094,
+            "at_least128_percent": 34.568023681640625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            11,
+            6,
+            425,
+            479
+          ],
+          "alpha128_bounds": [
+            11,
+            7,
+            424,
+            478
+          ],
+          "margins": [
+            11,
+            6,
+            87,
+            33
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 43.55049133300781,
+            "below16_percent": 55.59120178222656,
+            "at_least128_percent": 42.608642578125
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 93.115234375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.90234375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.96744791666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 94.98697916666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 94.7998046875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              2
+            ],
+            "zero_percent": 96.2890625,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 92.88736979166667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "species": 5,
+      "form": "",
+      "path": "05-wickwyrm.png",
+      "sha256": "e7077600f8ed8e203ebb34a1dd6dda5a667d8ee8682efca328bc1ca2405402df",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 53.405443827311196,
+        "below16_percent": 58.74608357747396,
+        "at_least128_percent": 40.237108866373696
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            106,
+            51,
+            423,
+            476
+          ],
+          "alpha128_bounds": [
+            107,
+            52,
+            422,
+            474
+          ],
+          "margins": [
+            106,
+            51,
+            89,
+            36
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 62.517547607421875,
+            "below16_percent": 66.56684875488281,
+            "at_least128_percent": 32.71026611328125
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            39,
+            37,
+            512,
+            471
+          ],
+          "alpha128_bounds": [
+            40,
+            38,
+            512,
+            470
+          ],
+          "margins": [
+            39,
+            37,
+            0,
+            41
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 56.259918212890625,
+            "below16_percent": 61.80534362792969,
+            "at_least128_percent": 37.24861145019531
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            11,
+            414,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            12,
+            413,
+            512
+          ],
+          "margins": [
+            0,
+            11,
+            98,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 46.65336608886719,
+            "below16_percent": 52.88047790527344,
+            "at_least128_percent": 45.853424072265625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            101,
+            24,
+            429,
+            464
+          ],
+          "alpha128_bounds": [
+            102,
+            25,
+            428,
+            464
+          ],
+          "margins": [
+            101,
+            24,
+            83,
+            48
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 60.25962829589844,
+            "below16_percent": 64.4317626953125,
+            "at_least128_percent": 34.787750244140625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            38,
+            12,
+            512,
+            465
+          ],
+          "alpha128_bounds": [
+            39,
+            13,
+            512,
+            464
+          ],
+          "margins": [
+            38,
+            12,
+            0,
+            47
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 53.47099304199219,
+            "below16_percent": 58.93592834472656,
+            "at_least128_percent": 40.039825439453125
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            430,
+            467
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            430,
+            466
+          ],
+          "margins": [
+            0,
+            0,
+            82,
+            45
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 41.271209716796875,
+            "below16_percent": 47.85614013671875,
+            "at_least128_percent": 50.78277587890625
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.4140625,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 98.89322916666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.44661458333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 98.73046875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 77.685546875,
+            "below16_percent": 87.841796875,
+            "at_least128_percent": 11.4501953125
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 93.65234375,
+            "below16_percent": 95.93098958333333,
+            "at_least128_percent": 3.4342447916666665
+          }
+        }
+      ]
+    },
+    {
+      "species": 6,
+      "form": "",
+      "path": "06-coalcoat.png",
+      "sha256": "440fab139bb7f092ac9b051645f29b164c025110cf9baaa2d408baf8225f7f2e",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 54.749552408854164,
+        "below16_percent": 58.31890106201172,
+        "at_least128_percent": 40.830039978027344
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            111,
+            25,
+            414,
+            463
+          ],
+          "alpha128_bounds": [
+            112,
+            25,
+            413,
+            463
+          ],
+          "margins": [
+            111,
+            25,
+            98,
+            49
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 65.00396728515625,
+            "below16_percent": 67.61398315429688,
+            "at_least128_percent": 31.721878051757812
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            7,
+            21,
+            512,
+            463
+          ],
+          "alpha128_bounds": [
+            8,
+            22,
+            512,
+            463
+          ],
+          "margins": [
+            7,
+            21,
+            0,
+            49
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 58.34541320800781,
+            "below16_percent": 61.85646057128906,
+            "at_least128_percent": 37.366485595703125
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            3,
+            448,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            4,
+            447,
+            512
+          ],
+          "margins": [
+            0,
+            3,
+            64,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 44.44618225097656,
+            "below16_percent": 48.99139404296875,
+            "at_least128_percent": 49.97711181640625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            111,
+            14,
+            415,
+            457
+          ],
+          "alpha128_bounds": [
+            112,
+            14,
+            414,
+            457
+          ],
+          "margins": [
+            111,
+            14,
+            97,
+            55
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 63.559722900390625,
+            "below16_percent": 66.31660461425781,
+            "at_least128_percent": 32.97767639160156
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            8,
+            0,
+            512,
+            458
+          ],
+          "alpha128_bounds": [
+            8,
+            1,
+            512,
+            458
+          ],
+          "margins": [
+            8,
+            0,
+            0,
+            54
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 55.52864074707031,
+            "below16_percent": 58.9385986328125,
+            "at_least128_percent": 40.19126892089844
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            455,
+            462
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            454,
+            461
+          ],
+          "margins": [
+            0,
+            0,
+            57,
+            50
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 41.61338806152344,
+            "below16_percent": 46.19636535644531,
+            "at_least128_percent": 52.745819091796875
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 98.6328125,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              12
+            ],
+            "zero_percent": 95.96354166666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.12109375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              251
+            ],
+            "zero_percent": 77.685546875,
+            "below16_percent": 86.0595703125,
+            "at_least128_percent": 11.767578125
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 92.31770833333333,
+            "below16_percent": 95.654296875,
+            "at_least128_percent": 3.2552083333333335
+          }
+        }
+      ]
+    },
+    {
+      "species": 7,
+      "form": "",
+      "path": "07-kilnram.png",
+      "sha256": "7e891d4ba793c677d8910881902195493544c8c756cad118ce5d44554dfcebb2",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 58.93389383951823,
+        "below16_percent": 63.76120249430338,
+        "at_least128_percent": 35.52773793538412
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            125,
+            9,
+            396,
+            512
+          ],
+          "alpha128_bounds": [
+            126,
+            10,
+            395,
+            512
+          ],
+          "margins": [
+            125,
+            9,
+            116,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 64.95399475097656,
+            "below16_percent": 68.76220703125,
+            "at_least128_percent": 30.58929443359375
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            86,
+            9,
+            383,
+            512
+          ],
+          "alpha128_bounds": [
+            87,
+            10,
+            382,
+            512
+          ],
+          "margins": [
+            86,
+            9,
+            129,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 61.4501953125,
+            "below16_percent": 65.58914184570312,
+            "at_least128_percent": 33.74061584472656
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            48,
+            9,
+            381,
+            512
+          ],
+          "alpha128_bounds": [
+            49,
+            10,
+            380,
+            512
+          ],
+          "margins": [
+            48,
+            9,
+            131,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 54.13246154785156,
+            "below16_percent": 60.195159912109375,
+            "at_least128_percent": 39.099884033203125
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            125,
+            0,
+            397,
+            470
+          ],
+          "alpha128_bounds": [
+            126,
+            0,
+            395,
+            470
+          ],
+          "margins": [
+            125,
+            0,
+            115,
+            42
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 62.51716613769531,
+            "below16_percent": 66.81785583496094,
+            "at_least128_percent": 32.451629638671875
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            85,
+            0,
+            383,
+            476
+          ],
+          "alpha128_bounds": [
+            86,
+            0,
+            382,
+            475
+          ],
+          "margins": [
+            85,
+            0,
+            129,
+            36
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 58.587646484375,
+            "below16_percent": 63.47198486328125,
+            "at_least128_percent": 35.760498046875
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            48,
+            0,
+            382,
+            478
+          ],
+          "alpha128_bounds": [
+            49,
+            0,
+            381,
+            478
+          ],
+          "margins": [
+            48,
+            0,
+            130,
+            34
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 51.96189880371094,
+            "below16_percent": 57.730865478515625,
+            "at_least128_percent": 41.524505615234375
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.8046875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              2
+            ],
+            "zero_percent": 94.69401041666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.0966796875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.3896484375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              251
+            ],
+            "zero_percent": 89.37174479166667,
+            "below16_percent": 91.89453125,
+            "at_least128_percent": 7.096354166666667
+          }
+        }
+      ]
+    },
+    {
+      "species": 8,
+      "form": "",
+      "path": "08-abacrab.png",
+      "sha256": "82c441390a69db57cf4b5a6f9a874b075793899751ca8ca2671233e56e7a76c3",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 48.07586669921875,
+        "below16_percent": 56.867472330729164,
+        "at_least128_percent": 42.08990732828776
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            118,
+            6,
+            416,
+            496
+          ],
+          "alpha128_bounds": [
+            119,
+            7,
+            415,
+            496
+          ],
+          "margins": [
+            118,
+            6,
+            96,
+            16
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 53.03382873535156,
+            "below16_percent": 62.33482360839844,
+            "at_least128_percent": 36.72065734863281
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            90,
+            11,
+            427,
+            495
+          ],
+          "alpha128_bounds": [
+            91,
+            12,
+            426,
+            494
+          ],
+          "margins": [
+            90,
+            11,
+            85,
+            17
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 50.342559814453125,
+            "below16_percent": 58.59870910644531,
+            "at_least128_percent": 40.32554626464844
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            64,
+            4,
+            443,
+            512
+          ],
+          "alpha128_bounds": [
+            65,
+            5,
+            442,
+            512
+          ],
+          "margins": [
+            64,
+            4,
+            69,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 43.558502197265625,
+            "below16_percent": 52.77900695800781,
+            "at_least128_percent": 46.04225158691406
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            116,
+            3,
+            415,
+            494
+          ],
+          "alpha128_bounds": [
+            117,
+            4,
+            415,
+            493
+          ],
+          "margins": [
+            116,
+            3,
+            97,
+            18
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 51.19590759277344,
+            "below16_percent": 59.73167419433594,
+            "at_least128_percent": 39.29634094238281
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            86,
+            3,
+            427,
+            491
+          ],
+          "alpha128_bounds": [
+            87,
+            4,
+            426,
+            490
+          ],
+          "margins": [
+            86,
+            3,
+            85,
+            21
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 48.02742004394531,
+            "below16_percent": 56.65168762207031,
+            "at_least128_percent": 42.315673828125
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            64,
+            0,
+            443,
+            491
+          ],
+          "alpha128_bounds": [
+            65,
+            0,
+            442,
+            490
+          ],
+          "margins": [
+            64,
+            0,
+            69,
+            21
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 42.29698181152344,
+            "below16_percent": 51.10893249511719,
+            "at_least128_percent": 47.83897399902344
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 94.23828125,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              8
+            ],
+            "zero_percent": 91.08072916666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 93.48958333333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 93.115234375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 92.7734375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              250
+            ],
+            "zero_percent": 77.880859375,
+            "below16_percent": 97.20052083333333,
+            "at_least128_percent": 2.2623697916666665
+          }
+        }
+      ]
+    },
+    {
+      "species": 9,
+      "form": "",
+      "path": "09-bytebat.png",
+      "sha256": "6d2447ca30ca5da8cf805bf163cc74249f443fc98a6aa61a5d2e1915518eb0bf",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          253
+        ],
+        "zero_percent": 39.57907358805338,
+        "below16_percent": 59.50946807861328,
+        "at_least128_percent": 39.40194447835287
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            122,
+            19,
+            392,
+            512
+          ],
+          "alpha128_bounds": [
+            123,
+            20,
+            391,
+            512
+          ],
+          "margins": [
+            122,
+            19,
+            120,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 47.64060974121094,
+            "below16_percent": 66.44248962402344,
+            "at_least128_percent": 32.724761962890625
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            9,
+            14,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            10,
+            15,
+            512,
+            512
+          ],
+          "margins": [
+            9,
+            14,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 33.24546813964844,
+            "below16_percent": 60.26344299316406,
+            "at_least128_percent": 38.681793212890625
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            9,
+            450,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            10,
+            450,
+            512
+          ],
+          "margins": [
+            0,
+            9,
+            62,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 33.18672180175781,
+            "below16_percent": 55.27992248535156,
+            "at_least128_percent": 43.56803894042969
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            121,
+            0,
+            393,
+            464
+          ],
+          "alpha128_bounds": [
+            122,
+            0,
+            391,
+            463
+          ],
+          "margins": [
+            121,
+            0,
+            119,
+            48
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 50.691986083984375,
+            "below16_percent": 63.813018798828125,
+            "at_least128_percent": 35.248565673828125
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            9,
+            0,
+            512,
+            473
+          ],
+          "alpha128_bounds": [
+            10,
+            0,
+            512,
+            471
+          ],
+          "margins": [
+            9,
+            0,
+            0,
+            39
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 37.830352783203125,
+            "below16_percent": 58.20732116699219,
+            "at_least128_percent": 40.57464599609375
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            455,
+            472
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            455,
+            471
+          ],
+          "margins": [
+            0,
+            0,
+            57,
+            40
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 34.879302978515625,
+            "below16_percent": 53.05061340332031,
+            "at_least128_percent": 45.613861083984375
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 68.5546875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 96.38671875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              2
+            ],
+            "zero_percent": 86.62109375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 81.18489583333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              2
+            ],
+            "zero_percent": 70.3857421875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 40.673828125,
+            "below16_percent": 83.837890625,
+            "at_least128_percent": 15.4541015625
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              251
+            ],
+            "zero_percent": 61.018880208333336,
+            "below16_percent": 90.75520833333333,
+            "at_least128_percent": 8.268229166666666
+          }
+        }
+      ]
+    },
+    {
+      "species": 10,
+      "form": "",
+      "path": "10-socktopus.png",
+      "sha256": "f745e2a175d11d418c67eec36c22f311bede91db5ad1116ddd0aeac82922eb4a",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 49.40948486328125,
+        "below16_percent": 60.49524943033854,
+        "at_least128_percent": 38.5986328125
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            153,
+            48,
+            406,
+            492
+          ],
+          "alpha128_bounds": [
+            153,
+            48,
+            405,
+            491
+          ],
+          "margins": [
+            153,
+            48,
+            106,
+            20
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 61.00578308105469,
+            "below16_percent": 70.03707885742188,
+            "at_least128_percent": 29.336166381835938
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            61,
+            23,
+            405,
+            496
+          ],
+          "alpha128_bounds": [
+            61,
+            24,
+            404,
+            495
+          ],
+          "margins": [
+            61,
+            23,
+            107,
+            16
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 50.32691955566406,
+            "below16_percent": 61.96937561035156,
+            "at_least128_percent": 37.206268310546875
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            24,
+            3,
+            428,
+            512
+          ],
+          "alpha128_bounds": [
+            24,
+            4,
+            427,
+            512
+          ],
+          "margins": [
+            24,
+            3,
+            84,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 45.04508972167969,
+            "below16_percent": 54.46205139160156,
+            "at_least128_percent": 44.54154968261719
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            153,
+            29,
+            410,
+            491
+          ],
+          "alpha128_bounds": [
+            153,
+            30,
+            408,
+            490
+          ],
+          "margins": [
+            153,
+            29,
+            102,
+            21
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 55.760955810546875,
+            "below16_percent": 67.08259582519531,
+            "at_least128_percent": 32.05757141113281
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            57,
+            7,
+            411,
+            496
+          ],
+          "alpha128_bounds": [
+            58,
+            9,
+            410,
+            495
+          ],
+          "margins": [
+            57,
+            7,
+            101,
+            16
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 45.76377868652344,
+            "below16_percent": 58.78715515136719,
+            "at_least128_percent": 40.16609191894531
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            19,
+            0,
+            439,
+            504
+          ],
+          "alpha128_bounds": [
+            20,
+            0,
+            438,
+            504
+          ],
+          "margins": [
+            19,
+            0,
+            73,
+            8
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 38.55438232421875,
+            "below16_percent": 50.63323974609375,
+            "at_least128_percent": 48.284149169921875
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 74.51171875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.90234375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              15
+            ],
+            "zero_percent": 93.359375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              4
+            ],
+            "zero_percent": 86.58854166666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 91.2841796875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 87.5732421875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              251
+            ],
+            "zero_percent": 80.63151041666667,
+            "below16_percent": 95.54036458333333,
+            "at_least128_percent": 4.19921875
+          }
+        }
+      ]
+    },
+    {
+      "species": 11,
+      "form": "",
+      "path": "11-turnipunk.png",
+      "sha256": "8dab1ed334db6e3e585f90a5c8397856915eba8a9efcbce252d9f6924bce72a2",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 58.27929178873698,
+        "below16_percent": 63.14404805501302,
+        "at_least128_percent": 36.00139617919922
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            159,
+            12,
+            410,
+            512
+          ],
+          "alpha128_bounds": [
+            159,
+            13,
+            409,
+            512
+          ],
+          "margins": [
+            159,
+            12,
+            102,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 65.36026000976562,
+            "below16_percent": 69.50149536132812,
+            "at_least128_percent": 29.8736572265625
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            80,
+            12,
+            366,
+            512
+          ],
+          "alpha128_bounds": [
+            81,
+            13,
+            365,
+            512
+          ],
+          "margins": [
+            80,
+            12,
+            146,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 60.51902770996094,
+            "below16_percent": 65.58151245117188,
+            "at_least128_percent": 33.68339538574219
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            20,
+            8,
+            351,
+            512
+          ],
+          "alpha128_bounds": [
+            21,
+            9,
+            350,
+            512
+          ],
+          "margins": [
+            20,
+            8,
+            161,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 54.58984375,
+            "below16_percent": 59.92279052734375,
+            "at_least128_percent": 39.144134521484375
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            158,
+            0,
+            415,
+            477
+          ],
+          "alpha128_bounds": [
+            159,
+            0,
+            414,
+            476
+          ],
+          "margins": [
+            158,
+            0,
+            97,
+            35
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 63.039398193359375,
+            "below16_percent": 66.925048828125,
+            "at_least128_percent": 32.21778869628906
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            84,
+            0,
+            374,
+            480
+          ],
+          "alpha128_bounds": [
+            85,
+            0,
+            373,
+            479
+          ],
+          "margins": [
+            84,
+            0,
+            138,
+            32
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 57.605743408203125,
+            "below16_percent": 62.332916259765625,
+            "at_least128_percent": 36.809539794921875
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            20,
+            0,
+            366,
+            488
+          ],
+          "alpha128_bounds": [
+            21,
+            0,
+            366,
+            487
+          ],
+          "margins": [
+            20,
+            0,
+            146,
+            24
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 48.56147766113281,
+            "below16_percent": 54.60052490234375,
+            "at_least128_percent": 44.27986145019531
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 94.140625,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              2
+            ],
+            "zero_percent": 94.07552083333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.8046875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.70703125,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.755859375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 82.43815104166667,
+            "below16_percent": 88.427734375,
+            "at_least128_percent": 10.807291666666666
+          }
+        }
+      ]
+    },
+    {
+      "species": 12,
+      "form": "",
+      "path": "12-jellyjester.png",
+      "sha256": "1b53a1f9aacf0e41a1556e147c70741c855bf2ba3b753ffad4e67b11afc07816",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 48.1499989827474,
+        "below16_percent": 61.49400075276693,
+        "at_least128_percent": 37.54158020019531
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            126,
+            11,
+            385,
+            496
+          ],
+          "alpha128_bounds": [
+            127,
+            12,
+            384,
+            495
+          ],
+          "margins": [
+            126,
+            11,
+            127,
+            16
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 56.322479248046875,
+            "below16_percent": 66.00456237792969,
+            "at_least128_percent": 33.16154479980469
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            84,
+            11,
+            407,
+            502
+          ],
+          "alpha128_bounds": [
+            85,
+            12,
+            406,
+            501
+          ],
+          "margins": [
+            84,
+            11,
+            105,
+            10
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 47.824859619140625,
+            "below16_percent": 61.949920654296875,
+            "at_least128_percent": 36.95831298828125
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            63,
+            11,
+            432,
+            510
+          ],
+          "alpha128_bounds": [
+            64,
+            12,
+            432,
+            509
+          ],
+          "margins": [
+            63,
+            11,
+            80,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 44.51255798339844,
+            "below16_percent": 58.19206237792969,
+            "at_least128_percent": 40.75355529785156
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            134,
+            3,
+            390,
+            493
+          ],
+          "alpha128_bounds": [
+            136,
+            4,
+            389,
+            491
+          ],
+          "margins": [
+            134,
+            3,
+            122,
+            19
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 53.63578796386719,
+            "below16_percent": 64.94712829589844,
+            "at_least128_percent": 34.235382080078125
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            85,
+            3,
+            408,
+            497
+          ],
+          "alpha128_bounds": [
+            85,
+            4,
+            408,
+            497
+          ],
+          "margins": [
+            85,
+            3,
+            104,
+            15
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 46.32225036621094,
+            "below16_percent": 61.019134521484375,
+            "at_least128_percent": 37.98408508300781
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            62,
+            3,
+            434,
+            505
+          ],
+          "alpha128_bounds": [
+            63,
+            4,
+            433,
+            504
+          ],
+          "margins": [
+            62,
+            3,
+            78,
+            7
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 40.28205871582031,
+            "below16_percent": 56.8511962890625,
+            "at_least128_percent": 42.15660095214844
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 87.20703125,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.169921875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 95.1171875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              6
+            ],
+            "zero_percent": 77.40885416666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 93.8720703125,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 93.115234375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              6
+            ],
+            "zero_percent": 76.87174479166667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "species": 13,
+      "form": "",
+      "path": "13-lanternoodle.png",
+      "sha256": "289c9fee498150a2ebb7c679d62ebfa513873a57e627f64fef9aaa081998bfd7",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 34.5709482828776,
+        "below16_percent": 50.49813588460287,
+        "at_least128_percent": 48.23385874430338
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            63,
+            22,
+            512,
+            464
+          ],
+          "alpha128_bounds": [
+            64,
+            23,
+            512,
+            464
+          ],
+          "margins": [
+            63,
+            22,
+            0,
+            48
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 45.24497985839844,
+            "below16_percent": 62.35847473144531,
+            "at_least128_percent": 36.69166564941406
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            0,
+            14,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            15,
+            512,
+            512
+          ],
+          "margins": [
+            0,
+            14,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 35.157012939453125,
+            "below16_percent": 52.77748107910156,
+            "at_least128_percent": 45.880889892578125
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            12,
+            476,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            12,
+            475,
+            512
+          ],
+          "margins": [
+            0,
+            12,
+            36,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 24.859619140625,
+            "below16_percent": 40.29388427734375,
+            "at_least128_percent": 58.27293395996094
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            61,
+            4,
+            512,
+            454
+          ],
+          "alpha128_bounds": [
+            61,
+            5,
+            512,
+            453
+          ],
+          "margins": [
+            61,
+            4,
+            0,
+            58
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 47.528076171875,
+            "below16_percent": 60.80169677734375,
+            "at_least128_percent": 38.16261291503906
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            0,
+            0,
+            512,
+            460
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            512,
+            458
+          ],
+          "margins": [
+            0,
+            0,
+            0,
+            52
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 31.522369384765625,
+            "below16_percent": 50.47111511230469,
+            "at_least128_percent": 48.175048828125
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            487,
+            472
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            486,
+            471
+          ],
+          "margins": [
+            0,
+            0,
+            25,
+            40
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 23.113632202148438,
+            "below16_percent": 36.286163330078125,
+            "at_least128_percent": 62.220001220703125
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 89.6484375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 93.84765625,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 97.62369791666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 86.16536458333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 62.5732421875,
+            "below16_percent": 81.298828125,
+            "at_least128_percent": 17.3828125
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 56.4453125,
+            "below16_percent": 70.60546875,
+            "at_least128_percent": 28.4423828125
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 69.64518229166667,
+            "below16_percent": 92.02473958333333,
+            "at_least128_percent": 7.535807291666667
+          }
+        }
+      ]
+    },
+    {
+      "species": 14,
+      "form": "",
+      "path": "14-cogglefin-direction-v3.png",
+      "sha256": "ac8f5f3532eeb9edd24fd151040241083bfb6ff5d0a6d0b8d8896531ffe68567",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          3,
+          253
+        ],
+        "zero_percent": 0.0,
+        "below16_percent": 2.059046427408854,
+        "at_least128_percent": 82.19871520996094
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            30,
+            0,
+            512,
+            512
+          ],
+          "margins": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              4,
+              253
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 3.0029296875,
+            "at_least128_percent": 76.34658813476562
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "margins": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              22,
+              253
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 0.0,
+            "at_least128_percent": 86.00883483886719
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            478,
+            512
+          ],
+          "margins": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              5,
+              253
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 2.4383544921875,
+            "at_least128_percent": 84.78050231933594
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            43,
+            0,
+            512,
+            512
+          ],
+          "margins": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              3,
+              253
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 5.3569793701171875,
+            "at_least128_percent": 75.18043518066406
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "margins": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              22,
+              253
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 0.0,
+            "at_least128_percent": 85.22071838378906
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            493,
+            512
+          ],
+          "margins": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              6,
+              253
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 1.5560150146484375,
+            "at_least128_percent": 85.65521240234375
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              3,
+              73
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 55.6640625,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              5,
+              97
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 45.41015625,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              6,
+              249
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 6.640625,
+            "at_least128_percent": 36.81640625
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              6,
+              208
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 3.3854166666666665,
+            "at_least128_percent": 28.125
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              64,
+              252
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 0.0,
+            "at_least128_percent": 94.82421875
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              69,
+              253
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 0.0,
+            "at_least128_percent": 95.166015625
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              6,
+              252
+            ],
+            "zero_percent": 0.0,
+            "below16_percent": 1.7740885416666667,
+            "at_least128_percent": 92.041015625
+          }
+        }
+      ]
+    },
+    {
+      "species": 15,
+      "form": "",
+      "path": "15-hushmallow.png",
+      "sha256": "85aac0d49b2bf2a2f899473e23c9fcf39c0403ba0a4117d94a81fe2074914388",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 63.160387674967446,
+        "below16_percent": 66.65306091308594,
+        "at_least128_percent": 32.660420735677086
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            143,
+            31,
+            408,
+            437
+          ],
+          "alpha128_bounds": [
+            144,
+            31,
+            407,
+            437
+          ],
+          "margins": [
+            143,
+            31,
+            104,
+            75
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 73.83270263671875,
+            "below16_percent": 76.59912109375,
+            "at_least128_percent": 22.887802124023438
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            48,
+            22,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            49,
+            23,
+            512,
+            512
+          ],
+          "margins": [
+            48,
+            22,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 67.55447387695312,
+            "below16_percent": 70.50628662109375,
+            "at_least128_percent": 28.8970947265625
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            3,
+            391,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            4,
+            390,
+            512
+          ],
+          "margins": [
+            0,
+            3,
+            121,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 53.48472595214844,
+            "below16_percent": 57.58171081542969,
+            "at_least128_percent": 41.617584228515625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            143,
+            7,
+            408,
+            439
+          ],
+          "alpha128_bounds": [
+            144,
+            8,
+            407,
+            439
+          ],
+          "margins": [
+            143,
+            7,
+            104,
+            73
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 70.96481323242188,
+            "below16_percent": 74.03144836425781,
+            "at_least128_percent": 25.272369384765625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            25,
+            0,
+            512,
+            442
+          ],
+          "alpha128_bounds": [
+            26,
+            0,
+            512,
+            442
+          ],
+          "margins": [
+            25,
+            0,
+            0,
+            70
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 62.08305358886719,
+            "below16_percent": 66.05072021484375,
+            "at_least128_percent": 33.19053649902344
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            374,
+            457
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            373,
+            456
+          ],
+          "margins": [
+            0,
+            0,
+            138,
+            55
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 51.04255676269531,
+            "below16_percent": 55.149078369140625,
+            "at_least128_percent": 44.097137451171875
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 95.60546875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              15
+            ],
+            "zero_percent": 95.3125,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.5849609375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 76.85546875,
+            "below16_percent": 81.7626953125,
+            "at_least128_percent": 17.4072265625
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 90.10416666666667,
+            "below16_percent": 94.482421875,
+            "at_least128_percent": 4.654947916666667
+          }
+        }
+      ]
+    },
+    {
+      "species": 16,
+      "form": "",
+      "path": "16-prismantler.png",
+      "sha256": "a40aafb721cc2a58049383a4ff6c8108a8fad2411a5a1db39daaf109125eaed3",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 55.16382853190104,
+        "below16_percent": 61.43646240234375,
+        "at_least128_percent": 37.41588592529297
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            122,
+            51,
+            393,
+            458
+          ],
+          "alpha128_bounds": [
+            122,
+            52,
+            392,
+            457
+          ],
+          "margins": [
+            122,
+            51,
+            119,
+            54
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 68.12400817871094,
+            "below16_percent": 71.82998657226562,
+            "at_least128_percent": 27.470016479492188
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            26,
+            15,
+            512,
+            512
+          ],
+          "alpha128_bounds": [
+            26,
+            16,
+            512,
+            512
+          ],
+          "margins": [
+            26,
+            15,
+            0,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 56.33964538574219,
+            "below16_percent": 63.04969787597656,
+            "at_least128_percent": 35.76927185058594
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            11,
+            445,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            11,
+            444,
+            512
+          ],
+          "margins": [
+            0,
+            11,
+            67,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 42.94929504394531,
+            "below16_percent": 51.04942321777344,
+            "at_least128_percent": 47.451019287109375
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            124,
+            45,
+            393,
+            448
+          ],
+          "alpha128_bounds": [
+            124,
+            46,
+            393,
+            448
+          ],
+          "margins": [
+            124,
+            45,
+            119,
+            64
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 68.14117431640625,
+            "below16_percent": 71.84524536132812,
+            "at_least128_percent": 27.402877807617188
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            26,
+            0,
+            512,
+            448
+          ],
+          "alpha128_bounds": [
+            27,
+            0,
+            512,
+            448
+          ],
+          "margins": [
+            26,
+            0,
+            0,
+            64
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 54.489898681640625,
+            "below16_percent": 61.639404296875,
+            "at_least128_percent": 37.123870849609375
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            445,
+            451
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            444,
+            451
+          ],
+          "margins": [
+            0,
+            0,
+            67,
+            61
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 40.93894958496094,
+            "below16_percent": 49.20501708984375,
+            "at_least128_percent": 49.27825927734375
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.609375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.8046875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 98.9990234375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 41.3818359375,
+            "below16_percent": 51.7333984375,
+            "at_least128_percent": 45.8984375
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              251
+            ],
+            "zero_percent": 92.65950520833333,
+            "below16_percent": 94.189453125,
+            "at_least128_percent": 5.37109375
+          }
+        }
+      ]
+    },
+    {
+      "species": 17,
+      "form": "",
+      "path": "17-orbitoad.png",
+      "sha256": "cbd5415d5aa176740718b411afb40a51ff5f1f9e9d510eb7aa2e46b328debb14",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 46.30502065022787,
+        "below16_percent": 59.53133900960287,
+        "at_least128_percent": 39.3591562906901
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            137,
+            20,
+            449,
+            464
+          ],
+          "alpha128_bounds": [
+            137,
+            21,
+            449,
+            464
+          ],
+          "margins": [
+            137,
+            20,
+            63,
+            48
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 54.138946533203125,
+            "below16_percent": 65.96412658691406,
+            "at_least128_percent": 33.071136474609375
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            81,
+            21,
+            405,
+            461
+          ],
+          "alpha128_bounds": [
+            81,
+            22,
+            404,
+            460
+          ],
+          "margins": [
+            81,
+            21,
+            107,
+            51
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 45.61614990234375,
+            "below16_percent": 64.17694091796875,
+            "at_least128_percent": 34.84039306640625
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            32,
+            13,
+            445,
+            512
+          ],
+          "alpha128_bounds": [
+            33,
+            14,
+            444,
+            470
+          ],
+          "margins": [
+            32,
+            13,
+            67,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 42.48542785644531,
+            "below16_percent": 53.39241027832031,
+            "at_least128_percent": 45.36781311035156
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            124,
+            6,
+            453,
+            475
+          ],
+          "alpha128_bounds": [
+            125,
+            7,
+            452,
+            474
+          ],
+          "margins": [
+            124,
+            6,
+            59,
+            37
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 52.0294189453125,
+            "below16_percent": 62.935638427734375,
+            "at_least128_percent": 35.98213195800781
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            71,
+            6,
+            414,
+            470
+          ],
+          "alpha128_bounds": [
+            72,
+            7,
+            413,
+            469
+          ],
+          "margins": [
+            71,
+            6,
+            98,
+            42
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 45.751190185546875,
+            "below16_percent": 60.764312744140625,
+            "at_least128_percent": 38.11683654785156
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            36,
+            0,
+            456,
+            480
+          ],
+          "alpha128_bounds": [
+            37,
+            0,
+            455,
+            479
+          ],
+          "margins": [
+            36,
+            0,
+            56,
+            32
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 37.808990478515625,
+            "below16_percent": 49.95460510253906,
+            "at_least128_percent": 48.77662658691406
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 90.966796875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.64192708333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 90.07161458333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 76.3916015625,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 92.431640625,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              249
+            ],
+            "zero_percent": 69.98697916666667,
+            "below16_percent": 98.828125,
+            "at_least128_percent": 0.7161458333333334
+          }
+        }
+      ]
+    },
+    {
+      "species": 18,
+      "form": "",
+      "path": "18-aurorook.png",
+      "sha256": "c0b233fef089b61211f44c599dc858e7dee17fc893102e3faeeb3e7eeb119623",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 52.62228647867838,
+        "below16_percent": 58.75288645426432,
+        "at_least128_percent": 40.03639221191406
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            105,
+            125,
+            512,
+            478
+          ],
+          "alpha128_bounds": [
+            106,
+            126,
+            512,
+            476
+          ],
+          "margins": [
+            105,
+            125,
+            0,
+            34
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 69.78645324707031,
+            "below16_percent": 74.78370666503906,
+            "at_least128_percent": 24.6063232421875
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            0,
+            84,
+            512,
+            492
+          ],
+          "alpha128_bounds": [
+            0,
+            85,
+            512,
+            491
+          ],
+          "margins": [
+            0,
+            84,
+            0,
+            20
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 53.44047546386719,
+            "below16_percent": 60.370635986328125,
+            "at_least128_percent": 38.30299377441406
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            47,
+            463,
+            491
+          ],
+          "alpha128_bounds": [
+            0,
+            48,
+            462,
+            489
+          ],
+          "margins": [
+            0,
+            47,
+            49,
+            21
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 36.12403869628906,
+            "below16_percent": 43.30940246582031,
+            "at_least128_percent": 54.994964599609375
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            99,
+            80,
+            512,
+            446
+          ],
+          "alpha128_bounds": [
+            100,
+            81,
+            512,
+            445
+          ],
+          "margins": [
+            99,
+            80,
+            0,
+            66
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 69.549560546875,
+            "below16_percent": 73.44131469726562,
+            "at_least128_percent": 25.896835327148438
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            0,
+            39,
+            512,
+            460
+          ],
+          "alpha128_bounds": [
+            0,
+            40,
+            512,
+            458
+          ],
+          "margins": [
+            0,
+            39,
+            0,
+            52
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 50.97084045410156,
+            "below16_percent": 57.94525146484375,
+            "at_least128_percent": 40.73486328125
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            13,
+            463,
+            458
+          ],
+          "alpha128_bounds": [
+            0,
+            14,
+            462,
+            456
+          ],
+          "margins": [
+            0,
+            13,
+            49,
+            54
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 35.86235046386719,
+            "below16_percent": 42.66700744628906,
+            "at_least128_percent": 55.682373046875
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.365234375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 98.79557291666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 78.41796875,
+            "below16_percent": 91.015625,
+            "at_least128_percent": 8.2763671875
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 22.4365234375,
+            "below16_percent": 29.833984375,
+            "at_least128_percent": 66.015625
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 97.021484375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "species": 19,
+      "form": "",
+      "path": "19-wishmane.png",
+      "sha256": "2bcc8aaa635ddd40d731a301745acddda23285ef36f781bfd41a842c291b5767",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 58.535003662109375,
+        "below16_percent": 64.06866709391277,
+        "at_least128_percent": 35.013771057128906
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            153,
+            38,
+            435,
+            448
+          ],
+          "alpha128_bounds": [
+            153,
+            38,
+            434,
+            447
+          ],
+          "margins": [
+            153,
+            38,
+            77,
+            64
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 69.41680908203125,
+            "below16_percent": 73.03390502929688,
+            "at_least128_percent": 26.316452026367188
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            44,
+            26,
+            512,
+            448
+          ],
+          "alpha128_bounds": [
+            45,
+            27,
+            512,
+            447
+          ],
+          "margins": [
+            44,
+            26,
+            0,
+            64
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 63.18626403808594,
+            "below16_percent": 68.75267028808594,
+            "at_least128_percent": 30.326461791992188
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            10,
+            399,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            11,
+            398,
+            512
+          ],
+          "margins": [
+            0,
+            10,
+            113,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 49.36256408691406,
+            "below16_percent": 56.09703063964844,
+            "at_least128_percent": 42.79937744140625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            145,
+            15,
+            441,
+            453
+          ],
+          "alpha128_bounds": [
+            146,
+            15,
+            441,
+            452
+          ],
+          "margins": [
+            145,
+            15,
+            71,
+            59
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 64.678955078125,
+            "below16_percent": 69.49615478515625,
+            "at_least128_percent": 29.817962646484375
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            45,
+            1,
+            512,
+            453
+          ],
+          "alpha128_bounds": [
+            45,
+            2,
+            512,
+            453
+          ],
+          "margins": [
+            45,
+            1,
+            0,
+            59
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 59.32197570800781,
+            "below16_percent": 65.2862548828125,
+            "at_least128_percent": 33.72611999511719
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            417,
+            457
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            417,
+            456
+          ],
+          "margins": [
+            0,
+            0,
+            95,
+            55
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 45.24345397949219,
+            "below16_percent": 51.74598693847656,
+            "at_least128_percent": 47.09625244140625
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 95.166015625,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.8046875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.86979166666667,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 98.388671875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 58.49609375,
+            "below16_percent": 78.41796875,
+            "at_least128_percent": 18.8232421875
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 93.00130208333333,
+            "below16_percent": 95.361328125,
+            "at_least128_percent": 4.215494791666667
+          }
+        }
+      ]
+    },
+    {
+      "species": 20,
+      "form": "Female",
+      "path": "20-nythera-female.png",
+      "sha256": "eaad5bef6b4b6789d2b1ebde223a665205695c5b036b33bdc50e4cd568523d1d",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          253
+        ],
+        "zero_percent": 37.180074055989586,
+        "below16_percent": 55.548095703125,
+        "at_least128_percent": 42.64354705810547
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            53,
+            90,
+            512,
+            456
+          ],
+          "alpha128_bounds": [
+            54,
+            91,
+            512,
+            456
+          ],
+          "margins": [
+            53,
+            90,
+            0,
+            56
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 49.54566955566406,
+            "below16_percent": 67.91534423828125,
+            "at_least128_percent": 30.780029296875
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            0,
+            48,
+            512,
+            454
+          ],
+          "alpha128_bounds": [
+            0,
+            49,
+            512,
+            453
+          ],
+          "margins": [
+            0,
+            48,
+            0,
+            58
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 37.38822937011719,
+            "below16_percent": 60.51788330078125,
+            "at_least128_percent": 37.651824951171875
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            8,
+            462,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            9,
+            461,
+            512
+          ],
+          "margins": [
+            0,
+            8,
+            50,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 24.243545532226562,
+            "below16_percent": 41.506195068359375,
+            "at_least128_percent": 56.26335144042969
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            52,
+            74,
+            512,
+            464
+          ],
+          "alpha128_bounds": [
+            54,
+            75,
+            512,
+            463
+          ],
+          "margins": [
+            52,
+            74,
+            0,
+            48
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 51.76353454589844,
+            "below16_percent": 65.77796936035156,
+            "at_least128_percent": 32.78617858886719
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            0,
+            24,
+            512,
+            459
+          ],
+          "alpha128_bounds": [
+            0,
+            25,
+            512,
+            457
+          ],
+          "margins": [
+            0,
+            24,
+            0,
+            53
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 38.15422058105469,
+            "below16_percent": 58.17527770996094,
+            "at_least128_percent": 40.06500244140625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            465,
+            487
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            464,
+            486
+          ],
+          "margins": [
+            0,
+            0,
+            47,
+            25
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 21.985244750976562,
+            "below16_percent": 39.395904541015625,
+            "at_least128_percent": 58.31489562988281
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 87.5,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.560546875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              4
+            ],
+            "zero_percent": 96.12630208333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 81.67317708333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 34.08203125,
+            "below16_percent": 45.1171875,
+            "at_least128_percent": 53.22265625
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 18.9208984375,
+            "below16_percent": 26.6357421875,
+            "at_least128_percent": 72.6318359375
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              250
+            ],
+            "zero_percent": 73.828125,
+            "below16_percent": 97.55859375,
+            "at_least128_percent": 2.1158854166666665
+          }
+        }
+      ]
+    },
+    {
+      "species": 20,
+      "form": "Male",
+      "path": "20-nythera-male.png",
+      "sha256": "77c272777d6c1b98778dcddf2c8b7572ea6c4f55b936c4b7f6d55ba9ff147e0e",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 56.15380605061849,
+        "below16_percent": 60.38341522216797,
+        "at_least128_percent": 38.46778869628906
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            104,
+            52,
+            390,
+            455
+          ],
+          "alpha128_bounds": [
+            105,
+            53,
+            389,
+            454
+          ],
+          "margins": [
+            104,
+            52,
+            122,
+            57
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 70.68939208984375,
+            "below16_percent": 73.2940673828125,
+            "at_least128_percent": 25.948715209960938
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            1,
+            43,
+            512,
+            464
+          ],
+          "alpha128_bounds": [
+            2,
+            44,
+            512,
+            464
+          ],
+          "margins": [
+            1,
+            43,
+            0,
+            48
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 57.247161865234375,
+            "below16_percent": 62.05711364746094,
+            "at_least128_percent": 36.62528991699219
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            15,
+            412,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            16,
+            410,
+            512
+          ],
+          "margins": [
+            0,
+            15,
+            100,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 43.927764892578125,
+            "below16_percent": 48.57330322265625,
+            "at_least128_percent": 50.12626647949219
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            111,
+            41,
+            396,
+            469
+          ],
+          "alpha128_bounds": [
+            111,
+            42,
+            395,
+            468
+          ],
+          "margins": [
+            111,
+            41,
+            116,
+            43
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 68.79043579101562,
+            "below16_percent": 71.53244018554688,
+            "at_least128_percent": 27.634811401367188
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            4,
+            33,
+            512,
+            476
+          ],
+          "alpha128_bounds": [
+            5,
+            34,
+            512,
+            474
+          ],
+          "margins": [
+            4,
+            33,
+            0,
+            36
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 54.92668151855469,
+            "below16_percent": 60.09521484375,
+            "at_least128_percent": 38.57574462890625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            412,
+            493
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            410,
+            492
+          ],
+          "margins": [
+            0,
+            0,
+            100,
+            19
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 41.341400146484375,
+            "below16_percent": 46.74835205078125,
+            "at_least128_percent": 51.895904541015625
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 99.951171875,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              22
+            ],
+            "zero_percent": 99.0966796875,
+            "below16_percent": 99.8046875,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 48.6572265625,
+            "below16_percent": 53.3203125,
+            "at_least128_percent": 45.6787109375
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              249
+            ],
+            "zero_percent": 97.72135416666667,
+            "below16_percent": 98.66536458333333,
+            "at_least128_percent": 0.9765625
+          }
+        }
+      ]
+    },
+    {
+      "species": 21,
+      "form": "",
+      "path": "21-silverdrop.png",
+      "sha256": "7a785f27930aa0469dea81596e88c8490c6cd98fe4bf80634fd21f179716b19c",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": {
+        "minmax": [
+          0,
+          254
+        ],
+        "zero_percent": 51.522509256998696,
+        "below16_percent": 60.35226186116537,
+        "at_least128_percent": 38.819313049316406
+      },
+      "cells": [
+        {
+          "avatar": "boy",
+          "stage": 1,
+          "alpha16_bounds": [
+            184,
+            13,
+            463,
+            478
+          ],
+          "alpha128_bounds": [
+            185,
+            14,
+            462,
+            477
+          ],
+          "margins": [
+            184,
+            13,
+            49,
+            34
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 59.74578857421875,
+            "below16_percent": 67.13142395019531,
+            "at_least128_percent": 32.21321105957031
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 2,
+          "alpha16_bounds": [
+            50,
+            10,
+            512,
+            483
+          ],
+          "alpha128_bounds": [
+            51,
+            11,
+            512,
+            482
+          ],
+          "margins": [
+            50,
+            10,
+            0,
+            29
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 52.03742980957031,
+            "below16_percent": 60.581207275390625,
+            "at_least128_percent": 38.53645324707031
+          }
+        },
+        {
+          "avatar": "boy",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            7,
+            305,
+            512
+          ],
+          "alpha128_bounds": [
+            0,
+            8,
+            305,
+            512
+          ],
+          "margins": [
+            0,
+            7,
+            207,
+            0
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 50.28495788574219,
+            "below16_percent": 59.66987609863281,
+            "at_least128_percent": 39.620208740234375
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 1,
+          "alpha16_bounds": [
+            190,
+            0,
+            473,
+            497
+          ],
+          "alpha128_bounds": [
+            191,
+            1,
+            472,
+            497
+          ],
+          "margins": [
+            190,
+            0,
+            39,
+            15
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 52.75840759277344,
+            "below16_percent": 63.07640075683594,
+            "at_least128_percent": 36.11106872558594
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 2,
+          "alpha16_bounds": [
+            48,
+            0,
+            512,
+            498
+          ],
+          "alpha128_bounds": [
+            49,
+            1,
+            512,
+            498
+          ],
+          "margins": [
+            48,
+            0,
+            0,
+            14
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 47.08213806152344,
+            "below16_percent": 56.40106201171875,
+            "at_least128_percent": 42.588043212890625
+          }
+        },
+        {
+          "avatar": "girl",
+          "stage": 3,
+          "alpha16_bounds": [
+            0,
+            0,
+            307,
+            501
+          ],
+          "alpha128_bounds": [
+            0,
+            0,
+            306,
+            500
+          ],
+          "margins": [
+            0,
+            0,
+            205,
+            11
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              254
+            ],
+            "zero_percent": 47.22633361816406,
+            "below16_percent": 55.25360107421875,
+            "at_least128_percent": 43.846893310546875
+          }
+        }
+      ],
+      "gutters": [
+        {
+          "label": "left",
+          "rect": [
+            0,
+            0,
+            2,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 89.453125,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "right",
+          "rect": [
+            1534,
+            0,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              0
+            ],
+            "zero_percent": 100.0,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "top",
+          "rect": [
+            0,
+            0,
+            1536,
+            2
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              4
+            ],
+            "zero_percent": 92.08984375,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "bottom",
+          "rect": [
+            0,
+            1022,
+            1536,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              2
+            ],
+            "zero_percent": 86.94661458333333,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical1",
+          "rect": [
+            510,
+            0,
+            514,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              1
+            ],
+            "zero_percent": 94.4580078125,
+            "below16_percent": 100.0,
+            "at_least128_percent": 0.0
+          }
+        },
+        {
+          "label": "vertical2",
+          "rect": [
+            1022,
+            0,
+            1026,
+            1024
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              253
+            ],
+            "zero_percent": 52.1484375,
+            "below16_percent": 67.919921875,
+            "at_least128_percent": 31.396484375
+          }
+        },
+        {
+          "label": "horizontal",
+          "rect": [
+            0,
+            510,
+            1536,
+            514
+          ],
+          "alpha": {
+            "minmax": [
+              0,
+              252
+            ],
+            "zero_percent": 79.1015625,
+            "below16_percent": 95.24739583333333,
+            "at_least128_percent": 3.6458333333333335
+          }
+        }
+      ]
+    }
+  ]
+}
