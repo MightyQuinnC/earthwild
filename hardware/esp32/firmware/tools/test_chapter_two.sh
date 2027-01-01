@@ -12,3 +12,7 @@ for task_suite in core archive profile_migration action_fuzz integrity birthday;
   -o "$task_test_output/chapter-two-$task_suite"
  "$task_test_output/chapter-two-$task_suite"
 done
+clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore -Iruntime \
+ tests/desert_salvage_tests.cpp core/hearthwild.cpp core/chapter_two.cpp core/family_archive.cpp \
+ -o "$task_test_output/desert-salvage"
+"$task_test_output/desert-salvage"

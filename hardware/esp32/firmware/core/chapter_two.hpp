@@ -7,6 +7,9 @@ struct ChapterArea { const char* name; std::uint8_t x,y,questSteps; const char* 
 struct ChapterPart {const char* name;std::uint8_t x,y;const char* quest;};
 const ChapterArea& chapterArea(unsigned branch,unsigned index);
 const ChapterPart& chapterPart(unsigned branch,unsigned index);
+// Canonical survey square plus the same component's pre-140 compatibility site.
+bool chapterPartSearchLocation(unsigned branch,unsigned index,unsigned x,unsigned y);
+RideSkills chapterPartRequiredSkill(unsigned branch,unsigned index);
 const ChapterPart& chapterSurvey(unsigned branch,unsigned index);
 unsigned chapterAreaAt(const State&,unsigned x,unsigned y); // 0..4, or kNoIndex
 unsigned chapterZone(unsigned x,unsigned y); // Encounter/story district, 0..4.

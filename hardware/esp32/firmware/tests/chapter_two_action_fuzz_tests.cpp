@@ -1,5 +1,6 @@
 #include "../core/chapter_two.hpp"
 #include "../core/legacy_v5.hpp"
+#include "desert_test_fixture.hpp"
 #include <cassert>
 #include <cstring>
 #include <filesystem>
@@ -11,7 +12,7 @@ static unsigned next(unsigned& n){n^=n<<13;n^=n>>17;n^=n<<5;return n;}
 static State fixture(){const auto path=std::filesystem::path(__FILE__).parent_path()/"fixtures/state5-0135-portfolio.bin";std::ifstream f(path,std::ios::binary);legacy_v5::State old{};f.read(reinterpret_cast<char*>(&old),sizeof old);assert(f.gcount()==sizeof old);State s{};assert(importStatePayload(&old,sizeof old,s));s.battle={};s.event={};s.pendingRecruitId=0;sealState(s);return s;}
 static void place(State& s,unsigned x,unsigned y,bool town=false){s.world.x=x;s.world.y=y;s.world.inTown=town;s.world.camp=0;s.world.revealed[y*9+x]=s.world.visited[y*9+x]=1;sealState(s);}
 int main(){
- for(unsigned avatar=0;avatar<2;++avatar){auto s=fixture();assert(chapterSyncLegacy(s,avatar,true));const unsigned branch=avatar?2:1;place(s,branch==1?7:2,branch==1?4:7,true);assert(chapterAct(s,ChapterOp::AcceptRepairs));
+ for(unsigned avatar=0;avatar<2;++avatar){auto s=fixture();assert(addSyntheticDuneCompanion(s));assert(chapterSyncLegacy(s,avatar,true));const unsigned branch=avatar?2:1;place(s,branch==1?7:2,branch==1?4:7,true);assert(chapterAct(s,ChapterOp::AcceptRepairs));
   for(unsigned p=0;p<3;++p){const auto part=chapterPart(branch,p);place(s,part.x,part.y);assert(chapterAct(s,ChapterOp::SearchPart,p));}
   place(s,branch==1?7:2,branch==1?4:7,true);for(unsigned p=0;p<3;++p)assert(chapterAct(s,ChapterOp::InstallRepair));
   const auto permanent=s;assert(chapterAct(s,ChapterOp::Travel,s.party[0]));

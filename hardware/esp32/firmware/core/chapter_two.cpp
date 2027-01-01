@@ -5,8 +5,8 @@
 namespace hearthwild { namespace {
 Result answer(Error e,const char* message,unsigned events=0){Result r{};r.error=e;r.events=events;std::snprintf(r.message,sizeof r.message,"%s",message);return r;}
 constexpr ChapterPart parts[2][3]={
- {{"Hull brace",2,4,"A Hull Worth Flying"},{"Navigation lens",3,1,"Follow the Stars"},{"Drive coil",5,3,"Wake the Wayfarer"}},
- {{"Pressure seal",4,6,"Make Her Watertight"},{"Pump assembly",1,6,"Find Her Heartbeat"},{"Ballast valve",3,7,"Hold Her Steady"}}};
+ {{"Hull brace",2,4,"A Hull Worth Flying"},{"Navigation lens",2,1,"Follow the Stars"},{"Drive coil",5,3,"Wake the Wayfarer"}},
+ {{"Pressure seal",4,6,"Make Her Watertight"},{"Pump assembly",3,2,"Find Her Heartbeat"},{"Ballast valve",3,7,"Hold Her Steady"}}};
 constexpr ChapterArea areas[2][5]={
  {{"Driftwake Anchorage",4,6,3,"Captain Vexa","Repair the winch, scout the beacon and restore the cargo trail with Purl."},
  {"Candlemoon",2,4,3,"Jun Vale","Help Jun and Brassica shelter the seedlings before the dust arrives."},
@@ -31,6 +31,12 @@ constexpr Recipe rare[10]={
  {55,18,56,"A veiled swimmer and an unrelated aurora awaken a radiant ray."}};
 bool idle(const State& s){return s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None&&!s.pendingRecruitId;}
 bool atShip(const State& s){return !s.chapter.region&&s.world.inTown&&currentTown(s)==(s.chapter.branch==1?1:2);}
+bool partCarrierReady(const State& s,unsigned part){
+ const auto required=chapterPartRequiredSkill(s.chapter.branch,part);
+ if(!required)return true;
+ for(unsigned p=0;p<std::min<unsigned>(s.partyCount,kPartySize);++p){const auto i=s.party[p];if(canRide(s,i)&&(speciesTravelSkills(s.monsters[i].species)&required)==required)return true;}
+ return false;
+}
 void initializeWorld(State& s,unsigned region){auto& w=s.chapter.worlds[region];w={};w.x=4;w.y=7;w.direction=0;w.visited[7*9+4]=1;for(int y=6;y<=8;++y)w.revealed[y*9+4]=1;w.revealed[7*9+3]=w.revealed[7*9+5]=1;s.chapter.initializedWorlds|=1u<<region;}
 }
 const ChapterArea& chapterArea(unsigned branch,unsigned index){return areas[branch==2?1:0][std::min(index,4u)];}
@@ -41,6 +47,15 @@ const ChapterPart& chapterSurvey(unsigned branch,unsigned index){
  return surveys[branch==2?1:0][std::min(index,4u)];
 }
 const ChapterPart& chapterPart(unsigned branch,unsigned index){return parts[branch==2?1:0][std::min(index,2u)];}
+bool chapterPartSearchLocation(unsigned branch,unsigned index,unsigned x,unsigned y){
+ if((branch!=1&&branch!=2)||index>=3)return false;
+ const auto& part=chapterPart(branch,index);
+ if(x==part.x&&y==part.y)return true;
+ // Retain old journal destinations without adding a second reward or resetting
+ // collected bits. The Dune requirement applies to these compatibility sites too.
+ return index==1&&(branch==1?(x==3&&y==1):(x==1&&y==6));
+}
+RideSkills chapterPartRequiredSkill(unsigned branch,unsigned index){return (branch==1||branch==2)&&index==1?unsigned(RideSkill::Dune):0;}
 unsigned chapterAreaAt(const State& s,unsigned x,unsigned y){if(!s.chapter.region)return kNoIndex;for(unsigned i=0;i<5;++i){const auto& a=chapterArea(s.chapter.branch,i);if(x==a.x&&y==a.y)return i;}return kNoIndex;}
 unsigned chapterZone(unsigned x,unsigned y){return y<=1?4:y<=3?3:y<=5?(x<4?1:2):0;}
 bool chapterAtBase(const State& s){return s.chapter.region&&s.world.x==4&&s.world.y==7;}
@@ -102,7 +117,7 @@ Result chapterAct(State& s,ChapterOp op,unsigned value,unsigned extra,const Fami
  if(!idle(s))return fail(Error::Busy,"Finish the current encounter first.");
  switch(op){
  case ChapterOp::AcceptRepairs:if(!chapterEligible(s)||!atShip(s))return fail(Error::Locked,"Visit your ship after breeding and building the Link.");if(c.repairAccepted)return fail(Error::Locked,"The three repair projects are already recorded.");c.repairAccepted=1;break;
- case ChapterOp::SearchPart:{if(!c.repairAccepted||c.region||value>=3)return fail(Error::Locked,"Ask the restoration crew for a survey first.");const auto& part=chapterPart(c.branch,value);if(s.world.x!=part.x||s.world.y!=part.y||s.world.inTown)return fail(Error::Locked,"Walk to the marked search square first.");if(c.partsFound&(1u<<value))return fail(Error::Locked,"That part is already safe in your bag.");c.partsFound|=1u<<value;break;}
+ case ChapterOp::SearchPart:{if(!c.repairAccepted||c.region||value>=3)return fail(Error::Locked,"Ask the restoration crew for a survey first.");if(!chapterPartSearchLocation(c.branch,value,s.world.x,s.world.y)||s.world.inTown)return fail(Error::Locked,"Walk to the marked search square first.");if(c.partsFound&(1u<<value))return fail(Error::Locked,"That part is already safe in your bag.");if(!partCarrierReady(s,value))return fail(Error::Locked,"Bring an awake, healthy Dune companion in your party to search the dunes.");c.partsFound|=1u<<value;break;}
  case ChapterOp::InstallRepair:if(!atShip(s)||!c.repairAccepted||c.repairStage>=3||!(c.partsFound&(1u<<c.repairStage)))return fail(Error::NeedItem,"Find the next marked ship component, then return.");++c.repairStage;break;
  case ChapterOp::Travel:case ChapterOp::Return:{const bool returning=op==ChapterOp::Return;if(c.repairStage!=3||(returning?!chapterAtBase(s):!atShip(s)))return fail(Error::Locked,"Board from the ship's fixed home base.");if(value>=s.monsterCount||!chapterResidentLocal(s,value))return fail(Error::Invalid,"Choose one local companion.");auto& m=s.monsters[value];if(!m.hp||m.sleeping||m.hibernating||isEgg(m))return fail(Error::Sleeping,"Choose an awake, healthy passenger.");unsigned to=returning?0:c.branch;c.worlds[c.region]=s.world;c.initializedWorlds|=1u<<c.region;if(!(c.initializedWorlds&(1u<<to)))initializeWorld(s,to);c.region=to;s.world=c.worlds[to];s.world.inTown=to?0:1;s.world.camp=0;s.world.stepRemainder=0;c.residentWorld[value]=to;s.party[0]=value;s.party[1]=s.party[2]=0;s.partyCount=1;s.featuredSlot=0;s.encounterPacing=0;break;}
  case ChapterOp::SetUpStable:if(!chapterAtBase(s)||!(c.areaCleared[c.region-1]&1))return fail(Error::Locked,"Clear the first area before setting up the Magic Stable.");c.stableInstalled|=1u<<c.region;break;

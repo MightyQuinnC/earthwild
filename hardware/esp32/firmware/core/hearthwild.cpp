@@ -611,6 +611,9 @@ TrailLand trailLand(unsigned x,unsigned y){
  if(y==8)return TrailLand::Water;
  if((x==0&&y<=1)||(x==1&&y==0))return TrailLand::Toxic;
  if(x>=6)return TrailLand::Mountain;
+ // Inland dunes leave the north road, old beacon and toxic corner intact.
+ // Dune is obtainable from the warm meadow edge before entering this patch.
+ if(x>=1&&x<=3&&y>=1&&y<=2)return TrailLand::Desert;
  const unsigned h=tileHabitat(x,y);
  return h==1?(x==8?TrailLand::Mountain:TrailLand::Desert):h==2?TrailLand::Mountain:h==0&&((x+y)%3)?TrailLand::Forest:TrailLand::Meadow;
 }

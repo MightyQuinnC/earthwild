@@ -434,7 +434,7 @@ struct Context {
   char noticeTitle[40]{}, noticeText[1024]{}, dialoguePageText[1024]{};
   unsigned noticeStart=0,noticeNext=0,storyStart=0,storyNext=0;
   bool noticeMore=false,storyMore=false;
-  int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 40;
+  int clock = 480, bed = 22 * 60 + 30, wake = 6 * 60, mapScale = 48;
   unsigned arenaCup=0; bool arenaDetails=false;
   int town = -1, travelTown = 0;
   unsigned hearthArea=0;
@@ -634,6 +634,7 @@ std::uint64_t ui_microseconds(){return g.hooks.monotonic_us?g.hooks.monotonic_us
 void high_water(std::uint32_t& value,std::uint64_t elapsed){value=std::max(value,static_cast<std::uint32_t>(std::min<std::uint64_t>(elapsed,0xffffffffu)));}
 struct RenderTiming {std::uint64_t start=ui_microseconds();~RenderTiming(){high_water(g.performance.maxRenderUs,ui_microseconds()-start);}};
 void command(Command, int, int);
+int map_view_height();
 void input_command(Command c,int a=0,int b=0,Panel owner=g.panel){
  if(g.ioBusy)return;
  if(!g.hooks.responsive_input){command(c,a,b);return;}
@@ -1088,7 +1089,7 @@ void start_link_session(){
 void open(Panel p) {
   if((g.s->battle.phase==BattlePhase::Waiting||g.s->battle.phase==BattlePhase::Manual)&&g.s->battle.arena&&(p==Panel::Items||p==Panel::Targets)){cue(UiCue::Error);return;}
   if(p==Panel::Bag&&g.panel!=Panel::Bag)g.bagCategory=0;
-  if(p==Panel::Map&&g.panel!=Panel::Map){g.mapViewport=nullptr;g.mapScrollX=std::max(0,std::min(9*g.mapScale-W,int(g.s->world.x)*g.mapScale+g.mapScale/2-W/2));g.mapScrollY=std::max(0,std::min(9*g.mapScale-(SCENE_H-58),int(g.s->world.y)*g.mapScale+g.mapScale/2-(SCENE_H-58)/2));}
+  if(p==Panel::Map&&g.panel!=Panel::Map){g.mapViewport=nullptr;g.mapScrollX=std::max(0,std::min(9*g.mapScale-W,int(g.s->world.x)*g.mapScale+g.mapScale/2-W/2));g.mapScrollY=std::max(0,std::min(9*g.mapScale-map_view_height(),int(g.s->world.y)*g.mapScale+g.mapScale/2-map_view_height()/2));}
   if(p==Panel::Shop&&g.s->event.type==EncounterType::Merchant&&g.s->interactUntilSecond){const auto result=dispatch({ActionKind::EngageEvent});if(!result){hw_ui_notice("Encounter",result.message);return;}}
 
   if(p==Panel::Display&&g.panel!=Panel::Display){g.brightnessOriginal=g.hooks.display_brightness?g.hooks.display_brightness():50;g.brightnessDraft=g.brightnessOriginal;g.displaySoundDraft=g.s->settings.soundEnabled;}
@@ -1230,7 +1231,6 @@ const char* chapter_species_flavor(unsigned);
 bool chapter_ui_command(Command,int,int);
 void draw_chapter_scene();
 void draw_chapter_panel(lv_obj_t*);
-void chapter_map_markers(lv_obj_t*);
 void chapter_search_button();
 // Central lookup for enterable overworld locations. Future cave, mountain,
  // dungeon and ruin entrances should register here and in the A-entry dispatcher.
@@ -2043,84 +2043,26 @@ void draw_dex_entry(lv_obj_t* p){
  // Do not reveal undiscovered parents, special formulas or future species.
  label(p,"A species record stays here even after a companion leaves your team.",4,716,316,Mint);
 }
-// Map panning uses both axes immediately; LVGL's normal scroll gesture
-// intentionally locks to one axis, which makes diagonal navigation feel stuck.
-void map_pan(lv_event_t* e){
- auto* input=lv_event_get_indev(e);if(!input||g.ioBusy)return;
- lv_point_t point;lv_indev_get_point(input,&point);
- const auto code=lv_event_get_code(e);
- if(code==LV_EVENT_PRESSED){g.mapPress=point;g.mapPanX=lv_obj_get_scroll_x(g.mapViewport);g.mapPanY=lv_obj_get_scroll_y(g.mapViewport);g.mapDragging=false;}
- if(code!=LV_EVENT_PRESSING)return;
- const int dx=point.x-g.mapPress.x,dy=point.y-g.mapPress.y;
- if(!g.mapDragging&&std::abs(dx)<8&&std::abs(dy)<8)return;
- g.mapDragging=true;
- lv_area_t area;lv_obj_get_coords(g.mapViewport,&area);lv_obj_get_transformed_area(g.mapViewport,&area,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);
- const int width=std::max(1,int(area.x2-area.x1+1));
- const int x=std::max(0,std::min(9*g.mapScale-W,g.mapPanX-dx*W/width));
- const int y=std::max(0,std::min(9*g.mapScale-(SCENE_H-58),g.mapPanY-dy*W/width));
- lv_obj_scroll_to(g.mapViewport,x,y,LV_ANIM_OFF);
-}
+#include "world_map.inc"
 void draw_map(lv_obj_t *p) {
-  auto *viewport = box(p, 0, 0, W, SCENE_H-58, 0x263b40);
-  lv_obj_add_flag(viewport, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_PRESS_LOCK));
+  auto* viewport=map_viewport(p,0,map_hud_height(),W,map_view_height());
+  g.mapViewport=viewport;
   lv_obj_add_event_cb(viewport,map_pan,LV_EVENT_ALL,nullptr);
-  lv_obj_remove_flag(viewport,static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLL_ELASTIC|LV_OBJ_FLAG_SCROLL_MOMENTUM|LV_OBJ_FLAG_SCROLL_CHAIN_HOR|LV_OBJ_FLAG_SCROLL_CHAIN_VER));
-  lv_obj_set_scrollbar_mode(viewport, LV_SCROLLBAR_MODE_OFF);
-  lv_obj_set_scroll_dir(viewport, LV_DIR_ALL);
-  g.mapViewport = viewport;
-  auto *canvas = box(viewport, 0, 0, 9 * g.mapScale, 9 * g.mapScale, 0x263b40);
-  const int towns[3][2] = {{4, 1}, {7, 4}, {2, 7}};
-  for (int y = 0; y < 9; ++y)
-    for (int x = 0; x < 9; ++x) {
-      if (!g.s->world.revealed[y * 9 + x])
-        continue;
-      const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54,0x80558f};
-      box(canvas,x*g.mapScale+1,y*g.mapScale+1,g.mapScale-2,g.mapScale-2,colors[unsigned(g.s->chapter.region?chapterLand(g.s->chapter.region,x,y):trailLand(x,y))]);
-      if(!g.s->chapter.region&&isTrailRoad(x,y)){
-        const int cx=x*g.mapScale+g.mapScale/2,cy=y*g.mapScale+g.mapScale/2,half=g.mapScale/2;
-        box(canvas,cx-2,cy-2,4,4,0xc1b080);
-        if(x>0&&isTrailRoad(x-1,y))box(canvas,cx-half,cy-1,half,2,0xc1b080);
-        if(x<8&&isTrailRoad(x+1,y))box(canvas,cx,cy-1,half+1,2,0xc1b080);
-        if(y>0&&isTrailRoad(x,y-1))box(canvas,cx-1,cy-half,2,half,0xc1b080);
-        if(y<8&&isTrailRoad(x,y+1))box(canvas,cx-1,cy,2,half+1,0xc1b080);
-      }
-    }
-  const auto townMarker=[&](int cell,Command command,int target){
-    auto* marker=button(canvas,"",(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,command,target);
-    lv_obj_add_event_cb(marker,map_pan,LV_EVENT_ALL,nullptr);
-    auto* image=lv_image_create(marker);safe_image_source(image,&icons[static_cast<int>(Icon::Town)].d);
-    lv_image_set_antialias(image,false);lv_obj_center(image);
-  };
-  if(!g.s->chapter.region)for(int t=0;t<3;++t)if(g.s->world.townDiscovered[t])townMarker(towns[t][1]*9+towns[t][0],Command::MapTown,t);
-  const int checkpoints[]={40,19,16,67,70,46};
-  if(!g.s->chapter.region)for(int cell:checkpoints)if(g.s->world.visited[cell]){
-    if(cell==40)townMarker(cell,Command::MapCheckpoint,cell);
-    else {auto* marker=button(canvas,LV_SYMBOL_GPS,(cell%9)*g.mapScale,(cell/9)*g.mapScale,g.mapScale,g.mapScale,Command::MapCheckpoint,cell);lv_obj_add_event_cb(marker,map_pan,LV_EVENT_ALL,nullptr);}
-  }
-  chapter_map_markers(canvas);
-  auto *location = lv_image_create(canvas);
-  safe_image_source(location, &icons[static_cast<int>(Icon::Location)].d);
-  const int scale = std::min(512, g.mapScale * 8);
-  lv_image_set_pivot(location, 0, 0);
-  lv_image_set_scale(location, scale);
-  lv_image_set_antialias(location, false);
-  lv_obj_set_pos(location, g.s->world.x * g.mapScale + g.mapScale / 2 - 7 * scale / 256,
-                 g.s->world.y * g.mapScale + g.mapScale / 2 - 15 * scale / 256);
-  lv_obj_remove_flag(location, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_remove_flag(location, LV_OBJ_FLAG_SCROLLABLE);
+  auto* canvas=box(viewport,0,0,9*g.mapScale,9*g.mapScale,MapFog);
+  for(unsigned cell=0;cell<81;++cell)draw_map_tile(canvas,cell,g.mapScale,false);
   const int controls=SCENE_H-50;
-  button(p,"-",6,controls,44,44,Command::MapScale,-8);
-  button(p,"+",164,controls,44,44,Command::MapScale,8);
-  button(p,"Nearby",214,controls,148,44,Command::Open,static_cast<int>(Panel::MapInfo));
+  lv_obj_set_ext_click_area(button(p,"-",6,controls,44,44,Command::MapScale,-8),0);
+  lv_obj_set_ext_click_area(button(p,"+",164,controls,44,44,Command::MapScale,8),0);
+  lv_obj_set_ext_click_area(button(p,"Nearby",214,controls,148,44,Command::Open,static_cast<int>(Panel::MapInfo)),0);
   const char* headings[]={"North","East","South","West"};char text[72];
   std::snprintf(text,sizeof(text),"%s",headings[g.s->world.direction%4]);
   auto* direction=button(p,text,54,controls,106,44,Command::Open,static_cast<int>(Panel::Directions));
-  lv_obj_set_style_text_font(direction,&lv_font_montserrat_18,0);lv_obj_set_style_text_color(direction,lv_color_hex(0xffffff),0);
+  lv_obj_set_ext_click_area(direction,0);lv_obj_set_style_text_font(direction,&lv_font_montserrat_18,0);lv_obj_set_style_text_color(direction,lv_color_hex(0xffffff),0);
   std::snprintf(text,sizeof(text),"Today: %llu steps",static_cast<unsigned long long>(g.hooks.daily_steps?g.hooks.daily_steps():0));
-  unsigned first=lv_obj_get_child_count(p);hud_label(p,text,8,8,W-16);for(unsigned i=0;i<5;++i)g.mapDailyHud[i]=lv_obj_get_child(p,first+i);
+  unsigned first=lv_obj_get_child_count(p);hud_label(p,text,8,2,W-16);for(unsigned i=0;i<5;++i)g.mapDailyHud[i]=lv_obj_get_child(p,first+i);
   std::snprintf(text,sizeof(text),"Lifetime: %llu steps",static_cast<unsigned long long>(g.s->totalSteps));
-  first=lv_obj_get_child_count(p);hud_label(p,text,8,34,W-16);for(unsigned i=0;i<5;++i)g.mapLifetimeHud[i]=lv_obj_get_child(p,first+i);
-  draw_boost_hud(p,60);
+  first=lv_obj_get_child_count(p);hud_label(p,text,8,28,W-16);for(unsigned i=0;i<5;++i)g.mapLifetimeHud[i]=lv_obj_get_child(p,first+i);
+  draw_boost_hud(p,54);
 }
 void draw_map_info(lv_obj_t *p) {
   const bool boosts=boost_hud_visible();if(boosts)draw_boost_hud(p,0);
@@ -3244,8 +3186,9 @@ void draw_shop_amount(lv_obj_t* p){
 }
 void draw_lark_map(lv_obj_t* p){
  label(p,"Drag map. X = cannot travel",4,0,320,Mint);
- auto* viewport=box(p,4,28,320,212,Dark);lv_obj_add_flag(viewport,LV_OBJ_FLAG_SCROLLABLE);lv_obj_add_flag(viewport,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_scroll_dir(viewport,LV_DIR_ALL);lv_obj_set_scrollbar_mode(viewport,LV_SCROLLBAR_MODE_OFF);
- for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){const unsigned cell=y*9+x;const bool can=canEnterTile(*g.s,x,y);auto* tileButton=button(viewport,can?"":"X",x*48,y*48,44,44,Command::LarkPick,cell);lv_obj_set_ext_click_area(tileButton,0);const auto land=g.s->chapter.region?chapterLand(g.s->chapter.region,x,y):trailLand(x,y);const unsigned colors[]={0x6f8651,0x365d43,0x7b7971,0xb59c67,0x3e6c88,0x846b54,0x80558f};lv_obj_set_style_bg_color(tileButton,lv_color_hex(g.s->world.revealed[cell]?colors[unsigned(land)]:0x273c40),0);if(!can)lv_obj_set_style_text_color(tileButton,lv_color_hex(0xf4a59a),0);if(x==g.s->world.x&&y==g.s->world.y){lv_obj_set_style_border_color(tileButton,lv_color_hex(Cream),0);lv_obj_set_style_border_width(tileButton,3,0);}}
+ auto* viewport=map_viewport(p,4,28,320,212);
+ lv_obj_add_flag(viewport,LV_OBJ_FLAG_SCROLLABLE);
+ for(unsigned cell=0;cell<81;++cell)draw_map_tile(viewport,cell,48,true);
  lv_obj_update_layout(viewport);lv_obj_scroll_to(viewport,std::max(0,int(g.s->world.x)*48-138),std::max(0,int(g.s->world.y)*48-84),LV_ANIM_OFF);
 }
 void draw_lark_confirm(lv_obj_t* p){char text[120];std::snprintf(text,sizeof(text),"Travel to square %u, %u?",g.larkDestination%9,g.larkDestination/9);large_text(label(p,text,8,24,310));label(p,g.s->world.revealed[g.larkDestination]?"A revealed destination.":"An unexplored destination.",8,72,310,Mint);button(p,"Travel with Lark",4,132,320,66,Command::LarkConfirm);label(p,"B: Choose another square",8,210,310,Mint);}
@@ -5690,7 +5633,12 @@ void command(Command c, int a, int b) {
     break;
   }
   case Command::MapScale:
-    g.mapScale = std::max(24, std::min(72, g.mapScale + a));
+    {const int old=g.mapScale;const int next=std::max(24,std::min(72,old+a));
+      const int x=g.mapViewport?lv_obj_get_scroll_x(g.mapViewport):g.mapScrollX;
+      const int y=g.mapViewport?lv_obj_get_scroll_y(g.mapViewport):g.mapScrollY;
+      g.mapScrollX=std::max(0,std::min(9*next-W,(x+W/2)*next/old-W/2));
+      g.mapScrollY=std::max(0,std::min(9*next-map_view_height(),(y+map_view_height()/2)*next/old-map_view_height()/2));
+      g.mapScale=next;g.mapViewport=nullptr;}
     g.dirty = true;
     break;
   case Command::ClockChange: {
