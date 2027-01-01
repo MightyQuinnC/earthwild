@@ -189,29 +189,44 @@ void constrain_mounted_motion(lv_obj_t* image,unsigned normalScale,int& angle,un
  lift=std::max(limit.minimumLift,std::min(lift,limit.maximumLift));
  scale=std::max(normalScale-limit.scaleMargin,std::min(scale,normalScale+limit.scaleMargin));
 }
-bool companion_alpha_at(lv_obj_t* image,const lv_point_t& point,int radius=2,unsigned threshold=64){
+unsigned companion_alpha_at(lv_obj_t* image,const lv_point_t& point,int radius=2,unsigned threshold=64){
  if(!image||lv_obj_has_flag(image,LV_OBJ_FLAG_HIDDEN))return false;
  const auto* source=lv_image_get_src(image);
  if(!source||lv_image_src_get_type(source)!=LV_IMAGE_SRC_VARIABLE)return false;
  const auto& d=*static_cast<const lv_image_dsc_t*>(source);
  if(!d.data||!d.header.w||!d.header.h)return false;
  lv_point_t pivot{};lv_image_get_pivot(image,&pivot);lv_area_t box{};lv_obj_get_coords(image,&box);
- const double angle=lv_image_get_rotation(image)*3.14159265358979323846/1800.0;
- const double dx=point.x-box.x1-pivot.x,dy=point.y-box.y1-pivot.y;
  const auto sx=lv_image_get_scale_x(image),sy=lv_image_get_scale_y(image);if(!sx||!sy)return false;
- const double sourceX=pivot.x+(dx*std::cos(angle)+dy*std::sin(angle))*256/sx;
- const double sourceY=pivot.y+(-dx*std::sin(angle)+dy*std::cos(angle))*256/sy;
- // The pinned non-antialiased software renderer adds 0x80 before its
- // 8-bit source-coordinate shift: it samples the nearest source pixel.
- const int x=std::lround(sourceX),y=std::lround(sourceY);
+ int x=0,y=0;
+ if(!radius){
+  // Match pinned LVGL's non-AA software renderer, including its quantized
+  // trig and 8-bit source rounding. Double-precision inverse geometry differs
+  // by one contour pixel during a scaled/rotated focus transition.
+  const int angle=-lv_image_get_rotation(image),dx=point.x-box.x1-pivot.x,dy=point.y-box.y1-pivot.y;
+  int sourceX=0,sourceY=0;
+  if(!angle){sourceX=dx*65536/int(sx)+pivot.x*256;sourceY=dy*65536/int(sy)+pivot.y*256;}
+  else{
+   const int low=angle/10,high=low+1,rem=angle-low*10;
+   const int sine=((lv_trigo_sin(low)*(10-rem)+lv_trigo_sin(high)*rem)/10)>>(LV_TRIGO_SHIFT-10);
+   const int cosine=((lv_trigo_sin(low+90)*(10-rem)+lv_trigo_sin(high+90)*rem)/10)>>(LV_TRIGO_SHIFT-10);
+   sourceX=(((cosine*dx-sine*dy)*256/int(sx))>>2)+pivot.x*256;
+   sourceY=(((sine*dx+cosine*dy)*256/int(sy))>>2)+pivot.y*256;
+  }
+  x=(sourceX+128)>>8;y=(sourceY+128)>>8;
+ }else{
+  const double angle=lv_image_get_rotation(image)*3.14159265358979323846/1800.0;
+  const double dx=point.x-box.x1-pivot.x,dy=point.y-box.y1-pivot.y;
+  x=std::lround(pivot.x+(dx*std::cos(angle)+dy*std::sin(angle))*256/sx);
+  y=std::lround(pivot.y+(-dx*std::sin(angle)+dy*std::cos(angle))*256/sy);
+ }
  // A little tolerance around opaque pixels helps a fingertip. Empty atlas
  // padding must pass through to companions behind the featured one.
  const int step=std::max(1,radius);
  for(int yy=y-radius;yy<=y+radius;yy+=step)for(int xx=x-radius;xx<=x+radius;xx+=step){
   if(xx<0||yy<0||xx>=d.header.w||yy>=d.header.h)continue;
-  if(d.header.cf==LV_COLOR_FORMAT_RGB565A8){const unsigned offset=d.header.stride*d.header.h+yy*d.header.w+xx;if(offset<d.data_size&&d.data[offset]>=threshold)return true;}
-  else if(d.header.cf==LV_COLOR_FORMAT_ARGB8888){const unsigned offset=yy*d.header.stride+xx*4+3;if(offset<d.data_size&&d.data[offset]>=threshold)return true;}
-  else return true;
+  if(d.header.cf==LV_COLOR_FORMAT_RGB565A8){const unsigned offset=d.header.stride*d.header.h+yy*d.header.w+xx;if(offset<d.data_size&&d.data[offset]>=threshold)return d.data[offset];}
+  else if(d.header.cf==LV_COLOR_FORMAT_ARGB8888){const unsigned offset=yy*d.header.stride+xx*4+3;if(offset<d.data_size&&d.data[offset]>=threshold)return d.data[offset];}
+  else return 255;
  }
  return false;
 }
@@ -235,11 +250,20 @@ int companion_touch_owner(const lv_point_t& point){
  // invisible corners must not take a tap on the teammate behind it. Sources
  // are already decoded and pinned by the displayed objects; no asset lookup,
  // allocation, SD access or decoding happens in this input path.
+ int visible=-1;unsigned remaining=255,largest=0;
+ const auto opacity=[&](lv_obj_t* image){return image?companion_alpha_at(image,point,0,1)*lv_obj_get_style_image_opa(image,LV_PART_MAIN)/255:0u;};
  for(int i=int(g.petCount)-1;i>=0;--i){
   if(!g.petTargets[i])continue;
-  if(companion_alpha_at(g.petImages[i],point,0,33)||
-     (g.riderImage!=g.mountedImage&&g.petIndices[i]==g.riderIndex&&companion_alpha_at(g.riderImage,point,0,33)))return i;
+  unsigned alpha=opacity(g.petImages[i]);
+  if(g.riderImage!=g.mountedImage&&g.petIndices[i]==g.riderIndex){const auto hero=opacity(g.riderImage);alpha=hero+alpha*(255-hero)/255;}
+  // A translucent contour or KO portrait must not steal an opaque teammate
+  // underneath it. Compare each actor's contribution after front-layer alpha.
+  const unsigned contribution=remaining*alpha;
+  if(contribution>largest){largest=contribution;visible=i;}
+  remaining=remaining*(255-alpha)/255;
+  if(!remaining)break;
  }
+ if(visible>=0)return visible;
  // Near-body taps use a fixed, comfortable rectangle, independent of the
  // breathing/rotation of the picture inside it. Pick one owner for all hit
  // objects so their overlapping transparent padding cannot steal contacts.
