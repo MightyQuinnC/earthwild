@@ -1,0 +1,29 @@
+{
+  "version": "0.1.143",
+  "guide_pages": [
+    1,
+    33,
+    13
+  ],
+  "all_pages_rendered_and_visually_reviewed": true,
+  "cover_frames_native_410x502_reviewed": true,
+  "new_cover_files": 2,
+  "old_art_ids_preserved": 1379,
+  "shop_core_supply_types_tested": 30,
+  "map_pin_zoom_sizes_tested": [
+    32,
+    40,
+    56,
+    72
+  ],
+  "map_modes_tested": [
+    "world",
+    "Lark"
+  ],
+  "geometry": {
+    "panels": 84,
+    "actions": 868,
+    "issues": 0
+  },
+  "physical_watch_accessed": false
+}

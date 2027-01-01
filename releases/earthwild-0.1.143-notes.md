@@ -11,3 +11,5 @@ Two native 368x448 covers add 659,456 bytes to SD. Artwork IDs1–1379 remain by
 Qualification: native and actual-SD cover/reveal/cache tests, shop pointer/quantity/confirmation/duplicate-submit tests, centered-pin checks at four zoom levels in both maps, all30 resale supply IDs and rejection/overflow tests, immutable-art-index tests, both Chapter Two routes, 60,562 randomized progression/archive/recovery checks, 84-panel geometry audit (868 actions, zero issues), ESP32 production and WebAssembly builds. All three guides were rebuilt, checked and visually reviewed (1/33/13 pages). Production diagnostics are off and UI initialization remains144bytes.
 
 These are automated tests and rendered-layout checks. This release has not been physically installed or touch-tested on a watch during publication. Existing watches update through Settings / Updates; the first-install ZIP is for new watches only.
+
+[Verified live signed firmware and artwork indexes](../docs/audits/0.1.143-verification.json).
