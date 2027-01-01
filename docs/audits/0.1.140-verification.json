@@ -1,21 +1,92 @@
 {
+  "firmware_host": {
+    "source_commit": "1319dda4274ddaa66a17e4882cfdbd8744bf77da",
+    "deployment_id": "appgdep_6b3756d9f82c8191a871fdd05ca5a920",
+    "status": "succeeded"
+  },
+  "ota_site": {
+    "source_commit": "9f080831f429a4f37d229d74759f05b65b7082f5",
+    "deployment_id": "appgdep_6b37572ba964819184b4037d7f5e4022",
+    "status": "succeeded"
+  },
   "version": "0.1.140",
-  "build": 140,
-  "storage": "sd",
-  "size": 6219872,
-  "sha256": "7b3677bbe3dda9ed97b432635951a09b498d772767bfaeac40adcd14763d94e6",
+  "verified_at_utc": "2027-01-01T07:35:33.063068+00:00",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "signed_manifest_verified": true,
+  "release_matches_packaged": true,
+  "firmware_bytes": 6219872,
+  "firmware_sha256": "7b3677bbe3dda9ed97b432635951a09b498d772767bfaeac40adcd14763d94e6",
+  "embedded_image_verified": true,
+  "both_artwork_indexes_verified": true,
+  "builtin113_unchanged": true,
+  "no_hardware_installation": true,
+  "publication_status": "live-verified",
   "source_commit": "9798b309f79105906f993de12cd80ac9b83c1b98",
-  "publication_status": "prepared-not-yet-live",
+  "guide_commit": "e5848ee",
+  "storage": "sd",
   "hardware_tested": false,
   "save_layout_changed": false,
   "partition_table_changed": false,
-  "artwork_files_added": 0,
-  "host_runner": "PASS",
-  "map_tile_checks": 972,
-  "desert_checks": 231,
-  "guide_pages": {
-    "strategy": 32,
-    "breeding": 13,
-    "quick_start": 1
-  }
+  "new_artwork_bytes": 0,
+  "artwork_entries": 1379,
+  "qualification": {
+    "host": "PASS full host runner,149 PASS/check groups; migrations, saves, breeding, battle, inventory, traversal, graphics and networking policies",
+    "desert": "PASS231 UBSan checks: real catch, both routes, all new tiles, old/new sites, duplicate guard, old saves",
+    "ui": "PASS972 grid checks,three worlds,two display sizes; pointer pan/tap, marker selection, fog/quest pins, zoom and unchanged State; native+SD traveler/shop and both ChapterTwo campaign tests",
+    "native": "PASS ESP32-S3 SD production build; diagnostics OFF; BSP,32-bit cache mapping,power scaling and144-byte UI init stack checked",
+    "wasm": "PASS build; phone website not changed",
+    "guides": "PASS strategy32pages,breeding13pages and one-page Letter quick start; current captures/checks and every page visually reviewed",
+    "hardware": "Not performed; no physical watch or player save accessed"
+  },
+  "guides": {
+    "strategy": {
+      "bytes": 6702690,
+      "sha256": "e56b62d08149cb2741b230645137c5615aa489ec523afe5fffe39f43a85ea05c"
+    },
+    "breeding": {
+      "bytes": 618464,
+      "sha256": "4fc66eb5ec7a003efe4e964c8fe011d7a7bdb025059a04c6c184c8f66a518ad0"
+    },
+    "quick_start": {
+      "bytes": 477436,
+      "sha256": "8b939cf81b87d40f50c32e773225bce30fbaf83dab4b38fee72a300cbb15cadf"
+    }
+  },
+  "first_install": {
+    "version": "0.1.140",
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "storage": "sd",
+    "purpose": "first-install-only",
+    "source_commit": "9798b309f79105906f993de12cd80ac9b83c1b98",
+    "image": "earthwild-0.1.140-watch206-sd-first-install.bin",
+    "image_bytes": 6350944,
+    "image_sha256": "217431fd3355ca2c7f3a840114650163426c35367a585c716077b50170465afc",
+    "application_sha256": "7b3677bbe3dda9ed97b432635951a09b498d772767bfaeac40adcd14763d94e6",
+    "flash_address": "0x0",
+    "contains_player_data": false,
+    "hardware_flash_tested": false,
+    "zip": "EarthWild-0.1.140-watch206-sd-first-install.zip",
+    "zip_sha256": "80b6c2b2ae8fa0faa6a559bd1c9b600529de488facc2712078f56f9d8f6e73c6",
+    "validation": {
+      "merged_application_matches_packaged_ota": true,
+      "partition_and_ota_metadata_offsets_checked": true,
+      "blank_nvs_gap_verified": true,
+      "no_separate_voice_model_required": true,
+      "production_diagnostics_off": true,
+      "zip_crc_and_all_files_sha256": true,
+      "installer_check_only_and_missing_consent_guards": true,
+      "synthetic_flash_arguments_checked": true,
+      "corrupt_image_rejected": true,
+      "physical_device_accessed": false
+    }
+  },
+  "evidence": [
+    "owner-local output/hearthwild/desert-map-140/host.log",
+    "owner-local output/hearthwild/desert-map-140/native.log",
+    "owner-local output/hearthwild/desert-map-140/wasm.log",
+    "owner-local output/hearthwild/desert-map-140/live-validation.json",
+    "owner-local tmp/map-capture140/validation.json",
+    "owner-local output/hearthwild/desert-140/core-validation.json",
+    "owner-local tmp/pdfs/guide-final-140/"
+  ]
 }
