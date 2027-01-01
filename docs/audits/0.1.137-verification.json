@@ -1,0 +1,71 @@
+{
+  "version": "0.1.137",
+  "verified_at_utc": "2027-01-01T04:59:09.282821+00:00",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "signed_manifest_verified": true,
+  "release_matches_packaged": true,
+  "firmware_bytes": 6215440,
+  "firmware_sha256": "19adffc882ff5757b76db1bd8ebf1b72dc86c2202133b2483214b3b91d5445b6",
+  "embedded_image_verified": true,
+  "both_artwork_indexes_verified": true,
+  "builtin113_unchanged": true,
+  "no_hardware_installation": true,
+  "source_commit": "ef8d38e3bb173673d2d615e142d2f1cf6ca914f3",
+  "guide_commit": "2c223186b02a29542231bb01da68202b26bdbd3c",
+  "site_source_commit": "3dbd6ff700e41f1c13a39f8e1674e09ccb492b22",
+  "saved_version": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_ee903dd2e1388191a864e1aa74c34b10",
+  "deployment_id": "appgdep_6b3732869398819191c31904f7f775d7",
+  "deployment_succeeded": true,
+  "save_layout_changed": false,
+  "save_bank_changed": false,
+  "gameplay_rules_changed": false,
+  "graphics_index_unchanged": "fc192ad16860531475bf224ad84764d2d2e508c45458b9c2b0d641db8523f6ab",
+  "native_build": "PASS ESP-IDF 5.5.5 / ESP32-S3 SD / diagnostics OFF",
+  "wasm_build": "PASS Emscripten 7.0.5 / 439 sources; no browser deployment",
+  "ui_tests": {
+    "scope": "Synthetic actual LVGL Chapter Two landing regression; no hardware or player-save access",
+    "suites": {
+      "fallback": "PASS",
+      "real_SD_graphics": "PASS"
+    },
+    "landing_layouts": 8,
+    "ship_and_caption_taps": 16,
+    "coverage": [
+      "both routes",
+      "before and after Magic Stable installation",
+      "three local party members",
+      "368x448 phone and 410x502 watch",
+      "all complete tap bounds in scene and pairwise separated",
+      "SD ready state2 vessel descriptor is actually in displayed subtree",
+      "ship sprite and caption open return-passenger selection",
+      "physical B exits without any State byte changes",
+      "base-menu re-entry and restored original flow keep ship visible",
+      "actual offline second crossings return to parked vessel and restore exact original State bytes after sailing home"
+    ],
+    "existing_chapter_two_flow": "PASS 90 large controls, six repairs, 10 story/survey arcs and all prior main-flow assertions",
+    "source_sha256": "3d39a1d768f443d4d4ef7e51fd021a230d287281ee4cf3348ff03f5803a7df98",
+    "screenshots": [
+      "route1-landing-reentry.png",
+      "route1-landing-stable-three-party-phone.png",
+      "route1-landing-stable-three-party.png",
+      "route1-landing-stable.png",
+      "route1-landing-three-party-phone.png",
+      "route1-landing-three-party.png",
+      "route1-landing.png",
+      "route2-landing-reentry.png",
+      "route2-landing-stable-three-party-phone.png",
+      "route2-landing-stable-three-party.png",
+      "route2-landing-stable.png",
+      "route2-landing-three-party-phone.png",
+      "route2-landing-three-party.png",
+      "route2-landing.png"
+    ],
+    "visual_review": "Reviewed both routes before/after stable with three party members at watch and phone resolutions; readable vessel/captions and separated controls"
+  },
+  "guide_checks": {
+    "strategy_pages": 32,
+    "quick_start_pages": 1,
+    "freshness_and_visual_review": "PASS"
+  },
+  "hardware_tested": false
+}
