@@ -2,7 +2,7 @@
 
 [Open or download the PDF](EarthWild-Chapter-One-Strategy-Guide.pdf)
 
-This illustrated guide includes story spoilers, all ordinary bag items, shopping and cooking, the full special breeding table, monster and spell references, care and progression. Planned content is labeled separately from the playable game.
+This illustrated guide keeps the full Chapter One reference and adds the Chapter Two expansion appendix: both routes, three ship-repair quests, separate worlds and bases, Magic Stable services, all 59 species and their natural spell/passive plans, ten rare cross-chapter recipes and the qualified cross-route five-star SSR. It contains story and breeding spoilers.
 
 The owner requires this PDF to be updated with future game changes. The project instructions in `../../AGENTS.md` make guide maintenance part of the game release workflow.
 

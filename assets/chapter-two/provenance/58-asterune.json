@@ -1,0 +1,20 @@
+{
+  "id": 58,
+  "name": "Asterune",
+  "stars": 5,
+  "mounted": false,
+  "description": "Unique shared legendary creature born from celestial skywhale and opalescent lanterray: a broad elegant pearlysilver-blue ribbonwhale with paired manta-like wingfins, warmgold eyes, soft amethyst starbloom markings, coral-edged trailing tail and luminous lantern fin tips. Baby round bright little ribbonwhalecalf, Young gracefully spreading pairedfins and short constellationtail, Adult majestic broad-bodied ribbonwhale with layered luminous manta fins and long curved starbloom tail. Not a dragon, not existingmonster recolor.",
+  "rows": 5,
+  "columns": 3,
+  "file": "monsters/58-asterune.png",
+  "tool": "built-in image_gen",
+  "transparent_background": true,
+  "references": [
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/assets/chapter-two/monsters/38-nightsail.png",
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/assets/chapter-two/monsters/56-aurellume.png"
+  ],
+  "prompt": "Use case: stylized-concept, production game sprite atlas. Create ONE EarthWild detailed16-bit PIXEL ART atlas for the NEW original species Asterune. Unique shared legendary creature born from celestial skywhale and opalescent lanterray: a broad elegant pearlysilver-blue ribbonwhale with paired manta-like wingfins, warmgold eyes, soft amethyst starbloom markings, coral-edged trailing tail and luminous lantern fin tips. Baby round bright little ribbonwhalecalf, Young gracefully spreading pairedfins and short constellationtail, Adult majestic broad-bodied ribbonwhale with layered luminous manta fins and long curved starbloom tail. Not a dragon, not existingmonster recolor. Do not copy the reference deer's anatomy or recolor an old monster; referenceImage1 supplies ONLY the chunky warm pixel-cluster artstyle, dark stepped outlines, cute expressive proportions and upper-left highlights. Exactly3equal columns BABY,YOUNG,ADULT left-to-right and exactly5equal rows. Rows1-5 are the SAME stage-specific monster body at the SAME scale and orientation: row1 HAPPY bright friendly face, row2 NOT HAPPY mildly dissatisfied flat mouth, row3 SAD drooping brows, row4 ANGRY furrowed eyebrows determined mouth, row5 SLEEPING eyes gently closed. Express feelings through the actual face artwork, never emoji, floating symbols, labels, tears drawn outside the face or Xeyes. Preserve all anatomy/proportions/color/scale across mood rows; only facial expression and tiny natural posture change. Stagegrowth baby60%,young80%,adult100% relative body scale, visibly different described forms. There are NO humans or riders anywhere on this sheet. Atlas composition: ample FULLY TRANSPARENT clear gutters between every sprite and generous transparent outermargin. Every cell contains exactly ONE complete figure, all ears/antennae/tails/wings/feet in bounds. Avoid touching adjacent figures. Portrait sheet 1536x2560 desired,3columns5rows, straight regular cellcenters. Crisp stepped square pixelclusters, no blurry painting, smooth highresolution anime rendering, checkerboard painted background, gradients/fog/haze/halo/scenery/floor/shadows or text. Truly clear alpha0 outside figures, keep detailed colored sprite pixels opaque. No title, words, borders, gridlines or extra objects. Supportingimages2and3 are its celestialwhale and luminousray parent lineages. Design a distinctive new evolved hybridbody, not a pasted combination, preserving the requested unique ribbonwhale/starbloom identity. No humans or mountedrows for this species.",
+  "generated_source": "/Users/charlesquinn/.codex/generated_images/01a2ce88-2403-76c0-a48a-76ad4af08236/exec-911e7acc-5b0a-42d6-a70b-5164e761ea45.png",
+  "destination": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/assets/chapter-two/monsters/58-asterune.png"
+}

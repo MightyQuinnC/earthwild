@@ -1,0 +1,20 @@
+{
+  "id": 27,
+  "name": "Hitchkin",
+  "stars": 1,
+  "mounted": true,
+  "description": "Flat turquoise gecko with amber eyes, oversized purple magnetic toe pads and a broad peach belly, short curled tail; Baby round shortgecko, Young longer tail and larger pads, Adult broad-backed confident gecko with patterned back and big toes.",
+  "rows": 7,
+  "columns": 3,
+  "file": "monsters/27-hitchkin.png",
+  "tool": "built-in image_gen",
+  "transparent_background": true,
+  "references": [
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-boy-anime-v1.png",
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-girl-anime-v1.png"
+  ],
+  "prompt": "Use case: stylized-concept, production game sprite atlas. Create ONE EarthWild detailed16-bit PIXEL ART atlas for the NEW original species Hitchkin. Flat turquoise gecko with amber eyes, oversized purple magnetic toe pads and a broad peach belly, short curled tail; Baby round shortgecko, Young longer tail and larger pads, Adult broad-backed confident gecko with patterned back and big toes. Do not copy the reference deer's anatomy or recolor an old monster; referenceImage1 supplies ONLY the chunky warm pixel-cluster artstyle, dark stepped outlines, cute expressive proportions and upper-left highlights. Exactly3equal columns BABY,YOUNG,ADULT left-to-right and exactly7equal rows. Rows1-5 are the SAME stage-specific monster body at the SAME scale and orientation: row1 HAPPY bright friendly face, row2 NOT HAPPY mildly dissatisfied flat mouth, row3 SAD drooping brows, row4 ANGRY furrowed eyebrows determined mouth, row5 SLEEPING eyes gently closed. Express feelings through the actual face artwork, never emoji, floating symbols, labels, tears drawn outside the face or Xeyes. Preserve all anatomy/proportions/color/scale across mood rows; only facial expression and tiny natural posture change. Stagegrowth baby60%,young80%,adult100% relative body scale, visibly different described forms. BOTH mounted rows6and7 MUST show the MONSTER AWAKE,HAPPY,eyesOPEN; NEVER reuse Sleepingface fromrow5. Rows6and7 are boy-riding and girl-riding versions respectively, exactly3stages each, one hero physically astride the actual back in each cell. ReferenceImage2boy andImage3girl are identity/costume references: brown hair, amber eyes, green/gold outfits, cream scarves and satchels; boy navy trousers brown boots, girl auburn braids teal ties coral capelet brown leggings/furboots. Riders compact chibi and SAME pixelgrid asmonster, short torso/head so complete pair fits smallwatch, actual pelvis rests on monster back, near leg down nearflank and farleg occluded behind, hands supported near shoulders, face/torso toward monster head, no hovering gaps. KEEP monster body stage dimensions exactly same as corresponding row1 body. Do not enlarge baby or shrink monster to fit rider. Preserve face/wing/tail details and natural support; no standing humans or pastedcutouts. Atlas composition: ample FULLY TRANSPARENT clear gutters between every sprite and generous transparent outermargin. Every cell contains exactly ONE complete figure or mountedpair, all ears/antennae/tails/wings/feet in bounds. Avoid touching adjacent figures. Portrait sheet 1536x3584 desired,3columns7rows, straight regular cellcenters. Crisp stepped square pixelclusters, no blurry painting, smooth highresolution anime rendering, checkerboard painted background, gradients/fog/haze/halo/scenery/floor/shadows or text. Truly clear alpha0 outside figures, keep detailed colored sprite pixels opaque. No title, words, borders, gridlines or extra objects.",
+  "generated_source": "/Users/charlesquinn/.codex/generated_images/01a2ce88-2403-76c0-a48a-76ad4af08236/exec-62e4d360-b9dc-444c-b995-ce40bc2d733c.png",
+  "destination": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/assets/chapter-two/monsters/27-hitchkin.png"
+}

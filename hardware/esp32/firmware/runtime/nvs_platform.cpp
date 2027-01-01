@@ -4,11 +4,11 @@
 namespace hw {
 namespace {constexpr const char* slots[]={"profile_a","profile_b","profile_c"};}
 NvsPlatformStore::~NvsPlatformStore(){if(handle_)nvs_close(handle_);}
-bool NvsPlatformStore::open(bool readOnly){
- if(handle_||absent_)return false;
+bool NvsPlatformStore::open(bool readOnly,const char* namespaceName){
+ if(handle_||absent_||!namespaceName||!*namespaceName||std::strlen(namespaceName)>15)return false;
  readOnly_=readOnly;
  if(nvs_flash_init_partition("game_save")!=ESP_OK)return false;
- const auto result=nvs_open_from_partition("game_save","platform_v1",readOnly?NVS_READONLY:NVS_READWRITE,&handle_);
+ const auto result=nvs_open_from_partition("game_save",namespaceName,readOnly?NVS_READONLY:NVS_READWRITE,&handle_);
  if(readOnly&&result==ESP_ERR_NVS_NOT_FOUND){absent_=true;return true;}
  return result==ESP_OK;
 }

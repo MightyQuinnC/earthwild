@@ -5,7 +5,7 @@
 #include <initializer_list>
 using namespace hearthwild;
 int main(){
- static_assert(sizeof(Monster)==128&&sizeof(State)==13888&&kSaveVersion==5,"Save ABI unchanged");
+ static_assert(sizeof(Monster)==128&&sizeof(State)<16384&&kSaveVersion==6,"State6 migration; Monster ABI unchanged");
  for(unsigned species=0;species<kSpeciesCount;++species){Monster pet{};pet.species=species;assert(rideSpeedMultiplier(pet)==(species==6?2u:1u));}
  assert((speciesTravelSkills(6)&(unsigned(RideSkill::Climb)|unsigned(RideSkill::Dune)))==(unsigned(RideSkill::Climb)|unsigned(RideSkill::Dune)));
  auto slow=createGame(17,720);slow.encounterPacing=0xb000|600;sealState(slow);auto fast=slow,split=slow;

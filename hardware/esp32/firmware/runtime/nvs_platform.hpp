@@ -4,7 +4,7 @@
 namespace hw {
 class NvsPlatformStore final : public PlatformStore {
 public:
- bool open(bool readOnly=false);
+ bool open(bool readOnly=false,const char* namespaceName="platform_v1");
  ~NvsPlatformStore() override;
  ReadStatus read(unsigned,std::vector<std::uint8_t>&) override;
  bool write(unsigned,const std::vector<std::uint8_t>&) override;

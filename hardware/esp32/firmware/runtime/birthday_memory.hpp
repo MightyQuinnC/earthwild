@@ -28,16 +28,18 @@ inline bool validBirthday(const BirthdayMemory& m) {
 }
 inline std::vector<std::uint8_t> encodeBirthday(const BirthdayMemory& m) {
   if(!validBirthday(m))return {};
-  std::vector<std::uint8_t> b(592,0);std::memcpy(b.data(),"HWBC",4);
-  birthdayPut(b,4,3,2);birthdayPut(b,6,m.year,2);birthdayPut(b,8,m.game.low,8);birthdayPut(b,16,m.game.high,8);
+  constexpr unsigned count=177,totalAt=48+count*8,crcAt=totalAt+12;
+  static_assert(hearthwild::kSpeciesCount*3>=count,"Birthday4 keeps59species3stages");
+  std::vector<std::uint8_t> b(crcAt+4,0);std::memcpy(b.data(),"HWBC",4);
+  birthdayPut(b,4,4,2);birthdayPut(b,6,m.year,2);birthdayPut(b,8,m.game.low,8);birthdayPut(b,16,m.game.high,8);
   b[24]=m.avatar;std::memcpy(b.data()+28,m.playerName,20);
-  for(unsigned i=0;i<66;++i)birthdayPut(b,48+i*8,m.counts[i],8);
-  birthdayPut(b,576,m.total,8);birthdayPut(b,588,crc32(b.data(),588),4);return b;
+  for(unsigned i=0;i<count;++i)birthdayPut(b,48+i*8,m.counts[i],8);
+  birthdayPut(b,totalAt,m.total,8);birthdayPut(b,crcAt,crc32(b.data(),crcAt),4);return b;
 }
 inline bool decodeBirthday(const std::vector<std::uint8_t>& b,BirthdayMemory& out) {
   if(b.size()<8||std::memcmp(b.data(),"HWBC",4))return false;
-  const auto version=birthdayGet(b,4,2);const unsigned count=version==1?60:version==2?63:66,totalAt=48+count*8,crcAt=totalAt+12;
-  if((version!=1&&version!=2&&version!=3)||b.size()!=crcAt+4||birthdayGet(b,crcAt,4)!=crc32(b.data(),crcAt))return false;
+  const auto version=birthdayGet(b,4,2);const unsigned count=version==1?60:version==2?63:version==3?66:177,totalAt=48+count*8,crcAt=totalAt+12;
+  if((version!=1&&version!=2&&version!=3&&version!=4)||b.size()!=crcAt+4||birthdayGet(b,crcAt,4)!=crc32(b.data(),crcAt))return false;
   BirthdayMemory m{};m.year=birthdayGet(b,6,2);m.game={birthdayGet(b,8,8),birthdayGet(b,16,8)};m.avatar=b[24];
   std::memcpy(m.playerName,b.data()+28,20);for(unsigned i=0;i<count;++i)m.counts[i]=birthdayGet(b,48+i*8,8);m.total=birthdayGet(b,totalAt,8);
   if(!validBirthday(m))return false;
@@ -57,7 +59,7 @@ inline bool captureBirthday(const hearthwild::State& s,hearthwild::FamilyArchive
   if(expected<m.total)return false;
   hearthwild::EntityId after=0;bool more=expected>m.total;
   while(more){hearthwild::FamilyNode rows[4]{};std::uint8_t n=0;
-    if(listColdFamily(s,archive,after,rows,4,n,more)!=hearthwild::ArchiveStatus::Ok||n>4||(!n&&more))return false;
+    if(listColdFamily(s,archive,after,rows,4,n,more,true)!=hearthwild::ArchiveStatus::Ok||n>4||(!n&&more))return false;
     for(unsigned i=0;i<n;++i){if(rows[i].id<=after||!(rows[i].flags&hearthwild::FamilyCold))return false;
       for(unsigned j=0;j<s.monsterCount;++j)if(rows[i].id==s.monsters[j].id)return false;
       after=rows[i].id;if(!add(rows[i].species,rows[i].stage)||m.total>expected)return false;}

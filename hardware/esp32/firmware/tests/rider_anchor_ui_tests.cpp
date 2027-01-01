@@ -71,8 +71,8 @@ int main(){
    const auto* source=static_cast<const lv_image_dsc_t*>(lv_image_get_src(mount));assert(source&&source->header.cf==LV_COLOR_FORMAT_RGB565A8);
    if(g.mountedImage){
     #ifdef HW_SD_GRAPHICS
-    assert(g.mountedImage==mount&&g.mountedFrame==art::mounted(species,stage,avatar,sex));
-    if(g.mountedMotion.angle<80){assert(species==12&&stage==1&&avatar==1&&!rank);++limitedMotion;}
+    assert(g.mountedImage==mount&&g.mountedFrame==(species>=22?art::chapterTwoMounted(species,stage,avatar):art::mounted(species,stage,avatar,sex)));
+    if(g.mountedMotion.angle<80){assert(species>=22||(species==12&&stage==1&&avatar==1&&!rank));++limitedMotion;}
     #endif
     ++mountedCases;bool headTouchable=false;
     // The highest visible rider region must route to the companion, including
@@ -127,7 +127,7 @@ int main(){
   }
  }
  #ifdef HW_SD_GRAPHICS
- assert(mountedCases==378&&heroTargets==378&&limitedMotion==1&&townSigns==378);
+ assert(mountedCases==522&&heroTargets==522&&limitedMotion>=1&&townSigns==522);
  #endif
  std::printf("PASS %u rider scenes (%u unified mounted frames with %u hero tap targets; %u tall-pose motion limit; %u clear town signs) and %u breathing/walk/jiggle extremes: every species/stage/avatar/form/front/rear preserves scale, has no clipping/per-frame decoding/orphan hero, automatic fallback preserves battle frontline and byte-exact synthetic saves\n",cases,mountedCases,heroTargets,limitedMotion,townSigns,motions);
 }

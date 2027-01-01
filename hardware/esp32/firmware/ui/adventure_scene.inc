@@ -73,7 +73,7 @@ lv_point_t riding_anchor(const Monster& m){
   {{48,46},{48,37},{52,32}}, // Nythera: shoulders, not horns or wings
   {{45,31},{48,37},{48,35}}  // Silverdrop: jelly, below the crest
  };
- if(m.species>=kSpeciesCount)return {48,24};
+ if(m.species>=22)return {48,35};
  const auto seat=seats[m.species][std::min(3u,std::max(1u,unsigned(m.stage)))-1];return {seat.x,seat.y};
 }
 bool rider_image_ready(lv_obj_t* image){
@@ -269,7 +269,7 @@ void draw_companions(bool camp=false){
    auto* hit=box(g.scene,x,y,size,size,0);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_flag(hit,LV_OBJ_FLAG_OVERFLOW_VISIBLE);bind(hit,Command::PetTap,idx);
    const art::MountedSprite* mounted=nullptr;
    if(idx==carrier&&m.hp&&!m.sleeping&&!m.hibernating&&!isEgg(m)&&companion_mood(idx)==art::Mood::Happy){
-    const auto* candidate=art::mounted(m.species,m.stage,g.profileLoaded?g.playerProfile.avatar:0,m.sex);
+    const auto* candidate=m.species>=22?art::chapterTwoMounted(m.species,m.stage,g.profileLoaded?g.playerProfile.avatar:0):art::mounted(m.species,m.stage,g.profileLoaded?g.playerProfile.avatar:0,m.sex);
     if(mounted_frame_ready(candidate))mounted=candidate;
    }
    const auto placement=mounted?mounted_scene_nudge(*mounted,size,x,y):MountedPlacement{};

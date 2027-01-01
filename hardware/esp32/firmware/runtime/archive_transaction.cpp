@@ -1,4 +1,5 @@
 #include "archive_transaction.hpp"
+#include "../core/chapter_two.hpp"
 
 namespace hw {
 namespace {
@@ -75,7 +76,7 @@ hearthwild::ArchiveStatus verifyFamilyHead(const hearthwild::State& state,
 }
 hearthwild::ArchiveStatus listColdFamily(const hearthwild::State& state,
   hearthwild::FamilyArchive& archive,hearthwild::EntityId after,
-  hearthwild::FamilyNode* rows,std::uint8_t capacity,std::uint8_t& count,bool& more) {
+  hearthwild::FamilyNode* rows,std::uint8_t capacity,std::uint8_t& count,bool& more,bool includeAllBases) {
   using namespace hearthwild;
   count=0;more=false;
   if(!rows||!capacity) return ArchiveStatus::Corrupt;
@@ -91,6 +92,7 @@ hearthwild::ArchiveStatus listColdFamily(const hearthwild::State& state,
       bool resident=false;
       for(unsigned j=0;j<state.monsterCount;++j) resident=resident||state.monsters[j].id==page[i].id;
       if(resident||(page[i].flags&FamilyDeparted)||!(page[i].flags&FamilyCold)) continue;
+      if(!includeAllBases&&((page[i].flags>>4)&3)!=state.chapter.region&&!(state.chapter.stableInstalled&(1u<<state.chapter.branch)))continue;
       if(count==capacity) {more=true;return ArchiveStatus::Ok;}
       rows[count++]=page[i];
     }

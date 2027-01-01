@@ -1,5 +1,6 @@
 #pragma once
 #include "link_battle.hpp"
+#include "../core/chapter_two.hpp"
 #include "platform_store.hpp"
 #include "archive_blobs.hpp"
 #include "save_journal.hpp"
@@ -15,7 +16,7 @@ struct LinkWriter{std::vector<std::uint8_t> b;void n(std::uint64_t v,unsigned co
 struct LinkReader{const std::uint8_t* p;std::size_t left;bool ok=true;std::uint64_t n(unsigned z){if(z>left){ok=false;return 0;}std::uint64_t v=0;for(unsigned i=0;i<z;++i)v|=std::uint64_t(p[i])<<(8*i);p+=z;left-=z;return v;}void raw(void* to,std::size_t z){if(z>left){ok=false;return;}std::memcpy(to,p,z);p+=z;left-=z;}GameUuid uuid(){return {n(8),n(8)};}};
 struct PassportNode{FamilyNode node{};FamilyOrigin origin{};};
 struct LinkPassport{Monster monster{};std::vector<PassportNode> nodes;};
-inline bool tradeEligible(const State& s,unsigned i){return i<s.monsterCount&&s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None&&!s.pendingRecruitId&&!isEgg(s.monsters[i])&&!s.monsters[i].bred&&!s.monsters[i].partnerId&&!s.monsters[i].sleeping&&!s.monsters[i].hibernating&&s.monsters[i].hp;}
+inline bool tradeEligible(const State& s,unsigned i){return i<s.monsterCount&&chapterResidentLocal(s,i)&&s.battle.phase==BattlePhase::None&&s.event.type==EncounterType::None&&!s.pendingRecruitId&&!isEgg(s.monsters[i])&&!s.monsters[i].bred&&!s.monsters[i].partnerId&&!s.monsters[i].sleeping&&!s.monsters[i].hibernating&&s.monsters[i].hp;}
 inline bool exportPassport(const State& s,FamilyArchive& archive,unsigned index,LinkPassport& out,std::size_t maxNodes=8192){
  if(!tradeEligible(s,index))return false;
  LinkPassport p;p.monster=s.monsters[index];std::vector<EntityId> todo{p.monster.id};std::set<EntityId> seen;
@@ -43,16 +44,16 @@ inline bool storePassport(ArchiveBlobStore& store,const std::vector<std::uint8_t
 inline bool loadPassport(ArchiveBlobStore& store,ArchiveRef ref,std::vector<std::uint8_t>& out){std::vector<std::uint8_t> result;std::size_t cursor=0;bool first=true;while(ref.sequence){std::vector<std::uint8_t> bytes;if(store.read(ref.sequence,bytes)!=BlobStatus::Ok||bytes.size()<29||bytes.size()>4096)return false;LinkReader r{bytes.data(),bytes.size()};if(r.n(4)!=0x31544c45)return false;ArchiveRef previous{r.n(8),static_cast<std::uint32_t>(r.n(4)),0};const auto offset=r.n(4),total=r.n(4);const auto count=bytes.size()-28;const auto crc=crc32(bytes.data(),bytes.size()-4);if(crc!=ref.checksum||previous.sequence>=ref.sequence||!total||total>1024*1024||offset>total||count>total-offset)return false;if(first){result.resize(total);cursor=total;first=false;}if(total!=result.size()||offset+count!=cursor)return false;std::memcpy(result.data()+offset,r.p,count);cursor=offset;ref=previous;}if(first||cursor)return false;
  out=std::move(result);return true;}
 enum class TradePhase:std::uint8_t{None,Prepared,Commit,Applied,Aborted};
-struct TradeEscrow{std::uint64_t revision=0;GameUuid game{},peer{},tx{};EntityId outgoing=0;ArchiveRef passport{};TradePhase phase=TradePhase::None;bool coordinator=false;bool breeding=false;SpellMask inherited=0;bool enhanced=false;std::uint8_t giftTier=0,peerGiftTier=0;};
+struct TradeEscrow{std::uint64_t revision=0;GameUuid game{},peer{},tx{};EntityId outgoing=0;ArchiveRef passport{};TradePhase phase=TradePhase::None;bool coordinator=false;bool breeding=false;SpellMask inherited=0;bool enhanced=false;std::uint8_t giftTier=0,peerGiftTier=0,hostBranch=0,guestBranch=0;};
 class LinkTradeStore{
  PlatformStore& store_;ArchiveBlobStore& blobs_;TradeEscrow value_{};bool healthy_=true;
- static std::vector<std::uint8_t> encode(const TradeEscrow& e){LinkWriter w;w.n(e.breeding?(e.enhanced?0x34454c45:0x33454c45):0x32454c45,4);w.n(e.revision,8);w.uuid(e.game);w.uuid(e.peer);w.uuid(e.tx);w.n(e.outgoing,8);w.n(e.passport.sequence,8);w.n(e.passport.checksum,4);w.n(unsigned(e.phase),1);w.n(e.coordinator,1);if(e.breeding){w.n(1,1);w.n(e.inherited,4);if(e.enhanced){w.n(1,1);w.n(e.giftTier,1);w.n(e.peerGiftTier,1);}}w.n(crc32(w.b.data(),w.b.size()),4);return w.b;}
+ static std::vector<std::uint8_t> encode(const TradeEscrow& e){LinkWriter w;w.n(e.breeding?(e.hostBranch||e.guestBranch?0x35454c45:e.enhanced?0x34454c45:0x33454c45):0x32454c45,4);w.n(e.revision,8);w.uuid(e.game);w.uuid(e.peer);w.uuid(e.tx);w.n(e.outgoing,8);w.n(e.passport.sequence,8);w.n(e.passport.checksum,4);w.n(unsigned(e.phase),1);w.n(e.coordinator,1);if(e.breeding){w.n(1,1);w.n(e.inherited,4);if(e.enhanced){w.n(1,1);w.n(e.giftTier,1);w.n(e.peerGiftTier,1);if(e.hostBranch||e.guestBranch){w.n(e.hostBranch,1);w.n(e.guestBranch,1);}}}w.n(crc32(w.b.data(),w.b.size()),4);return w.b;}
  static bool decode(const std::vector<std::uint8_t>& b,TradeEscrow& e){
-  if(b.size()!=86&&b.size()!=91&&b.size()!=94)return false;
+  if(b.size()!=86&&b.size()!=91&&b.size()!=94&&b.size()!=96)return false;
   LinkReader tail{b.data()+b.size()-4,4};if(crc32(b.data(),b.size()-4)!=tail.n(4))return false;
-  LinkReader r{b.data(),b.size()-4};const auto magic=r.n(4);if(magic!=(b.size()==94?0x34454c45:b.size()==91?0x33454c45:0x32454c45))return false;
+  LinkReader r{b.data(),b.size()-4};const auto magic=r.n(4);if(magic!=(b.size()==96?0x35454c45:b.size()==94?0x34454c45:b.size()==91?0x33454c45:0x32454c45))return false;
   e={};e.revision=r.n(8);e.game=r.uuid();e.peer=r.uuid();e.tx=r.uuid();e.outgoing=r.n(8);e.passport.sequence=r.n(8);e.passport.checksum=r.n(4);auto phase=r.n(1),role=r.n(1);
-  if(b.size()>=91){if(r.n(1)!=1)return false;e.breeding=true;e.inherited=r.n(4);if(b.size()==94){if(r.n(1)!=1)return false;e.enhanced=true;e.giftTier=r.n(1);e.peerGiftTier=r.n(1);if(e.giftTier>4||e.peerGiftTier>4)return false;}}
+  if(b.size()>=91){if(r.n(1)!=1)return false;e.breeding=true;e.inherited=r.n(4);if(b.size()>=94){if(r.n(1)!=1)return false;e.enhanced=true;e.giftTier=r.n(1);e.peerGiftTier=r.n(1);if(e.giftTier>4||e.peerGiftTier>4)return false;if(b.size()==96){e.hostBranch=r.n(1);e.guestBranch=r.n(1);if(e.hostBranch>2||e.guestBranch>2||(!e.hostBranch&&!e.guestBranch))return false;}}}
   if(!r.ok||r.left||!e.revision||phase>4||role>1)return false;
   e.phase=TradePhase(phase);e.coordinator=role;return !phase||(e.outgoing&&e.passport.sequence&&(e.tx.low||e.tx.high));
  }
@@ -62,11 +63,11 @@ public:
  bool healthy()const{return healthy_;}bool pending()const{return value_.phase==TradePhase::Prepared||value_.phase==TradePhase::Commit;}const TradeEscrow& value()const{return value_;}
  bool save(TradeEscrow e){if(!healthy_)return false;e.revision=value_.revision+1;const auto bytes=encode(e);if(!store_.writeValue(e.revision&1?"link_a":"link_b",bytes)){healthy_=false;return false;}value_=e;return true;}
  bool prepare(GameUuid game,GameUuid peer,GameUuid tx,EntityId outgoing,bool coordinator,const std::vector<std::uint8_t>& passport){if(pending())return !value_.breeding&&sameId(value_.tx,tx)&&sameId(value_.peer,peer)&&value_.outgoing==outgoing;LinkPassport p;if(!decodePassport(passport,p))return false;TradeEscrow e;e.game=game;e.peer=peer;e.tx=tx;e.outgoing=outgoing;e.coordinator=coordinator;e.phase=TradePhase::Prepared;if(!storePassport(blobs_,passport,e.passport))return false;return save(e);}
- bool prepareBreeding(GameUuid game,GameUuid peer,GameUuid tx,EntityId outgoing,bool coordinator,const std::vector<std::uint8_t>& passport,SpellMask inherited,unsigned giftTier=0,unsigned peerGiftTier=0){
-  if(giftTier>4||peerGiftTier>4)return false;
-  if(pending())return value_.breeding&&sameId(value_.tx,tx)&&sameId(value_.peer,peer)&&value_.outgoing==outgoing&&value_.inherited==inherited&&value_.giftTier==giftTier&&value_.peerGiftTier==peerGiftTier;
+ bool prepareBreeding(GameUuid game,GameUuid peer,GameUuid tx,EntityId outgoing,bool coordinator,const std::vector<std::uint8_t>& passport,SpellMask inherited,unsigned giftTier=0,unsigned peerGiftTier=0,unsigned hostBranch=0,unsigned guestBranch=0){
+  if(giftTier>4||peerGiftTier>4||hostBranch>2||guestBranch>2)return false;
+  if(pending())return value_.breeding&&sameId(value_.tx,tx)&&sameId(value_.peer,peer)&&value_.outgoing==outgoing&&value_.inherited==inherited&&value_.giftTier==giftTier&&value_.peerGiftTier==peerGiftTier&&value_.hostBranch==hostBranch&&value_.guestBranch==guestBranch;
   LinkPassport p;if(!decodePassport(passport,p)||p.monster.stage!=3)return false;
-  TradeEscrow e;e.game=game;e.peer=peer;e.tx=tx;e.outgoing=outgoing;e.coordinator=coordinator;e.phase=TradePhase::Prepared;e.breeding=true;e.inherited=inherited;e.enhanced=true;e.giftTier=giftTier;e.peerGiftTier=peerGiftTier;
+  TradeEscrow e;e.game=game;e.peer=peer;e.tx=tx;e.outgoing=outgoing;e.coordinator=coordinator;e.phase=TradePhase::Prepared;e.breeding=true;e.inherited=inherited;e.enhanced=true;e.giftTier=giftTier;e.peerGiftTier=peerGiftTier;e.hostBranch=hostBranch;e.guestBranch=guestBranch;
   if(!storePassport(blobs_,passport,e.passport))return false;
   return save(e);
  }
@@ -87,8 +88,8 @@ inline bool applyLinkTrade(State& s,FamilyArchive& archive,ArchiveBatch& scratch
  if(root){incomingRoot=e.node;rootId=local;}else{ArchiveRecord cold;cold.kind=ArchiveRecordKind::ColdPet;cold.pet.family=e.node;cold.pet.family.flags=FamilyDeparted|FamilyCold|FamilyHibernating;cold.pet.monsterBytes=sizeof(Monster);if(!append(cold))return false;}}
  ArchiveRecord departed;departed.kind=ArchiveRecordKind::ColdPet;auto& node=departed.pet.family;const auto outgoing=s.monsters[index];const auto lineage=s.lineage[index];node={outgoing.id,lineage.parentA,lineage.parentB,outgoing.partnerId,lineage.generation,outgoing.species,outgoing.sex,outgoing.stage,FamilyDeparted|FamilyCold|FamilyHibernating,{}};std::memcpy(node.nickname,outgoing.nickname,20);departed.pet.monsterBytes=sizeof(Monster);std::memcpy(departed.pet.monster,&outgoing,sizeof(Monster));if(!append(departed))return false;
  // Remove the old resident and append the new monotonically increasing identity.
- const unsigned last=s.monsterCount-1;for(unsigned j=index;j<last;++j){s.monsters[j]=s.monsters[j+1];s.lineage[j]=s.lineage[j+1];}for(unsigned j=0;j<s.partyCount;++j){if(s.party[j]==index)s.party[j]=last;else if(s.party[j]>index)--s.party[j];}
- s.monsters[last]=p.monster;s.monsters[last].id=s.monsters[last].lineageId=rootId;s.monsters[last].partnerId=0;s.lineage[last]={rootId,incomingRoot.parentA,incomingRoot.parentB,incomingRoot.generation};--s.ownedSpecies[outgoing.species];++s.ownedSpecies[p.monster.species];s.catalog[p.monster.species]|=1;
+ const unsigned last=s.monsterCount-1;for(unsigned j=index;j<last;++j){s.monsters[j]=s.monsters[j+1];s.lineage[j]=s.lineage[j+1];s.chapter.residentWorld[j]=s.chapter.residentWorld[j+1];}for(unsigned j=0;j<s.partyCount;++j){if(s.party[j]==index)s.party[j]=last;else if(s.party[j]>index)--s.party[j];}
+ s.chapter.residentWorld[last]=s.chapter.region;s.monsters[last]=p.monster;s.monsters[last].id=s.monsters[last].lineageId=rootId;s.monsters[last].partnerId=0;s.lineage[last]={rootId,incomingRoot.parentA,incomingRoot.parentB,incomingRoot.generation};--s.ownedSpecies[outgoing.species];++s.ownedSpecies[p.monster.species];s.catalog[p.monster.species]|=1;
  // Old pair bonds are personal; they do not transfer with the traded monster.
  for(unsigned j=0;j<s.affectionCount;){if(s.affection[j].a==outgoing.id||s.affection[j].b==outgoing.id){for(unsigned k=j;k+1<s.affectionCount;++k)s.affection[k]=s.affection[k+1];s.affection[--s.affectionCount]={};}else ++j;}
  ArchiveRecord done;done.kind=ArchiveRecordKind::Trade;done.trade={escrow.tx,outgoing.id,rootId};if(!append(done))return false;s.archiveHead=head;sealState(s);return validateState(s)&&validateFamilyState(s,archive)==ArchiveStatus::Ok;

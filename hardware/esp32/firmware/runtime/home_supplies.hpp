@@ -23,10 +23,10 @@ inline void learnHomeRecipe(PlatformProfile& p,unsigned recipe){if(recipe>=2&&re
 inline int claimTrailRecipe(PlatformProfile&,const hearthwild::WorldEvent&){return -1;}
 inline constexpr unsigned homeRecipeMapPercent[]={0,0,15,30,45,60,75};
 inline constexpr unsigned breedingDexOrder[]={10,11,12,0,2,3,4,5,6,1,7,8,9,13,14};
-inline unsigned revealedMapSpaces(const hearthwild::State& s){unsigned n=0;for(auto v:s.world.revealed)n+=v!=0;return n;}
+inline unsigned revealedMapSpaces(const hearthwild::State& s){unsigned n=0;const auto& original=s.chapter.region?s.chapter.worlds[0]:s.world;for(auto v:original.revealed)n+=v!=0;return n;}
 inline unsigned revealedMapPercent(const hearthwild::State& s){return revealedMapSpaces(s)*100/sizeof(s.world.revealed);}
 // Catalog records species ever collected, including those later retired/bred.
-inline unsigned completedDexEntries(const hearthwild::State& s){unsigned n=0;for(auto v:s.catalog)n+=v!=0;return n;}
+inline unsigned completedDexEntries(const hearthwild::State& s){unsigned n=0;for(unsigned i=0;i<22;++i)n+=s.catalog[i]!=0;return n;}
 inline constexpr unsigned breedingHintBit(unsigned recipe){return recipe==14?49:32+recipe;}
 inline unsigned breedingDexRequired(unsigned recipe){if(recipe==14)return 20;for(unsigned i=0;i<hearthwild::kRecipeCount;++i)if(breedingDexOrder[i]==recipe)return i+2;return 0;}
 inline bool grantDiscoveryMilestones(hearthwild::State& s,PlatformProfile& p){

@@ -1,0 +1,95 @@
+{
+  "inspection": "Every generated master visually inspected; clear two-row scenes, 8 facilities,6ships,8NPCs. Transparent sourcealpha retained, no procedural image edits.",
+  "files": [
+    {
+      "file": "assets/chapter-two/environments/1-0.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "transparent": 0,
+      "opaqueOrNearOpaque": 1572528,
+      "sha256": "e0fc8f785c37ada01fdcc69b70b69ad867023d724abc16b24214a767fecf83e9"
+    },
+    {
+      "file": "assets/chapter-two/environments/1-1.png",
+      "size": [
+        941,
+        1672
+      ],
+      "transparent": 0,
+      "opaqueOrNearOpaque": 1573352,
+      "sha256": "18ad517c34429a8d812b0fab9a8e08651527517cdb100e4a2e431524a7addbc4"
+    },
+    {
+      "file": "assets/chapter-two/environments/1-2.png",
+      "size": [
+        941,
+        1672
+      ],
+      "transparent": 0,
+      "opaqueOrNearOpaque": 1573352,
+      "sha256": "e654af712719c7e83ea778f8fc25cf00f82baf8d7e019a43f70457de0c5b8a92"
+    },
+    {
+      "file": "assets/chapter-two/environments/1-3.png",
+      "size": [
+        953,
+        1651
+      ],
+      "transparent": 0,
+      "opaqueOrNearOpaque": 1573403,
+      "sha256": "2958f8c635e92c1e324436d541adb9b9481f6a79b796a39c869a835865fd82a6"
+    },
+    {
+      "file": "assets/chapter-two/environments/1-4.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "transparent": 0,
+      "opaqueOrNearOpaque": 1572528,
+      "sha256": "a18f407d4cfb2ef4f78b26e7c09f14631e77e88650acf0cafc9b289e3c68ffdb"
+    },
+    {
+      "file": "assets/chapter-two/environments/2-0.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "transparent": 0,
+      "opaqueOrNearOpaque": 1572528,
+      "sha256": "3bc81a265e2498f51339edc9ddc88d46d2717edb84c5fce9c5468964260db5f6"
+    },
+    {
+      "file": "assets/chapter-two/props/facilities.png",
+      "size": [
+        1774,
+        887
+      ],
+      "transparent": 651411,
+      "opaqueOrNearOpaque": 841546,
+      "sha256": "add91c3fabce17e2e291af21dda32cd038cf2710de93537782bf3125fd75c415"
+    },
+    {
+      "file": "assets/chapter-two/props/ship-repairs.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "transparent": 732072,
+      "opaqueOrNearOpaque": 700047,
+      "sha256": "4a1053db3c1e94693c0061b06f30b14c32f3ba2bf17f86f62c938f31f29e1883"
+    },
+    {
+      "file": "assets/chapter-two/npcs/locals.png",
+      "size": [
+        887,
+        1774
+      ],
+      "transparent": 890281,
+      "opaqueOrNearOpaque": 552536,
+      "sha256": "8cba27b7f6e6fd562a4a9ad207007543cd38eccc2b489c14220b33eaeec2bc72"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 
 namespace hearthwild_nearby {
 constexpr std::uint8_t kProtocolVersion = 1;
-constexpr std::uint8_t kSpeciesCount = 22;
+constexpr std::uint8_t kSpeciesCount = 59;
 constexpr std::size_t kAdvertisementBytes = 28;
 constexpr unsigned kPeerCapacity = 8;
 constexpr std::uint64_t kGreetingCooldownMs = 60000;

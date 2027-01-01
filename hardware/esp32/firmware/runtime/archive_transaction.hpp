@@ -15,5 +15,5 @@ hearthwild::ArchiveStatus verifyFamilyHead(const hearthwild::State&,
 hearthwild::ArchiveStatus listColdFamily(const hearthwild::State&,
   hearthwild::FamilyArchive&, hearthwild::EntityId after,
   hearthwild::FamilyNode* rows, std::uint8_t capacity,
-  std::uint8_t& count, bool& more);
+  std::uint8_t& count, bool& more, bool includeAllBases=false);
 }

@@ -91,6 +91,7 @@ struct UiHooks {
   const char *(*network_status)() = nullptr;
   const char *(*update_status)() = nullptr;
   const char *(*artwork_status)() = nullptr;
+  bool (*chapter_artwork_ready)() = nullptr;
   bool (*repair_artwork)() = nullptr;
   void (*cue)(UiCue, unsigned char species) = nullptr;
   void (*touch_feedback)() = nullptr; // Legacy adapter slot; intentionally never called.
@@ -181,6 +182,9 @@ enum UiUsbDiagnosticBlock : unsigned {
 // whitelists or B-history checks. No labels, credentials or entity IDs included.
 unsigned hw_ui_usb_diagnostic_blocks();
 #endif
+// Physical taps share the same queued A/B semantics as the screen controls.
+// Caller holds the GUI lock. A held for two seconds is handled by the board.
+bool hw_ui_side_button(bool actionA);
 void hw_ui_process_input();
 bool hw_ui_encounter_contact_pending(std::uint32_t eventId);
 bool hw_ui_battle_contact_pending(std::uint32_t battleId);

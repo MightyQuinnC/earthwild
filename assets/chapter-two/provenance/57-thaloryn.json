@@ -1,0 +1,18 @@
+{
+  "id": 57,
+  "name": "Thaloryn",
+  "stars": 4,
+  "mounted": false,
+  "description": "Proud regal nautilus admiral with a vast pearl-and-bronze compass spiral shell, confident amber eyes, dignified ivory moustachelike tentacles and deepteal body, tiny naval-frond collar; Baby small spiral shell and shorttentacles, Young larger shell with compassrim, Adult majestic ornate pearl compassshell and sweeping disciplined tentacles, warmfunny notevil.",
+  "rows": 5,
+  "columns": 3,
+  "file": "monsters/57-thaloryn.png",
+  "tool": "built-in image_gen",
+  "transparent_background": true,
+  "references": [
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+  ],
+  "prompt": "Use case: stylized-concept, production game sprite atlas. Create ONE EarthWild detailed16-bit PIXEL ART atlas for the NEW original species Thaloryn. Proud regal nautilus admiral with a vast pearl-and-bronze compass spiral shell, confident amber eyes, dignified ivory moustachelike tentacles and deepteal body, tiny naval-frond collar; Baby small spiral shell and shorttentacles, Young larger shell with compassrim, Adult majestic ornate pearl compassshell and sweeping disciplined tentacles, warmfunny notevil. Do not copy the reference deer's anatomy or recolor an old monster; referenceImage1 supplies ONLY the chunky warm pixel-cluster artstyle, dark stepped outlines, cute expressive proportions and upper-left highlights. Exactly3equal columns BABY,YOUNG,ADULT left-to-right and exactly5equal rows. Rows1-5 are the SAME stage-specific monster body at the SAME scale and orientation: row1 HAPPY bright friendly face, row2 NOT HAPPY mildly dissatisfied flat mouth, row3 SAD drooping brows, row4 ANGRY furrowed eyebrows determined mouth, row5 SLEEPING eyes gently closed. Express feelings through the actual face artwork, never emoji, floating symbols, labels, tears drawn outside the face or Xeyes. Preserve all anatomy/proportions/color/scale across mood rows; only facial expression and tiny natural posture change. Stagegrowth baby60%,young80%,adult100% relative body scale, visibly different described forms. There are NO humans or riders anywhere on this sheet. Atlas composition: ample FULLY TRANSPARENT clear gutters between every sprite and generous transparent outermargin. Every cell contains exactly ONE complete figure, all ears/antennae/tails/wings/feet in bounds. Avoid touching adjacent figures. Portrait sheet 1536x2560 desired,3columns5rows, straight regular cellcenters. Crisp stepped square pixelclusters, no blurry painting, smooth highresolution anime rendering, checkerboard painted background, gradients/fog/haze/halo/scenery/floor/shadows or text. Truly clear alpha0 outside figures, keep detailed colored sprite pixels opaque. No title, words, borders, gridlines or extra objects.",
+  "generated_source": "/Users/charlesquinn/.codex/generated_images/01a2ce88-2403-76c0-a48a-76ad4af08236/exec-7a88b8bc-9205-4089-a39e-f57633be6cba.png",
+  "destination": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/assets/chapter-two/monsters/57-thaloryn.png"
+}

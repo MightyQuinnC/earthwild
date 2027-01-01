@@ -104,6 +104,23 @@ def build(output):
          'void trim_mounted_cache(unsigned keep){(void)codec::trim(mountedAssets,keep);}',
          '} // namespace hearthwild::art']
  (generated/'mounted-assets.cpp').write_text('\n'.join(lines)+'\n')
+ # Chapter Two appends exclusively after every deployed Chapter One asset.
+ # Existing SD caches remain valid byte-for-byte through an interrupted upgrade.
+ chapter_path=FW/'ui/generated/chapter-two-manifest.json'
+ if chapter_path.exists():
+  chapter=json.loads(chapter_path.read_text())
+  assert chapter['schema']==1 and chapter['append_after']==len(entries)==734
+  for frame in chapter['entries']:
+   relative=Path(frame['file'])
+   assert not relative.is_absolute() and '..' not in relative.parts
+   data=(FW/'ui/generated'/relative).read_bytes()
+   assert len(data)==frame['bytes'] and hashlib.sha256(data).hexdigest()==frame['sha256'],frame['file']
+   idx=add(frame['key'],data)
+   if 'id' in frame: assert idx==frame['id']
+  assert len(entries)==1379,'All 645 Chapter Two assets must be present'
+  source=FW/'ui/generated/chapter-two-assets.cpp'
+  assert source.is_file(),'Missing bounded Chapter Two asset lookup'
+  (generated/source.name).write_bytes(source.read_bytes())
  binary=b'EWGI'+struct.pack('<III',1,len(entries),40)+b''.join(struct.pack('<II',e['id'],e['size'])+bytes.fromhex(e['sha256']) for e in entries)
  digest=hashlib.sha256(binary).hexdigest();(output/'graphics-index.bin').write_bytes(binary)
  manifest={'format':1,'index_sha256':digest,'index_size':len(binary),'entries':entries,'total_graphics_bytes':sum(e['size'] for e in entries),'distinct_blob_count':len({e['sha256'] for e in entries})}

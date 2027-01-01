@@ -6,8 +6,8 @@
 
 // Portable rules only: no display, radios, filesystem, wall clock, or sensor APIs.
 namespace hearthwild {
-constexpr std::uint16_t kSaveVersion = 5;
-constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 22, kCatalogCapacity = 24, kSilverdrop = 21;
+constexpr std::uint16_t kSaveVersion = 6;
+constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 59, kCatalogCapacity = 64, kSilverdrop = 21;
 constexpr std::uint8_t kSpellCount = 31, kNaturalSpellLimit = 3, kInheritedSpellLimit = 3, kMaxActiveSpells = 6;
 // Six storage entries remain for old saves; gameplay equips at most three.
 constexpr std::uint8_t kEquippedSpellLimit=3;
@@ -49,7 +49,7 @@ enum class ActionKind : std::uint8_t {
   BattleEther, Run, Recruit, DeclineRecruit, BuyFood, BuyTreat, BuyMedicine,
   RestoreTown, SetSleepSchedule, SetSound, SetCamp, PetTap, Zoom, ChooseCommands,
   CourtshipGift, BuyGift, Sleep, Wake, InteractEvent, Arena, AcceptQuest, ClaimQuest,
-  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent, BlessEgg, HatchEgg, DeclineSpell, SelectSpellLoadout, BuyWing, AutoBattle
+  UseMedicine, UseEther, BuyEther, LearnSpell, AcknowledgeGrowth, AckRecruit, DiscardItem, SelectFeatured, SelectReplacement, BuyRevival, UseRevival, BattleRevival, PlayFight, TalkCare, EnterHome, InnRest, BondTime, EngageEvent, LarkTravel, SkipEvent, BlessEgg, HatchEgg, DeclineSpell, SelectSpellLoadout, BuyWing, AutoBattle, ChapterTwo
 };
 enum class Error : std::uint8_t { None, Invalid, Busy, NeedItem, NeedHome,
   NeedTown, Locked, Capacity, NotAdult, Related, AlreadyPaired, NeedAffection,
@@ -124,6 +124,16 @@ struct World {
   std::uint8_t townDiscovered[3], guardianDefeated[3], townRestored[3];
   std::uint8_t tileTaps[81], tileFinds[81];
 };
+// Persistent Chapter Two data; inactive world snapshots never replace Chapter One progress.
+struct ChapterProgress {
+  World worlds[3];
+  std::uint8_t branch,region,everBred,linkOwned,repairAccepted,repairStage,partsFound,magicStable;
+  std::uint8_t areaCleared[2],storySteps[2][5],residentWorld[kMaxMonsters];
+  std::uint8_t initializedWorlds,bossDefeated,bossRecruited,stableInstalled;
+  std::uint8_t surveyFound[2],choices[2];
+  std::uint16_t recipeHints;
+  std::uint32_t areaWalk[2][5];
+};
 enum class BattlePhase : std::uint8_t { None, Waiting, Manual, Won, Lost, Fled, EnemyFled };
 struct Battle {
   std::uint32_t id;
@@ -191,15 +201,13 @@ struct State {
   GameUuid gameUuid;
   ArchiveRef archiveHead;
   std::uint64_t ownedSpecies[kCatalogCapacity];
+  ChapterProgress chapter;
   std::uint32_t crc;
 };
 static_assert(std::is_trivially_copyable<State>::value, "Save state must be POD");
-static_assert(sizeof(State)==13888 && sizeof(Monster)==128 && sizeof(Battle)==64 && sizeof(Inventory)==28, "State5 expands catalog capacity and imports frozen State3/4");
-static_assert(offsetof(State,encounterPacing)==13194 && offsetof(State,reports)==13196, "Encounter pacing uses existing State3 padding");
-static_assert(offsetof(State,arenaProgress)==13036,"Arena progression reuses CRC-protected padding");
-static_assert(offsetof(State,battle)==13040 && offsetof(State,crc)==13880 && offsetof(Inventory,gold)==24, "Preserve historical save offsets");
-static_assert(sizeof(State) < 16384, "Bound native save size");
-constexpr std::uint32_t kSaveBankVersion=3; // Existing alternating journal/sidecar bank stays in place.
+static_assert(sizeof(Monster)==128 && sizeof(Battle)==64 && sizeof(Inventory)==28,"Preserve per-monster/archive ABI");
+static_assert(sizeof(State)<16384,"Bound native save size");
+constexpr std::uint32_t kSaveBankVersion=4; // New atomic journal bank retains released State5 roots.
 constexpr std::uint32_t kCompanionRulesTag = 0x45574431;
 unsigned featuredPartySlot(const State&);
 unsigned activeBattleSlot(const State&);
@@ -255,7 +263,7 @@ SpellPlan breedingSpellOptions(const Monster&, const Monster&,unsigned pureA=0,u
 SpellPlan breedingSpellOptions(const State&, std::uint8_t parentA, std::uint8_t parentB,const FamilyArchive* archive=nullptr);
 unsigned bondGiftBonus(unsigned tier);
 unsigned perfectBreedChance(const Monster&,const Monster&,unsigned teamBond,unsigned giftTier=0,bool link=false,unsigned peerGiftTier=0);
-bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute,unsigned giftTier=0,unsigned peerGiftTier=0,bool enhanced=false,unsigned pureA=0,unsigned pureB=0);
+bool makeLinkEgg(Monster& out,const Monster& host,const Monster& guest,SpellMask inherited,std::uint64_t seed,unsigned ordinal,std::uint64_t wallMinute,unsigned giftTier=0,unsigned peerGiftTier=0,bool enhanced=false,unsigned pureA=0,unsigned pureB=0,bool crossRoute=false);
 State createGame(std::uint32_t seed=742801, std::uint64_t wallMinute=480);
 Result act(State&, Action, const FamilyArchive* archive=nullptr);
 Result breed(State&, std::uint8_t parentA, std::uint8_t parentB,
@@ -286,6 +294,7 @@ ArchiveStatus archiveDeltaBatch(const State& before, const State& candidate, std
 Result coldArchive(State& candidate, std::uint8_t residentIndex);
 Result restoreCold(State& candidate, const PetRecord&);
 const char* guardianFoodClue(unsigned town);
+const char* guardianFoodClue(const State&);
 bool guardianRecruited(const State&, unsigned town);
 bool guardianRematch(const State&);
 std::uint8_t guardianSpecies(unsigned town);

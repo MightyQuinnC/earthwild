@@ -16,8 +16,12 @@ SOURCE_DATE=date.fromisoformat(subprocess.check_output(['git','-C',str(ROOT),'sh
 src=(FW/'core/hearthwild.cpp').read_text()
 block=src.split('const Species kSpecies')[1].split('const Recipe kRecipes')[0]
 species=[]
-for m in re.finditer(r'\{"([^"]+)","([^"]+)","([^"]+)",Family::(\w+),Spell::(\w+),(\d+),(\d+),([^}]+)\}',block):
- id,name,description,family,spell,tier,only,nums=m.groups();species.append(dict(id=id,name=name,description=description,family=family,spell=spell,tier=int(tier),breedOnly=bool(int(only)),stats=list(map(int,nums.split(',')))))
+for m in re.finditer(r'\{"([^"]+)","([^"]+)","([^"]+)",Family::(\w+),(?:Spell::(\w+)|static_cast<Spell>\((\d+)\)),(\d+),(\d+),([^}]+)\}',block):
+ id,name,description,family,spell,spell_number,tier,only,nums=m.groups();species.append(dict(id=id,name=name,description=description,family=family,spell=spell,spell_number=int(spell_number) if spell_number else None,tier=int(tier),breedOnly=bool(int(only)),stats=list(map(int,nums.split(',')))))
+all_species=species
+assert len(all_species)==59,"Review global roster and migration before changing this guide."
+species=all_species[:22] # Keep the original Chapter One tables and completion targets scoped.
+
 recipes=[(int(a),int(b),int(c)) for a,b,c in re.findall(r'\{(\d+),(\d+),(\d+),"',src.split('const Recipe kRecipes')[1].split('const QuestDefinition')[0])]
 spells=[]
 for m in re.finditer(r'\{"([^"]+)",SpellEffect::(\w+),(\d+),(\d+),(\d+),(\d+),(\d+),(\d+),(true|false)\}',src.split('const SpellDefinition spells')[1].split('constexpr std::uint8_t townX')[0]):
@@ -26,7 +30,14 @@ assert len(species)==22 and len(recipes)==15 and len(spells)==31, "Catalog chang
 spellkeys=['Pounce','Spark','Mend','Shell','Gust','Drowse']
 def stars(i):return 4 if i>=19 else 3 if species[i]['breedOnly'] or i in (2,9,11) else 1 if species[i]['tier']<=1 else 2
 plans=[list(map(int,row.split(','))) for row in re.findall(r'\{([0-9,]+)\}',src.split('plans[kSpeciesCount][3]=')[1].split('};')[0])]
-assert len(plans)==22
+assert len(plans)==59
+passive_plans=[list(map(int,row.split(','))) for row in re.findall(r'\{([0-9,]+)\}',src.split('plans[kSpeciesCount][2]=')[1].split('};')[0])]
+assert len(passive_plans)==59
+passive_names=['Stout','Fleet','Kindle','Kindheart','Ironhide','Fierce','Deep Well','Focus']
+chapter_stars=list(map(int,re.search(r'static constexpr std::uint8_t stars\[\]=\{([0-9,]+)\}',src).group(1).split(',')))
+chapter_src=(FW/'core/chapter_two.cpp').read_text()
+rare_recipes=[tuple(map(int,m)) for m in re.findall(r'\{(\d+),(\d+),(\d+),"',chapter_src.split('constexpr Recipe rare[10]=')[1].split('};')[0])]
+assert len(rare_recipes)==10 and len(chapter_stars)==37
 def plan(i):return plans[i]
 INK=colors.HexColor('#183734');GREEN=colors.HexColor('#426b57');GOLD=colors.HexColor('#ad7941');PALE=colors.HexColor('#edf3ee');CREAM=colors.HexColor('#fff8e7');GRAY=colors.HexColor('#50625d')
 styles=getSampleStyleSheet()
@@ -54,12 +65,12 @@ def table(headers,rows,widths,small=False):
 def box(text):
  t=Table([[P(text)]],colWidths=[504]);t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),CREAM),('BOX',(0,0),(-1,-1),.6,GOLD),('LEFTPADDING',(0,0),(-1,-1),12),('RIGHTPADDING',(0,0),(-1,-1),12),('TOPPADDING',(0,0),(-1,-1),9),('BOTTOMPADDING',(0,0),(-1,-1),4)]));story.append(t);story.append(Spacer(1,9))
 # 1
-story.append(Paragraph('EARTHWILD',styles['TitleEW']));story.append(Paragraph('CHAPTER ONE\nSTRATEGY GUIDE'.replace('\n','<br/>'),styles['SectionEW']))
+story.append(Paragraph('EARTHWILD',styles['TitleEW']));story.append(Paragraph('CHAPTER ONE\n+ CHAPTER TWO APPENDIX'.replace('\n','<br/>'),styles['SectionEW']))
 cover=ROOT/'assets/title/earthwild-cover-chapter-1.png';story.append(Image(str(cover),width=390,height=390,kind='proportional'));story.append(Spacer(1,8))
 add('Your first companion. Three troubled towns. A search for Gondwanaland.',False)
-box('<b>Complete reference - spoilers included.</b> All 30 bag items, 7 cooking recipes, 15 recipe pairings plus Silverdrop’s pure-family rule, 22 species and 31 spells in the current build.')
+box('<b>Complete reference - spoilers included.</b> Chapter One: 30 ordinary bag items, 7 cooking recipes, 15 pairings plus Silverdrop, 22 species and 31 spells. The Chapter Two appendix adds two campaigns, 37 species, ship preparation, Magic Stable services and cross-route SSR breeding.')
 add('Use the PDF bookmarks to jump to towns, items, breeding, monsters, spell memory, tactical battles, care and Link play.',True)
-add(f'Verified against EarthWild {VERSION}, source commit {SOURCE_COMMIT[:7]}. Prepared {SOURCE_DATE}. This is a guide to the playable build; the final page clearly labels future story plans.',True)
+add(f'Verified against EarthWild {VERSION}, source commit {SOURCE_COMMIT[:7]}. Prepared {SOURCE_DATE}. This is a guide to the playable build; the appendix distinguishes the implemented expansion from the still-unrevealed final Gondwanaland story.',True)
 # 2
 page('Start here','01 / Your first expedition')
 add('The twinkling title tune plays once; tap the cover to continue setup. Wake at home, meet and name your adult level-30 male or female Dewdrop, then explore the room. Leave through the exit to meet Pip <b>inside Hearth</b>. Pip recalls your childhood stories about Gondwanaland and points you north.')
@@ -68,7 +79,7 @@ add('Red dots mark unread notes or actionable needs. Reading the journal clears 
 H('A practical route')
 add('<b>1. Hearth:</b> stock your party and head north. <b>2. Lanternford:</b> challenge Mallow and start its request. <b>3. Dry shore:</b> from Hearth, walk south to (4,7); catch Abacrab before entering the sea. <b>4. Copperbell:</b> bring it north, then east to climb the rocky approach and challenge Ticktock. <b>5. Mossmarket:</b> return south and west; meet Iona to begin breeding.')
 box('<b>You do not need to beat the third guardian before breeding.</b> Defeating the Lanternford and Copperbell guardians opens Mossmarket and its breeder. The current build marks the chapter complete when all three guardians have been defeated.')
-add('Tap the dark screen to wake without selecting. PWR wakes overnight deep sleep. The screen dims at 15 seconds and sleeps at 30. Device information shows motion reception; stalled sensors retry automatically.',True)
+add('Side B / PWR taps go Back while awake; hold B to power down. Short side-button presses wake a dark screen without selecting. Tap the dark screen to wake too; B / PWR wakes overnight deep sleep. The screen dims at 15 seconds and sleeps at 30. Device information shows motion reception; stalled sensors retry automatically.',True)
 H('Before a longer walk')
 add('Charge first. Bring up to three healthy monsters, Food, Herb, Ether, a Revival seed and a Wing. Clear any encounter or message. Town interiors and camp pause map travel. Blocked edges turn quietly to an accessible heading.')
 H('Battle basics')
@@ -95,7 +106,7 @@ page('Fill your cookbook','04 / All seven cooking recipes')
 add('Cook at your home kitchen or a town inn. The menu offers known recipes you can currently afford with your ingredients. Discover missing recipes first; pages never duplicate. Finished cooking sounds a short appliance ding.')
 table(['Page / recipe','Ingredients','Makes','How learned'],[['01 / Trail stew','1 Meat + 1 Wood','3 Food','Starter recipe'],['02 / Travel rations','1 Food + 1 Wood','2 Food','Starter recipe'],['03 / Glazed Meat','2 Meat + 2 Magic dust + 2 Wood','1 Glazed Meat','15% map revealed'],['04 / Star Roast','2 Glazed Meat + 4 Magic dust + 3 Wood','1 Star Roast','30% map revealed'],['05 / Herb','2 Food + 1 Magic dust + 1 Wood','1 Herb','45% map revealed'],['06 / Ether','3 Magic dust + 1 Food + 1 Wood','1 Ether','60% map revealed'],['07 / Revival seed','4 Magic dust + 2 Food + 2 Stone','1 Revival seed','75% map revealed']],[115,186,76,127])
 H('How discovery works')
-add('Advanced pages unlock at 15%, 30%, 45%, 60% and 75% of the entire map revealed, in cookbook order. Only unique revealed spaces count; revisits and steps do not. Milestones apply to existing exploration too. Known pages stay unlocked, including pages earned under older rules. Random encounters and NPC visits no longer grant recipe pages.')
+add('Advanced pages unlock at 15%, 30%, 45%, 60% and 75% of the original Chapter One map revealed, in cookbook order. Only unique revealed spaces count; revisits and steps do not. Milestones apply to existing exploration too. Known pages stay unlocked, including pages earned under older rules. Random encounters and NPC visits no longer grant recipe pages.')
 H('Useful preparation')
 add('<b>One Star Roast from raw supplies:</b> make two Glazed Meat, then roast them. Total: 4 Meat + 8 Magic dust + 7 Wood. Reserve meals separately if you also intend to breed.')
 add('<b>Cheap food:</b> Travel rations turn one Food and one Wood into two Food, a net gain of one meal. Trail stew produces three Food from one Meat and one Wood.')
@@ -113,7 +124,7 @@ add('The southern edge is water; it does not wrap around the eastern mountains. 
 add('The map uses terrain colors and pale road lines. Blocked walking turns clockwise without alarms; partial progress is retained. If every adjacent tile is blocked, steps count but position stays unchanged.',True)
 add('Wild wins pay <b>12 + 2 x enemy level</b> gold. First guardian wins pay 30 / 55 / 80 gold; rematches do not farm those first-win rewards. Noticeboard requests are the main repeatable town income.')
 H('Speak after the start cue')
-add('Hold <b>TALK / BOOT</b> and wait for the start beep: the microphone is ready, so begin speaking. Release the button to stop recording. The end beep sounds immediately on release, before speech recognition finishes. With Sound OFF, the watch gives start and end vibrations. Cute monster replies and facial reactions remain part of the conversation. Recognized speech fills Talk care; unknown phrases earn no progress.')
+add('Tap <b>side A / TALK (BOOT)</b> to use the on-screen A action. Hold it for <b>two seconds</b> and wait for the start beep: the microphone is ready, so begin speaking. Release the button to stop recording. The end beep sounds immediately on release, before speech recognition finishes. With Sound OFF, the watch gives start and end vibrations. Cute monster replies and facial reactions remain part of the conversation. Recognized speech fills Talk care; unknown phrases earn no progress.')
 page('Habitats and trusted rides','Field guide / Find a companion for the road')
 add('Species depend on land and time: morning 06:00-09:59, day 10:00-19:59, night 20:00-05:59. This differs from the dusk encounter-spacing window. Open Nearby on the map for your current tile; Dex details summarize each species\' habitats and time windows.',True)
 table(['Habitat','Wild companions and time changes'],[['Meadow','Dewdrop, Spriggle and Turnipunk. Spriggle leads mornings; Dewdrop and Spriggle share days; Turnipunk leads nights.'],['Forest','Spriggle, Mossmellow and Turnipunk. Spriggle leads mornings, Mossmellow days, Turnipunk nights.'],['Mountains','Spriggle and Coalcoat by morning/day. Bytebat joins at night and is the most frequent night visitor.'],['Eastern dry edge','Wickwyrm appears on reachable meadow edges at x=5, including (5,4) and (5,1), before a travel ability is needed.'],['Dry southern shore','Socktopus and Abacrab all day; Dewdrop in mornings, Turnipunk by day, Bytebat at night. Abacrab is an uncommon visitor: 16% of local monster encounters.'],['Open water','Socktopus 84%, Abacrab 16%, at all times. Catch Socktopus on the dry shore before you need Surf.'],['Northwest toxic wastes','Dewdrop and Silverdrop at all times, weighted 12:1. Silverdrop is 1/13 (about 7.69%) of local monster encounters.']],[126,378],True)
@@ -121,7 +132,9 @@ add('<b>Silverdrop:</b> only toxic tiles (0,0), (0,1), (1,0). Wild HP 3; success
 H('Choose Ride without spending a combat slot')
 add('Monster Info > Skills has a separate Ride travel category, alongside two combat passives. Native travel abilities work at any growth stage and cost no MP. Tap a healthy, awake party monster, then Ride in Care. SD artwork has custom boy/girl poses for every growth stage and both Nythera forms; special moods retain their expressive fallback. Restricted terrain selects a capable teammate if your preferred ride cannot cross it. Return to ordinary ground to Dismount. Dewdrop and Spriggle have no Ride ability.',True)
 ride_sets=[set(row.strip().split('|')) for row in src.split('skills[kSpeciesCount]={')[1].split('};')[0].strip().split(',') if row.strip()]
-assert len(ride_sets)==len(species)
+assert len(ride_sets)==59
+chapter_ride_sets=ride_sets[22:]
+ride_sets=ride_sets[:22]
 table(['Ride ability','Native carriers'],[[skill.title(),', '.join(species[i]['name'] for i,skills in enumerate(ride_sets) if skill in skills)] for skill in ['surf','climb','dune','mire']],[88,416],True)
 add('<b>Mounted Coalcoat:</b> 2x map distance, or 150 physical steps per ordinary 300-unit tile. Other rides keep normal speed. Riding does not double recorded steps, walking XP, encounters or item duration: one physical step spends one boost charge. Trail Charm keeps its separate credited-step bonus. Dune is defined, but this Chapter One map has no desert tiles.',True)
 # Travelers
@@ -160,12 +173,11 @@ rows=[]
 dex_order=[10,11,12,0,2,3,4,5,6,1,7,8,9,13,14]
 for j,(a,b,c) in enumerate(recipes):rows.append([f'{j+1:02}',species[a]['name']+' + '+species[b]['name'],species[c]['name']+(' (Link only)' if c==20 else ''),str(20 if j==14 else dex_order.index(j)+2)])
 table(['ID','Unrelated adult parents','Child species','Dex'],rows,[30,250,180,44],True)
-add('Either gender can supply either listed species. The Dex column is the number of unique collected species needed to unlock that recipe page (2 through 15 for the first 14 pages; Nythera requires 20). Duplicate monsters do not count. Existing knowledge is preserved. Recipes work before their page is unlocked, but Nythera can only be bred through Link with another player. An unlisted combination uses the first selected parent\'s species; it can still improve a family line.',True)
+add('Either gender can supply either listed species. The Dex column is the number of unique collected species needed to unlock that recipe page (2 through 15 for the first 14 pages; Nythera requires 20). Duplicate monsters do not count. Existing knowledge is preserved. Recipes work before their page is unlocked, but Nythera can only be bred through Link with another player. Unlisted Chapter One pairings can continue the first selected parent\'s family. New rare Chapter Two species require exact formulas; generic copying never bypasses them.',True)
 box('<b>Do not reuse relatives across advanced branches.</b> Prismantler and Orbitoad must be unrelated to make Aurorook. Hushmallow and Aurorook must be unrelated to make Wishmane. Wishmane and another unrelated Aurorook make Nythera only when the two parents belong to different players using Link breeding. Capture separate founder families for each branch; matching species names alone are not enough.')
 add('<b>Silverdrop:</b> breed Dewdrop + Dewdrop with both complete family trees consisting only of Dewdrops for nine breeding generations. The tenth breeding-generation offspring is a four-star Silverdrop egg. The preview shows the result before you commit. Silverdrop can also be caught extremely rarely in the northwestern toxic wastes.',True)
 H('An efficient first choice')
 add('Dewdrop + Spriggle produces Mossmellow, giving your starter family a healing line. Wickwyrm + Abacrab produces Bytebat. Mossmellow and Bytebat can also be caught in their wild habitats; unrelated founders help prepare a Hushmallow pairing. Keep a replacement before breeding away your only needed Ride companion.')
-add('<b>First generation does not mean instant strength.</b> Every child hatches from its egg as a baby. Breeding raises long-term stat potential and growth speed; you still need walking, battles, care and levels.')
 # 9
 page('The complete monster roster','10 / Species and natural spell plans')
 rows=[]
@@ -284,13 +296,12 @@ add('<b>Lanternford:</b> Mallow is a proud former festival champion who has forg
 add('<b>Copperbell:</b> Ticktock is a precise, superior craftsperson who kept the workshop alive alone and stopped trusting anyone else to work. Neri wants a second bench; Tobin brings the tools back. Defeat earns grudging respect. Ticktock remains exacting even after accepting a partner.')
 add('<b>Mossmarket:</b> Ruckus is a loud, playful dock protector whose feats turned into crowd-pleasing contests. Iona needs quiet around the nursery; Orrin welcomes the less boisterous arrivals. After the match they channel its strength into dock repairs. An incomplete skyship log points beyond the clouds toward Gondwanaland.')
 add('Hearth opens its north, east and west passages as Lanternford, Copperbell and Mossmarket are relit. Wren and Bud move to North Gardens, Ada and Clink to East Makers’ Lane, and Finn and Ripple to West Waterside. Their cottages and separate neighborhoods keep the main courtyard clear. Older saves use their existing lantern progress; no new unlock is lost.',True)
-H('The intended long-game reveal - not a playable ending yet')
+H('The long-game meaning - major narrative spoilers')
 box('The search is for a place, but the lasting answer is what the companions and communities build together. Gondwanaland is the home taking shape through trust, care and shared lives. Chapter One should hint at this; it should not announce the answer to the player at the beginning.')
-add('The monster-taught Link, battles, trading and breeding are playable. The boy sees only Copperbell’s broken spaceship; the girl sees only Mossmarket’s broken submarine. Both can inspect their own wreck. Townspeople tell each hero rumors of the other hero befriending monsters and rebuilding a ship to search for Gondwanaland. Rebuilding the hero’s own ship will begin Chapter Two; ship construction and travel are future content, not unlocked by daily town goals.')
+add('The monster-taught Link, battles, trading and breeding are playable. The boy sees only Copperbell’s broken spaceship; the girl sees only Mossmarket’s broken submarine. Both can inspect their own wreck. Townspeople tell each hero rumors of the other hero befriending monsters and rebuilding a ship to search for Gondwanaland. After successful breeding and building the Link, three marked salvage quests restore the hero’s own ship and open Chapter Two. Ordinary daily town goals do not replace these projects. Both voyages continue the search; the final meaning of Gondwanaland is not revealed by finishing this chapter.')
 H('Reference and version boundary')
 add(f'Source: MightyQuinnC/earthwild, main, commit {SOURCE_COMMIT}. Rules: core/hearthwild.cpp and .hpp; trail items: runtime/item_catalog.hpp; riding: runtime/riding.hpp; cooking: runtime/home_supplies.hpp; NPC knowledge: runtime/discovery_hints.hpp; dialogue: ui/hearthwild_ui.cpp and runtime/opening_story.hpp; save protections: runtime/save_journal.cpp. Paths are relative to hardware/esp32/firmware.',True)
 add(f'This guide describes {VERSION}, including its current rarity assignments, learning windows, costs and breeding rules. Saves commit at tile changes, level-ups, battle results and important transactions, without a periodic timer. Two alternating internal copies protect interrupted saves; a crash may lose progress since the last checkpoint. Reset Game erases your progress.',True)
-add('Startup reliability: if the first touch-controller initialization attempt fails, the watch tries its supported fallback path. This device-startup repair leaves mounted artwork, monsters and the save format unchanged.',True)
 
 page('Towns built together','19 / SD TOWNS, GOALS AND HEARTH PASSAGES')
 add('The SD edition paints six districts at full resolution: woodland limestone lanes, mountain slate terraces and coastal boardwalks. Buildings sit on continuous paving. Noticeboards and the egg shrine use pixel artwork. Residents keep at least 12 pixels from other targets; exits and service approaches stay clear. Town services, guardians and goal-driven repairs remain. Boy/girl wrecks stay exclusive. The card-free edition remains 0.1.113; art stays on SD and saves stay internal.',True)
@@ -302,12 +313,69 @@ add('Each town uses its own existing daily-request completion count. One reward 
 H('Open neighborhoods without crowding Hearth')
 add('North Gardens opens after Lanternford is lit; East Makers’ Lane after Copperbell; West Waterside after Mossmarket. Closed gates explain which lantern is needed. All passages use the same large stone arch, with clear space from other targets. Tap to walk through automatically. Tap cottages or residents to approach and read; B walks to the return gate and brings you back to the home-and-stable courtyard.')
 H('Inspect your hero’s wreck')
-add('Tap the wreck to see a brief flash, then walk over and read “It looks broken.” The boy never sees the submarine; the girl never sees the spaceship. Only townspeople’s stories reveal the other journey. The wrecks stay broken through Chapter One. The new community hall is a shared gathering place, not a ship-repair unlock.')
+add('Tap the wreck to see a brief flash, then walk over and read “It looks broken.” The boy never sees the submarine; the girl never sees the spaceship. Only townspeople’s stories reveal the other journey. The wreck becomes a three-project restoration site after breeding and Link ownership. The community hall remains a separate town project, not a ship-repair prerequisite.')
+
+# The stable Chapter One PDF now includes the implemented expansion appendix.
+page('Chapter Two: prepare the crossing','20 / THREE SHIP-READINESS QUESTS')
+add('The boy restores <b>Wayfarer</b> in Copperbell. The girl restores <b>Lanternwake</b> in Mossmarket. The other voyage remains a rumor: its vessel and campaign scenes never appear in your route. Your hero stays silent, with at most two action choices.')
+box('<b>Two milestones:</b> successfully breed and own the completed permanent Link device. Existing accomplishments count after parents or offspring leave. Starting repairs requires no third guardian, fourteen town goals, completed tutorial, second watch, PvP win or trade.')
+add('Accept at your wreck. Three guaranteed Story parts wait on marked Chapter One squares. Walk there and Search. Collect them in any order, then return to install in sequence. The third repair includes the local trial and finishes readiness. Link calibration uses your own companion, without another device.',True)
+table(['Wayfarer quest','Component / square','Visible result'],[['A Hull Worth Flying','Hull brace (2,4)','Clear and brace the hull, landing struts and cabin.'],['Follow the Stars','Navigation lens (3,1)','Restore the cockpit beside Ticktock\'s preserved charts.'],['Wake the Wayfarer','Drive coil (5,3)','Restore the drive, test locally and remove scaffolding.']],[150,150,204],True)
+table(['Lanternwake quest','Component / square','Visible result'],[['Make Her Watertight','Pressure seal (4,6)','Seal the hull, portholes and cabin.'],['Find Her Heartbeat','Pump assembly (1,6)','Repair pumps, circulation and the propeller.'],['Hold Her Steady','Ballast valve (3,7)','Balance the vessel and complete the shallow test dive.']],[150,150,204],True)
+add('Coordinates use x,y on the original 9 by 9 map; north decreases y. All six sites are ordinary meadow, forest or dry shore. Neither vessel is needed to recover its own components. Town rebuilding stays a separate project.',True)
+H('Prepare your passenger')
+add('Every crossing carries the hero and <b>one awake, healthy, hatched companion</b>. Its name, level, stats, care, affection, spells and history remain intact. Your other monsters stay at the departing base. Your current bag and gold travel unchanged. Choose Depart or Prepare longer when ready.')
+
+page('One passenger, two home bases','21 / MAPS, MAGIC STABLE AND RETURN TRAVEL')
+add('Land at the fixed base <b>(4,7)</b> on your route\'s new 9 by 9 map. The vessel stays there. Only the landing vicinity starts revealed; walking uncovers five connected areas. Recruit local 1/2-star monsters and build a party of up to three. Main paths require no rare species; optional side terrain can require ordinary Climb or Surf.')
+table(['Action','Result'],[['Return home anytime','Visit the landing base, choose one passenger and cross back. Other local companions stay safely in the new world.'],['Bring another old friend','Visit Hearth, change your passenger and cross again. Each trip still carries just one monster.'],['Earn Magic Stable','Clear Driftwake Anchorage or Sunspool Reef\'s first main quest. Arrival or an early chest does not grant it.'],['Set up at camp','Return to the fixed landing and install the permanent Story upgrade. It cannot be discarded.'],['Transfer your own monsters','Move actual companions between your own bases for free, offline. Store active party members first. Transfers preserve progress and never duplicate a monster.'],['Breed, bless and hatch','The installed stable opens local breeding, egg nursery and free daily gender prayers. Normal compatibility, inheritance, chance and daily limits remain.'],['Recover','The landing camp offers local party HP/MP recovery before another expedition. Keep a spare fighter and needed carriers available.']],[126,378],True)
+add('Before the upgrade, the stable shows only your local roster. Deep-sleep archives remember each companion\'s base. The shared family tree preserves every generation across journeys, transfers and permanent parent farewells.',True)
+H('Complete work, rather than repeatedly tapping')
+add('Speak to start the area objective. Explore its trails, interact with the marked survey findings and return to report. Finish the restoration; the final area instead ends in the boss battle. Survey and story milestones are saved, findings cannot duplicate, and action choices remain recorded.',True)
+
+page('Beyond the Last Lantern','22 / BOY ROUTE: THE CONNECTED MOON')
+add('Vexa and Purl meet you after landing; they are local allies, not hidden ship passengers. Protected paths and breathable valleys connect the moon. Workmanship, competing expertise and an overconfident courier give this voyage its tone.')
+table(['Area / contact','Work and the next lead'],[['Driftwake Anchorage (4,6)\nCaptain Vexa and Purl','Free the cargo winch, survey reversed beacon markers and restore the cargo trail. The first clear awards Magic Stable and opens Candlemoon.'],['Candlemoon (2,4)\nJun Vale and Brassica','Combine irrigation measurements with the Noctifern\'s knowledge. Shelter seedlings through dust. An old shared meal list points to the miners.'],['Glassbelt (6,4)\nRill','Rescue the proud Comettern courier, brace the crossing and inspect its second anchor. His letter leads to Hushring.'],['Hushring Relay (4,2)\nArchivist Oda and Nox','Restore conduits using measurements and the Murmurn\'s listening. Departure records reveal the observatory course.'],['Crown Observatory (4,0)\nOrrastra','Align a real chart against false projections and challenge the theatrical navigator. Victory opens a credible Gondwanaland lead toward the Far Lantern.']],[158,346],True)
+table(['Survey objective','Marked square'],[['Beacon fittings','(5,6)'],['Vent clamps','(2,5)'],['Bridge brace','(5,4)'],['Relay lens','(4,3)'],['Chart alignment','(4,1)']],[252,252],True)
+add('Orrastra remains available for rematches until recruited. Recruitment is optional; your story and the restored observatory do not depend on keeping him there.',True)
+page('The Lanternwake Voyage','23 / GIRL ROUTE: THE CONNECTED UNDERSEA WORLD')
+add('Lanternwake stays at its landing point. Sella and Brum become local allies after arrival. Follow reversed currents, a missing regulator spindle and Thaloryn\'s determination to command every channel alone.')
+table(['Area / contact','Work and the next lead'],[['Sunspool Reef (4,6)\nCaptain Rell and the Keelback Matron','Release the mooring without harming nests. Compare an old marker with the changed current. Rescue the boat and recover the seal to earn Magic Stable.'],['Kelp Caravan (2,4)\nMa Tavi and Velvet','Settle competing claims to the chart\'s frame and paper. Their surveys fit together and reveal a regulator spindle recovered at Tinwhistle.'],['Tinwhistle Wreckfield (6,4)\nRusk Fenn','His exclusive map has too many owners. Recover the spindle, brace the wreck and guide the crews out. Rusk chooses passengers over treasure.'],['Emberbell Vents (4,2)\nPella and Cantor','Compare measured soundings with the Choiracle\'s timing. Prepare relief fittings and trace the pressure problem to the northern regulator.'],['Crown Current (4,0)\nThaloryn','Defeat the self-appointed Admiral. The crew shares the wheel and restores the machinery. First Harbor reveals a route toward pale trees beyond the western current.']],[158,346],True)
+table(['Survey objective','Marked square'],[['Harbor seal','(5,6)'],['Caravan charter','(2,5)'],['Salvage cable','(5,4)'],['Pressure regulator','(4,3)'],['Current soundings','(4,1)']],[252,252],True)
+add('Thaloryn offers rematches until recruited; victory does not force ownership. Both routes keep Chapter One accessible and leave Gondwanaland\'s eventual meaning undisclosed.',True)
+
+for route,title,start in [(1,'The moon\'s eighteen species',22),(2,'The sea\'s eighteen species',40)]:
+ page(title,f'{23+route} / CHAPTER TWO MONSTER REFERENCE')
+ add('Six 1-star and six 2-star species are catchable locally. Four 3-star species and one non-boss 4-star species need exact cross-chapter breeding. The remaining 4-star is the catchable story boss. Every species has Baby, Young and Adult forms.',True)
+ rows=[]
+ for i in range(start,start+18):
+  pet=all_species[i];rank=chapter_stars[i-22];acquire='Boss / rematch' if i in (39,57) else 'Exact breeding' if rank>=3 else 'Local wild'
+  rows.append([pet['name']+'\n'+str(rank)+' stars / '+acquire,' / '.join(spells[j]['name'] for j in plans[i]),' / '.join(passive_names[j] for j in passive_plans[i])])
+ table(['Species / rarity / source','Three natural spells','Two natural passives'],rows,[150,214,140],True)
+page('Ten rare cross-chapter families','26 / EXACT BREEDING RECIPES')
+add('A direct Chapter One parent is an actual parent from species 0-21, not merely a distant ancestor. Use unrelated adult male/female parents that have never bred before. Existing previews, Food costs, fertility, permanent farewells, inherited memory and gift rules continue.')
+rows=[]
+for a,b,c in rare_recipes:
+ old=a if a<22 else b;new=b if a<22 else a
+ rows.append([all_species[c]['name']+'\n'+str(chapter_stars[c-22])+' stars',all_species[new]['name'],all_species[old]['name']])
+table(['Offspring','Chapter Two parent','Direct Chapter One parent'],rows,[154,170,180],True)
+box('<b>Keep independent family branches.</b> Gravellan\'s Orbitoad ancestry includes Hushmallow: Nightsail needs an unrelated Hushmallow. Veilfin\'s Cogglefin family can overlap Aurorook\'s ancestry: Aurellume needs an unrelated Aurorook. Species matching never overrides the family safeguard.')
+add('Every listed Chapter One parent is obtainable on one watch, including Aurorook. Magic Stable makes transfers convenient after the first area. Named residents teach clues; the breeding journal keeps discoveries.',True)
+add('Generic copying cannot bypass these formulas. New rare species and SSRs never reproduce themselves merely by being the first selected parent. Orrastra and Thaloryn are the explicit catchable four-star boss exceptions. Finishing the story never requires recruiting them.',True)
+
+page('One shared five-star SSR','27 / QUALIFIED CROSS-ROUTE LINK BREEDING')
+box('<b>Nightsail + Aurellume = Asterune.</b> Nightsail belongs to the boy\'s moon route; Aurellume belongs to the girl\'s sea route. This one additional shared species brings the global roster to 59. Its five-star Link recipe is an explicit exception to the Chapter One-parent requirement.')
+add('Use a genuine Link breeding session between the boy-route Nightsail owner and girl-route Aurellume owner. Both watches need compatible content. The parents must be unrelated adults of opposite sexes, awake and eligible for their lifetime pairing. Each player offers one parent, reviews inheritance and confirms the permanent farewell.')
+add('The qualified recipe guarantees the species: <b>one Asterune egg per player</b>. Food, optional gifts and transaction recovery follow normal Link rules. A committed interruption resumes the saved transaction instead of duplicating eggs. Bluetooth switches off when the interaction finishes.')
+add('Trading both parents onto one watch cannot enable ordinary Asterune breeding. An existing SSR cannot clone itself through generic fallback. Link shows parents and eggs without revealing the other campaign\'s vessel or story scenes.')
+table(['Asterune','Current engine plan'],[['Rarity','5 stars; Baby, Young and Adult'],['Natural spells',' / '.join(spells[j]['name'] for j in plans[58])],['Natural passives',' / '.join(passive_names[j] for j in passive_plans[58])],['Battle limits','Three equipped spells, permanent memory, two passives, normal turn rules and the 100-stat cap.'],['Perfect IVs','Rolled separately using established affection and gift rules. Five stars guarantee neither perfect potential nor maximum trained stats. Only actual perfect-IV eggs receive golden shells and sparkles.']],[126,378],True)
+add('The SSR is optional. You can finish your route and main boss without it. Old companions retain names, earned levels, remembered spells, care and family histories throughout the expansion.',True)
+
 
 def decoration(c,doc):
  c.saveState();w,h=doc.pagesize
  if doc.page>1:
-  c.setFillColor(INK);c.rect(0,h-32,w,32,fill=1,stroke=0);c.setFillColor(colors.white);c.setFont('Helvetica-Bold',8);c.drawString(54,h-21,'EARTHWILD / CHAPTER ONE');c.setFont('Helvetica',8);c.drawRightString(w-54,h-21,f'STRATEGY GUIDE - {VERSION}')
+  c.setFillColor(INK);c.rect(0,h-32,w,32,fill=1,stroke=0);c.setFillColor(colors.white);c.setFont('Helvetica-Bold',8);c.drawString(54,h-21,'EARTHWILD / CHAPTERS ONE + TWO');c.setFont('Helvetica',8);c.drawRightString(w-54,h-21,f'STRATEGY GUIDE - {VERSION}')
  c.setStrokeColor(colors.HexColor('#d5dfd8'));c.line(54,42,w-54,42);c.setFillColor(GRAY);c.setFont('Helvetica',8);c.drawString(54,29,'Spoilers inside | Verified from the current game rules');c.drawRightString(w-54,29,str(doc.page));c.restoreState()
 class GuideDoc(SimpleDocTemplate):
  def afterFlowable(self,flowable):
@@ -316,7 +384,7 @@ class GuideDoc(SimpleDocTemplate):
 path=OUT/'EarthWild-Chapter-One-Strategy-Guide.pdf';doc=GuideDoc(str(path),pagesize=(612,792),leftMargin=54,rightMargin=54,topMargin=52,bottomMargin=55,title='EarthWild - Chapter One Strategy Guide',author='EarthWild',subject=f'{VERSION} items, cooking, breeding, monsters and story')
 doc.build(story,onFirstPage=decoration,onLaterPages=decoration)
 reader=PdfReader(str(path));texts=[p.extract_text() for p in reader.pages];alltext='\n'.join(texts)
-assert len(reader.pages)==24,(len(reader.pages),[t[:60] for t in texts])
-for name in [s['name'] for s in species]+[s['name'] for s in spells]+['Revival seed','Trail stew','Glazed Meat','Star Roast','Gondwanaland','Compatibility']:assert name in alltext,name
-(OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':len(species),'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':30,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
-print(path);print('Validated',len(reader.pages),'pages, 22 species, 15 special breeding recipes, 31 spells and 7 cookbook pages.')
+assert 30<=len(reader.pages)<=42,(len(reader.pages),[t[:60] for t in texts])
+for name in [s['name'] for s in all_species]+[s['name'] for s in spells]+['Revival seed','Trail stew','Glazed Meat','Star Roast','Gondwanaland','Compatibility']:assert name in alltext,name
+(OUT/'earthwild-guide-validation.json').write_text(json.dumps({'pages':len(reader.pages),'species':59,'chapter_one_species':22,'chapter_two_species':37,'chapter_two_rare_recipes':10,'cross_route_ssr_recipes':1,'breeding_recipes':len(recipes),'spells':len(spells),'cookbook_pages':7,'ordinary_bag_items':30,'version':VERSION,'source_commit':SOURCE_COMMIT,'inputs_sha256':current_inputs(),'pdf_sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2)+'\n')
+print(path);print('Validated',len(reader.pages),'pages, 59 species, 15 Chapter One + 10 Chapter Two recipes + 1 cross-route SSR, 31 spells and 7 cookbook pages.')

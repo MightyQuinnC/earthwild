@@ -62,8 +62,8 @@ void show(const char* words){if(page==3&&message&&std::strcmp(lv_label_get_text(
 void updateProgress(unsigned value){loadProgress=std::max(loadProgress,std::min(100u,value));if(page==0&&loadingBar)lv_bar_set_value(loadingBar,loadProgress,LV_ANIM_OFF);}
 void verifyProgress(unsigned done,unsigned total){
  if(!done||done==total||done%100==0)ESP_LOGI("hw_graphics","Checking artwork %u/%u",done,total);
- hw_board_event_t event{};while(hw_board_poll_event(&event,0)){if(event.type==HW_BOARD_PWR_LONG){hw_board_power_off();}else if(event.type==HW_BOARD_PWR_SHORT||event.type==HW_BOARD_TOUCH_WAKE){bootAwake=event.type==HW_BOARD_TOUCH_WAKE||!bootAwake;hw_board_set_screen_awake(bootAwake);}}
- if(hw_board_gui_lock(100)){const int pressed=action.exchange(0);if(pressed==7){page=3;draw();}else if(pressed==6&&page==3){graphics::cancelVerification();graphics::enableOffline();page=0;action=13;draw();}else if(pressed)action=pressed;char words[160];std::snprintf(words,sizeof(words),"Checking artwork %u%%\n%u of %u files\nYour save stays safe.",total?done*100/total:0,done,total);show(words);updateProgress(total?done*95/total:0);controlsBusy(true);hw_board_gui_unlock();}
+ hw_board_event_t event{};while(hw_board_poll_event(&event,0)){if(event.type==HW_BOARD_PWR_LONG){hw_board_power_off();}else if(event.type==HW_BOARD_PWR_SHORT||event.type==HW_BOARD_A_TAP||event.type==HW_BOARD_TOUCH_WAKE){if(!bootAwake||event.type==HW_BOARD_TOUCH_WAKE){bootAwake=true;hw_board_set_screen_awake(true);}else action=event.type==HW_BOARD_PWR_SHORT?13:7;}}
+ if(hw_board_gui_lock(100)){const int pressed=action.exchange(0);if(pressed==7){page=3;draw();}else if(pressed==13||(pressed==6&&page==3)){graphics::cancelVerification();graphics::enableOffline();page=0;action=13;draw();}else if(pressed)action=pressed;char words[160];std::snprintf(words,sizeof(words),"Checking artwork %u%%\n%u of %u files\nYour save stays safe.",total?done*100/total:0,done,total);show(words);updateProgress(total?done*95/total:0);controlsBusy(true);hw_board_gui_unlock();}
  // Verification is active work, not a blank unresponsive startup.
  vTaskDelay(pdMS_TO_TICKS(1));
 }
@@ -94,7 +94,13 @@ void graphics_bootstrap_help(bool networkAvailable){
   if(networkAvailable)network_tick(720,1320,360,!awake,plugged&&!powerDown,false,false);
   hw_board_event_t input{};while(hw_board_poll_event(&input,0)){
    if(input.type==HW_BOARD_PWR_LONG){powerDown=true;}
-   if(input.type==HW_BOARD_TOUCH_WAKE||input.type==HW_BOARD_PWR_SHORT){awake=input.type==HW_BOARD_TOUCH_WAKE||!awake;hw_board_set_screen_awake(awake);bootAwake=awake;lastTouch=now;}
+   if(input.type==HW_BOARD_A_DOWN)lastTouch=now;
+   if(input.type==HW_BOARD_TOUCH_WAKE||input.type==HW_BOARD_PWR_SHORT||input.type==HW_BOARD_A_TAP){
+    if(!awake||input.type==HW_BOARD_TOUCH_WAKE){awake=true;hw_board_set_screen_awake(true);}
+    else if(input.type==HW_BOARD_PWR_SHORT)action=page==0?13:6;
+    else if(input.type==HW_BOARD_A_TAP)action=page==2?3:page==5?11:page==3?1:page==0?7:0;
+    bootAwake=awake;lastTouch=now;
+   }
   }
   const auto net=network_status();const bool busy=net.update==UpdateStage::Checking||net.update==UpdateStage::Downloading||net.update==UpdateStage::Ready;
   int pressed=0;bool playOffline=false;

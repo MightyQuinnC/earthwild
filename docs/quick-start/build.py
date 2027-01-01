@@ -15,7 +15,7 @@ VERSION=current_version()
 validate_screenshots()
 DARK=HexColor('#173c37'); INK=HexColor('#203735'); MUTED=HexColor('#536e66'); GREEN=HexColor('#467c61'); PALE=HexColor('#edf3eb'); LINE=HexColor('#cbd9cf')
 c=canvas.Canvas(str(TARGET),pagesize=letter,pageCompression=1)
-c.setTitle('EarthWild - Chapter One Quick Start and Controls')
+c.setTitle('EarthWild - Quick Start and Controls')
 c.setAuthor('EarthWild')
 c.setSubject(f'One-page US Letter quick start - watch version {VERSION}')
 def text(x,y,s,size=10,font='Helvetica',color=INK):
@@ -26,7 +26,7 @@ def para(x,y,w,s,size=10,leading=13,color=INK,bold=False):
 
 c.setFillColor(DARK);c.rect(0,714,612,78,fill=1,stroke=0)
 c.saveState();t=c.beginText(34,751);t.setFont('Courier-Bold',29);t.setCharSpace(1.1);t.setFillColor(HexColor('#f4ebc9'));t.textOut('EARTHWILD');c.drawText(t);c.restoreState()
-text(36,732,'CHAPTER ONE  |  Collect. Care. Explore.',10,'Helvetica',HexColor('#cbded0'))
+text(36,732,'CHAPTERS ONE + TWO  |  Collect. Care. Explore.',10,'Helvetica',HexColor('#cbded0'))
 c.setFillColor(white);c.setFont('Helvetica-Bold',12);c.drawRightString(578,754,'QUICK START')
 c.setFont('Helvetica',9.5);c.drawRightString(578,735,f'Watch SD edition | v{VERSION}')
 text(34,694,'Start at home. Meet your companion. Follow the trail.',12,'Helvetica-Bold')
@@ -57,7 +57,7 @@ for i in range(4):
 c.setStrokeColor(LINE);c.setLineWidth(.7);c.line(34,278,578,278)
 para(34,271,544,'<b>SWIPE</b> left/right for pages. On Monster Info, swipe up/down to switch teammates.',10.1,13)
 para(34,253,544,'<b>TAP</b> towns to walk/interact; dialogue advances. Any touch before battle starts takes command.',10.1,13)
-para(34,235,544,'<b>SIDE BUTTONS</b>  <b>PWR:</b> short press to sleep/wake; long press to power down.<br/><b>TALK / BOOT:</b> hold; speak after start beep. Release stops capture with an immediate end beep. Sound OFF: vibrations.',10.1,12)
+para(34,235,544,'<b>A / TALK (BOOT):</b> tap A. Hold <b>2 seconds</b>; beep = speak, release = stop beep.<br/><b>B / PWR:</b> tap Back / wake; hold to power down. Sound OFF: talk cues vibrate.',10.1,12)
 
 text(34,198,'YOUR FIRST WALK',14,'Helvetica-Bold',DARK)
 steps=[

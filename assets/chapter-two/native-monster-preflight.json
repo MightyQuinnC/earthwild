@@ -1,0 +1,153 @@
+{
+  "passed": [
+    {
+      "species": 22,
+      "frames": 15
+    },
+    {
+      "species": 23,
+      "frames": 21
+    },
+    {
+      "species": 24,
+      "frames": 15
+    },
+    {
+      "species": 25,
+      "frames": 15
+    },
+    {
+      "species": 26,
+      "frames": 15
+    },
+    {
+      "species": 27,
+      "frames": 21
+    },
+    {
+      "species": 28,
+      "frames": 15
+    },
+    {
+      "species": 29,
+      "frames": 21
+    },
+    {
+      "species": 30,
+      "frames": 21
+    },
+    {
+      "species": 31,
+      "frames": 15
+    },
+    {
+      "species": 32,
+      "frames": 15
+    },
+    {
+      "species": 33,
+      "frames": 15
+    },
+    {
+      "species": 34,
+      "frames": 15
+    },
+    {
+      "species": 35,
+      "frames": 15
+    },
+    {
+      "species": 36,
+      "frames": 15
+    },
+    {
+      "species": 37,
+      "frames": 15
+    },
+    {
+      "species": 38,
+      "frames": 15
+    },
+    {
+      "species": 39,
+      "frames": 15
+    },
+    {
+      "species": 40,
+      "frames": 15
+    },
+    {
+      "species": 41,
+      "frames": 15
+    },
+    {
+      "species": 42,
+      "frames": 21
+    },
+    {
+      "species": 43,
+      "frames": 15
+    },
+    {
+      "species": 44,
+      "frames": 15
+    },
+    {
+      "species": 45,
+      "frames": 15
+    },
+    {
+      "species": 46,
+      "frames": 21
+    },
+    {
+      "species": 47,
+      "frames": 15
+    },
+    {
+      "species": 48,
+      "frames": 15
+    },
+    {
+      "species": 49,
+      "frames": 15
+    },
+    {
+      "species": 50,
+      "frames": 21
+    },
+    {
+      "species": 51,
+      "frames": 21
+    },
+    {
+      "species": 52,
+      "frames": 15
+    },
+    {
+      "species": 53,
+      "frames": 15
+    },
+    {
+      "species": 54,
+      "frames": 15
+    },
+    {
+      "species": 55,
+      "frames": 15
+    },
+    {
+      "species": 56,
+      "frames": 15
+    },
+    {
+      "species": 57,
+      "frames": 15
+    },
+    {
+      "species": 58,
+      "frames": 15
+    }
+  ],
+  "failed": []
+}

@@ -1,0 +1,34 @@
+{
+  "prompt": "Use case: stylized-concept. Asset type: production EarthWild Chapter Two underwater game environment sheet. References: Image1 is the established coral/teal/brass pixel-art palette and architectural craft; Image2 supplies the exact two-panel composition, pixel texture, lighting readability and game style. Create ONE opaque portrait sheet with TWO equally tall, edge-to-edge landscape panels stacked vertically, split exactly at its height midpoint with a single clean horizontal seam, no gutters, borders or captions. Each panel must be a full usable background. TOP panel: immersive eye-level adventure scenery, ample clear sandy foreground across the lower sixty percent for the player and monsters; detail concentrated in the far backdrop and edges. BOTTOM panel: oblique top-down walkable local settlement ground, winding readable pathways connecting the bottom entrance, central junction, left and right open pads and top exit; keep six large uncluttered sandy clearings for separate interactive buildings and characters. Rich, crisp handcrafted fantasy pixel art matching the reference, warm upper-left lighting, clear silhouettes, sensible dark/light contrast, restrained texture on walking ground. Undersea locations are breathable pockets with dry walkable floors, aquatic vistas beyond. Draw NO people, NO monsters, NO animals, NO creatures, NO eggs, NO ships functioning as interactive buildings, NO furniture in the open pads, NO text, NO lettering, NO icons, NO UI. No photorealism or smooth3D. Do not copy the reference geography; give this area its own distinctive visual identity. Both panels depict the SAME region with consistent palette and materials. Region: Emberbell Vents. A warm, protective underwater volcanic nursery region, rounded dark basalt, soft amber thermal pools and coral-pink chimneys at the distant perimeter, peach and lavender luminescent mineral growths, gentle translucent steam rising only at background edges, cream sandy walking ground. TOP has a protected sheltered clearing looking toward softly glowing vent towers under deep blue water, safe welcoming warmth without fire or danger in foreground. BOTTOM winding pale stone lanes spiral gently around a low central warm mineral pool, with six generous dry sandy pads around the loop and clear bottom entry and top exit; no eggs or nursery occupants, those are separate overlays. Strong readable warm/cool contrast, delicate pink coral accents, not red lava or an industrial factory. Output aspect ratio3:4; two equal landscape panels, each ratio3:2. Preserve both complete panels to all four edges.",
+  "refs": [
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/assets/chapter-two/props/facilities.png",
+    "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/assets/chapter-two/environments/2-0.png"
+  ],
+  "tool": "built-in image_gen__imagegen",
+  "output_hint": "Generated images are saved to /Users/charlesquinn/.codex/generated_images/01a2ce88-6d32-71f2-ba2c-5db1689dfd87 as /Users/charlesquinn/.codex/generated_images/01a2ce88-6d32-71f2-ba2c-5db1689dfd87/exec-57ad2c03-b181-40ca-915f-c76af94f68cd.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+  "source": "/Users/charlesquinn/.codex/generated_images/01a2ce88-6d32-71f2-ba2c-5db1689dfd87/exec-57ad2c03-b181-40ca-915f-c76af94f68cd.png",
+  "destination": "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/assets/chapter-two/environments/2-3.png",
+  "region": "Emberbell Vents",
+  "visual_qa": {
+    "inspected": true,
+    "two_equal_vertical_panels": true,
+    "adventure_foreground_open": true,
+    "settlement_ground_clear": true,
+    "no_painted_interactive_npcs_monsters_buildings": true,
+    "style_matches_references": true,
+    "notes": "Background-only scenery; occasional tiny distant fish silhouettes are ambient decoration, not interactable characters."
+  },
+  "pixel_qa": {
+    "dimensions": [
+      1086,
+      1448
+    ],
+    "equal_panels": true,
+    "panel_dimensions": [
+      1086,
+      724
+    ],
+    "opaque": true,
+    "sha256": "399dd5c46ce6a152a1679e650864e41047093d43ed6d84ef529167a567dca318"
+  }
+}

@@ -1,10 +1,11 @@
 #include "../core/hearthwild.hpp"
+#include "../core/chapter_two.hpp"
 #include <cassert>
 #include <cstdio>
 #include <initializer_list>
 using namespace hearthwild;
 int main(){
- static_assert(sizeof(Monster)==128&&sizeof(State)==13888&&kSaveVersion==5,"Save ABI unchanged");
+ static_assert(sizeof(Monster)==128&&sizeof(State)<16384&&kSaveVersion==6,"State6 migration; Monster ABI unchanged");
  bool available[kSpeciesCount]{};const unsigned minutes[]={420,720,1260};
  for(unsigned period=0;period<3;++period)for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){
   auto state=createGame(17,minutes[period]);state.world.x=x;state.world.y=y;std::uint8_t pool[3]{};const unsigned count=nearbySpecies(state,pool);assert(count>=2&&count<=3);
@@ -19,7 +20,10 @@ int main(){
   if(trailLand(x,y)==TrailLand::Toxic)assert(wildEncounterWeight(state,0)==12&&wildEncounterWeight(state,kSilverdrop)==1);
   if(isTrailShore(x,y))assert(wildEncounterWeight(state,8)==16&&wildEncounterWeight(state,10)>=54);
  }
- for(unsigned species=0;species<kSpeciesCount;++species){assert(available[species]==!kSpecies[species].breedOnly);const auto guide=speciesFieldGuide(species);assert(bool(guide.habitats)==available[species]);}
+ for(unsigned species=0;species<22;++species){assert(available[species]==!kSpecies[species].breedOnly);const auto guide=speciesFieldGuide(species);assert(bool(guide.habitats)==available[species]);}
+ // The new wilds belong to their own maps, rather than leaking into Hearth.
+ for(unsigned route=1;route<=2;++route)for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){auto state=createGame(17,720);state.chapter.region=state.chapter.branch=route;state.world.x=x;state.world.y=y;unsigned char pool[3];assert(nearbySpecies(state,pool)==3);for(auto species:pool){assert(species>=(route==1?22:40)&&species<(route==1?34:52));assert(!kSpecies[species].breedOnly&&speciesStars(species)<=2&&wildEncounterWeight(state,species));available[species]=true;}}
+ for(unsigned species=22;species<kSpeciesCount;++species)assert(available[species]==(speciesStars(species)<=2));
  const auto crab=speciesFieldGuide(8),aquatic=speciesFieldGuide(10);assert(crab.habitats==(kShoreHabitat|(1u<<unsigned(TrailLand::Water)))&&crab.periods==7);assert(aquatic.habitats==crab.habitats&&aquatic.periods==7);
  auto starter=createGame(17,720);assert(canEnterTile(starter,4,7)&&!tileRideSkill(4,7)&&!canEnterTile(starter,4,8));starter.world.x=4;starter.world.y=7;assert(wildEncounterWeight(starter,10)>=54&&speciesTravelSkills(10)&unsigned(RideSkill::Surf));assert(canEnterTile(starter,5,4));starter.world.x=5;starter.world.y=4;assert(wildEncounterWeight(starter,5)>=35&&!tileRideSkill(5,4));
  // Real encounter selection must use local weights, rather than the generic

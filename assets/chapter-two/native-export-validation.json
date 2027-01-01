@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "scope": "Original Chapter Two artwork and native SD exports only; no hardware or saves accessed.",
+  "manifest": "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json",
+  "manifest_sha256": "efeca9d3f85d2e0379b0cfbe31f6925a0dbcbef8e9e565ca5f22661e5026a1f8",
+  "entries": 645,
+  "first_sd_id": 735,
+  "last_sd_id": 1379,
+  "raw_bitmap_bytes": 23833600,
+  "old_ids_preserved": [
+    1,
+    734
+  ],
+  "combined_store_bytes": 42935820,
+  "combined_index_sha256": "fc192ad16860531475bf224ad84764d2d2e508c45458b9c2b0d641db8523f6ab",
+  "physical_bitmap_budget": 2801664,
+  "cache": {
+    "metadata": "64 lazy slots in PSRAM",
+    "catalog": "immutable flash",
+    "failures": "null fallback, no live-descriptor eviction"
+  },
+  "automated": [
+    "All 645 files: byte size, SHA256, native format, alpha/padding and immutable source checks PASS",
+    "All 555 monster, 48 mounted, 20 scene, 14 prop and 8 NPC API lookups PASS",
+    "40 simultaneous birthday frames, 64-slot saturation, cache hits, missing/read failures and recovery PASS",
+    "Deterministic complete 1379-entry SD index and released IDs 1..734 unchanged PASS"
+  ],
+  "visual_review": {
+    "native_adult_happy_frames": 37,
+    "native_mounted_frames": 48,
+    "native_environment_panels": 20,
+    "native_props": 14,
+    "native_residents": 8,
+    "outcome": "Complete silhouettes and supported mounted seats; no floating, cropped anatomy, broken transparency or format corruption found. All five moods are unique and present by native hash checks; source atlas inspection was also performed."
+  },
+  "hardware_tested": false,
+  "source_png_mutation": "None; native nearest-neighbor RGB565/A8 conversion only. Four selected alpha corrections used built-in image generation and retain exact provenance."
+}

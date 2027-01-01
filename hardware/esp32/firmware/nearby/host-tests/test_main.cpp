@@ -49,7 +49,7 @@ void parserChecks() {
 }
 void speciesChecks() {
   static_assert(kSpeciesCount==hearthwild::kSpeciesCount,"Nearby and game catalogs must agree");
-  check(kSpeciesCount==22,"all22 game species fit the existing wire catalog");
+  check(kSpeciesCount==59,"all59 game species fit the existing wire catalog");
   for(unsigned species=0;species<kSpeciesCount;++species) for(unsigned stage=1;stage<=3;++stage) {
     std::uint8_t bytes[28]{};Packet decoded{};
     const Packet original{0x12345678,static_cast<std::uint8_t>(species),static_cast<std::uint8_t>(stage)};

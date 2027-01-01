@@ -14,7 +14,9 @@ typedef enum {
     HW_BOARD_PWR_SHORT,
     HW_BOARD_PWR_LONG,
     HW_BOARD_TOUCH_WAKE,
-    HW_BOARD_INPUT_CANCEL
+    HW_BOARD_INPUT_CANCEL,
+    HW_BOARD_A_TAP,
+    HW_BOARD_A_DOWN
 } hw_board_event_type_t;
 typedef struct { hw_board_event_type_t type; int64_t monotonic_us; } hw_board_event_t;
 typedef struct {

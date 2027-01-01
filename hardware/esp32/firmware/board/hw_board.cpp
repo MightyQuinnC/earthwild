@@ -1,4 +1,5 @@
 #include "hw_board.h"
+#include "side_buttons.hpp"
 #include "qmi_fifo.hpp"
 #include "motion_recovery.hpp"
 #include "night_probe.hpp"
@@ -134,12 +135,18 @@ void emit(hw_board_event_type_t type){
 }
 void poll_inputs(void*){
     int stable=1,candidate=gpio_get_level(BOOT_PIN);
+    hw::buttons::SideA sideA;
     int64_t changed=esp_timer_get_time(),last_pmu=0;
     for(;;){
         const int level=gpio_get_level(BOOT_PIN);
         const int64_t now=esp_timer_get_time();
         if(level!=candidate){candidate=level;changed=now;}
-        if(candidate!=stable&&now-changed>=40000){stable=candidate;emit(stable?HW_BOARD_BOOT_RELEASE:HW_BOARD_BOOT_PRESS);}
+        if(candidate!=stable&&now-changed>=40000){
+            stable=candidate;
+            if(!stable){if(sideA.press(changed,screen_awake.load())==hw::buttons::Action::Wake)emit(HW_BOARD_TOUCH_WAKE);else emit(HW_BOARD_A_DOWN);}
+            else {const auto action=sideA.release(changed);if(action==hw::buttons::Action::Tap)emit(HW_BOARD_A_TAP);else if(action==hw::buttons::Action::TalkEnd)emit(HW_BOARD_BOOT_RELEASE);}
+        }
+        if(!stable&&!candidate&&sideA.held(now)==hw::buttons::Action::TalkStart)emit(HW_BOARD_BOOT_PRESS);
         if(status.pmu_available&&now-last_pmu>=(screen_awake.load()?80000:200000)){
             last_pmu=now;uint8_t flags=0;
             BusLock lock;
@@ -272,7 +279,7 @@ extern "C" bool hw_board_poll_event(hw_board_event_t *event,uint32_t timeout_ms)
  if(!initialized||!event)return false;
  if(touchWakePending.exchange(false)&&!screen_awake.load()){*event={HW_BOARD_TOUCH_WAKE,esp_timer_get_time()};if(nightMaintenanceBoot)nightUserWake=true;return true;}
  const bool received=xQueueReceive(events,event,pdMS_TO_TICKS(timeout_ms))==pdTRUE;
- if(received&&nightMaintenanceBoot&&(event->type==HW_BOARD_PWR_SHORT||event->type==HW_BOARD_TOUCH_WAKE))nightUserWake=true;
+ if(received&&nightMaintenanceBoot&&(event->type==HW_BOARD_PWR_SHORT||event->type==HW_BOARD_A_TAP||event->type==HW_BOARD_BOOT_PRESS||event->type==HW_BOARD_TOUCH_WAKE))nightUserWake=true;
  return received;
 }
 extern "C" bool hw_board_gui_lock(uint32_t timeout_ms){return initialized&&bsp_display_lock(timeout_ms);}

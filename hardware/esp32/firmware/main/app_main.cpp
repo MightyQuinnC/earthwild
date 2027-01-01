@@ -17,6 +17,7 @@
 #include "../runtime/discovery_hints.hpp"
 #include "hw_board.h"
 #include "hearthwild.hpp"
+#include "chapter_two.hpp"
 #include "hearthwild_ui.hpp"
 #include "save_journal.hpp"
 #include "nvs_store.hpp"
@@ -119,6 +120,10 @@ bool playerSettings(UiPlayerSettings&);
 Result savePlayerSettings(const UiPlayerSettings&,bool);
 hw::NvsStore storage;
 hw::SaveJournal journal(storage,kSaveBankVersion);
+hw::NvsStore releasedStorage;
+hw::SaveJournal releasedJournal(releasedStorage,3);
+const hw::SaveJournal* profileSourceJournal=&journal;
+bool pendingBankMigration=false;
 hw::NvsStore legacyStorage;
 hw::SaveJournal legacyJournal(legacyStorage,1);
 hw::NvsStore previousStorage;
@@ -126,7 +131,8 @@ hw::SaveJournal previousJournal(previousStorage,2);
 hw::NvsArchiveBlobStore archiveBlobs;
 FamilyArchive familyArchive(archiveBlobs);
 hw::NvsPlatformStore platformStorage;
-hw::PlayerPlatform playerPlatform(platformStorage);
+hw::NvsPlatformStore profileStorage,releasedProfileStorage;
+hw::PlayerPlatform playerPlatform(profileStorage),releasedPlatform(releasedProfileStorage);
 hw::LinkTradeStore linkTrades(platformStorage,archiveBlobs);
 std::unique_ptr<hw::LinkRuntime> liveLink;
 hw::BirthdayAlbum birthdayAlbum(platformStorage);
@@ -135,7 +141,7 @@ bool platformInitialized=false,platformAvailable=false,rootStorageAvailable=fals
 std::int64_t rawFallbackSecond=0,rawFallbackStarted=0;
 std::int64_t candidateRawSecond=0,snapshotRawSecond=0,elapsedStarted=0;
 bool archiveAvailable=false;
-static_assert(kSaveVersion==5 && kSaveBankVersion==3,"Review save-bank migration for a new format");
+static_assert(kSaveVersion==6 && kSaveBankVersion==4,"Review save-bank migration for a new format");
 hw::StepDetector detector;
 std::atomic<std::uint32_t> revision{0};
 std::atomic<std::uint32_t> savedRevision{0};
@@ -173,7 +179,7 @@ bool validatePayloadVersion(const void* p,std::size_t size,std::uint16_t expecte
   return version==expected&&validateStatePayload(p,size);
 }
 bool validatePayload(const void* p,std::size_t size) {
-  if((size!=13848&&size!=13864&&size!=sizeof(State))||!validateStatePayload(p,size))return false;
+  if((size!=13848&&size!=13864&&size!=13888&&size!=sizeof(State))||!validateStatePayload(p,size))return false;
   if(!archiveAvailable) return true; // Read-only view when the partition is absent.
   if(!importStatePayload(p,size,candidate))return false;
   return hw::verifyFamilyHead(candidate,familyArchive,archiveScratch)==ArchiveStatus::Ok;
@@ -293,10 +299,12 @@ Result dispatch(Action action) {
   if(update==hw::UpdateStage::Downloading||update==hw::UpdateStage::Ready) return locked();
   if(action.kind==ActionKind::SetSleepSchedule&&!game.settings.setupComplete)return locked();
   Result clock{};if(!beginCandidate(clock,action.kind==ActionKind::EngageEvent&&!action.a,action.kind==ActionKind::ChooseCommands))return locked();
+  chapterSyncLegacy(candidate,candidateProfile.avatar,candidateProfile.linkDevice,archiveAvailable?&familyArchive:nullptr);
   const auto priorEvent=candidate.event;
   auto r=act(candidate,action,&familyArchive);
   if(r)r.events|=clock.events;
   else {publishCandidate(clock);return r;}
+  if(r)chapterSyncLegacy(candidate,candidateProfile.avatar,candidateProfile.linkDevice,archiveAvailable?&familyArchive:nullptr);
   if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: Cookbook page %02u - %s. Cook it at home.",recipe+1,hw::homeRecipes[recipe].name);}
   publishCandidate(r,hw::checkpointAction(action.kind));
   hw::audio_enable(game.settings.soundEnabled);
@@ -319,7 +327,7 @@ Result breedPair(unsigned char a,unsigned char b,const Inheritance& choices) {
 Result linkStoryAction(unsigned action){
  if(!releaseTrialConfirmed)return locked();
  Result clock{};if(!beginCandidate(clock)){Result r{};r.error=Error::Busy;std::snprintf(r.message,sizeof(r.message),"Saving is not ready.");return r;}
- auto r=hw::linkStory(candidate,candidateProfile,static_cast<hw::LinkStoryAction>(action));if(!r)return r;r.events|=clock.events;publishCandidate(r,true);return r;
+ auto r=hw::linkStory(candidate,candidateProfile,static_cast<hw::LinkStoryAction>(action));if(!r)return r;chapterSyncLegacy(candidate,candidateProfile.avatar,candidateProfile.linkDevice,archiveAvailable?&familyArchive:nullptr);r.events|=clock.events;publishCandidate(r,true);return r;
 }
 void setScreen(bool awake) {
   hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;
@@ -389,7 +397,7 @@ bool flushSave() {
 }
 bool initializePlatform() {
   rootStorageAvailable=savesEnabled.load();
-  platformAvailable=platformStorage.open(!rootStorageAvailable);
+  platformAvailable=platformStorage.open(!rootStorageAvailable)&&profileStorage.open(!rootStorageAvailable,"platform_v4");
   if(!rootStorageAvailable||!platformAvailable) {savesEnabled=false;return false;}
   hw::PlatformProfile legacy{};
   legacy.checkpointRawSecond=game.savedWallSecond?game.savedWallSecond:game.wallMinute*60;
@@ -401,7 +409,12 @@ bool initializePlatform() {
   hw_board_rtc_read(&rtcMs,&rtcValid);
   legacy.source=rtcValid?hw::ClockSource::Rtc:hw::ClockSource::Session;
   legacy.clockValid=rtcValid;
-  const auto status=playerPlatform.load(game,journal,legacy,originalPayloadSize?&snapshot:nullptr,originalPayloadSize);
+  auto status=hw::PlatformLoad::Recovery;
+  if(pendingBankMigration){
+    if(!releasedProfileStorage.open(true))return false;
+    const auto oldStatus=releasedPlatform.load(game,*profileSourceJournal,legacy,originalPayloadSize?&snapshot:nullptr,originalPayloadSize);
+    if(oldStatus!=hw::PlatformLoad::Recovery&&playerPlatform.adoptMigrationProfile(game,releasedPlatform))status=oldStatus;
+  }else status=playerPlatform.load(game,journal,legacy,originalPayloadSize?&snapshot:nullptr,originalPayloadSize);
   auto& profile=playerPlatform.profile();
   rawFallbackSecond=profile.checkpointRawSecond;rawFallbackStarted=esp_timer_get_time();
   elapsedBase=game.elapsedSecond;elapsedStarted=esp_timer_get_time();
@@ -418,8 +431,11 @@ bool initializePlatform() {
   platformInitialized=true;
   Result clock{};
   if(!beginCandidate(clock))return false;
+  chapterSyncLegacy(candidate,candidateProfile.avatar,candidateProfile.linkDevice,archiveAvailable?&familyArchive:nullptr);
   clock.events|=Changed;
-  return publishCandidate(clock,true);
+  if(!publishCandidate(clock,true))return false;
+  if(!storage.writeFormatReady(kSaveBankVersion)){savesEnabled=false;return false;}pendingBankMigration=false;profileSourceJournal=&journal;originalPayloadSize=0;
+  return true;
 }
 hw::PlatformProfile settingsClock(std::int64_t& raw) {
   auto profile=playerPlatform.profile();raw=rawClockSecond(profile);
@@ -461,6 +477,7 @@ Result savePlayerSettings(const UiPlayerSettings& input,bool finishSetup) {
   if(!candidateProfile.clockValid&&!input.applyDateTime)candidateProfile=settingsClock(candidateRawSecond);
   auto result=hw::applyPlayerSettings(candidate,candidateProfile,input,finishSetup,candidateRawSecond,actualElapsed());
   if(!result)return result;
+  chapterSyncLegacy(candidate,candidateProfile.avatar,candidateProfile.linkDevice,archiveAvailable?&familyArchive:nullptr);
   result.events|=clock.events;
   const auto targetUtc=candidateRawSecond+candidateProfile.rawToUtcSecond;
   std::int64_t rtcMs=0;bool rtcValid=false;
@@ -595,7 +612,7 @@ void initializeLink(){
  io.connection=[](){auto status=hw_link::status();return status.phase==hw_link::Phase::Connected?1u:status.phase==hw_link::Phase::Failed||status.phase==hw_link::Phase::Disconnected?2u:0u;};
  io.pending=[](){return linkTrades.pending();};io.escrow=[](){return linkTrades.value();};
  io.prepare=[](GameUuid peer,GameUuid tx,EntityId id,bool host,const std::vector<std::uint8_t>& bytes){return savesEnabled&&linkTrades.prepare(game.gameUuid,peer,tx,id,host,bytes);};
- io.prepareBreed=[](GameUuid peer,GameUuid tx,EntityId id,bool host,const std::vector<std::uint8_t>& bytes,SpellMask inherited,unsigned giftTier,unsigned peerGiftTier){unsigned index=0;while(index<game.monsterCount&&game.monsters[index].id!=id)++index;return savesEnabled&&hw::linkBreedEligible(game,index)&&(!giftTier||hw::bondGiftCount(game,playerPlatform.profile(),giftTier))&&linkTrades.prepareBreeding(game.gameUuid,peer,tx,id,host,bytes,inherited,giftTier,peerGiftTier);};
+ io.prepareChapterBreed=[](GameUuid peer,GameUuid tx,EntityId id,bool host,const std::vector<std::uint8_t>& bytes,SpellMask inherited,unsigned giftTier,unsigned peerGiftTier,unsigned hostBranch,unsigned guestBranch){unsigned index=0;while(index<game.monsterCount&&game.monsters[index].id!=id)++index;if(!savesEnabled||!hw::linkBreedEligible(game,index)||((host?hostBranch:guestBranch)!=game.chapter.branch)||(giftTier&&!hw::bondGiftCount(game,playerPlatform.profile(),giftTier)))return false;hw::LinkPassport local,remote;if(!hw::exportPassport(game,familyArchive,index,local)||!hw::decodePassport(bytes,remote)||hw::linkBreedPairReason(host?local:remote,host?remote:local,hostBranch,guestBranch))return false;return linkTrades.prepareBreeding(game.gameUuid,peer,tx,id,host,bytes,inherited,giftTier,peerGiftTier,hostBranch,guestBranch);};
  io.commit=[](){return linkTrades.decision();};io.apply=applySavedTrade;io.abort=abortSavedTrade;
  io.receipt=[](GameUuid tx){TradeReceipt receipt{};auto status=familyArchive.tradeReceipt(game.gameUuid,game.archiveHead,tx,receipt);return status==ArchiveStatus::Ok?unsigned(receipt.incoming?hw::TradePhase::Applied:hw::TradePhase::Aborted):0u;};
  liveLink=std::make_unique<hw::LinkRuntime>(game,playerPlatform.profile(),familyArchive,std::move(io));
@@ -702,11 +719,11 @@ void initJournalReceipt(bool freshGame) {
 bool loadedRecord(hw::LoadStatus value) {return value==hw::LoadStatus::Loaded||value==hw::LoadStatus::Recovered;}
 hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
   using hw::LoadStatus;
-  freshGame=false;savesEnabled=false;
+  freshGame=false;savesEnabled=false;pendingBankMigration=false;profileSourceJournal=&journal;originalPayloadSize=0;
   // A volatile recovery view only; this placeholder is never checkpointed.
   ::new (static_cast<void*>(&game)) State(createGame(1,480));
   archiveAvailable=archiveBlobs.open()==hw::BlobStatus::Ok;
-  if(!storage.open("hearthwild_v3",!archiveAvailable)) return LoadStatus::IoError;
+  if(!storage.open("hearthwild_v4",!archiveAvailable)) return LoadStatus::IoError;
   std::uint32_t readySchema=0;
   const auto marker=storage.readFormatReady(readySchema);
   std::size_t bytes=0;
@@ -717,17 +734,29 @@ hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
     if(!archiveAvailable) return LoadStatus::IoError;
     if(marker==hw::ReadStatus::Error||(marker==hw::ReadStatus::Ok&&readySchema!=kSaveBankVersion)) return LoadStatus::IoError;
     originalPayloadSize=bytes; // Do not write a migrated root without its paired clock/profile.
-    if(marker==hw::ReadStatus::Missing&&!storage.writeFormatReady(kSaveBankVersion)) return LoadStatus::IoError;
+    // initializePlatform verifies the paired profile before closing activation.
     savesEnabled=true;return current;
   }
   // Once activated, a v3 bank never silently falls back to pre-upgrade progress.
   if(marker!=hw::ReadStatus::Missing) return marker==hw::ReadStatus::Error?LoadStatus::IoError:LoadStatus::Corrupt;
   if(current==LoadStatus::IoError) return current;
+  if(!releasedStorage.open("hearthwild_v3",true))return LoadStatus::IoError;
+  std::uint32_t releasedSchema=0;const auto releasedMarker=releasedStorage.readFormatReady(releasedSchema);
+  const auto released=releasedJournal.load(&snapshot,sizeof(snapshot),bytes,validatePayload);
+  if(loadedRecord(released)){
+    if(!importStatePayload(&snapshot,bytes,game)||!validateState(game))return LoadStatus::Corrupt;
+    if(!archiveAvailable||releasedMarker==hw::ReadStatus::Error||(releasedMarker==hw::ReadStatus::Ok&&releasedSchema!=3))return LoadStatus::IoError;
+    // Verify the released paired profile before staging a v4 root. Both v3
+    // records and its complete platform namespace remain byte-identical.
+    originalPayloadSize=bytes;profileSourceJournal=&releasedJournal;pendingBankMigration=true;savesEnabled=true;return released;
+  }
+  if(releasedMarker!=hw::ReadStatus::Missing)return releasedMarker==hw::ReadStatus::Error?LoadStatus::IoError:LoadStatus::Corrupt;
+  if(released==LoadStatus::IoError)return released;
   if(!previousStorage.open("hearthwild_v2",true)) return LoadStatus::IoError;
   std::uint32_t previousSchema=0;
   const auto previousMarker=previousStorage.readFormatReady(previousSchema);
   const auto previous=previousJournal.load(&snapshot,sizeof(snapshot),bytes,validatePreviousPayload);
-  bool recovered=current==LoadStatus::Corrupt||previous==LoadStatus::Recovered;
+  bool recovered=current==LoadStatus::Corrupt||released==LoadStatus::Corrupt||previous==LoadStatus::Recovered;
   if(loadedRecord(previous)) {
     const auto imported=importStatePayload(&snapshot,bytes,game);
     if(!imported||!validateState(game)) return LoadStatus::Corrupt;
@@ -743,7 +772,7 @@ hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
       const auto imported=importStatePayload(&snapshot,bytes,game);
       if(!imported||!validateState(game)) return LoadStatus::Corrupt;
       recovered=recovered||legacy==LoadStatus::Recovered;
-    } else if(current==LoadStatus::Empty&&previous==LoadStatus::Empty&&legacy==LoadStatus::Empty) {
+    } else if(current==LoadStatus::Empty&&released==LoadStatus::Empty&&previous==LoadStatus::Empty&&legacy==LoadStatus::Empty) {
       ::new (static_cast<void*>(&game)) State(createGame(esp_random()?:1,initialMinute));
       game.settings.setupComplete=0;game.settings.bedMinute=22*60+30;sealState(game);freshGame=true;
     } else return legacy==LoadStatus::Empty?LoadStatus::Corrupt:legacy;
@@ -753,7 +782,7 @@ hw::LoadStatus loadGame(std::uint64_t initialMinute,bool& freshGame) {
   if(hw::stageInitialFamily(candidate,familyArchive,archiveScratch)!=ArchiveStatus::Ok||!validateState(candidate)) return LoadStatus::IoError;
   // The archive is durable before the root, and the verified root before the
   // activation marker. Clock/RNG anchors are preserved during migration.
-  if(!journal.save(&candidate,sizeof(candidate))||!storage.writeFormatReady(kSaveBankVersion)) return LoadStatus::IoError;
+  if(!journal.save(&candidate,sizeof(candidate))) return LoadStatus::IoError;
   game=candidate;savesEnabled=true;
   return recovered?LoadStatus::Recovered:freshGame?LoadStatus::Empty:LoadStatus::Loaded;
 }
@@ -809,6 +838,13 @@ extern "C" void app_main() {
       return text;
 #else
       return "";
+#endif
+    };
+    hooks.chapter_artwork_ready=[](){
+#ifdef HW_SD_GRAPHICS
+      return hw::graphics::complete();
+#else
+      return false;
 #endif
     };
     hooks.repair_artwork=[](){return networkReady&&hw::network_repair_graphics();};
@@ -917,13 +953,22 @@ extern "C" void app_main() {
       if(nightRest)nightInteractionUntil=micros+90000000;
       if(input.type==HW_BOARD_TOUCH_WAKE){
         if(!displayAwake&&hw_board_gui_lock(200)){setScreen(true);hw_board_gui_unlock();}
-      } else if(input.type==HW_BOARD_PWR_SHORT) {
-        if(hw_board_gui_lock(200)) {setScreen(!displayAwake);hw_board_gui_unlock();}
+      } else if(input.type==HW_BOARD_A_DOWN) {
+        continue; // Press activity prevents the 30s idle sleep during the 2s hold.
+      } else if(input.type==HW_BOARD_PWR_SHORT||input.type==HW_BOARD_A_TAP) {
+        if(hw_board_gui_lock(200)) {
+          if(!displayAwake)setScreen(true); // Wake consumes this tap.
+          else hw_ui_side_button(input.type==HW_BOARD_A_TAP);
+          hw_board_gui_unlock();
+        }
       } else if(input.type==HW_BOARD_PWR_LONG) {
         hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceUiClearPending=true;nearbyEnable(false);
         if(motionSteps.pending()&&hw_board_gui_lock(200)) {drainMotion();hw_board_gui_unlock();}
         powerOffRequested=true; // Drain pending progress before acknowledging shutdown.
       } else if(input.type==HW_BOARD_BOOT_PRESS) {
+        // A must be held for two seconds before this event. A hold used to
+        // wake a dark display is consumed, just like a short wake tap.
+        if(!displayAwake){if(hw_board_gui_lock(200)){setScreen(true);hw_board_gui_unlock();}continue;}
         ESP_LOGI(TAG,"BOOT down: session=%u",static_cast<unsigned>(voiceSession+1));
         if(hw_board_gui_lock(200)) {
           const auto selectedMonster=hw_ui_selected_monster();

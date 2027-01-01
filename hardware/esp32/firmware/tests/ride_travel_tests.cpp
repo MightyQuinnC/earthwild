@@ -47,12 +47,12 @@ static void walkTile(State& state,Direction direction,unsigned x,unsigned y){
  assert(validateState(state));
 }
 int main(){
- static_assert(sizeof(Monster)==128&&sizeof(State)==13888&&kSaveVersion==5,"Preserve all monster/save bytes");
+ static_assert(sizeof(Monster)==128&&sizeof(State)<16384&&kSaveVersion==6,"Preserve monsters through State6 migration");
  constexpr auto surf=unsigned(RideSkill::Surf),climb=unsigned(RideSkill::Climb),dune=unsigned(RideSkill::Dune),mire=unsigned(RideSkill::Mire);
  for(unsigned species=0;species<kSpeciesCount;++species){
   const auto skills=speciesTravelSkills(species);assert(!(skills&~15u));
-  if(kSpecies[species].family==Family::Gear)assert((skills&(surf|climb|mire))==(surf|climb|mire));
-  if(kSpecies[species].family==Family::Ember)assert(skills&dune);
+  if(species<22&&kSpecies[species].family==Family::Gear)assert((skills&(surf|climb|mire))==(surf|climb|mire));
+  if(species<22&&kSpecies[species].family==Family::Ember)assert(skills&dune);
  }
  assert(!speciesTravelSkills(255)&&!speciesTravelSkills(0)&&speciesTravelSkills(10)&surf&&speciesTravelSkills(8)&climb);
  for(auto skill:{RideSkill::Surf,RideSkill::Climb,RideSkill::Dune,RideSkill::Mire})assert(*rideSkillName(skill)&&*rideSkillDescription(skill));

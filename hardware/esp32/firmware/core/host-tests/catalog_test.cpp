@@ -2,6 +2,7 @@
 #include <initializer_list>
 
 #include "hearthwild.hpp"
+#include "chapter_two.hpp"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -43,6 +44,14 @@ int main(){
     check(recipe.parentA<kSpeciesCount&&recipe.parentB<kSpeciesCount&&recipe.child<kSpeciesCount);
     if(accessible[recipe.parentA]&&accessible[recipe.parentB])accessible[recipe.child]=true;
   }
+  // Chapter Two wild pools are route-local, with explicit catchable bosses.
+  for(unsigned route=1;route<=2;++route){s.chapter.region=s.chapter.branch=route;
+    for(unsigned y=0;y<9;++y)for(unsigned x=0;x<9;++x){s.world.x=x;s.world.y=y;unsigned char pool[3];const auto count=chapterNearbySpecies(s,pool);check(count==3);for(unsigned i=0;i<count;++i){check(pool[i]>=22&&pool[i]<58&&!kSpecies[pool[i]].breedOnly);accessible[pool[i]]=true;}}
+  }
+  accessible[39]=accessible[57]=true;
+  for(unsigned pass=0;pass<kSpeciesCount;++pass)for(unsigned recipe=0;recipe<10;++recipe){const auto* r=chapterRecipe(recipe);check(r&&((r->parentA<22)^(r->parentB<22)));if(accessible[r->parentA]&&accessible[r->parentB])accessible[r->child]=true;}
+  // Qualified cross-route Link is covered separately by the wire/session tests.
+  accessible[58]=accessible[38]&&accessible[56];
   for(bool available:accessible)check(available);
   const unsigned pairs[3][3]={{0,1,2},{5,8,9},{6,10,11}};
   for(const auto& recipe:pairs){

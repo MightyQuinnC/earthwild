@@ -27,6 +27,8 @@ def current_inputs():
     paths.extend((ROOT / 'assets/towns').glob('*'))
     paths.extend((ROOT / 'assets/items').glob('*.png'))
     paths.extend((ROOT / 'assets/effects').glob('*.png'))
+    paths.extend(p for p in (ROOT / 'assets/chapter-two').rglob('*') if p.is_file())
+    paths.extend(p for p in (ROOT / 'docs/design/chapter-two').glob('*.md') if p.is_file())
     # Mounted source art, lookup metadata and converter must trigger review,
     # even when the gameplay rules and top-level UI source are unchanged.
     paths.extend(p for p in (ROOT / 'assets/players/mounted-v3').rglob('*') if p.is_file())

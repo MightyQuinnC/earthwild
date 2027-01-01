@@ -31,7 +31,7 @@ bool writeMarker(PlatformStore& store,const char* key,hearthwild::GameUuid game,
 }
 }
 PlatformLoad PlayerPlatform::load(const hearthwild::State& state,const SaveJournal& journal,const PlatformProfile& legacy,const void* originalPayload,std::size_t originalSize){
- healthy_=true;recovering_=false;hasStaged_=false;profile_=legacy;
+ healthy_=true;recovering_=false;hasStaged_=false;loaded_=false;profile_=legacy;
  auto root=identity(state,journal.sequence());bool matches=journalMatches(state,journal);
  if(originalPayload){if(!hearthwild::checkpointPayloadMatches(originalPayload,originalSize,state)){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}root.payloadDigest=payloadDigest(originalPayload,originalSize);JournalRootIdentity roots[2]{};const auto count=journal.retainedRoots(roots);matches=false;for(unsigned i=0;i<count;++i)matches|=roots[i].sequence==journal.sequence()&&roots[i].payloadDigest==root.payloadDigest;}
  if(!matches){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}
@@ -50,11 +50,20 @@ PlatformLoad PlayerPlatform::load(const hearthwild::State& state,const SaveJourn
    if(!writeMarker(store_,"rtc_pending",state.gameUuid,false,profile_.clockNonce)){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}
   }
   if(readyRead==ReadStatus::Missing&&!writeMarker(store_,"clock_ready",state.gameUuid,true)){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}
-  return PlatformLoad::Ready;
+  loaded_=true;return PlatformLoad::Ready;
  }
  if(status!=SidecarStatus::Missing||readyRead==ReadStatus::Ok){healthy_=false;recovering_=true;return PlatformLoad::Recovery;}
  if(initRead==ReadStatus::Ok&&initializing.active){recovering_=true;return PlatformLoad::Recovery;}
- return PlatformLoad::Legacy;
+ loaded_=true;return PlatformLoad::Legacy;
+}
+bool PlayerPlatform::adoptMigrationProfile(const hearthwild::State& state,const PlayerPlatform& source){
+ if(this==&source||hasStaged_||loaded_||!healthy_||recovering_||!source.loaded_||!source.healthy_||source.recovering_||!hearthwild::validateState(state)||!platformProfileMatchesState(source.profile_,state))return false;
+ // A populated target may contain a newer accepted root. Never replace it with
+ // an older source, even if its payload happens to describe the same hero.
+ std::vector<std::uint8_t> bytes;
+ for(unsigned i=0;i<PairedSidecar::kSlots;++i)if(store_.read(i,bytes)!=ReadStatus::Missing)return false;
+ for(const auto* key:{"clock_ready","rtc_pending"})if(store_.readValue(key,bytes)!=ReadStatus::Missing)return false;
+ profile_=source.profile_;loaded_=true;return true;
 }
 bool PlayerPlatform::prepare(hearthwild::State& candidate,const SaveJournal& journal,PlatformProfile desired,std::int64_t raw){
  if(!healthy_||sidecar_.uncertain()||journal.sequence()==std::numeric_limits<std::uint64_t>::max())return false;
@@ -79,7 +88,7 @@ bool PlayerPlatform::confirm(const hearthwild::State& state,const SaveJournal& j
   if(!sameGame(initializing.game,state.gameUuid)||pending_.clockNonce!=initializing.nonce||!writeMarker(store_,"rtc_pending",state.gameUuid,false,pending_.clockNonce)){healthy_=false;return false;}
  }
  if(publishProfile)profile_=pending_;
- hasStaged_=false;recovering_=false;return true;
+ hasStaged_=false;recovering_=false;loaded_=true;return true;
 }
 bool PlayerPlatform::beginRtcInitialization(hearthwild::GameUuid game,std::uint64_t nonce){
  if(!healthy_||!nonce)return false;

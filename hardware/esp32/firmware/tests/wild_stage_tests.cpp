@@ -5,7 +5,7 @@
 #include <initializer_list>
 using namespace hearthwild;
 int main(){
- static_assert(sizeof(State)==13888&&sizeof(Monster)==128&&sizeof(Battle)==64,"Save ABI unchanged");
+ static_assert(sizeof(State)<16384&&sizeof(Monster)==128&&sizeof(Battle)==64,"State6 migration; Monster ABI unchanged");
  unsigned caught[3]={};
  for(const auto xy:{0u,22u,34u,40u,66u}){
   unsigned seen[3]={};

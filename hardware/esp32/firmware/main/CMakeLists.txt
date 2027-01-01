@@ -9,12 +9,15 @@ if(HEARTHWILD_SD_GRAPHICS)
   set(hw_sd_assets "${CMAKE_BINARY_DIR}/sd-assets")
   execute_process(COMMAND "${PYTHON}" "${CMAKE_CURRENT_SOURCE_DIR}/../tools/build_graphics_store.py" --output "${hw_sd_assets}" COMMAND_ERROR_IS_FATAL ANY)
   set(hw_graphics_cpp "${hw_sd_assets}/sd-generated/assets.cpp" "${hw_sd_assets}/sd-generated/mood-assets.cpp" "${hw_sd_assets}/sd-generated/player-assets.cpp" "${hw_sd_assets}/sd-generated/nythera-assets.cpp" "${hw_sd_assets}/sd-generated/town-assets.cpp" "${hw_sd_assets}/sd-generated/mounted-assets.cpp")
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../ui/generated/chapter-two-manifest.json")
+    list(APPEND hw_graphics_cpp "${hw_sd_assets}/sd-generated/chapter-two-assets.cpp")
+  endif()
   set(hw_sd_sources "../runtime/graphics_store.cpp" "../runtime/graphics_device.cpp" "../runtime/graphics_bootstrap.cpp")
 else()
   set(hw_graphics_cpp "../ui/generated/assets.cpp" "../ui/generated/mood-assets.cpp" "../ui/generated/player-assets.cpp" "../ui/generated/nythera-assets.cpp" "../ui/generated/town-assets.cpp")
 endif()
 idf_component_register(
-  SRCS "app_main.cpp" "../core/hearthwild.cpp" "../core/family_archive.cpp" "../runtime/save_journal.cpp" "../runtime/factory_reset.cpp"
+  SRCS "app_main.cpp" "../core/hearthwild.cpp" "../core/chapter_two.cpp" "../core/family_archive.cpp" "../runtime/save_journal.cpp" "../runtime/factory_reset.cpp"
        "../runtime/nvs_store.cpp" "../runtime/archive_blobs.cpp" "../runtime/nvs_archive.cpp" "../runtime/archive_transaction.cpp"
        "../runtime/platform_clock.cpp" "../runtime/platform_store.cpp" "../runtime/nvs_platform.cpp" "../runtime/paired_sidecar.cpp" "../runtime/player_settings.cpp"
        "../runtime/step_detector.cpp" "../runtime/network.cpp" "../runtime/audio.cpp" "../runtime/power_mode.cpp" "../runtime/away_trail.cpp"

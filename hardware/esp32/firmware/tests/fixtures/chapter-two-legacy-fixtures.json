@@ -1,0 +1,60 @@
+{
+  "source_release": "0.1.135",
+  "source_commit": "9764ac185575b0c836c72e8cd0a6ef7dbabd621e",
+  "state_version": 5,
+  "state_bytes": 13888,
+  "monster_bytes": 128,
+  "profile_version": 11,
+  "synthetic_only": true,
+  "producer": "produce_v5_fixtures.cpp compiled against unchanged release checkout",
+  "expected_portfolio": {
+    "residents": 15,
+    "party": 3,
+    "gold": 1987,
+    "steps": 54321,
+    "featured_slot": 1,
+    "KO_resident": 2
+  },
+  "files": [
+    {
+      "file": "profile11-0135-boy.bin",
+      "bytes": 280,
+      "sha256": "18ce5689392f6d0e2a26a8949f5615970ae687e7254d0a0ad75d3712b4e5b258"
+    },
+    {
+      "file": "profile11-0135-girl.bin",
+      "bytes": 280,
+      "sha256": "4fd9f5c4b71b2bb365cdeb4cffa4cc013e96b806a19b617ff1a0f8262692b219"
+    },
+    {
+      "file": "state5-0135-fresh.bin",
+      "bytes": 13888,
+      "sha256": "7517dbfed005d3988e0e1002c897c0062b501685c00bedaf9168dc952d387a5a"
+    },
+    {
+      "file": "state5-0135-lineage.bin",
+      "bytes": 13888,
+      "sha256": "7fe7df3efc4d2d8cfb9c23f221c9a266a308573a88ef3be52f89ad6f809b6778"
+    },
+    {
+      "file": "state5-0135-manual-battle.bin",
+      "bytes": 13888,
+      "sha256": "b737ca12e7c900c4a69e91db2b0bb790229ce84e769a2fa1f3a970fe2c63f8f3"
+    },
+    {
+      "file": "state5-0135-pending-spell.bin",
+      "bytes": 13888,
+      "sha256": "1cbdd6ff24f1836cc6feaaa85674f4773988942e2328c63e5cfbfe16311160d0"
+    },
+    {
+      "file": "state5-0135-portfolio.bin",
+      "bytes": 13888,
+      "sha256": "4131b7c43765e94720e7b47249587c76c6e2864ae31670ee15ce678a1ae14f2a"
+    },
+    {
+      "file": "state5-0135-sleeping-camp.bin",
+      "bytes": 13888,
+      "sha256": "53e180f53155b6cef2b3d95dcfffa3d55852d462256ebccfcee8bf9e7987b263"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "style": {
+    "file": "bramblebuck-adult-style.png",
+    "sha256": "cd08a0cedfaa52bf3302a88ca03a9a82f5779cb9adaa4b4f85f1f2f92c8fb9f8",
+    "role": "Existing EarthWild pixel style only; new species anatomy is original"
+  },
+  "heroes": [
+    "dist/assets/pixel/player-boy-anime-v1.png",
+    "dist/assets/pixel/player-girl-anime-v1.png"
+  ]
+}

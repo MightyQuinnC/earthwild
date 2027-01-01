@@ -332,7 +332,9 @@ void checkTask(void*) {
   finishWorker();vTaskDeleteWithCaps(nullptr);
 }
 #ifdef HW_SD_GRAPHICS
-std::string graphicsBase(){std::string base=CONFIG_HW_UPDATE_URL;const auto slash=base.find_last_of('/');return slash==std::string::npos?std::string{}:base.substr(0,slash+1)+"graphics/";}
+// Chapter Two uses a separate content-addressed artwork host, preserving every
+// old OTA URL and old SD blob. The signed application still pins every hash.
+std::string graphicsBase(){return "https://earthwild-chapter-two-art.blond-ibex-8586.chatgpt.site/graphics/";}
 bool continueArtworkTransfer(){return wifiWanted()&&(!autoJob||externalPower)&&!(artworkBackground&&updateRequestQueued);}
 void artworkStatus(bool active,const char* detail,unsigned percent=0){portENTER_CRITICAL(&guard);status.artworkRepairing=active;status.artworkPercent=percent;std::snprintf(status.artworkDetail,sizeof(status.artworkDetail),"%s",detail);portEXIT_CRITICAL(&guard);}
 struct GraphicsFetch:graphics::Fetch {

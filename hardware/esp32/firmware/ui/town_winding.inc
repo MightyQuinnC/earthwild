@@ -59,7 +59,7 @@ void draw_winding_town(){
   if(i==2&&g.monsterDistrict){hud_label(group,"Arena",0,std::max(0,p.h-23),p.w,LV_TEXT_ALIGN_CENTER);}
   if(damaged&&i<3){if(repair==2){winding_prop(5,p.x+p.w-28,p.y+22,36);}else{winding_prop(4,p.x+p.w-22,p.y+p.h-22,28);}}
  }
- if(!g.monsterDistrict&&t>0){const auto&p=r.wreck;if(hw::heroTravelBranch(g.playerProfile.avatar,t)){g.townWreck=winding_hit(p,Command::TownWreckTap);g.townWreckImage=landscape_picture(g.townWreck,art::town_building(t==1?12:13),0,0,p.w);town_decoration(g.townWreck);}}
+ if(!g.monsterDistrict&&t>0){const auto&p=r.wreck;if(hw::heroTravelBranch(g.playerProfile.avatar,t)){g.townWreck=winding_hit(p,Command::TownWreckTap);g.townWreckImage=landscape_picture(g.townWreck,(g.s->chapter.repairAccepted&&g.s->chapter.repairStage?art::chapterTwoProp(g.s->chapter.branch,4,g.s->chapter.repairStage-1):art::town_building(t==1?12:13)),0,0,p.w);town_decoration(g.townWreck);}}
  if(g.monsterDistrict&&repair>=4){const auto&p=r.hall;g.townHall=winding_hit(p,Command::TownHallTap);landscape_picture(g.townHall,g.monsterDistrict?art::town_monster_building(t,3,false):art::town_building(t*4+3),0,0,p.w);town_decoration(g.townHall);}
  else if(g.monsterDistrict&&repair>=2){winding_prop(6,r.hall.x,r.hall.y,r.hall.w);tile(g.scene,"town",9,r.hall.x+8,r.hall.y+20,26);picture(g.scene,hw::monsterResidentSpecies(t,0),3,r.hall.x+37,r.hall.y+24,26);}
  if(repair>=4){for(unsigned i=0;i<4;++i){if(g.monsterDistrict&&(i!=2||t!=0)){continue;}const auto& p=r.buildings[i];winding_prop(7,p.x+p.w-28,p.y+p.h-13,30);}}

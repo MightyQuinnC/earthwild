@@ -11,7 +11,7 @@ if not (lvgl/'src/lv_init.c').exists():raise SystemExit('Supply the pinned LVGL 
 config=FW/'ui/tools/lv_conf.h'
 headers=hashlib.sha256(config.read_bytes()+b''.join(p.read_bytes() for p in sorted((lvgl/'src').rglob('*.h')))).digest()
 common=['-O1','-DLV_CONF_INCLUDE_SIMPLE','-I'+str(config.parent),'-I'+str(FW/'core'),'-I'+str(FW/'ui'),'-I'+str(lvgl)]
-sources=list(sorted((lvgl/'src').rglob('*.c')))+[FW/p for p in ['core/hearthwild.cpp','core/family_archive.cpp','runtime/archive_blobs.cpp','runtime/save_journal.cpp','runtime/platform_clock.cpp','ui/generated/assets.cpp','ui/generated/mood-assets.cpp','ui/generated/player-assets.cpp','ui/generated/nythera-assets.cpp','ui/generated/town-assets.cpp']]+[HERE/'capture.cpp']
+sources=list(sorted((lvgl/'src').rglob('*.c')))+[FW/p for p in ['core/hearthwild.cpp','core/chapter_two.cpp','core/family_archive.cpp','runtime/archive_blobs.cpp','runtime/save_journal.cpp','runtime/platform_clock.cpp','ui/generated/assets.cpp','ui/generated/mood-assets.cpp','ui/generated/player-assets.cpp','ui/generated/nythera-assets.cpp','ui/generated/town-assets.cpp']]+[HERE/'capture.cpp']
 game_stamp=game_digest().encode()
 def compile_one(src):
     deps=headers+(game_stamp+(HERE/'capture.cpp').read_bytes() if src.suffix=='.cpp' else b'')

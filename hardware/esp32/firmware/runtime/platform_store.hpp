@@ -14,6 +14,10 @@ class PlayerPlatform {
 public:
   explicit PlayerPlatform(PlatformStore& store):store_(store),sidecar_(store){}
   PlatformLoad load(const hearthwild::State&,const SaveJournal&,const PlatformProfile& legacy,const void* originalPayload=nullptr,std::size_t originalSize=0);
+  // Bootstrap an EMPTY, separate profile bank from a successfully authenticated
+  // old bank. Does not write, stamp time or publish a root. Caller then uses
+  // prepare -> new journal save -> confirm; old bank remains rollback-readable.
+  bool adoptMigrationProfile(const hearthwild::State&,const PlayerPlatform& verifiedSource);
   // Synchronize candidate care before this call. State timestamp/head/seal are
   // finalized before SHA identity and sidecar staging. No live profile publish.
   bool prepare(hearthwild::State& candidate,const SaveJournal&,
@@ -30,6 +34,6 @@ private:
   PlatformProfile profile_{},pending_{};
   RootIdentity staged_{};
   std::atomic<bool> healthy_{true},recovering_{false};
-  bool hasStaged_=false;
+  bool hasStaged_=false,loaded_=false;
 };
 }

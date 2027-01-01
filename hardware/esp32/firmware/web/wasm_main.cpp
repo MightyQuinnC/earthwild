@@ -8,6 +8,7 @@
 #include "../runtime/opening_story.hpp"
 #include "../runtime/discovery_hints.hpp"
 #include "hearthwild.hpp"
+#include "chapter_two.hpp"
 #include "pet_conversation.hpp"
 #include "hearthwild_ui.hpp"
 #include "save_journal.hpp"
@@ -42,7 +43,7 @@ EM_JS(int, reset_browser_game, (), {
 });
 EM_JS(double, raw_seconds, (), { return Math.floor(Date.now()/1000); });
 EM_JS(double, legacy_local_seconds, (), {
-  var offset=0;try{var raw=localStorage.getItem('earthwild-current-game-v3-clock-offset');if(raw===null)raw=localStorage.getItem('earthwild-current-game-v2-clock-offset');if(raw===null)raw=localStorage.getItem('earthwild-clock-offset');var value=Number(raw||0);if(Number.isFinite(value))offset=value;}catch(e){}
+  var offset=0;try{var raw=localStorage.getItem('earthwild-current-game-v4-clock-offset');if(raw===null)raw=localStorage.getItem('earthwild-current-game-v3-clock-offset');if(raw===null)raw=localStorage.getItem('earthwild-current-game-v2-clock-offset');if(raw===null)raw=localStorage.getItem('earthwild-clock-offset');var value=Number(raw||0);if(Number.isFinite(value))offset=value;}catch(e){}
   return Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/1000+offset*60);
 });
 EM_JS(void, browser_time_zone, (char* out,int capacity), {
@@ -55,7 +56,8 @@ EM_JS(int, request_birthday_export, (), {
 });
 EM_JS(unsigned int, read_journal_receipt, (), {
   try {
-    var raw=localStorage.getItem('earthwild-current-game-v3-journal-read');
+    var raw=localStorage.getItem('earthwild-current-game-v4-journal-read');
+    if(raw===null)raw=localStorage.getItem('earthwild-current-game-v3-journal-read');
     if(raw===null)raw=localStorage.getItem('earthwild-current-game-v2-journal-read');
     if(raw===null)raw=localStorage.getItem('earthwild-current-game-v1-journal-read');
     var value=raw===null?0:Number(raw);
@@ -64,7 +66,7 @@ EM_JS(unsigned int, read_journal_receipt, (), {
 });
 EM_JS(void, write_journal_receipt, (unsigned int value), {
   if(!globalThis.EarthwildArchiveWriter||!globalThis.EarthwildArchiveWriter.allowed)return;
-  try{localStorage.setItem('earthwild-current-game-v3-journal-read',String(value>>>0));}catch(e){}
+  try{localStorage.setItem('earthwild-current-game-v4-journal-read',String(value>>>0));}catch(e){}
 });
 EM_JS(int, read_bank_ready, (int format), {
   try{var value=localStorage.getItem('earthwild-current-game-v'+format+'-ready');return value===null?0:value===String(format)?1:-1;}catch(e){return -1;}
@@ -72,12 +74,12 @@ EM_JS(int, read_bank_ready, (int format), {
 EM_JS(int, commit_bank_ready, (), {
   if(!globalThis.EarthwildArchiveWriter||!globalThis.EarthwildArchiveWriter.allowed)return 0;
   try{
-    var key='earthwild-current-game-v3-ready',value=localStorage.getItem(key);
-    if(value!==null)return value==='3'?1:0;
-    for(var pair of [['earthwild-current-game-v3-clock-offset','earthwild-current-game-v2-clock-offset','earthwild-clock-offset'],['earthwild-current-game-v3-journal-read','earthwild-current-game-v2-journal-read','earthwild-current-game-v1-journal-read']]){
-      if(localStorage.getItem(pair[0])===null){var prior=localStorage.getItem(pair[1]);if(prior===null)prior=localStorage.getItem(pair[2]);if(prior!==null)localStorage.setItem(pair[0],prior);}
+    var key='earthwild-current-game-v4-ready',value=localStorage.getItem(key);
+    if(value!==null)return value==='4'?1:0;
+    for(var pair of [['earthwild-current-game-v4-clock-offset','earthwild-current-game-v3-clock-offset','earthwild-current-game-v2-clock-offset','earthwild-clock-offset'],['earthwild-current-game-v4-journal-read','earthwild-current-game-v3-journal-read','earthwild-current-game-v2-journal-read','earthwild-current-game-v1-journal-read'],['earthwild-current-game-v4-brightness','earthwild-current-game-v3-brightness']]){
+      if(localStorage.getItem(pair[0])===null){var prior=null;for(var i=1;i<pair.length&&prior===null;++i)prior=localStorage.getItem(pair[i]);if(prior!==null)localStorage.setItem(pair[0],prior);}
     }
-    localStorage.setItem(key,'3');return localStorage.getItem(key)==='3'?1:0;
+    localStorage.setItem(key,'4');return localStorage.getItem(key)==='4'?1:0;
   }catch(e){return 0;}
 });
 EM_JS(int, read_record, (int format,int slot,unsigned char* out,int capacity), {
@@ -93,11 +95,11 @@ EM_JS(int, write_record, (int slot,const unsigned char* data,int size), {
   if(!globalThis.EarthwildArchiveWriter||!globalThis.EarthwildArchiveWriter.allowed)return 0;
   try {
     var value="";for(var i=0;i<size;i++)value+=String.fromCharCode(HEAPU8[data+i]);
-    localStorage.setItem('earthwild-current-game-v3-'+slot,btoa(value));return 1;
+    localStorage.setItem('earthwild-current-game-v4-'+slot,btoa(value));return 1;
   } catch(e) { return 0; }
 });
-EM_JS(unsigned, browserBrightness, (), {try{var n=Number(localStorage.getItem('earthwild-current-game-v3-brightness')||50);return Number.isFinite(n)&&n>=10&&n<=100?n:50;}catch(e){return 50;}});
-EM_JS(int, setBrowserBrightness, (unsigned percent,int persist), {try{if(persist)localStorage.setItem('earthwild-current-game-v3-brightness',String(percent));var canvas=document.getElementById('game');if(canvas)canvas.style.filter='brightness('+(percent/50)+')';return 1;}catch(e){return 0;}});
+EM_JS(unsigned, browserBrightness, (), {try{var n=Number(localStorage.getItem('earthwild-current-game-v4-brightness')||localStorage.getItem('earthwild-current-game-v3-brightness')||50);return Number.isFinite(n)&&n>=10&&n<=100?n:50;}catch(e){return 50;}});
+EM_JS(int, setBrowserBrightness, (unsigned percent,int persist), {try{if(persist)localStorage.setItem('earthwild-current-game-v4-brightness',String(percent));var canvas=document.getElementById('game');if(canvas)canvas.style.filter='brightness('+(percent/50)+')';return 1;}catch(e){return 0;}});
 EM_JS(void, paint, (const unsigned char* frame), {
   var canvas=document.getElementById('game');if(!canvas)return;
   var image=globalThis.EarthwildFrame||(globalThis.EarthwildFrame=new ImageData(368,448));
@@ -110,14 +112,16 @@ EM_JS(void, screen_state, (int awake), {if(globalThis.earthwildScreen)globalThis
 
 namespace {
 using namespace hearthwild;
-static_assert(kSaveVersion==5 && kSaveBankVersion==3,"Review browser save banks for a new format");
+static_assert(kSaveVersion==6 && kSaveBankVersion==4,"Review browser save banks for a new format");
 State game{},candidate{},loadedPayload{};
 std::size_t originalPayloadSize=0;
 ArchiveBatch archiveScratch{};
 hw::BrowserArchiveBlobStore archiveBlobs;
 FamilyArchive familyArchive(archiveBlobs);
-hw::BrowserPlatformStore platformStorage;
-hw::PlayerPlatform playerPlatform(platformStorage);
+hw::BrowserPlatformStore platformStorage; // Birthday/Link auxiliary values retain their existing namespace.
+hw::BrowserPlatformStore profileStorage("earthwild-platform-clock-v4-");
+hw::BrowserPlatformStore releasedProfileStorage("earthwild-platform-clock-v1-",true);
+hw::PlayerPlatform playerPlatform(profileStorage),releasedPlatform(releasedProfileStorage);
 hw::BirthdayAlbum birthdayAlbum(platformStorage);
 hw::PlatformProfile candidateProfile{};
 hw::BirthdayCapture birthdayCapture;
@@ -125,7 +129,7 @@ bool archiveAvailable=false,rootAvailable=false,platformInitialized=false;
 bool storageOk=false,recoveryNoticePending=false;
 char recoveryMessage[256]="Your saved game is preserved. Safe saving is unavailable.";
 struct BrowserStore : hw::RecordStore {
-  explicit BrowserStore(unsigned value=3):format(value){}
+  explicit BrowserStore(unsigned value=4):format(value){}
   unsigned format;
   hw::ReadStatus read(unsigned n,std::vector<std::uint8_t>& out) override {
     out.resize(hw::SaveJournal::kMaxPayload+32);
@@ -134,10 +138,12 @@ struct BrowserStore : hw::RecordStore {
     out.resize(count);return hw::ReadStatus::Ok;
   }
   bool write(unsigned n,const std::vector<std::uint8_t>& bytes) override {
-    return format==3&&write_record(n,bytes.data(),bytes.size())!=0;
+    return format==4&&write_record(n,bytes.data(),bytes.size())!=0;
   }
-} storage,previousStorage(2),legacyStorage(1);
-hw::SaveJournal saves(storage,kSaveBankVersion),previousSaves(previousStorage,2),legacySaves(legacyStorage,1);
+} storage,releasedStorage(3),previousStorage(2),legacyStorage(1);
+hw::SaveJournal saves(storage,kSaveBankVersion),releasedSaves(releasedStorage,3),previousSaves(previousStorage,2),legacySaves(legacyStorage,1);
+const hw::SaveJournal* profileSourceJournal=&saves;
+bool pendingBankMigration=false;
 std::vector<unsigned char> pixels(368*448*4),buffer(368*448*4);
 bool pressed=false,pressLatched=false,powerAwake=true,visible=true;
 int pointerX=0,pointerY=0;
@@ -175,7 +181,7 @@ bool validVersion(const void* data,std::size_t size,unsigned expected) {
   return version==expected&&validateStatePayload(data,size);
 }
 bool validCurrent(const void* data,std::size_t size) {
-  if((size!=13848&&size!=13864&&size!=sizeof(State))||!validateStatePayload(data,size))return false;
+  if((size!=13848&&size!=13864&&size!=13888&&size!=sizeof(State))||!validateStatePayload(data,size))return false;
   if(!archiveAvailable)return true; // A preserved read-only recovery view.
   if(!importStatePayload(data,size,candidate))return false;
   return hw::verifyFamilyHead(candidate,familyArchive,archiveScratch)==ArchiveStatus::Ok;
@@ -205,13 +211,13 @@ hw::PlatformProfile legacySeed(const State& state,std::int64_t raw) {
   return p;
 }
 bool loadBase(bool& fresh,bool& currentRoot,bool& normalized) {
-  fresh=currentRoot=normalized=false;rootAvailable=false;
+  fresh=currentRoot=normalized=false;rootAvailable=false;pendingBankMigration=false;profileSourceJournal=&saves;originalPayloadSize=0;
   std::int64_t raw=0;if(!rawNow(raw))return false;
   const auto zone=browserZone();
   const auto civil=raw+hw::utcOffsetMinutes(zone,true,raw)*60;
   game=createGame(1,std::max<std::int64_t>(0,civil/60));
   archiveAvailable=archiveBlobs.open()==hw::BlobStatus::Ok;
-  const int activated=read_bank_ready(3);
+  const int activated=read_bank_ready(4);
   std::size_t size=0;
   const auto current=saves.load(&loadedPayload,sizeof(loadedPayload),size,validCurrent);
   if(loadedRecord(current)) {
@@ -220,6 +226,17 @@ bool loadBase(bool& fresh,bool& currentRoot,bool& normalized) {
     originalPayloadSize=size;normalized=imported.events&Changed;currentRoot=true;rootAvailable=true;return true;
   }
   if(activated!=0||current==hw::LoadStatus::IoError)return false;
+  const int releasedActivated=read_bank_ready(3);
+  const auto released=releasedSaves.load(&loadedPayload,sizeof(loadedPayload),size,validCurrent);
+  if(loadedRecord(released)) {
+    const auto imported=importStatePayload(&loadedPayload,size,game);
+    if(!imported||!validateState(game)||!archiveAvailable||releasedActivated<0)return false;
+    // Authenticate the exact released payload/profile before staging any v4
+    // record. The old roots, clock markers and auxiliary values stay intact.
+    originalPayloadSize=size;normalized=imported.events&Changed;
+    pendingBankMigration=true;profileSourceJournal=&releasedSaves;rootAvailable=true;return true;
+  }
+  if(releasedActivated!=0||released==hw::LoadStatus::IoError)return false;
   const int previousActivated=read_bank_ready(2);
   const auto previous=previousSaves.load(&loadedPayload,sizeof(loadedPayload),size,validPrevious);
   if(loadedRecord(previous)) {
@@ -229,7 +246,7 @@ bool loadBase(bool& fresh,bool& currentRoot,bool& normalized) {
     const auto old=legacySaves.load(&loadedPayload,sizeof(loadedPayload),size,validLegacy);
     if(loadedRecord(old)) {
       if(!importStatePayload(&loadedPayload,size,game)||!validateState(game))return false;
-    } else if(current==hw::LoadStatus::Empty&&previous==hw::LoadStatus::Empty&&old==hw::LoadStatus::Empty) {
+    } else if(current==hw::LoadStatus::Empty&&released==hw::LoadStatus::Empty&&previous==hw::LoadStatus::Empty&&old==hw::LoadStatus::Empty) {
       game=createGame(static_cast<unsigned>(raw)|1,std::max<std::int64_t>(0,civil/60));
       game.settings.setupComplete=0;game.settings.bedMinute=22*60+30;sealState(game);fresh=true;
     } else return false;
@@ -278,6 +295,7 @@ bool beginCandidate(Result& clock,bool encounterContact=false,bool battleContact
 }
 void effects(const Result& r){if((r.events&Encounter)&&game.settings.soundEnabled)sound(5,0);}
 bool publishCandidate(Result& r,bool durable=true) {
+  if(r){const auto synced=chapterSyncLegacy(candidate,candidateProfile.avatar,candidateProfile.linkDevice,archiveAvailable?&familyArchive:nullptr);r.events|=synced.events;}
   if(r&&hw::applyCatalogProgress(game,candidate,candidateProfile,r))durable=true;
   if(r&&hw::grantDiscoveryMilestones(candidate,candidateProfile)){r.events|=Changed;durable=true;}
   if(!r||(r.events&Changed)==0)return static_cast<bool>(r);
@@ -302,7 +320,11 @@ void loadGame() {
   std::int64_t raw=0;if(!rawNow(raw))return;
   const auto seed=legacySeed(game,raw);
   // SHA identity authenticates the exact journal payload before normalization.
-  const auto status=playerPlatform.load(game,saves,seed,currentRoot?&loadedPayload:nullptr,currentRoot?originalPayloadSize:0);
+  auto status=hw::PlatformLoad::Recovery;
+  if(pendingBankMigration) {
+    const auto prior=releasedPlatform.load(game,*profileSourceJournal,seed,&loadedPayload,originalPayloadSize);
+    if(prior!=hw::PlatformLoad::Recovery&&playerPlatform.adoptMigrationProfile(game,releasedPlatform))status=prior;
+  } else status=playerPlatform.load(game,saves,seed,currentRoot?&loadedPayload:nullptr,currentRoot?originalPayloadSize:0);
   platformInitialized=true;
   if(status==hw::PlatformLoad::Recovery){failStorage("Your player settings or clock need recovery. The latest game is preserved.");return;}
   if(!browser_can_write())return;
@@ -328,6 +350,7 @@ void loadGame() {
     auto clock=synchronizeClock(candidate,candidateProfile,candidateRawSecond);
     if(!clock){failStorage(clock.message);return;}
   }
+  chapterSyncLegacy(candidate,candidateProfile.avatar,candidateProfile.linkDevice,archiveAvailable?&familyArchive:nullptr);
   // Every upgraded checkpoint is sidecar -> verified game root -> marker.
   // Failed/uncertain writes freeze this branch rather than retrying stale RAM.
   if(!playerPlatform.prepare(candidate,saves,candidateProfile,candidateRawSecond)||!validateState(candidate)) {
@@ -339,6 +362,7 @@ void loadGame() {
   }
   game=candidate;
   if(!commit_bank_ready()){failStorage("Game activation could not be confirmed. Reload to recover safely.");return;}
+  pendingBankMigration=false;profileSourceJournal=&saves;originalPayloadSize=0;
   if(fresh)write_journal_receipt(0);
   recoveryNoticePending=false;
   (void)normalized;
@@ -351,6 +375,7 @@ Result dispatch(Action action) {
   const auto prior=playerPlatform.profile();Result clock{};
   if(!beginCandidate(clock,action.kind==ActionKind::EngageEvent&&!action.a,action.kind==ActionKind::ChooseCommands))return rejected();
   const auto priorEvent=candidate.event;
+  chapterSyncLegacy(candidate,candidateProfile.avatar,candidateProfile.linkDevice,archiveAvailable?&familyArchive:nullptr);
   auto r=act(candidate,action,&familyArchive);
   if(!r){publishCandidate(clock,clockNeedsSave(prior,clock));return r;}
   if(action.kind==ActionKind::InteractEvent){const int recipe=hw::claimTrailRecipe(candidateProfile,priorEvent);if(recipe>=0)std::snprintf(r.message,sizeof(r.message),"You found a recipe: Cookbook page %02u - %s. Cook it at home.",recipe+1,hw::homeRecipes[recipe].name);}
@@ -529,7 +554,7 @@ EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_begin() {
 EMSCRIPTEN_KEEPALIVE int earthwild_birthday_export_tile(int offset){return offset>=0&&powerAwake&&visible&&birthdayCapture.tile(static_cast<unsigned>(offset))?1:0;}
 EMSCRIPTEN_KEEPALIVE void earthwild_birthday_export_end(){birthdayCapture.end();}
 EMSCRIPTEN_KEEPALIVE const char* earthwild_status() {
-  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.135\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
+  static char result[256];std::snprintf(result,sizeof(result),"{\"version\":\"0.1.136\",\"species\":%u,\"steps\":%llu,\"monsters\":%u,\"awake\":%s,\"saved\":%s,\"setup\":%s}",static_cast<unsigned>(kSpeciesCount),static_cast<unsigned long long>(game.totalSteps),game.monsterCount,powerAwake?"true":"false",storageOk?"true":"false",game.settings.setupComplete?"true":"false");return result;
 }
 }
 #ifndef EARTHWILD_BROWSER_ADAPTER_TEST
@@ -548,6 +573,7 @@ int main() {
     hooks.family_related=[](EntityId a,EntityId b,bool& kin){return archiveAvailable?familyArchive.related(game.gameUuid,game.archiveHead,a,b,kin):ArchiveStatus::IoError;};
   hooks.stable_cold_page=coldPage;hooks.archive_pet=archivePet;hooks.restore_pet=restorePet;
   hooks.wifi_setup_available=false;
+  hooks.chapter_artwork_ready=[](){return false;};
   hooks.time_zone_count=hw::timeZoneCount;hooks.time_zone_name=hw::timeZoneName;
   hooks.player_settings=playerSettings;hooks.preview_player_settings=previewPlayer;hooks.save_player_settings=savePlayerSettings;
   hooks.opening_phase=[](){return hw::openingPhase(playerPlatform.profile());};hooks.opening_answer=[](unsigned phase){return hw::openingAnswer(playerPlatform.profile(),phase);};hooks.opening_next=openingNext;hooks.recipe_known=[](unsigned recipe){return hw::homeRecipeKnown(playerPlatform.profile(),recipe);};
@@ -559,7 +585,7 @@ int main() {
   hooks.set_clock=[](unsigned short h,unsigned short m){UiPlayerSettings settings{};if(h<24&&m<60&&playerSettings(settings)){settings.hour=h;settings.minute=m;settings.applyDateTime=true;savePlayerSettings(settings,false);}};
   hooks.cue=[](UiCue cue,unsigned char species){sound(static_cast<int>(cue),species);};hooks.display_sleep=[](){screen(false);};
   hooks.display_brightness=[](){return browserBrightness();};hooks.set_display_brightness=[](unsigned percent,bool persist){return setBrowserBrightness(percent,persist)?Result{}:hw::homeFailure(Error::Invalid,"Brightness could not be saved.");};
-  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.135";};hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.135";};
+  hooks.network_status=[](){return "Internet is managed by your phone.";};hooks.build_version=[](){return "0.1.136";};hooks.link_quest_phase=[](){return unsigned(playerPlatform.profile().linkQuest);};hooks.link_lesson=[](){return unsigned(playerPlatform.profile().linkLesson);};hooks.link_story=linkStoryAction;hooks.link_owned=[](){return playerPlatform.profile().linkDevice;};hooks.update_status=[](){return "Current handheld game · 0.1.136";};
   hooks.check_updates=[](){hw_ui_notice("Updates","This browser loads the current published handheld build.");};
   hooks.link_view=[]()->const hw::LinkView*{return nullptr;};hooks.link_action=[](unsigned,unsigned){return false;};
   hooks.nearby_enabled=[](){return false;};hooks.nearby_enable=[](bool){hw_ui_notice("Nearby","Nearby pet greetings use Bluetooth on your handheld devices.");};

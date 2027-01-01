@@ -106,5 +106,5 @@ puts("PASS actual audio lifecycle, voice reservation, checked mute/unmute failur
 '''
 with tempfile.TemporaryDirectory()as d:
  p=Path(d);(p/'test.cpp').write_text(harness)
- subprocess.run(['clang++','-std=c++17','-O1','-Wall','-Wextra','-Werror','-I'+str(root/'runtime'),'-I'+str(root/'core'),str(p/'test.cpp'),str(root/'core/hearthwild.cpp'),str(root/'core/family_archive.cpp'),'-o',str(p/'test')],check=True)
+ subprocess.run(['clang++','-std=c++17','-O1','-Wall','-Wextra','-Werror','-I'+str(root/'runtime'),'-I'+str(root/'core'),str(p/'test.cpp'),str(root/'core/hearthwild.cpp'),str(root/'core/chapter_two.cpp'),str(root/'core/family_archive.cpp'),'-o',str(p/'test')],check=True)
  subprocess.run([str(p/'test')],check=True)

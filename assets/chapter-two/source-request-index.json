@@ -1,0 +1,621 @@
+{
+  "schema": 1,
+  "requests": [
+    {
+      "id": 22,
+      "name": "Tinklet",
+      "stars": 1,
+      "mounted": false,
+      "description": "Brass beetle with cute amber eyes and tool-shaped forelegs, little antennae and a closed copper wingcase; Baby has stubby toolfeet, Young jointed forelegs, Adult ornate foreleg tools and layered elytra.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/22-tinklet.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "e6a3af2ccb676c7993f30b39964f5fca2986cfe7a3d0ece6082f5ab3ab62ee7e"
+    },
+    {
+      "id": 23,
+      "name": "Crumbit",
+      "stars": 1,
+      "mounted": true,
+      "description": "Round segmented meteor armadillo with slate-blue stone armor and warm cream belly, shy gold eyes, short sturdy legs and curled rocky tail; Baby three smooth rounded plates, Young five articulated plates, Adult many broad interlocking meteor plates with small warmgold mineral speckles.",
+      "rows": 7,
+      "columns": 3,
+      "file": "monsters/23-crumbit.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "selected_sha256": "5dc3fb8070fd5a75d16c49e08f88b3908d2f56adc8f7f949c25bfd5b01ea3b6b"
+    },
+    {
+      "id": 24,
+      "name": "Lumenmoth",
+      "stars": 1,
+      "mounted": false,
+      "description": "Broad-winged moth with furry cream chest, amber lamp beneath its thorax and warm peach-gold patterned wings; Baby fuzzy little wingbuds, Young rounded paired wings, Adult broad magnificent symmetrical lantern-pattern wings.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/24-lumenmoth.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "04cf433e637d383621a1ec04aa80e04bdc5b04a643696cb646e6b08589ded6f4"
+    },
+    {
+      "id": 25,
+      "name": "Spoolip",
+      "stars": 1,
+      "mounted": false,
+      "description": "Small cute weaver spider with six purposeful stubby legs, warm chocolate body, teal eyes and a folded ivory silk sail carried on its back; Baby tiny threadspool shell, Young little folded sail, Adult broad elegant folded sail with knots and silver stitching.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/25-spoolip.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "461f1af76088d0e27e10fe9c28fc80b999794102792ac6b6c9e168d74828ab98"
+    },
+    {
+      "id": 26,
+      "name": "Kettlekip",
+      "stars": 1,
+      "mounted": false,
+      "description": "Four-footed cream ceramic kettle creature, amber eyes and expressive little steam vents, coral-red ceramic rim and warm brass feet, spout like a little snout; Baby squat teacup-like kettle, Young rounded kettle body, Adult sturdy ornate kettle with a curled lid handle.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/26-kettlekip-alpha-v2.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "original_file": "monsters/26-kettlekip.png",
+      "selection": "Built-in alpha-only repair; original master retained",
+      "selected_sha256": "aa1cb7c33aa38ab1e0bb84073db73cc6dd4e20b45d7cd58f6bb0fa41a45d6c3d"
+    },
+    {
+      "id": 27,
+      "name": "Hitchkin",
+      "stars": 1,
+      "mounted": true,
+      "description": "Flat turquoise gecko with amber eyes, oversized purple magnetic toe pads and a broad peach belly, short curled tail; Baby round shortgecko, Young longer tail and larger pads, Adult broad-backed confident gecko with patterned back and big toes.",
+      "rows": 7,
+      "columns": 3,
+      "file": "monsters/27-hitchkin.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "selected_sha256": "736da806a99c9549927c9e1e5061e5bf12dbef77d074a276d1b0768b97a2b846"
+    },
+    {
+      "id": 28,
+      "name": "Bellhopper",
+      "stars": 2,
+      "mounted": false,
+      "description": "Long-legged jade-green cricket with tuning-fork antennae, golden bell plates and big kind eyes; Baby round short cricket with little forkbuds, Young springy legs and forkantennae, Adult graceful cricket with full golden chestresonators.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/28-bellhopper.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "a09eac3fc671855bb2c7f62a010d5c1ad328376a8f8d0e69188b0e4ec5f0c1a0"
+    },
+    {
+      "id": 29,
+      "name": "Orbitusk",
+      "stars": 2,
+      "mounted": true,
+      "description": "Stocky chestnut boar with cream muzzle, hollow curled whistling ivory tusks and violet mineral plates along back; Baby round piglet tiny tuskbuds, Young small curved tusks, Adult broad strong boar with proud ringtusks and sturdy legs.",
+      "rows": 7,
+      "columns": 3,
+      "file": "monsters/29-orbitusk.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "selected_sha256": "465e6ba66300dc1d3fa32d036b0bccf7d2f038e7401a719f5f103b64f5d3737d"
+    },
+    {
+      "id": 30,
+      "name": "Velvetray",
+      "stars": 2,
+      "mounted": true,
+      "description": "Broad flat flying ray-like creature with luxurious midnight-indigo solar-sail membranes, amber eyes, cream underside and soft golden edge markings, thick body and tail; Baby compact rounded sailwings, Young wider folded membranes, Adult great rounded open velvet solar-sail wings and stately body.",
+      "rows": 7,
+      "columns": 3,
+      "file": "monsters/30-velvetray.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "selected_sha256": "6c212de9ea2124c08e03d4515089fcc796b5b69fef2e51cd307d1b5ff13d7982"
+    },
+    {
+      "id": 31,
+      "name": "Scopelet",
+      "stars": 2,
+      "mounted": false,
+      "description": "Cute little three-legged observatory creature with a long telescope-like bronze head, big sky-blue lens eye, warm ivory body and brass tripodlegs; Baby short round lens and stubbyfeet, Young telescoping snout, Adult articulated elegant longscope head and strong tripod.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/31-scopelet-alpha-v2.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "original_file": "monsters/31-scopelet.png",
+      "selection": "Built-in alpha-only repair; original master retained",
+      "selected_sha256": "c6ddb99bc48c84905413dab3ef62b6473017f7c3438de9690f4d2d2c146dffdc"
+    },
+    {
+      "id": 32,
+      "name": "Comettern",
+      "stars": 2,
+      "mounted": false,
+      "description": "Long-necked courier bird with folded pearl-white wings, navy blue plumage, coral beak, gold eyes and long ribbon tail; Baby round fluffy bird with short ribbon, Young graceful neck and curledribbon, Adult sweeping long ribbon tail and sleek foldedwings.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/32-comettern.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "03a0b3754e6c6836dae386e1592520e980473b53acb7f4438c0377e43dd255b7"
+    },
+    {
+      "id": 33,
+      "name": "Murmurn",
+      "stars": 2,
+      "mounted": false,
+      "description": "Floating stone urn creature with articulated little clay hands, gentle glowing teal eyes, mossgrey ceramicbody and gold rim; Baby round littlepot, Young taller urn and small hands, Adult broad elegant carvedurn with articulated arms and wispyhoverbase.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/33-murmurn.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "d1d4abfe1e3c54918f32e18e1cc1f4ab98c55658c3c89c1cc84cf95065ab32b8"
+    },
+    {
+      "id": 34,
+      "name": "Prismole",
+      "stars": 3,
+      "mounted": false,
+      "description": "Broad-clawed crystal mole with chocolate fur, cream muzzle, amethyst digging armor and enormous translucent pink-violet shovelclaws; Baby little crystalnose and stubbyclaws, Young shouldercrystals and largerclaws, Adult heavy layered crystal digging armor and broad balanced claws.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/34-prismole.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "99c2169a10f601c2af574e95087e82295738b88c1145538b3ebe8853c028f1fd"
+    },
+    {
+      "id": 35,
+      "name": "Gravellan",
+      "stars": 3,
+      "mounted": false,
+      "description": "Long-limbed pumice monkey with warm taupe porous stonefur, mischievous amber eyes and suspended pale stone wrist rings; Baby small round stone monkey with one little ring eacharm, Young longer arms and articulated rings, Adult graceful longlimbed monkey with large hovering wrist rings and curved tail.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/35-gravellan.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "2cef817b1ffb20b4ba8f1f83bb98b5307472ca2a26e7344460d8e22876b2f21b"
+    },
+    {
+      "id": 36,
+      "name": "Cindervane",
+      "stars": 3,
+      "mounted": false,
+      "description": "Sharp comet-bodied fire creature with copper-orange angular armor, bright molten face and broad blue-grey radiator tail with warm glowing seams; Baby rounded ember body and little fan, Young defined plated body and wider fan, Adult sleek cometbody and magnificent broad cooling-radiator tail.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/36-cindervane.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "af90807b6c9767a4432c59f86a5e65f09017336c5a23ba8c7391b758645df0d9"
+    },
+    {
+      "id": 37,
+      "name": "Noctifern",
+      "stars": 3,
+      "mounted": false,
+      "description": "Walking glass fern with dark emerald translucent fronds, soft teal glowing star-shaped blooms and gentle ivory face, rootfeet; Baby small curled fiddlehead with one bloom, Young unfolding glassfronds, Adult layered sweeping glass fern canopy and luminous starflowers.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/37-noctifern.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "9a3cd4400b9bbb878c84f5f63d5d92d8e0a0cef1d66c5c0df09317dca9013deb"
+    },
+    {
+      "id": 38,
+      "name": "Nightsail",
+      "stars": 4,
+      "mounted": false,
+      "description": "Rare broad-bodied sky whale with deep midnightblue skin, cream underside, delicate gold constellation markings, kind amber eyes and trailing pearl fins; Baby round compact whalecalf, Young graceful whale with growing fins, Adult majestic broad whale with many long luminous pearlfin streamers.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/38-nightsail.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "51b277a90593a126f68310d3f1062f167c62458101c047366efa5d520851020f"
+    },
+    {
+      "id": 39,
+      "name": "Orrastra",
+      "stars": 4,
+      "mounted": false,
+      "description": "Ancient six-legged tortoise-like celestial creature with navyteal skin and a magnificent ringed bronze observatory shell, telescopic crenellations and proud amber eyes; Baby little sixlegged round creature with simple ring shell, Young small observatory dome, Adult grand layered ringed observatory shell but still readable cute living monster.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/39-orrastra-alpha-v2.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "original_file": "monsters/39-orrastra.png",
+      "selection": "Built-in alpha-only repair; original master retained",
+      "selected_sha256": "4149560338939a6b89529d8aa8ea70db738736eff7dcd39fbd4dbb044d028462"
+    },
+    {
+      "id": 40,
+      "name": "Bubblebun",
+      "stars": 1,
+      "mounted": false,
+      "description": "Adorable lavender-pink sea hare with buoyant translucent bubble ears, pale cream tummy, black shiny eyes and little coralfeet; Baby tiny round hare with small round bubbles, Young larger bunny ears and softruff, Adult rounded elegant sea hare with broad bubbleears and little pearllight freckles.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/40-bubblebun.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "52d41b27b152904851341bad8f0c7e07bd32a841dcc7aaa4ae799fd3600657b9"
+    },
+    {
+      "id": 41,
+      "name": "Skipjackle",
+      "stars": 1,
+      "mounted": false,
+      "description": "Springy wide-eyed turquoise mudskipper with golden belly, cheerful coral fins and stout little walkingfin feet; Baby round tadpole-like fish, Young bigger finfeet and tail, Adult athletic mudskipper with long balancingtail and strong fins.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/41-skipjackle.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "dbc62ee6497010b1795993bc0b4a6d5cd88296d5d1aa75f4833b307114e8a3e4"
+    },
+    {
+      "id": 42,
+      "name": "Moorf",
+      "stars": 1,
+      "mounted": true,
+      "description": "Round friendly slateblue-grey seal with creamy belly, golden eyes, sea-grass moustache and thick supporting flippers, solid back; Baby little sealpup with short whiskers, Young bigger flippers and short green moustache, Adult dignified round seal with lush sea-grass moustache and sturdy flippers.",
+      "rows": 7,
+      "columns": 3,
+      "file": "monsters/42-moorf.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "selected_sha256": "4314e6bf40ee5f695185f68f5574237c9beca8db70795b2af05cfd4504d33e32"
+    },
+    {
+      "id": 43,
+      "name": "Kelpoodle",
+      "stars": 1,
+      "mounted": false,
+      "description": "Curly brightgreen kelp-coated little aquatic puppy with creamy face, dark shining eyes, frilly kelp ears and rootlike littlepaws; Baby round puppy with curlykelp tuft, Young flowing kelpcurls, Adult lush curly seaweed coat and flowing tail with recognizable dogshape.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/43-kelpoodle.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "a2c14c2c334df529619e625e4257f1f8ed303946a165bc0e7fcd621faf1b3b01"
+    },
+    {
+      "id": 44,
+      "name": "Nudgenut",
+      "stars": 1,
+      "mounted": false,
+      "description": "Walking barnacle creature in a rounded warmbrown nut-like shell with an ivory face, amber eyes and four stout little purplefeet, brass-green rim; Baby small simple shellcup, Young ridged acornlike shell, Adult broad beautifully grooved rounded barnacle shell and tiny assertive face.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/44-nudgenut.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "6b377f259fd2b2ae45eddf2ecf0dff2bcc753dfb9058896291a3dce89ba7342e"
+    },
+    {
+      "id": 45,
+      "name": "Siltkit",
+      "stars": 1,
+      "mounted": false,
+      "description": "Small sand-colored seabed cat with broad digging paws, copper eyes, cream muzzle and tufted ears tipped seaweedgreen, curled tail; Baby tiny round kitten, Young longer body and larger digging paws, Adult elegant broad-pawed sandycat with soft kelptufts and curvedtail.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/45-siltkit.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "cd1292408ad187d8c949ffbba8284adaa9eabbdf3cf93947026d27647f38cdec"
+    },
+    {
+      "id": 46,
+      "name": "Ribbonray",
+      "stars": 2,
+      "mounted": true,
+      "description": "Cheerful pale turquoise ray with warm cream underside, amber eyes, flowing coral-pink ribbonfins and thick supportive central body; Baby rounded smallray with short ribbonfins, Young wider sails and longer ribbons, Adult broad flowing elegant ray with complete magnificent ribbonfins.",
+      "rows": 7,
+      "columns": 3,
+      "file": "monsters/46-ribbonray.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "selected_sha256": "22f15a5eab96fb98efbb535ad5f4b761384605b642ce6fda1fe7f3352c17fa6f"
+    },
+    {
+      "id": 47,
+      "name": "Pearlchime",
+      "stars": 2,
+      "mounted": false,
+      "description": "Cheerful peach-and-ivory clam carrying a luminous warm pearl, shiny kind eyes and small golden shellfeet, scalloped pink shell; Baby tiny rounded clam and littlepearl, Young larger layered shell, Adult ornate scalloped clam with glowing pearl bell and complete cute face.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/47-pearlchime.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "4e9e9d8872dd4e09866e7d64cca80b062bfd08dfa4b2ca9ff646139862c95e3b"
+    },
+    {
+      "id": 48,
+      "name": "Inkwink",
+      "stars": 2,
+      "mounted": false,
+      "description": "Theatrical teal-purple cuttlefish with a flowing dark inkcloak, amber eyes, little curled tentaclefeet and coral decorative frills; Baby little squid wearing tiny inkhood, Young broader cuttlemantle and cape, Adult graceful full cloak and elaborately curled tentacles, cute not frightening.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/48-inkwink-alpha-v2.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "original_file": "monsters/48-inkwink.png",
+      "selection": "Built-in alpha-only repair; original master retained",
+      "selected_sha256": "5ce6cfe151828d46503c0593d085efe15972cfedf93240939570ce3b0fb6cd60"
+    },
+    {
+      "id": 49,
+      "name": "Pricklebrine",
+      "stars": 2,
+      "mounted": false,
+      "description": "Shy round seaurchin with warm plum body, cream face, green-and-gold movable mineral spines and little coralfeet; Baby soft rounded pebble spikes, Young more distinct short mineralprickles, Adult broad crown of elegant balanced mineralspines with visible sweet face.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/49-pricklebrine.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "fe41f961c6e92babb0c16c1ff22ded5005030ac1a1cedf8021be19636f77522a"
+    },
+    {
+      "id": 50,
+      "name": "Thermutt",
+      "stars": 2,
+      "mounted": true,
+      "description": "Friendly vent-warmed puppy with charcoal stone plates, glowing warmorange seams, gold eyes, cream paws and small curled stone tail; Baby round warm pebblepuppy, Young bigger stone shoulderplates, Adult strong broadbacked dog with elegant layered hotstone armor, never aggressive flames.",
+      "rows": 7,
+      "columns": 3,
+      "file": "monsters/50-thermutt.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "selected_sha256": "013e4315f6066a5ce15443431762da78becd9ef9843660851a83c21fa9ab1e1c"
+    },
+    {
+      "id": 51,
+      "name": "Keelback",
+      "stars": 2,
+      "mounted": true,
+      "description": "Broad teal sea turtle with warm ivory muzzle, amber eyes, sturdy flipperfeet and anchor-shaped bronze-green shell ridge, solid supporting back; Baby small roundedshell and little ridge, Young bigger flippers and keelridge, Adult broad strong turtle shell with complete distinct anchor ridge.",
+      "rows": 7,
+      "columns": 3,
+      "file": "monsters/51-keelback.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-boy-anime-v1.png",
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-chapter-two/dist/assets/pixel/player-girl-anime-v1.png"
+      ],
+      "selected_sha256": "af186c275bb62c6dc2f1287a03c28155b9ff2da93a4bbb529cfb6aaa2439e725"
+    },
+    {
+      "id": 52,
+      "name": "Riftrill",
+      "stars": 3,
+      "mounted": false,
+      "description": "Sleek ribbon-bodied deepteal moray with bright coral throat markings, golden eyes and violet frill along spine, curled expressive body; Baby round little eel with shortfrill, Young long smooth body, Adult elegant long ribbon moray with full bright throatfrill and curled tail.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/52-riftrill.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "3e3d87db44e228e1edfe1f21f3a4a98e9d55c2703deca8c56a9536d5ef3de426"
+    },
+    {
+      "id": 53,
+      "name": "Choiracle",
+      "stars": 3,
+      "mounted": false,
+      "description": "Spiral conch with a kind ivory face, golden eyes, shell opening like a small resonating pipeorgan, lavender-coral pearl shell and little tentaclefeet; Baby simple tiny spiral and one little pipe, Young layered spiral and severalpipes, Adult magnificent butcute broad spiral organ-shell with gold resonator tubes.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/53-choiracle.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "43270634fd59ddff20d8733d7ec4914a8e44959c891954d4a8f17f982135274a"
+    },
+    {
+      "id": 54,
+      "name": "Vaultusk",
+      "stars": 3,
+      "mounted": false,
+      "description": "Heavy dignified chocolatebrown walrus with cream moustache, copper eyes, broad flippers and polished ivory diggingtusks, violet stonebracelets; Baby round calf with tiny tuskbuds, Young stronger flippers and medium tusks, Adult broad impressive walrus with elegant long diggingtusks and kindly face.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/54-vaultusk.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "95a147d4ee81eaf991ace7e98b638e369cc7fcc29d4724e80e877882052bdc0a"
+    },
+    {
+      "id": 55,
+      "name": "Veilfin",
+      "stars": 3,
+      "mounted": false,
+      "description": "Quiet deep-sea fish with layered translucent pearl-lavender fins, teal body, gentle gold eyes and trailing veil streamers; Baby round fish with tiny layeredfins, Young flowing veils, Adult elegant broad layers of translucent veils around clearly readable fishbody, not copiedclockfish.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/55-veilfin.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "51aaae42534c89d241ae0befbec21fbf8842a5783600c9a69b47f9c250439124"
+    },
+    {
+      "id": 56,
+      "name": "Aurellume",
+      "stars": 4,
+      "mounted": false,
+      "description": "Rare radiant opalescent ray with creamy pearl body, amber eyes, lantern-like fin tips, soft coral-and-lilac patterning and gentle luminous trails; Baby rounded little pearlray with shortlightfins, Young wider luminouspairedfins, Adult majestic opalescent ray with glorious lanternfintips and sweepingtail.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/56-aurellume.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "30a6c3048c6d6a5e266d1665f0f431ebda3a682bb7a31a0823227f1130c0ea21"
+    },
+    {
+      "id": 57,
+      "name": "Thaloryn",
+      "stars": 4,
+      "mounted": false,
+      "description": "Proud regal nautilus admiral with a vast pearl-and-bronze compass spiral shell, confident amber eyes, dignified ivory moustachelike tentacles and deepteal body, tiny naval-frond collar; Baby small spiral shell and shorttentacles, Young larger shell with compassrim, Adult majestic ornate pearl compassshell and sweeping disciplined tentacles, warmfunny notevil.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/57-thaloryn.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "0144087e5cd53db6d2faef1f7f2dd1e931e2aa31389aa0ab44c45052722f8cf4"
+    },
+    {
+      "id": 58,
+      "name": "Asterune",
+      "stars": 5,
+      "mounted": false,
+      "description": "Unique shared legendary creature born from celestial skywhale and opalescent lanterray: a broad elegant pearlysilver-blue ribbonwhale with paired manta-like wingfins, warmgold eyes, soft amethyst starbloom markings, coral-edged trailing tail and luminous lantern fin tips. Baby round bright little ribbonwhalecalf, Young gracefully spreading pairedfins and short constellationtail, Adult majestic broad-bodied ribbonwhale with layered luminous manta fins and long curved starbloom tail. Not a dragon, not existingmonster recolor.",
+      "rows": 5,
+      "columns": 3,
+      "file": "monsters/58-asterune.png",
+      "tool": "built-in image_gen",
+      "transparent_background": true,
+      "references": [
+        "/Users/charlesquinn/Documents/ChatGPT/Mold Sync/output/hearthwild/rideable-catalog/frames/04-normal-3.png"
+      ],
+      "selected_sha256": "0d2e25b2863e4f8dc67f627b5e3c2aa3e0ce0e2654107aeeeb9e812d848903f6"
+    }
+  ]
+}

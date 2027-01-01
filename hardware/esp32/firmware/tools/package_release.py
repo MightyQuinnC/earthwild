@@ -39,6 +39,7 @@ def main():
     parser.add_argument('--repair-preflight-count',type=int,default=0,help='Preflight an already-installed prefix; cached-play firmware validates requested files and repairs its pinned artwork pack in the background')
     parser.add_argument('--storage',choices=['internal','sd'],default='internal')
     parser.add_argument('--graphics-dir', type=Path, help='Prepared SD artwork; never published by this command')
+    parser.add_argument('--graphics-base-url', help='Optional separate HTTPS content-addressed artwork host ending in /')
     args = parser.parse_args()
     try:
         check_release_identity(Path(__file__).resolve().parents[1], args.version, args.build)
@@ -71,6 +72,8 @@ def main():
         'firmware_url': args.firmware_url, 'size': len(firmware),
         'sha256': hashlib.sha256(firmware).hexdigest(),
     }
+    if args.graphics_base_url and not args.graphics_dir:
+        parser.error('A separate artwork host requires SD graphics.')
     if bool(args.graphics_dir)!=(args.storage=='sd'):
         parser.error('SD storage requires graphics; internal storage must not use graphics-dir.')
     if args.graphics_dir:
@@ -78,7 +81,10 @@ def main():
         graphics_hash = hashlib.sha256(index).hexdigest()
         if graphics_hash.encode() not in firmware:
             parser.error('Graphics index does not match the index pinned in the application.')
-        graphics_base = args.firmware_url.rsplit('/', 1)[0] + '/graphics/'
+        graphics_base = args.graphics_base_url or args.firmware_url.rsplit('/', 1)[0] + '/graphics/'
+        graphics_origin = urlparse(graphics_base)
+        if graphics_origin.scheme != 'https' or not graphics_origin.netloc or graphics_origin.username or graphics_origin.password or graphics_origin.query or graphics_origin.fragment or not graphics_base.endswith('/') or len(graphics_base) >= 400:
+            parser.error('Use an HTTPS artwork base URL ending in / without credentials, query or fragment.')
         info.update(graphics_index_url=graphics_base+'index-'+graphics_hash+'.bin', graphics_index_sha256=graphics_hash, graphics_index_size=len(index))
 
     if args.graphics_dir:
