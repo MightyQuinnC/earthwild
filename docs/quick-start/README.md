@@ -1,8 +1,8 @@
-# One-page Chapter One quick start
+# One-page EarthWild quick start
 
 [Open or download the printable PDF](EarthWild-Chapter-One-Quick-Start.pdf)
 
-Exactly one US Letter page (8.5 x 11 inches), with Adventure, World Map and Monster Info screenshots; eight screen controls, swipes/taps, side buttons, first steps, care and a charging reminder. Print at 100% scale. The full [strategy guide](../strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) is separate and includes spoilers.
+Exactly one US Letter page (8.5 x 11 inches), with Adventure, World Map and Monster Info screenshots; eight screen controls, swipes/taps, side buttons, first steps, care and a charging reminder for the Chapters One + Two SD edition. Print at 100% scale. The full [strategy guide](../strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf) is separate and includes spoilers.
 
 ## Keep it current
 
