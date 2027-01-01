@@ -1,0 +1,218 @@
+{
+  "version": "0.1.136",
+  "status": "Published microSD OTA; final native/Wasm builds, guides and anonymous live downloads verified; physical hardware untested this turn",
+  "hardware_tested_this_turn": false,
+  "device_installation_performed": false,
+  "release": {
+    "storage": "sd",
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "source_commit": "17281e2fe9f64431946f3d9967be81350b2894e2",
+    "guide_commit": "2c678c1a306176ae6e294d0d5e417536a476dcbd",
+    "firmware_bytes": 6215216,
+    "firmware_sha256": "e968ff5f12e2e0add54689becfe7ee5332cb781c0256cc54ee36df3b10f72b3a",
+    "signature_verified": true,
+    "site_source_commit": "48b7a0663a440d7e9493f6b2219e155bc3337db8",
+    "site_saved_version": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_27687834712c8191a4b8e2998d305c19",
+    "deployment_id": "appgdep_6b3730277d4081918baf73a0140fcb6e",
+    "deployment_succeeded": true,
+    "final_live_firmware_verified": true,
+    "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+    "verified_at_utc": "2027-01-01T04:49:12.116282+00:00",
+    "builtin113_unchanged": {
+      "manifest.json": {
+        "bytes": 547,
+        "sha256": "36634fc2b6d66edf831e492e836a7aaaf875c3354684c0c35111fde533fb5812",
+        "unchanged": true
+      },
+      "release.json": {
+        "bytes": 341,
+        "sha256": "59d8b7e6d9788b5e479ed490f798589a5d5f4e7ae5a069fe8b7cc2fc2b79a710",
+        "unchanged": true
+      },
+      "hearthwild-0.1.113.bin": {
+        "bytes": 13621952,
+        "sha256": "22aaaa8ec98474e267221d48e7d8cb90588cff77ceb67accd3a1312ebcb99824",
+        "unchanged": true
+      }
+    },
+    "application_partition_bytes": 13631488,
+    "application_partition_free_bytes": 7416272
+  },
+  "save_compatibility": {
+    "schema": 6,
+    "state_bytes": 15408,
+    "monster_bytes": 128,
+    "monster_layout_changed": false,
+    "catalog_capacity": 64,
+    "save_bank_version": 4,
+    "profile_namespace": "platform_v4",
+    "old_root_and_paired_profiles_retained": true,
+    "frozen_released_fixtures": "Independent State5 0.1.135 payloads, plus earlier v1-v4 formats",
+    "failure_behavior": "Invalid imports preserve source and destination; staged profile/root/marker failures retain the released bank",
+    "archive_behavior": "Base assignment uses spare flags; prior ancestor records and heads remain immutable",
+    "physical_player_partition_comparison": "Not performed this turn"
+  },
+  "content": {
+    "existing_species_ids": [
+      0,
+      21
+    ],
+    "new_species": 37,
+    "total_species": 59,
+    "sky_species_ids": [
+      22,
+      39
+    ],
+    "sea_species_ids": [
+      40,
+      57
+    ],
+    "ssr_species_id": 58,
+    "areas_per_route": 5,
+    "repair_quests_per_route": 3,
+    "restoration_gate": "Ever bred and Link owned; no peer interaction required",
+    "crossing_party_limit": 1,
+    "exact_direct_chapter_one_parent_recipes": 10,
+    "catchable_story_boss_exceptions": [
+      39,
+      57
+    ],
+    "ssr_recipe": "Nightsail + Aurellume, qualified opposite-route Link only, one egg per player",
+    "rarity_guarantees_perfect_ivs": false,
+    "stat_cap": 100
+  },
+  "artwork": {
+    "index_entries": 1379,
+    "new_entries": 645,
+    "total_bytes": 42935820,
+    "index_bytes": 55176,
+    "index_sha256": "fc192ad16860531475bf224ad84764d2d2e508c45458b9c2b0d641db8523f6ab",
+    "original_entries_compared": 734,
+    "original_ids_keys_sizes_hashes_unchanged": true,
+    "anonymous_https_files_verified": 1379,
+    "anonymous_https_failures": 0,
+    "graphics_base_url": "https://earthwild-chapter-two-art.blond-ibex-8586.chatgpt.site/graphics/",
+    "lazy_psram_metadata_slots": 64,
+    "decoded_pixel_budget_bytes": 2801664,
+    "physical_sd_download_or_render_tested": false,
+    "site_source_commit": "28a4cb6108b98cb26b43137c13a5d9e544e966e6",
+    "site_saved_version": "appgprj_6b3722e4ee148191b2e9579c4a7dea8f~appgver_6be1261750408191bfffcc9d4f842c14",
+    "deployment_id": "appgdep_6b372bd7e7c881919515c2793d2dbcf0",
+    "preflight_index_and_legacy_135_origin_verified": true
+  },
+  "automated": {
+    "core_checks": 1159,
+    "integrity_checks": 92,
+    "randomized_checks": 60588,
+    "migration_archive_suites": {
+      "frozen_payload_core_migration": "PASS within core suite",
+      "cold_archive_base_and_rollback": "PASS 24 checks",
+      "isolated_profile_migration": "PASS 38 checks",
+      "birthday_legacy_and_expanded_catalog": "PASS old versions1-3 and all177 species/growth counts"
+    },
+    "legacy_targeted_regressions": [
+      "guardian_rematch_tests",
+      "zoom_travel_tests",
+      "breeding_eggs_tests"
+    ],
+    "battle_probe": {
+      "production_engine_fights": 6600,
+      "samples_per_species_area": 220,
+      "opening_fights": 1320,
+      "opening_wins": 1320,
+      "opening_party_kos": 0,
+      "later_fights": 5280,
+      "later_wins": 5243,
+      "murmurn_old_mean_rounds": [
+        45.6955,
+        51.9909
+      ],
+      "murmurn_new_mean_rounds": [
+        21.2773,
+        20.3409
+      ],
+      "murmurn_timeouts": 0,
+      "other_28_species_area_rows_unchanged": true,
+      "limits": "Fresh healed encounters, no items, Auto tactics; excludes multi-battle attrition and hardware"
+    },
+    "ui_receipt_snapshot": {
+      "modes": [
+        "SD",
+        "fallback"
+      ],
+      "layouts": [
+        [
+          368,
+          448
+        ],
+        [
+          410,
+          502
+        ]
+      ],
+      "authored_arcs_and_surveys": 10,
+      "salvage_searches_and_installs": 6,
+      "large_controls": 90,
+      "panels": 84,
+      "visible_actions": 680,
+      "geometry_issues": 0,
+      "mounted_scenes": 522,
+      "mounted_whole_pair_tap_bounds": 522,
+      "mounted_clear_town_signs": 522,
+      "mounted_motion_extremes": 10440,
+      "new_mounted_poses": 48,
+      "cross_route_ssr_interruptions_both_host_roles": 64,
+      "existing_nythera_interruptions": 32,
+      "trade_interruptions": 24,
+      "scope": "Recorded host UI snapshot reconciled against final source: only chapter_two_ui.inc and app_main.cpp differ; final supplementary both-route offline-boarding, physical-key UI, side driver and 1000-lifecycle voice tests passed. No physical watch test."
+    },
+    "async_voice_lifecycles": 1000,
+    "native_esp32_intermediate_build": "PASS final ESP-IDF 5.5.5 ESP32-S3 microSD application image, embedded version, diagnostics-off guard and unchanged partition-size check; actual artifact recorded above",
+    "final_wasm_build": "PASS Emscripten 7.0.5 compilation/link of 439 shared game/LVGL sources; browser not deployed",
+    "final_strategy_guide": "PASS current 32-page strategy PDF, source fingerprints/version/checksum; all 32 pages rendered and visually inspected",
+    "final_one_page_quick_start": "PASS current synthetic shared-LVGL screenshots, exactly one US Letter page (612 x 792pt), source fingerprints/version/checksum; rendered page visually inspected",
+    "browser_save_migration": "PASS actual adapter under UBSan plus production EM_JS v4 root/profile isolation, legacy auxiliary records and activation interruption tests",
+    "side_a_gestures": 10000,
+    "side_button_driver_dispatch": "PASS 10000 production dispatcher events; exact two-second A hold, asleep gesture consumption, activity-only A_DOWN, queue duplication and stale-screen guards",
+    "final_changed_source_sha256": {
+      "ui/chapter_two_ui.inc": "afdae5b32fa2e11c5537f5a770a0e11033a1eff4ec987d7314b8690bdf0bc12f",
+      "main/app_main.cpp": "4221a1acc99b10871e168cc3c88babaf1511a04b1be69533afec994201ece9ac",
+      "board/hw_board.cpp": "c52444f90ba6431f2fe795816c2652aef74b109126ef45167e6e4fdc75c85399",
+      "board/side_buttons.hpp": "8296930d5244fcaabb99bf20b3b923776c598e312182bc88462128202ad33dee"
+    }
+  },
+  "physical_controls_coded": {
+    "side_a_short": "A / interact",
+    "side_a_hold_2_seconds": "Start Talk with start cue; release stops listening with end cue",
+    "side_b_short": "Back / normal-screen wake",
+    "side_b_hold": "Power down",
+    "physical_verification": "Not performed this turn"
+  },
+  "evidence": [
+    "owner-local output/hearthwild/chapter-two-build/host-final-136.log",
+    "owner-local output/hearthwild/chapter-two-build/chapter-final.log",
+    "owner-local output/hearthwild/chapter-two-build/native-qualified.log",
+    "owner-local output/hearthwild/chapter-two-build/wasm-qualified.log",
+    "owner-local output/hearthwild/chapter-two-build/side-voice-tests.log",
+    "owner-local output/hearthwild/chapter-two-build/bootstrap-side-tests.log",
+    "owner-local output/hearthwild/chapter-two-build/ui-final.log",
+    "owner-local output/hearthwild/chapter-two-build/offline-boarding-ui.log",
+    "owner-local output/hearthwild/chapter-two-build/browser-migration-final.log",
+    "owner-local output/hearthwild/chapter-two-build/quick-start-final.log",
+    "owner-local output/hearthwild/chapter-two-build/art-live-validation.json",
+    "owner-local output/hearthwild/chapter-two-build/preflight-live-validation.json",
+    "owner-local output/hearthwild/chapter-two-build/live-136-validation.json",
+    "owner-local output/hearthwild/chapter-two-build/balance-probe-murmurn-v2-summary.json",
+    "owner-local output/hearthwild/chapter-two-ui/validation.json",
+    "owner-local output/hearthwild/chapter-two-ui/browser-migration-validation.json"
+  ],
+  "unverified": [
+    "Physical watch installation and player partition before/after comparison: no USB serial device attached this turn",
+    "Physical input feel, audio quality, two-watch radio behavior, SD download/rendering and charger operation",
+    "Battery endurance and extended physical runtime"
+  ],
+  "guide_artifacts": {
+    "docs/strategy-guide/earthwild-guide-validation.json": "6705199ca8aaa7621f647db78ebfc49f5c79fe483aca9a6204b339eb3fc104a6",
+    "docs/quick-start/quick-start-validation.json": "26708f7209cf9e6c9872a47b0d41946109173e6e041a3ad6269eed53952289db"
+  }
+}
