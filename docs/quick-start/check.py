@@ -10,8 +10,9 @@ def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def current_version():return re.search(r'set\(PROJECT_VER "([^"]+)"\)',(FW/'CMakeLists.txt').read_text())[1]
 def game_inputs():
     paths=[FW/'CMakeLists.txt',FW/'dependencies.lock']
-    for directory in ['core','runtime','ui','web','board']:
+    for directory in ['core','runtime','ui','web','board','main']:
         paths.extend(p for p in (FW/directory).iterdir() if p.is_file() and p.suffix in ('.cpp','.hpp','.h','.inc','.html','.js'))
+    paths.extend(p for p in (FW/'vendor').rglob('*') if p.is_file() and p.suffix in ('.c','.cpp','.h','.hpp'))
     paths.extend(p for p in (FW/'ui/generated').iterdir() if p.suffix in ('.cpp','.h','.inc'))
     paths.extend(p for p in (ROOT/'assets/players/mounted-v3').rglob('*') if p.is_file())
     paths.extend(p for p in (FW/'ui/generated').iterdir() if p.is_file() and p.suffix in ('.hpp','.json'))

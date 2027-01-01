@@ -231,7 +231,7 @@ dependencies:
     - name: waveshare/esp_lcd_sh8601
       version: '*'
     source:
-      path: /Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-github-private/hardware/esp32/firmware/vendor/waveshare__esp32_s3_touch_amoled_2_06
+      path: /Users/charlesquinn/Documents/ChatGPT/Mold Sync/earthwild-gameplay-release/hardware/esp32/firmware/vendor/waveshare__esp32_s3_touch_amoled_2_06
       type: local
     targets:
     - esp32s3

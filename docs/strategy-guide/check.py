@@ -35,9 +35,11 @@ def current_inputs():
     paths.extend(p for p in (fw / 'ui/tools').glob('*mounted*') if p.is_file())
     paths.extend((HERE / 'screenshots').glob('*.png'))
     paths.extend([fw / 'ui/generated/town-assets.cpp',fw / 'ui/generated/town-assets.h',fw / 'ui/tools/export_towns.py'])
-    for directory in ['core', 'runtime', 'ui', 'web']:
+    for directory in ['core', 'runtime', 'ui', 'web', 'board', 'main']:
         paths.extend(p for p in (fw / directory).iterdir()
                      if p.is_file() and p.suffix in ('.cpp', '.hpp', '.h', '.inc', '.html', '.js'))
+    paths.extend(p for p in (fw / 'vendor').rglob('*')
+                 if p.is_file() and p.suffix in ('.c', '.cpp', '.h', '.hpp'))
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(set(paths))}
 

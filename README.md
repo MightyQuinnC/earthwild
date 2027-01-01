@@ -1,6 +1,6 @@
 # EarthWild
 
-SD firmware **0.1.134** adds 126 custom mounted poses: both heroes riding all 20 eligible monsters at Baby, Young and Adult stages, including both Nythera forms. Baby and Young Cogglefin riders face forward with the fish. The complete rider and mount move together; special moods retain their expressive fallback. Existing monsters, saves, settings, Wi-Fi, TALK cues, travel abilities and 1,200-step boosts remain compatible. The card-free OTA stays at **0.1.113**. See [the release verification](docs/audits/0.1.134-mounted-companions.md).
+SD firmware **0.1.135** includes a touch-controller startup fallback repair and adds 126 custom mounted poses: both heroes riding all 20 eligible monsters at Baby, Young and Adult stages, including both Nythera forms. Baby and Young Cogglefin riders face forward with the fish. The complete rider and mount move together; special moods retain their expressive fallback. Existing monsters, saves, settings, Wi-Fi, TALK cues, travel abilities and 1,200-step boosts remain compatible. The card-free OTA stays at **0.1.113**. See [the release verification](docs/audits/0.1.135-touch-startup.md).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) — printable US Letter sheet with current-game screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
@@ -72,7 +72,7 @@ python3 docs/quick-start/check.py
 
 The UI runner uses the pinned LVGL sources and capture cache; the guide READMEs describe Python dependencies. Build the browser with `bash hardware/esp32/firmware/scripts/build-browser.sh`.
 
-The [mounted-art release report](docs/audits/0.1.134-mounted-companions.md) and [verification receipt](docs/audits/0.1.134-verification.json) record rendering, input, graphics, save-compatibility and build checks, and distinguish host testing from physical-watch evidence. The earlier [TALK and rider-anchor verification](docs/audits/0.1.133-talk-and-riding.md) remains documented. Production firmware excludes the local diagnostic console. Source masters and exact artwork prompts are retained in [mounted companions](assets/players/mounted-v3/README.md).
+The [touch-startup follow-up](docs/audits/0.1.135-touch-startup.md) and [verification receipt](docs/audits/0.1.135-verification.json) record rendering, input, graphics, save-compatibility and build checks, and distinguish host testing from physical-watch evidence. The earlier [TALK and rider-anchor verification](docs/audits/0.1.133-talk-and-riding.md) remains documented. Production firmware excludes the local diagnostic console. Source masters and exact artwork prompts are retained in [mounted companions](assets/players/mounted-v3/README.md).
 
 ## Browser and legacy reference
 

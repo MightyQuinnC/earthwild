@@ -470,16 +470,10 @@ esp_err_t bsp_display_new(const bsp_display_config_t *config, esp_lcd_panel_hand
 
 esp_err_t bsp_touch_new(const bsp_touch_config_t *config, esp_lcd_touch_handle_t *ret_touch)
 {
+    (void)config;
     ESP_RETURN_ON_FALSE(ret_touch, ESP_ERR_INVALID_ARG, TAG, "Missing touch handle");
     *ret_touch = NULL;
     ESP_RETURN_ON_ERROR(bsp_i2c_init(), TAG, "Touch I2C init failed");
-
-    /* Wake the controller before probing, including after a host-only reset. */
-    ESP_RETURN_ON_ERROR(gpio_set_direction(BSP_LCD_TOUCH_RST, GPIO_MODE_OUTPUT), TAG, "Touch reset GPIO");
-    ESP_RETURN_ON_ERROR(gpio_set_level(BSP_LCD_TOUCH_RST, 0), TAG, "Assert touch reset");
-    vTaskDelay(pdMS_TO_TICKS(20));
-    ESP_RETURN_ON_ERROR(gpio_set_level(BSP_LCD_TOUCH_RST, 1), TAG, "Release touch reset");
-    vTaskDelay(pdMS_TO_TICKS(120));
 
     const esp_lcd_touch_config_t tp_cfg = {
         .x_max = BSP_LCD_H_RES,
@@ -505,27 +499,59 @@ esp_err_t bsp_touch_new(const bsp_touch_config_t *config, esp_lcd_touch_handle_t
         {"FT6146", ESP_LCD_TOUCH_IO_I2C_FT5x06_CONFIG(), esp_lcd_touch_new_i2c_ft5x06},
     };
 
-    for (size_t i = 0; i < sizeof(controllers) / sizeof(controllers[0]); ++i) {
-        esp_lcd_panel_io_i2c_config_t io_cfg = controllers[i].io;
-        esp_err_t ret = i2c_master_probe(i2c_handle, io_cfg.dev_addr, 100);
-        if (ret == ESP_ERR_NOT_FOUND) {
-            continue;
-        }
-        ESP_RETURN_ON_ERROR(ret, TAG, "Touch probe failed at 0x%02x", (unsigned)io_cfg.dev_addr);
+    esp_err_t last_error = ESP_ERR_NOT_FOUND;
+    const unsigned attempts = 3;
+    for (unsigned attempt = 0; attempt < attempts; ++attempt) {
+        /* A USB/host reset need not reset the powered touch controller. Wake
+         * it again on bounded retries; never turn a transient probe into an
+         * immediate whole-watch reboot. */
+        ESP_RETURN_ON_ERROR(gpio_set_direction(BSP_LCD_TOUCH_RST, GPIO_MODE_OUTPUT), TAG, "Touch reset GPIO");
+        ESP_RETURN_ON_ERROR(gpio_set_level(BSP_LCD_TOUCH_RST, 0), TAG, "Assert touch reset");
+        vTaskDelay(pdMS_TO_TICKS(20));
+        ESP_RETURN_ON_ERROR(gpio_set_level(BSP_LCD_TOUCH_RST, 1), TAG, "Release touch reset");
+        vTaskDelay(pdMS_TO_TICKS(120));
 
-        esp_lcd_panel_io_handle_t io = NULL;
-        io_cfg.scl_speed_hz = CONFIG_BSP_I2C_CLK_SPEED_HZ;
-        ESP_RETURN_ON_ERROR(esp_lcd_new_panel_io_i2c(i2c_handle, &io_cfg, &io), TAG, "Create touch IO");
-        ret = controllers[i].create(io, &tp_cfg, ret_touch);
-        if (ret != ESP_OK) {
-            esp_lcd_panel_io_del(io);
-            return ret;
+        for (size_t i = 0; i < sizeof(controllers) / sizeof(controllers[0]); ++i) {
+            esp_lcd_panel_io_i2c_config_t io_cfg = controllers[i].io;
+            esp_err_t ret = i2c_master_probe(i2c_handle, io_cfg.dev_addr, 100);
+            if (ret != ESP_OK) {
+                if (ret == ESP_ERR_NO_MEM) return ret;
+                if (ret != ESP_ERR_NOT_FOUND) {
+                    last_error = ret;
+                    ESP_LOGW(TAG, "Touch probe at 0x%02x failed: %s", (unsigned)io_cfg.dev_addr, esp_err_to_name(ret));
+                }
+                continue;
+            }
+
+            esp_lcd_panel_io_handle_t io = NULL;
+            io_cfg.scl_speed_hz = CONFIG_BSP_I2C_CLK_SPEED_HZ;
+            ret = esp_lcd_new_panel_io_i2c(i2c_handle, &io_cfg, &io);
+            if (ret != ESP_OK) {
+                if (ret == ESP_ERR_NO_MEM) return ret;
+                last_error = ret;
+                continue;
+            }
+            esp_lcd_touch_handle_t candidate = NULL;
+            ret = controllers[i].create(io, &tp_cfg, &candidate);
+            if (ret == ESP_OK && candidate) {
+                *ret_touch = candidate;
+                ESP_LOGI(TAG, "Touch controller: %s at 0x%02x", controllers[i].name, (unsigned)io_cfg.dev_addr);
+                return ESP_OK;
+            }
+            /* Both pinned drivers free their partial touch/GPIO state on an
+             * initialization error. Their panel IO remains caller-owned. An
+             * address ACK alone is not a confirmed controller: try the other
+             * supported model after releasing this rejected candidate's IO. */
+            ESP_RETURN_ON_ERROR(esp_lcd_panel_io_del(io), TAG, "Delete rejected touch IO");
+            if (ret == ESP_OK) ret = ESP_ERR_INVALID_STATE;
+            last_error = ret;
+            if (ret == ESP_ERR_NO_MEM) return ret;
+            ESP_LOGW(TAG, "%s initialization failed: %s; trying another controller", controllers[i].name, esp_err_to_name(ret));
         }
-        ESP_LOGI(TAG, "Touch controller: %s at 0x%02x", controllers[i].name, (unsigned)io_cfg.dev_addr);
-        return ESP_OK;
+        if (attempt + 1 < attempts) ESP_LOGW(TAG, "Retrying touch initialization (%u/%u)", attempt + 2, attempts);
     }
-    ESP_LOGE(TAG, "Neither CST820B nor FT6146 responded");
-    return ESP_ERR_NOT_FOUND;
+    ESP_LOGE(TAG, "Touch initialization failed after %u attempts: %s", attempts, esp_err_to_name(last_error));
+    return last_error;
 }
 
 static lv_display_t *bsp_display_lcd_init()

@@ -1,0 +1,253 @@
+{
+  "version": "0.1.134",
+  "qualification_status": "published; hardware startup defect observed; follow-up0.1.135 repair in preparation",
+  "production_code_commit": "65dacb7c0e5b504ef7e2bef76558ff1c3735ea8d",
+  "guide_commit": "bc808b2bd081d11af540f0e06870570c9e4a8008",
+  "release": {
+    "artwork_preparation": "finish-after-repair-boot",
+    "board": "waveshare-esp32-s3-touch-amoled-2.06",
+    "build": 134,
+    "firmware_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/hearthwild-0.1.134-sd.bin",
+    "format": 1,
+    "graphics_index_sha256": "9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484",
+    "graphics_index_size": 56,
+    "graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-9a3d025cffe4ed88b95374c532c50cf86840fd4c94c953deabe71b83289d3484.bin",
+    "sha256": "1fb9cd64af009de204a14bae95cd98a2a749c948cc4ee155293c1d40d77766af",
+    "size": 6123408,
+    "startup_graphics_index_sha256": "539f2630af2c1af2f43a5b0d6eda6b0bdf8e9c19dfb4e793b1175cd8d0756881",
+    "startup_graphics_index_size": 29376,
+    "startup_graphics_index_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site/graphics/index-539f2630af2c1af2f43a5b0d6eda6b0bdf8e9c19dfb4e793b1175cd8d0756881.bin",
+    "storage": "sd",
+    "version": "0.1.134"
+  },
+  "save_compatibility": {
+    "State_bytes": 13888,
+    "Monster_bytes": 128,
+    "schema": 5,
+    "profile_version": 11,
+    "save_formats_changed": false,
+    "frozen_migration_checks": 99,
+    "archive_transaction_checks": 1364
+  },
+  "automated": {
+    "native_build": "passed; ESP-IDF5.5.5, esptool4.14.0, USB diagnostics OFF",
+    "native_source_and_ui_fingerprints": "matched current source at134 release verification before follow-up work",
+    "firmware_bytes": 6123408,
+    "app_partition_bytes": 13631488,
+    "app_partition_free_bytes": 7508080,
+    "wasm_build": "passed;438 handheld/LVGL sources; separate browser/phone publication not performed",
+    "core_suites": [
+      {
+        "name": "save_migration",
+        "result": "passed",
+        "summary": "save migration: 99 checks passed (frozen v1, independent v3 bank, interruption, rollback, semantic rejection)"
+      },
+      {
+        "name": "game_journal",
+        "result": "passed",
+        "summary": "game autosave: interrupted credit and invalid graph recover the last complete game"
+      },
+      {
+        "name": "archive_transaction",
+        "result": "passed",
+        "summary": "archive transactions: 1364 checks passed (migration, exact-head commits, orphan recovery, immutable retry, cold restoration)"
+      },
+      {
+        "name": "ride_travel",
+        "result": "passed",
+        "summary": "PASS derived Ride skills preserve all Gear/Ember travel and save ABI; read-only preference/fallback, every age, KO/sleep/egg/stable rejection; real coastal Abacrab capture and 300-step east-town entry; unchanged boss gates; old-save west escape and stranded-carrier camp recovery"
+      },
+      {
+        "name": "ride_speed",
+        "result": "passed",
+        "summary": "PASS Coalcoat-only2x map distance; single training clock across both mount-switch directions/remainders/rates, no doubled XP, no paused/post-encounter XP, accepted-step/encounter/batch parity, odd-distance carry and schema5 ABI"
+      },
+      {
+        "name": "riding_profile",
+        "result": "passed",
+        "summary": "PASS persisted preferred ride, atomic featured selection, unchanged monster/inventory, unknown/KO/sleep/battle guards, restricted-ground dismount rejection, safe town dismount and mounted-only Coalcoat2x speed"
+      }
+    ],
+    "exporter_tests": "6/6 passed: alpha/roster/hashes/body anchors/padding/deployed608-entry prefix",
+    "mounted_lookup_tests": "126 variants passed: invalid inputs, stable metadata, bounded cache, full trim, missing-card fallback and recovery",
+    "ui_receipt": "0.1.134-ui-verification.json",
+    "sd_ui": {
+      "result": "PASS",
+      "log": "final-sd-ui-tests.log",
+      "exitCode": 0,
+      "speciesVariants": 126,
+      "frontAndRearScenes": 378,
+      "heroHitTargets": 378,
+      "motionExtremes": 7560,
+      "townOverlayPlacements": 378,
+      "moodFallbackSeats": 378,
+      "restKoCampGuards": 504,
+      "limitedMotionScenes": 1,
+      "limitedMotion": "Featured girl riding Baby Jellyjester: 1degree lean,1pixel bob,1LVGL scale-unit breathing; all other poses/layouts retain normal motion"
+    },
+    "built_in_fallback_ui": {
+      "result": "PASS",
+      "log": "final-built-in-ui-tests.log",
+      "exitCode": 0,
+      "scenes": 378,
+      "motionExtremes": 7560,
+      "moodFallbackSeats": 378,
+      "restKoCampGuards": 504
+    },
+    "capture_count": 509,
+    "selected_png_count": 48,
+    "fixture_state": "synthetic; no player saves used for UI tests/screenshots"
+  },
+  "artwork": {
+    "species": 20,
+    "form_sheets": 21,
+    "heroes": 2,
+    "growth_stages": 3,
+    "nythera_forms": 2,
+    "mounted_frames": 126,
+    "native_frame": [
+      128,
+      176
+    ],
+    "format": "RGB565A8",
+    "monster_origin": [
+      16,
+      80
+    ],
+    "monster_pivot": [
+      64,
+      128
+    ],
+    "mounted_bytes_on_sd": 8515584,
+    "three_cached_frame_bytes": 202752,
+    "total_graphics_bytes_on_sd": 19102220,
+    "graphics_entries": 734,
+    "legacy_entries_byte_identical": 608,
+    "append_only_new_ids": [
+      609,
+      734
+    ],
+    "local_packaged_graphics_hashes_verified": 734,
+    "new_live_mounted_files_hash_checked": 126,
+    "legacy_live_samples_hash_checked": 4,
+    "targeted_baby_jellyjester_frame_hash_changes": 2,
+    "other_mounted_frame_hashes_unchanged": 124,
+    "scale": "original monster body width and baseline retained; rider height never controls monster scale",
+    "motion_exception": "Featured Baby Jellyjester girl uses1degree lean,1pixel bob and1LVGL scale-unit breathing to retain monster size and fit scene",
+    "expressions": "Unified happy poses; existing NotHappy/Sad/Angry attached-rider reactions retained; sleeping/KO/hibernating/camping monsters remain unmounted"
+  },
+  "guides": {
+    "strategy_version": "0.1.134",
+    "strategy_pages": 24,
+    "strategy_pdf_sha256": "d4038f5bcdd0dc8a75e46cb1634c88fc1c2b9ac623d37fbcd82113e3bfe7b643",
+    "quick_start_version": "0.1.134",
+    "quick_start_letter_pages": 1,
+    "quick_start_page_points": [
+      612,
+      792
+    ],
+    "quick_start_pdf_sha256": "a2b4dea435f0a0cfbbfb369d17272c78905408fe933ae76e69dc9b434e312268",
+    "input_hash_checks": "all recorded inputs matched at134 verification",
+    "visual_review": "guide author reviewed24 strategy pages and complete US Letter quick-start page"
+  },
+  "publication": {
+    "status": "succeeded",
+    "ota_url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+    "site_version": 99,
+    "site_source_commit": "41e8976c250fe876118812487647f995c0b460e9",
+    "deployment_id": "appgdep_6b36f8a60c808191824b7af5190a6e4e",
+    "anonymous_downloads": true,
+    "signed_manifest": "verified",
+    "entire_firmware_sha256": "passed",
+    "full734_index_and126_new_files": "passed",
+    "legacy608_prefix": "byte-identical",
+    "built_in_113": "byte-identical manifests, release and entire firmware",
+    "expanded_site_bytes": 248388731,
+    "live_verification_evidence_sha256": "0573d984c7b12d22ced004ed3cfa2ab51e7834f70dd811342c205c87459f0bf3"
+  },
+  "hardware": {
+    "tested_134": true,
+    "complete_hardware_pass": false,
+    "installation": {
+      "method": "Owner-authorized USB inactive-app update; no partition changes or player reset",
+      "installed": true,
+      "previous_version": "0.1.132",
+      "installed_version": "0.1.134",
+      "previous_slot": "ota_0",
+      "target_slot": "ota_1",
+      "target_offset": 16777216,
+      "firmware_sha256": "1fb9cd64af009de204a14bae95cd98a2a749c948cc4ee155293c1d40d77766af",
+      "protected_partitions_byte_identical": true,
+      "protected_regions": [
+        "bootloader",
+        "partition-table",
+        "nvs",
+        "phy_init",
+        "game_save",
+        "family_archive"
+      ],
+      "old_app_and_old_valid_selector_sector_preserved": true,
+      "selector_state_written": "ESP_OTA_IMG_NEW",
+      "first_attempt": "Stopped before app/selector write when esptool tried a second stub upload; owner-local writer corrected to reuse connected stub",
+      "installer_offline_tests": "14/14 normal and14/14 with python-O; actual pinned CLI resident-stub path tested with mocked I/O"
+    },
+    "observed_boot": {
+      "version": "0.1.134",
+      "board_revision": 206,
+      "save_loaded": true,
+      "archive_loaded": true,
+      "existing_roster_present": true,
+      "existing_party_present": true,
+      "save_schema": 5,
+      "setup_complete": true,
+      "ui_ready": true,
+      "pmu_initialized": true,
+      "rtc_initialized": true,
+      "imu_initialized": true,
+      "audio_initialized": true,
+      "voice_initialization": "ESP_OK"
+    },
+    "startup_defect": {
+      "status": "confirmed; follow-up0.1.135 repair in preparation",
+      "trigger": "Reopening USB serial with DTR/RTS false caused USB_UART_CHIP_RESET",
+      "failure": "Wrong CST touch candidate at0x15 failed its I2C ID read; bsp_touch_new returned before trying the healthy FT6146 at0x38, causing the display-indev initialization to abort",
+      "recovery_observed": "Automatic reboot reached0.1.134 UI ready with existing save/roster still present",
+      "repeatable_startup_reliability_verified": false
+    },
+    "sd_repair": {
+      "status": "in_progress at last observation",
+      "last_verified_entries": 300,
+      "required_entries": 734,
+      "complete734_verified_on_watch": false
+    },
+    "selector_valid_state_confirmation": "pending root follow-up",
+    "extended_runtime_no_error_qualification": "not established; startup fault observed",
+    "not_physically_verified": [
+      "Touch/button feel",
+      "Acoustic quality",
+      "Real walking/step accuracy",
+      "Battery duration",
+      "Complete734-file SD repair",
+      "Every mounted pose rendered on the physical display"
+    ],
+    "privacy": "Only release identity, preservation outcomes and non-identifying boot aggregates are committed. No raw saves, individual monster details, credentials, private backup paths or USB logs are included."
+  },
+  "follow_up": {
+    "version": "0.1.135",
+    "purpose": "Touch-controller startup candidate fallback and bounded reset/probe retry",
+    "status": "in preparation; requires its own firmware hashes, tests, publication and hardware receipt"
+  },
+  "log_sha256": {
+    "archive_transaction.log": "7b7cdbee4d3513057a2e164b80325663f3e93192797c5079c4ee107a6fafa582",
+    "game_journal.log": "51e91a16ce15b77be3ede227ad4fcd317860831aa5d803fca09d0df88a78e693",
+    "native-build-final-source.log": "2215b46d0c1c38c3e7d0cb98e3f01435f4ad2d10c7562f2a1feac7d1d5fcfc72",
+    "package-release-final.log": "c712815242ad8f5ce3ec5b6a73481ee6ead8fd386043dec671fa8c53ef4c7805",
+    "ride_speed.log": "9a4671f6def532db2570d42c73d23861751a349665787ad5059527b2cbbb3175",
+    "ride_travel.log": "dffa5566eb7efeaf7ef8140c0d0e9b9061f5cf83b005c0d3db1831ffcaab5a53",
+    "riding_profile.log": "783db65535fe3e0aadc2a1d4464d921d3f041d14bc63e940d49c55e8061097e1",
+    "save_migration.log": "698b3581c35bab8e8a1cccf787c82533cbceadf6e40071b65eb2d661a2e88aa7",
+    "wasm-build-final-source.log": "fd1a2930c802e414438514330e0a1fec471cbdf7a337bea557f637e99b9727c6",
+    "final-sd-ui-tests.log": "036e4baa4b0804a6a7c00c0ceff342cf4fb1161c42e172ca1be864d380b1d3f8",
+    "final-built-in-ui-tests.log": "2ce70d15dd5bcba010f6af75dbc905ff881837c59ea6b4714525b8e49ab82fba"
+  }
+}
