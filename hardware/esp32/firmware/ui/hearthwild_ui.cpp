@@ -4408,9 +4408,10 @@ void draw_intro() {
   char page[16];std::snprintf(page,sizeof(page),"%u / 3",g.introPage+1);label(g.root,page,156,397,70);
   button(g.root,"Continue",244,380,112,56,Command::Intro);
 }
+unsigned title_route(){return g.s->settings.setupComplete&&g.s->chapter.region>=1&&g.s->chapter.region<=2&&(g.s->chapter.initializedWorlds&(1u<<g.s->chapter.region))?g.s->chapter.region:0;}
 void draw_title(){
- const auto* cover=art::title_cover();auto* image=lv_image_create(g.root);safe_image_source(image,cover);lv_obj_set_pos(image,0,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
- if(!cover){auto* title=label(g.root,"EARTHWILD",40,120,288,Cream);lv_obj_set_style_text_font(title,dialogue_font(),0);lv_obj_set_style_text_align(title,LV_TEXT_ALIGN_CENTER,0);auto* chapter=label(g.root,"CHAPTER 1",60,166,248,Mint);lv_obj_set_style_text_align(chapter,LV_TEXT_ALIGN_CENTER,0);}
+ const auto route=title_route();const auto* cover=art::title_cover(route);auto* image=lv_image_create(g.root);safe_image_source(image,cover);lv_obj_set_pos(image,0,0);lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
+ if(!cover){auto* title=label(g.root,"EARTHWILD",40,120,288,Cream);lv_obj_set_style_text_font(title,dialogue_font(),0);lv_obj_set_style_text_align(title,LV_TEXT_ALIGN_CENTER,0);auto* chapter=label(g.root,route?"CHAPTER 2":"CHAPTER 1",60,166,248,Mint);lv_obj_set_style_text_align(chapter,LV_TEXT_ALIGN_CENTER,0);}
  auto* prompt=box(g.root,68,H-48,232,30,Ink,8);lv_obj_set_style_bg_opa(prompt,LV_OPA_80,0);label(prompt,g.s->settings.setupComplete?"Tap to continue":"Tap to begin",20,5,210,Cream);
  auto* hit=box(g.root,0,0,W,H,Ink);lv_obj_set_style_bg_opa(hit,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(hit,0,0);lv_obj_add_flag(hit,LV_OBJ_FLAG_CLICKABLE);bind(hit,Command::TitleContinue);
 }
@@ -6340,6 +6341,7 @@ void hw_ui_refresh() {
   g.dirty = true;
 }
 void hw_ui_artwork_ready(){
+  if(g.s&&g.displayAwake&&!g.titleDismissed){g.dirty=true;return;}
   if(g.s&&g.displayAwake&&g.titleDismissed&&!g.setupActive&&!opening_active()&&g.panel==Panel::None&&!g.listening&&!g.growthUntil&&!g.s->pendingRecruitId&&g.s->battle.phase==BattlePhase::None)g.dirty=true;
 }
 UiPerformance hw_ui_performance(){return g.performance;}

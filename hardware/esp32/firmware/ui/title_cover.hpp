@@ -3,13 +3,19 @@
 namespace hearthwild::art {
 #ifdef HW_SD_GRAPHICS
 #include "sd-generated/title-cover.inc"
+#include "sd-generated/chapter-title-covers.inc"
 #else
 #include "generated/title-cover.inc"
 static constexpr unsigned titleCoverEncodedSize=sizeof(titleCoverEncoded);
 #endif
 inline unsigned char* titleData=nullptr;
 inline lv_image_dsc_t titleDescriptor{};
-inline const lv_image_dsc_t* title_cover(){
+inline const lv_image_dsc_t* title_cover(unsigned route=0){
+#ifdef HW_SD_GRAPHICS
+ if(route==1||route==2)return codec::image(chapterTitleAssets[route-1]);
+#else
+ (void)route;
+#endif
  if(titleData)return &titleDescriptor;
  constexpr unsigned bytes=368*448*2;
  codec::SourceBytes source(titleCoverEncoded,titleCoverEncodedSize);if(!source.data)return nullptr;
@@ -30,7 +36,12 @@ inline const lv_image_dsc_t* title_cover(){
  return nullptr;}
  titleData=data;auto& d=titleDescriptor;d.header.magic=LV_IMAGE_HEADER_MAGIC;d.header.cf=LV_COLOR_FORMAT_RGB565;d.header.w=368;d.header.h=448;d.header.stride=736;d.data_size=bytes;d.data=data;return &d;
 }
-inline void release_title(){if(!titleData)return;lv_image_cache_drop(&titleDescriptor);
+inline void release_title(){
+#ifdef HW_SD_GRAPHICS
+ codec::trim(chapterTitleAssets,0);
+#endif
+ if(!titleData){return;}
+ lv_image_cache_drop(&titleDescriptor);
 #ifdef ESP_PLATFORM
  heap_caps_free(titleData);
 #else

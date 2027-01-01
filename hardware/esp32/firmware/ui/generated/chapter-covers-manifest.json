@@ -1,0 +1,17 @@
+{
+  "append_after": 1379,
+  "entries": [
+    {
+      "file": "chapter-cover-boy.bin",
+      "bytes": 329728,
+      "sha256": "2dc00f4a5b404186937d6cfae0aa331783c3e91f5e3592a46d76b8e99ed1765d",
+      "source_sha256": "4ca1b840ea8adde7a5c21cc802bb1be74a96cfe789ce012eae7807549b5e1f54"
+    },
+    {
+      "file": "chapter-cover-girl.bin",
+      "bytes": 329728,
+      "sha256": "f1ff459d820b6a3198e2fe0a199e6dfdf555f9ba05be01dd38c441bf84cfc90f",
+      "source_sha256": "c9c01bd34e2cbe6db687a0098ebd149a228bd51531782ca3867a29297444fbef"
+    }
+  ]
+}

@@ -121,6 +121,17 @@ def build(output):
   source=FW/'ui/generated/chapter-two-assets.cpp'
   assert source.is_file(),'Missing bounded Chapter Two asset lookup'
   (generated/source.name).write_bytes(source.read_bytes())
+ # New cover IDs append after every released artwork entry.
+ covers=json.loads((FW/'ui/generated/chapter-covers-manifest.json').read_text())
+ assert len(entries)==covers['append_after']==1379 and len(covers['entries'])==2
+ cover_lines=['static codec::Asset chapterTitleAssets[]={']
+ for frame in covers['entries']:
+  data=(FW/'ui/generated'/frame['file']).read_bytes()
+  assert len(data)==frame['bytes']==368*448*2 and hashlib.sha256(data).hexdigest()==frame['sha256']
+  idx=add('chapter-cover::'+frame['file'],data)
+  cover_lines.append('{codec::Source::external('+str(idx)+'),'+str(len(data))+',368,448,false,nullptr,{},0,1},')
+ cover_lines+=['};']
+ (generated/'chapter-title-covers.inc').write_text('\n'.join(cover_lines)+'\n')
  binary=b'EWGI'+struct.pack('<III',1,len(entries),40)+b''.join(struct.pack('<II',e['id'],e['size'])+bytes.fromhex(e['sha256']) for e in entries)
  digest=hashlib.sha256(binary).hexdigest();(output/'graphics-index.bin').write_bytes(binary)
  manifest={'format':1,'index_sha256':digest,'index_size':len(binary),'entries':entries,'total_graphics_bytes':sum(e['size'] for e in entries),'distinct_blob_count':len({e['sha256'] for e in entries})}

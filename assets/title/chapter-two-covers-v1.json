@@ -1,0 +1,33 @@
+{
+  "tool": "built-in image_gen",
+  "status": "Integrated in SD0.1.143; startup follows current region and successful Chapter Two arrival reveals the matching cover",
+  "display_requirement": "Keep the Chapter One cover before traveling to Chapter Two. Reveal the matching boy-space or girl-undersea cover only after traveling there.",
+  "covers": [
+    {
+      "file": "earthwild-cover-chapter-2-boy-v1.png",
+      "route": "boy-space",
+      "monsters": [
+        "Crumbit",
+        "Lumenmoth",
+        "Orrastra"
+      ],
+      "prompt": "Create ONE finished portrait 4:5 game cover for EARTHWILD CHAPTER TWO, BOY SPACE ROUTE. Redesign reference1 (existing Chapter1 cover) as a new matching sequel cover. Preserve its beautiful detailed warm pixel-cluster illustration aesthetic, charming anime/chibi proportions, premium embossed gold EARTHWILD leaf-logo styling and highly readable typography. Exact text only: 'EARTHWILD' large across upper quarter and 'CHAPTER 2' on an elegant smaller dark teal gold-trimmed plaque directly below. No Chapter1 text. ONE human hero only: the brown-haired BOY from reference1, forest-green gold-trimmed adventurer coat, cream scarf, brown satchel and boots, recognizable face/outfit, joyful courageous exploration pose in front-center, fully visible. No girl. Feature the ACTUAL ChapterTwo monsters from supplied species sheets, each once, not atlas rows: Crumbit (reference2 first-row adult: adorable cream-faced gray meteor-armadillo, broad dark slate stone armor with amber mineral veins) prominently at lower left; Lumenmoth (reference3 first-row adult: golden lantern-winged moth, fluffy cream collar, huge warm eyes) hovering to boy's upper right; Orrastra (reference4 first-row adult: teal friendly tortoise bearing ornate brass observatory shell, telescope and armillary sphere) behind hero at right, clearly recognizable. Monsters are large expressive stars of the composition. Breathtaking new SPACE WORLD scenery: purple and midnight-blue starfield, giant softly luminous ringed planet, gold shooting stars, floating mossy meteor islands, crystal outcrops and a distant original brass-and-teal fantasy spacecraft above a circular ancient landing dais. Gorgeous depth, cosmic wonder, welcoming adventure, amber rim light against violet/teal atmosphere. This is a magical breathable alien world, no astronaut helmet required. Original game's fantasy tone, not generic hard-scifi. Coherent physical staging and feet supported by a rocky island, no arbitrary floating hero. Full-bleed illustration to all four edges, no border, no green gutters. Strong silhouettes, handcrafted pixel clusters throughout landscape and characters, no photorealism/3D/plastic/vector gradients. Keep text and important faces inside central80% width and away from outer8% corners for a rounded watch screen. Dense gorgeous backdrop but uncluttered hero/monster focal grouping. Not a sprite sheet, not a collage, no UI, no water scene, no unrelated Chapter1 monsters, no extra words or watermark.",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "4ca1b840ea8adde7a5c21cc802bb1be74a96cfe789ce012eae7807549b5e1f54"
+    },
+    {
+      "file": "earthwild-cover-chapter-2-girl-v1.png",
+      "route": "girl-undersea",
+      "monsters": [
+        "Bubblebun",
+        "Ribbonray",
+        "Thaloryn"
+      ],
+      "prompt": "Create ONE finished portrait 4:5 EARTHWILD CHAPTER TWO GIRL UNDERWATER ROUTE cover, a premium matching partner to reference1 (finished boy-space Chapter2cover). Reference1 controls exact overall cover finish, crisp detailed pixel clusters, scale of hero/monsters, composition, engraved gold EARTHWILD leaf logo and CHAPTER 2 plaque. Reference2 is original Chapter1 cover and controls GIRL's face/outfit ONLY. Exact text only: 'EARTHWILD' and 'CHAPTER 2', same gold/green logo/plaque treatment, same upper-quarter placement as reference1. No other wording. ONE human: recognizable brown-haired GIRL with braided sections, amber eyes, leaf hair ornament, forest-green/gold adventurer cape/dress over cream skirt, cream scarf, brown satchel and lace-up boots from reference2; front-center full-body adventurous, joyful, confidently greeting her new companions. No boy. Use ACTUAL new sea-route monsters from references, one each (not their whole sprite sheets): Bubblebun from reference3 first-row adult, a cute lavender-pink rabbit with long translucent pearl-bubble ears and bubble clusters on its back, cream belly, at lower left; Ribbonray from reference4 first-row adult, a smiling pale-mint cream-faced manta with enormous flowing coral-pink ribbon fins with pale gold leaf motifs, swimming upper right; Thaloryn from reference5 first-row adult, a charismatic deep-teal octopus captain with curled cream mustache, white-and-teal gold-anchor captain cap, round pearl-white spiral shell outlined in brass and large pearl studs, foreground right. Preserve their distinctive shapes and original colors, expressive faces. Epic UNDERSEA world behind: luminous turquoise/royal-blue depths, enormous ancient coral city with pearl-lit windows, coral-encrusted stone arch and a round landing platform, magenta sea fans, glowing aqua crystals, shimmering sunbeams filtering through surface, bubbles and tiny distant marine silhouettes, a small distinctive ORIGINAL brass-and-teal fantasy submarine with glowing round portholes left-middle in background. A faint glass habitat dome implies a magical breathable undersea outpost for the girl; no helmets/scuba suit, no aquarium framing. Foreground has a coherent mossy/coral stone ledge supporting her boots, Bubblebun and Thaloryn; Ribbonray floats naturally above. Strong emerald/turquoise/pink/pearl palette with warmgold lantern glints, rich layered depth, wonder and excitement, not frightening abyss. Distinct underwater scenery, NOT copied purple sky landscape, no planets/spacecraft, no Chapter1 monsters. Full-bleed art on all four edges, no border/gutters. Clean hero/monster silhouettes and readable logo at watch size, faces and typography in central80% width away from outer8% rounded-screen corners. Match original detailed illustrated pixel-art aesthetic consistently in characters, rocks, ship and backdrop, no photorealism/3D/vector finish. No watermark, no sprite-sheet rows, no duplicate characters.",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "c9c01bd34e2cbe6db687a0098ebd149a228bd51531782ca3867a29297444fbef"
+    }
+  ]
+}
