@@ -859,7 +859,7 @@ void curve_corner_button(lv_obj_t* target,int corner){
   lv_obj_add_event_cb(target,corner_button_event,LV_EVENT_HIT_TEST,reinterpret_cast<void*>(std::uintptr_t(corner+1)));
 }
 void star_badges(lv_obj_t *parent, unsigned count, int x, int y, int size = 12) {
-  for (unsigned i = 0; i < std::min(4u, count); ++i) {
+  for (unsigned i = 0; i < std::min(5u, count); ++i) {
     auto *star = lv_image_create(parent);
     safe_image_source(star, &icons[static_cast<int>(Icon::Star)].d);
     lv_image_set_scale(star, size * 256 / 16);

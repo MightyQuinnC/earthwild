@@ -5,7 +5,7 @@
 #include <cstdio>
 using namespace hearthwild;
 bool down=false;int px=0,py=0;
-void tap(lv_obj_t* target,bool label=false){lv_obj_update_layout(g.root);lv_area_t a;lv_obj_get_coords(target,&a);lv_obj_get_transformed_area(target,&a,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);px=(a.x1+a.x2)/2;py=label?a.y1+17:(a.y1+a.y2)/2;down=true;lv_tick_inc(40);lv_timer_handler();down=false;lv_tick_inc(40);lv_timer_handler();hw_ui_tick();}
+void tap(lv_obj_t* target,bool label=false){assert(target);lv_obj_update_layout(g.root);lv_area_t a;lv_obj_get_coords(target,&a);lv_obj_get_transformed_area(target,&a,LV_OBJ_POINT_TRANSFORM_FLAG_RECURSIVE);px=(a.x1+a.x2)/2;py=label?a.y1+17:(a.y1+a.y2)/2;down=true;lv_tick_inc(40);lv_timer_handler();down=false;lv_tick_inc(40);lv_timer_handler();hw_ui_tick();}
 void walk(){for(unsigned n=0;n<80&&(g.pathCursor<g.pathCount||g.arrival!=Context::Arrival::None);++n){lv_tick_inc(100);hw_ui_tick();lv_timer_handler();}render();assert(g.pathCount==g.pathCursor);}
 void shot(lv_display_t* d,const std::vector<unsigned char>& pixels,int town,const char* side){lv_refr_now(d);char path[90];std::snprintf(path,sizeof(path),"/tmp/ew180-%d-%s.bgra",town,side);auto* f=std::fopen(path,"wb");assert(f);std::fwrite(pixels.data(),1,pixels.size(),f);std::fclose(f);}
 bool has(lv_obj_t* o,const char* value){if(lv_obj_check_type(o,&lv_label_class)&&std::strstr(lv_label_get_text(o),value))return true;for(unsigned n=0;n<lv_obj_get_child_count(o);++n)if(has(lv_obj_get_child(o,n),value))return true;return false;}
