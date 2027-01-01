@@ -30,9 +30,11 @@ void chapter_search_button(){
  if(!g.s->chapter.repairAccepted)return;
  for(unsigned i=0;i<3;++i){const auto& part=chapterPart(chapter_branch(),i);if(!(g.s->chapter.partsFound&(1u<<i))&&g.s->world.x==part.x&&g.s->world.y==part.y){button(g.scene,"Search",86,SCENE_H-70,196,54,Command::ChapterAction,unsigned(ChapterOp::SearchPart),i);return;}}
 }
-void chapter_prop(lv_obj_t* parent,unsigned kind,int x,int y,int size,Command cmd,int a=0,int b=0){
- auto* target=box(parent,x,y,size,size,0);lv_obj_set_style_bg_opa(target,LV_OPA_TRANSP,0);lv_obj_add_flag(target,LV_OBJ_FLAG_CLICKABLE);bind(target,cmd,a,b);
- const auto* source=kind==1&&!chapter_magic()?art::town_building(15):art::chapterTwoProp(g.s->chapter.region,kind);if(source)landscape_picture(target,source,0,0,size);else tile(target,"town",kind==1?15:kind==2?11:kind==3?14:1,0,0,size);
+lv_obj_t* chapter_prop(lv_obj_t* parent,unsigned kind,int x,int y,int size,Command cmd,int a=0,int b=0,unsigned state=0,const char* caption=nullptr){
+ auto* target=box(parent,x,y,size,size+(caption?20:0),0);lv_obj_set_style_bg_opa(target,LV_OPA_TRANSP,0);lv_obj_add_flag(target,LV_OBJ_FLAG_CLICKABLE);bind(target,cmd,a,b);
+ const auto* source=kind==1&&!chapter_magic()?art::town_building(15):art::chapterTwoProp(g.s->chapter.region,kind,state);if(source)landscape_picture(target,source,0,0,size);else tile(target,"town",kind==4?(g.s->chapter.region==1?12:13):kind==1?15:kind==2?11:kind==3?14:1,0,0,size);
+ if(caption){const unsigned first=lv_obj_get_child_count(target);hud_label(target,caption,0,size+1,size,LV_TEXT_ALIGN_CENTER);for(unsigned i=first;i<lv_obj_get_child_count(target);++i)lv_obj_set_style_text_font(lv_obj_get_child(target,i),&lv_font_montserrat_14,0);}
+ return target;
 }
 void draw_chapter_scene(){
  const unsigned region=g.s->chapter.region,zone=chapterZone(g.s->world.x,g.s->world.y);const bool base=chapterAtBase(*g.s);const unsigned area=chapterAreaAt(*g.s,g.s->world.x,g.s->world.y);
@@ -41,10 +43,13 @@ void draw_chapter_scene(){
  if(image)landscape_picture(g.scene,image,0,0,W,ambient.tint);else{scenery(g.scene,SCENE_H);for(unsigned n=0;n<18;++n)box(g.scene,(n*71)%W,40+(n*37)%190,3,3,region==1?0xb8c4ec:0x71cbd2);}
  if(base){
   hud_label(g.scene,region==1?"Wayfarer Landing":"Lanternwake Landing",18,34,332,LV_TEXT_ALIGN_CENTER);
-  chapter_prop(g.scene,0,132,94,104,Command::ChapterOpen,2);hud_label(g.scene,"Landing shelter",116,198,136,LV_TEXT_ALIGN_CENTER);
-  chapter_prop(g.scene,1,22,158,86,Command::ChapterOpen,3);hud_label(g.scene,"Stable",18,246,96,LV_TEXT_ALIGN_CENTER);
-  if(chapter_magic()){chapter_prop(g.scene,2,258,158,86,Command::ChapterOpen,4);hud_label(g.scene,"Nursery",254,246,96,LV_TEXT_ALIGN_CENTER);}
-  for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto i=g.s->party[slot];auto* pet=companion_picture(g.scene,i,118+slot*48,246,44);track_pet(pet,i);lv_obj_add_flag(pet,LV_OBJ_FLAG_CLICKABLE);bind(pet,Command::PetTap,i);}
+  // The restored vessel stays visibly parked at the fixed landing. Its whole
+  // sprite and caption form one boarding target, clear of the local services.
+  chapter_prop(g.scene,4,176,64,136,Command::ChapterBoard,1,0,2,region==1?"Wayfarer":"Lanternwake");
+  chapter_prop(g.scene,0,26,78,96,Command::ChapterOpen,2,0,0,"Shelter");
+  chapter_prop(g.scene,1,24,228,64,Command::ChapterOpen,3,0,0,"Stable");
+  if(chapter_magic())chapter_prop(g.scene,2,280,228,64,Command::ChapterOpen,4,0,0,"Nursery");
+  for(unsigned slot=0;slot<g.s->partyCount;++slot){const auto i=g.s->party[slot];auto* pet=companion_picture(g.scene,i,118+slot*48,248,44);track_pet(pet,i);lv_obj_add_flag(pet,LV_OBJ_FLAG_CLICKABLE);bind(pet,Command::PetTap,i);}
  }else if(area<5){
   hud_label(g.scene,chapterArea(chapter_branch(),area).name,16,34,336,LV_TEXT_ALIGN_CENTER);
   const unsigned npc=region==1?(area==0?0:area==1?1:area==3?2:0):(area==1?5:area==2?6:area==3?4:3);

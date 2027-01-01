@@ -1,6 +1,6 @@
 # EarthWild
 
-SD firmware **0.1.136** adds Chapter Two: the boy’s Wayfarer voyage to the moon and the girl’s Lanternwake voyage beneath the sea. Each route has three map-based ship repairs, five connected regions, 18 new species and a catchable four-star final guardian. A shared five-star species requires qualified cross-route Link breeding. Existing monsters, ancestry, saves, settings, Wi-Fi and Chapter One exploration migrate without resetting. The card-free OTA stays at **0.1.113**. See [the release verification](docs/audits/0.1.136-chapter-two.md).
+SD firmware **0.1.137** includes Chapter Two: the boy’s Wayfarer voyage to the moon and the girl’s Lanternwake voyage beneath the sea. Each route has three map-based ship repairs, five connected regions, 18 new species and a catchable four-star final guardian. A shared five-star species requires qualified cross-route Link breeding. Existing monsters, ancestry, saves, settings, Wi-Fi and Chapter One exploration migrate without resetting. The card-free OTA stays at **0.1.113**. The restored ship is visible and tappable at the landing base for return travel. See [the Chapter Two verification](docs/audits/0.1.136-chapter-two.md) and [the landing fix](docs/audits/0.1.137-landing.md).
 
 [One-page Quick Start & Controls (PDF)](docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf) — printable US Letter sheet with current-game screenshots. [Quick-start maintenance](docs/quick-start/README.md).
 
