@@ -34,6 +34,10 @@ int main() {
   hw_ui_init(&state, hooks);
   render();
   assert(g.panel == Panel::None && g.displayAwake);
+  lv_obj_update_layout(g.root);lv_obj_t* hintA=nullptr;lv_obj_t* hintB=nullptr;
+  for(unsigned i=0;i<lv_obj_get_child_count(g.root);++i){auto* o=lv_obj_get_child(g.root,i);if(lv_obj_get_width(o)!=16||lv_obj_get_height(o)!=30)continue;assert(!lv_obj_has_flag(o,LV_OBJ_FLAG_CLICKABLE));for(unsigned j=0;j<lv_obj_get_child_count(o);++j){auto* l=lv_obj_get_child(o,j);if(!lv_obj_check_type(l,&lv_label_class))continue;assert(!lv_obj_has_flag(l,LV_OBJ_FLAG_CLICKABLE));if(!std::strcmp(lv_label_get_text(l),"A"))hintA=o;if(!std::strcmp(lv_label_get_text(l),"B"))hintB=o;}}
+  assert(hintA&&hintB&&lv_obj_get_y(hintB)-lv_obj_get_y(hintA)>=180);
+  assert(lv_obj_get_y(hintA)<H/3&&lv_obj_get_y(hintB)>2*H/3&&lv_obj_get_y(hintB)+30<BOTTOM);
   const auto unchanged = [&]() {
     assert(!std::memcmp(&state, &original, sizeof(state)));
     assert(!sideDispatched && !sideHaptics);

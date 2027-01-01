@@ -1159,7 +1159,7 @@ void refresh_watch_face();
 bool showcase_command(Command,int,int);
 bool showcase_available();
 void draw_side_tabs(){
-  for(unsigned i=0;i<2;++i){auto* tab=box(g.root,W-16,146+98*i,16,30,Ink,4);lv_obj_set_style_border_width(tab,1,0);lv_obj_set_style_border_color(tab,lv_color_hex(0x7a9a83),0);auto* glyph=label(tab,i?"B":"A",0,6,16,Cream);lv_obj_set_style_text_font(glyph,&lv_font_montserrat_14,0);lv_obj_set_style_text_align(glyph,LV_TEXT_ALIGN_CENTER,0);lv_obj_remove_flag(tab,LV_OBJ_FLAG_CLICKABLE);lv_obj_remove_flag(glyph,LV_OBJ_FLAG_CLICKABLE);}
+  for(unsigned i=0;i<2;++i){auto* tab=box(g.root,W-16,i?302:120,16,30,Ink,4);lv_obj_set_style_border_width(tab,1,0);lv_obj_set_style_border_color(tab,lv_color_hex(0x7a9a83),0);auto* glyph=label(tab,i?"B":"A",0,6,16,Cream);lv_obj_set_style_text_font(glyph,&lv_font_montserrat_14,0);lv_obj_set_style_text_align(glyph,LV_TEXT_ALIGN_CENTER,0);lv_obj_remove_flag(tab,LV_OBJ_FLAG_CLICKABLE);lv_obj_remove_flag(glyph,LV_OBJ_FLAG_CLICKABLE);}
 }
 void draw_bars() {
   auto *top = box(g.root, 0, 0, W, TOP, Ink);g.headerBar=top;

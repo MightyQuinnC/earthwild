@@ -69,5 +69,5 @@ bool network_prepare_deep_sleep();
 bool network_prepare_graphics(bool automatic=false);
 // Opportunistic card repair: only already-enabled, connected Wi-Fi; never pauses play.
 bool network_repair_graphics();
-constexpr std::uint32_t kReleaseBuild=138;
+constexpr std::uint32_t kReleaseBuild=139;
 }
