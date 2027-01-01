@@ -1,0 +1,74 @@
+{
+  "version": "0.1.138",
+  "verified_at_utc": "2027-01-01T06:05:11.177000+00:00",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "signed_manifest_verified": true,
+  "release_matches_packaged": true,
+  "firmware_bytes": 6219856,
+  "firmware_sha256": "c188504cf8bf5608f9eb10df39ecd8df26f3131421729786d9fac5385c8558e5",
+  "embedded_image_verified": true,
+  "both_artwork_indexes_verified": true,
+  "builtin113_unchanged": true,
+  "no_hardware_installation": true,
+  "source_commit": "b56e9a44679ffdb9fddabcb0a3d54bf1bda98a2e",
+  "guide_commit": "97f8d80c789a9cd15805c2083a3e01097ea6e428",
+  "storage": "sd",
+  "board": "waveshare-esp32-s3-touch-amoled-2.06",
+  "ota_site": {
+    "source_commit": "ef52df824b96804a6d434e3100a5a0e0da21d0fc",
+    "saved_version": "appgprj_6b1c3f7090288191ba89fa51a4da9f67~appgver_66ead6264724819182208564d17b9330",
+    "deployment_id": "appgdep_6b3741f250bc81919e08c9e14fe960c1",
+    "status": "succeeded"
+  },
+  "firmware_host": {
+    "source_commit": "2335923e663140c913a4f63216a42492ec78cefa",
+    "saved_version": "appgprj_6b3722e4ee148191b2e9579c4a7dea8f~appgver_470d7ea9cd348191a6532036ba7540af",
+    "deployment_id": "appgdep_6b3741d4d66481919a8199022ad6c1ec",
+    "status": "succeeded",
+    "url": "https://earthwild-chapter-two-art.blond-ibex-8586.chatgpt.site/firmware/hearthwild-0.1.138-sd.bin"
+  },
+  "save_layout_changed": false,
+  "save_bank_changed": false,
+  "profile_layout_changed": false,
+  "partition_table_changed": false,
+  "gameplay_balance_changed": false,
+  "graphics_index_unchanged": "fc192ad16860531475bf224ad84764d2d2e508c45458b9c2b0d641db8523f6ab",
+  "new_artwork_bytes": 0,
+  "accessory_editor_enabled": false,
+  "qualification": {
+    "native": "PASS final ESP-IDF5.5.5 ESP32-S3 SD application, diagnostics OFF, image and partition size checks",
+    "wasm": "PASS Emscripten7.0.5 /439 sources; phone website not deployed",
+    "host": "PASS complete host suite, including save/migration/archive/Link/combat/SD and current voice tests; final dark-wake intent checks also passed",
+    "panels": 84,
+    "visible_actions": 678,
+    "geometry_issues": 0,
+    "landing": "PASS SD/fallback, both top-center pads, eight layouts,16 sprite/caption taps,3pets and offline voyages",
+    "showcase": "PASS SD-independent real pointer/queued swipes at368x448 and410x502, disabled accessories, event/battle priority, visible-pet Talk query and zero State/order/care mutations",
+    "calendar": "PASS10000 ticks and100 redraws with zero extra provider reads; minute refresh, one-second failure retry, leap dates and held-touch deferral",
+    "boosts": "PASS SD/fallback compact icons/no scene counters, one-page4rows, live step patches without redraw, expired grey/unseen hidden, transformed target protection, physical B and read-only State",
+    "voice": "PASS1000 capture lifecycles,10000 gestures, actual main intent policy, dark wake/continued hold,1999/2000/2005ms release boundaries, no phantom capture;60ms tones peak2399 with balanced polarity/DC and no clipping; checked haptic fallback",
+    "guides": "PASS32-page strategy guide, refreshed three town/map figures, one-page Letter quick start and three current screenshots; checksums/fingerprints and visual review"
+  },
+  "source_sha256": {
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "aa814198b93822e974f020d8b0eca4a933df1ce50bc846f70919d6e173ca1ffe",
+    "hardware/esp32/firmware/ui/boost_hud.inc": "66dd2b2b54db2c76af994e260c9366e23edc8c545fad780eef8ef7e106037687",
+    "hardware/esp32/firmware/ui/companion_showcase.inc": "a59243c2b47f6ac5faccabb4915606adb250c1cbbf2e05bd34c0d7ecffd4bc87",
+    "hardware/esp32/firmware/runtime/audio.cpp": "3a9735c608752f22a09795516b4cac9ae4009b3a4c7d4f2325917f741229470d",
+    "hardware/esp32/firmware/main/app_main.cpp": "eebb1349f22fbd448c286e96d0e449f1983ebadff9ef2aebe18b63570126d6f9"
+  },
+  "hardware_tested": false,
+  "remaining_limits": [
+    "Physical speaker audibility and vibration feel unverified",
+    "No physical watch installation or battery-endurance test performed"
+  ],
+  "publication_note": "An immediate postpublish check caught briefly mixed manifest/release metadata during propagation. Final anonymous checks verify both0.1.138 records, signature, image/hash and unchanged Built-in113.",
+  "evidence": [
+    "owner-local output/hearthwild/landing-138/host.log",
+    "owner-local output/hearthwild/landing-138/native-final.log",
+    "owner-local output/hearthwild/landing-138/wasm.log",
+    "owner-local output/hearthwild/landing-138/live-validation.json",
+    "owner-local output/hearthwild/voice-cue-repair/validation.json",
+    "owner-local output/hearthwild/boost-hud-138/validation.json",
+    "owner-local output/hearthwild/landing-138/validation.json"
+  ]
+}
