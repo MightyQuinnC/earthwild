@@ -1,8 +1,8 @@
 # EarthWild
 
-**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.147 SD first-install package](releases/EarthWild-0.1.147-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
+**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.148 SD first-install package](releases/EarthWild-0.1.148-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
 
-SD firmware **0.1.147** shows the complete battle XP calculation—for example, **25 XP x2 = 50 XP**—with gold on a separate line. The multiplier is captured when XP is awarded; it remains correct through later boost expiry. Party XP sharing, existing levels, monsters, inventory and saves are retained. [Release notes](releases/earthwild-0.1.147-notes.md).
+SD firmware **0.1.148** shows the complete battle XP calculation—for example, **30 XP x2 = 60 XP**—with gold on a separate line. The multiplier is captured when XP is awarded; it remains correct through later boost expiry. Breeding growth is applied once before the 2x bonus; level-cap limits are shown separately. Party XP sharing, existing levels, monsters, inventory and saves are retained. [Release notes](releases/earthwild-0.1.148-notes.md).
 
 The previous map update adds the tracking traveler’s clean square-tile style to the world map, discovered landmark markers to his destination picker, and a restored Chapter One desert with ship components for both hero routes. Existing zoom, panning, direction, waypoints and exploration are preserved. See the [map and desert verification](docs/audits/0.1.140-maps-and-desert.md).
 

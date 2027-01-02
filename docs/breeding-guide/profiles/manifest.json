@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.1.147",
+  "version": "0.1.148",
   "size_pixels": [
     96,
     96
@@ -11,14 +11,14 @@
   "renderer": "Production SD/LVGL picture(); same helper and silhouette parameters as draw_book()/draw_dex_entry().",
   "grey_recolor": "#536161,LV_OPA_COVER",
   "classification": "23 breeding-only grey;37 catchable color including guardians and Silverdrop. IDs independently checked against encounters/guardian actions.",
-  "source_commit": "eb8921d2030c699cfb9ff2a466310283e5c072e4",
+  "source_commit": "edb95cc95cbc5759c8e4f301ab4793c19aec875c",
   "source_sha256": {
-    "hardware/esp32/firmware/core/hearthwild.cpp": "9a8c48fb49815eb8dfb07f54fc841a5bce8af1efa6db67f565d30a5cd98d869e",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "9d5e7190a62c5cf3a2966095b9ff1ef9a1cbeefabfe9aa63dba9ee3937995ac7",
+    "hardware/esp32/firmware/core/hearthwild.cpp": "385cfda27fc421e26d23aa0a21777073a6689928bb49bd806e86db6ad0ff0be9",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "d046e521860acdd9ecfb490662caab89884574f249fc898e0b8d1fc434158838",
     "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json": "3c1acaa55c8d9ed6135c5c6b0919ee5447ac67984fd7510528d86b42dd683fc0",
     "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "861c52ad4d6d008eb8fdfa2e7062bb6d016f8b3e378191f9a62be0d38aa46c8b"
   },
-  "ui_sources_sha256": "3e3d77465f2d52d083990911b610cb3d289bafd8791c03425d98b61fabaacc5f",
+  "ui_sources_sha256": "53788bc5f5e279b80e6eb5e7473ea46945f55fbd7ad73106b799c2070faaab81",
   "profiles": [
     {
       "id": 0,

@@ -1,0 +1,71 @@
+{
+  "version": "0.1.148",
+  "production_source_commit": "edb95cc",
+  "firmware_bytes": 6231824,
+  "firmware_sha256": "5fb924445906924adff17e75cc6b4c917512ec15dfe985d5ab2b63c7b6932aed",
+  "reward_formula": "30 XP x2 = 60 XP",
+  "base_is_actual_earned_party_xp_after_growth": true,
+  "bonus_does_not_reapply_breeding_growth": true,
+  "transaction_snapshot_survives_later_expiry_or_activation": true,
+  "ui_scenarios": 252,
+  "layouts": [
+    [
+      410,
+      502
+    ],
+    [
+      368,
+      448
+    ]
+  ],
+  "parties": [
+    1,
+    2,
+    3
+  ],
+  "breeding_growth_modifiers_percent": [
+    0,
+    20,
+    150
+  ],
+  "battles": [
+    "normal",
+    "guardian",
+    "Silverdrop",
+    "arena75",
+    "arena150",
+    "arena250",
+    "guardian rematch"
+  ],
+  "exact_awarded_party_totals": true,
+  "level100_cap_applied_amount_checked": true,
+  "four_tile1200step_bred_party_and_stable_double_xp_checked": true,
+  "no_duplicate_awards": true,
+  "post_battle_page_order_and_expiry_passed": true,
+  "core_checks": 12081,
+  "catalog_checks": 5324,
+  "calendar_lineage_growth_duel_travel_passed": true,
+  "party_xp_regressions_passed": true,
+  "native_and_wasm_builds_passed": true,
+  "guide_pages": [
+    1,
+    33,
+    13
+  ],
+  "all_guide_checkers_passed": true,
+  "visually_reviewed": [
+    "410px rewards",
+    "368px rewards",
+    "quick start",
+    "strategy page19",
+    "all13 breeding pages"
+  ],
+  "State_bytes": 15408,
+  "Monster_bytes": 128,
+  "persistent_save_profile_family_partition_layouts_unchanged": true,
+  "past_levels_and_xp_not_removed": true,
+  "artwork_pack_unchanged": true,
+  "full_artwork_index_sha256": "861c52ad4d6d008eb8fdfa2e7062bb6d016f8b3e378191f9a62be0d38aa46c8b",
+  "physical_watch_tested": false,
+  "hardware_installation_performed": false
+}
