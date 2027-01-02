@@ -6,7 +6,7 @@ TRAVEL = [
  ('Surf','Crosses open water. Example: Abacrab; useful for the southern sea.'),
  ('Climb','Crosses rocky mountains and the Copperbell approach. Example: Abacrab.'),
  ('Dune','Crosses the northern dunes (x1-3, y1-2). Needed for each route\'s second ship part; Wickwyrm knows it.'),
- ('Mire','Crosses toxic ground, including the northwestern Silverdrop area. Example: Abacrab.')
+ ('Toxic Walk','Crosses toxic ground, including the northwestern Silverdrop area. Example: Abacrab.')
 ]
 PASSIVE_EFFECTS = [
  'Maximum HP +10%; incoming physical damage -10%, before minimum-hit limits.',
@@ -16,7 +16,8 @@ PASSIVE_EFFECTS = [
  'Defense +10%; poison loses 5% maximum HP per turn instead of 8%.',
  'Attack +10%; physical attacks and physical skills gain another +10% power.',
  'Maximum MP +15%.',
- 'Attack and Magic +5%; one extra turn of repeat-sleep resistance in Link PvP.'
+ 'Attack and Magic +5%; one extra turn of repeat-sleep resistance in Link PvP.',
+ 'Normal wild wins grant +10% gold, rounded down. Living awake party only; no stacking or guardian, arena or PvP bonus.'
 ]
 
 
@@ -54,7 +55,7 @@ def skill_reference():
     travel=[]
     for expr in expressions:
         tokens=expr.split('|');assert set(tokens)<={'0','surf','climb','dune','mire'}
-        travel.append([token.title() for token in tokens if token!='0'])
-    assert len(pets)==len(natural)==len(traits)==len(travel)==59
-    assert len(spells)==31 and len(passives)==8
+        travel.append(['Toxic Walk' if token=='mire' else token.title() for token in tokens if token!='0'])
+    assert len(pets)==len(natural)==len(traits)==len(travel)==60
+    assert len(spells)==31 and len(passives)==9
     return dict(spells=spells,passives=passives,travel=TRAVEL,natural_spells=natural,natural_passives=traits,travel_by_species=travel)

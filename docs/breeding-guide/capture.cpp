@@ -35,5 +35,5 @@ int main(int argc, char** argv) {
     std::fprintf(metadata, "  {\"id\":%u,\"dex_number\":%u,\"species_id\":\"%s\",\"name\":\"%s\",\"stars\":%u,\"breed_only\":%s}%s\n", species, species + 1, kSpecies[species].id, kSpecies[species].name, unsigned(speciesStars(species)), kSpecies[species].breedOnly ? "true" : "false", species + 1 == kSpeciesCount ? "" : ",");
   }
   std::fputs("]\n", metadata); std::fclose(metadata);
-  puts("PASS 59 Adult normal-pose color and actual Dex grey profiles, plus Nythera female; no player state or hardware accessed.");
+  puts("PASS 60 Adult normal-pose color and actual Dex grey profiles, plus Nythera female; no player state or hardware accessed.");
 }

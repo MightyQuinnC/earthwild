@@ -10,8 +10,8 @@ def render_skill_pages(ctx, data):
         text(45,top-19,name,10,True);assert para(143,top-5,423,effect,9.3,11.5)<=24
     text(44,430,'COMBAT PASSIVES',10,True);text(225,430,'Two per monster; active automatically.',8.8,color=muted)
     for j,p in enumerate(data['passives']):
-        top=420-j*31;C.setFillColor(pale if j%2==0 else HexColor('#f7f8f1'));C.roundRect(34,top-29,544,27,4,fill=1,stroke=0)
-        text(45,top-17,p['name'],9.2,True);assert para(143,top-4,423,p['effect'],9,11)<=22
+        top=420-j*27;C.setFillColor(pale if j%2==0 else HexColor('#f7f8f1'));C.roundRect(34,top-26,544,24,4,fill=1,stroke=0)
+        text(45,top-16,p['name'],9.2,True);assert para(143,top-4,423,p['effect'],9,11)<=22
     note(158,'<b>Travel:</b> the carrier must be awake, living and in your party. Any growth stage works. Restricted terrain automatically uses a capable carrier; Care / Ride sets your preferred mount. Travel abilities belong to the species, not inherited combat traits.<br/><b>Coalcoat 2x:</b> while mounted, 300 steps per tile becomes 150. Boost charges still count physical steps.<br/><b>Mindlink:</b> a story lesson from a bred adult Hushmallow helps Neri build the Link; it is not an equipped combat spell.<br/><b>Trait bonuses:</b> values are rounded; owned monster stat bars still cap at 100.',111)
     C.showPage()
 
@@ -28,7 +28,7 @@ def render_skill_pages(ctx, data):
                  '<b>Memory:</b> replacing or storing a spell never deletes it. Inherited first-tier spells unlock from Baby Lv 1; others require their minimum level and growth stage. <b>S = signature:</b> it does not inherit. Nythera inherits only spells rated 3 stars or higher. PvP applies damage, healing and shield caps.')
         note(87,message,54);C.showPage()
 
-    groups=[(11,'Monster skills / Chapter One',range(22),24),(12,'Monster skills / moon route',range(22,40),28),(13,'Monster skills / sea and shared',range(40,59),26.5)]
+    groups=[(11,'Monster skills / Chapter One',list(range(22))+[59],23),(12,'Monster skills / moon route',range(22,40),28),(13,'Monster skills / sea and shared',range(40,59),26.5)]
     for page,title,ids,step in groups:
         header(title,'Default species plans for breeding decisions. Your companion may have different inherited memories or a replacement passive. Travel is separate from the two combat passives.',page,[(100,'MONSTER'),(261,'NATURAL SPELL PLAN'),(419,'NATURAL PASSIVES'),(531,'TRAVEL')])
         for j,i in enumerate(ids):

@@ -103,10 +103,10 @@ C.showPage()
 
 header('Where to find / Chapter One','Coordinates are (x,y), exactly as shown in the game: north lowers y; east raises x. Search outside town. These are useful search spots, not guaranteed encounters.',6,[(130,'MONSTER'),(388,'WHERE TO LOOK')])
 for j,(i,where) in enumerate(C1):
-    top=622-j*43;C.setFillColor(PALE if j%2==0 else HexColor('#f7f8f1'));C.roundRect(34,top-41,544,39,4,fill=1,stroke=0)
+    top=622-j*39;C.setFillColor(PALE if j%2==0 else HexColor('#f7f8f1'));C.roundRect(34,top-37,544,35,4,fill=1,stroke=0)
     draw_portrait(i,43,top-35,30);text(84,top-18,PETS[i]['name'],10,True);stars(132,top-30,PETS[i]['stars'])
     assert para(233,top-5,333,where,9,11)<=33
-note(182,'<b>Encounter times:</b> morning 06:00-09:59; day 10:00-19:59; dusk/night 20:00-05:59 (your configured local clock).<br/><b>Local breeder:</b> Iona, human side of Mossmarket (2,7), after Mallow and Ticktock.<br/><b>Nursery:</b> Hearth stable (4,4) or Mossmarket breeder. <b>Egg blessing:</b> Mossmarket prayer shrine, human side.<br/><b>Link workshop:</b> Neri in Copperbell (7,4). A bred adult Hushmallow teaches Mindlink before the device is built.<br/><b>Access:</b> Abacrab is a catchable Surf / Climb / Mire carrier; find one on the dry shore first.',137)
+note(176,'<b>Encounter times:</b> morning 06:00-09:59; day 10:00-19:59; dusk/night 20:00-05:59 (your configured local clock).<br/><b>Local breeder:</b> Iona, human side of Mossmarket (2,7), after Mallow and Ticktock.<br/><b>Nursery:</b> Hearth stable (4,4) or Mossmarket breeder. <b>Egg blessing:</b> Mossmarket prayer shrine, human side.<br/><b>Link workshop:</b> Neri in Copperbell (7,4). A bred adult Hushmallow teaches Mindlink before the device is built.<br/><b>Access:</b> Abacrab is a catchable Surf / Climb / Toxic Walk carrier; find one on the dry shore first.',137)
 C.showPage()
 
 header('Where to find / Chapter Two','Each voyage has a separate map. These wild pools work at every time of day. Finish each area to open the next; look on the surrounding trails, not inside a town.',7,[(163,'MOON / BOY ROUTE'),(445,'SEA / GIRL ROUTE')])
@@ -139,7 +139,7 @@ for r in RECIPES+RARE+[(38,56,58),(0,0,21)]:
 for p in PETS:
     if not p['breed_only']:assert p['name'] in all_text
 chapter_two_portraits={p['id'] for p in DRAWN_PORTRAITS if p['page']==7}
-expected_chapter_two={p['id'] for p in PETS if p['id']>=22 and not p['breed_only']}
+expected_chapter_two={p['id'] for p in PETS if 22<=p['id']<59 and not p['breed_only']}
 assert chapter_two_portraits==expected_chapter_two
 # Inspect the PDF itself, not merely the available input files or names.
 assert len(reader.pages[6].images)==len(expected_chapter_two)
@@ -147,10 +147,10 @@ assert all(p['mode']=='color' for p in DRAWN_PORTRAITS if p['page']==7)
 assert {p['id'] for p in DRAWN_PORTRAITS}==set(range(len(PETS)))
 for skill in SKILLS['spells']+SKILLS['passives']:
     assert skill['name'] in all_text
-for page,ids in [(11,set(range(22))),(12,set(range(22,40))),(13,set(range(40,59)))]:
+for page,ids in [(11,set(range(22))|{59}),(12,set(range(22,40))),(13,set(range(40,59)))]:
     assert {p['id'] for p in DRAWN_PORTRAITS if p['page']==page}==ids
 preview=HERE/'.preview';preview.mkdir(exist_ok=True)
 doc=pdfium.PdfDocument(PDF)
 for j,p in enumerate(doc):p.render(scale=1.5).to_pil().save(preview/f'page-{j+1}.png')
 record=dict(version=VERSION,pages=GUIDE_PAGES,page_points=[612,792],ordinary_chapter_one_recipes=RECIPES[:-1],chapter_two_recipes=RARE,special_recipes=[s[0] for s in SPECIALS],portrait_choices=CHOICES,drawn_portraits=DRAWN_PORTRAITS,skills=SKILLS,chapter_two_location_embedded_images=len(reader.pages[6].images),locations_chapter_one=C1,locations_chapter_two=CHAPTER_LOCATIONS,inputs_sha256=current_inputs(),pdf_sha256=hashlib.sha256(PDF.read_bytes()).hexdigest(),no_player_data_accessed=True)
-RECORD.write_text(json.dumps(record,indent=2)+'\n');print(PDF);print('PASS 13 Letter pages, breeding/locations/skill definitions and all59 natural loadouts; all pages rendered for review.')
+RECORD.write_text(json.dumps(record,indent=2)+'\n');print(PDF);print('PASS 13 Letter pages, breeding/locations/skill definitions and all60 natural loadouts; all pages rendered for review.')

@@ -1,16 +1,16 @@
 {
   "method": "Production SD/LVGL picture(); same helper and silhouette parameters as draw_book()/draw_dex_entry().",
-  "input": "Current verified native1381-entry SD pack; no PNG masters modified.",
-  "output": "120 transparent96x96 RGBA frames:59species color/grey plus Nythera female color/grey. PIL only converts BGRA framebuffers to PNG; no repaint/recolor/masking/resampling.",
+  "input": "Current verified native1402-entry SD pack; no PNG masters modified.",
+  "output": "122 transparent96x96 RGBA frames:60species color/grey plus Nythera female color/grey. PIL only converts BGRA framebuffers to PNG; no repaint/recolor/masking/resampling.",
   "no_player_data": true,
   "no_hardware_access": true,
-  "source_commit": "dbc65dacc9da5f85f7caef70a6a8cebf8776195a",
+  "source_commit": "54cca5fbc44884be804aeb9db79d1e4b5d57aef0",
   "source_sha256": {
-    "hardware/esp32/firmware/core/hearthwild.cpp": "f6895faf7eeccb9a03d5de70d034786c5669d5775c66ba0bbb84f0f4f07f6414",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "a4917b75b29cb0a2e8f926a9b41a320b8eaffa493cc2bf7c39894c5dc429daee",
-    "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json": "efeca9d3f85d2e0379b0cfbe31f6925a0dbcbef8e9e565ca5f22661e5026a1f8",
-    "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "f47b82a7ed85bd9e2b173ae038c60d808b78c8eba4cbbd248e8a6deee4e7457f"
+    "hardware/esp32/firmware/core/hearthwild.cpp": "914bc749e1b5b4558fc21e3b1515056984b41e0eca6312f0f32a5c576a0e13e4",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "2b29c5233d2e08f86d3f60f81f348f7b35ce6e8382dcdc5e84136d4f37e321ae",
+    "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json": "3c1acaa55c8d9ed6135c5c6b0919ee5447ac67984fd7510528d86b42dd683fc0",
+    "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "861c52ad4d6d008eb8fdfa2e7062bb6d016f8b3e378191f9a62be0d38aa46c8b"
   },
-  "capture_cpp_sha256": "6ae7886f8edb9303b47c4c5e10c16f0a92ee2485da7440339f44fd03fb7dd9fe",
+  "capture_cpp_sha256": "6c249a9799552478b6424403c2be667cee215c3e29e7d4c66ef6724edc404d14",
   "transparent_alpha_equal": true
 }

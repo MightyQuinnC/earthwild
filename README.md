@@ -1,8 +1,8 @@
 # EarthWild
 
-**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.145 SD first-install package](releases/EarthWild-0.1.145-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
+**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.146 SD first-install package](releases/EarthWild-0.1.146-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
 
-SD firmware **0.1.145** splits battle and walking XP across the carried party, letting solo companions train faster. XP boosts and the separate 10% stable allowance remain active. Current levels, monsters and saves are retained.
+SD firmware **0.1.146** marks blocked revealed map tiles with X, renames the toxic travel ability Toxic Walk, gives Talk clear electronic ready/release beeps, adds the desert scorpion Sandsting, and restores toxic-ground scenery with background image recovery. Each of the six random travelers now has a 3% chance per encounter. Pickpocket adds 10% normal wild-battle gold; XP Incense and XP Dust replace the old Tea/Biscuit names without changing existing stock. Shared party XP and all current monsters and saves are retained.
 
 The previous map update adds the tracking traveler’s clean square-tile style to the world map, discovered landmark markers to his destination picker, and a restored Chapter One desert with ship components for both hero routes. Existing zoom, panning, direction, waypoints and exploration are preserved. See the [map and desert verification](docs/audits/0.1.140-maps-and-desert.md).
 
@@ -22,7 +22,7 @@ The watch firmware and browser adapter share the C++17 game core and LVGL interf
 
 Start at home, meet and name your slime, and follow the search for Gondwanaland. Pip lives inside Hearth. The three neighboring towns have separated human and monster districts, distinct guardians and stories, and shared rebuilding goals. Successful breeding and the permanent Link open the hero’s ship-restoration project.
 
-The current game includes 22 species, 15 special breeding formulas, an Adult Lv 30 starter, mixed-age wild encounters, a three-monster party, care games, cooking, exploration, town requests and the northern arena. Monsters grow from Baby through Young to Adult and can reach level 100. Each species has two passive skills. Monsters remember learned and inherited spells and equip three unlocked spells from the 31-spell catalog; changing the equipped set does not discard remembered spells.
+Chapter One includes 23 species, 15 special breeding formulas, an Adult Lv 30 starter, mixed-age wild encounters, a three-monster party, care games, cooking, exploration, town requests and the northern arena. Monsters grow from Baby through Young to Adult and can reach level 100. Each species has two passive skills. Monsters remember learned and inherited spells and equip three unlocked spells from the 31-spell catalog; changing the equipped set does not discard remembered spells.
 
 Tap a companion to open care. Monster Info provides stats, care meters and a separate actions page for renaming, skills, compatibility and family history. The desk at home holds the Monster Dex and cookbook. The stable keeper manages the full roster, party swaps and deep sleep. Family records retain parents, partners, descendants and generation counts; archived companions keep their saved data and ancestry.
 

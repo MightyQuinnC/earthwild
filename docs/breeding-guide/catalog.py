@@ -15,7 +15,7 @@ def catalog():
         key, name, description, family, spell, spell_id, tier, breed_only, stats = match.groups()
         pets.append(dict(id=len(pets), key=key, name=name, tier=int(tier), breed_only=bool(int(breed_only))))
     ranks = list(map(int, re.search(r'static constexpr std::uint8_t stars\[\]=\{([0-9,]+)\}', source).group(1).split(',')))
-    assert len(pets) == 59 and len(ranks) == 37
+    assert len(pets) == 60 and len(ranks) == 38
     for pet in pets:
         i = pet['id']
         pet['stars'] = ranks[i-22] if i >= 22 else 4 if i >= 19 else 3 if pet['breed_only'] or i in (2, 9, 11) else 1 if pet['tier'] <= 1 else 2

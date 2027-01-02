@@ -1,0 +1,23 @@
+# EarthWild SD 0.1.146
+
+Known map tiles your party cannot enter now show X, using the same rules as movement and Lark. Healthy awake terrain carriers clear the relevant marks automatically; fog, zoom, panning, waypoints and the centered location pin remain. Mire is displayed as **Toxic Walk**, with its original saved travel bit retained.
+
+**Sandsting** is a new catchable two-star desert scorpion. Morning, day and night desert pools include Baby, Young and Adult forms. Its spells are Shell, Venom Mist and Ravage; its passives are Ironhide and Fierce, and it knows Dune. The original warm-edge Wickwyrm remains available for reaching the desert. Artwork includes five moods and seated boy/girl mounts at all three growth stages. Native transparent frames add 820,224 bytes to the SD pack; the previous 1,381 artwork IDs remain byte-identical. The fixed 2,801,664-byte runtime bitmap ceiling and 64-slot Chapter Two descriptor cache are retained.
+
+The toxic landscape keeps visible purple ground and green pools if its SD painting is missing. A low-priority worker retries failed local image reads without enabling Wi-Fi. When enabled Wi-Fi is connected, it repairs absent or corrupt content, prioritizing requested missing images. Recovery refreshes idle scenery without interrupting typing, menus or battles. Repairs yield to firmware updates, preserve verified files and use a 60-second retry cooldown. Missing art never requires resetting the game.
+
+All six travelers—including the merchant and Wizzle—now have **3% each** per eligible Chapter One walking encounter, after the initial introductory battles. The remaining mix is 72% monster battles and 10% caches. Draws are independent, so repeats remain possible. Ignored offers still expire without granting rewards.
+
+**Pickpocket** adds **10% normal wild-victory gold**, rounded down, once per battle. At least one living awake party monster must carry it; multiple carriers do not stack. It does not reward guardian fights, arenas or PvP. New Bytebat, Tinklet and Riftrill have it in their natural plans, and it can use the existing single-passive inheritance choice. Existing monsters keep their saved traits. The inheritance selector now supports the ninth passive without truncating its bit. Ordinary gold and XP also continue after defeating a Chapter Two custodian; only actual boss rematches suppress first-win rewards.
+
+**XP Incense** and **XP Dust** replace the Scholar Tea / Scholar Biscuit names. Each doubles walking and battle XP for **1,200 physical walking steps**, refreshes rather than stacks, and retains its original item ID, three-star rarity, price (190 / 250 gold), saved quantity and active step balance. Both use existing magical-powder pouch artwork; no cup or biscuit is shown.
+
+Talk readiness is a steady 1,200 Hz beep for 120 ms; release is a lower 800 Hz beep for 90 ms. Checked microphone readiness/muting, cancellation, DMA drain and sound-off event vibrations remain. The two-second hold and disabled button/keyboard vibrations are unchanged.
+
+Validation covered native gameplay/save migration, real LVGL pointer input at both watch layouts, 972 map cells, 48 companion-touch scenes (759,256 visible pixels, zero misses or wrong selections), all 21 Sandsting frames, missing-image fallback/recovery, interrupted SD repairs, 200,000 concurrent metadata transitions, 300 Pickpocket level/carrier combinations, all 108 traveler-choice combinations, old birthday records, voice/audio fault paths, Chapter Two post-boss rewards, production ESP32 and WebAssembly builds. The one-page quick start, 33-page strategy guide and 13-page breeding/skills guide were refreshed, checked and visually reviewed. Detailed results are in [the validation record](../docs/audits/0.1.146-validation.json).
+
+Game State remains 15,408 bytes; Monster remains 128 bytes. Existing species IDs, game/family/profile formats and partition layout are retained. Birthday versions 1–4 remain readable; encoding stays byte-identical version 4 until Sandsting counts require the append-only version 5 record. No physical watch was installed or tested for this release. Existing players use Settings → Updates; the first-install ZIP is only for new watches. The card-free 0.1.113 channel is unchanged.
+
+Original artwork source: [selected Sandsting atlas](../assets/desert/sandsting-v2.png), generated with the built-in image generation tool; [prompt and provenance](../assets/desert/source-request.json). Only deterministic native-format conversion was used afterward.
+
+[Live signed-download verification](../docs/audits/0.1.146-verification.json).

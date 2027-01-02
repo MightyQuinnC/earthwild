@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.1.145",
+  "version": "0.1.146",
   "size_pixels": [
     96,
     96
@@ -10,15 +10,15 @@
   "default_sex": 1,
   "renderer": "Production SD/LVGL picture(); same helper and silhouette parameters as draw_book()/draw_dex_entry().",
   "grey_recolor": "#536161,LV_OPA_COVER",
-  "classification": "23 breeding-only grey;36 catchable color including guardians and Silverdrop. IDs independently checked against encounters/guardian actions.",
-  "source_commit": "dbc65dacc9da5f85f7caef70a6a8cebf8776195a",
+  "classification": "23 breeding-only grey;37 catchable color including guardians and Silverdrop. IDs independently checked against encounters/guardian actions.",
+  "source_commit": "54cca5fbc44884be804aeb9db79d1e4b5d57aef0",
   "source_sha256": {
-    "hardware/esp32/firmware/core/hearthwild.cpp": "f6895faf7eeccb9a03d5de70d034786c5669d5775c66ba0bbb84f0f4f07f6414",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "a4917b75b29cb0a2e8f926a9b41a320b8eaffa493cc2bf7c39894c5dc429daee",
-    "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json": "efeca9d3f85d2e0379b0cfbe31f6925a0dbcbef8e9e565ca5f22661e5026a1f8",
-    "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "f47b82a7ed85bd9e2b173ae038c60d808b78c8eba4cbbd248e8a6deee4e7457f"
+    "hardware/esp32/firmware/core/hearthwild.cpp": "914bc749e1b5b4558fc21e3b1515056984b41e0eca6312f0f32a5c576a0e13e4",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "2b29c5233d2e08f86d3f60f81f348f7b35ce6e8382dcdc5e84136d4f37e321ae",
+    "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json": "3c1acaa55c8d9ed6135c5c6b0919ee5447ac67984fd7510528d86b42dd683fc0",
+    "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "861c52ad4d6d008eb8fdfa2e7062bb6d016f8b3e378191f9a62be0d38aa46c8b"
   },
-  "ui_sources_sha256": "114c4c77a651c5b6a56afd2b42f6c16304fca1a02456b35d2fd444714efb6fe8",
+  "ui_sources_sha256": "7a3babebbf187e11f7e538564b1243341659c00f304931acc988da34f5e871b4",
   "profiles": [
     {
       "id": 0,
@@ -1931,6 +1931,38 @@
       },
       "mode": "grey",
       "file": "58-grey.png"
+    },
+    {
+      "id": 59,
+      "dex_number": 60,
+      "species_id": "DE01",
+      "name": "Sandsting",
+      "stars": 2,
+      "breed_only": false,
+      "color": {
+        "file": "59-color.png",
+        "sha256": "7ad480194b609a09259317875bb4d4e325ee21bd7e649e9b1e437f3ed5821dc0",
+        "alpha_bounds": [
+          4,
+          34,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 6058
+      },
+      "grey": {
+        "file": "59-grey.png",
+        "sha256": "334e44e88b51543cbc723e5e3a04e44fbc69a1017454353c3171ffad1d90b1d0",
+        "alpha_bounds": [
+          4,
+          34,
+          92,
+          92
+        ],
+        "alpha_zero_pixels": 6058
+      },
+      "mode": "color",
+      "file": "59-color.png"
     }
   ]
 }

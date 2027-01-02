@@ -1,0 +1,126 @@
+{
+  "version": "0.1.146",
+  "production_source_commit": "54cca5f",
+  "firmware_bytes": 6230944,
+  "firmware_sha256": "a8e4f27660090cadab06d53f79069a34cee946222bad0cb7815095d724e6afde",
+  "guide_pages": [
+    1,
+    33,
+    13
+  ],
+  "all_guide_pages_rendered_and_visually_reviewed": true,
+  "map_cells_checked": 972,
+  "worlds": 3,
+  "layouts": [
+    [
+      410,
+      502
+    ],
+    [
+      368,
+      448
+    ]
+  ],
+  "touch": {
+    "scenes": 48,
+    "visible_pixels": 759256,
+    "wrong": 0,
+    "missed": 0,
+    "edge_wrong": 0,
+    "edge_missed": 0,
+    "bad_contacts": 0
+  },
+  "sandsting": {
+    "species_id": 59,
+    "rarity": 2,
+    "new_frames": 21,
+    "growth_stages": 3,
+    "moods": 5,
+    "mounted_heroes": 2,
+    "habitat": "Chapter One desert, all three periods",
+    "existing_artwork_ids_unchanged": 1381,
+    "added_sd_bytes": 820224,
+    "full_entries": 1402,
+    "full_index_sha256": "861c52ad4d6d008eb8fdfa2e7062bb6d016f8b3e378191f9a62be0d38aa46c8b"
+  },
+  "background_artwork_retry": {
+    "offline_local_recovery": true,
+    "corrupt_content_rejected": true,
+    "network_repair_prioritizes_requested_files": true,
+    "cooldown_seconds": 60,
+    "does_not_enable_radio": true,
+    "update_preemption": true,
+    "keyboard_modal_battle_preserved": true,
+    "concurrent_metadata_transitions": 200000,
+    "missing_toxic_painting_fallback_and_recovery_rendered": true
+  },
+  "travelers": {
+    "each_percent": 3,
+    "travelers": 6,
+    "monster_percent": 72,
+    "cache_percent": 10,
+    "all108_traveler_choices_tested": true
+  },
+  "pickpocket": {
+    "percent": 10,
+    "rounded_down": true,
+    "chance_roll": false,
+    "stacks": false,
+    "guardian_arena_pvp": false,
+    "living_awake_party_only": true,
+    "level_carrier_cases": 300,
+    "save_roundtrip_saturation_reports_no_duplicate_awards": true,
+    "inheritance_selector_ninth_bit_checked": true,
+    "native_species": [
+      9,
+      22,
+      52
+    ]
+  },
+  "xp_items": {
+    "names": [
+      "XP Incense",
+      "XP Dust"
+    ],
+    "steps": 1200,
+    "multiplier": 2,
+    "prices": [
+      190,
+      250
+    ],
+    "original_ids_quantities_balances_preserved": true
+  },
+  "post_chapter_two_boss_normal_rewards_checked_both_routes": true,
+  "talk_beeps": {
+    "ready_hz": 1200,
+    "ready_ms": 120,
+    "release_hz": 800,
+    "release_ms": 90,
+    "peak_pcm": 5997,
+    "dc_sum": 0,
+    "ready_cycles": 144
+  },
+  "audio_faults_and_event_haptics_passed": true,
+  "async_voice_sessions": 1000,
+  "save_compatibility": {
+    "State_bytes": 15408,
+    "Monster_bytes": 128,
+    "game_profile_family_partition_layouts_unchanged": true,
+    "birthday_legacy_1_to_4_preserved": true,
+    "birthday_5_only_when_new_species_counts_present": true
+  },
+  "physical_watch_tested": false,
+  "hardware_installation_performed": false,
+  "builtin113_unchanged_expected": true,
+  "verification_limit": "Synthetic native/LVGL/ESP32 build and automated tests only; no physical audio, SD or radio measurement.",
+  "test_runs": {
+    "host_prefix_log": "host-full.log; passed through care/voice/runtime before stale fixed-seed encounter fixture was updated",
+    "portable_core_final": "12081 core + 5324 catalog checks, calendar/lineage/growth/duel/travel suites passed",
+    "host_remaining_log": "host-remaining.log; resumed at guardian regressions and completed all remaining checks including canonical SD recovery and deterministic artwork audit",
+    "chapter_two": "1167 core checks; archive/profile/fuzz checks; 104 integrity checks including both post-custodian wild payouts",
+    "pickpocket": "300 level/carrier cases plus exclusions, cap, reports, save and idempotency",
+    "ui_final": "actual native SD/LVGL skill details/inheritance bit, 48-scene companion hit audit, toxic fallback and 972-cell map audit",
+    "guides": "fresh synthetic captures; 1+33+13 pages checked and visually reviewed",
+    "first_install": "offline checksums/CRC/consent/corruption/synthetic-flash-argument checks only; no device accessed"
+  }
+}

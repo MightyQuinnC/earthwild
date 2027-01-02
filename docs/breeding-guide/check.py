@@ -44,8 +44,8 @@ def main():
     assert record['ordinary_chapter_one_recipes'] == [list(r) for r in recipes[:-1]]
     assert record['chapter_two_recipes'] == [list(r) for r in rare]
     assert record['special_recipes'] == [[19, 18, 20], [38, 56, 58], [0, 0, 21]]
-    assert len(record['portrait_choices']) == 59
-    expected_chapter_two={p['id'] for p in pets if p['id']>=22 and not p['breed_only']}
+    assert len(record['portrait_choices']) == 60
+    expected_chapter_two={p['id'] for p in pets if 22<=p['id']<59 and not p['breed_only']}
     drawn_chapter_two=[p for p in record['drawn_portraits'] if p['page']==7]
     assert {p['id'] for p in drawn_chapter_two}==expected_chapter_two
     assert all(p['mode']=='color' for p in drawn_chapter_two)
@@ -55,7 +55,7 @@ def main():
         assert choice['id'] == pet['id']
         assert choice['mode'] == ('grey' if pet['breed_only'] else 'color'), pet['name']
         assert choice['stars'] == pet['stars']
-    print('PASS current 13-page guide: breeding, locations, 31 spells, 8 passives, travel and all 59 natural skill plans.')
+    print('PASS current 13-page guide: breeding, locations, 31 spells, 9 passives, travel and all 60 natural skill plans.')
 
 
 if __name__ == '__main__':

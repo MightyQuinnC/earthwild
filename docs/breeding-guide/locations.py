@@ -12,7 +12,8 @@ C1 = [
  (9, 'Wild at night only: shore (4,7) or eastern mountains. Guardian Ticktock (any time): Copperbell (7,4), Makers Yard.'),
  (10, 'Dry shore (4,7), any time; also the southern sea with Surf.'),
  (11, 'Forest (3,4) or meadow (3,3), any time. Also Ruckus in Mossmarket (2,7), Waterfront.'),
- (21, 'Northwestern toxic squares (0,0), (1,0), (0,1), any time. Bring Mire. Extremely rare.')
+ (59, 'Northern desert, x1-3 / y1-2, any time. Catchable at every growth stage; knows Dune.'),
+ (21, 'Northwestern toxic squares (0,0), (1,0), (0,1), any time. Bring Toxic Walk. Extremely rare.')
 ]
 TRAILS = ['South trails: y6-8', 'Southwest: x0-3, y4-5', 'Southeast: x4-8, y4-5', 'North: y2-3', 'Far north: y0-1']
 

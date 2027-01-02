@@ -4,7 +4,7 @@
 
 For a compact illustrated reference, use the [Quick Breeding Guide](../breeding-guide/EarthWild-Quick-Breeding-Guide.pdf): breed-only portraits are grey and catchable monsters stay full-color.
 
-This illustrated guide keeps the full Chapter One reference and adds the Chapter Two expansion appendix: both routes, three ship-repair quests, separate worlds and bases, Magic Stable services, all 59 species and their natural spell/passive plans, ten rare cross-chapter recipes and the qualified cross-route five-star SSR. It contains story and breeding spoilers.
+This illustrated guide keeps the full Chapter One reference and adds the Chapter Two expansion appendix: both routes, three ship-repair quests, separate worlds and bases, Magic Stable services, all 60 species and their natural spell/passive plans, ten rare cross-chapter recipes and the qualified cross-route five-star SSR. It contains story and breeding spoilers.
 
 Navigable menus and maps replace the normal adventure footer with four arrows. Left/right change pages or cycle Showcase portraits; up/down change the selected monster in Info, or pan/scroll where shown. Showcase has only horizontal controls. Grey arrows are unavailable, and gestures remain supported. Physical B backs out; the top toolbar and typing keyboard keep their controls.
 
@@ -26,3 +26,5 @@ Run those commands from the repository root, or use absolute script paths. The b
 The checker uses only Python's standard library. It verifies the recorded source fingerprints, release version and PDF checksum, and rejects a stale or altered guide. Mounted source art, selection metadata, native generated assets and the mounted converter are included, so artwork-only updates also require review. It does not prove the prose is accurate; that requires review.
 
 Render the result with `pdftoppm -png EarthWild-Chapter-One-Strategy-Guide.pdf /tmp/earthwild-guide` and inspect the pages before committing. Keep this filename so existing GitHub links continue to work. The validation JSON is a freshness record, not a player-save backup.
+
+Sandsting is a catchable two-star Chapter One desert scorpion, with all three growth stages, Dune travel, Shell / Venom Mist / Ravage, and Ironhide / Fierce. Toxic Walk is the current name of the toxic-ground travel ability.
