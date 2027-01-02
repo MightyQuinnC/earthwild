@@ -219,7 +219,9 @@ void prepareCampaign(State& s){
 void campaignWalk(State& s,Direction d,unsigned steps){good(s,{ActionKind::SetCamp,0});good(s,{ActionKind::SetDirection,static_cast<std::uint16_t>(d)});for(unsigned n=0;n<steps;++n){check(bool(addSteps(s,1)),"campaign actual step credits move map");if(s.battle.phase!=BattlePhase::None||s.event.type!=EncounterType::None)settleCampaign(s);}}
 void testFirstChapterWithoutStatCheats(){
  auto s=createBabyFixture(742801,8*60);good(s,{ActionKind::SetCamp,1});check(bool(addSteps(s,12000)),"campaign banks a real walk's supplies and tickets");
- for(unsigned encounter=0;encounter<300;encounter++){
+ // Three companions now share each XP pool; allow three times the old
+ // campaign budget while still requiring real encounters and earned growth.
+ for(unsigned encounter=0;encounter<300*kPartySize;encounter++){
   bool raised=s.partyCount==3;for(unsigned i=0;i<s.partyCount;++i)raised&=s.monsters[s.party[i]].stage==3;
   if(raised)break;
   prepareCampaign(s);check(bool(addSteps(s,kEncounterSteps)),"campaign earns next encounter by walking");good(s,{ActionKind::StartEncounter});settleCampaign(s);
