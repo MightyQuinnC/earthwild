@@ -368,3 +368,7 @@ before/after stats, newly learned skills, one existing Growth ding and A/tap/B
 navigation after battle/egg/growth scenes finish. Pending Keep/Dump stays intact.
 The title's lossless LZSS stream decodes to the approved RGB565 CRC, then releases
 its RAM after dismissal. No new music or sprite sheets are added.
+
+## Party experience pool
+
+Walking grants a 6-XP party pool per progressing 300 physical steps; battle victories grant one pool (ordinary wild: 25, guardian: 35, Silverdrop: 2,500, arena: the cup reward). Divide by carried party count, not by participating attackers. Rotate indivisible battle points by persistent battle ID; the walking pool divides exactly for one, two or three companions. Existing recipient eligibility and personal lineage growth multipliers still apply. The stable allowance remains 10% of the original pool per eligible resident, with persistent fractional credit, independent of party size. XP boosts apply to earned shares. No save-layout change.

@@ -9,7 +9,7 @@ clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined tests/side_but
 python3 tests/side_button_driver_tests.py
 python3 tests/test_browser_migration.py
 bash tools/test_chapter_two.sh
-for suite in spell_memory tactical_battle shop_sell; do
+for suite in spell_memory tactical_battle shop_sell party_xp; do
  clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -Icore "tests/${suite}_tests.cpp" core/hearthwild.cpp core/chapter_two.cpp core/family_archive.cpp -o "$out/$suite"
  "$out/$suite"
 done

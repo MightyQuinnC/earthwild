@@ -312,6 +312,12 @@ void grow(Monster& m,unsigned amount,Result& r) {
  if(before!=m.stage){r.events|=Grew;r.monsterId=m.id;}
 }
 void levelUp(Monster& m,unsigned amount){if(isEgg(m))return;const auto before=m.level;const bool alive=m.hp!=0;if(m.grade&0x80)amount=amount*std::min(250u,100u+(m.grade&63)*5u)/100;m.xp=static_cast<std::uint16_t>(std::min(60000u,m.xp+amount));while(m.level<kMaxLevel&&m.xp>=20+10*m.level){m.xp-=20+10*m.level;++m.level;if(m.level==10||m.level==20)break;}if(m.level==kMaxLevel)m.xp=0;learnNaturalAtLevel(m);if(alive&&m.level>before){const auto maximum=stats(m);m.hp=maximum.hp;m.mp=maximum.mp;}}
+// One reward pool for the carried party. Consecutive battle IDs rotate any
+// indivisible points without adding persistent state or favoring the lead pet.
+unsigned partyExperienceShare(unsigned pool,unsigned count,unsigned slot,unsigned rotation){
+ if(!count||slot>=count)return 0;
+ return pool/count+((slot+count-rotation%count)%count<pool%count?1u:0u);
+}
 // Existing away clocks never exceed 1,000,000 (20 bits). Tagged upper
 // bits persist small activity allowances without changing any save offsets.
 bool activityTagged(std::uint32_t clock){return (clock&0xf0000000u)==0xa0000000u;}
@@ -376,9 +382,9 @@ void adoptDuel(State& s){
 }
 void endBattle(State& s,bool won,Result& r){
  auto& b=s.battle;const bool rematch=s.chapter.region?(s.chapter.bossDefeated&(1u<<s.chapter.region)):guardianRematch(s);b.phase=won?BattlePhase::Won:BattlePhase::Lost;b.commandMask=0;r.events|=won?Victory:Defeat;
- if(!b.guardian&&!b.arena){++s.completedEncounters;if(won)++s.wildVictories;}if(won){if(!b.arena&&!rematch)s.inventory.gold=std::min<unsigned>(1000000000,s.inventory.gold+(b.guardian?30+25*b.guardianIndex:12+b.enemyLevel*2));for(unsigned i=0;i<s.partyCount&&!rematch;i++){auto& m=s.monsters[s.party[i]];levelUp(m,b.arena?kTownArenas[b.guardianIndex].xp:b.guardian?35:silverWild(b)?2500:25);grow(m,b.arena?4:8,r);gainAffection(m,1);if(b.arena)m.arenaToday=std::min<unsigned>(255,m.arenaToday+1);}if(!rematch)stableExperience(s,b.arena?kTownArenas[b.guardianIndex].xp:b.guardian?35:silverWild(b)?2500:25,r);if(b.guardian&&!rematch&&!s.chapter.region){s.world.guardianDefeated[b.guardianIndex]=1;r.events|=TownLit;if(s.world.guardianDefeated[0]&&s.world.guardianDefeated[1]&&s.world.guardianDefeated[2])r.events|=ChapterComplete;}chapterBattleWon(s,r);addReport(s,b.arena?"Your companions won an Arena match and earned XP.":b.guardian?(rematch?"The guardian enjoyed your rematch. Your invitation still awaits.":guardianReports[b.guardianIndex]):"Your companions won a walking encounter.",1);
+ if(!b.guardian&&!b.arena){++s.completedEncounters;if(won)++s.wildVictories;}if(won){if(!b.arena&&!rematch)s.inventory.gold=std::min<unsigned>(1000000000,s.inventory.gold+(b.guardian?30+25*b.guardianIndex:12+b.enemyLevel*2));for(unsigned i=0;i<s.partyCount&&!rematch;i++){auto& m=s.monsters[s.party[i]];levelUp(m,partyExperienceShare(b.arena?kTownArenas[b.guardianIndex].xp:b.guardian?35:silverWild(b)?2500:25,s.partyCount,i,b.id));grow(m,b.arena?4:8,r);gainAffection(m,1);if(b.arena)m.arenaToday=std::min<unsigned>(255,m.arenaToday+1);}if(!rematch)stableExperience(s,b.arena?kTownArenas[b.guardianIndex].xp:b.guardian?35:silverWild(b)?2500:25,r);if(b.guardian&&!rematch&&!s.chapter.region){s.world.guardianDefeated[b.guardianIndex]=1;r.events|=TownLit;if(s.world.guardianDefeated[0]&&s.world.guardianDefeated[1]&&s.world.guardianDefeated[2])r.events|=ChapterComplete;}chapterBattleWon(s,r);addReport(s,b.arena?"Your companions won an Arena match and earned XP.":b.guardian?(rematch?"The guardian enjoyed your rematch. Your invitation still awaits.":guardianReports[b.guardianIndex]):"Your companions won a walking encounter.",1);
  }else{for(unsigned i=0;i<s.partyCount;i++){auto& m=s.monsters[s.party[i]];(void)m;}s.world.x=4;s.world.y=s.chapter.region?7:4;s.world.inTown=0;s.world.camp=1;reveal(s);addReport(s,"Your companions returned home together. The search can wait while they rest.",2);}
- if(won&&b.arena){const unsigned cup=b.guardianIndex,mask=arenaClearedMask(s);const bool first=arenaCupUnlocked(s,cup)&&!(mask&(1u<<cup));b.recruitmentTried=first?1:0;if(first){s.arenaProgress=0xa1200000u|mask|(1u<<cup);auto& prize=cup==0?s.inventory.treats[1]:cup==1?s.inventory.treats[2]:s.inventory.revivals;prize=std::min<unsigned>(60000,prize+1);r.events|=Found;}std::snprintf(r.message,sizeof(r.message),"%s won! %u XP each.%s%s",kTownArenas[cup].name,kTownArenas[cup].xp,first?" First prize: ":"",first?kTownArenas[cup].prize:"");}
+ if(won&&b.arena){const unsigned cup=b.guardianIndex,mask=arenaClearedMask(s);const bool first=arenaCupUnlocked(s,cup)&&!(mask&(1u<<cup));b.recruitmentTried=first?1:0;if(first){s.arenaProgress=0xa1200000u|mask|(1u<<cup);auto& prize=cup==0?s.inventory.treats[1]:cup==1?s.inventory.treats[2]:s.inventory.revivals;prize=std::min<unsigned>(60000,prize+1);r.events|=Found;}std::snprintf(r.message,sizeof(r.message),"%s won! %u XP shared.%s%s",kTownArenas[cup].name,kTownArenas[cup].xp,first?" First prize: ":"",first?kTownArenas[cup].prize:"");}
  else std::snprintf(r.message,sizeof(r.message),"%s",won?"Victory! Offer a home, or continue your journey.":"Your companions returned safely. Rest at home before the journey.");
 }
 bool allDown(const State& s){for(unsigned i=0;i<s.partyCount;i++)if(s.monsters[s.party[i]].hp&&!s.monsters[s.party[i]].sleeping)return false;return true;}
@@ -917,7 +923,7 @@ Result addSteps(State& s,std::uint32_t n,const FamilyArchive* archive,bool pause
  if(travelling){
   const unsigned speed=travelMultiplier==2?2:1;
   const auto training=[&](){
-   for(unsigned i=0;i<s.partyCount;++i){auto& m=s.monsters[s.party[i]];if(!m.sleeping&&!m.hibernating&&m.hp){levelUp(m,6);grow(m,0,r);gainAffection(m,1);}}
+   for(unsigned i=0;i<s.partyCount;++i){auto& m=s.monsters[s.party[i]];if(!m.sleeping&&!m.hibernating&&m.hp){levelUp(m,partyExperienceShare(6,s.partyCount,i,0));grow(m,0,r);gainAffection(m,1);}}
    stableExperience(s,6,r);
    for(unsigned i=0;i<s.partyCount;i++)for(unsigned j=i+1;j<s.partyCount;j++){
     const auto& a=s.monsters[s.party[i]];const auto& b=s.monsters[s.party[j]];

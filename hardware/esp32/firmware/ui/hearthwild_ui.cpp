@@ -4160,7 +4160,7 @@ void draw_panel() {
     if(!g.arenaDetails){
       for(unsigned tier=0;tier<3;++tier){const auto& cup=kTownArenas[tier];const bool unlocked=lit&&arenaCupUnlocked(*g.s,tier);std::snprintf(words,sizeof(words),"%s%s\n%s%u gold",cup.name,(arenaClearedMask(*g.s)&(1u<<tier))?" - Won":"",unlocked?"Entry: ":"Locked | Entry: ",cup.entryFee);auto* choice=button(p,words,4,38+int(tier)*64,320,52,Command::ArenaSelect,tier);if(!unlocked)lv_obj_add_state(choice,LV_STATE_DISABLED);}
 
-    }else{const auto& cup=kTownArenas[g.arenaCup];large_text(label(p,cup.name,8,38,312));std::snprintf(words,sizeof(words),"3 opponents | Level %u\nWin: %u XP per companion",cup.level,cup.xp);large_text(label(p,words,8,70,312));std::snprintf(words,sizeof(words),"%s%s",(arenaClearedMask(*g.s)&(1u<<g.arenaCup))?"Prize claimed:\n":"First prize:\n",cup.prize);large_text(label(p,words,8,124,312,Mint));std::snprintf(words,sizeof(words),"Enter - %u gold",cup.entryFee);auto* enter=button(p,words,4,180,320,48,Command::Arena);if(g.s->inventory.gold<cup.entryFee)lv_obj_add_state(enter,LV_STATE_DISABLED);}
+    }else{const auto& cup=kTownArenas[g.arenaCup];large_text(label(p,cup.name,8,38,312));std::snprintf(words,sizeof(words),"3 opponents | Level %u\nWin: %u total party XP",cup.level,cup.xp);large_text(label(p,words,8,70,312));std::snprintf(words,sizeof(words),"%s%s",(arenaClearedMask(*g.s)&(1u<<g.arenaCup))?"Prize claimed:\n":"First prize:\n",cup.prize);large_text(label(p,words,8,124,312,Mint));std::snprintf(words,sizeof(words),"Enter - %u gold",cup.entryFee);auto* enter=button(p,words,4,180,320,48,Command::Arena);if(g.s->inventory.gold<cup.entryFee)lv_obj_add_state(enter,LV_STATE_DISABLED);}
     break;
   }
   case Panel::Targets:{
