@@ -9,8 +9,8 @@
   "spells": 31,
   "cookbook_pages": 7,
   "ordinary_bag_items": 30,
-  "version": "0.1.144",
-  "source_commit": "4810b941b03a331b9b668affb7b0cc0df627dbff",
+  "version": "0.1.145",
+  "source_commit": "dbc65dacc9da5f85f7caef70a6a8cebf8776195a",
   "inputs_sha256": {
     "assets/chapter-two/README.md": "44eb1e104bba0697bededeb4a3b2d49401c32f7373aa4c098e7b4ac473333170",
     "assets/chapter-two/environments/1-0.png": "e0fc8f785c37ada01fdcc69b70b69ad867023d724abc16b24214a767fecf83e9",
@@ -195,7 +195,7 @@
     "docs/design/chapter-two/space-story-manuscript.md": "d9e7061fd053263f1a6d0f0819e1b415fd33aef020761fef9499134697851780",
     "docs/design/chapter-two/submarine-route-draft.md": "2e637f4fe0c58a0964ee7f4e09a4771bbc80f6625be28f19030acdba213dda16",
     "docs/design/chapter-two/submarine-story-manuscript.md": "867497a4af540467a6d558532533822d24a3693c54131b38443f6174b775010b",
-    "docs/strategy-guide/build.py": "a733bc53f32004f8b32614fb9529684ed51f3511eaf8120ac914b858437427dd",
+    "docs/strategy-guide/build.py": "886f583c64aa88a794d63eb861ad3c8b698a4a8c807d98ae84b65728d188c2b4",
     "docs/strategy-guide/check.py": "fca3de6285dbf702ee9cbefc0c738195ab7b8755b28fb106bf5264ccf7ec433e",
     "docs/strategy-guide/screenshots/copperbell-boy.png": "e113b00dda8c931d97630e5428b210afb5fe75173a997216edf3b734a6eebc0b",
     "docs/strategy-guide/screenshots/hearth-courtyard.png": "b5c16457cdfe9de3759b0552c0824621a113b01cb637f81f75c8fafe735428f5",
@@ -203,7 +203,7 @@
     "docs/strategy-guide/screenshots/mossmarket-girl.png": "9862c1cf8889899c00abb277c21565d23c0e89a9ff74e1e31e8795d3942862c1",
     "docs/strategy-guide/screenshots/town-districts-current.png": "d8071e44d6b8947d7f3718e7b0d4d30c253f64371c90d1e13d45a2be175a032f",
     "docs/strategy-guide/screenshots/town-repair-stages.png": "ed66b874d8d4c60e580d7107b956f759f60f66a0df1fd39d078421aa414ac4db",
-    "hardware/esp32/firmware/CMakeLists.txt": "6705ce9b0fd32583d65fcef23f1622bfe9a9309deef6aba3e8cff1cf4483f7da",
+    "hardware/esp32/firmware/CMakeLists.txt": "26e5999d37ae1b81939dda64901a90644186af41ba7763322df35e790843e336",
     "hardware/esp32/firmware/art/nythera/artwork.json": "7040e93f9f9050f910d289e693c47083da0ff7d6845246314cba763774c83d7d",
     "hardware/esp32/firmware/art/nythera/conversion-manifest.json": "2f7d1d4f3fd8e37c1af94756c9f0c1574de7771bcf6e4076d011da34e117950d",
     "hardware/esp32/firmware/art/nythera/female.png": "db646b72ab688f350b710a42601e56fd261a88e15a5717554bbb96f6189f690d",
@@ -220,7 +220,7 @@
     "hardware/esp32/firmware/core/combat_rules.hpp": "3afafe6b36eb5e41afd3174428b07b6fddc3952124b5dbd44b66bb83086dfdf8",
     "hardware/esp32/firmware/core/family_archive.cpp": "a39e054a1ac9517d3254a3a8bdf0b7ad73367d276eb638d378f5dea7df11324f",
     "hardware/esp32/firmware/core/family_archive.hpp": "23772ece1f6c77d816bf1f179e25f79291a2994052874729c43eec27e538a72e",
-    "hardware/esp32/firmware/core/hearthwild.cpp": "d52de0ffd13ecbe8026d2a654eb4e1e141eb7a008f0864c30136a111a4d7015b",
+    "hardware/esp32/firmware/core/hearthwild.cpp": "f6895faf7eeccb9a03d5de70d034786c5669d5775c66ba0bbb84f0f4f07f6414",
     "hardware/esp32/firmware/core/hearthwild.hpp": "cc6d38f40c80d21974ec67a1189869aac76981fa465b05d2deac6e30965f6964",
     "hardware/esp32/firmware/core/legacy_v1.hpp": "41b5c54d20aaa1d388f2a71b04f13a11f0d86560454ca24c6b6adedd688edc35",
     "hardware/esp32/firmware/core/legacy_v2.hpp": "309f78c2e711da49b53347fcdd5e883d7404157018a966d2395661fcbf836ddb",
@@ -268,7 +268,7 @@
     "hardware/esp32/firmware/runtime/link_view.hpp": "fed812cf5ce0166fc80f5677e567dd10ba1e30b273b1c05d3a450ab982c7d7d2",
     "hardware/esp32/firmware/runtime/monster_banter.hpp": "ab8f09d946f57ddcdc4657a2ef8c7d881881dfa02f5f00bb62cb54e87e7e6b18",
     "hardware/esp32/firmware/runtime/network.cpp": "486b3dd288b138a0260073779504e113426078a7a0796f79c2015dcaab8d51f8",
-    "hardware/esp32/firmware/runtime/network.hpp": "01956d660f4f782fb2bb682f4889e0df250de6a0c64011c448aa648e2abfa19c",
+    "hardware/esp32/firmware/runtime/network.hpp": "f550fe284606206a9d56acaddd5c68effae8f5b7471b008ed91a2691ee38d9b8",
     "hardware/esp32/firmware/runtime/night_update_policy.hpp": "a0adeab3f96cd31520fa19851ec75bcc606cd392fdf4b932a6048fb0fd62a15d",
     "hardware/esp32/firmware/runtime/nvs_archive.cpp": "f15193ccc14c6c505bef5a13bfbbe32c9a05f86a7bf4d7cfb2f7ba5bb6508ebf",
     "hardware/esp32/firmware/runtime/nvs_archive.hpp": "fb33d55b5ec987c22d3c1a0e3026a2907ca9d425e628ad2f49d77f1627755e92",
@@ -349,7 +349,7 @@
     "hardware/esp32/firmware/ui/generated/town-assets.h": "82f769f49f8a7a65c9176880b93286ce3a3839854ca67381e119872d7f895771",
     "hardware/esp32/firmware/ui/generated/travelers.inc": "cd7d407e4e5d94244410b825e52e2e43f67e0cb98ed625b082f446873186dd39",
     "hardware/esp32/firmware/ui/generated/worldSceneImage.inc": "46181202626323fc1d38d44f29e3bfdecd416d21e5c8186a771cd65251ad9054",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "f57e4be6ce5ebc03f1a44fc6b3532f0d69599216e4838dcc0064f693c7830ac7",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "a4917b75b29cb0a2e8f926a9b41a320b8eaffa493cc2bf7c39894c5dc429daee",
     "hardware/esp32/firmware/ui/hearthwild_ui.hpp": "828cc1729954be31802fdfd3233c5af707a0bafcd9f92b2be7586f656bfbc072",
     "hardware/esp32/firmware/ui/level_progress.hpp": "a8b6ce2081e32fc753ea515d7047f78702637570d5849d0e1979d6bb81b99a43",
     "hardware/esp32/firmware/ui/mounted_assets.hpp": "4ac98e8bf240a4dc9ab558129f701e90d350fba2935c6ba1c1a6e85977251396",
@@ -382,7 +382,7 @@
     "hardware/esp32/firmware/web/index.html": "a89336eb0c4b3306ba4ce1be96dbf6fc02e3afd86e1c1d3f4517915f8ff272e9",
     "hardware/esp32/firmware/web/phone.html": "bae6c127ba5314718b74e34f84da9430c71856ac3f3df587321d8038014a06a7",
     "hardware/esp32/firmware/web/title-song.js": "51211d12ed8765f20a12d074a49acd65e39056e8f6966c271bc0a49975d99a7b",
-    "hardware/esp32/firmware/web/wasm_main.cpp": "d6d3a81ec8bfb41616c050e061dba364e2cc5387b983ed3e8d002f0e82710075"
+    "hardware/esp32/firmware/web/wasm_main.cpp": "d6659d2979ead8fdb2429080b1b0c22325f6382798ed6482b639b84c0a1eb760"
   },
-  "pdf_sha256": "cc295be251a8fc8379e7b89d3a571efee38271d11ed17935027bc71e6c6a15b1"
+  "pdf_sha256": "ebc824e916b643fe951bb2d882535482e5c3c61dacaacc51c6395d23b2929acd"
 }

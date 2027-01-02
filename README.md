@@ -1,8 +1,8 @@
 # EarthWild
 
-**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.144 SD first-install package](releases/EarthWild-0.1.144-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
+**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.145 SD first-install package](releases/EarthWild-0.1.145-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
 
-SD firmware **0.1.144** keeps companion sprites still until tapped. A tap permits a brief reaction, then the companion returns to rest. Battle, Bond Time and story animations remain active; existing monsters and saves are retained.
+SD firmware **0.1.145** splits battle and walking XP across the carried party, letting solo companions train faster. XP boosts and the separate 10% stable allowance remain active. Current levels, monsters and saves are retained.
 
 The previous map update adds the tracking traveler’s clean square-tile style to the world map, discovered landmark markers to his destination picker, and a restored Chapter One desert with ship components for both hero routes. Existing zoom, panning, direction, waypoints and exploration are preserved. See the [map and desert verification](docs/audits/0.1.140-maps-and-desert.md).
 

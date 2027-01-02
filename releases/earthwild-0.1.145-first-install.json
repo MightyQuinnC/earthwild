@@ -1,0 +1,28 @@
+{
+  "version": "0.1.145",
+  "board": "waveshare-esp32-s3-touch-amoled-2.06",
+  "storage": "sd",
+  "purpose": "first-install-only",
+  "source_commit": "dbc65dacc9da5f85f7caef70a6a8cebf8776195a",
+  "image": "earthwild-0.1.145-watch206-sd-first-install.bin",
+  "image_bytes": 6357360,
+  "image_sha256": "df640213a8314d7ae938f8ead4bf239e1efe684dc85f75e9eaf9f7467f16fdac",
+  "application_sha256": "8051c007c13b6b550271b831f1c11ed082ead1a9d80f780a37a0bec69a9527c8",
+  "flash_address": "0x0",
+  "contains_player_data": false,
+  "hardware_flash_tested": false,
+  "zip": "EarthWild-0.1.145-watch206-sd-first-install.zip",
+  "zip_sha256": "181569e850dc7bd6f7f41de7509b65a4c756e555996cf273cdf0b4d21121404e",
+  "validation": {
+    "merged_application_matches_packaged_ota": true,
+    "partition_and_ota_metadata_offsets_checked": true,
+    "blank_nvs_gap_verified": true,
+    "no_separate_voice_model_required": true,
+    "production_diagnostics_off": true,
+    "zip_crc_and_all_files_sha256": true,
+    "installer_check_only_and_missing_consent_guards": true,
+    "synthetic_flash_arguments_checked": true,
+    "corrupt_image_rejected": true,
+    "physical_device_accessed": false
+  }
+}

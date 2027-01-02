@@ -1,0 +1,40 @@
+{
+  "version": "0.1.145",
+  "production_source_commit": "d6bc8a2",
+  "guide_pages": [
+    1,
+    33,
+    13
+  ],
+  "changed_strategy_page_visually_reviewed": 19,
+  "complete_quick_start_and_breeding_guide_visually_reviewed": true,
+  "party_sizes_tested": [
+    1,
+    2,
+    3
+  ],
+  "reward_pools_tested": [
+    6,
+    25,
+    35,
+    75,
+    150,
+    250,
+    2500
+  ],
+  "exact_totals_and_rotating_remainders": true,
+  "stable_allowance_unchanged": true,
+  "xp_boost_and_idempotency_passed": true,
+  "save_roundtrip_and_migration_passed": true,
+  "core_checks": [
+    12488,
+    5226,
+    1702,
+    2791
+  ],
+  "arena_level_up_post_battle_ui_passed": true,
+  "esp32_production_build_passed": true,
+  "wasm_build_passed": true,
+  "save_profile_partition_formats_unchanged": true,
+  "physical_watch_tested": false
+}
