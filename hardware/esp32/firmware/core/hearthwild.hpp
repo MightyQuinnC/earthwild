@@ -238,6 +238,8 @@ struct Result {
   std::uint8_t battleFeedback=0, battleSpell=kNoIndex, hitSpecies=kNoIndex;
   std::uint16_t damageDealt=0, damageTaken=0;
   std::uint8_t cheerSlot=kNoIndex;
+  std::uint16_t battleXpBase=0;
+  std::uint8_t battleXpMultiplier=0; // 0 unknown, 1 ordinary, 2 boosted; never persisted.
   explicit operator bool() const { return error == Error::None; }
 };
 
@@ -297,6 +299,8 @@ const char* guardianFoodClue(unsigned town);
 const char* guardianFoodClue(const State&);
 bool guardianRecruited(const State&, unsigned town);
 bool guardianRematch(const State&);
+// Nominal victory pool before party sharing and individual level caps.
+unsigned battleExperiencePool(const State&);
 std::uint8_t guardianSpecies(unsigned town);
 bool atHome(const State&);
 int currentTown(const State&);

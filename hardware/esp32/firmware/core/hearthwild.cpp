@@ -384,12 +384,13 @@ void adoptDuel(State& s){
 void endBattle(State& s,bool won,Result& r){
  auto& b=s.battle;const bool rematch=b.guardian&&(s.chapter.region?(s.chapter.bossDefeated&(1u<<s.chapter.region)):guardianRematch(s));b.phase=won?BattlePhase::Won:BattlePhase::Lost;b.commandMask=0;r.events|=won?Victory:Defeat;
  unsigned pickpocketGold=0;
+ if(won){r.battleXpBase=rematch?0:battleExperiencePool(s);r.battleXpMultiplier=1;}
  if(!b.guardian&&!b.arena){++s.completedEncounters;if(won)++s.wildVictories;}if(won){if(!b.arena&&!rematch){
  const unsigned base=b.guardian?30+25*b.guardianIndex:12+b.enemyLevel*2;bool pickpocket=false;
  if(!b.guardian)for(unsigned i=0;i<s.partyCount;++i){const auto& pet=s.monsters[s.party[i]];pickpocket|=pet.hp&&!pet.sleeping&&!pet.hibernating&&hasPassive(pet,Passive::Pickpocket);}
  const unsigned bonus=pickpocket?base/10:0,earned=std::min<unsigned>(1000000000-s.inventory.gold,base+bonus);
  pickpocketGold=earned>base?earned-base:0;s.inventory.gold+=earned;
- }for(unsigned i=0;i<s.partyCount&&!rematch;i++){auto& m=s.monsters[s.party[i]];levelUp(m,partyExperienceShare(b.arena?kTownArenas[b.guardianIndex].xp:b.guardian?35:silverWild(b)?2500:25,s.partyCount,i,b.id));grow(m,b.arena?4:8,r);gainAffection(m,1);if(b.arena)m.arenaToday=std::min<unsigned>(255,m.arenaToday+1);}if(!rematch)stableExperience(s,b.arena?kTownArenas[b.guardianIndex].xp:b.guardian?35:silverWild(b)?2500:25,r);if(b.guardian&&!rematch&&!s.chapter.region){s.world.guardianDefeated[b.guardianIndex]=1;r.events|=TownLit;if(s.world.guardianDefeated[0]&&s.world.guardianDefeated[1]&&s.world.guardianDefeated[2])r.events|=ChapterComplete;}chapterBattleWon(s,r);addReport(s,b.arena?"Your companions won an Arena match and earned XP.":b.guardian?(rematch?"The guardian enjoyed your rematch. Your invitation still awaits.":guardianReports[b.guardianIndex]):"Your companions won a walking encounter.",1);
+ }for(unsigned i=0;i<s.partyCount&&!rematch;i++){auto& m=s.monsters[s.party[i]];levelUp(m,partyExperienceShare(r.battleXpBase,s.partyCount,i,b.id));grow(m,b.arena?4:8,r);gainAffection(m,1);if(b.arena)m.arenaToday=std::min<unsigned>(255,m.arenaToday+1);}if(!rematch)stableExperience(s,r.battleXpBase,r);if(b.guardian&&!rematch&&!s.chapter.region){s.world.guardianDefeated[b.guardianIndex]=1;r.events|=TownLit;if(s.world.guardianDefeated[0]&&s.world.guardianDefeated[1]&&s.world.guardianDefeated[2])r.events|=ChapterComplete;}chapterBattleWon(s,r);addReport(s,b.arena?"Your companions won an Arena match and earned XP.":b.guardian?(rematch?"The guardian enjoyed your rematch. Your invitation still awaits.":guardianReports[b.guardianIndex]):"Your companions won a walking encounter.",1);
  if(pickpocketGold)std::snprintf(s.reports[0].text,sizeof(s.reports[0].text),"Walking victory! Pickpocket: +%u gold (+10%%).",pickpocketGold);
  }else{for(unsigned i=0;i<s.partyCount;i++){auto& m=s.monsters[s.party[i]];(void)m;}s.world.x=4;s.world.y=s.chapter.region?7:4;s.world.inTown=0;s.world.camp=1;reveal(s);addReport(s,"Your companions returned home together. The search can wait while they rest.",2);}
  if(won&&b.arena){const unsigned cup=b.guardianIndex,mask=arenaClearedMask(s);const bool first=arenaCupUnlocked(s,cup)&&!(mask&(1u<<cup));b.recruitmentTried=first?1:0;if(first){s.arenaProgress=0xa1200000u|mask|(1u<<cup);auto& prize=cup==0?s.inventory.treats[1]:cup==1?s.inventory.treats[2]:s.inventory.revivals;prize=std::min<unsigned>(60000,prize+1);r.events|=Found;}std::snprintf(r.message,sizeof(r.message),"%s won! %u XP shared.%s%s",kTownArenas[cup].name,kTownArenas[cup].xp,first?" First prize: ":"",first?kTownArenas[cup].prize:"");}
@@ -728,6 +729,7 @@ const char* guardianFoodClue(const State& s){
 }
 bool guardianRecruited(const State& s,unsigned town){return town<3&&(s.world.guardianState&0xf0)==0xa0&&(s.world.guardianState&(1u<<town));}
 bool guardianRematch(const State& s){return s.battle.guardian&&(s.world.guardianState&0xf0)==0xa0&&(s.world.guardianState&8);}
+unsigned battleExperiencePool(const State& s){const auto& b=s.battle;if(guardianRematch(s))return 0;return b.arena?(b.guardianIndex<3?kTownArenas[b.guardianIndex].xp:0):b.guardian?35:silverWild(b)?2500:25;}
 std::uint8_t guardianSpecies(unsigned town){return town<3?guardians[town]:kNoIndex;}
 static_assert(offsetof(World,guardianState)==5&&offsetof(World,stepRemainder)==6&&sizeof(World)==342,"Guardian flags must reuse old padding");
 bool canEnterTile(const State& s,std::uint8_t x,std::uint8_t y){

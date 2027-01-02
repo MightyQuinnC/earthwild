@@ -2,7 +2,7 @@
 // Canonical ongoing effects stay step-based in the platform profile. These
 // views only read them: the scene carries icons, the detail page carries counts.
 static constexpr unsigned boost_items[4]={8,12,13,11};
-static constexpr const char* boost_names[4]={"Trail Charm","Encounter Lure","Scholar Boost","Quiet Mist"};
+static constexpr const char* boost_names[4]={"Trail Charm","Encounter Lure","XP Boost","Quiet Mist"};
 static constexpr const char* boost_effects[4]={"2x steps","2x encounters","2x XP","Half encounters"};
 bool boost_hud_visible(){for(unsigned i=0;i<4;++i)if((g.hooks.boost_seen&&g.hooks.boost_seen(i))||(g.hooks.boost_steps&&g.hooks.boost_steps(i)))return true;return false;}
 bool boost_details_live(){return g.s&&g.panel==Panel::BoostInfo&&g.renderedPanel==Panel::BoostInfo&&!g.setupActive&&!g.listening&&!g.growthUntil&&!g.levels.count&&!g.s->pendingRecruitId&&g.s->battle.phase==BattlePhase::None&&g.s->event.type==EncounterType::None;}

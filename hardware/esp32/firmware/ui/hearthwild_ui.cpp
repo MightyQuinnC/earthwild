@@ -461,7 +461,7 @@ struct Context {
   unsigned lastEventId = 0, dismissedEventId = 0;
   unsigned terminalBattleId = 0, terminalSince = 0;
   unsigned postBattleId=0,postPage=0,postTimerKind=0,postTimerId=0,postTimerAt=0;
-  unsigned rewardGold=0,rewardXp=0,rewardItems[30]{},rewardSnapshot[30]{},rewardGoldSnapshot=0;
+  unsigned rewardGold=0,rewardXp=0,rewardXpMultiplier=1,rewardItems[30]{},rewardSnapshot[30]{},rewardGoldSnapshot=0;
   bool rewardArena=false,rewardFirst=false;
   std::uint32_t journalReadReceipt = 0;
   unsigned journalPage = 0;
@@ -3210,10 +3210,13 @@ void draw_level_up(lv_obj_t* p){
 }
 unsigned reward_pages(){unsigned count=0;for(unsigned n:g.rewardItems)if(n)++count;return std::max(1u,(count+1)/2);}
 void draw_battle_rewards(lv_obj_t* p){
- char text[100];std::snprintf(text,sizeof(text),"Gold +%u | Base XP %u",g.rewardGold,g.rewardXp);large_text(label(p,text,4,4,316));
- label(p,g.rewardArena?(g.rewardFirst?"First-clear prizes":"Replay: first prizes already claimed"):"All rewards are kept automatically",4,34,316,Mint);
- unsigned row=0,visible=0;for(unsigned item=0;item<30;++item)if(g.rewardItems[item]){const unsigned n=row++;if(n/2!=g.postPage)continue;auto* card=box(p,4,74+visible++*70,316,62,0x2b4545,4);inventory_sprite(card,item,4,6,48);std::snprintf(text,sizeof(text),"%s x%u",bag_name(item),g.rewardItems[item]);large_text(label(card,text,58,5,250));star_badges(card,bag_stars(item),58,35,10);}
- if(!visible)label(p,g.rewardArena?"XP earned. No additional item prizes.":"Your adventure progress is saved.",4,96,316);
+ char text[100];std::snprintf(text,sizeof(text),"Gold +%u",g.rewardGold);label(p,text,4,4,316);
+ if(g.rewardXpMultiplier==2)std::snprintf(text,sizeof(text),"%u XP x2 = %u XP",g.rewardXp,g.rewardXp*2);
+ else std::snprintf(text,sizeof(text),"%u XP",g.rewardXp);
+ large_text(label(p,text,4,26,316));
+ label(p,g.rewardArena?(g.rewardFirst?"First-clear prizes":"Replay: first prizes already claimed"):"Party XP; rewards kept automatically",4,54,316,Mint);
+ unsigned row=0,visible=0;for(unsigned item=0;item<30;++item)if(g.rewardItems[item]){const unsigned n=row++;if(n/2!=g.postPage)continue;auto* card=box(p,4,84+visible++*68,316,62,0x2b4545,4);inventory_sprite(card,item,4,6,48);std::snprintf(text,sizeof(text),"%s x%u",bag_name(item),g.rewardItems[item]);large_text(label(card,text,58,5,250));star_badges(card,bag_stars(item),58,35,10);}
+ if(!visible)label(p,g.rewardArena?"XP earned. No additional item prizes.":"Your adventure progress is saved.",4,102,316);
  std::snprintf(text,sizeof(text),"%u / %u   Tap / A: Next   B: Close",g.postPage+1,reward_pages());label(p,text,4,222,316,Mint);bind(p,Command::TextNext);
 }
 void draw_shop(lv_obj_t *p) {
@@ -6775,7 +6778,8 @@ void hw_ui_result(const Result &r) {
   if(r.events&Victory){
     g.postBattleId=g.s->battle.id;g.postPage=g.postTimerKind=0;g.rewardGold=g.s->inventory.gold>g.rewardGoldSnapshot?g.s->inventory.gold-g.rewardGoldSnapshot:0;
     g.rewardArena=g.s->battle.arena;g.rewardFirst=g.rewardArena&&g.s->battle.recruitmentTried;
-    g.rewardXp=g.rewardArena?kTownArenas[g.s->battle.guardianIndex].xp:g.s->battle.guardian?35:g.s->battle.enemySpecies==kSilverdrop?2500:25;
+    g.rewardXp=r.battleXpMultiplier?r.battleXpBase:battleExperiencePool(*g.s);
+    g.rewardXpMultiplier=r.battleXpMultiplier==2?2:1;
     for(unsigned i=0;i<30;++i){const unsigned count=bag_count(i);g.rewardItems[i]=count>g.rewardSnapshot[i]?count-g.rewardSnapshot[i]:0;}
   }
   for(unsigned i=0;i<30;++i){g.rewardSnapshot[i]=bag_count(i);}

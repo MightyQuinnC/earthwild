@@ -52,9 +52,9 @@ int main(){
    const auto pool=kind==1?35u:kind==2?2500u:kTownArenas[kind-3].xp;assert(total==pool);
    if(kind>=3)assert(std::strstr(fight.reports[0].text,"Arena"));
   }
-  auto boosted=team(count);prepare(boosted,1);const auto before=boosted;auto r=finish(boosted);hw::PlatformProfile profile{};profile.xpSteps=1200;profile.boostSeen=4;
+  auto boosted=team(count);prepare(boosted,1);const auto before=boosted;auto r=finish(boosted);assert(r.battleXpBase==25&&r.battleXpMultiplier==1);hw::PlatformProfile profile{};profile.xpSteps=1200;profile.boostSeen=4;
   unsigned shares[4]{};for(unsigned i=0;i<=count;++i)shares[i]=earned(before.monsters[i],boosted.monsters[i]);
-  hw::applyCatalogProgress(before,boosted,profile,r);for(unsigned i=0;i<=count;++i)assert(earned(before.monsters[i],boosted.monsters[i])==shares[i]*2);
+  hw::applyCatalogProgress(before,boosted,profile,r);assert(r.battleXpBase==25&&r.battleXpMultiplier==2);for(unsigned i=0;i<=count;++i)assert(earned(before.monsters[i],boosted.monsters[i])==shares[i]*2);
   const auto once=boosted;hw::applyCatalogProgress(before,boosted,profile,r);assert(!std::memcmp(&once,&boosted,sizeof(boosted)));
   auto walkBoost=team(count);const auto walkBefore=walkBoost;tile(walkBoost);r={};r.events=Changed;profile={};profile.xpSteps=1200;profile.boostSeen=4;hw::applyCatalogProgress(walkBefore,walkBoost,profile,r);for(unsigned i=0;i<count;++i)assert(earned(walkBefore.monsters[i],walkBoost.monsters[i])==12/count);
  }

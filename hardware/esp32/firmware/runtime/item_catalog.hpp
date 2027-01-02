@@ -105,6 +105,9 @@ inline int catalogWalkingLoot(hearthwild::TrailLand land,unsigned roll){using na
 inline bool applyCatalogProgress(const hearthwild::State& before,hearthwild::State& after,PlatformProfile& p,hearthwild::Result& r){
  using namespace hearthwild;bool durable=false;const bool walking=after.totalSteps>before.totalSteps&&after.totalSteps>p.itemAwardSteps;
  const bool victory=(r.events&Victory)&&before.battle.id==after.battle.id&&after.battle.phase==BattlePhase::Won&&after.battle.id!=p.itemAwardBattle;
+ // Snapshot presentation from the same accepted reward transaction, not from
+ // the live boost HUD when the later rewards page finally becomes visible.
+ if(victory){if(!r.battleXpMultiplier){r.battleXpBase=battleExperiencePool(after);r.battleXpMultiplier=1;}if(r.battleXpBase&&catalogBoostActive(p,after,2))r.battleXpMultiplier=2;}
  if((walking||victory)&&catalogBoostActive(p,after,2))for(unsigned i=0;i<after.monsterCount;++i){auto& next=after.monsters[i];if(next.level>=100)continue;const Monster* old=nullptr;for(unsigned j=0;j<before.monsterCount;++j)if(before.monsters[j].id==next.id){old=&before.monsters[j];break;}if(!old||next.level<old->level)continue;std::uint64_t earned=next.xp;for(unsigned lv=old->level;lv<next.level;++lv)earned+=20+10*lv;if(earned>old->xp)grantBonusExperience(next,std::min<std::uint64_t>(60000,earned-old->xp),r);}
  if(victory)p.itemAwardBattle=after.battle.id;
  const unsigned prizes=(arenaClearedMask(after)&~arenaClearedMask(before))&~p.arenaExtras;
