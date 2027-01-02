@@ -332,15 +332,16 @@ VoiceFeedbackResult audio_voice_feedback(bool starting,std::uint32_t token,bool(
  bool ok=true;playing=true;
  if(enabled){
   ok=openOutput(true)&&voiceOutputMute(false);
-  // Four240-sample frames make a60ms tone, louder than the1700-peak
-  // level-up beep. Keep envelope multiplication signed so negative samples
-  // remain negative instead of wrapping into a DC-biased buzz. Six silent frames push it
-  // through the six-frame DMA ring; there is no extra post-cue warmup/read.
-  std::int16_t pcm[240]{};const unsigned hz=starting?1100:700;
+  // A steady electronic beep:120ms at1200Hz when ready,90ms at800Hz
+  // when released. Five-ms ramps avoid clicks;6000 peak gives a clear cue
+  // without clipping. Signed64-bit envelope math preserves both half waves.
+  // Six silent frames drain the DMA ring before capture resumes.
+  std::int16_t pcm[240]{};const unsigned hz=starting?1200:800;
+  const unsigned toneFrames=starting?8:6,toneSamples=toneFrames*240;
   const auto increment=std::uint32_t(hz*(4294967296.0/16000));
-  for(unsigned frame=0;ok&&frame<10;++frame){
+  for(unsigned frame=0;ok&&frame<toneFrames+6;++frame){
    if(!valid(token)||!enabled){ok=false;break;}
-   for(unsigned i=0;i<240;++i){const unsigned sample=frame*240+i;const unsigned envelope=frame<4?std::min(16u,std::min(sample,959u-sample)):0;pcm[i]=frame<4?std::int32_t(toneTable[(increment*sample)>>24])*static_cast<std::int32_t>(envelope)*2400/(32768*16):0;}
+   for(unsigned i=0;i<240;++i){const unsigned sample=frame*240+i;const unsigned envelope=frame<toneFrames?std::min(80u,std::min(sample,toneSamples-1-sample)):0;pcm[i]=frame<toneFrames?std::int64_t(toneTable[(increment*sample)>>24])*envelope*6000/(32768*80):0;}
    ok=esp_codec_dev_write(codec,pcm,sizeof(pcm))==ESP_CODEC_DEV_OK;
   }
  }else{
