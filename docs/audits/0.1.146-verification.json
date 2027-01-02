@@ -1,0 +1,32 @@
+{
+  "version": "0.1.146",
+  "verified_at_utc": "2027-01-02T05:50:34.814481+00:00",
+  "url": "https://hearthwild-device-updates.blond-ibex-8586.chatgpt.site",
+  "signed_manifest_verified": true,
+  "release_matches_packaged": true,
+  "firmware_bytes": 6230944,
+  "firmware_sha256": "a8e4f27660090cadab06d53f79069a34cee946222bad0cb7815095d724e6afde",
+  "embedded_image_verified": true,
+  "both_artwork_indexes_verified": true,
+  "builtin113_unchanged": true,
+  "no_hardware_installation": true,
+  "artwork_entries": 1402,
+  "previous_1381_artwork_ids_unchanged": true,
+  "new21_artwork_blobs_anonymously_verified": true,
+  "full_index_sha256": "861c52ad4d6d008eb8fdfa2e7062bb6d016f8b3e378191f9a62be0d38aa46c8b",
+  "first_install_zip_sha256": "d58507905ed02aa5c3cd8523dbfb8d48fcca97156a4d2b57c7e3e7eb3aef9775",
+  "guides": [
+    {
+      "file": "docs/quick-start/EarthWild-Chapter-One-Quick-Start.pdf",
+      "sha256": "cb7c9069d3a30ca7e49cec4877ee39f0f17370d6458cc1887d8dce06ab02bf14"
+    },
+    {
+      "file": "docs/strategy-guide/EarthWild-Chapter-One-Strategy-Guide.pdf",
+      "sha256": "f100c8487c09d3430d60135e56f4024871aff475ee6d50fc6e837ef2340540d0"
+    },
+    {
+      "file": "docs/breeding-guide/EarthWild-Quick-Breeding-Guide.pdf",
+      "sha256": "7b957a57512d990ddc7579b2bf177cf9872ebd9f57dc53cfda3cac86ee9d926c"
+    }
+  ]
+}
