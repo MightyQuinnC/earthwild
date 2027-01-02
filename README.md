@@ -1,8 +1,8 @@
 # EarthWild
 
-**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.146 SD first-install package](releases/EarthWild-0.1.146-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
+**New watch? Start here:** [Watch, battery, microSD and installation guide](docs/installation/README.md) · [Download the 0.1.147 SD first-install package](releases/EarthWild-0.1.147-watch206-sd-first-install.zip?raw=true). Existing players should update through **Settings → Updates**.
 
-SD firmware **0.1.146** marks blocked revealed map tiles with X, renames the toxic travel ability Toxic Walk, gives Talk clear electronic ready/release beeps, adds the desert scorpion Sandsting, and restores toxic-ground scenery with background image recovery. Each of the six random travelers now has a 3% chance per encounter. Pickpocket adds 10% normal wild-battle gold; XP Incense and XP Dust replace the old Tea/Biscuit names without changing existing stock. Shared party XP and all current monsters and saves are retained.
+SD firmware **0.1.147** shows the complete battle XP calculation—for example, **25 XP x2 = 50 XP**—with gold on a separate line. The multiplier is captured when XP is awarded; it remains correct through later boost expiry. Party XP sharing, existing levels, monsters, inventory and saves are retained. [Release notes](releases/earthwild-0.1.147-notes.md).
 
 The previous map update adds the tracking traveler’s clean square-tile style to the world map, discovered landmark markers to his destination picker, and a restored Chapter One desert with ship components for both hero routes. Existing zoom, panning, direction, waypoints and exploration are preserved. See the [map and desert verification](docs/audits/0.1.140-maps-and-desert.md).
 

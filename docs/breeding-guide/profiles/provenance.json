@@ -4,10 +4,10 @@
   "output": "122 transparent96x96 RGBA frames:60species color/grey plus Nythera female color/grey. PIL only converts BGRA framebuffers to PNG; no repaint/recolor/masking/resampling.",
   "no_player_data": true,
   "no_hardware_access": true,
-  "source_commit": "54cca5fbc44884be804aeb9db79d1e4b5d57aef0",
+  "source_commit": "eb8921d2030c699cfb9ff2a466310283e5c072e4",
   "source_sha256": {
-    "hardware/esp32/firmware/core/hearthwild.cpp": "914bc749e1b5b4558fc21e3b1515056984b41e0eca6312f0f32a5c576a0e13e4",
-    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "2b29c5233d2e08f86d3f60f81f348f7b35ce6e8382dcdc5e84136d4f37e321ae",
+    "hardware/esp32/firmware/core/hearthwild.cpp": "9a8c48fb49815eb8dfb07f54fc841a5bce8af1efa6db67f565d30a5cd98d869e",
+    "hardware/esp32/firmware/ui/hearthwild_ui.cpp": "9d5e7190a62c5cf3a2966095b9ff1ef9a1cbeefabfe9aa63dba9ee3937995ac7",
     "hardware/esp32/firmware/ui/generated/chapter-two-manifest.json": "3c1acaa55c8d9ed6135c5c6b0919ee5447ac67984fd7510528d86b42dd683fc0",
     "hardware/esp32/firmware/build-sd-assets/graphics-index.bin": "861c52ad4d6d008eb8fdfa2e7062bb6d016f8b3e378191f9a62be0d38aa46c8b"
   },

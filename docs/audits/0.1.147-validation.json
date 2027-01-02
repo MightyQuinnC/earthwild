@@ -1,0 +1,63 @@
+{
+  "version": "0.1.147",
+  "production_source_commit": "eb8921d",
+  "firmware_bytes": 6231248,
+  "firmware_sha256": "bbdfe8786b18a39f571eb81a90a13d74d79edcceec9861d2ecbe3eb5805adada",
+  "reward_formula": "25 XP x2 = 50 XP",
+  "base_pool_and_multiplier_from_award_transaction": true,
+  "later_expiry_or_activation_does_not_change_snapshot": true,
+  "ui_scenarios": 84,
+  "layouts": [
+    [
+      410,
+      502
+    ],
+    [
+      368,
+      448
+    ]
+  ],
+  "parties": [
+    1,
+    2,
+    3
+  ],
+  "pools_checked": [
+    "normal25",
+    "guardian35",
+    "Silverdrop2500",
+    "arena75",
+    "arena150",
+    "arena250",
+    "guardian rematch0"
+  ],
+  "one_step_active_and_expired_item_cases": true,
+  "exact_party_awards_and_no_duplicate_grants": true,
+  "level_spell_recruit_reward_order_and_timeout": true,
+  "portable_core_checks": 12081,
+  "catalog_checks": 5324,
+  "calendar_lineage_growth_duel_travel_tests_passed": true,
+  "party_xp_regressions_passed": true,
+  "native_and_wasm_builds_passed": true,
+  "guide_pages": [
+    1,
+    33,
+    13
+  ],
+  "all_guide_checkers_passed": true,
+  "visually_reviewed": [
+    "410px rewards",
+    "368px rewards",
+    "complete quick start",
+    "strategy page19",
+    "all13 breeding pages"
+  ],
+  "State_bytes": 15408,
+  "Monster_bytes": 128,
+  "persistent_save_profile_family_layouts_unchanged": true,
+  "xp_amounts_and_party_sharing_unchanged": true,
+  "sd_artwork_index_sha256": "861c52ad4d6d008eb8fdfa2e7062bb6d016f8b3e378191f9a62be0d38aa46c8b",
+  "artwork_pack_unchanged": true,
+  "physical_watch_tested": false,
+  "hardware_installation_performed": false
+}
