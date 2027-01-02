@@ -19,10 +19,10 @@ inline constexpr CatalogItem catalogItems[]={
  {"Miracle Dew","Fully restores party HP and MP, including KO monsters.",4,2,2500},
  {"Trail Charm","2x steps for 1,200 walking steps. Refresh, not stack.",2,4,75},
  {"Wildcall","2x encounters for 1,200 walking steps. Replaces Quiet Mist.",2,4,60},
- {"Scholar Tea","2x walking and battle XP for 1,200 walking steps.",3,4,190},
+ {"XP Incense","2x walking and battle XP for 1,200 walking steps.",3,4,190},
  {"Quiet Mist","Half encounters for 1,200 walking steps. Replaces Wildcall or Trail Lure.",2,4,60},
  {"Trail Lure","2x encounters for 1,200 walking steps. Refresh, not stack.",2,4,120},
- {"Scholar Biscuit","2x walking and battle XP for 1,200 walking steps.",3,4,250},
+ {"XP Dust","2x walking and battle XP for 1,200 walking steps.",3,4,250},
  {"Companion Feast","Fills HP, MP, Food, Play, Talk, Walk and Bath. Living party only; affection stays earned.",4,1,1200}
 };
 inline constexpr unsigned kCatalogItems=sizeof(catalogItems)/sizeof(*catalogItems);

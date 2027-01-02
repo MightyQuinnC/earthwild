@@ -34,8 +34,8 @@ void testTravelAffection(){auto s=createBabyFixture();adult(s.monsters[0]);const
 void testEventsArenaQuests(){
  for(unsigned kind=1;kind<=3;kind++){
   auto s=createBabyFixture();s.completedEncounters=3;
-  const unsigned lo=kind==1?88:65,hi=kind==1?100:88;
-  for(std::uint32_t seed=1;seed<10000;seed++)if(xorshift(seed)%100>=lo&&xorshift(seed)%100<hi){s.rng=seed;break;}
+  const unsigned lo=kind==1?82:72,hi=kind==1?100:82;
+  for(std::uint32_t seed=1;seed<10000;seed++)if(xorshift(seed)%100>=lo&&xorshift(seed)%100<hi&&(kind!=1||xorshift(xorshift(seed))%6==5)){s.rng=seed;break;}
   sealState(s);const auto gold=s.inventory.gold;if(kind==3){s.event={EncounterType::Clue,1,0};sealState(s);}else good(s,{ActionKind::StartEncounter});
   check(static_cast<unsigned>(s.event.type)==kind&&s.battle.phase==BattlePhase::None,"random noncombat encounter type");
   check(bool(advanceTime(s,s.wallMinute,5)),"time advances during noncombat event before timeout");

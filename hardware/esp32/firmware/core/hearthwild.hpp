@@ -32,8 +32,8 @@ struct SpellDefinition {
   bool signature;
 };
 const SpellDefinition& spellDefinition(std::uint8_t spell);
-enum class Passive : std::uint8_t { Stout, Fleet, Kindle, Kindheart, Ironhide, Fierce, DeepWell, Focus };
-constexpr unsigned kPassiveCount=8;
+enum class Passive : std::uint8_t { Stout, Fleet, Kindle, Kindheart, Ironhide, Fierce, DeepWell, Focus, Pickpocket };
+constexpr unsigned kPassiveCount=9;
 enum class ShopItem : std::uint8_t { Food, Meat, FineTreat, StarTreat, Medicine, Ether, Gift, Revival, Wing, Count };
 struct ShopOffer { const char* name; std::uint16_t price; bool available; };
 struct ArenaDefinition { const char* name; std::uint8_t level, xp, opponents[3]; std::uint16_t entryFee; const char* prize; };

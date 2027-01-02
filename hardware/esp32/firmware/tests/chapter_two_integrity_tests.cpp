@@ -21,6 +21,13 @@ static void bosses(unsigned branch){
  const auto gold=s.inventory.gold;const auto xp=s.monsters[0].xp;check(bool(act(s,{ActionKind::ChapterTwo,static_cast<unsigned short>(ChapterOp::ChallengeBoss)})),"first custodian challenge starts");check(!guardianRematch(s),"first challenge is not labeled rematch");check(finishBoss(s).events&ChapterComplete,"first victory announces campaign completion");check(!guardianRematch(s),"first victory remains first-victory presentation");check(s.inventory.gold>gold&&s.monsters[0].xp>xp,"first victory retains gold and XP");
  check(std::strstr(guardianFoodClue(s),branch==1?"Star Roast":"Glazed Meat"),"route-specific preferred cooked food");check(std::strcmp(guardianFoodClue(s),guardianFoodClue(2)),"new custodian never uses Ruckus dialogue");rejectInvitation(s);
  restoreCare(s.monsters[0]);sealState(s);const auto repeatGold=s.inventory.gold;const auto repeatXp=s.monsters[0].xp;check(bool(act(s,{ActionKind::ChapterTwo,static_cast<unsigned short>(ChapterOp::ChallengeBoss)})),"unrecruited custodian remains rematchable");check(guardianRematch(s),"repeat challenge has rematch presentation");check(!(finishBoss(s).events&ChapterComplete),"rematch never repeats campaign completion announcement");check(guardianRematch(s),"repeat victory stays labeled rematch");check(s.inventory.gold==repeatGold&&s.monsters[0].xp==repeatXp,"rematch cannot duplicate first-win gold or XP");rejectInvitation(s);
+ // Defeating a custodian must not mark all later normal battles as rematches.
+ restoreCare(s.monsters[0]);s.monsters[0].passives[1]=unsigned(Passive::Pickpocket);place(s,3,7);
+ const auto wildGold=s.inventory.gold;const auto wildXp=s.monsters[0].xp;
+ check(bool(act(s,{ActionKind::StartEncounter})),"wild encounter remains available after custodian");const unsigned base=12+2*s.battle.enemyLevel;
+ check(bool(act(s,{ActionKind::ChooseCommands})),"claim post-custodian wild battle");finishBoss(s);
+ check(s.inventory.gold==wildGold+base+base/10&&s.monsters[0].xp>wildXp,"post-custodian wild gold, XP and Pickpocket paid normally");
+ check(bool(act(s,{ActionKind::DeclineRecruit})),"finish normal encounter");
  const auto id=s.monsters[0].id;place(s,4,7);check(bool(act(s,{ActionKind::ChapterTwo,static_cast<unsigned short>(ChapterOp::Return),0})),"return after rematch");check(!s.chapter.region&&s.monsters[0].id==id&&!s.world.guardianState,"chapter guardian flags never leak into Hearth");
 }
 static void navigation(unsigned branch){

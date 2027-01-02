@@ -422,7 +422,8 @@ struct Context {
   bool choosingMate = false, goodbyeReady = false;
   SpellMask spellMask = 0,loadoutMask=0;EntityId loadoutId=0;
   std::array<EntityId,kMaxMonsters> deferredOwners{};std::array<SpellMask,kMaxMonsters> deferredSpells{};std::array<bool,kMaxMonsters> deferredLoadouts{};std::array<unsigned char,kMaxMonsters> deferredGrowth{};
-  unsigned char passiveMask = 0, actor = 0;
+  unsigned passiveMask = 0;
+  unsigned char actor = 0;
   unsigned char pendingItem = 3;
   unsigned bagItem = 0, bagQuantity = 1;
   bool shopSelling=false;unsigned shopItem=0,shopQuantity=1,larkDestination=0,travelerAt=0,travelerEventId=0;bool travelerCompleting=false;
@@ -1103,7 +1104,7 @@ const char *town_story(unsigned town) {
          : !g.s->world.townRestored[town]   ? listening[town]
                                             : together[town];
 }
-const char *passive_names[] = {"Stoutheart", "Fleetfoot", "Kindle", "Kindheart", "Ironhide", "Fierce", "Deep Well", "Focus"};
+const char *passive_names[] = {"Stoutheart", "Fleetfoot", "Kindle", "Kindheart", "Ironhide", "Fierce", "Deep Well", "Focus", "Pickpocket"};
 const char *stage_name(unsigned char n) { return n == 1 ? "Baby" : n == 2 ? "Young" : "Adult"; }
 const Monster *selected() {
   return g.selected < g.s->monsterCount ? &g.s->monsters[g.selected] : nullptr;
@@ -3438,7 +3439,7 @@ const char* skill_flavor(unsigned skill){
  static const char* const flavor[]={
  "A fearless little leap with a surprisingly firm landing.","A bright spark dances between eager paws.","A small kindness closes a painful wound.","A cozy shell turns courage into cover.","A playful breeze suddenly finds its strength.","Heavy eyelids follow a drifting whisper.","A practiced strike leaves no room to hesitate.","A hungry flame leaps toward its mark.","Warm light stitches strength back together.","An unseen wall answers a companion's resolve.","The wind gathers itself into a single fierce rush.","A quiet dream interrupts the noise of battle.","Wild determination becomes a devastating blow.","A roaring blaze fills the air with fierce light.","Fresh strength blooms where weariness had settled.","A sheltered circle holds back the coming storm.","Restless winds answer a thunderous call.","A deep dream pulls at the edges of waking.","The grove lends its oldest, gentlest kindness.","A crown of living embers burns with royal pride.","Patient gears turn to raise a tireless defense.","A moonlit melody invites the world to grow quiet.","One heartfelt wish reaches every standing friend.","Crystal light erupts in a dazzling burst.","A pearl-bright veil shelters its cherished bearer.","Distant stars answer a dragon's final refrain.",
  "A mischievous green mist makes patience a dangerous opponent.","A crisp little snowflake steals the hurry from rushing feet.","A brave cry turns a quiet companion into a determined striker.","A ringing pulse scatters even a carefully woven ward.","A violet thread borrows a little strength from a rival.",
- "A steady heart stands firm when the road turns rough.","Quick feet are always ready for the next adventure.","A little inner fire makes every spell shine brighter.","A caring nature finds extra comfort in medicine.","A sturdy hide turns hard knocks aside.","Bold strikes carry the weight of fierce resolve.","A deep inner reserve sustains the longest journey.","A focused mind balances strength and magic."};
+ "A steady heart stands firm when the road turns rough.","Quick feet are always ready for the next adventure.","A little inner fire makes every spell shine brighter.","A caring nature finds extra comfort in medicine.","A sturdy hide turns hard knocks aside.","Bold strikes carry the weight of fierce resolve.","A deep inner reserve sustains the longest journey.","A focused mind balances strength and magic.","A keen eye finds coins that others overlook."};
  static_assert(sizeof(flavor)/sizeof(*flavor)==kSpellCount+kPassiveCount,"Describe every skill");
  return skill<kSpellCount+kPassiveCount?flavor[skill]:"";
 }
@@ -3460,7 +3461,7 @@ void draw_skill_detail(lv_obj_t* p){
  label(p,skill_flavor(skill),4,46,316,Mint);
  char text[160];
  if(passive){
-  static const char* const effects[]={"Max HP +10%; physical damage received -10%.","Speed +10%; Chill lasts 1 turn instead of 2.","Magic +10%; fire damage +10%.","Healing medicines +20%; healing spells +10%. Revival rates are unchanged.","Defense +10%; poison deals 5% max HP instead of 8%.","Attack +10%; physical damage +10%.","Max MP +15% before the stat cap.","Attack and Magic +5% before the stat cap."};
+  static const char* const effects[]={"Max HP +10%; physical damage received -10%.","Speed +10%; Chill lasts 1 turn instead of 2.","Magic +10%; fire damage +10%.","Healing medicines +20%; healing spells +10%. Revival rates are unchanged.","Defense +10%; poison deals 5% max HP instead of 8%.","Attack +10%; physical damage +10%.","Max MP +15% before the stat cap.","Attack and Magic +5% before the stat cap.","Normal wild victories earn +10% gold, rounded down. Needs a living awake party carrier. Does not stack; no guardian, arena or PvP bonus."};
   label(p,"Passive - always active, no MP cost",4,146,316);
   label(p,effects[skill-kSpellCount],4,190,316);return;
  }
