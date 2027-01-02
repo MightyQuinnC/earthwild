@@ -55,6 +55,7 @@ int main(){
   if(species<22&&kSpecies[species].family==Family::Ember)assert(skills&dune);
  }
  assert(!speciesTravelSkills(255)&&!speciesTravelSkills(0)&&speciesTravelSkills(10)&surf&&speciesTravelSkills(8)&climb);
+ assert(!std::strcmp(rideSkillName(RideSkill::Mire),"Toxic Walk"));
  for(auto skill:{RideSkill::Surf,RideSkill::Climb,RideSkill::Dune,RideSkill::Mire})assert(*rideSkillName(skill)&&*rideSkillDescription(skill));
  for(unsigned minute:{360u,720u,1080u,1260u}){auto starter=createGame(17,minute);starter.world.x=4;starter.world.y=7;std::uint8_t nearby[3]{};const auto count=nearbySpecies(starter,nearby);bool commonClimber=false;for(unsigned i=0;i<count;++i)commonClimber|=nearby[i]==8;assert(commonClimber);}
  auto team=caughtAbacrab();const auto original=team;

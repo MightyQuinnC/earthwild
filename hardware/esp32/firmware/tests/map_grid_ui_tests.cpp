@@ -12,6 +12,10 @@ static void swipe(lv_obj_t* viewport,int dx,int dy){
  down=true;pump();for(unsigned n=0;n<6;++n){px+=dx;py+=dy;pump();}down=false;pump();
 }
 static bool exact_click(lv_obj_t* o){lv_area_t a,b;lv_obj_get_coords(o,&a);lv_obj_get_click_area(o,&b);return a.x1==b.x1&&a.x2==b.x2&&a.y1==b.y1&&a.y2==b.y2;}
+static bool has_cross(lv_obj_t* tile){
+ for(unsigned i=0;i<lv_obj_get_child_count(tile);++i){auto* child=lv_obj_get_child(tile,i);if(lv_obj_check_type(child,&lv_label_class)&&!std::strcmp(lv_label_get_text(child),"X")){assert(!lv_obj_has_flag(child,LV_OBJ_FLAG_CLICKABLE));return true;}}
+ return false;
+}
 static bool location_art(lv_obj_t* tile){
  for(unsigned n=0;n<lv_obj_get_child_count(tile);++n){auto* child=lv_obj_get_child(tile,n);
   if(lv_obj_check_type(child,&lv_image_class)&&lv_image_get_src(child)==&icons[static_cast<int>(Icon::Town)].d)return true;
@@ -46,7 +50,8 @@ int main(){
     assert(lv_color_eq(lv_obj_get_style_bg_color(tile,0),lv_color_hex(palette[unsigned(land)])));
     assert(lv_obj_get_x(tile)==int(cell%9)*48&&lv_obj_get_y(tile)==int(cell/9)*48);
     assert(lv_obj_get_width(tile)==44&&lv_obj_get_height(tile)==44&&exact_click(tile));
-    assert(location_art(tile)==(map_place(cell).kind!=MapPlaceKind::None));++checks;
+    assert(location_art(tile)==(map_place(cell).kind!=MapPlaceKind::None));
+    assert(has_cross(tile)==!canEnterTile(s,cell%9,cell/9));++checks;
    }
    const auto viewportBounds=bounds(g.mapViewport);for(auto* text:g.mapLifetimeHud)assert(bounds(text).y2<viewportBounds.y1);
    assert(find(g.root,Command::MapScale,-8)&&find(g.root,Command::MapScale,8)&&find(g.root,Command::Open,int(Panel::MapInfo))&&find(g.root,Command::Open,int(Panel::Directions)));
@@ -70,7 +75,8 @@ int main(){
    for(unsigned cell=0;cell<81;++cell){auto* target=find(g.root,Command::LarkPick,cell);assert(target);
     assert(lv_obj_get_width(target)==44&&lv_obj_get_height(target)==44&&exact_click(target));
     assert(lv_color_eq(lv_obj_get_style_bg_color(target,0),lv_color_hex(map_terrain_color(cell))));
-    assert(location_art(target)==(map_place(cell).kind!=MapPlaceKind::None));++checks;
+    assert(location_art(target)==(map_place(cell).kind!=MapPlaceKind::None));
+    assert(has_cross(target)==!canEnterTile(s,cell%9,cell/9));++checks;
    }
    const int oldX=lv_obj_get_scroll_x(larkViewport);swipe(larkViewport,-7,0);
    assert(lv_obj_get_scroll_x(larkViewport)>oldX&&g.panel==Panel::LarkMap&&!g.inputPending);
@@ -82,12 +88,26 @@ int main(){
    // Fog hides towns, base and beacons even if their old visited flags remain.
    for(auto& r:s.world.revealed)r=0;s.chapter.repairAccepted=0;s.chapter.storySteps[0][0]=s.chapter.storySteps[1][0]=0;sealState(s);
    for(unsigned cell=0;cell<81;++cell)assert(map_place(cell).kind==MapPlaceKind::None);
+   // The ordinary map never reveals hidden terrain through restriction marks.
+   hw_ui_init(&s,hooks);open(Panel::Map);render();auto* fogCanvas=lv_obj_get_child(g.mapViewport,0);for(unsigned cell=0;cell<81;++cell)assert(!has_cross(lv_obj_get_child(fogCanvas,cell)));
+   hw_ui_init(&s,hooks);open(Panel::LarkMap);render();
    if(world){s.chapter.storySteps[world-1][1]=1;const auto& q=chapterSurvey(world,1);assert(map_place(q.y*9+q.x).kind==MapPlaceKind::Survey);}
    else{s.chapter.repairAccepted=1;const auto& part=chapterPart(1,1);assert(part.x==2&&part.y==1&&map_place(11).kind==MapPlaceKind::Salvage);}
    sealState(s);render();tile=find(g.root,Command::LarkPick,31);lv_obj_scroll_to_view(tile,LV_ANIM_OFF);
    if(canEnterTile(s,4,3)){tap(tile);assert(g.panel==Panel::LarkConfirm&&g.larkDestination==31);}
   }
  }
+ // Markers reflect automatic carriers, not whether a ride was explicitly
+ // selected. KO, sleep, or removing the ability immediately blocks terrain.
+ auto carrier=fixture(0);carrier.monsters[0].species=8;
+ hw_ui_init(&carrier,hooks);open(Panel::Map);render();
+ auto tile_at=[](unsigned cell){return lv_obj_get_child(lv_obj_get_child(g.mapViewport,0),cell);};
+ assert(!preferred_ride()&&!has_cross(tile_at(43))&&!has_cross(tile_at(72)));
+ const auto carrierBefore=carrier;carrier.monsters[0].hp=0;sealState(carrier);hw_ui_refresh();render();
+ assert(has_cross(tile_at(43))&&has_cross(tile_at(72)));
+ carrier=carrierBefore;carrier.monsters[0].sleeping=1;sealState(carrier);hw_ui_refresh();render();assert(has_cross(tile_at(43)));
+ carrier=carrierBefore;hw_ui_refresh();render();assert(!has_cross(tile_at(43)));
+ const auto readOnly=carrier;for(unsigned i=0;i<20;++i){hw_ui_refresh();render();}assert(!std::memcmp(&carrier,&readOnly,sizeof(carrier)));
  auto s=fixture(0);hw_ui_init(&s,hooks);for(unsigned y=1;y<=2;++y)for(unsigned x=1;x<=3;++x)assert(landscape_at(x,y)==Landscape::Desert);
  for(unsigned branch=1;branch<=2;++branch){s.chapter.branch=branch;s.chapter.repairAccepted=1;const auto& part=chapterPart(branch,1);
   assert(map_place(part.y*9+part.x).kind==MapPlaceKind::Salvage);

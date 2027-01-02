@@ -62,7 +62,9 @@ void map_pan(lv_event_t* e){
 }
 lv_obj_t* draw_map_tile(lv_obj_t* parent,unsigned cell,int stride,bool picker){
  const auto place=map_place(cell);const bool action=picker||place.kind!=MapPlaceKind::None;
- const bool can=!picker||canEnterTile(*g.s,cell%9,cell/9);
+ // The main map marks known blocked terrain; unexplored terrain stays hidden.
+ // Lark retains its existing full destination eligibility preview.
+ const bool can=(!picker&&!g.s->world.revealed[cell])||canEnterTile(*g.s,cell%9,cell/9);
  const int size=stride-4;
  auto* tile=action?button(parent,"",int(cell%9)*stride,int(cell/9)*stride,size,size,picker?Command::LarkPick:place.command,picker?int(cell):place.a,picker?0:place.b):box(parent,int(cell%9)*stride,int(cell/9)*stride,size,size,map_terrain_color(cell),5);
  lv_obj_set_ext_click_area(tile,0);

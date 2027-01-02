@@ -639,7 +639,7 @@ RideSkills speciesTravelSkills(unsigned species){
 }
 unsigned rideSpeedMultiplier(const Monster& m){return m.species==6?2u:1u;}
 const char* rideSkillName(RideSkill skill){
- switch(skill){case RideSkill::Surf:return "Surf";case RideSkill::Climb:return "Climb";case RideSkill::Dune:return "Dune";case RideSkill::Mire:return "Mire";}
+ switch(skill){case RideSkill::Surf:return "Surf";case RideSkill::Climb:return "Climb";case RideSkill::Dune:return "Dune";case RideSkill::Mire:return "Toxic Walk";}
  return "Ride";
 }
 const char* rideSkillDescription(RideSkill skill){

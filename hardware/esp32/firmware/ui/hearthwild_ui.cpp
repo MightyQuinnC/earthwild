@@ -808,7 +808,7 @@ const char* travel_block_reason(unsigned x,unsigned y){
  if(need&unsigned(RideSkill::Climb))return "These rocky paths need Climb. Catch an Abacrab and choose Ride; any age can carry you. No breeding or Link is needed.";
  if(need&unsigned(RideSkill::Surf))return "Open water needs Surf. Bring an awake, healthy Surf companion in your party and ride across.";
  if(need&unsigned(RideSkill::Dune))return "The desert needs Dune. Bring an awake, healthy Dune companion in your party.";
- if(need&unsigned(RideSkill::Mire))return "The toxic wastes need Mire. Bring an awake, healthy Mire companion in your party.";
+ if(need&unsigned(RideSkill::Mire))return "The toxic wastes need Toxic Walk. Bring an awake, healthy companion with Toxic Walk in your party.";
  return g.s->chapter.region?"Help the previous settlement to open the next route.":"This route is not open yet. Ask the townspeople about the next lantern.";
 }
 lv_obj_t *button(lv_obj_t *p, const char *text, int x, int y, int w, int h, Command c, int a = 0,
@@ -1695,7 +1695,7 @@ const char* ride_unavailable(unsigned index){
   if(m.sleeping||m.hibernating)return "Wake this monster first";
   bool party=false;for(unsigned i=0;i<g.s->partyCount;++i)party|=g.s->party[i]==index;
   if(!party)return "Move into your party first";
-  if(must_keep_riding()){const auto need=tileRideSkill(g.s->world.x,g.s->world.y);if(!(speciesTravelSkills(m.species)&need))return need==unsigned(RideSkill::Climb)?"Climb needed on this path":need==unsigned(RideSkill::Surf)?"Surf needed on this path":need==unsigned(RideSkill::Dune)?"Dune needed on this path":"Mire needed on this path";}
+  if(must_keep_riding()){const auto need=tileRideSkill(g.s->world.x,g.s->world.y);if(!(speciesTravelSkills(m.species)&need))return need==unsigned(RideSkill::Climb)?"Climb needed on this path":need==unsigned(RideSkill::Surf)?"Surf needed on this path":need==unsigned(RideSkill::Dune)?"Dune needed on this path":"Toxic Walk needed on this path";}
   if(!g.hooks.set_ride_monster)return "Riding is unavailable here";
   return nullptr;
 }
