@@ -238,7 +238,7 @@ struct Result {
   std::uint8_t battleFeedback=0, battleSpell=kNoIndex, hitSpecies=kNoIndex;
   std::uint16_t damageDealt=0, damageTaken=0;
   std::uint8_t cheerSlot=kNoIndex;
-  std::uint16_t battleXpBase=0;
+  std::uint16_t battleXpBase=0, battleXpTotal=0;
   std::uint8_t battleXpMultiplier=0; // 0 unknown, 1 ordinary, 2 boosted; never persisted.
   explicit operator bool() const { return error == Error::None; }
 };
@@ -272,6 +272,9 @@ Result breed(State&, std::uint8_t parentA, std::uint8_t parentB,
              const Inheritance&, const FamilyArchive* archive=nullptr); // explicit bounded inheritance choices
 // Caller supplies actual accepted NEW steps; no elapsed-time walking is invented.
 void grantBonusExperience(Monster&, unsigned amount, Result&);
+// Already earned XP: do not apply breeding growth again to a doubled share.
+void grantExactBonusExperience(Monster&,unsigned,Result&);
+unsigned experienceEarned(const Monster& before,const Monster& after);
 Result addSteps(State&, std::uint32_t acceptedSteps, const FamilyArchive* archive=nullptr, bool pauseTravel=false, unsigned encounterPercent=100, unsigned travelMultiplier=1);
 // Monotonic elapsed seconds controls the 15s encounter deadline. Local wall
 // minutes control bedtime; caller handles timezone/RTC validity and persistence.
