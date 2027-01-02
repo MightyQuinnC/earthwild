@@ -10,6 +10,9 @@ void enableOffline();
 bool complete();
 bool needsRepair();
 unsigned missingCount();
+unsigned contentRevision();
+// Worker-only: recheck failed SD files without enabling Wi-Fi or blocking UI.
+unsigned recheckMissing(bool(*continueWork)()=nullptr);
 bool isKnownMissing(std::uint16_t id);
 bool verifyCurrent(void(*progress)(unsigned,unsigned)=nullptr);
 void cancelVerification();

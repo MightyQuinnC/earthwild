@@ -377,9 +377,11 @@ bool preloadGraphics(const Release& next){
 }
 void graphicsTask(void*){
  const bool background=artworkBackground.load();bool ok=false;char failure[96]{};artworkStatus(true,background?"Repairing artwork in background":"Preparing artwork");
+ if(background)graphics::recheckMissing(+[](){return !updateActivity.paused();});
  if(autoJob&&!externalPower)std::snprintf(failure,sizeof(failure),"Charger unplugged. Artwork setup cancelled safely.");
  else if(!graphics::mounted())std::snprintf(failure,sizeof(failure),"microSD unavailable. Insert the card, then retry artwork.");
- else if(background&&(!wifiWanted()||!network_status().connected))std::snprintf(failure,sizeof(failure),"Waiting for enabled Wi-Fi.");
+ else if(background&&graphics::complete())ok=true;
+ else if(background&&(!wifiWanted()||!network_status().connected))std::snprintf(failure,sizeof(failure),"Cached images retried; waiting for enabled Wi-Fi.");
  else if(!background&&!connectSaved()){const auto net=network_status();std::snprintf(failure,sizeof(failure),"%s",net.wifiDetail[0]?net.wifiDetail:"Wi-Fi could not connect. Open Wi-Fi and retry.");}
  else{
   if(std::time(nullptr)<1700000000)esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
@@ -889,7 +891,7 @@ bool network_repair_graphics(){
  if(artworkBackground)return true;
  if(graphics::complete()){artworkStatus(false,"Artwork is up to date.",100);return false;}
  if(!graphics::mounted()){artworkStatus(false,"Insert a readable microSD card to repair artwork.");return false;}
- if(!wifiWanted()||!network_status().connected){artworkStatus(false,"Connect Wi-Fi first to repair artwork.");return false;}
+ if((!wifiWanted()||!network_status().connected)&&!graphics::missingCount()){artworkStatus(false,"Connect Wi-Fi first to repair artwork.");return false;}
  if(updateActivity.paused()){artworkStatus(false,"Artwork waits until the update finishes.");return false;}
  const auto now=std::uint64_t(esp_timer_get_time()/1000);
  if(now<repairRetryAtMs)return false;

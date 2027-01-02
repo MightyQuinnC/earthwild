@@ -982,9 +982,10 @@ extern "C" void app_main() {
   for(;;) {
     #ifdef HW_SD_GRAPHICS
     // Missing optional artwork uses cached/fallback frames; never restart a saved game into a download loop.
-    static bool artworkComplete=false;
+    static bool artworkComplete=false;static unsigned artworkRevision=0;
     const bool completeNow=hw::graphics::complete();
-    if(completeNow!=artworkComplete&&hw_board_gui_lock(20)){artworkComplete=completeNow;hw_ui_artwork_ready();hw_board_gui_unlock();}
+    const unsigned revisionNow=hw::graphics::contentRevision();
+    if((completeNow!=artworkComplete||revisionNow!=artworkRevision)&&hw_board_gui_lock(20)){artworkComplete=completeNow;artworkRevision=revisionNow;hw_ui_artwork_ready();hw_board_gui_unlock();}
     #endif
     if(factoryResetRequested)esp_restart();
     if(hw::network_update_active()&&(voiceHeld||voiceFinishDeadline||hasPendingVoiceReply)){hw_voice_cancel();voiceHeld=false;voiceFinishDeadline=0;hasPendingVoiceReply=false;voiceUiClearPending=true;}
@@ -1107,7 +1108,7 @@ extern "C" void app_main() {
       const auto network=hw::network_status();
 #ifdef HW_SD_GRAPHICS
       static std::int64_t repairAttemptAt=0;
-      if(networkReady&&!powerOffRequested&&network.connected&&!hw::graphics::complete()&&micros>=repairAttemptAt){hw_board_battery_t charging{};if(hw_board_battery(&charging)==ESP_OK&&charging.usb_present){repairAttemptAt=micros+(hw::network_repair_graphics()?60000000:1000000);}}
+      if(networkReady&&!powerOffRequested&&!hw::graphics::complete()&&micros>=repairAttemptAt&&(network.connected||hw::graphics::missingCount())){repairAttemptAt=micros+(hw::network_repair_graphics()?60000000:1000000);}
 #endif
       if((network.update!=previousUpdate||network.percent!=previousUpdatePercent||std::strcmp(network.detail,previousUpdateDetail))&&hw_board_gui_lock(100)) {hw_ui_refresh();hw_board_gui_unlock();previousUpdate=network.update;previousUpdatePercent=network.percent;std::snprintf(previousUpdateDetail,sizeof(previousUpdateDetail),"%s",network.detail);}
     }

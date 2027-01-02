@@ -1,0 +1,24 @@
+{
+  "species": 59,
+  "name": "Sandsting",
+  "stars": 2,
+  "file": "sandsting-v2.png",
+  "columns": 3,
+  "rows": 7,
+  "moods": [
+    "happy",
+    "unhappy",
+    "sad",
+    "angry",
+    "sleeping"
+  ],
+  "mounted_rows": [
+    "boy",
+    "girl"
+  ],
+  "tool": "built-in image_gen",
+  "transparent_background": true,
+  "selected_sha256": "c17ac88bf7b9715aa0a3a5d562e53c821c33464e101c67b5674ab37467dbba5a",
+  "prompt": "Original cute amber sandstone-armored scorpion, copper pincers, eight short legs, curled turquoise-tipped stinger; three growth stages, five expressions, boy and girl mounted with seated hips and straddling legs; detailed pixel-art style matching EarthWild; genuine transparent gutters. Revision adds transparent canvas padding and repairs cut off outer edges.",
+  "no_existing_monster_replaced": true
+}

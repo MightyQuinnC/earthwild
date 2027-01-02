@@ -7,7 +7,7 @@
 // Portable rules only: no display, radios, filesystem, wall clock, or sensor APIs.
 namespace hearthwild {
 constexpr std::uint16_t kSaveVersion = 6;
-constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 59, kCatalogCapacity = 64, kSilverdrop = 21;
+constexpr std::uint8_t kMaxMonsters = 64, kPartySize = 3, kSpeciesCount = 60, kCatalogCapacity = 64, kSilverdrop = 21;
 constexpr std::uint8_t kSpellCount = 31, kNaturalSpellLimit = 3, kInheritedSpellLimit = 3, kMaxActiveSpells = 6;
 // Six storage entries remain for old saves; gameplay equips at most three.
 constexpr std::uint8_t kEquippedSpellLimit=3;

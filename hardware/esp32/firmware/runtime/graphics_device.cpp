@@ -18,10 +18,10 @@ std::mutex mountLock;
 std::mutex metadata;
 bool fullPack=false,repairNeeded=false;
 std::array<unsigned char,entry_count> available{}; // 0 unchecked,1 good,2 unavailable
-unsigned missingFiles=0,repairEpoch=0;std::atomic<const char*> failure{nullptr};
+unsigned missingFiles=0,repairEpoch=0,contentEpoch=0;std::atomic<const char*> failure{nullptr};
 // Metadata only: never retain this lock while accessing SD or the network.
 void missing(unsigned index,unsigned observedEpoch=~0u){std::lock_guard<std::mutex> guard(metadata);if(observedEpoch!=~0u&&observedEpoch!=repairEpoch)return;if(available[index]!=2)++missingFiles;available[index]=2;fullPack=false;repairNeeded=true;}
-void repaired(unsigned index,bool arrival=false){std::lock_guard<std::mutex> guard(metadata);if(available[index]==2)--missingFiles;available[index]=1;if(arrival)++repairEpoch;}
+void repaired(unsigned index,bool arrival=false){std::lock_guard<std::mutex> guard(metadata);if(available[index]==2){--missingFiles;++contentEpoch;}available[index]=1;if(arrival)++repairEpoch;}
 void repaired(const Entry& entry){for(unsigned i=0;i<entry_count;++i)if(entries[i].size==entry.size&&!std::memcmp(entries[i].sha,entry.sha,32))repaired(i,true);}
 void startPack(){std::lock_guard<std::mutex> guard(metadata);fullPack=false;}
 bool finishPack(){std::lock_guard<std::mutex> guard(metadata);repairNeeded=missingFiles!=0;fullPack=!repairNeeded;active=true;return fullPack;}
@@ -38,6 +38,17 @@ void enableOffline(){active=true;}
 bool complete(){std::lock_guard<std::mutex> guard(metadata);return fullPack;}
 bool needsRepair(){std::lock_guard<std::mutex> guard(metadata);return repairNeeded;}
 unsigned missingCount(){std::lock_guard<std::mutex> guard(metadata);return missingFiles;}
+unsigned contentRevision(){std::lock_guard<std::mutex> guard(metadata);return contentEpoch;}
+unsigned recheckMissing(bool(*continueWork)()){
+ auto* storage=currentStore.load();if(!storage)return 0;unsigned recovered=0;
+ for(unsigned i=0;i<entry_count;++i){
+  if(continueWork&&!continueWork())break;
+  bool pending=false;{std::lock_guard<std::mutex> guard(metadata);pending=available[i]==2;}
+  if(pending&&storage->valid(entries[i])){repaired(i,true);++recovered;}
+ }
+ {std::lock_guard<std::mutex> guard(metadata);bool all=true;for(auto status:available)all&=status==1;if(all){fullPack=true;repairNeeded=false;}}
+ return recovered;
+}
 bool isKnownMissing(std::uint16_t id){std::lock_guard<std::mutex> guard(metadata);return id&&id<=entry_count&&available[id-1]==2;}
 void cancelVerification(){verificationCancelled=true;}
 bool verifyCurrent(void(*progress)(unsigned,unsigned)){
@@ -67,6 +78,15 @@ bool installCurrent(Fetch& fetch,void(*progress)(unsigned,unsigned),bool(*contin
  // Existing valid content stays readable throughout an interrupted repair.
  if(continueWork&&!continueWork()){failure="Artwork repair paused";return false;}
  startPack();unsigned done=0;failure=nullptr;
+ // Repair requested images first so a late-file background is not held behind
+ // verification of the entire catalog. The normal pass still verifies every file.
+ for(unsigned i=0;i<entry_count;++i){
+  if(continueWork&&!continueWork()){failure="Artwork repair paused";return false;}
+  bool pending=false;{std::lock_guard<std::mutex> guard(metadata);pending=available[i]==2;}
+  if(!pending)continue;
+  if(!storage->install(entries[i],fetch,continueWork)){failure=storage->error();return false;}
+  repaired(i,true);
+ }
  for(const auto& entry:entries){
   // Even a fully cached pack must yield the worker between bounded SD files.
   if(continueWork&&!continueWork()){failure="Artwork repair paused";return false;}

@@ -16,7 +16,9 @@ static const HitCase cases[]={
  {"slimes",{0,0,0},{3,3,3},0,-1},
  {"mixed-mount",{8,20,14},{3,3,3},2,2},
  {"tall-baby",{0,12,8},{3,1,3},0,1},
- {"new-world",{27,42,51},{3,3,3},1,1}
+ {"new-world",{27,42,51},{3,3,3},1,1},
+ {"sandsting-boy",{59,59,59},{1,2,3},0,0},
+ {"sandsting-girl",{59,59,59},{1,2,3},1,1}
 };
 // Representative visible-body points that routed to the wrong teammate on
 // frozen141. Replay them when the current raster still shows the same actor.
@@ -57,7 +59,7 @@ int main(){
  const char* folder=std::getenv("EARTHWILD_MONSTER_HIT_OUTPUT");FILE* csv=nullptr;
  if(folder){csv=std::fopen((std::string(folder)+"/coverage.csv").c_str(),"w");assert(csv);std::fputs("width,case,pose,resident,visible,edges,correct,wrong,miss,wrong_edges,missed_edges,bad_x,bad_y,bad_target\n",csv);}
  static const char* poses[]={"idle","jiggle","walk","focus"};unsigned total=0,wrong=0,missed=0,edgeWrong=0,edgeMissed=0,scenes=0,contacts=0,badContacts=0,replayed=0;
- for(unsigned width:{410u,368u})for(unsigned testIndex=0;testIndex<4;++testIndex)for(unsigned pose=0;pose<4;++pose){
+ for(unsigned width:{410u,368u})for(unsigned testIndex=0;testIndex<sizeof(cases)/sizeof(cases[0]);++testIndex)for(unsigned pose=0;pose<4;++pose){
   const auto& test=cases[testIndex];auto state=fixture(test);if(pose==3)state.featuredSlot=(test.featured+1)%3;sealState(state);const State untouched=state;
   const unsigned height=width==410?502:448;lv_display_set_resolution(display,width,height);lv_display_set_buffers(display,pixels.data(),nullptr,width*height*4,LV_DISPLAY_RENDER_MODE_FULL);
   chosenAvatar=testIndex%2;chosenRide=test.rider<0?0:state.monsters[test.rider].id;observedPet=-1;down=false;hw_ui_init(&state,h);g.selected=state.party[featuredPartySlot(state)];
@@ -77,7 +79,7 @@ int main(){
    for(int y=std::max(2,int(scene.y1));y<=std::min(int(height)-3,int(scene.y2));++y)for(int x=std::max(2,int(scene.x1));x<=std::min(int(width)-3,int(scene.x2));++x){
     if(owner[y*width+x]!=expected)continue;lv_point_t p{x,y};const bool edge=owner[y*width+x-2]!=expected||owner[y*width+x+2]!=expected||owner[(y-2)*width+x]!=expected||owner[(y+2)*width+x]!=expected;
     const int found=pet_target(lv_indev_search_obj(lv_screen_active(),&p));
-    if(found!=expected&&width==368&&testIndex==0&&pose==3){
+    if(found!=expected&&width==368&&(testIndex==0||testIndex==4)&&pose==3){
      std::printf("FOCUS_BAD point%d,%d raster_actor%d hit_actor%d\n",x,y,expected,found);
      for(unsigned debug=0;debug<g.petCount;++debug){auto* im=g.petImages[debug];lv_area_t c{};lv_obj_get_coords(im,&c);lv_point_t pivot{};lv_image_get_pivot(im,&pivot);const auto* f=static_cast<const lv_image_dsc_t*>(lv_image_get_src(im));
       const double a=lv_image_get_rotation(im)*3.14159265358979323846/1800.0,dx=x-c.x1-pivot.x,dy=y-c.y1-pivot.y;
@@ -92,8 +94,8 @@ int main(){
    if(csv)std::fprintf(csv,"%u,%s,%s,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d\n",width,test.name,poses[pose],g.petIndices[i],visible,edges,correct,bad,miss,badEdge,missEdge,first.x,first.y,firstTarget);
    total+=visible;wrong+=bad;missed+=miss;edgeWrong+=badEdge;edgeMissed+=missEdge;
   }
-  const auto& witness=oldWitness[width==410?0:1][testIndex][pose];
-  if(!contactClass&&owner[witness.y*width+witness.x]==witness.actor){contact={witness.x,witness.y};wanted=witness.actor;predicted=pet_target(lv_indev_search_obj(lv_screen_active(),&contact));++replayed;}
+  if(testIndex<4){const auto& witness=oldWitness[width==410?0:1][testIndex][pose];
+  if(!contactClass&&owner[witness.y*width+witness.x]==witness.actor){contact={witness.x,witness.y};wanted=witness.actor;predicted=pet_target(lv_indev_search_obj(lv_screen_active(),&contact));++replayed;}}
   assert(!std::memcmp(&state,&untouched,sizeof state));
   if(folder){lv_obj_invalidate(lv_screen_active());lv_refr_now(display);auto* out=std::fopen((std::string(folder)+"/"+test.name+"-"+poses[pose]+"-"+std::to_string(width)+".bgra").c_str(),"wb");assert(out);assert(std::fwrite(pixels.data(),1,width*height*4,out)==width*height*4);std::fclose(out);}
   if(wanted>=0){actual_tap(contact);++contacts;badContacts+=observedPet!=wanted;std::printf("CONTACT %u %s %s at%d,%d expected%d search%d actual%d panel%d\n",width,test.name,poses[pose],contact.x,contact.y,wanted,predicted,observedPet,int(g.panel));assert(!std::memcmp(&state,&untouched,sizeof state));}++scenes;

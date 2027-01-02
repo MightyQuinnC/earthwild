@@ -110,7 +110,7 @@ def build(output):
  if chapter_path.exists():
   chapter=json.loads(chapter_path.read_text())
   assert chapter['schema']==1 and chapter['append_after']==len(entries)==734
-  for frame in chapter['entries']:
+  for frame in chapter['entries'][:645]:
    relative=Path(frame['file'])
    assert not relative.is_absolute() and '..' not in relative.parts
    data=(FW/'ui/generated'/relative).read_bytes()
@@ -132,6 +132,13 @@ def build(output):
   cover_lines.append('{codec::Source::external('+str(idx)+'),'+str(len(data))+',368,448,false,nullptr,{},0,1},')
  cover_lines+=['};']
  (generated/'chapter-title-covers.inc').write_text('\n'.join(cover_lines)+'\n')
+ # Append desert sprites after both immutable cover IDs.
+ assert len(entries)==1381 and len(chapter['entries'])==666
+ for frame in chapter['entries'][645:]:
+  relative=Path(frame['file']);assert not relative.is_absolute() and '..' not in relative.parts
+  data=(FW/'ui/generated'/relative).read_bytes()
+  assert len(data)==frame['bytes'] and hashlib.sha256(data).hexdigest()==frame['sha256']
+  add(frame['key'],data)
  binary=b'EWGI'+struct.pack('<III',1,len(entries),40)+b''.join(struct.pack('<II',e['id'],e['size'])+bytes.fromhex(e['sha256']) for e in entries)
  digest=hashlib.sha256(binary).hexdigest();(output/'graphics-index.bin').write_bytes(binary)
  manifest={'format':1,'index_sha256':digest,'index_size':len(binary),'entries':entries,'total_graphics_bytes':sum(e['size'] for e in entries),'distinct_blob_count':len({e['sha256'] for e in entries})}

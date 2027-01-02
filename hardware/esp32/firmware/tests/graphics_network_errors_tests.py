@@ -26,7 +26,7 @@ code=r'''
 constexpr int WIFI_PS_NONE=0,pdPASS=1;
 enum class UpdateStage{Idle,Available,Downloading,Failed};
 std::atomic<bool> autoJob{false},externalPower{false},artworkBackground{false},updateRequestQueued{false},worker{false};std::atomic<std::uint64_t> repairRetryAtMs{0};
-int appliedRadioMode=-1,joins=0,finishes=0,deletes=0,launches=0,predicateCalls=0;bool connectOk=false,cardOk=false,downloadOk=false,completePack=false,wifiOn=false,launchOk=true;UpdateStage lastStage;std::string detail;unsigned percent=0;std::uint64_t clockUs=0;
+int appliedRadioMode=-1,joins=0,finishes=0,deletes=0,launches=0,predicateCalls=0;bool connectOk=false,cardOk=false,downloadOk=false,completePack=false,wifiOn=false,launchOk=true;unsigned missingImages=0,localChecks=0;bool localRecovery=false;UpdateStage lastStage;std::string detail;unsigned percent=0;std::uint64_t clockUs=0;
 struct Net{char wifiDetail[96]="Login failed. Check router security.";bool connected=false,artworkRepairing=false;unsigned artworkPercent=0;char artworkDetail[96]{};}status;
 struct {bool paused(){return false;}}updateActivity;
 bool wifiWanted(){return wifiOn;}
@@ -51,7 +51,7 @@ bool esp_http_client_is_complete_data_received(void*){return httpComplete;}
 void esp_http_client_close(void*){}void esp_http_client_cleanup(void*){}
 void vTaskDelay(unsigned){}
 constexpr int ESP_OK=0;
-namespace graphics{struct Entry{};bool decodeIndex(const std::vector<unsigned char>&,const unsigned char*,std::vector<Entry>& out){if(indexOk)out.push_back({});return indexOk;}bool install(const std::vector<Entry>&,GraphicsFetch&,decltype(graphicsProgress)* progress){progress(1,1);return downloadOk;}bool mounted(){return cardOk;}bool complete(){return completePack;}bool installCurrent(GraphicsFetch&,decltype(graphicsProgress)* progress,bool(*proceed)()){if(proceed){++predicateCalls;if(!proceed())return false;}progress(1,10);return downloadOk;}const char* lastError(){return "Old artwork missing / hash mismatch";}}
+namespace graphics{struct Entry{};bool decodeIndex(const std::vector<unsigned char>&,const unsigned char*,std::vector<Entry>& out){if(indexOk)out.push_back({});return indexOk;}bool install(const std::vector<Entry>&,GraphicsFetch&,decltype(graphicsProgress)* progress){progress(1,1);return downloadOk;}unsigned missingCount(){return missingImages;}unsigned recheckMissing(bool(*proceed)()){++localChecks;if(proceed&&!proceed())return 0;if(localRecovery){completePack=true;missingImages=0;return 1;}return 0;}bool mounted(){return cardOk;}bool complete(){return completePack;}bool installCurrent(GraphicsFetch&,decltype(graphicsProgress)* progress,bool(*proceed)()){if(proceed){++predicateCalls;if(!proceed())return false;}progress(1,10);return downloadOk;}const char* lastError(){return "Old artwork missing / hash mismatch";}}
 '''+take('bool continueArtworkTransfer()')+'\n'+take('void artworkStatus(')+'\n'+take('void graphicsProgress(')+'\n'+take('bool preloadGraphics(')+'\n'+take('void graphicsTask(void*)')+'\n'+take('bool network_repair_graphics()')+r'''
 int main(){
  graphicsTask(nullptr);assert(lastStage==UpdateStage::Failed&&detail.find("microSD")!=std::string::npos&&joins==0&&!status.artworkRepairing);
@@ -65,6 +65,16 @@ int main(){
  clockUs=60000000;launchOk=false;assert(!network_repair_graphics()&&!worker&&!artworkBackground&&lastStage==UpdateStage::Available);clockUs=120000000;launchOk=true;assert(network_repair_graphics());
  assert(continueArtworkTransfer());updateRequestQueued=true;assert(!continueArtworkTransfer());updateRequestQueued=false;wifiOn=false;assert(!continueArtworkTransfer());wifiOn=true;autoJob=true;assert(!continueArtworkTransfer());externalPower=true;assert(continueArtworkTransfer());artworkBackground=false;updateRequestQueued=true;assert(continueArtworkTransfer());
  artworkBackground=true;autoJob=false;externalPower=false;updateRequestQueued=true;lastStage=UpdateStage::Available;const auto previousJoins=joins;graphicsTask(nullptr);assert(predicateCalls==2&&lastStage==UpdateStage::Available&&joins==previousJoins&&!status.artworkRepairing);
+ // A transient failed SD read is retried even with Wi-Fi off and no charger.
+ updateRequestQueued=false;artworkBackground=false;wifiOn=false;status.connected=false;repairRetryAtMs=0;clockUs=180000000;completePack=false;missingImages=1;localRecovery=true;
+ const auto offlineJoins=joins,offlinePredicates=predicateCalls;const auto checks=localChecks;
+ assert(network_repair_graphics()&&worker&&artworkBackground);graphicsTask(nullptr);
+ assert(completePack&&missingImages==0&&localChecks==checks+1&&joins==offlineJoins&&predicateCalls==offlinePredicates&&!wifiOn&&!worker&&lastStage==UpdateStage::Available);
+ // Still-missing local artwork stays playable, with controlled retry and no radio.
+ completePack=false;missingImages=1;localRecovery=false;clockUs=240000000;
+ assert(network_repair_graphics());graphicsTask(nullptr);
+ assert(!completePack&&missingImages==1&&joins==offlineJoins&&!wifiOn&&!network_repair_graphics());
+ assert(std::strstr(status.artworkDetail,"Cached images retried"));
  Release release;std::memset(release.graphicsSha,'0',64);release.graphicsSha[64]=0;artworkBackground=false;cardOk=false;assert(!preloadGraphics(release)&&!status.artworkRepairing);cardOk=true;httpOpen=false;assert(!preloadGraphics(release)&&!status.artworkRepairing);httpOpen=true;httpComplete=false;assert(!preloadGraphics(release)&&!status.artworkRepairing);httpComplete=true;indexOk=false;assert(!preloadGraphics(release)&&!status.artworkRepairing);indexOk=true;downloadOk=false;assert(!preloadGraphics(release)&&!status.artworkRepairing);downloadOk=true;assert(preloadGraphics(release)&&!status.artworkRepairing&&status.artworkPercent==100);stage(UpdateStage::Failed,"Later firmware download interrupted");assert(!status.artworkRepairing);
  puts("PASS actual artwork worker: distinct charger/SD/Wi-Fi/artifact errors; offline background repair never enables radio, joins, pauses play or overwrites OTA status; guardedprogress,60s cooldown, low-memory cleanup and queued-OTA/Off preemption");
 }

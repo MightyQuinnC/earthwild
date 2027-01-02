@@ -9,7 +9,7 @@ old=(FW/'tests/fixtures/graphics-index-0135.bin').read_bytes()
 assert sha(old)=='539f2630af2c1af2f43a5b0d6eda6b0bdf8e9c19dfb4e793b1175cd8d0756881'
 assert len(old)==29376 and struct.unpack_from('<I',old,8)[0]==734
 manifest=json.loads((FW/'ui/generated/chapter-two-manifest.json').read_text())
-entries=manifest['entries'];assert manifest['schema']==1 and manifest['append_after']==734 and len(entries)==645
+entries=manifest['entries'];assert manifest['schema']==1 and manifest['append_after']==734 and len(entries)==666
 keys=set()
 for e in entries:
  assert e['key'] not in keys;keys.add(e['key'])
@@ -22,8 +22,8 @@ for e in entries:
   assert any(alpha) and any(a==0 for a in alpha),'No genuine visible/transparent pixels'
 with tempfile.TemporaryDirectory(prefix='earthwild-ch2-art-audit-') as temp:
  first=build(Path(temp));index=(Path(temp)/'graphics-index.bin').read_bytes()
- assert len(first['entries'])==1381 and index[:8]==old[:8] and index[12:len(old)]==old[12:]
- previous=(FW/'tests/fixtures/graphics-index-0142.bin').read_bytes()
+ assert len(first['entries'])==1402 and index[:8]==old[:8] and index[12:len(old)]==old[12:]
+ previous=(FW/'tests/fixtures/graphics-index-0145.bin').read_bytes()
  assert index[16:len(previous)]==previous[16:]
  for item in first['entries']:
   data=(Path(temp)/'blobs'/(item['sha256']+'.bin')).read_bytes()
@@ -33,4 +33,4 @@ with tempfile.TemporaryDirectory(prefix='earthwild-ch2-art-audit-') as temp:
  assert 'static constexpr Meta catalog[]' in cpp
  assert 'codec::Asset chapterTwoAssets[' not in cpp,'No catalog-sized mutable RAM array'
  codec=(FW/'ui/asset_codec.hpp').read_text();assert 'runtime_bitmap_budget = 2801664u' in codec
-print('PASS all645 appended art files, alpha/native encoding/hash checks, deterministic full1381 index and immutable released IDs1..734; fixed2.8MB pixel budget')
+print('PASS all666 appended art files, alpha/native encoding/hash checks, deterministic full1402 index and immutable released IDs1..734; fixed2.8MB pixel budget')

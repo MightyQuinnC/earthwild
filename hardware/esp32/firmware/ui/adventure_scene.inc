@@ -32,6 +32,16 @@ void scenery(lv_obj_t* p,int height,bool campsite=false){
  if(night)for(int i=0;i<13;++i)box(p,12+(i*61)%344,16+(i*29)%105,2,2,0xb1c7d4);
  const unsigned tint=light.tint;
  const bool home=atHome(*g.s)&&!campsite;
+ // Retain readable terrain even while the SD image is missing or evicted.
+ // This pixel fallback sits beneath the original painting, never over it.
+ if(kind==Landscape::Toxic){
+  const int ground=height*2/5;
+  gradient(p,0,ground,W,height-ground,night?0x40364f:0x795580,night?0x62506c:0xa783a2);
+  for(unsigned i=0;i<7;++i){const int x=(i*71+g.s->world.x*17)%int(W),y=ground+16+(i*37)%(std::max(1,height-ground-34));
+   box(p,x,y,32,12,night?0x344b40:0x547953);box(p,x+4,y+3,24,5,night?0x668b62:0x8fb27a);
+   box(p,(x+39)%int(W),y+14,12,7,night?0x81728d:0xb0a0b9);
+  }
+ }
  const auto* scene=kind==Landscape::Toxic?art::toxic_landscape():worldSceneImageFrames[home?0:static_cast<unsigned>(kind)];
  landscape_picture(p,scene,0,0,W,tint);
  if(campsite)landscape_picture(p,&campSceneImage,0,kind==Landscape::Water?54:0,W,tint/2);
@@ -73,6 +83,7 @@ lv_point_t riding_anchor(const Monster& m){
   {{48,46},{48,37},{52,32}}, // Nythera: shoulders, not horns or wings
   {{45,31},{48,37},{48,35}}  // Silverdrop: jelly, below the crest
  };
+ if(m.species==59)return {48,m.stage==1?52:m.stage==2?47:43};
  if(m.species>=22)return {48,35};
  const auto seat=seats[m.species][std::min(3u,std::max(1u,unsigned(m.stage)))-1];return {seat.x,seat.y};
 }
@@ -250,18 +261,30 @@ int companion_touch_owner(const lv_point_t& point){
  // invisible corners must not take a tap on the teammate behind it. Sources
  // are already decoded and pinned by the displayed objects; no asset lookup,
  // allocation, SD access or decoding happens in this input path.
- int visible=-1;unsigned remaining=255,largest=0;
+ int visible=-1;unsigned remaining=255,largest=0;bool exactOpaque=false;
  const auto opacity=[&](lv_obj_t* image){return image?companion_alpha_at(image,point,0,1)*lv_obj_get_style_image_opa(image,LV_PART_MAIN)/255:0u;};
  for(int i=int(g.petCount)-1;i>=0;--i){
   if(!g.petTargets[i])continue;
   unsigned alpha=opacity(g.petImages[i]);
   if(g.riderImage!=g.mountedImage&&g.petIndices[i]==g.riderIndex){const auto hero=opacity(g.riderImage);alpha=hero+alpha*(255-hero)/255;}
+  exactOpaque|=alpha>=253;
   // A translucent contour or KO portrait must not steal an opaque teammate
   // underneath it. Compare each actor's contribution after front-layer alpha.
   const unsigned contribution=remaining*alpha;
   if(contribution>largest){largest=contribution;visible=i;}
   remaining=remaining*(255-alpha)/255;
   if(!remaining)break;
+ }
+ // LVGL rounds the endpoints of a scaled scanline. At a sparse outline an
+ // inverse point can land one source pixel away. If every exact sample is
+ // translucent, prefer the nearest opaque foreground contour; never override
+ // an exact opaque pixel of another companion. This reads pinned alpha only.
+ if(!exactOpaque){
+  for(int i=int(g.petCount)-1;i>=0;--i){
+   if(!g.petTargets[i])continue;
+   auto* image=g.petImages[i];
+   if(image&&lv_obj_get_style_image_opa(image,LV_PART_MAIN)>=253&&companion_alpha_at(image,point,1,253)>=253)return i;
+  }
  }
  if(visible>=0)return visible;
  // Near-body taps use a fixed, comfortable rectangle, independent of the

@@ -19,8 +19,8 @@ class ChapterTwoArtwork(unittest.TestCase):
 
     def test_complete_original_roster_and_lookup_order(self):
         self.assertEqual(self.manifest['append_after'],734)
-        self.assertEqual(len(self.entries),645)
-        self.assertEqual(len({r['key'] for r in self.entries}),645)
+        self.assertEqual(len(self.entries),666)
+        self.assertEqual(len({r['key'] for r in self.entries}),666)
         for species in range(22,59):
             for stage in range(1,4):
                 hashes=set()
@@ -79,11 +79,11 @@ bool read(std::uint16_t id,unsigned char* output,unsigned bytes){++reads;if(id==
 }
 extern "C" void lv_image_cache_drop(const void*){}
 int main(){using namespace hearthwild::art;
- assert(!chapterTwoMonster(21,1,0));assert(!chapterTwoMonster(59,1,0));
+ assert(!chapterTwoMonster(21,1,0));assert(!chapterTwoMonster(60,1,0));
  assert(!chapterTwoMonster(22,0,0));assert(!chapterTwoMonster(22,4,0));assert(!chapterTwoMonster(22,1,5));
  assert(!chapterTwoMounted(22,1,0));assert(!chapterTwoMounted(23,1,2));
  assert(!chapterTwoScene(0,0));assert(!chapterTwoScene(1,5));assert(!chapterTwoProp(2,4,3));assert(!chapterTwoNpc(8));
- for(unsigned species=22;species<=58;++species){
+ for(unsigned species=22;species<=59;++species){
   trimChapterTwoCache(0);
   for(int stage=1;stage<=3;++stage){for(unsigned mood=0;mood<5;++mood){auto* p=chapterTwoMonster(species,stage,mood);assert(p&&p->header.w==96&&p->header.h==96&&p->data_size==27648);}}
  }
@@ -94,7 +94,7 @@ int main(){using namespace hearthwild::art;
  for(unsigned i=40;i<64;++i){assert(chapterTwoMonster(22+i/15,int((i%15)/5)+1,i%5));}
  assert(!chapterTwoMonster(26,1,4)); //65th unique descriptor: clean cache-full fallback.
  trimChapterTwoCache(0);assert(codec::cached_bytes==0);
- for(unsigned species:{23u,27u,29u,30u,42u,46u,50u,51u}){
+ for(unsigned species:{23u,27u,29u,30u,42u,46u,50u,51u,59u}){
   trimChapterTwoCache(0);for(unsigned avatar=0;avatar<2;++avatar){for(int stage=1;stage<=3;++stage){auto* p=chapterTwoMounted(species,stage,avatar);assert(p&&p->image&&p->width==128&&p->height==176&&p->originY==80);}}
  }
  trimChapterTwoCache(0);missing=735;const auto previous=reads;assert(!chapterTwoMonster(22,1,0));assert(reads==previous);missing=0;assert(chapterTwoMonster(22,1,0));
@@ -102,7 +102,7 @@ int main(){using namespace hearthwild::art;
  for(unsigned world=1;world<=2;++world){for(unsigned region=0;region<5;++region){trimChapterTwoCache(0);assert(chapterTwoScene(world,region));assert(chapterTwoScene(world,region,true));}}
  for(unsigned world=1;world<=2;++world){trimChapterTwoCache(0);for(unsigned kind=0;kind<4;++kind){assert(chapterTwoProp(world,kind));}for(unsigned state=0;state<3;++state){assert(chapterTwoProp(world,4,state));}}
  trimChapterTwoCache(0);for(unsigned id=0;id<8;++id){assert(chapterTwoNpc(id));}
- trimChapterTwoCache(0);assert(codec::cached_bytes==0);puts("PASS555moods48mounts40birthday64slotlimitmissingreadfailureand645lookupcoverage");
+ trimChapterTwoCache(0);assert(codec::cached_bytes==0);puts("PASS570moods54mounts40birthday64slotlimitmissingreadfailureand666lookupcoverage");
 }
 '''
         with tempfile.TemporaryDirectory(prefix='earthwild-ch2-assets-') as temp:
@@ -114,7 +114,7 @@ int main(){using namespace hearthwild::art;
                      str(export.OUTPUT/'chapter-two-assets.cpp'),'-o',str(binary)]
             subprocess.run(command,check=True,capture_output=True)
             result=subprocess.run([str(binary)],check=True,text=True,capture_output=True)
-            self.assertIn('PASS555moods',result.stdout)
+            self.assertIn('PASS570moods',result.stdout)
             print(result.stdout.strip())
 
 

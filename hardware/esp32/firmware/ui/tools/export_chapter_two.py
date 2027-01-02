@@ -142,7 +142,7 @@ def emit_cpp(output, records):
     for r in records:
         bb=r.get('alpha_bounds',[0,0,r['width'],r['height']])
         lines.append('{'+','.join(map(str,[r['bytes'],r['width'],r['height']]))+','+str(r['alpha']).lower()+','+','.join(map(str,bb))+'},')
-    lines += ['};','static_assert(sizeof(catalog)/sizeof(catalog[0])==645);',
+    lines += ['};','static_assert(sizeof(catalog)/sizeof(catalog[0])==666);',
               'struct Slot { unsigned key=65535; codec::Asset asset{}; MountedSprite view{}; };',
               'static constexpr unsigned slotCount=64;',
               'static Slot* cache=nullptr;',
@@ -159,21 +159,23 @@ def emit_cpp(output, records):
               ' return cache;',
               '}',
               'static const lv_image_dsc_t* get(unsigned key,Slot** selected=nullptr){',
-              ' if(key>=645){return nullptr;}',
+              ' if(key>=666){return nullptr;}',
               ' Slot* pool=slots();if(!pool){return nullptr;}Slot* slot=nullptr;',
               ' for(unsigned i=0;i<slotCount;++i){auto& s=pool[i];if(s.key==key){slot=&s;break;}}',
               ' if(!slot){for(unsigned i=0;i<slotCount;++i){auto& s=pool[i];if(!s.asset.decoded){slot=&s;break;}}}',
               ' if(!slot){return nullptr;}',
               ' if(slot->key!=key){const auto& m=catalog[key];slot->key=key;',
-              '  slot->asset=codec::Asset(codec::Source::external(735+key),m.bytes,m.width,m.height,m.alpha,nullptr,{},0,m.alpha?2:1);slot->view={};}',
+              '  slot->asset=codec::Asset(codec::Source::external((key<645?735:737)+key),m.bytes,m.width,m.height,m.alpha,nullptr,{},0,m.alpha?2:1);slot->view={};}',
               ' const auto* image=codec::image(slot->asset);if(!image){return nullptr;}if(selected){*selected=slot;}return image;',
               '}',
               '} // namespace',
               'const lv_image_dsc_t* chapterTwoMonster(unsigned species,int stage,unsigned mood){',
-              ' if(species<22||species>58||stage<1||stage>3||mood>4){return nullptr;}',
+              ' if(species<22||species>59||stage<1||stage>3||mood>4){return nullptr;}',
+              ' if(species==59){return get(645+unsigned(stage-1)*5+mood);}',
               ' return get((species-22)*15+unsigned(stage-1)*5+mood);}',
               'const MountedSprite* chapterTwoMounted(unsigned species,int stage,unsigned avatar){',
               ' if(stage<1||stage>3||avatar>1){return nullptr;}',
+              ' if(species==59){const unsigned key=660+avatar*3+unsigned(stage-1);Slot* slot=nullptr;const auto* image=get(key,&slot);if(!image){return nullptr;}const auto& m=catalog[key];slot->view={image,16,80,64,128,128,176,m.left,m.top,m.right,m.bottom};return &slot->view;}',
               ' static constexpr unsigned rides[]={23,27,29,30,42,46,50,51};unsigned n=8;for(unsigned i=0;i<8;++i){if(rides[i]==species){n=i;}}if(n==8){return nullptr;}',
               ' const unsigned key=555+n*6+avatar*3+unsigned(stage-1);Slot* slot=nullptr;const auto* image=get(key,&slot);if(!image){return nullptr;}',
               ' const auto& m=catalog[key];slot->view={image,16,80,64,128,128,176,m.left,m.top,m.right,m.bottom};return &slot->view;}',
@@ -269,12 +271,30 @@ def build(source=SOURCE, output=OUTPUT):
         add(f'chapter-two::npc-{npc}',data,64,80,True,kind='npc',npc=npc,source=str(path.relative_to(ROOT)),source_sha256=digest(path),**meta)
     if len(records)!=645:
         raise ValueError('Incomplete Chapter Two asset catalog')
+    # Append Sandsting after every original Chapter Two lookup. SD IDs skip
+    # the two already released covers, preserving all old cache identities.
+    request=json.loads((source.parent/'desert/source-request.json').read_text());path=source.parent/'desert'/request['file'];assert digest(path)==request['selected_sha256'];image=assets.png(path)
+    labels,groups=components(image,3,7);source_sha=digest(path);pairs=[]
+    for stage in range(3):
+        shapes=[bounds(image,labels,groups[mood*3+stage]) for mood in range(5)]
+        scale=(60,76,88)[stage]/max(max(b[2:]) for b in shapes)
+        for mood in range(5):
+            group=groups[mood*3+stage];x,y,w,h=shapes[mood]
+            data,meta=native(image,labels,group,96,96,scale,x+w/2,y+h)
+            add(f'desert::monster-59-{stage+1}-{mood}',data,96,96,True,kind='monster',species=59,stage=stage+1,mood=mood,world=0,source=str(path.relative_to(ROOT)),source_sha256=source_sha,**meta)
+        for avatar in range(2):
+            group=groups[(5+avatar)*3+stage];x,y,w,h=bounds(image,labels,group)
+            data,meta=native(image,labels,group,128,176,scale,x+w/2,y+h)
+            pairs.append((avatar,stage,data,meta))
+    for avatar,stage,data,meta in sorted(pairs):
+        add(f'desert::mounted-59-{avatar}-{stage+1}',data,128,176,True,kind='mounted',species=59,stage=stage+1,avatar=avatar,origin=[16,80],pivot=[64,128],source=str(path.relative_to(ROOT)),source_sha256=source_sha,**meta)
+    if len(records)!=666:raise ValueError('Incomplete original catalog plus Sandsting')
     result=dict(schema=1,append_after=734,entries=records,cache_slots=CACHE_SLOTS,
                 cache_metadata_storage='lazy PSRAM allocation; one internal pointer',
                 immutable_catalog=True,format='raw RGB565/A8 planes',total_bitmap_bytes=sum(r['bytes'] for r in records))
     (output/'chapter-two-manifest.json').write_text(json.dumps(result,indent=2)+'\n')
     emit_cpp(output,records)
-    print(json.dumps(dict(entries=len(records),first_id=FIRST_ID,last_id=FIRST_ID+len(records)-1,bytes=result['total_bitmap_bytes'],cache_slots=CACHE_SLOTS)))
+    print(json.dumps(dict(entries=len(records),first_id=FIRST_ID,last_id=FIRST_ID+len(records)+1,bytes=result['total_bitmap_bytes'],cache_slots=CACHE_SLOTS)))
     return result
 
 

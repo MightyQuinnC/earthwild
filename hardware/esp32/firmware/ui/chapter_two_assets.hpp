@@ -5,7 +5,7 @@
 namespace hearthwild::art {
 // SD-only original Chapter Two artwork. Existing Chapter One IDs/pixels stay
 // unchanged. All lookup arguments are checked; missing blobs return nullptr.
-// species22..58; stage1=Baby,2=Young,3=Adult;
+// species22..58 plus Chapter One desert companion59; stage1=Baby,2=Young,3=Adult;
 // mood0=Happy,1=NotHappy,2=Sad,3=Angry,4=Sleeping.
 // world1=sky,2=sea; region0..4. town=false adventure, true local ground.
 // props:0landing home,1Magic Stable,2breeder/nursery,3egg shrine,
